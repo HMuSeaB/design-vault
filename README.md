@@ -6,7 +6,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 7 styles to start: 6 Tamaken gradients, Flexoki Paper, and Guanmo UI Moments 04 (36 monochrome micro-interactions).
+- 7 styles to start: 6 Tamaken gradients, Flexoki Paper, and Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each).
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
 - `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
@@ -34,6 +34,7 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | tamaken-06-deep-purple-pink | deep purple with cream and pink highlights |
 | flexoki-paper | warm paper, calm, no AI purple-blue |
 | guanmo-ui-moments-04 | monochrome black, elastic micro-interactions (36) |
+| guanmo-ui-moments-05 | monochrome black, gravity and light micro-interactions (36) |
 
 ## Adding a design from X
 
