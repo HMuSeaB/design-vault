@@ -20,6 +20,7 @@ import html
 import re
 import sys
 from pathlib import Path
+from string import Template
 
 import yaml
 
@@ -62,6 +63,23 @@ def luminance(hex_color: str) -> float:
     g = int(hex_color[3:5], 16) / 255
     b = int(hex_color[5:7], 16) / 255
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def rel_luminance(hex_color: str) -> float:
+    """WCAG relative luminance (linearised sRGB)."""
+    def lin(c):
+        c = c / 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r = lin(int(hex_color[1:3], 16))
+    g = lin(int(hex_color[3:5], 16))
+    b = lin(int(hex_color[5:7], 16))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast_ratio(a: str, b: str) -> float:
+    la, lb = rel_luminance(a), rel_luminance(b)
+    hi, lo = max(la, lb), min(la, lb)
+    return (hi + 0.05) / (lo + 0.05)
 
 
 def resolve_tokens(fm: dict) -> dict:
@@ -111,6 +129,17 @@ def resolve_tokens(fm: dict) -> dict:
     if accent is None:
         accent = element
 
+    # Text on the accent colour: whichever of white or near-black contrasts
+    # more with the accent (WCAG ratio). A light accent (e.g. Guanmo's
+    # #FFFFFF fallback) with white text is unreadable: white primary
+    # buttons, white accent pills, and a white toggle knob on a white track.
+    # A plain luminance cut-off is not enough: mid pinks such as #F5467D
+    # read better with dark text than with white (5.4 vs 3.5).
+    if contrast_ratio(accent, "#FFFFFF") >= contrast_ratio(accent, NEUTRAL_TEXT):
+        text_on_accent = "#FFFFFF"
+    else:
+        text_on_accent = NEUTRAL_TEXT
+
     # Text on the page background: element when it contrasts, else neutral.
     bg_lum = luminance(bg) if bg else 1.0
     if bg_lum < 0.35:
@@ -140,6 +169,7 @@ def resolve_tokens(fm: dict) -> dict:
         "dim": dim,
         "faint": faint,
         "accent": accent,
+        "text_on_accent": text_on_accent,
         "text": text,
         "text_on_card": text_on_card,
         "stops": stops,
@@ -183,7 +213,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .hero p {{ margin: 0 0 24px; font-size: 18px; max-width: 560px; {hero_text_color} }}
   .btn-row {{ display: flex; gap: 12px; flex-wrap: wrap; }}
   .btn {{ display: inline-block; padding: 12px 24px; border-radius: {button_radius}; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; {btn_transition} }}
-  .btn-primary {{ background: {accent}; color: #FFFFFF; }}
+  .btn-primary {{ background: {accent}; color: {text_on_accent}; }}
   .btn-secondary {{ background: transparent; color: {hero_btn_secondary}; border: 2px solid {hero_btn_secondary}; }}
   .btn:active {{ {btn_active} }}
   .btn:hover {{ {btn_hover} }}
@@ -197,10 +227,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .track {{ position: absolute; inset: 0; background: {faint}; border-radius: 9999px; transition: background .2s; cursor: pointer; }}
   .track:before {{ content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s {elastic}; }}
   .switch input:checked + .track {{ background: {accent}; }}
-  .switch input:checked + .track:before {{ transform: translateX(24px); }}
+  .switch input:checked + .track:before {{ transform: translateX(24px); background: {text_on_accent}; }}
   .pills {{ display: flex; gap: 8px; flex-wrap: wrap; }}
   .pill {{ padding: 6px 14px; border-radius: {pill_radius}; font-size: 13px; font-weight: 600; background: {card}; color: {text_on_card}; border: 1px solid {faint}; }}
-  .pill.accent {{ background: {accent}; color: #FFFFFF; border-color: {accent}; }}
+  .pill.accent {{ background: {accent}; color: {text_on_accent}; border-color: {accent}; }}
   .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: {gap}; }}
   .card {{ background: {card}; color: {text_on_card}; border-radius: {card_radius}; padding: {card_padding}; }}
   .card h3 {{ margin: 0 0 8px; font-size: 17px; }}
@@ -233,6 +263,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     </div>
   </header>
 
+{signature}
   <section>
     <h2>Controls</h2>
     <div class="controls">
@@ -286,6 +317,740 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 """
 
 
+def _sig_wrap(title, note, inner, tok):
+    """One signature section: heading, note, and a card holding the demo.
+
+    Only motions, names, colours, and keyframes from the style's own
+    DESIGN.md are used; nothing is invented for a style that has none.
+    """
+    return Template("""  <section>
+    <h2>Signature: $title</h2>
+    <p style="color: $dim; font-size: 14px; margin: 0 0 16px;">$note</p>
+    <div style="background: $card; color: $tcol; border-radius: $crad; padding: $cpad;">$inner</div>
+  </section>
+""").substitute(title=title, note=note, inner=inner, dim=tok["dim"],
+                card=tok["card"], tcol=tok["text_on_card"],
+                crad=tok["card_radius"], cpad=tok["card_padding"])
+
+
+def _sig_like_button(tok):
+    c = tok["colors"]
+    red = c.get("like-red", tok["accent"])
+    green = c.get("like-green", tok["accent"])
+    el = tok["element"]
+    inner = Template("""<style>
+.sig-thumb { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; margin-right: 12px; animation: sig-bounce 1s ease-in-out 0s infinite; }
+.sig-thumb span { display: inline-block; transform-origin: left bottom; animation: sig-swing 1s ease-in-out 0.1s infinite; }
+.sig-thumb.sig-liked { outline: 3px solid $el; outline-offset: 3px; }
+.sig-cheer { font-size: 20px; font-weight: 700; color: $el; opacity: 0; transition: opacity .2s; }
+.sig-cheer.on { opacity: 1; }
+@keyframes sig-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes sig-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+</style>
+<div>
+  <button class="sig-thumb" type="button" style="background: $red;" aria-label="Like"><span>👍</span></button>
+  <button class="sig-thumb" type="button" style="background: $green;" aria-label="Like"><span>👍</span></button>
+  <button class="sig-thumb" type="button" style="background: $el;" aria-label="Like"><span>👍</span></button>
+  <span class="sig-cheer" id="sig-cheer">いいね!</span>
+</div>
+<script>
+document.querySelectorAll('.sig-thumb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    b.classList.toggle('sig-liked');
+    var any = document.querySelector('.sig-thumb.sig-liked');
+    document.getElementById('sig-cheer').classList.toggle('on', !!any);
+  });
+});
+</script>""").substitute(red=red, green=green, el=el)
+    return _sig_wrap(
+        "the like button",
+        "Thumbs-up buttons in coloured circles, wobbling on the swing and bounce keyframes quoted in the post. Click one to like it.",
+        inner, tok)
+
+
+def _sig_press_mechanisms(tok):
+    el = tok["element"]
+    bg = tok["bg"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-press { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+.sig-press .sig-cell { text-align: center; font-size: 13px; color: $dim; }
+.sig-press .sig-cell > div { margin-top: 8px; }
+.sig-count-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: $el; color: $bg; font-size: 20px; font-weight: 700; cursor: pointer; }
+.sig-count-btn:active { transform: scale(0.85); }
+.sig-count-num { display: inline-block; min-width: 32px; font-size: 20px; font-weight: 700; color: $el; }
+.sig-follow { padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; }
+.sig-follow:active { transform: scale(0.92); }
+.sig-tab { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
+.sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; }
+.sig-tab-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 56px; background: $el; border-radius: 9999px; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+</style>
+<div class="sig-press">
+  <div class="sig-cell">Counter
+    <div>
+      <button class="sig-count-btn" type="button" data-d="-1">−</button>
+      <span class="sig-count-num" id="sig-count">0</span>
+      <button class="sig-count-btn" type="button" data-d="1">+</button>
+    </div>
+  </div>
+  <div class="sig-cell">Follow
+    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー</button></div>
+  </div>
+  <div class="sig-cell">Tab
+    <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var n = 0;
+  document.querySelectorAll('.sig-count-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      n = Math.max(0, Math.min(2, n + parseInt(b.getAttribute('data-d'), 10)));
+      document.getElementById('sig-count').textContent = n;
+    });
+  });
+  var f = document.getElementById('sig-follow');
+  f.addEventListener('click', function () {
+    var on = f.classList.toggle('on');
+    f.textContent = on ? '✓ フォロー中' : '+ フォロー';
+  });
+  var pill = document.getElementById('sig-tab-pill');
+  document.querySelectorAll('[data-tab]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-tab'), 10) * 56) + 'px)';
+    });
+  });
+})();
+</script>""").substitute(el=el, bg=bg, faint=faint, dim=dim)
+    return _sig_wrap(
+        "press, and something happens",
+        "Counter, follow button, and tab from the post: one press, one change, squash on press.",
+        inner, tok)
+
+
+def _sig_elastic_ui(tok):
+    c = tok["colors"]
+    red = c.get("signal-red", tok["accent"])
+    yellow = c.get("signal-yellow", tok["accent"])
+    green = c.get("signal-green", tok["accent"])
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.sig-mini { text-align: center; font-size: 13px; color: $dim; padding: 12px; }
+.sig-mini > div { margin-top: 10px; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sig-sq { width: 48px; height: 48px; border-radius: 12px; border: none; background: $card; color: $el; font-size: 22px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.sig-sq:active { transform: scale(1.1, 0.85); }
+.sig-well { position: relative; width: 96px; height: 96px; border-radius: 50%; background: $faint; margin: 0 auto; touch-action: none; }
+.sig-ball { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: $el; cursor: grab; }
+.sig-ball.spring { transition: transform .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-dot { width: 16px; height: 16px; border-radius: 50%; background: $faint; border: none; cursor: pointer; transition: all .25s cubic-bezier(0.34, 1.56, 0.64, 1); padding: 0; }
+.sig-dot.on { width: 32px; height: 32px; background: $el; }
+.sig-pill-btn { border: none; background: $el; color: $bg; width: 40px; height: 40px; border-radius: 9999px; font-size: 20px; font-weight: 700; cursor: pointer; }
+.sig-pill-btn:active { transform: scale(0.85, 1.1); }
+.sig-num { display: inline-block; min-width: 28px; font-size: 20px; font-weight: 700; color: $el; }
+.sig-signal { width: 44px; height: 44px; border-radius: 12px; border: none; font-size: 20px; font-weight: 700; color: $el; cursor: pointer; }
+.sig-signal:active { transform: scale(0.85); }
+.sig-signal.on { outline: 3px solid $el; outline-offset: 2px; }
+.sig-slide { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
+.sig-slide button { position: relative; z-index: 1; border: none; background: transparent; padding: 8px 14px; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; white-space: nowrap; }
+.sig-slide .sig-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 60px; background: $el; border-radius: 9999px; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1), width .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-slide button.on { color: $bg; }
+.sig-radio { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; font-size: 14px; color: $el; cursor: pointer; }
+.sig-radio .sig-rdot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid $el; display: inline-block; position: relative; }
+.sig-radio.on .sig-rdot:after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: $el; }
+</style>
+<div class="sig-grid">
+  <div class="sig-mini">Download / Upload
+    <div><button class="sig-sq" type="button" aria-label="Download">↓</button><button class="sig-sq" type="button" aria-label="Upload">↑</button></div>
+  </div>
+  <div class="sig-mini">Analog Stick — drag it, it springs back
+    <div><div class="sig-well" id="sig-well"><div class="sig-ball spring" id="sig-ball"></div></div></div>
+  </div>
+  <div class="sig-mini">Indicator A / B / C
+    <div>
+      <button class="sig-dot on" type="button" data-ind="0" aria-label="A"></button>
+      <button class="sig-dot" type="button" data-ind="1" aria-label="B"></button>
+      <button class="sig-dot" type="button" data-ind="2" aria-label="C"></button>
+    </div>
+  </div>
+  <div class="sig-mini">Buttons
+    <div>
+      <button class="sig-pill-btn" type="button" data-d="-1">−</button>
+      <span class="sig-num" id="sig-num">1</span>
+      <button class="sig-pill-btn" type="button" data-d="1">+</button>
+    </div>
+  </div>
+  <div class="sig-mini">Signal Buttons
+    <div>
+      <button class="sig-signal" type="button" style="background: $red;">✕</button>
+      <button class="sig-signal" type="button" style="background: $yellow;">−</button>
+      <button class="sig-signal" type="button" style="background: $green;">▶</button>
+    </div>
+  </div>
+  <div class="sig-mini">Tabs — + adds one
+    <div><span class="sig-slide" id="sig-tabs"><span class="sig-pill"></span><button type="button" class="on">Tab 1</button><button type="button">Tab 2</button><button type="button" id="sig-add-tab">+</button></span></div>
+  </div>
+  <div class="sig-mini">Date Picker
+    <div><span class="sig-slide" id="sig-dates"><span class="sig-pill"></span><button type="button">23日</button><button type="button" class="on">24日</button><button type="button">25日</button></span></div>
+  </div>
+  <div class="sig-mini">Radio Buttons
+    <div>
+      <button class="sig-radio on" type="button"><span class="sig-rdot"></span>ラベル A</button>
+      <button class="sig-radio" type="button"><span class="sig-rdot"></span>ラベル B</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  function bindSlide(group) {
+    var pill = group.querySelector('.sig-pill');
+    var btns = group.querySelectorAll('button:not(#sig-add-tab)');
+    function move(btn) {
+      pill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+      pill.style.width = btn.offsetWidth + 'px';
+      btns.forEach(function (x) { x.classList.remove('on'); });
+      btn.classList.add('on');
+    }
+    btns.forEach(function (b) { b.addEventListener('click', function () { move(b); }); });
+    var active = group.querySelector('button.on') || btns[0];
+    if (active) { move(active); }
+  }
+  bindSlide(document.getElementById('sig-tabs'));
+  bindSlide(document.getElementById('sig-dates'));
+  document.getElementById('sig-add-tab').addEventListener('click', function () {
+    var g = document.getElementById('sig-tabs');
+    var n = g.querySelectorAll('button').length;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = 'Tab ' + n;
+    g.insertBefore(b, document.getElementById('sig-add-tab'));
+    bindSlide(g);
+    b.click();
+  });
+  document.querySelectorAll('.sig-dot').forEach(function (d) {
+    d.addEventListener('click', function () {
+      document.querySelectorAll('.sig-dot').forEach(function (x) { x.classList.remove('on'); });
+      d.classList.add('on');
+    });
+  });
+  var num = 1;
+  document.querySelectorAll('.sig-pill-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      num = Math.max(0, num + parseInt(b.getAttribute('data-d'), 10));
+      document.getElementById('sig-num').textContent = num;
+    });
+  });
+  document.querySelectorAll('.sig-signal').forEach(function (b) {
+    b.addEventListener('click', function () { b.classList.toggle('on'); });
+  });
+  document.querySelectorAll('.sig-radio').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.sig-radio').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+  var well = document.getElementById('sig-well');
+  var ball = document.getElementById('sig-ball');
+  var dragging = false;
+  function moveBall(e) {
+    var r = well.getBoundingClientRect();
+    var dx = e.clientX - (r.left + r.width / 2);
+    var dy = e.clientY - (r.top + r.height / 2);
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var max = 28;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    ball.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }
+  well.addEventListener('pointerdown', function (e) { dragging = true; ball.classList.remove('spring'); moveBall(e); });
+  window.addEventListener('pointermove', function (e) { if (dragging) { moveBall(e); } });
+  window.addEventListener('pointerup', function () {
+    if (!dragging) { return; }
+    dragging = false;
+    ball.classList.add('spring');
+    ball.style.transform = 'translate(0,0)';
+  });
+})();
+</script>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"], card=tok["card"],
+                         red=red, yellow=yellow, green=green)
+    return _sig_wrap(
+        "the 8 elastic components",
+        "Simplified, working versions of the 8 components from the post: download/upload, analog stick, indicator, buttons, signal buttons, tabs, date picker, radios.",
+        inner, tok)
+
+
+def _sig_guanmo_04(tok):
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.sig-mcell { text-align: center; font-size: 13px; color: $dim; padding: 16px 8px; }
+.sig-mcell > div { margin-top: 10px; min-height: 72px; display: flex; align-items: center; justify-content: center; }
+.sig-ring { position: relative; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient($el 0%, $faint 0%); cursor: pointer; }
+.sig-ring span { position: absolute; inset: 6px; border-radius: 50%; background: $card; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: $el; }
+.sig-plane { font-size: 32px; display: inline-block; cursor: pointer; color: $el; transition: transform .5s ease-in, opacity .5s ease-in; }
+.sig-plane.fly { transform: translate(70px, -50px) rotate(20deg); opacity: 0; }
+.sig-swipe { position: relative; width: 150px; height: 44px; border-radius: 9999px; background: $faint; overflow: hidden; touch-action: none; }
+.sig-swipe .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; background: $el; border-radius: 9999px; }
+.sig-swipe .sig-thumb { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: $el; color: $bg; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: grab; }
+.sig-swipe .sig-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: $el; pointer-events: none; }
+.sig-book { width: 26px; height: 36px; background: transparent; border: 2px solid $el; border-top: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); cursor: pointer; margin: 0 auto; }
+.sig-book.on { background: $el; }
+.sig-check { text-align: left; display: inline-block; }
+.sig-check button { display: block; border: none; background: transparent; color: $el; font-size: 15px; cursor: pointer; padding: 2px 0; }
+.sig-check button .sig-tick { display: inline-block; width: 18px; color: $el; opacity: 0; transform: scale(0.5); transition: all .2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-check button.on .sig-tick { opacity: 1; transform: scale(1); }
+.sig-string { width: 150px; height: 44px; position: relative; cursor: grab; touch-action: none; }
+.sig-string .sig-line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: $el; }
+.sig-string .sig-knob { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: $el; }
+.sig-string .sig-knob.spring { transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+</style>
+<div class="sig-mgrid">
+  <div class="sig-mcell">Download Ring — click to download
+    <div><div class="sig-ring" id="sig-ring" title="Download"><span id="sig-ring-label">↓</span></div></div>
+  </div>
+  <div class="sig-mcell">Paper Plane — click to send
+    <div><span class="sig-plane" id="sig-plane" title="Send">✈</span></div>
+  </div>
+  <div class="sig-mcell">Swipe Confirm — drag to confirm
+    <div><div class="sig-swipe" id="sig-swipe"><div class="sig-fill" id="sig-swipe-fill"></div><span class="sig-label" id="sig-swipe-label">Swipe to confirm</span><div class="sig-thumb" id="sig-swipe-thumb">→</div></div></div>
+  </div>
+  <div class="sig-mcell">Bookmark — click to save
+    <div><div class="sig-book" id="sig-book" title="Bookmark"></div></div>
+  </div>
+  <div class="sig-mcell">Checklist — click to check
+    <div><span class="sig-check">
+      <button type="button"><span class="sig-tick">✓</span> Pack the bag</button>
+      <button type="button"><span class="sig-tick">✓</span> Book the ticket</button>
+      <button type="button"><span class="sig-tick">✓</span> Set the alarm</button>
+    </span></div>
+  </div>
+  <div class="sig-mcell">Elastic String — pull it down
+    <div><div class="sig-string" id="sig-string"><div class="sig-line"></div><div class="sig-knob spring" id="sig-string-knob"></div></div></div>
+  </div>
+</div>
+<script>
+(function () {
+  var ring = document.getElementById('sig-ring');
+  var label = document.getElementById('sig-ring-label');
+  ring.addEventListener('click', function () {
+    if (ring.dataset.busy) { return; }
+    ring.dataset.busy = '1';
+    var p = 0;
+    label.textContent = '0%';
+    var t = setInterval(function () {
+      p += 4;
+      if (p >= 100) { p = 100; clearInterval(t); label.textContent = '✓'; delete ring.dataset.busy; }
+      else { label.textContent = p + '%'; }
+      ring.style.background = 'conic-gradient($el ' + p + '%, $faint ' + p + '%)';
+    }, 40);
+  });
+  var plane = document.getElementById('sig-plane');
+  plane.addEventListener('click', function () {
+    plane.classList.add('fly');
+    setTimeout(function () { plane.classList.remove('fly'); }, 900);
+  });
+  var swipe = document.getElementById('sig-swipe');
+  var thumb = document.getElementById('sig-swipe-thumb');
+  var fill = document.getElementById('sig-swipe-fill');
+  var slabel = document.getElementById('sig-swipe-label');
+  var swiping = false;
+  function swipeMove(e) {
+    var r = swipe.getBoundingClientRect();
+    var x = Math.max(0, Math.min(r.width - 44, e.clientX - r.left - 22));
+    thumb.style.left = x + 'px';
+    fill.style.width = (x + 44) + 'px';
+    if (x >= r.width - 44) { slabel.textContent = '✓ Confirmed'; thumb.textContent = '✓'; }
+  }
+  thumb.addEventListener('pointerdown', function (e) { swiping = true; thumb.setPointerCapture(e.pointerId); });
+  thumb.addEventListener('pointermove', function (e) { if (swiping) { swipeMove(e); } });
+  thumb.addEventListener('pointerup', function () {
+    swiping = false;
+    if (slabel.textContent.indexOf('Confirmed') === -1) { thumb.style.left = '0px'; fill.style.width = '44px'; }
+  });
+  document.getElementById('sig-book').addEventListener('click', function () { this.classList.toggle('on'); });
+  document.querySelectorAll('.sig-check button').forEach(function (b) {
+    b.addEventListener('click', function () { b.classList.toggle('on'); });
+  });
+  var str = document.getElementById('sig-string');
+  var knob = document.getElementById('sig-string-knob');
+  var pulling = false;
+  str.addEventListener('pointerdown', function (e) { pulling = true; knob.classList.remove('spring'); });
+  window.addEventListener('pointermove', function (e) {
+    if (!pulling) { return; }
+    var r = str.getBoundingClientRect();
+    var dy = Math.max(0, Math.min(30, e.clientY - (r.top + r.height / 2)));
+    knob.style.transform = 'translateY(' + dy + 'px)';
+  });
+  window.addEventListener('pointerup', function () {
+    if (!pulling) { return; }
+    pulling = false;
+    knob.classList.add('spring');
+    knob.style.transform = 'translateY(0)';
+  });
+})();
+</script>""").substitute(el=el, faint=faint, dim=dim, card=tok["card"], bg=tok["bg"])
+    return _sig_wrap(
+        "six micro-interactions from episode 04",
+        "Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, and Elastic String — each one a physical metaphor, monochrome, elastic easing.",
+        inner, tok)
+
+
+def _sig_guanmo_05(tok):
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    card = tok["card"]
+    inner = Template("""<style>
+.sig-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.sig-mcell { text-align: center; font-size: 13px; color: $dim; padding: 16px 8px; }
+.sig-mcell > div { margin-top: 10px; min-height: 72px; display: flex; align-items: center; justify-content: center; }
+.sig-lamp { cursor: pointer; }
+.sig-lamp .sig-bulb { width: 44px; height: 44px; border-radius: 50%; background: $faint; margin: 0 auto; transition: all .4s; }
+.sig-lamp .sig-cord { width: 2px; height: 26px; background: $el; margin: 0 auto; }
+.sig-lamp.on .sig-bulb { background: $el; box-shadow: 0 0 24px 8px rgba(255,255,255,.45); }
+.sig-mag { padding: 12px 22px; border-radius: 9999px; border: 2px solid $el; background: transparent; color: $el; font-weight: 700; cursor: pointer; transition: transform .15s ease-out; }
+.sig-eclipse { position: relative; width: 64px; height: 64px; }
+.sig-eclipse .sig-moon { position: absolute; inset: 0; border-radius: 50%; background: $el; }
+.sig-eclipse .sig-shadow { position: absolute; inset: 0; border-radius: 50%; background: $card; animation: sig-eclipse 4s ease-in-out infinite; }
+@keyframes sig-eclipse { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(0); } }
+.sig-orbit { position: relative; width: 72px; height: 72px; margin: 0 auto; }
+.sig-orbit .sig-centre { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: $faint; }
+.sig-orbit .sig-ring { position: absolute; inset: 0; animation: sig-spin 3s linear infinite; }
+.sig-orbit .sig-ring i { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+@keyframes sig-spin { to { transform: rotate(360deg); } }
+.sig-orb { width: 48px; height: 48px; border-radius: 50%; background: $el; animation: sig-breathe 3s ease-in-out infinite; }
+@keyframes sig-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.25); } 50% { transform: scale(1.15); box-shadow: 0 0 28px 10px rgba(255,255,255,.3); } }
+.sig-hold { position: relative; width: 150px; height: 44px; border-radius: 9999px; border: 2px solid $el; background: transparent; color: $el; font-weight: 700; cursor: pointer; overflow: hidden; touch-action: none; }
+.sig-hold .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: $el; opacity: .25; }
+.sig-hold span { position: relative; }
+</style>
+<div class="sig-mgrid">
+  <div class="sig-mcell">Pull Cord Lamp — pull the cord
+    <div><div class="sig-lamp" id="sig-lamp"><div class="sig-bulb"></div><div class="sig-cord"></div><div style="font-size:12px;">pull</div></div></div>
+  </div>
+  <div class="sig-mcell">Magnetic Button — move your cursor near
+    <div><button class="sig-mag" type="button" id="sig-mag">Follow me</button></div>
+  </div>
+  <div class="sig-mcell">Eclipse — the moon, covered and uncovered
+    <div><div class="sig-eclipse"><div class="sig-moon"></div><div class="sig-shadow"></div></div></div>
+  </div>
+  <div class="sig-mcell">Hue Orbit — the one colour exception
+    <div><div class="sig-orbit"><div class="sig-centre"></div><div class="sig-ring"><i style="background: red;"></i></div><div class="sig-ring" style="animation-duration: 4.5s;"><i style="background: gold;"></i></div><div class="sig-ring" style="animation-duration: 6s;"><i style="background: dodgerblue;"></i></div></div></div>
+  </div>
+  <div class="sig-mcell">Breath Orb — glowing as it breathes
+    <div><div class="sig-orb"></div></div>
+  </div>
+  <div class="sig-mcell">Hold to Confirm — hold to delete
+    <div><button class="sig-hold" type="button" id="sig-hold"><div class="sig-fill" id="sig-hold-fill"></div><span id="sig-hold-label">Hold to delete</span></button></div>
+  </div>
+</div>
+<script>
+(function () {
+  document.getElementById('sig-lamp').addEventListener('click', function () { this.classList.toggle('on'); });
+  var mag = document.getElementById('sig-mag');
+  var cell = mag.parentElement;
+  cell.addEventListener('mousemove', function (e) {
+    var r = mag.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
+    var dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
+    mag.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  });
+  cell.addEventListener('mouseleave', function () { mag.style.transform = 'translate(0,0)'; });
+  var hold = document.getElementById('sig-hold');
+  var fill = document.getElementById('sig-hold-fill');
+  var hlabel = document.getElementById('sig-hold-label');
+  var p = 0, timer = null, done = false;
+  hold.addEventListener('pointerdown', function () {
+    if (done) { return; }
+    timer = setInterval(function () {
+      p += 2;
+      fill.style.width = p + '%';
+      if (p >= 100) { clearInterval(timer); done = true; hlabel.textContent = '✓ Deleted'; }
+    }, 20);
+  });
+  ['pointerup', 'pointerleave'].forEach(function (ev) {
+    hold.addEventListener(ev, function () {
+      if (done) { return; }
+      clearInterval(timer);
+      p = 0;
+      fill.style.width = '0%';
+    });
+  });
+})();
+</script>""").substitute(el=el, faint=faint, dim=dim, card=card)
+    return _sig_wrap(
+        "six micro-interactions from episode 05",
+        "Pull Cord Lamp, Magnetic Button, Eclipse, Hue Orbit, Breath Orb, and Hold to Confirm — gravity and light, small deformation, quiet surprise.",
+        inner, tok)
+
+
+def _sig_character_animations(tok):
+    el = tok["element"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-stage { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.sig-creature { width: 120px; text-align: center; font-size: 13px; color: $dim; padding: 12px 4px; }
+.sig-creature .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
+.sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
+@keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
+.sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
+.sig-dance span { display: inline-block; animation: sig-jump 0.7s ease-in-out 0s infinite; }
+@keyframes sig-jump { 0%, 20% { translate: 0 0; } 50% { translate: 0 -30%; } 80%, 100% { translate: 0 0; } 0% { scale: 1 1; } 20% { scale: 1.08 0.9; } 50% { scale: 1 1.1; } 80% { scale: 1.08 0.9; } 100% { scale: 1 1; } }
+@keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
+.sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: $el; animation: sig-gag-in 2.4s ease-in-out infinite; }
+@keyframes sig-gag-in { 0% { transform: translateX(200%) rotate(0deg); } 40% { transform: translateX(0) rotate(-140deg); } 55% { transform: translateX(0) rotate(-10deg); } 80%, 100% { transform: translateX(0) rotate(-10deg); } }
+.sig-jelly { animation: sig-float 2s ease-in-out infinite; }
+@keyframes sig-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+</style>
+<div class="sig-stage">
+  <div class="sig-creature"><span class="sig-emoji sig-fish">🐟</span><br>Fish flopping — 0.6s flop</div>
+  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🦐</span></span><br>Shrimp dance — jump + rotate</div>
+  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🎧</span></span><br>Shrimp rhythm — same dance, headphones</div>
+  <div class="sig-creature"><span class="sig-gag"></span><br>Cycling gag — slides in, tips over, キキーッ</div>
+  <div class="sig-creature"><span class="sig-emoji sig-jelly">🪼</span><br>Jellyfish floating</div>
+</div>
+<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s.</p>""").substitute(el=el, dim=dim)
+    return _sig_wrap(
+        "the creatures, dancing",
+        "Fish, shrimp, headphones, a sliding block, and a jellyfish — each on the keyframes quoted in the post. The jellyfish is listed only as described in the collection; no detail is invented for it.",
+        inner, tok)
+
+
+def _sig_keyframes(tok):
+    el = tok["element"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-kf { margin-bottom: 16px; }
+.sig-kf .sig-kf-label { font-size: 13px; color: $dim; margin-bottom: 6px; }
+.sig-kf .sig-track { position: relative; height: 28px; border-radius: 9999px; background: $faint; overflow: hidden; }
+.sig-kf .sig-ball { position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: $el; }
+.sig-kf1 .sig-ball { animation: sig-kf1 2.4s ease-in-out infinite; }
+@keyframes sig-kf1 { 0% { left: 0; } 30% { left: 60%; } 70% { left: 60%; } 100% { left: calc(100% - 20px); } }
+.sig-kf2 .sig-ball { animation: sig-kf2 2.4s ease-in-out infinite; }
+@keyframes sig-kf2 { 0% { left: 0; } 60% { left: 85%; } 100% { left: calc(100% - 20px); } }
+.sig-kf3 .sig-ball { animation: sig-kf3 2.4s ease-in-out infinite; }
+@keyframes sig-kf3 { 0% { left: 0; } 50% { left: 40%; } 75% { left: 75%; } 100% { left: calc(100% - 20px); } }
+.sig-kf4 .sig-ball { animation: sig-kf4 2.4s ease-in-out infinite; }
+@keyframes sig-kf4 { 0% { left: 0; } 50% { left: 45%; } 75% { left: 70%; } 100% { left: calc(100% - 20px); } }
+</style>
+<div class="sig-kf sig-kf1"><div class="sig-kf-label">01 · from, 30%, 70%, to — quick move, long hold, quick settle</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf2"><div class="sig-kf-label">02 · from, 60%, to — most of the change early, then a slow finish</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf3"><div class="sig-kf-label">03 · from, to, 50%, 75% — endpoints first, two late stops</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf4"><div class="sig-kf-label">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><div class="sig-ball"></div></div></div>""").substitute(el=el, dim=dim, faint=tok["faint"])
+    return _sig_wrap(
+        "four keyframe layouts, felt",
+        "The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels.",
+        inner, tok)
+
+
+def _sig_ultra(tok):
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    card = tok["card"]
+    inner = Template("""<style>
+.sig-editor { display: flex; border: 1px solid $faint; border-radius: 12px; overflow: hidden; }
+.sig-code { flex: 1; background: $card; color: $el; font-family: ui-monospace, monospace; font-size: 13px; padding: 16px; margin: 0; white-space: pre-wrap; }
+.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; }
+.sig-logo { font-size: 56px; font-weight: 900; color: $el; line-height: 1; animation: sig-squash 1.2s ease-in-out infinite; }
+.sig-logo-sub { font-size: 14px; color: $dim; margin-top: 6px; }
+@keyframes sig-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.15, 0.85); } 55% { transform: scale(0.95, 1.1); } 75% { transform: scale(1.05, 0.95); } }
+.sig-timeline { position: relative; height: 32px; background: $card; border: 1px solid $faint; border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; }
+.sig-timeline .sig-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: $el; animation: sig-play 2.4s linear infinite; }
+@keyframes sig-play { from { left: 0; } to { left: 100%; } }
+.sig-timeline .sig-mark { position: absolute; top: 4px; font-size: 11px; color: $dim; }
+</style>
+<div class="sig-editor">
+  <pre class="sig-code">.logo {
+  animation: bounce
+    1.2s ease-in-out infinite;
+}
+@keyframes bounce {
+  30% { transform: scale(1.15, 0.85); }
+  55% { transform: scale(0.95, 1.1); }
+}</pre>
+  <div class="sig-stage"><div class="sig-logo">m</div><div class="sig-logo-sub">comimi</div></div>
+</div>
+<div class="sig-timeline"><span class="sig-mark" style="left: 8px;">0%</span><span class="sig-mark" style="left: 50%;">50%</span><span class="sig-mark" style="right: 8px;">100%</span><div class="sig-playhead"></div></div>
+<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot.</p>""").substitute(el=el, faint=faint, dim=dim, card=card)
+    return _sig_wrap(
+        "the Ultra CSS Animation editor, in miniature",
+        "Code pane left, live preview centre with the bouncing comimi logo, timeline at the bottom — the layout of the author's tool.",
+        inner, tok)
+
+
+def _sig_ui_transitions(tok):
+    blue = tok["colors"].get("accent-blue", tok["accent"])
+    el = tok["element"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-morph { width: 64px; height: 64px; border-radius: 50%; border: none; background: $blue; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer; transition: transform .3s ease; }
+.sig-morph:active { transform: scale(0.9); }
+</style>
+<div style="text-align: center;">
+  <button class="sig-morph" type="button" id="sig-morph" aria-label="Menu button">•</button>
+  <p style="font-size: 13px; color: $dim;">Menu button: one dot becomes an X, then three dots. Click to morph — the shape changes, it never swaps.</p>
+</div>
+<script>
+(function () {
+  var states = ['•', '✕', '•••'];
+  var i = 0;
+  document.getElementById('sig-morph').addEventListener('click', function () {
+    i = (i + 1) % states.length;
+    this.textContent = states[i];
+  });
+})();
+</script>""").substitute(blue=blue, dim=dim)
+    return _sig_wrap(
+        "one icon morphing into another",
+        "Morph, do not swap: the old state and the new state are the same shape, mid-change.",
+        inner, tok)
+
+
+def _sig_expressive_ui(tok):
+    pink = tok["colors"].get("heart-pink", tok["accent"])
+    el = tok["element"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-heart-wrap { position: relative; text-align: center; min-height: 120px; }
+.sig-heart { font-size: 64px; line-height: 1; background: none; border: none; cursor: pointer; color: $el; transition: transform .2s; }
+.sig-heart.liked { color: $pink; animation: sig-pop .4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes sig-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.sig-mini-heart { position: absolute; font-size: 18px; color: $pink; animation: sig-float-up 1s ease-out forwards; pointer-events: none; }
+@keyframes sig-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-56px); opacity: 0; } }
+</style>
+<div class="sig-heart-wrap" id="sig-heart-wrap">
+  <button class="sig-heart" type="button" id="sig-heart" aria-label="Like">♡</button>
+  <p style="font-size: 13px; color: $dim;">Like: the heart fills pink and small hearts float up. Click it.</p>
+</div>
+<script>
+document.getElementById('sig-heart').addEventListener('click', function () {
+  var liked = this.classList.toggle('liked');
+  this.textContent = liked ? '♥' : '♡';
+  if (!liked) { return; }
+  var wrap = document.getElementById('sig-heart-wrap');
+  for (var i = 0; i < 3; i++) {
+    var h = document.createElement('span');
+    h.className = 'sig-mini-heart';
+    h.textContent = '♥';
+    h.style.left = (42 + i * 8) + '%';
+    h.style.top = '20px';
+    wrap.appendChild(h);
+    (function (el) { setTimeout(function () { el.remove(); }, 1000); })(h);
+  }
+});
+</script>""").substitute(pink=pink, el=el, dim=dim)
+    return _sig_wrap(
+        "feelings as motion",
+        "Love is a heart filling and small hearts floating up — one motion per feeling, pink for love only.",
+        inner, tok)
+
+
+def _sig_moving_ui(tok):
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-panel { max-width: 420px; margin: 0 auto; text-align: left; }
+.sig-panel .sig-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid $faint; animation: sig-row-in .4s ease-out both; }
+.sig-panel .sig-row:nth-child(2) { animation-delay: .1s; }
+.sig-panel .sig-row:nth-child(3) { animation-delay: .2s; }
+.sig-panel .sig-row:nth-child(4) { animation-delay: .3s; }
+@keyframes sig-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.sig-panel .sig-title { font-weight: 700; color: $el; padding: 4px 4px 12px; animation: sig-row-in .4s ease-out both; }
+.sig-panel .sig-bunny { font-size: 13px; color: $dim; padding: 0 4px 8px; animation: sig-load 2.4s ease-out both; }
+@keyframes sig-load { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+.sig-panel select { border: 1px solid $faint; border-radius: 8px; padding: 6px 8px; background: transparent; color: $el; font: inherit; }
+.sig-panel input[type="range"] { width: 140px; accent-color: $el; }
+.sig-panel .sig-action { display: block; margin: 16px auto 0; padding: 12px 28px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; }
+.sig-panel .sig-action:active { transform: scale(0.95); }
+</style>
+<div class="sig-panel">
+  <div class="sig-bunny">🐰 読み込み中…</div>
+  <div class="sig-title">モノクロ世界にようこそ</div>
+  <div class="sig-row"><span>言語</span><select><option>日本語</option><option>English</option></select></div>
+  <div class="sig-row"><span>表示あり</span><span>ON</span></div>
+  <div class="sig-row"><span>自動再生の秒数</span><span><input type="range" min="1" max="30" value="10"> 10秒</span></div>
+  <button class="sig-action" type="button">自動再生を開始</button>
+</div>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"])
+    return _sig_wrap(
+        "a settings panel that moves just the right amount",
+        "Rows slide in one by one, the bunny handles loading, and exactly one black pill sits at the bottom.",
+        inner, tok)
+
+
+def _sig_character_ui(tok):
+    brown = tok["colors"].get("character-brown", tok["accent"])
+    el = tok["element"]
+    faint = tok["faint"]
+    dim = tok["dim"]
+    inner = Template("""<style>
+.sig-progress { position: relative; height: 12px; border-radius: 9999px; background: $faint; margin: 40px 8px 8px; }
+.sig-progress .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 9999px; background: $brown; transition: width .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-progress .sig-cat { position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; line-height: 1; transition: left .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-bubble { text-align: center; font-size: 14px; color: $el; margin: 8px 0 16px; }
+.sig-stamp-btn { display: block; margin: 0 auto; padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; }
+.sig-stamp-btn:active { transform: scale(0.92); }
+.sig-stamp { text-align: center; font-size: 44px; margin-top: 12px; opacity: 0; }
+.sig-stamp.show { opacity: 1; animation: sig-stamp-in .3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes sig-stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sig-stamp-word { text-align: center; font-size: 13px; color: $dim; }
+</style>
+<div>
+  <div class="sig-progress"><div class="sig-fill" id="sig-prog-fill"></div><span class="sig-cat" id="sig-prog-cat">🐱</span></div>
+  <div class="sig-bubble" id="sig-prog-bubble">読み込み中…</div>
+  <div style="text-align: center;"><button class="sig-stamp-btn" type="button" id="sig-prog-next">進む</button></div>
+  <div style="text-align: center; margin-top: 20px;"><button class="sig-stamp-btn" type="button" id="sig-stamp-btn">スタンプ</button></div>
+  <div class="sig-stamp" id="sig-stamp">🐱</div>
+  <div class="sig-stamp-word" id="sig-stamp-word"></div>
+</div>
+<script>
+(function () {
+  var p = 0;
+  var fill = document.getElementById('sig-prog-fill');
+  var cat = document.getElementById('sig-prog-cat');
+  var bubble = document.getElementById('sig-prog-bubble');
+  document.getElementById('sig-prog-next').addEventListener('click', function () {
+    p = Math.min(100, p + 25);
+    fill.style.width = p + '%';
+    cat.style.left = p + '%';
+    bubble.textContent = p >= 100 ? 'できた！' : '読み込み中… ' + p + '%';
+  });
+  document.getElementById('sig-stamp-btn').addEventListener('click', function () {
+    var s = document.getElementById('sig-stamp');
+    s.classList.remove('show');
+    void s.offsetWidth;
+    s.classList.add('show');
+    document.getElementById('sig-stamp-word').textContent = 'だら〜ん';
+  });
+})();
+</script>""").substitute(brown=brown, el=el, faint=faint, dim=dim, bg=tok["bg"])
+    return _sig_wrap(
+        "the character is the control",
+        "The cat is the progress knob: it slides along the track and says how far it got. The stamp lands with a squash.",
+        inner, tok)
+
+
+SIGNATURES = {
+    "yu1dot-like-button": _sig_like_button,
+    "yu1dot-press-mechanisms": _sig_press_mechanisms,
+    "yu1dot-elastic-ui": _sig_elastic_ui,
+    "guanmo-ui-moments-04": _sig_guanmo_04,
+    "guanmo-ui-moments-05": _sig_guanmo_05,
+    "yu1dot-character-animations": _sig_character_animations,
+    "yu1dot-keyframes": _sig_keyframes,
+    "yu1dot-ultra-css-animation": _sig_ultra,
+    "yu1dot-ui-transitions": _sig_ui_transitions,
+    "yu1dot-expressive-ui": _sig_expressive_ui,
+    "yu1dot-moving-ui": _sig_moving_ui,
+    "yu1dot-character-ui": _sig_character_ui,
+}
+
+
 def build_page(slug, name, kind, tier, mode, group, mood, fm):
     tok = resolve_tokens(fm)
     source = fm.get("source", "")
@@ -329,6 +1094,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         for k, v in tok["colors"].items()
     )
     token_values = list(tok["colors"].values())
+    signature = SIGNATURES.get(slug, lambda t: "")(tok)
 
     return PAGE_TEMPLATE.format(
         name=html.escape(name),
@@ -344,6 +1110,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         dim=tok["dim"],
         faint=tok["faint"],
         accent=tok["accent"],
+        text_on_accent=tok["text_on_accent"],
         text=tok["text"],
         text_on_card=tok["text_on_card"],
         title_size=tok["title_size"],
@@ -357,6 +1124,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         hero_style=hero_style,
         hero_text_color=hero_text_color,
         hero_btn_secondary=hero_btn_secondary,
+        signature=signature,
         btn_transition=btn_transition,
         btn_active=btn_active,
         btn_hover=btn_hover,

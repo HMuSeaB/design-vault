@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .btn-primary { background: #9E8567; color: #FFFFFF; }
+  .btn-primary { background: #9E8567; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #9E8567; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F3F3F3; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #9E8567; color: #FFFFFF; border-color: #9E8567; }
+  .pill.accent { background: #9E8567; color: #111111; border-color: #9E8567; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,52 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: the character is the control</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">The cat is the progress knob: it slides along the track and says how far it got. The stamp lands with a squash.</p>
+    <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-progress { position: relative; height: 12px; border-radius: 9999px; background: #D9D9D9; margin: 40px 8px 8px; }
+.sig-progress .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 9999px; background: #9E8567; transition: width .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-progress .sig-cat { position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; line-height: 1; transition: left .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-bubble { text-align: center; font-size: 14px; color: #111111; margin: 8px 0 16px; }
+.sig-stamp-btn { display: block; margin: 0 auto; padding: 10px 20px; border-radius: 9999px; border: none; background: #111111; color: #FFFFFF; font-weight: 700; cursor: pointer; }
+.sig-stamp-btn:active { transform: scale(0.92); }
+.sig-stamp { text-align: center; font-size: 44px; margin-top: 12px; opacity: 0; }
+.sig-stamp.show { opacity: 1; animation: sig-stamp-in .3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes sig-stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.sig-stamp-word { text-align: center; font-size: 13px; color: #9A9A9A; }
+</style>
+<div>
+  <div class="sig-progress"><div class="sig-fill" id="sig-prog-fill"></div><span class="sig-cat" id="sig-prog-cat">🐱</span></div>
+  <div class="sig-bubble" id="sig-prog-bubble">読み込み中…</div>
+  <div style="text-align: center;"><button class="sig-stamp-btn" type="button" id="sig-prog-next">進む</button></div>
+  <div style="text-align: center; margin-top: 20px;"><button class="sig-stamp-btn" type="button" id="sig-stamp-btn">スタンプ</button></div>
+  <div class="sig-stamp" id="sig-stamp">🐱</div>
+  <div class="sig-stamp-word" id="sig-stamp-word"></div>
+</div>
+<script>
+(function () {
+  var p = 0;
+  var fill = document.getElementById('sig-prog-fill');
+  var cat = document.getElementById('sig-prog-cat');
+  var bubble = document.getElementById('sig-prog-bubble');
+  document.getElementById('sig-prog-next').addEventListener('click', function () {
+    p = Math.min(100, p + 25);
+    fill.style.width = p + '%';
+    cat.style.left = p + '%';
+    bubble.textContent = p >= 100 ? 'できた！' : '読み込み中… ' + p + '%';
+  });
+  document.getElementById('sig-stamp-btn').addEventListener('click', function () {
+    var s = document.getElementById('sig-stamp');
+    s.classList.remove('show');
+    void s.offsetWidth;
+    s.classList.add('show');
+    document.getElementById('sig-stamp-word').textContent = 'だら〜ん';
+  });
+})();
+</script></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

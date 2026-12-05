@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .btn-primary { background: #FFFFFF; color: #FFFFFF; }
+  .btn-primary { background: #FFFFFF; color: #111111; }
   .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #555555; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #FFFFFF; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #111111; color: #FFFFFF; border: 1px solid #555555; }
-  .pill.accent { background: #FFFFFF; color: #FFFFFF; border-color: #FFFFFF; }
+  .pill.accent { background: #FFFFFF; color: #111111; border-color: #FFFFFF; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
   .card { background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,119 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: six micro-interactions from episode 04</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, and Elastic String — each one a physical metaphor, monochrome, elastic easing.</p>
+    <div style="background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px;"><style>
+.sig-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.sig-mcell { text-align: center; font-size: 13px; color: #9A9A9A; padding: 16px 8px; }
+.sig-mcell > div { margin-top: 10px; min-height: 72px; display: flex; align-items: center; justify-content: center; }
+.sig-ring { position: relative; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(#FFFFFF 0%, #555555 0%); cursor: pointer; }
+.sig-ring span { position: absolute; inset: 6px; border-radius: 50%; background: #111111; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; color: #FFFFFF; }
+.sig-plane { font-size: 32px; display: inline-block; cursor: pointer; color: #FFFFFF; transition: transform .5s ease-in, opacity .5s ease-in; }
+.sig-plane.fly { transform: translate(70px, -50px) rotate(20deg); opacity: 0; }
+.sig-swipe { position: relative; width: 150px; height: 44px; border-radius: 9999px; background: #555555; overflow: hidden; touch-action: none; }
+.sig-swipe .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 44px; background: #FFFFFF; border-radius: 9999px; }
+.sig-swipe .sig-thumb { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; color: #000000; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: grab; }
+.sig-swipe .sig-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #FFFFFF; pointer-events: none; }
+.sig-book { width: 26px; height: 36px; background: transparent; border: 2px solid #FFFFFF; border-top: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); cursor: pointer; margin: 0 auto; }
+.sig-book.on { background: #FFFFFF; }
+.sig-check { text-align: left; display: inline-block; }
+.sig-check button { display: block; border: none; background: transparent; color: #FFFFFF; font-size: 15px; cursor: pointer; padding: 2px 0; }
+.sig-check button .sig-tick { display: inline-block; width: 18px; color: #FFFFFF; opacity: 0; transform: scale(0.5); transition: all .2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-check button.on .sig-tick { opacity: 1; transform: scale(1); }
+.sig-string { width: 150px; height: 44px; position: relative; cursor: grab; touch-action: none; }
+.sig-string .sig-line { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: #FFFFFF; }
+.sig-string .sig-knob { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #FFFFFF; }
+.sig-string .sig-knob.spring { transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+</style>
+<div class="sig-mgrid">
+  <div class="sig-mcell">Download Ring — click to download
+    <div><div class="sig-ring" id="sig-ring" title="Download"><span id="sig-ring-label">↓</span></div></div>
+  </div>
+  <div class="sig-mcell">Paper Plane — click to send
+    <div><span class="sig-plane" id="sig-plane" title="Send">✈</span></div>
+  </div>
+  <div class="sig-mcell">Swipe Confirm — drag to confirm
+    <div><div class="sig-swipe" id="sig-swipe"><div class="sig-fill" id="sig-swipe-fill"></div><span class="sig-label" id="sig-swipe-label">Swipe to confirm</span><div class="sig-thumb" id="sig-swipe-thumb">→</div></div></div>
+  </div>
+  <div class="sig-mcell">Bookmark — click to save
+    <div><div class="sig-book" id="sig-book" title="Bookmark"></div></div>
+  </div>
+  <div class="sig-mcell">Checklist — click to check
+    <div><span class="sig-check">
+      <button type="button"><span class="sig-tick">✓</span> Pack the bag</button>
+      <button type="button"><span class="sig-tick">✓</span> Book the ticket</button>
+      <button type="button"><span class="sig-tick">✓</span> Set the alarm</button>
+    </span></div>
+  </div>
+  <div class="sig-mcell">Elastic String — pull it down
+    <div><div class="sig-string" id="sig-string"><div class="sig-line"></div><div class="sig-knob spring" id="sig-string-knob"></div></div></div>
+  </div>
+</div>
+<script>
+(function () {
+  var ring = document.getElementById('sig-ring');
+  var label = document.getElementById('sig-ring-label');
+  ring.addEventListener('click', function () {
+    if (ring.dataset.busy) { return; }
+    ring.dataset.busy = '1';
+    var p = 0;
+    label.textContent = '0%';
+    var t = setInterval(function () {
+      p += 4;
+      if (p >= 100) { p = 100; clearInterval(t); label.textContent = '✓'; delete ring.dataset.busy; }
+      else { label.textContent = p + '%'; }
+      ring.style.background = 'conic-gradient(#FFFFFF ' + p + '%, #555555 ' + p + '%)';
+    }, 40);
+  });
+  var plane = document.getElementById('sig-plane');
+  plane.addEventListener('click', function () {
+    plane.classList.add('fly');
+    setTimeout(function () { plane.classList.remove('fly'); }, 900);
+  });
+  var swipe = document.getElementById('sig-swipe');
+  var thumb = document.getElementById('sig-swipe-thumb');
+  var fill = document.getElementById('sig-swipe-fill');
+  var slabel = document.getElementById('sig-swipe-label');
+  var swiping = false;
+  function swipeMove(e) {
+    var r = swipe.getBoundingClientRect();
+    var x = Math.max(0, Math.min(r.width - 44, e.clientX - r.left - 22));
+    thumb.style.left = x + 'px';
+    fill.style.width = (x + 44) + 'px';
+    if (x >= r.width - 44) { slabel.textContent = '✓ Confirmed'; thumb.textContent = '✓'; }
+  }
+  thumb.addEventListener('pointerdown', function (e) { swiping = true; thumb.setPointerCapture(e.pointerId); });
+  thumb.addEventListener('pointermove', function (e) { if (swiping) { swipeMove(e); } });
+  thumb.addEventListener('pointerup', function () {
+    swiping = false;
+    if (slabel.textContent.indexOf('Confirmed') === -1) { thumb.style.left = '0px'; fill.style.width = '44px'; }
+  });
+  document.getElementById('sig-book').addEventListener('click', function () { this.classList.toggle('on'); });
+  document.querySelectorAll('.sig-check button').forEach(function (b) {
+    b.addEventListener('click', function () { b.classList.toggle('on'); });
+  });
+  var str = document.getElementById('sig-string');
+  var knob = document.getElementById('sig-string-knob');
+  var pulling = false;
+  str.addEventListener('pointerdown', function (e) { pulling = true; knob.classList.remove('spring'); });
+  window.addEventListener('pointermove', function (e) {
+    if (!pulling) { return; }
+    var r = str.getBoundingClientRect();
+    var dy = Math.max(0, Math.min(30, e.clientY - (r.top + r.height / 2)));
+    knob.style.transform = 'translateY(' + dy + 'px)';
+  });
+  window.addEventListener('pointerup', function () {
+    if (!pulling) { return; }
+    pulling = false;
+    knob.classList.add('spring');
+    knob.style.transform = 'translateY(0)';
+  });
+})();
+</script></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

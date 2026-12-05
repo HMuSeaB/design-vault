@@ -33,7 +33,7 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #2E4EEF; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F3F3F3; color: #111111; border: 1px solid #D9D9D9; }
   .pill.accent { background: #2E4EEF; color: #FFFFFF; border-color: #2E4EEF; }
@@ -68,6 +68,29 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: one icon morphing into another</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Morph, do not swap: the old state and the new state are the same shape, mid-change.</p>
+    <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-morph { width: 64px; height: 64px; border-radius: 50%; border: none; background: #2E4EEF; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer; transition: transform .3s ease; }
+.sig-morph:active { transform: scale(0.9); }
+</style>
+<div style="text-align: center;">
+  <button class="sig-morph" type="button" id="sig-morph" aria-label="Menu button">•</button>
+  <p style="font-size: 13px; color: #9A9A9A;">Menu button: one dot becomes an X, then three dots. Click to morph — the shape changes, it never swaps.</p>
+</div>
+<script>
+(function () {
+  var states = ['•', '✕', '•••'];
+  var i = 0;
+  document.getElementById('sig-morph').addEventListener('click', function () {
+    i = (i + 1) % states.length;
+    this.textContent = states[i];
+  });
+})();
+</script></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

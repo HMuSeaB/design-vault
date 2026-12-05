@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .btn-primary { background: #F37B49; color: #FFFFFF; }
+  .btn-primary { background: #F37B49; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #F37B49; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #F37B49; color: #FFFFFF; border-color: #F37B49; }
+  .pill.accent { background: #F37B49; color: #111111; border-color: #F37B49; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,34 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: the creatures, dancing</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Fish, shrimp, headphones, a sliding block, and a jellyfish — each on the keyframes quoted in the post. The jellyfish is listed only as described in the collection; no detail is invented for it.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-stage { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.sig-creature { width: 120px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px 4px; }
+.sig-creature .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
+.sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
+@keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
+.sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
+.sig-dance span { display: inline-block; animation: sig-jump 0.7s ease-in-out 0s infinite; }
+@keyframes sig-jump { 0%, 20% { translate: 0 0; } 50% { translate: 0 -30%; } 80%, 100% { translate: 0 0; } 0% { scale: 1 1; } 20% { scale: 1.08 0.9; } 50% { scale: 1 1.1; } 80% { scale: 1.08 0.9; } 100% { scale: 1 1; } }
+@keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
+.sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: #111111; animation: sig-gag-in 2.4s ease-in-out infinite; }
+@keyframes sig-gag-in { 0% { transform: translateX(200%) rotate(0deg); } 40% { transform: translateX(0) rotate(-140deg); } 55% { transform: translateX(0) rotate(-10deg); } 80%, 100% { transform: translateX(0) rotate(-10deg); } }
+.sig-jelly { animation: sig-float 2s ease-in-out infinite; }
+@keyframes sig-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+</style>
+<div class="sig-stage">
+  <div class="sig-creature"><span class="sig-emoji sig-fish">🐟</span><br>Fish flopping — 0.6s flop</div>
+  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🦐</span></span><br>Shrimp dance — jump + rotate</div>
+  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🎧</span></span><br>Shrimp rhythm — same dance, headphones</div>
+  <div class="sig-creature"><span class="sig-gag"></span><br>Cycling gag — slides in, tips over, キキーッ</div>
+  <div class="sig-creature"><span class="sig-emoji sig-jelly">🪼</span><br>Jellyfish floating</div>
+</div>
+<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s.</p></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

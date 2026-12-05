@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .btn-primary { background: #FFFFFF; color: #FFFFFF; }
+  .btn-primary { background: #FFFFFF; color: #111111; }
   .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #555555; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #FFFFFF; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #111111; color: #FFFFFF; border: 1px solid #555555; }
-  .pill.accent { background: #FFFFFF; color: #FFFFFF; border-color: #FFFFFF; }
+  .pill.accent { background: #FFFFFF; color: #111111; border-color: #FFFFFF; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
   .card { background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,89 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: six micro-interactions from episode 05</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Pull Cord Lamp, Magnetic Button, Eclipse, Hue Orbit, Breath Orb, and Hold to Confirm — gravity and light, small deformation, quiet surprise.</p>
+    <div style="background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px;"><style>
+.sig-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.sig-mcell { text-align: center; font-size: 13px; color: #9A9A9A; padding: 16px 8px; }
+.sig-mcell > div { margin-top: 10px; min-height: 72px; display: flex; align-items: center; justify-content: center; }
+.sig-lamp { cursor: pointer; }
+.sig-lamp .sig-bulb { width: 44px; height: 44px; border-radius: 50%; background: #555555; margin: 0 auto; transition: all .4s; }
+.sig-lamp .sig-cord { width: 2px; height: 26px; background: #FFFFFF; margin: 0 auto; }
+.sig-lamp.on .sig-bulb { background: #FFFFFF; box-shadow: 0 0 24px 8px rgba(255,255,255,.45); }
+.sig-mag { padding: 12px 22px; border-radius: 9999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-weight: 700; cursor: pointer; transition: transform .15s ease-out; }
+.sig-eclipse { position: relative; width: 64px; height: 64px; }
+.sig-eclipse .sig-moon { position: absolute; inset: 0; border-radius: 50%; background: #FFFFFF; }
+.sig-eclipse .sig-shadow { position: absolute; inset: 0; border-radius: 50%; background: #111111; animation: sig-eclipse 4s ease-in-out infinite; }
+@keyframes sig-eclipse { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(0); } }
+.sig-orbit { position: relative; width: 72px; height: 72px; margin: 0 auto; }
+.sig-orbit .sig-centre { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #555555; }
+.sig-orbit .sig-ring { position: absolute; inset: 0; animation: sig-spin 3s linear infinite; }
+.sig-orbit .sig-ring i { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+@keyframes sig-spin { to { transform: rotate(360deg); } }
+.sig-orb { width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; animation: sig-breathe 3s ease-in-out infinite; }
+@keyframes sig-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.25); } 50% { transform: scale(1.15); box-shadow: 0 0 28px 10px rgba(255,255,255,.3); } }
+.sig-hold { position: relative; width: 150px; height: 44px; border-radius: 9999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-weight: 700; cursor: pointer; overflow: hidden; touch-action: none; }
+.sig-hold .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #FFFFFF; opacity: .25; }
+.sig-hold span { position: relative; }
+</style>
+<div class="sig-mgrid">
+  <div class="sig-mcell">Pull Cord Lamp — pull the cord
+    <div><div class="sig-lamp" id="sig-lamp"><div class="sig-bulb"></div><div class="sig-cord"></div><div style="font-size:12px;">pull</div></div></div>
+  </div>
+  <div class="sig-mcell">Magnetic Button — move your cursor near
+    <div><button class="sig-mag" type="button" id="sig-mag">Follow me</button></div>
+  </div>
+  <div class="sig-mcell">Eclipse — the moon, covered and uncovered
+    <div><div class="sig-eclipse"><div class="sig-moon"></div><div class="sig-shadow"></div></div></div>
+  </div>
+  <div class="sig-mcell">Hue Orbit — the one colour exception
+    <div><div class="sig-orbit"><div class="sig-centre"></div><div class="sig-ring"><i style="background: red;"></i></div><div class="sig-ring" style="animation-duration: 4.5s;"><i style="background: gold;"></i></div><div class="sig-ring" style="animation-duration: 6s;"><i style="background: dodgerblue;"></i></div></div></div>
+  </div>
+  <div class="sig-mcell">Breath Orb — glowing as it breathes
+    <div><div class="sig-orb"></div></div>
+  </div>
+  <div class="sig-mcell">Hold to Confirm — hold to delete
+    <div><button class="sig-hold" type="button" id="sig-hold"><div class="sig-fill" id="sig-hold-fill"></div><span id="sig-hold-label">Hold to delete</span></button></div>
+  </div>
+</div>
+<script>
+(function () {
+  document.getElementById('sig-lamp').addEventListener('click', function () { this.classList.toggle('on'); });
+  var mag = document.getElementById('sig-mag');
+  var cell = mag.parentElement;
+  cell.addEventListener('mousemove', function (e) {
+    var r = mag.getBoundingClientRect();
+    var dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
+    var dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
+    mag.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  });
+  cell.addEventListener('mouseleave', function () { mag.style.transform = 'translate(0,0)'; });
+  var hold = document.getElementById('sig-hold');
+  var fill = document.getElementById('sig-hold-fill');
+  var hlabel = document.getElementById('sig-hold-label');
+  var p = 0, timer = null, done = false;
+  hold.addEventListener('pointerdown', function () {
+    if (done) { return; }
+    timer = setInterval(function () {
+      p += 2;
+      fill.style.width = p + '%';
+      if (p >= 100) { clearInterval(timer); done = true; hlabel.textContent = '✓ Deleted'; }
+    }, 20);
+  });
+  ['pointerup', 'pointerleave'].forEach(function (ev) {
+    hold.addEventListener(ev, function () {
+      if (done) { return; }
+      clearInterval(timer);
+      p = 0;
+      fill.style.width = '0%';
+    });
+  });
+})();
+</script></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

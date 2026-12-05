@@ -33,7 +33,7 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
   .switch input:checked + .track { background: #111111; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FAFAFA; color: #111111; border: 1px solid #D9D9D9; }
   .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
@@ -68,6 +68,29 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: four keyframe layouts, felt</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels.</p>
+    <div style="background: #FAFAFA; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-kf { margin-bottom: 16px; }
+.sig-kf .sig-kf-label { font-size: 13px; color: #9A9A9A; margin-bottom: 6px; }
+.sig-kf .sig-track { position: relative; height: 28px; border-radius: 9999px; background: #D9D9D9; overflow: hidden; }
+.sig-kf .sig-ball { position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: #111111; }
+.sig-kf1 .sig-ball { animation: sig-kf1 2.4s ease-in-out infinite; }
+@keyframes sig-kf1 { 0% { left: 0; } 30% { left: 60%; } 70% { left: 60%; } 100% { left: calc(100% - 20px); } }
+.sig-kf2 .sig-ball { animation: sig-kf2 2.4s ease-in-out infinite; }
+@keyframes sig-kf2 { 0% { left: 0; } 60% { left: 85%; } 100% { left: calc(100% - 20px); } }
+.sig-kf3 .sig-ball { animation: sig-kf3 2.4s ease-in-out infinite; }
+@keyframes sig-kf3 { 0% { left: 0; } 50% { left: 40%; } 75% { left: 75%; } 100% { left: calc(100% - 20px); } }
+.sig-kf4 .sig-ball { animation: sig-kf4 2.4s ease-in-out infinite; }
+@keyframes sig-kf4 { 0% { left: 0; } 50% { left: 45%; } 75% { left: 70%; } 100% { left: calc(100% - 20px); } }
+</style>
+<div class="sig-kf sig-kf1"><div class="sig-kf-label">01 · from, 30%, 70%, to — quick move, long hold, quick settle</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf2"><div class="sig-kf-label">02 · from, 60%, to — most of the change early, then a slow finish</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf3"><div class="sig-kf-label">03 · from, to, 50%, 75% — endpoints first, two late stops</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<div class="sig-kf sig-kf4"><div class="sig-kf-label">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><div class="sig-ball"></div></div></div></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

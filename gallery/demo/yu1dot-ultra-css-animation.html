@@ -33,7 +33,7 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
   .switch input:checked + .track { background: #111111; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F3F3F3; color: #111111; border: 1px solid #D9D9D9; }
   .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
@@ -68,6 +68,36 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: the Ultra CSS Animation editor, in miniature</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Code pane left, live preview centre with the bouncing comimi logo, timeline at the bottom — the layout of the author's tool.</p>
+    <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-editor { display: flex; border: 1px solid #D9D9D9; border-radius: 12px; overflow: hidden; }
+.sig-code { flex: 1; background: #F3F3F3; color: #111111; font-family: ui-monospace, monospace; font-size: 13px; padding: 16px; margin: 0; white-space: pre-wrap; }
+.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; }
+.sig-logo { font-size: 56px; font-weight: 900; color: #111111; line-height: 1; animation: sig-squash 1.2s ease-in-out infinite; }
+.sig-logo-sub { font-size: 14px; color: #9A9A9A; margin-top: 6px; }
+@keyframes sig-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.15, 0.85); } 55% { transform: scale(0.95, 1.1); } 75% { transform: scale(1.05, 0.95); } }
+.sig-timeline { position: relative; height: 32px; background: #F3F3F3; border: 1px solid #D9D9D9; border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; }
+.sig-timeline .sig-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #111111; animation: sig-play 2.4s linear infinite; }
+@keyframes sig-play { from { left: 0; } to { left: 100%; } }
+.sig-timeline .sig-mark { position: absolute; top: 4px; font-size: 11px; color: #9A9A9A; }
+</style>
+<div class="sig-editor">
+  <pre class="sig-code">.logo {
+  animation: bounce
+    1.2s ease-in-out infinite;
+}
+@keyframes bounce {
+  30% { transform: scale(1.15, 0.85); }
+  55% { transform: scale(0.95, 1.1); }
+}</pre>
+  <div class="sig-stage"><div class="sig-logo">m</div><div class="sig-logo-sub">comimi</div></div>
+</div>
+<div class="sig-timeline"><span class="sig-mark" style="left: 8px;">0%</span><span class="sig-mark" style="left: 50%;">50%</span><span class="sig-mark" style="right: 8px;">100%</span><div class="sig-playhead"></div></div>
+<p style="font-size: 13px; color: #9A9A9A; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot.</p></div>
+  </section>
 
   <section>
     <h2>Controls</h2>

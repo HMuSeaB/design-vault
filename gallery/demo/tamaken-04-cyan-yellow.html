@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #FFFFFF; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
-  .btn-primary { background: #21A7CF; color: #FFFFFF; }
+  .btn-primary { background: #21A7CF; color: #111111; }
   .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
   .btn:active { transform: scale(0.97); }
   .btn:hover { transform: translateY(-1px); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
   .switch input:checked + .track { background: #21A7CF; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #21A7CF; color: #FFFFFF; border-color: #21A7CF; }
+  .pill.accent { background: #21A7CF; color: #111111; border-color: #21A7CF; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,7 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
 
   <section>
     <h2>Controls</h2>

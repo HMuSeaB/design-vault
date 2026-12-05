@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .btn-primary { background: #EC294B; color: #FFFFFF; }
+  .btn-primary { background: #EC294B; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -33,10 +33,10 @@
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
   .switch input:checked + .track { background: #EC294B; }
-  .switch input:checked + .track:before { transform: translateX(24px); }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #EC294B; color: #FFFFFF; border-color: #EC294B; }
+  .pill.accent { background: #EC294B; color: #111111; border-color: #EC294B; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -68,6 +68,35 @@
       <button class="btn btn-secondary" type="button">Learn more</button>
     </div>
   </header>
+
+  <section>
+    <h2>Signature: the like button</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Thumbs-up buttons in coloured circles, wobbling on the swing and bounce keyframes quoted in the post. Click one to like it.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-thumb { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; margin-right: 12px; animation: sig-bounce 1s ease-in-out 0s infinite; }
+.sig-thumb span { display: inline-block; transform-origin: left bottom; animation: sig-swing 1s ease-in-out 0.1s infinite; }
+.sig-thumb.sig-liked { outline: 3px solid #111111; outline-offset: 3px; }
+.sig-cheer { font-size: 20px; font-weight: 700; color: #111111; opacity: 0; transition: opacity .2s; }
+.sig-cheer.on { opacity: 1; }
+@keyframes sig-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes sig-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+</style>
+<div>
+  <button class="sig-thumb" type="button" style="background: #EC294B;" aria-label="Like"><span>👍</span></button>
+  <button class="sig-thumb" type="button" style="background: #72E262;" aria-label="Like"><span>👍</span></button>
+  <button class="sig-thumb" type="button" style="background: #111111;" aria-label="Like"><span>👍</span></button>
+  <span class="sig-cheer" id="sig-cheer">いいね!</span>
+</div>
+<script>
+document.querySelectorAll('.sig-thumb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    b.classList.toggle('sig-liked');
+    var any = document.querySelector('.sig-thumb.sig-liked');
+    document.getElementById('sig-cheer').classList.toggle('on', !!any);
+  });
+});
+</script></div>
+  </section>
 
   <section>
     <h2>Controls</h2>
