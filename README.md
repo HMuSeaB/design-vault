@@ -68,7 +68,13 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
-## Adding a design from X
+## Demo site
+
+The gallery is the live demo site: https://hmuseab.github.io/design-vault/
+
+Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked from its gallery card. Each demo shows the same component set (nav, hero, buttons, toggle, text input, cards, pills, footer) styled from that style's own `DESIGN.md` tokens, so styles can be compared side by side. Gradient styles use their gradient as the hero; motion styles get an elastic press; the archive (`yu1dot-collection`) has no demo page.
+
+Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets).
 
 See `CONTRIBUTING.md`. Short version: paste the X link, extract tokens only (colours, type, spacing, radii, rules), credit the author and link the source, do not copy the source image into the repo, and add one row to `styles/index.tsv` plus one `styles/<slug>/DESIGN.md`.
 

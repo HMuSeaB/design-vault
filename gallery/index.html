@@ -28,7 +28,7 @@
 <body>
 <header>
   <h1>Design Vault</h1>
-  <p>Click a style to copy its prompt for your AI. Use ?pick=slug1,slug2 to pre-select.</p>
+  <p>Click a style to copy its prompt for your AI. Every style links to a live demo page built from its own tokens &mdash; open one to see the style in use. Use ?pick=slug1,slug2 to pre-select.</p>
 </header>
 <div id="filters" style="padding:0 24px 16px">
   <button data-f="all" class="chip on">All</button>
@@ -75,6 +75,7 @@ function makeCard(s) {
   card.innerHTML = '<div class="swatch' + (s.lightText ? " light-text" : "") + '" style="background:' + grad + '">' + s.name + '</div>'
     + '<div class="body"><h2>' + s.name + '</h2><div class="slug">' + s.group + ' &middot; ' + s.slug + '</div>'
     + '<div class="mood">' + s.mood + '</div><code>' + s.stops.join(" / ") + '</code><br>'
+    + (s.slug === "yu1dot-collection" ? "" : '<a href="demo/' + s.slug + '.html">View live demo &rarr;</a><br>')
     + '<button>Copy prompt for AI</button></div>';
   card.querySelector("button").onclick = (e) => {
     e.stopPropagation();
