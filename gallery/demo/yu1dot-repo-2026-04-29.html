@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Repo 2026-04-29 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #111111; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls label { font-size: 13px; color: #9A9A9A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
+  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
+  footer a { color: #9A9A9A; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">Design Vault</a>
+    <span>yu1dot Repo 2026-04-29</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+    <a href="../../styles/yu1dot-repo-2026-04-29/DESIGN.md">DESIGN.md</a>
+    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
+  </nav>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-04-29</h1>
+    <p>scribble, flip-over, fold, hop</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Signature: scribble, flip-over, fold, hop</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Four line-and-block motions in monochrome grey, from the author's playground repo.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rp-cell{text-align:center}
+.rp-cell-title{font-size:13px;color:#666;margin-bottom:8px}
+.rp-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:12px}
+.rp-stage .container{max-width:100%!important}
+.rp-stage svg{max-width:100%}
+</style><div class="rp-grid"><div class="rp-cell"><div class="rp-cell-title">Scribble / カキカキ</div><div class="rp-stage r260429t1" style="background:#e0e0e0"><style>.r260429t1 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260429t1 .wrapper{
+        position: absolute;
+        inset: 0;
+      }.r260429t1 .line{
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 65%;
+      }.r260429t1 .line polyline{
+        --stroke-length: 231px;
+        --stroke-width: 11px;
+        fill: none;
+        stroke: #888;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation:
+          r260429t1-draw-line 1.2s ease-in-out 0s both,
+          r260429t1-clear-line 1.2s ease-in-out 1.3s forwards;
+      }@keyframes r260429t1-draw-line{
+        from {
+          opacity: 0;
+        }
+        10%,
+        to {
+          opacity: 1;
+        }
+
+        from {
+          stroke-dasharray: 0 var(--stroke-length);
+          stroke-width: calc(var(--stroke-width) * 0.45);
+        }
+        to {
+          stroke-dasharray: var(--stroke-length) var(--stroke-length);
+          stroke-width: var(--stroke-width);
+        }
+      }@keyframes r260429t1-clear-line{
+        from,
+        90% {
+          opacity: 1;
+        }
+        to {
+          opacity: 0;
+        }
+
+        from {
+          stroke-dashoffset: 0;
+        }
+        to {
+          stroke-dashoffset: calc(var(--stroke-length) * -1);
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <svg class="line" viewBox="0 0 48.87 48.78">
+          <polyline
+            points="6.01 15.13 24.92 5.5 5.5 29.59 42.73 10.02 7.42 41.24 43.37 23.89 22.39 43.28 42.99 37.97"
+          />
+        </svg>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Flip-over / ひっくり返す</div><div class="rp-stage r260429t2" style="background:#fff"><style>.r260429t2 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #eee;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260429t2 .wrapper{
+        position: absolute;
+        inset: 0;
+        transform: scale(1.5);
+      }.r260429t2 .box{
+        --size: 80px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -70%);
+        width: var(--size);
+        height: var(--size);
+      }.r260429t2 .box__line{
+        position: absolute;
+        bottom: 0%;
+        left: 50%;
+        transform: translate(-50%, 100%);
+        width: 3px;
+        height: 45%;
+        animation:
+          r260429t2-pull 1s ease-in-out 0.2s both,
+          r260429t2-pull 1s ease-in-out 2s forwards;
+      }.r260429t2 .box__line-inner{
+        position: absolute;
+        inset: 0;
+        background-color: #ccc;
+      }@keyframes r260429t2-pull{
+        from,
+        to {
+          transform: translate(-50%, 100%);
+        }
+        30% {
+          transform: translate(-50%, 130%);
+        }
+        60% {
+          transform: translate(-50%, 92%);
+        }
+      }.r260429t2 .box__line-inner{
+        position: absolute;
+        inset: 0;
+        transform-origin: top center;
+        animation:
+          r260429t2-sway 1.5s ease-in-out 0.2s both,
+          r260429t2-sway-reverse 1.5s ease-in-out 2s forwards;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 200%;
+          background-color: #ccc;
+        }
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 400%;
+          aspect-ratio: 1;
+          transform: translateX(-50%);
+          background-color: #999;
+          border-radius: 999px;
+        }
+      }@keyframes r260429t2-sway{
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        30% {
+          transform: rotate(-10deg);
+        }
+        60% {
+          transform: rotate(7deg);
+        }
+      }@keyframes r260429t2-sway-reverse{
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        30% {
+          transform: rotate(10deg);
+        }
+        60% {
+          transform: rotate(-7deg);
+        }
+      }.r260429t2 .box__rect{
+        position: absolute;
+        inset: 0;
+        background-color: #e0e0e0;
+        border-radius: 25%;
+        overflow: hidden;
+      }.r260429t2 .box__rect-inner{
+        position: absolute;
+        inset: 0;
+        transform-origin: bottom center;
+        animation:
+          r260429t2-turn 1s ease-in-out 0.35s both,
+          r260429t2-turn-reverse 1s ease-in-out 2.15s forwards;
+      }@keyframes r260429t2-turn{
+        from {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-190deg);
+        }
+        75% {
+          transform: rotate(-175deg);
+        }
+        to {
+          transform: rotate(-180deg);
+        }
+      }@keyframes r260429t2-turn-reverse{
+        from {
+          transform: rotate(-180deg);
+        }
+        50% {
+          transform: rotate(10deg);
+        }
+        75% {
+          transform: rotate(-5deg);
+        }
+        to {
+          transform: rotate(0deg);
+        }
+      }.r260429t2 .box__rect-base{
+        position: absolute;
+        inset: 0;
+        transform-origin: bottom center;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 200%;
+          height: 200%;
+          background-color: currentColor;
+        }
+      }.r260429t2 .box__rect-base--light{
+        color: #fff;
+      }.r260429t2 .box__rect-base--dark{
+        transform: rotate(180deg);
+        color: #999;
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="box">
+          <div class="box__line">
+            <div class="box__line-inner"></div>
+          </div>
+          <div class="box__rect">
+            <div class="box__rect-inner">
+              <div class="box__rect-base box__rect-base--light"></div>
+              <div class="box__rect-base box__rect-base--dark"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Fold / 折りたたみ</div><div class="rp-stage r260429t3" style="background:#e0e0e0"><style>.r260429t3 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260429t3 .wrapper{
+        position: absolute;
+        inset: 0;
+        display: grid;
+        justify-content: start;
+        align-items: center;
+        padding-left: 30px;
+      }.r260429t3 .box{
+        --sw: 26px;
+        position: relative;
+        width: 70px;
+        aspect-ratio: 1;
+        transform-origin: left bottom;
+
+        &::before {
+          content: "";
+          position: absolute;
+          bottom: calc(var(--sw) / 2 * -1);
+          left: calc(var(--sw) / 2 * -1);
+          width: calc(100% + var(--sw));
+          height: var(--sw);
+          background-color: #aaa;
+          border-radius: 999px;
+        }
+      }.r260429t3 [class^="box__line"]{
+        --offset: calc(var(--sw) / 2 * -1);
+        position: absolute;
+        inset: 0;
+
+        &::before {
+          content: "";
+          position: absolute;
+          background-color: var(--color);
+          border-radius: 999px;
+        }
+      }.r260429t3 .box__line-right, .r260429t3 .box__line-left{
+        &::before {
+          width: var(--sw);
+          height: calc(100% + var(--sw));
+        }
+      }.r260429t3 .box__line-top{
+        &::before {
+          width: calc(100% + var(--sw));
+          height: var(--sw);
+        }
+      }.r260429t3 .box__line-right{
+        --color: #ccc;
+        transform-origin: right bottom;
+        animation:
+          r260429t3-rotate 0.3s ease-in-out 0.2s both,
+          r260429t3-rotate 0.3s ease-in-out 2.3s reverse forwards;
+
+        &::before {
+          top: var(--offset);
+          right: var(--offset);
+        }
+      }.r260429t3 .box__line-top{
+        --color: #bbb;
+        transform-origin: right top;
+        animation:
+          r260429t3-rotate 0.3s ease-in-out 0.5s both,
+          r260429t3-rotate 0.3s ease-in-out 2s reverse forwards;
+
+        &::before {
+          top: var(--offset);
+          left: var(--offset);
+        }
+      }.r260429t3 .box__line-left{
+        --color: #999;
+        transform-origin: left top;
+        animation:
+          r260429t3-rotate-over 0.6s ease-in-out 0.8s both,
+          r260429t3-rotate 0.3s ease-in-out 1.7s reverse forwards;
+
+        &::before {
+          top: var(--offset);
+          left: var(--offset);
+        }
+      }@keyframes r260429t3-rotate{
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(90deg);
+        }
+      }@keyframes r260429t3-rotate-over{
+        from {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(90deg);
+        }
+        75% {
+          transform: rotate(84deg);
+        }
+        to {
+          transform: rotate(90deg);
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="box">
+          <div class="box__line-right">
+            <div class="box__line-top">
+              <div class="box__line-left"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Hop / ぴょんぴょん</div><div class="rp-stage r260429t4" style="background:#e0e0e0"><style>.r260429t4 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260429t4 .dots{
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: repeat(3, auto);
+        justify-content: center;
+        align-content: center;
+        gap: 30px;
+      }.r260429t4 .dots__dot{
+        --size: 30px;
+        position: relative;
+        width: var(--size);
+        height: var(--size);
+
+        &:nth-child(1) {
+          --delay: 0s;
+          --y: -150%;
+          --x: calc(var(--size) * 2);
+        }
+        &:nth-child(2) {
+          --delay: 0.15s;
+          --y: -250%;
+          --x: calc(var(--size) * 2);
+        }
+        &:nth-child(3) {
+          --delay: 0.3s;
+          --y: -300%;
+          --x: calc(var(--size) * -4);
+        }
+      }.r260429t4 .dots__dot-inner{
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transform-origin: center bottom;
+        animation: r260429t4-scale1 0.6s ease-in-out calc(0s + var(--delay, 0s)) both;
+
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          border-radius: 50%;
+          background-color: #888;
+          transform-origin: center bottom;
+          animation:
+            r260429t4-jump 0.6s ease-in-out calc(0.2s + var(--delay, 0s)) both,
+            r260429t4-scale2 0.2s ease-out calc(0.8s + var(--delay, 0s)) forwards;
+        }
+      }@keyframes r260429t4-scale1{
+        from {
+          transform: scale(1, 1);
+        }
+        20% {
+          transform: scale(1.2, 0.7);
+        }
+        60% {
+          transform: scale(0.8, 1.2);
+        }
+        to {
+          transform: scale(1, 1);
+        }
+      }@keyframes r260429t4-scale2{
+        from,
+        to {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: scale(1.2, 0.7);
+        }
+      }@keyframes r260429t4-jump{
+        from {
+          left: 0;
+        }
+        to {
+          left: var(--x);
+        }
+
+        from,
+        to {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(var(--y));
+        }
+      }</style>
+    <div class="container">
+      <div class="dots">
+        <div class="dots__dot">
+          <div class="dots__dot-inner"></div>
+        </div>
+        <div class="dots__dot">
+          <div class="dots__dot-inner"></div>
+        </div>
+        <div class="dots__dot">
+          <div class="dots__dot-inner"></div>
+        </div>
+      </div>
+    </div>
+  </div></div></div></div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">collection</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-repo-2026-04-29/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p>Source: <a href="https://github.com/yui540/css-animations/tree/main/2026-04-29">https://github.com/yui540/css-animations/tree/main/2026-04-29</a> &mdash; yui. / ゆいどっと (@yu1dot), practice repo yui540/css-animations (public, MIT), folder https://github.com/yui540/css-animations/tree/main/2026-04-29</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-repo-2026-04-29 (yu1dot Repo 2026-04-29). Colours: #FFFFFF, #FFFFFF, #111111, #9A9A9A, #D9D9D9. Read styles/yu1dot-repo-2026-04-29/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

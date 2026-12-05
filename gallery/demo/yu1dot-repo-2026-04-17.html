@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Repo 2026-04-17 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #36A7F6; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #36A7F6; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls label { font-size: 13px; color: #9A9A9A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
+  .switch input:checked + .track { background: #36A7F6; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #36A7F6; color: #111111; border-color: #36A7F6; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
+  footer a { color: #9A9A9A; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">Design Vault</a>
+    <span>yu1dot Repo 2026-04-17</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+    <a href="../../styles/yu1dot-repo-2026-04-17/DESIGN.md">DESIGN.md</a>
+    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
+  </nav>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-04-17</h1>
+    <p>pop-out, page-flip, rolling ball, sudden brake</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Signature: pop-out, page-flip, rolling ball, sudden brake</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Four one-second gags on coloured squares, from the author's playground repo.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rp-cell{text-align:center}
+.rp-cell-title{font-size:13px;color:#666;margin-bottom:8px}
+.rp-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:12px}
+.rp-stage .container{max-width:100%!important}
+.rp-stage svg{max-width:100%}
+</style><div class="rp-grid"><div class="rp-cell"><div class="rp-cell-title">Pop-out / 飛び出す</div><div class="rp-stage r260417t1"><style>.r260417t1 .container{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #36a7f6;
+        transform: translate(-50%, -50%);
+      }.r260417t1 .ball{
+        width: 120px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background-color: #112326;
+        animation: r260417t1-popup 0.6s ease-in-out 0s both;
+      }@keyframes r260417t1-popup{
+        from {
+          opacity: 0;
+        }
+        20%,
+        to {
+          opacity: 1;
+        }
+
+        from {
+          transform: scale(0, 0);
+        }
+        50% {
+          transform: scale(1.2, 1.25);
+        }
+        75% {
+          transform: scale(0.9, 0.95);
+        }
+        to {
+          transform: scale(1, 1);
+        }
+      }</style>
+    <div class="container">
+      <div class="ball"></div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Page-flip / めくる</div><div class="rp-stage r260417t2"><style>.r260417t2 .container{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #5574ff;
+        transform: translate(-50%, -50%);
+      }.r260417t2 .box{
+        position: relative;
+        width: 150px;
+        aspect-ratio: 1;
+        border-radius: 20%;
+        background-color: #fff;
+        overflow: hidden;
+        transform: translateZ(0);
+      }.r260417t2 .box__paper{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        inset: 0;
+        background-color: #002240;
+        animation:
+          r260417t2-translate 0.8s cubic-bezier(0.78, 0, 0.2, 1) 0s both,
+          r260417t2-border-radius 1.5s ease-in-out 0s forwards;
+      }.r260417t2 .box__text{
+        font-family: "M PLUS 1", serif;
+        font-size: 78px;
+        font-weight: 900;
+        line-height: 1;
+        color: #fff;
+        padding-bottom: 5px;
+        transform-origin: bottom center;
+        animation: r260417t2-scale 0.8s cubic-bezier(0.78, 0, 0.2, 1) 0.05s both;
+      }@keyframes r260417t2-translate{
+        from {
+          transform: translate(-51%, 101%);
+          opacity: 0;
+        }
+        to {
+          transform: translate(0%, 0%);
+          opacity: 1;
+        }
+      }@keyframes r260417t2-border-radius{
+        from {
+          border-radius: 0 100% 0 0;
+        }
+        to {
+          border-radius: 0 0 0 0;
+        }
+      }@keyframes r260417t2-scale{
+        from {
+          transform: scale(1.4, 0);
+        }
+        to {
+          transform: scale(1, 1);
+        }
+      }</style>
+    <div class="container">
+      <div class="box">
+        <div class="box__paper">
+          <div class="box__text">A</div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Rolling ball / 転がる</div><div class="rp-stage r260417t3"><style>.r260417t3 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #ff5088;
+        transform: translate(-50%, -50%);
+      }.r260417t3 .box{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-100%, -50%);
+        width: 105px;
+        aspect-ratio: 1;
+
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          inset: 0;
+          border-radius: 20%;
+          overflow: hidden;
+          background-color: #2b213a;
+          transform-origin: right bottom;
+          animation: r260417t3-rolling 0.55s ease-out 0.1s both;
+        }
+      }@keyframes r260417t3-rolling{
+        0% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(90deg);
+        }
+        50.1% {
+          transform: translateX(100%);
+        }
+        75% {
+          transform: translateX(100%) rotate(8deg);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }</style>
+    <div class="container">
+      <div class="box"></div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Sudden brake / 急ブレーキ</div><div class="rp-stage r260417t4"><style>.r260417t4 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #ff9050;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260417t4 .box{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 105px;
+        aspect-ratio: 1;
+
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          inset: 0;
+          border-radius: 12%;
+          overflow: hidden;
+          background-color: #282c34;
+          transform-origin: left bottom;
+          animation:
+            r260417t4-translate 0.8s cubic-bezier(0, 0.7, 0.6, 1) 0s both,
+            r260417t4-rotate1 0.3s ease-in-out 0.7s both,
+            r260417t4-rotate2 0.7s ease-in-out 1s forwards;
+        }
+      }@keyframes r260417t4-translate{
+        from {
+          translate: 200% 0;
+        }
+        to {
+          translate: 0 0;
+        }
+      }@keyframes r260417t4-rotate1{
+        from {
+          rotate: -14deg;
+        }
+        to {
+          rotate: -18deg;
+        }
+      }@keyframes r260417t4-rotate2{
+        0% {
+          rotate: -18deg;
+        }
+        40%,
+        70%,
+        100% {
+          rotate: 0deg;
+        }
+        55% {
+          rotate: -2deg;
+        }
+        85% {
+          rotate: -1deg;
+        }
+      }</style>
+    <div class="container">
+      <div class="box"></div>
+    </div>
+  </div></div></div></div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">collection</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+        <li><code>accent-blue</code>: <code>#36A7F6</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-repo-2026-04-17/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p>Source: <a href="https://github.com/yui540/css-animations/tree/main/2026-04-17">https://github.com/yui540/css-animations/tree/main/2026-04-17</a> &mdash; yui. / ゆいどっと (@yu1dot), practice repo yui540/css-animations (public, MIT), folder https://github.com/yui540/css-animations/tree/main/2026-04-17</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-repo-2026-04-17 (yu1dot Repo 2026-04-17). Colours: #FFFFFF, #FFFFFF, #111111, #9A9A9A, #D9D9D9, #36A7F6. Read styles/yu1dot-repo-2026-04-17/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

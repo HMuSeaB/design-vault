@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Repo 2026-05-14 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #111111; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls label { font-size: 13px; color: #9A9A9A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
+  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
+  footer a { color: #9A9A9A; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">Design Vault</a>
+    <span>yu1dot Repo 2026-05-14</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+    <a href="../../styles/yu1dot-repo-2026-05-14/DESIGN.md">DESIGN.md</a>
+    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
+  </nav>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-05-14</h1>
+    <p>tissue, curtain, flip-over, headphones</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Signature: tissue, curtain, flip-over, headphones</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Four everyday-object motions in monochrome grey, from the author's playground repo.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rp-cell{text-align:center}
+.rp-cell-title{font-size:13px;color:#666;margin-bottom:8px}
+.rp-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:12px}
+.rp-stage .container{max-width:100%!important}
+.rp-stage svg{max-width:100%}
+</style><div class="rp-grid"><div class="rp-cell"><div class="rp-cell-title">Tissue / ティッシュ</div><div class="rp-stage r260514t1" style="background:#e0e0e0"><style>.r260514t1 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260514t1 .wrapper{
+        position: absolute;
+        inset: 0;
+        transform: scale(1.4);
+        display: grid;
+        place-content: center;
+      }.r260514t1 .tissue{
+        position: relative;
+        width: 150px;
+        height: 60px;
+
+        &::before,
+        &::after {
+          content: "";
+          position: absolute;
+          z-index: 1;
+        }
+        &::before {
+          inset: 0;
+          background-color: #999;
+          border-radius: 20px 20px 5px 5px;
+        }
+        &::after {
+          bottom: 0;
+          left: 0;
+          width: 100%;
+          height: 50%;
+          background-color: #777;
+          border-radius: 0 0 5px 5px;
+        }
+      }.r260514t1 .paper1, .r260514t1 .paper2{
+        position: absolute;
+        bottom: 99%;
+        left: 50%;
+        width: 70%;
+        height: 50%;
+        transform: translate(-50%, 0);
+        transform-origin: center bottom;
+        background-color: #ccc;
+        clip-path: polygon(0 0, 100% 0, 98% 100%, 2% 100%);
+      }.r260514t1 .paper1{
+        animation: r260514t1-pull 1.4s ease-in-out 0s infinite both;
+      }.r260514t1 .paper2{
+        animation: r260514t1-push 1.4s ease-in-out 0s infinite both;
+      }@keyframes r260514t1-pull{
+        0%,
+        14.29% {
+          opacity: 1;
+          height: 50%;
+          transform: translate(-50%, 0);
+        }
+        37.5% {
+          height: 80%;
+          transform: translate(-50%, 0);
+        }
+        51.43% {
+          opacity: 1;
+        }
+        60.71%,
+        100% {
+          opacity: 0;
+          height: 80%;
+          transform: translate(-50%, -200%) rotate(20deg);
+        }
+      }@keyframes r260514t1-push{
+        0%,
+        25% {
+          height: 50%;
+          bottom: 0;
+        }
+        55% {
+          height: 80%;
+        }
+        75%,
+        100% {
+          height: 50%;
+          bottom: 99%;
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="tissue">
+          <div class="paper2"></div>
+          <div class="paper1"></div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Curtain / カーテン</div><div class="rp-stage r260514t2" style="background:#e0e0e0"><style>.r260514t2 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260514t2 .wrapper{
+        position: absolute;
+        inset: 0;
+        transform: scale(1.4);
+        display: grid;
+        place-content: center;
+      }.r260514t2 .clothes{
+        position: absolute;
+        inset: 0;
+      }.r260514t2 .line{
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 6px;
+        height: 90%;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          inset: 0;
+          background-color: #bbb;
+          animation: r260514t2-line-anim 3s ease-in-out 0s infinite both;
+        }
+      }@keyframes r260514t2-line-anim{
+        0%,
+        6.67% {
+          transform: translateY(0);
+        }
+        33.33%,
+        53.33% {
+          transform: translateY(-200px);
+        }
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+      }.r260514t2 .cloth{
+        position: absolute;
+        top: 0;
+        width: calc(50% - 3px);
+        height: 100%;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          inset: 0;
+          background-color: #aaa;
+          animation: r260514t2-cloth-anim 3s ease-in-out 0s infinite both;
+        }
+      }.r260514t2 .cloth--left{
+        left: 0;
+      }.r260514t2 .cloth--right{
+        right: 0;
+        transform: scaleX(-1);
+      }@keyframes r260514t2-cloth-anim{
+        0%,
+        6.67% {
+          border-radius: 0 0 0 0;
+        }
+        40%,
+        53.33% {
+          border-radius: 0 0 85% 0;
+        }
+        86.67%,
+        100% {
+          border-radius: 0 0 0 0;
+        }
+      }.r260514t2 .zipper-wrapper{
+        box-sizing: border-box;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translate(-50%, -80%);
+        width: 24px;
+        height: 32px;
+        background-color: #ccc;
+        border-radius: 8px;
+        border: 5px solid #888;
+        animation: r260514t2-zipper-up 3s ease-in-out 0s infinite both;
+      }@keyframes r260514t2-zipper-up{
+        0%,
+        6.67% {
+          bottom: 0;
+        }
+        33.33%,
+        53.33% {
+          bottom: 200px;
+        }
+        80%,
+        100% {
+          bottom: 0;
+        }
+      }.r260514t2 .zipper{
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform-origin: center 9px;
+        transform: translate(-50%, 70%);
+        width: 24px;
+        height: 50px;
+        background-color: #666;
+        border-radius: 999px;
+        animation: r260514t2-zipper-sway 3s ease-in-out infinite;
+
+        &::before,
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          transform: translateX(-50%);
+          left: 50%;
+          aspect-ratio: 1;
+          border-radius: 999px;
+          background-color: #ccc;
+        }
+        &::before {
+          top: 4px;
+          width: 10px;
+        }
+        &::after {
+          bottom: 4px;
+          width: 16px;
+        }
+      }@keyframes r260514t2-zipper-sway{
+        0%,
+        30% {
+          transform: translate(-50%, 70%);
+        }
+        35% {
+          transform: translate(-50%, 70%) rotate(8deg);
+        }
+        41.67% {
+          transform: translate(-50%, 70%) rotate(-8deg);
+        }
+        46.67%,
+        73.33% {
+          transform: translate(-50%, 70%);
+        }
+        78.33% {
+          transform: translate(-50%, 70%) rotate(8deg);
+        }
+        85% {
+          transform: translate(-50%, 70%) rotate(-8deg);
+        }
+        90%,
+        100% {
+          transform: translate(-50%, 70%);
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="clothes">
+          <div class="line"></div>
+          <div class="cloth cloth--left"></div>
+          <div class="cloth cloth--right"></div>
+          <div class="zipper-wrapper">
+            <div class="zipper"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Flip-over / ひっくり返す</div><div class="rp-stage r260514t3" style="background:#e0e0e0"><style>.r260514t3 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260514t3 .wrapper{
+        position: absolute;
+        inset: 0;
+        transform: translate(0, -6%) scale(1.4);
+      }.r260514t3 .box{
+        --size: 70px;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: calc(var(--size) * 2);
+        height: var(--size);
+
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 200%;
+          height: 200%;
+          background-color: #f1f1f1;
+          transform: translate(-50%, 100%);
+        }
+      }.r260514t3 .main-block{
+        position: relative;
+        width: var(--size);
+        height: var(--size);
+        transform-origin: right bottom;
+        animation: r260514t3-rolling-right 1.9s ease-in-out 0s infinite both;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          border-radius: 20%;
+          background-color: #999;
+          transform-origin: right top;
+          animation: r260514t3-rolling-right-inner 1.9s ease-in-out 0s infinite both;
+        }
+      }@keyframes r260514t3-rolling-right{
+        0%,
+        10.53% {
+          transform: rotate(0deg);
+        }
+        28.95%,
+        100% {
+          transform: rotate(90deg);
+        }
+      }@keyframes r260514t3-rolling-right-inner{
+        0%,
+        23.68% {
+          transform: rotate(0deg);
+        }
+        31.58% {
+          transform: rotate(8deg);
+        }
+        39.47%,
+        100% {
+          transform: rotate(0deg);
+        }
+      }.r260514t3 .left-block{
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: var(--size);
+        height: var(--size);
+        transform: translateX(-30%);
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 100%;
+          height: 100%;
+          background-color: #ccc;
+          border-radius: 20%;
+          animation: r260514t3-left-block-anim 1.9s ease-in-out 0s infinite both;
+        }
+      }@keyframes r260514t3-left-block-anim{
+        0%,
+        10.53% {
+          width: 100%;
+          height: 100%;
+          transform: translateX(-50%) translateY(100%);
+        }
+        29.47% {
+          width: 90%;
+          height: 125%;
+          transform: translateX(-50%) translateY(0);
+        }
+        42.11%,
+        52.63% {
+          width: 100%;
+          height: 100%;
+          transform: translateX(-50%) translateY(0);
+        }
+        68.42% {
+          width: 90%;
+          height: 120%;
+          transform: translateX(-50%) translateY(0);
+        }
+        84.21%,
+        100% {
+          width: 120%;
+          height: 60%;
+          transform: translateX(-50%) translateY(100%);
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="box">
+          <div class="left-block"></div>
+          <div class="main-block"></div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Headphones / ヘッドフォン</div><div class="rp-stage r260514t4" style="background:#e0e0e0"><style>.r260514t4 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260514t4 .wrapper{
+        position: absolute;
+        inset: 0;
+        transform: scale(1.6);
+        display: grid;
+        place-content: center;
+      }.r260514t4 .box{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 65px;
+        aspect-ratio: 100/115;
+
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 110%;
+          height: 100%;
+          background-color: #ccc;
+          border-radius: 999px;
+          animation: r260514t4-box-anim 3s ease-in-out 0s infinite both;
+        }
+      }@keyframes r260514t4-box-anim{
+        0%,
+        30% {
+          width: 110%;
+          height: 100%;
+        }
+        42% {
+          width: 96%;
+          height: 110%;
+        }
+        50%,
+        60% {
+          width: 100%;
+          height: 105%;
+        }
+        70% {
+          width: 114%;
+          height: 95%;
+        }
+        76.67%,
+        100% {
+          width: 110%;
+          height: 100%;
+        }
+      }.r260514t4 .headphone{
+        box-sizing: border-box;
+        position: absolute;
+        top: 0;
+        left: 50%;
+        transform: translate(-50%, -80%);
+        width: 80px;
+        height: 60px;
+        border: 6px solid #888;
+        border-bottom-color: transparent;
+        border-radius: 999px 999px 0 0;
+        animation:
+          r260514t4-headphone-move 3s ease-in-out 0s infinite both,
+          r260514t4-headphone-width 3s ease-in-out 0s infinite both;
+
+        &::after,
+        &::before {
+          content: "";
+          display: block;
+          position: absolute;
+          bottom: 0;
+          width: 25px;
+          height: 40px;
+          background: linear-gradient(to right, #aaa 60%, #bbb 0);
+          border-radius: 12px 5px 5px 12px;
+        }
+        &::after {
+          left: 0;
+          transform: translate(-80%, 50%);
+        }
+        &::before {
+          right: 0;
+          transform: translate(80%, 50%) scaleX(-1);
+        }
+      }@keyframes r260514t4-headphone-move{
+        0%,
+        6.67% {
+          transform: translate(-50%, -80%);
+        }
+        18.67% {
+          transform: translate(-50%, -28%);
+        }
+        26.67%,
+        73.33% {
+          transform: translate(-50%, -30%);
+        }
+        87.33% {
+          transform: translate(-50%, -82%);
+        }
+        96.67%,
+        100% {
+          transform: translate(-50%, -80%);
+        }
+      }@keyframes r260514t4-headphone-width{
+        0%,
+        26.67% {
+          width: 94px;
+        }
+        38.67% {
+          width: 72px;
+        }
+        46.67%,
+        60% {
+          width: 80px;
+        }
+        71.67%,
+        100% {
+          width: 94px;
+        }
+      }</style>
+    <div class="container">
+      <div class="wrapper">
+        <div class="box">
+          <div class="headphone"></div>
+        </div>
+      </div>
+    </div>
+  </div></div></div></div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">collection</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-repo-2026-05-14/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p>Source: <a href="https://github.com/yui540/css-animations/tree/main/2026-05-14">https://github.com/yui540/css-animations/tree/main/2026-05-14</a> &mdash; yui. / ゆいどっと (@yu1dot), practice repo yui540/css-animations (public, MIT), folder https://github.com/yui540/css-animations/tree/main/2026-05-14</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-repo-2026-05-14 (yu1dot Repo 2026-05-14). Colours: #FFFFFF, #FFFFFF, #111111, #9A9A9A, #D9D9D9. Read styles/yu1dot-repo-2026-05-14/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

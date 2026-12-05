@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Repo 2026-04-18 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #111111; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls label { font-size: 13px; color: #9A9A9A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
+  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
+  footer a { color: #9A9A9A; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">Design Vault</a>
+    <span>yu1dot Repo 2026-04-18</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+    <a href="../../styles/yu1dot-repo-2026-04-18/DESIGN.md">DESIGN.md</a>
+    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
+  </nav>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-04-18</h1>
+    <p>building blocks, domino, clatter, pop-out</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Signature: building blocks, domino, clatter, pop-out</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Four toy-like stack-and-topple motions, from the author's playground repo.</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rp-cell{text-align:center}
+.rp-cell-title{font-size:13px;color:#666;margin-bottom:8px}
+.rp-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:12px}
+.rp-stage .container{max-width:100%!important}
+.rp-stage svg{max-width:100%}
+</style><div class="rp-grid"><div class="rp-cell"><div class="rp-cell-title">Building blocks / 積み木</div><div class="rp-stage r260418t1" style="background:#e0e0e0"><style>.r260418t1 .container{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+      }.r260418t1 .tsumiki{
+        display: grid;
+        justify-items: center;
+      }.r260418t1 .tsumiki__large-ball{
+        position: relative;
+        width: 65px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: linear-gradient(to top, #aaa 0 50%, #777 0);
+        animation:
+          r260418t1-move-large-ball-1 0.7s ease-in-out 0s both,
+          r260418t1-move-large-ball-2 1.2s ease-in-out 0.7s forwards;
+      }@keyframes r260418t1-move-large-ball-1{
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translate(50%, 3%) rotate(30deg);
+        }
+      }@keyframes r260418t1-move-large-ball-2{
+        from {
+          transform: translate(50%, 3%) rotate(30deg);
+        }
+        50% {
+          transform: translate(-50%, 3%) rotate(-35deg);
+        }
+        75% {
+          transform: translate(10%, 1%) rotate(10deg);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }.r260418t1 .tsumiki__bar{
+        width: 120px;
+        height: 12px;
+        border-radius: 999px;
+        background-color: #aaa;
+        animation:
+          r260418t1-move-bar-1 0.6s ease-in-out 0s both,
+          r260418t1-move-bar-2 1.2s ease-in-out 0.6s forwards;
+      }@keyframes r260418t1-move-bar-1{
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(8%) rotate(6deg);
+        }
+      }@keyframes r260418t1-move-bar-2{
+        from {
+          transform: translateX(8%) rotate(6deg);
+        }
+        50% {
+          transform: translateX(-8%) rotate(-6deg);
+        }
+        75% {
+          transform: translateX(2%) rotate(2deg);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }.r260418t1 .tsumiki__small-ball{
+        position: relative;
+        width: 35px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: linear-gradient(to top right, #aaa 0 50%, #777 0);
+        animation:
+          r260418t1-move-small-ball-1 0.5s ease-in-out 0s both,
+          r260418t1-move-small-ball-2 1.2s ease-in-out 0.5s forwards;
+      }@keyframes r260418t1-move-small-ball-1{
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(30%) rotate(25deg);
+        }
+      }@keyframes r260418t1-move-small-ball-2{
+        from {
+          transform: translateX(30%) rotate(25deg);
+        }
+        50% {
+          transform: translateX(-30%) rotate(-25deg);
+        }
+        75% {
+          transform: translateX(10%) rotate(5deg);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }</style>
+    <div class="container">
+      <div class="tsumiki">
+        <div class="tsumiki__large-ball"></div>
+        <div class="tsumiki__bar"></div>
+        <div class="tsumiki__small-ball"></div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Domino / ドミノ</div><div class="rp-stage r260418t2" style="background:#e0e0e0"><style>.r260418t2 .container{
+        display: grid;
+        place-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+      }.r260418t2 .domino{
+        display: grid;
+        column-gap: 20px;
+        grid-template-columns: repeat(4, auto);
+        place-content: center;
+      }.r260418t2 .domino__block{
+        position: relative;
+        width: 20px;
+        aspect-ratio: 20/60;
+        border-radius: 5px;
+        transform-origin: right bottom;
+
+        &:nth-child(1) {
+          background-color: #777;
+          animation: r260418t2-fall-down-1 0.65s ease-in-out 0.2s both;
+        }
+        &:nth-child(2) {
+          background-color: #bbb;
+          animation: r260418t2-fall-down-2 0.65s ease-in-out 0.3s both;
+        }
+        &:nth-child(3) {
+          background-color: #aaa;
+          animation: r260418t2-fall-down-3 0.65s ease-in-out 0.4s both;
+        }
+        &:nth-child(4) {
+          background-color: #999;
+          animation: r260418t2-fall-down-4 0.65s ease-in-out 0.5s both;
+        }
+      }@keyframes r260418t2-fall-down-1{
+        from {
+          transform: rotate(0deg);
+        }
+        60% {
+          transform: rotate(60deg);
+        }
+        80% {
+          transform: rotate(55deg);
+        }
+        to {
+          transform: rotate(60deg);
+        }
+      }@keyframes r260418t2-fall-down-2{
+        from {
+          transform: rotate(0deg);
+        }
+        60% {
+          transform: rotate(61deg);
+        }
+        80% {
+          transform: rotate(56deg);
+        }
+        to {
+          transform: rotate(61deg);
+        }
+      }@keyframes r260418t2-fall-down-3{
+        from {
+          transform: rotate(0deg);
+        }
+        60% {
+          transform: rotate(66deg);
+        }
+        80% {
+          transform: rotate(60deg);
+        }
+        to {
+          transform: rotate(66deg);
+        }
+      }@keyframes r260418t2-fall-down-4{
+        from {
+          transform: rotate(0deg);
+        }
+        60% {
+          transform: rotate(90deg);
+        }
+        80% {
+          transform: rotate(85deg);
+        }
+        to {
+          transform: rotate(90deg);
+        }
+      }</style>
+    <div class="container">
+      <div class="domino">
+        <div class="domino__block"></div>
+        <div class="domino__block"></div>
+        <div class="domino__block"></div>
+        <div class="domino__block"></div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Clatter / カランカラン</div><div class="rp-stage r260418t3" style="background:#e0e0e0"><style>.r260418t3 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-content: center;
+        overflow: hidden;
+      }.r260418t3 .panel{
+        position: relative;
+        animation: r260418t3-translate-x 0.84s ease-in-out 0s both;
+      }@keyframes r260418t3-translate-x{
+        from {
+          transform: translateX(32%);
+        }
+        40% {
+          transform: translateX(-16%);
+        }
+        70% {
+          transform: translateX(8%);
+        }
+        to {
+          transform: translateX(0%);
+        }
+      }.r260418t3 .panel__inner{
+        position: relative;
+        animation: r260418t3-translate-y 0.84s ease-in-out 0s both;
+
+        &::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          left: 50%;
+          transform: translate(-50%, -95%);
+          width: 6%;
+          height: 200%;
+          background-color: #888;
+          border-radius: 999px;
+        }
+      }@keyframes r260418t3-translate-y{
+        from {
+          transform: translateY(-150%);
+        }
+        40% {
+          transform: translateY(20%);
+        }
+        60% {
+          transform: translateY(0);
+        }
+        80% {
+          transform: translateY(10%);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }.r260418t3 .panel__block{
+        position: relative;
+        width: 90px;
+        aspect-ratio: 20 / 26;
+        border-radius: 12px;
+        background-color: #bbb;
+        transform-origin: 50% 10%;
+        animation: r260418t3-shake 0.84s ease-in-out 0s both;
+
+        &::after {
+          content: "";
+          display: block;
+          position: absolute;
+          top: 8%;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 15%;
+          aspect-ratio: 1;
+          border-radius: 50%;
+          background-color: #eee;
+        }
+      }@keyframes r260418t3-shake{
+        from {
+          transform: rotate(50deg);
+        }
+        40% {
+          transform: rotate(-16deg);
+        }
+        70% {
+          transform: rotate(8deg);
+        }
+        to {
+          transform: rotate(0deg);
+        }
+      }</style>
+    <div class="container">
+      <div class="panel">
+        <div class="panel__inner">
+          <div class="panel__block"></div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Pop-out / 飛び出す</div><div class="rp-stage r260418t4" style="background:#e0e0e0"><style>.r260418t4 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260418t4 .box{
+        position: absolute;
+        bottom: 35%;
+        width: 100%;
+        display: grid;
+        row-gap: 3px;
+        justify-items: center;
+        align-content: end;
+      }.r260418t4 .box__block{
+        position: relative;
+        width: 120px;
+        height: 40px;
+        border-radius: 8px;
+        transform-origin: bottom center;
+
+        &:nth-child(1) {
+          background-color: #aaa;
+          animation: r260418t4-jump 0.7s ease-in-out 0.3s both;
+        }
+        &:nth-child(2) {
+          background-color: #888;
+          animation: r260418t4-push 0.5s ease-in-out 0.2s both;
+        }
+      }@keyframes r260418t4-jump{
+        from {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-40%) rotate(6deg);
+        }
+        60% {
+          transform: translateY(0%);
+        }
+        80% {
+          transform: translateY(-20%) rotate(-3deg);
+        }
+        to {
+          transform: translateY(0);
+        }
+      }@keyframes r260418t4-push{
+        from {
+          height: 0;
+        }
+        60% {
+          height: 48px;
+        }
+        to {
+          height: 40px;
+        }
+      }</style>
+    <div class="container">
+      <div class="box">
+        <div class="box__block"></div>
+        <div class="box__block"></div>
+      </div>
+    </div>
+  </div></div></div></div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">collection</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-repo-2026-04-18/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p>Source: <a href="https://github.com/yui540/css-animations/tree/main/2026-04-18">https://github.com/yui540/css-animations/tree/main/2026-04-18</a> &mdash; yui. / ゆいどっと (@yu1dot), practice repo yui540/css-animations (public, MIT), folder https://github.com/yui540/css-animations/tree/main/2026-04-18</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-repo-2026-04-18 (yu1dot Repo 2026-04-18). Colours: #FFFFFF, #FFFFFF, #111111, #9A9A9A, #D9D9D9. Read styles/yu1dot-repo-2026-04-18/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>

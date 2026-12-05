@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Repo 2026-06-09 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #111111; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls label { font-size: 13px; color: #9A9A9A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s ease; }
+  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
+  footer a { color: #9A9A9A; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">Design Vault</a>
+    <span>yu1dot Repo 2026-06-09</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+    <a href="../../styles/yu1dot-repo-2026-06-09/DESIGN.md">DESIGN.md</a>
+    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
+  </nav>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-06-09</h1>
+    <p>walking cats 1-2, inline SVG</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Signature: walking cats 1-2</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Two walking cats in inline SVG; the second cat's flower is an emoji approximation (see its cell).</p>
+    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.rp-cell{text-align:center}
+.rp-cell-title{font-size:13px;color:#666;margin-bottom:8px}
+.rp-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:12px}
+.rp-stage .container{max-width:100%!important}
+.rp-stage svg{max-width:100%}
+</style><div class="rp-grid"><div class="rp-cell"><div class="rp-cell-title">Walking cat 1 / 動く猫ちゃん1</div><div class="rp-stage r260609t1" style="background:#e0e0e0"><style>.r260609t1 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260609t1 .scene{
+        position: absolute;
+        inset: 0;
+        border-radius: 30px;
+        overflow: hidden;
+      }.r260609t1 .box{
+        --bg: #f9f9f9;
+        box-sizing: border-box;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 264px;
+        aspect-ratio: 264/211;
+        background-color: var(--bg);
+        border-radius: 40px;
+        overflow: hidden;
+      }.r260609t1 .cat{
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-65%, -45%);
+        width: 130px;
+        overflow: visible;
+        animation:
+          r260609t1-walk-in 0.7s cubic-bezier(0.76, 0, 0.25, 0.97) 0.2s both,
+          r260609t1-walk-mid 0.7s cubic-bezier(0.76, 0, 0.25, 0.97) 1.2s forwards,
+          r260609t1-walk-out 1.5s ease-in-out 2.6s forwards;
+      }@keyframes r260609t1-walk-in{
+        from {
+          transform: translate(-80%, -45%);
+        }
+        to {
+          transform: translate(-35%, -45%);
+        }
+      }@keyframes r260609t1-walk-mid{
+        from {
+          transform: translate(-35%, -45%);
+        }
+        to {
+          transform: translate(-15%, -45%);
+        }
+      }@keyframes r260609t1-walk-out{
+        from {
+          transform: translate(-15%, -45%);
+        }
+        to {
+          transform: translate(-80%, -45%);
+        }
+      }.r260609t1 .cat__content{
+        transform-origin: left bottom;
+        animation:
+          r260609t1-bob 0.7s ease-in-out 0.2s both,
+          r260609t1-bob 0.7s ease-in-out 1.2s forwards,
+          r260609t1-bob-out 1.6s ease-out 2.6s forwards;
+      }@keyframes r260609t1-bob{
+        from,
+        to {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: translateY(-10%) scale(0.95, 1.1) rotate(3deg) skewX(-2deg);
+        }
+      }@keyframes r260609t1-bob-out{
+        from,
+        to {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: translateY(5%) scale(1.1, 0.98) rotate(-4deg) skewX(2deg);
+        }
+      }.r260609t1 .cat__inner{
+        transform-origin: center bottom;
+        animation: r260609t1-breathe 1s ease-in-out 0s infinite;
+      }@keyframes r260609t1-breathe{
+        from,
+        to {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: scale(1.04, 1.025) skewX(-1deg);
+        }
+      }.r260609t1 .cat__tail{
+        fill: none;
+        stroke: #aaaaaa;
+        stroke-width: 10px;
+        stroke-linecap: round;
+        transform-origin: 108px 97px;
+        animation: r260609t1-tail-wag 0.4s ease-in-out 2s 2 both;
+      }@keyframes r260609t1-tail-wag{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-15deg);
+        }
+      }.r260609t1 .cat__ears{
+        transform: rotate(-10deg) translate(-15px, 18px) scale(1, 1.1);
+        animation:
+          r260609t1-ears-bob 0.7s ease-in-out 0.2s both,
+          r260609t1-ears-bob 0.7s ease-in-out 1.2s forwards,
+          r260609t1-ears-bob-out 1.6s ease-out 2.6s forwards;
+      }@keyframes r260609t1-ears-bob{
+        from,
+        to {
+          transform: rotate(-10deg) translate(-15px, 18px) scale(1, 1.1);
+        }
+        50% {
+          transform: rotate(2deg) translate(12px, 12px) scale(1, 1.02);
+        }
+      }@keyframes r260609t1-ears-bob-out{
+        from,
+        to {
+          transform: rotate(-10deg) translate(-15px, 18px) scale(1, 1.1);
+        }
+        50% {
+          transform: rotate(2deg) translate(15px, 8px) scale(0.9, 1.1);
+        }
+      }.r260609t1 .cat__ear{
+        fill: #f1f1f1;
+        stroke: #aaaaaa;
+        stroke-width: 8px;
+      }.r260609t1 .cat__ear:nth-child(1){
+        transform-origin: 65px 25px;
+        animation: r260609t1-ear-left 0.4s ease-in-out 1.4s 2 both;
+      }@keyframes r260609t1-ear-left{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-5deg) scale(1.08);
+        }
+      }.r260609t1 .cat__ear:nth-child(2){
+        transform-origin: 74px 25px;
+        animation: r260609t1-ear-right 0.4s ease-in-out 1.4s 2 both;
+      }@keyframes r260609t1-ear-right{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(10deg) scale(1.08);
+        }
+      }.r260609t1 .cat__body{
+        fill: #aaaaaa;
+        transform-origin: center bottom;
+        transform: scale(1.04, 0.9);
+      }.r260609t1 .cat__eye{
+        fill: #f5f5f5;
+        transform-origin: center;
+        transform-box: fill-box;
+        transform: translate(-10px, 10px);
+        animation:
+          r260609t1-eye-move 0.7s ease-in-out 0.2s both,
+          r260609t1-eye-move 0.7s ease-in-out 1.2s forwards,
+          r260609t1-eye-move-out 1.6s ease-out 2.6s forwards;
+      }@keyframes r260609t1-eye-move{
+        from,
+        to {
+          transform: translate(-10px, 10px);
+        }
+        50% {
+          transform: translate(0px, 4px) scaleY(1.15);
+        }
+      }@keyframes r260609t1-eye-move-out{
+        from,
+        to {
+          transform: translate(-10px, 10px);
+        }
+        50% {
+          transform: translate(-15px, 8px) scaleY(0.85);
+        }
+      }.r260609t1 .line{
+        position: absolute;
+        right: 100px;
+        bottom: 60px;
+        width: 200px;
+        height: 5px;
+        border-radius: 999px;
+        background-color: #ccc;
+        transform-origin: right bottom;
+        animation:
+          r260609t1-line-in 0.7s ease-in-out 0.25s both,
+          r260609t1-line-mid 0.7s ease-in-out 1.25s forwards,
+          r260609t1-line-out 1.4s ease-in-out 2.5s forwards;
+      }@keyframes r260609t1-line-in{
+        from,
+        to {
+          bottom: 60px;
+          rotate: 0deg;
+        }
+        50% {
+          bottom: 75px;
+          rotate: 3deg;
+        }
+
+        from {
+          transform: translateX(-45%);
+        }
+        to {
+          transform: translateX(-15%);
+        }
+      }@keyframes r260609t1-line-mid{
+        from,
+        to {
+          bottom: 60px;
+          rotate: 0deg;
+        }
+        50% {
+          bottom: 75px;
+          rotate: 2deg;
+        }
+
+        from {
+          transform: translateX(-15%);
+        }
+        to {
+          transform: translateX(0%);
+        }
+      }@keyframes r260609t1-line-out{
+        from,
+        to {
+          bottom: 60px;
+          right: 100px;
+          rotate: 0deg;
+        }
+        50% {
+          bottom: 65px;
+          right: 110px;
+          rotate: 2deg;
+        }
+
+        from {
+          transform: translateX(0%);
+        }
+        to {
+          transform: translateX(-45%);
+        }
+      }.r260609t1 .line::after{
+        content: "";
+        display: block;
+        position: absolute;
+        top: 50%;
+        right: -5px;
+        transform: translateY(-50%);
+        width: 55px;
+        height: 370%;
+        background-color: #fff;
+        border-radius: 999px;
+        filter: blur(3.5px) drop-shadow(0 0 4px rgba(0, 0, 0, 0.15));
+      }</style>
+    <div class="container">
+      <div class="scene">
+        <div class="box">
+          <svg class="cat" viewBox="0 0 148 115">
+            <g class="cat__content">
+              <g class="cat__inner">
+                <path
+                  class="cat__tail"
+                  d="M114.085 101.509C126.144 106.365 136.457 103.51 142.414 96.7459"
+                />
+                <g class="cat__ears">
+                  <path
+                    class="cat__ear"
+                    d="M40.4319 6.09395C41.702 6.13103 43.8288 7.06505 46.7137 9.4725C49.4451 11.7519 52.2728 14.8543 54.8755 18.0786C57.1922 20.9487 59.2586 23.8248 60.8374 26.132L30.945 32.6769C31.4339 29.3893 32.1857 25.072 33.2486 20.7955C34.3353 16.4236 35.686 12.3521 37.2759 9.4793C39.0367 6.29792 40.2119 6.08756 40.4319 6.09395Z"
+                  />
+                  <path
+                    class="cat__ear"
+                    d="M98.6758 10.4927C99.8265 10.1389 100.473 10.1407 100.745 10.186C100.805 10.2161 101.09 10.3782 101.56 10.9946C102.189 11.8213 102.873 13.1132 103.559 14.896C104.924 18.4471 106.008 23.1915 106.839 28.0962C107.621 32.7162 108.149 37.3061 108.489 40.8638L76.0713 26.8882C78.2945 24.7999 81.1965 22.1764 84.3271 19.6128C87.7416 16.8168 91.3179 14.1834 94.5166 12.3823C96.1157 11.4819 97.5156 10.8494 98.6758 10.4927Z"
+                  />
+                </g>
+                <path
+                  class="cat__body"
+                  d="M124.824 76.3795C124.824 108.128 96.8814 114.128 62.4121 114.128C27.9429 114.128 0 105.122 9.2011e-08 76.3795C9.2011e-08 47.6368 27.9429 24.3362 62.4121 24.3362C96.8814 24.3362 124.824 47.6368 124.824 76.3795Z"
+                />
+                <rect
+                  class="cat__eye"
+                  x="35"
+                  y="48.1279"
+                  width="11"
+                  height="19"
+                  rx="5.5"
+                />
+                <rect
+                  class="cat__eye"
+                  x="67"
+                  y="48.1279"
+                  width="11"
+                  height="19"
+                  rx="5.5"
+                />
+              </g>
+            </g>
+          </svg>
+          <div class="line"></div>
+        </div>
+      </div>
+    </div>
+  </div></div><div class="rp-cell"><div class="rp-cell-title">Walking cat 2 / 動く猫ちゃん2 — emoji approximation</div><div class="rp-stage r260609t2" style="background:#e0e0e0"><style>.r260609t2 .container{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        max-width: 320px;
+        width: 100%;
+        aspect-ratio: 1;
+        background-color: #fff;
+        transform: translate(-50%, -50%);
+        overflow: hidden;
+      }.r260609t2 .scene{
+        position: absolute;
+        inset: 0;
+      }.r260609t2 .box{
+        --bg: #f9f9f9;
+        box-sizing: border-box;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 264px;
+        aspect-ratio: 264/211;
+        background-color: var(--bg);
+        border-radius: 40px;
+        overflow: hidden;
+      }.r260609t2 .flower{
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 105px;
+        aspect-ratio: 105 / 164;
+        transform-origin: bottom left;
+        transform: translate(-110%, -50%) scale(0.95);
+      }.r260609t2 .flower__stem{
+        position: absolute;
+        bottom: 0;
+        left: 47.65%;
+        width: 4.7%;
+        height: 65.8%;
+        border-radius: 999px;
+      }.r260609t2 .flower__stem::before{
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #aaa;
+        border-radius: 999px;
+        animation:
+          r260609t2-stem-grow 0.4s ease-in-out 0s both,
+          r260609t2-stem-extend 0.3s ease-in-out 1.6s forwards,
+          r260609t2-stem-retract 0.6s ease-in-out 3.2s forwards;
+      }@keyframes r260609t2-stem-grow{
+        from {
+          height: 0;
+        }
+        to {
+          height: 37%;
+        }
+      }@keyframes r260609t2-stem-extend{
+        from {
+          height: 37%;
+        }
+        to {
+          height: 100%;
+        }
+      }@keyframes r260609t2-stem-retract{
+        from {
+          height: 100%;
+        }
+        to {
+          height: 0%;
+        }
+      }.r260609t2 .flower__leaf{
+        display: block;
+        position: absolute;
+        bottom: 17.6%;
+        width: 48.5%;
+      }.r260609t2 .flower__leaf--1{
+        left: 2%;
+        transform-origin: 100% 87%;
+        animation:
+          r260609t2-leaf-pop-1 0.8s ease-in-out 0.4s both,
+          r260609t2-leaf-hide-1 0.3s ease-in-out 3.3s forwards;
+      }@keyframes r260609t2-leaf-pop-1{
+        from {
+          transform: scale(0) rotate(-50deg) skewX(-10deg);
+        }
+        50% {
+          transform: scale(1.1) rotate(10deg) skewX(4deg);
+        }
+        to {
+          transform: scale(1);
+        }
+      }@keyframes r260609t2-leaf-hide-1{
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(0) rotate(-50deg) skewX(-10deg);
+        }
+      }.r260609t2 .flower__leaf--2{
+        right: 2%;
+        transform-origin: 0% 87%;
+        animation:
+          r260609t2-leaf-pop-2 0.8s ease-in-out 0.3s both,
+          r260609t2-leaf-hide-2 0.3s ease-in-out 3.2s forwards;
+      }@keyframes r260609t2-leaf-pop-2{
+        from {
+          transform: scale(0) rotate(80deg) skewX(-5deg);
+        }
+        50% {
+          transform: scale(1.05) rotate(5deg) skewX(2deg);
+        }
+        to {
+          transform: scale(0.95) rotate(20deg);
+        }
+      }@keyframes r260609t2-leaf-hide-2{
+        from {
+          transform: scale(0.95) rotate(20deg);
+        }
+        to {
+          transform: scale(0) rotate(80deg) skewX(-5deg);
+        }
+      }.r260609t2 .flower__bloom{
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 10%;
+        width: 80%;
+        animation:
+          r260609t2-bloom-pop 0.7s ease-in-out 1.85s both,
+          r260609t2-bloom-hide 0.4s ease-in-out 3s forwards;
+      }@keyframes r260609t2-bloom-pop{
+        from {
+          transform: scale(0) rotate(-30deg);
+        }
+        50% {
+          transform: scale(1.1) rotate(5deg);
+        }
+        to {
+          transform: scale(1);
+        }
+      }@keyframes r260609t2-bloom-hide{
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(0) rotate(-30deg);
+        }
+      }.r260609t2 .flower__seed{
+        position: absolute;
+        top: 21%;
+        left: 39%;
+        width: 22.8%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background-color: #aaa;
+        animation:
+          r260609t2-seed-pop 0.7s ease-in-out 1.95s both,
+          r260609t2-seed-hide 0.4s ease-in-out 3s forwards;
+      }@keyframes r260609t2-seed-pop{
+        from {
+          transform: scale(0);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        to {
+          transform: scale(1);
+        }
+      }@keyframes r260609t2-seed-hide{
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(0);
+        }
+      }.r260609t2 .cat{
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(0%, -10%);
+        width: 120px;
+        overflow: visible;
+      }.r260609t2 .cat__inner{
+        transform-origin: center bottom;
+        animation: r260609t2-breathe 1.075s ease-in-out 0s infinite;
+      }@keyframes r260609t2-breathe{
+        from,
+        to {
+          transform: scale(1, 1);
+        }
+        50% {
+          transform: scale(1.03, 1.01) skewX(-1deg);
+        }
+      }.r260609t2 .cat__tail{
+        fill: none;
+        stroke: #aaaaaa;
+        stroke-width: 10px;
+        stroke-linecap: round;
+        transform-origin: 108px 97px;
+        animation: r260609t2-tail-wag 0.4s ease-in-out 3s 2 both;
+      }@keyframes r260609t2-tail-wag{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-15deg);
+        }
+      }.r260609t2 .cat__ears{
+        transform: translateY(3px);
+        animation:
+          r260609t2-ears-settle 0.7s ease-in-out 0.2s both,
+          r260609t2-ears-tilt 0.7s ease-in-out 1.7s forwards,
+          r260609t2-ears-reset 0.7s ease-in-out 3.4s forwards;
+      }@keyframes r260609t2-ears-settle{
+        from {
+          transform: rotate(-10deg) translate(-15px, 18px) scale(1, 1.1);
+        }
+        to {
+          transform: translate(0px, 3px);
+        }
+      }@keyframes r260609t2-ears-tilt{
+        from {
+          transform: translate(0px, 3px);
+        }
+        to {
+          transform: rotate(7deg) translate(14px, -5px) scale(1, 1.1);
+        }
+      }@keyframes r260609t2-ears-reset{
+        from {
+          transform: rotate(7deg) translate(14px, -5px) scale(1, 1.1);
+        }
+        to {
+          transform: rotate(-10deg) translate(-15px, 18px) scale(1, 1.1);
+        }
+      }.r260609t2 .cat__ear{
+        fill: #f1f1f1;
+        stroke: #aaaaaa;
+        stroke-width: 8px;
+      }.r260609t2 .cat__ear:nth-child(1){
+        transform-origin: 65px 20px;
+        animation: r260609t2-ear-left 0.4s ease-in-out 0.8s 2 both;
+      }@keyframes r260609t2-ear-left{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(-5deg) scale(1.18);
+        }
+      }.r260609t2 .cat__ear:nth-child(2){
+        transform-origin: 74px 20px;
+        animation: r260609t2-ear-right 0.4s ease-in-out 0.8s 2 both;
+      }@keyframes r260609t2-ear-right{
+        from,
+        to {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(10deg) scale(1.18);
+        }
+      }.r260609t2 .cat__body{
+        fill: #aaaaaa;
+        transform-origin: center bottom;
+        animation:
+          r260609t2-body-settle 0.7s ease-in-out 0.2s both,
+          r260609t2-body-stretch 0.7s ease-in-out 1.7s forwards,
+          r260609t2-body-reset 0.7s ease-in-out 3.4s forwards;
+      }@keyframes r260609t2-body-settle{
+        from {
+          transform: scale(1.04, 0.9);
+        }
+        to {
+          transform: scale(1, 1);
+        }
+      }@keyframes r260609t2-body-stretch{
+        from {
+          transform: scale(1, 1);
+        }
+        to {
+          transform: scale(0.94, 1.1);
+        }
+      }@keyframes r260609t2-body-reset{
+        from {
+          transform: scale(0.94, 1.1);
+        }
+        to {
+          transform: scale(1.04, 0.9);
+        }
+      }.r260609t2 .cat__eye{
+        fill: #f5f5f5;
+        animation:
+          r260609t2-eye-settle 0.7s ease-in-out 0.2s both,
+          r260609t2-eye-squint 0.7s ease-in-out 1.7s forwards,
+          r260609t2-eye-reset 0.7s ease-in-out 3.4s forwards;
+      }@keyframes r260609t2-eye-settle{
+        from {
+          transform: translate(-10px, 20px) scaleY(0.9);
+        }
+        to {
+          transform: translate(0, 0);
+        }
+      }@keyframes r260609t2-eye-squint{
+        from {
+          transform: translate(0, 0);
+        }
+        to {
+          transform: translate(-2px, -8px) scaleY(0.8);
+        }
+      }@keyframes r260609t2-eye-reset{
+        from {
+          transform: translate(-2px, -8px) scaleY(0.8);
+        }
+        to {
+          transform: translate(-10px, 20px) scaleY(0.9);
+        }
+      }.r260609t2 .r260609t2 .flower__leaf, .r260609t2 .r260609t2 .flower__bloom{ font-size: 40px; line-height: 1; text-align: center; }</style>
+    <div class="container">
+      <div class="scene">
+        <div class="box">
+          <div class="flower">
+            <div class="flower__stem"></div>
+            <span class="flower__leaf flower__leaf--1">🍃</span>
+            <span class="flower__leaf flower__leaf--2">🍃</span>
+            <span class="flower__bloom">🌸</span>
+            <div class="flower__seed"></div>
+          </div>
+
+          <svg class="cat" viewBox="0 0 148 115">
+            <g class="cat__inner">
+              <path
+                class="cat__tail"
+                d="M114.085 101.509C126.144 106.365 136.457 103.51 142.414 96.7459"
+              />
+              <g class="cat__ears">
+                <path
+                  class="cat__ear"
+                  d="M40.4319 6.09395C41.702 6.13103 43.8288 7.06505 46.7137 9.4725C49.4451 11.7519 52.2728 14.8543 54.8755 18.0786C57.1922 20.9487 59.2586 23.8248 60.8374 26.132L30.945 32.6769C31.4339 29.3893 32.1857 25.072 33.2486 20.7955C34.3353 16.4236 35.686 12.3521 37.2759 9.4793C39.0367 6.29792 40.2119 6.08756 40.4319 6.09395Z"
+                />
+                <path
+                  class="cat__ear"
+                  d="M98.6758 10.4927C99.8265 10.1389 100.473 10.1407 100.745 10.186C100.805 10.2161 101.09 10.3782 101.56 10.9946C102.189 11.8213 102.873 13.1132 103.559 14.896C104.924 18.4471 106.008 23.1915 106.839 28.0962C107.621 32.7162 108.149 37.3061 108.489 40.8638L76.0713 26.8882C78.2945 24.7999 81.1965 22.1764 84.3271 19.6128C87.7416 16.8168 91.3179 14.1834 94.5166 12.3823C96.1157 11.4819 97.5156 10.8494 98.6758 10.4927Z"
+                />
+              </g>
+              <path
+                class="cat__body"
+                d="M124.824 76.3795C124.824 108.128 96.8814 114.128 62.4121 114.128C27.9429 114.128 0 105.122 9.2011e-08 76.3795C9.2011e-08 47.6368 27.9429 24.3362 62.4121 24.3362C96.8814 24.3362 124.824 47.6368 124.824 76.3795Z"
+              />
+              <rect
+                class="cat__eye"
+                x="35"
+                y="48.1279"
+                width="11"
+                height="19"
+                rx="5.5"
+              />
+              <rect
+                class="cat__eye"
+                x="67"
+                y="48.1279"
+                width="11"
+                height="19"
+                rx="5.5"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div></div></div></div>
+  </section>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">collection</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-repo-2026-06-09/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p>Source: <a href="https://github.com/yui540/css-animations/tree/main/2026-06-09">https://github.com/yui540/css-animations/tree/main/2026-06-09</a> &mdash; yui. / ゆいどっと (@yu1dot), practice repo yui540/css-animations (public, MIT), folder https://github.com/yui540/css-animations/tree/main/2026-06-09</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-repo-2026-06-09 (yu1dot Repo 2026-06-09). Colours: #FFFFFF, #FFFFFF, #111111, #9A9A9A, #D9D9D9. Read styles/yu1dot-repo-2026-06-09/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+</body>
+</html>
