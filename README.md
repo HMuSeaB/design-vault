@@ -2,7 +2,7 @@
 
 A personal design vault: designs I liked on X, saved as exact numerical specs so an AI can reuse them instead of inventing a purple-blue gradient.
 
-Live gallery: https://hmuseab.github.io/design-vault/ (GitHub Pages, served from main; if the site is not live yet, enable it once in repo Settings, Pages, Source: GitHub Actions).
+Live gallery: https://hmuseab.github.io/design-vault/ (GitHub Pages, served from main; if the site is not live yet, enable it once in repo Settings, Pages, Source: Deploy from a branch, branch main, folder root).
 
 Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/stringers): one `DESIGN.md` per style, one skill that picks and locks a style, and a visual gallery to choose from. This vault is for web pages, posters, and screens; stringers is for iOS apps.
 
