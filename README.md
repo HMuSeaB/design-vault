@@ -1,0 +1,43 @@
+# Design Vault
+
+A personal design vault: designs I liked on X, saved as exact numerical specs so an AI can reuse them instead of inventing a purple-blue gradient.
+
+Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/stringers): one `DESIGN.md` per style, one skill that picks and locks a style, and a visual gallery to choose from. This vault is for web pages, posters, and screens; stringers is for iOS apps.
+
+## What is inside
+
+- 7 styles to start: 6 Tamaken gradients and Flexoki Paper.
+- `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source.
+- `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
+- `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
+- `gallery/index.html` - a visual picker. Open it, click a style to copy its prompt, or use `?pick=<slug1>,<slug2>` to pre-select.
+
+## Quickstart
+
+```text
+Tell your AI: use my design vault, pick a style for this page.
+```
+
+It reads `styles/index.tsv`, shortlists 3 contrasting styles, shows the gallery, and once you pick one it reads that style's `DESIGN.md` and builds the page in that style, keeping all existing features.
+
+To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into your skills folder. In Muse it is already a custom skill once installed.
+
+## Styles so far
+
+| Slug | Mood |
+|---|---|
+| tamaken-01-blue-pink-navy | calm blue with a pink highlight |
+| tamaken-02-sunset-navy | warm sunset over near-black navy |
+| tamaken-03-teal-pink | fresh teal with a pink highlight |
+| tamaken-04-cyan-yellow | bright cyan with a sunny yellow highlight |
+| tamaken-05-deep-green-pink | deep green with cream and pink highlights |
+| tamaken-06-deep-purple-pink | deep purple with cream and pink highlights |
+| flexoki-paper | warm paper, calm, no AI purple-blue |
+
+## Adding a design from X
+
+See `CONTRIBUTING.md`. Short version: paste the X link, extract tokens only (colours, type, spacing, radii, rules), credit the author and link the source, do not copy the source image into the repo, and add one row to `styles/index.tsv` plus one `styles/<slug>/DESIGN.md`.
+
+## License
+
+MIT. The styles themselves are credited to their authors in each `DESIGN.md`; the extraction and the skill are MIT.
