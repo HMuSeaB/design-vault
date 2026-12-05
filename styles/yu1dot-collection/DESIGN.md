@@ -2,7 +2,7 @@
 version: 1
 name: yu1dot Collection 2026-10-30 to 2026-12-05
 slug: yu1dot-collection
-kind: collection
+kind: archive
 mode: light
 mood: white, black, elastic CSS animations, toy-like, characterful
 source: "yui. / ゆいどっと (@yu1dot), https://x.com/yu1dot - 24 posts collected from the profile timeline 2026-10-30 to 2026-12-05 by browsing the author's own X timeline in the user's browser (read-only, 2026-12-05). Portfolio: https://yuidot.net . Practice repo: https://github.com/yui540/css-animations"
@@ -25,7 +25,9 @@ rounded:
   pill: 9999px
 ---
 
-# Design System: yu1dot Collection
+# Design System: yu1dot Collection (archive)
+
+Archive only: this file is the index of all 24 posts, not a pickable style. The usable styles split out of it are yu1dot-elastic-ui, the 8 individual yu1dot sets, and yu1dot-character-animations. Pick one of those instead.
 
 Source: yui. / ゆいどっと (@yu1dot). This file is one author collection, not one demo: 24 posts from the author's X timeline, 2026-10-30 to 2026-12-05, collected in one read-only pass through the profile in the user's browser. Each entry links back to its original post. The videos and images themselves are not redistributed here.
 

@@ -13,8 +13,8 @@ Give any web page, poster, or screen an intentional, non-AI-slop visual identity
 
 ## Step 1 - Visual Pick (once per project)
 
-1. Read `styles/index.tsv` to a local file. Columns are `slug`, `tier`, `mode`, `kind`, `mood`, `source`.
-2. Shortlist 3 contrasting styles for the brief: one light, one dark, one bold. Prefer tier S, then A. Never return near-clones.
+1. Read `styles/index.tsv` to a local file. Columns are `slug`, `tier`, `mode`, `kind`, `mood`, `source`, `group`.
+2. Shortlist 3 contrasting styles for the brief: one light, one dark, one bold. Prefer tier S, then A. Tier B only when the brief asks for a tool or a technique. Never shortlist a `kind` of `archive`. Never return near-clones: at most one style per group in a shortlist, unless the user asked for that group.
 3. Present the shortlist with the gallery link and the top pick first. The gallery is `gallery/index.html` in this repo; when published it is the repo's Pages site. A `?pick=<slug1>,<slug2>,<slug3>` link pre-selects styles in the gallery.
 4. Reply with the style names and why each fits. Ask the user to reply with a number or a slug, or `skip` for clean defaults.
 

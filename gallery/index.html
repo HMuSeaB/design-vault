@@ -19,6 +19,9 @@
   .body .slug { font-size: 13px; color: #6F6E69; font-family: monospace; }
   .body .mood { font-size: 14px; color: #3F3B35; margin: 8px 0; }
   .body code { font-size: 12px; color: #205EA6; word-break: break-all; }
+  .chip { margin: 0 6px 6px 0; padding: 6px 14px; border-radius: 9999px; border: 1px solid #E6E4D9; background: #fff; color: #100F0F; font-size: 14px; cursor: pointer; }
+  .chip.on { background: #100F0F; color: #fff; border-color: #100F0F; }
+  h2.group { padding: 8px 24px 0; font-size: 20px; }
   button { margin-top: 12px; padding: 8px 14px; border-radius: 6px; border: none; background: #BC5215; color: #fff; font-size: 14px; cursor: pointer; }
 </style>
 </head>
@@ -27,38 +30,50 @@
   <h1>Design Vault</h1>
   <p>Click a style to copy its prompt for your AI. Use ?pick=slug1,slug2 to pre-select.</p>
 </header>
-<div class="grid" id="grid"></div>
+<div id="filters" style="padding:0 24px 16px">
+  <button data-f="all" class="chip on">All</button>
+  <button data-f="Tamaken" class="chip">Tamaken</button>
+  <button data-f="Flexoki" class="chip">Flexoki</button>
+  <button data-f="Guanmo" class="chip">Guanmo</button>
+  <button data-f="yu1dot" class="chip">yu1dot</button>
+ </div>
+ <div id="groups"></div>
+ <h2 style="padding:0 24px">Archive</h2>
+ <p style="padding:0 24px">Index only, not a pickable style. Use it to find a post, then pick the individual set it was split into.</p>
+ <div class="grid" id="archive"></div>
 <script>
 const styles = [
-  { slug: "tamaken-01-blue-pink-navy", name: "Tamaken 01", mood: "calm blue with a pink highlight", stops: ["#FFCEE3", "#678EC9", "#262277"] },
-  { slug: "tamaken-02-sunset-navy", name: "Tamaken 02", mood: "warm sunset over near-black navy", stops: ["#FFE28D", "#FAC1A8", "#13193D"] },
-  { slug: "tamaken-03-teal-pink", name: "Tamaken 03", mood: "fresh teal with a pink highlight", stops: ["#F9D2E4", "#67C9B5", "#007E79"] },
-  { slug: "tamaken-04-cyan-yellow", name: "Tamaken 04", mood: "bright cyan with a sunny yellow highlight", stops: ["#FFE28D", "#21A7CF", "#D4FEFA"], lightText: true },
-  { slug: "tamaken-05-deep-green-pink", name: "Tamaken 05", mood: "deep green with cream and pink highlights", stops: ["#FEDFCB", "#106816", "#FCC2EB"] },
-  { slug: "tamaken-06-deep-purple-pink", name: "Tamaken 06", mood: "deep purple with cream and pink highlights", stops: ["#FEDFCB", "#391A77", "#FCC2EB"] },
-  { slug: "flexoki-paper", name: "Flexoki Paper", mood: "warm paper, calm, no AI purple-blue", stops: ["#FFFCF0", "#BC5215", "#100F0F"], lightText: true },
-  { slug: "guanmo-ui-moments-04", name: "UI Moments 04", mood: "monochrome black, elastic micro-interactions, 36 animations", stops: ["#000000", "#555555", "#FFFFFF"], lightText: false },
-  { slug: "guanmo-ui-moments-05", name: "UI Moments 05", mood: "monochrome black, gravity and light micro-interactions, 36 animations", stops: ["#000000", "#555555", "#FFFFFF"], lightText: false },
-  { slug: "yu1dot-elastic-ui", name: "yu1dot Elastic UI", mood: "white, black, moderately elastic toy-like controls, 8 components", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
-  { slug: "yu1dot-collection", name: "yu1dot Collection", mood: "24 CSS animation posts by yu1dot, 2026-10-30 to 2026-12-05", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
-  { slug: "yu1dot-like-button", name: "yu1dot Like Button", mood: "bright yellow, thumbs-up wobble, code poster", stops: ["#FFDF01", "#FFFFFF", "#EC294B"], lightText: true },
-  { slug: "yu1dot-moving-ui", name: "yu1dot Moving UI", mood: "monochrome grey settings panel, gentle motion", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
-  { slug: "yu1dot-ultra-css-animation", name: "yu1dot Ultra CSS Animation", mood: "white editor, code left, live preview, timeline", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
-  { slug: "yu1dot-character-ui", name: "yu1dot Character UI", mood: "warm brown, chibi girl and cat inside the controls", stops: ["#FFFFFF", "#F3F3F3", "#9E8567"], lightText: true },
-  { slug: "yu1dot-ui-transitions", name: "yu1dot UI Transitions", mood: "blue monochrome, one icon morphing into another", stops: ["#FFFFFF", "#2E4EEF", "#111111"], lightText: true },
-  { slug: "yu1dot-expressive-ui", name: "yu1dot Expressive UI", mood: "black and white icons, one pink heart, feelings as motion", stops: ["#FFFFFF", "#F3F3F3", "#F5467D"], lightText: true },
-  { slug: "yu1dot-press-mechanisms", name: "yu1dot Press Mechanisms", mood: "black and white controls, every press does something fun", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
-  { slug: "yu1dot-keyframes", name: "yu1dot Keyframes", mood: "light grey, four keyframe timing layouts", stops: ["#EEEEEE", "#FAFAFA", "#111111"], lightText: true },
-  { slug: "yu1dot-character-animations", name: "yu1dot Character Animations", mood: "bright yellow code posters, Twemoji creatures dancing, 5 posts", stops: ["#F8E50D", "#FFFFFF", "#F37B49"], lightText: true },
+  { slug: "tamaken-01-blue-pink-navy", group: "Tamaken", name: "Tamaken 01", mood: "calm blue with a pink highlight", stops: ["#FFCEE3", "#678EC9", "#262277"] },
+  { slug: "tamaken-02-sunset-navy", group: "Tamaken", name: "Tamaken 02", mood: "warm sunset over near-black navy", stops: ["#FFE28D", "#FAC1A8", "#13193D"] },
+  { slug: "tamaken-03-teal-pink", group: "Tamaken", name: "Tamaken 03", mood: "fresh teal with a pink highlight", stops: ["#F9D2E4", "#67C9B5", "#007E79"] },
+  { slug: "tamaken-04-cyan-yellow", group: "Tamaken", name: "Tamaken 04", mood: "bright cyan with a sunny yellow highlight", stops: ["#FFE28D", "#21A7CF", "#D4FEFA"], lightText: true },
+  { slug: "tamaken-05-deep-green-pink", group: "Tamaken", name: "Tamaken 05", mood: "deep green with cream and pink highlights", stops: ["#FEDFCB", "#106816", "#FCC2EB"] },
+  { slug: "tamaken-06-deep-purple-pink", group: "Tamaken", name: "Tamaken 06", mood: "deep purple with cream and pink highlights", stops: ["#FEDFCB", "#391A77", "#FCC2EB"] },
+  { slug: "flexoki-paper", group: "Flexoki", name: "Flexoki Paper", mood: "warm paper, calm, no AI purple-blue", stops: ["#FFFCF0", "#BC5215", "#100F0F"], lightText: true },
+  { slug: "guanmo-ui-moments-04", group: "Guanmo", name: "UI Moments 04", mood: "monochrome black, elastic micro-interactions, 36 animations", stops: ["#000000", "#555555", "#FFFFFF"], lightText: false },
+  { slug: "guanmo-ui-moments-05", group: "Guanmo", name: "UI Moments 05", mood: "monochrome black, gravity and light micro-interactions, 36 animations", stops: ["#000000", "#555555", "#FFFFFF"], lightText: false },
+  { slug: "yu1dot-elastic-ui", group: "yu1dot", name: "yu1dot Elastic UI", mood: "white, black, moderately elastic toy-like controls, 8 components", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
+  { slug: "yu1dot-collection", group: "yu1dot", name: "yu1dot Collection", mood: "24 CSS animation posts by yu1dot, 2026-10-30 to 2026-12-05", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
+  { slug: "yu1dot-like-button", group: "yu1dot", name: "yu1dot Like Button", mood: "bright yellow, thumbs-up wobble, code poster", stops: ["#FFDF01", "#FFFFFF", "#EC294B"], lightText: true },
+  { slug: "yu1dot-moving-ui", group: "yu1dot", name: "yu1dot Moving UI", mood: "monochrome grey settings panel, gentle motion", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
+  { slug: "yu1dot-ultra-css-animation", group: "yu1dot", name: "yu1dot Ultra CSS Animation", mood: "white editor, code left, live preview, timeline", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
+  { slug: "yu1dot-character-ui", group: "yu1dot", name: "yu1dot Character UI", mood: "warm brown, chibi girl and cat inside the controls", stops: ["#FFFFFF", "#F3F3F3", "#9E8567"], lightText: true },
+  { slug: "yu1dot-ui-transitions", group: "yu1dot", name: "yu1dot UI Transitions", mood: "blue monochrome, one icon morphing into another", stops: ["#FFFFFF", "#2E4EEF", "#111111"], lightText: true },
+  { slug: "yu1dot-expressive-ui", group: "yu1dot", name: "yu1dot Expressive UI", mood: "black and white icons, one pink heart, feelings as motion", stops: ["#FFFFFF", "#F3F3F3", "#F5467D"], lightText: true },
+  { slug: "yu1dot-press-mechanisms", group: "yu1dot", name: "yu1dot Press Mechanisms", mood: "black and white controls, every press does something fun", stops: ["#FFFFFF", "#F3F3F3", "#111111"], lightText: true },
+  { slug: "yu1dot-keyframes", group: "yu1dot", name: "yu1dot Keyframes", mood: "light grey, four keyframe timing layouts", stops: ["#EEEEEE", "#FAFAFA", "#111111"], lightText: true },
+  { slug: "yu1dot-character-animations", group: "yu1dot", name: "yu1dot Character Animations", mood: "bright yellow code posters, Twemoji creatures dancing, 5 posts", stops: ["#F8E50D", "#FFFFFF", "#F37B49"], lightText: true },
 ];
 const picked = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
-const grid = document.getElementById("grid");
-styles.forEach(s => {
+const GROUP_ORDER = ["Tamaken", "Flexoki", "Guanmo", "yu1dot"];
+const GROUP_LABEL = { Tamaken: "Tamaken gradients", Flexoki: "Flexoki", Guanmo: "Guanmo", yu1dot: "yu1dot" };
+let filter = "all";
+function makeCard(s) {
   const card = document.createElement("div");
   card.className = "card" + (picked.has(s.slug) ? " picked" : "");
   const grad = "linear-gradient(135deg, " + s.stops.join(", ") + ")";
   card.innerHTML = '<div class="swatch' + (s.lightText ? " light-text" : "") + '" style="background:' + grad + '">' + s.name + '</div>'
-    + '<div class="body"><h2>' + s.name + '</h2><div class="slug">' + s.slug + '</div>'
+    + '<div class="body"><h2>' + s.name + '</h2><div class="slug">' + s.group + ' &middot; ' + s.slug + '</div>'
     + '<div class="mood">' + s.mood + '</div><code>' + s.stops.join(" / ") + '</code><br>'
     + '<button>Copy prompt for AI</button></div>';
   card.querySelector("button").onclick = (e) => {
@@ -67,8 +82,36 @@ styles.forEach(s => {
     navigator.clipboard.writeText(prompt).then(() => { e.target.textContent = "Copied"; setTimeout(() => e.target.textContent = "Copy prompt for AI", 1500); });
   };
   card.onclick = () => card.classList.toggle("picked");
-  grid.appendChild(card);
+  return card;
+}
+function render() {
+  const host = document.getElementById("groups");
+  host.innerHTML = "";
+  GROUP_ORDER.forEach(g => {
+    if (filter !== "all" && filter !== g) return;
+    const list = styles.filter(s => s.group === g && s.slug !== "yu1dot-collection");
+    if (!list.length) return;
+    const h = document.createElement("h2");
+    h.className = "group"; h.textContent = GROUP_LABEL[g] + " (" + list.length + ")";
+    host.appendChild(h);
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    list.forEach(s => grid.appendChild(makeCard(s)));
+    host.appendChild(grid);
+  });
+  const arch = document.getElementById("archive");
+  arch.innerHTML = "";
+  styles.filter(s => s.slug === "yu1dot-collection").forEach(s => arch.appendChild(makeCard(s)));
+}
+document.querySelectorAll("#filters .chip").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#filters .chip").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    filter = b.dataset.f;
+    render();
+  };
 });
+render();
 </script>
 </body>
 </html>

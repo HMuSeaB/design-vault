@@ -6,8 +6,9 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 20 styles to start: 6 Tamaken gradients, Flexoki Paper, Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot Elastic UI (8 components), a yu1dot author collection (24 posts, 2026-10-30 to 2026-12-05), 8 individual yu1dot sets (like button, moving UI, Ultra CSS Animation tool, character UI, UI transitions, expressive UI, press mechanisms, keyframes), and a yu1dot character animation collection (5 posts).
-- `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source.
+- 20 styles in 4 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), and yu1dot (11). The yu1dot group is one elastic UI set, 8 individual sets, and one character-animation collection; its 24-post author collection is kept as an archive index only, not a pickable style.
+- Tier means: S is a best starting point (4 of them), A is a solid style, B is niche (a tool or a technique), C is archive.
+- `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
 - `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
 - `gallery/index.html` - a visual picker. Open it, click a style to copy its prompt, or use `?pick=<slug1>,<slug2>` to pre-select.
@@ -24,6 +25,8 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 
 ## Styles so far
 
+### Tamaken gradients (6)
+
 | Slug | Mood |
 |---|---|
 | tamaken-01-blue-pink-navy | calm blue with a pink highlight |
@@ -32,11 +35,25 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | tamaken-04-cyan-yellow | bright cyan with a sunny yellow highlight |
 | tamaken-05-deep-green-pink | deep green with cream and pink highlights |
 | tamaken-06-deep-purple-pink | deep purple with cream and pink highlights |
+
+### Flexoki (1)
+
+| Slug | Mood |
+|---|---|
 | flexoki-paper | warm paper, calm, no AI purple-blue |
+
+### Guanmo (2)
+
+| Slug | Mood |
+|---|---|
 | guanmo-ui-moments-04 | monochrome black, elastic micro-interactions (36) |
 | guanmo-ui-moments-05 | monochrome black, gravity and light micro-interactions (36) |
+
+### yu1dot (11)
+
+| Slug | Mood |
+|---|---|
 | yu1dot-elastic-ui | white, black, moderately elastic toy-like controls (8) |
-| yu1dot-collection | yu1dot author collection, 24 CSS animation posts (2026-10-30 to 2026-12-05) |
 | yu1dot-like-button | bright yellow, thumbs-up wobble, code poster |
 | yu1dot-moving-ui | monochrome grey settings panel, gentle motion |
 | yu1dot-ultra-css-animation | white editor, code left, live preview, timeline |
@@ -46,6 +63,8 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | yu1dot-press-mechanisms | black and white controls, every press does something fun |
 | yu1dot-keyframes | light grey, four keyframe timing layouts |
 | yu1dot-character-animations | bright yellow code posters, Twemoji creatures dancing (5 posts) |
+
+Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
 ## Adding a design from X
 
