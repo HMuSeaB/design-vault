@@ -801,8 +801,18 @@ def _sig_character_animations(tok):
 .sig-dance span { display: inline-block; animation: sig-jump 0.7s ease-in-out 0s infinite; }
 @keyframes sig-jump { 0%, 20% { translate: 0 0; } 50% { translate: 0 -30%; } 80%, 100% { translate: 0 0; } 0% { scale: 1 1; } 20% { scale: 1.08 0.9; } 50% { scale: 1 1.1; } 80% { scale: 1.08 0.9; } 100% { scale: 1 1; } }
 @keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
-.sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: $el; animation: sig-gag-in 2.4s ease-in-out infinite; }
-@keyframes sig-gag-in { 0% { transform: translateX(200%) rotate(0deg); } 40% { transform: translateX(0) rotate(-140deg); } 55% { transform: translateX(0) rotate(-10deg); } 80%, 100% { transform: translateX(0) rotate(-10deg); } }
+.sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: $el; transform-origin: left bottom; animation: sig-gag-in 2.4s cubic-bezier(0, 0.7, 0.6, 1) infinite; }
+/* Ported from the author's own code: yui540/css-animations,
+   2026-04-17/tips-4.html (急ブレーキ / sudden brake, MIT) — the same
+   gag as the Cycling post: a dark rounded block slides in from the
+   right and screeches to a stop. The translate keyframe (200% 0 to
+   0 0), the 0.8s cubic-bezier(0, 0.7, 0.6, 1) slide, and the
+   settle-with-wobble structure are the author's, verbatim, looped
+   over 2.4s. One difference is kept from the November post itself:
+   its video frames read a full tip-over (-140deg to -10deg), while
+   the April original tilts only -14deg to -18deg and settles at
+   0deg, so the rotation stops below are the post's own. */
+@keyframes sig-gag-in { 0% { translate: 200% 0; rotate: 0deg; } 42% { translate: 0 0; rotate: -140deg; } 58% { translate: 0 0; rotate: -12deg; } 66% { translate: 0 0; rotate: -11deg; } 71%, 100% { translate: 0 0; rotate: -10deg; } }
 .sig-jelly { animation: sig-float 2s ease-in-out infinite; }
 @keyframes sig-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 </style>
@@ -912,38 +922,63 @@ def _sig_ui_transitions(tok):
 
 
 def _sig_expressive_ui(tok):
-    pink = tok["colors"].get("heart-pink", tok["accent"])
-    el = tok["element"]
+    # Ported from the author's own code: yui540/css-animations,
+    # 2026-06-07/tips-2.html (いいねアニメーション2, MIT). Same motion
+    # as the Like icon in the 2026-11-16 post: a heart outline fills
+    # pink and small pink hearts float up around it. Keyframes
+    # (popup, scale, fly, move), the five deco delays/paths, and the
+    # heart SVG paths are the author's, verbatim, renamed with a
+    # sig-exp- prefix and scoped to this demo. Two adaptations: the
+    # original auto-plays, this one runs on click; the June original's
+    # pink is #FE587A while the November post's frames sampled
+    # #F5467D, and the port keeps the author's #FE587A.
     dim = tok["dim"]
+    heart_fill = "M16.2857 3.2998C14.5714 3.2998 13.0476 4.05958 12 5.29422C10.9524 4.05958 9.33333 3.2998 7.61905 3.2998C4.57143 3.2998 2 5.86405 2 8.90316C2 9.0931 2 9.28304 2 9.47299C2.38095 14.1266 7.33333 18.0205 10.2857 19.8249C10.7619 20.1099 11.3333 20.2998 12 20.2998C12.5714 20.2998 13.1429 20.1099 13.7143 19.8249C16.6667 17.9255 21.619 14.1266 22 9.47299C22 9.28304 22 9.0931 22 8.90316C22 5.86405 19.4286 3.2998 16.2857 3.2998Z"
+    heart_stroke = "M16.3 4.6001C14.6 4.6001 13.1 5.28796 12 6.56541C10.9 5.28796 9.4 4.6001 7.7 4.6001C4.6 4.6001 2 7.15501 2 10.2013C2 10.3978 2 10.5943 2 10.7909C2.4 15.4094 7.4 19.2417 10.3 21.1088C10.8 21.4036 11.4 21.6001 12 21.6001C12.6 21.6001 13.2 21.4036 13.7 21.1088C16.6 19.2417 21.6 15.4094 22 10.8891C22 10.6926 22 10.4961 22 10.2995C22 7.15501 19.4 4.6001 16.3 4.6001ZM20 10.5943C19.7 14.525 14.7 18.0625 12.6 19.34C12.2 19.5365 11.8 19.5365 11.4 19.34C9.3 17.9643 4.4 14.4267 4 10.4961C4 10.4961 4 10.2995 4 10.2013C4 8.23593 5.7 6.56541 7.7 6.56541C9.2 6.56541 10.5 7.44981 11.1 8.72726C11.2 9.12033 11.6 9.31686 12 9.31686C12.4 9.31686 12.8 9.12033 12.9 8.72726C13.5 7.44981 14.8 6.56541 16.3 6.56541C18.3 6.56541 20 8.23593 20 10.2013C20 10.2995 20 10.4961 20 10.5943Z"
+    decos = [
+        ("0.9s", "-100%", "60%", "-10deg"),
+        ("0.4s", "-150%", "60%", "-20deg"),
+        ("0.75s", "80%", "60%", "10deg"),
+        ("0.5s", "120%", "60%", "20deg"),
+        ("1.1s", "-10%", "20%", "-4deg"),
+    ]
+    deco_html = "".join(
+        f'<span class="sig-exp-deco" style="--d:{d}; --x:{x}; --y:{y}; --r:{r};"><svg viewBox="0 0 24 25"><path d="{heart_fill}" fill="#FE587A"/></svg></span>'
+        for d, x, y, r in decos
+    )
     inner = Template("""<style>
-.sig-heart-wrap { position: relative; text-align: center; min-height: 120px; }
-.sig-heart { font-size: 64px; line-height: 1; background: none; border: none; cursor: pointer; color: $el; transition: transform .2s; }
-.sig-heart.liked { color: $pink; animation: sig-pop .4s cubic-bezier(0.34, 1.56, 0.64, 1); }
-@keyframes sig-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
-.sig-mini-heart { position: absolute; font-size: 18px; color: $pink; animation: sig-float-up 1s ease-out forwards; pointer-events: none; }
-@keyframes sig-float-up { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-56px); opacity: 0; } }
+.sig-exp { position: relative; width: 96px; height: 96px; margin: 0 auto; cursor: pointer; }
+.sig-exp > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sig-exp-fill { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.sig-exp-pulse { opacity: 0; transform-box: fill-box; transform-origin: center; overflow: visible; }
+.sig-exp-deco { position: absolute; top: 15%; left: 15%; width: 70%; height: 70%; opacity: 0; }
+.sig-exp-deco svg { display: block; width: 100%; }
+.sig-exp.liked .sig-exp-fill { opacity: 1; animation: sig-exp-popup 0.7s ease-in-out 0.15s both; }
+.sig-exp.liked .sig-exp-pulse { animation: sig-exp-scale 1s cubic-bezier(0.71, 0, 0.23, 0.99) 0.2s both; }
+.sig-exp.liked .sig-exp-deco { animation: sig-exp-fly 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d) both; }
+.sig-exp.liked .sig-exp-deco svg { animation: sig-exp-move 0.8s cubic-bezier(0, 0.31, 0.18, 0.99) var(--d) both; }
+@keyframes sig-exp-popup { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes sig-exp-scale { from, to { opacity: 0; } 50% { opacity: 1; } from { transform: translateY(4%) scale(1); } to { transform: translateY(4%) scale(1.8); } }
+@keyframes sig-exp-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes sig-exp-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
 </style>
-<div class="sig-heart-wrap" id="sig-heart-wrap">
-  <button class="sig-heart" type="button" id="sig-heart" aria-label="Like">♡</button>
-  <p style="font-size: 13px; color: $dim;">Like: the heart fills pink and small hearts float up. Click it.</p>
+<div style="text-align: center;">
+  <div class="sig-exp" id="sig-exp" role="button" aria-label="Like">
+    <svg viewBox="0 0 24 25"><path d="$stroke" fill="#aaa"/></svg>
+    <svg class="sig-exp-pulse" viewBox="0 0 24 25"><path d="$fill" fill="none" stroke="#FE587A" stroke-width="0.1px"/></svg>
+    $decos
+    <svg class="sig-exp-fill" viewBox="0 0 24 25"><path d="$fill" fill="#FE587A"/></svg>
+  </div>
+  <p style="font-size: 13px; color: $dim;">Like: the heart fills pink and small hearts float up. Click it. Code: the author's いいねアニメーション2 (2026-06-07).</p>
 </div>
 <script>
-document.getElementById('sig-heart').addEventListener('click', function () {
-  var liked = this.classList.toggle('liked');
-  this.textContent = liked ? '♥' : '♡';
-  if (!liked) { return; }
-  var wrap = document.getElementById('sig-heart-wrap');
-  for (var i = 0; i < 3; i++) {
-    var h = document.createElement('span');
-    h.className = 'sig-mini-heart';
-    h.textContent = '♥';
-    h.style.left = (42 + i * 8) + '%';
-    h.style.top = '20px';
-    wrap.appendChild(h);
-    (function (el) { setTimeout(function () { el.remove(); }, 1000); })(h);
-  }
+document.getElementById('sig-exp').addEventListener('click', function () {
+  var el = this;
+  el.classList.remove('liked');
+  void el.offsetWidth;
+  el.classList.add('liked');
 });
-</script>""").substitute(pink=pink, el=el, dim=dim)
+</script>""").substitute(stroke=heart_stroke, fill=heart_fill, decos=deco_html, dim=dim)
     return _sig_wrap(
         "feelings as motion",
         "Love is a heart filling and small hearts floating up — one motion per feeling, pink for love only.",

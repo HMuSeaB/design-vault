@@ -28,7 +28,7 @@ rounded:
 
 # Design System: yu1dot Expressive UI
 
-Source: yui. / ゆいどっと (@yu1dot), 2026-11-16. One sentence, one demo: UI with rich emotional expression. The video cycles through groups of four small icons, and each icon shows a feeling by the way it moves: a heart fills with love, a trash can lifts its lid, dots bounce while waiting. The video itself is not redistributed here. The pink (#F5467D) was sampled from the filled heart in the video frames.
+Source: yui. / ゆいどっと (@yu1dot), 2026-11-16. One sentence, one demo: UI with rich emotional expression. The video cycles through groups of four small icons, and each icon shows a feeling by the way it moves: a heart fills with love, a trash can lifts its lid, dots bounce while waiting. The video itself is not redistributed here. The pink (#F5467D) was sampled from the filled heart in the video frames. The Like icon's real code is the author's own いいねアニメーション2 in https://github.com/yui540/css-animations (2026-06-07/tips-2.html, MIT): same heart outline filling pink with small pink hearts floating up; the demo page uses that code. The June original's pink is #FE587A.
 
 ## 1. Visual Theme
 
