@@ -24,6 +24,23 @@
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
   .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .controls label { font-size: 13px; color: #9A9A9A; }
@@ -60,21 +77,12 @@
     <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
-  <header class="hero">
-    <h1>yu1dot Character Animations</h1>
-    <p>bright yellow code posters, Twemoji creatures dancing</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" type="button">Get started</button>
-      <button class="btn btn-secondary" type="button">Learn more</button>
-    </div>
-  </header>
-
-  <section>
+  <section class="sig-hero">
     <h2>Signature: the creatures, dancing</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Fish, shrimp, headphones, a sliding block, and a jellyfish — each on the keyframes quoted in the post. The jellyfish is listed only as described in the collection; no detail is invented for it.</p>
     <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
 .sig-stage { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.sig-creature { width: 120px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px 4px; }
+.sig-creature { width: 120px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px 4px; cursor: pointer; }
 .sig-creature .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
 .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
 @keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
@@ -104,8 +112,30 @@
   <div class="sig-creature"><span class="sig-gag"></span><br>Cycling gag — slides in, tips over, キキーッ</div>
   <div class="sig-creature"><span class="sig-emoji sig-jelly">🪼</span><br>Jellyfish floating</div>
 </div>
-<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s.</p></div>
+<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a creature to make it do its move again.</p>
+<script>
+document.querySelectorAll('.sig-creature').forEach(function (c) {
+  c.addEventListener('pointerdown', function () {
+    c.querySelectorAll('.sig-emoji, .sig-gag, .sig-emoji span').forEach(function (el) {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  });
+});
+</script></div>
   </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <header class="hero">
+    <h1>yu1dot Character Animations</h1>
+    <p>bright yellow code posters, Twemoji creatures dancing</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
 
   <section>
     <h2>Controls</h2>

@@ -24,6 +24,23 @@
   .btn:active { transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
   .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px; }
   .controls label { font-size: 13px; color: #9A9A9A; }
@@ -60,16 +77,7 @@
     <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
-  <header class="hero">
-    <h1>Guanmo UI Moments 05</h1>
-    <p>monochrome black, gravity, light and shadow, subtle deformation</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" type="button">Get started</button>
-      <button class="btn btn-secondary" type="button">Learn more</button>
-    </div>
-  </header>
-
-  <section>
+  <section class="sig-hero">
     <h2>Signature: six micro-interactions from episode 05</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Pull Cord Lamp, Magnetic Button, Eclipse, Hue Orbit, Breath Orb, and Hold to Confirm — gravity and light, small deformation, quiet surprise.</p>
     <div style="background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px;"><style>
@@ -118,16 +126,36 @@
 </div>
 <script>
 (function () {
-  document.getElementById('sig-lamp').addEventListener('click', function () { this.classList.toggle('on'); });
+  var lamp = document.getElementById('sig-lamp');
+  var bulb = lamp.querySelector('.sig-bulb');
+  var cord = lamp.querySelector('.sig-cord');
+  var pulling = false, startY = 0, pull = 0;
+  lamp.addEventListener('pointerdown', function (e) { pulling = true; startY = e.clientY; lamp.setPointerCapture(e.pointerId); });
+  lamp.addEventListener('pointermove', function (e) {
+    if (!pulling) { return; }
+    pull = Math.max(0, Math.min(36, e.clientY - startY));
+    cord.style.height = (26 + pull) + 'px';
+    bulb.style.boxShadow = pull > 0 ? '0 0 ' + (8 + pull) + 'px ' + (2 + pull / 4) + 'px rgba(255,255,255,.45)' : '';
+  });
+  lamp.addEventListener('pointerup', function () {
+    if (!pulling) { return; }
+    pulling = false;
+    cord.style.height = '26px';
+    bulb.style.boxShadow = '';
+    if (pull >= 20) { lamp.classList.toggle('on'); }
+    pull = 0;
+  });
   var mag = document.getElementById('sig-mag');
   var cell = mag.parentElement;
-  cell.addEventListener('mousemove', function (e) {
+  cell.addEventListener('pointermove', function (e) {
     var r = mag.getBoundingClientRect();
     var dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
     var dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
     mag.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   });
-  cell.addEventListener('mouseleave', function () { mag.style.transform = 'translate(0,0)'; });
+  cell.addEventListener('pointerleave', function () { mag.style.transform = 'translate(0,0)'; });
+  mag.addEventListener('pointerdown', function () { mag.style.scale = '0.9'; });
+  mag.addEventListener('pointerup', function () { mag.style.scale = '1'; });
   var hold = document.getElementById('sig-hold');
   var fill = document.getElementById('sig-hold-fill');
   var hlabel = document.getElementById('sig-hold-label');
@@ -151,6 +179,17 @@
 })();
 </script></div>
   </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <header class="hero">
+    <h1>Guanmo UI Moments 05</h1>
+    <p>monochrome black, gravity, light and shadow, subtle deformation</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
 
   <section>
     <h2>Controls</h2>

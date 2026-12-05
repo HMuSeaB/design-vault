@@ -227,6 +227,23 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .btn:active {{ {btn_active} }}
   .btn:hover {{ {btn_hover} }}
   section {{ margin-bottom: 32px; }}
+  .sig-hero {{ text-align: center; }}
+  .sig-hero h2 {{ font-size: 28px; }}
+  .sig-hero > div {{ padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }}
+  .sig-hero .sig-thumb {{ width: 96px; height: 96px; font-size: 44px; }}
+  .sig-hero .sig-emoji {{ font-size: 72px; }}
+  .sig-hero .sig-creature {{ width: 160px; font-size: 15px; }}
+  .sig-hero .sig-mcell {{ font-size: 15px; padding: 24px 12px; }}
+  .sig-hero .sig-mcell > div {{ min-height: 110px; }}
+  .sig-hero .sig-grid {{ gap: 24px; }}
+  .sig-hero .sig-mini {{ font-size: 15px; }}
+  .sig-hero .sig-exp {{ width: 160px; height: 160px; }}
+  .sig-hero .sig-kf .sig-track {{ height: 40px; }}
+  .sig-hero .sig-kf .sig-ball {{ width: 32px; height: 32px; top: 4px; }}
+  .sig-hero .sig-morph {{ width: 96px; height: 96px; font-size: 40px; }}
+  .sig-hero .sig-logo {{ font-size: 88px; }}
+  .sig-hero .sig-well {{ width: 140px; height: 140px; }}
+  .sig-hero .sig-ball {{ width: 56px; height: 56px; margin: -28px 0 0 -28px; }}
   h2 {{ font-size: 20px; font-weight: 700; margin: 0 0 16px; }}
   .controls {{ display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: {card}; color: {text_on_card}; border-radius: {card_radius}; padding: {card_padding}; }}
   .controls label {{ font-size: {label_size}; color: {dim}; }}
@@ -263,6 +280,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
+{signature}
+{components_heading}
   <header class="hero">
     <h1>{name}</h1>
     <p>{mood}</p>
@@ -272,7 +291,6 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     </div>
   </header>
 
-{signature}
   <section>
     <h2>Controls</h2>
     <div class="controls">
@@ -348,7 +366,10 @@ def _sig_like_button(tok):
     green = c.get("like-green", tok["accent"])
     el = tok["element"]
     inner = Template("""<style>
-.sig-thumb { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; margin-right: 12px; animation: sig-bounce 1s ease-in-out 0s infinite; }
+.sig-thumb { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 30px; cursor: pointer; margin-right: 12px; touch-action: manipulation; }
+.sig-thumb:hover span { animation: sig-swing 1s ease-in-out 0.1s both; }
+.sig-thumb.play { animation: sig-bounce 1s ease-in-out 0s both; }
+.sig-thumb.play span { animation: sig-swing 1s ease-in-out 0.1s both; }
 .sig-thumb span { display: inline-block; transform-origin: left bottom; animation: sig-swing 1s ease-in-out 0.1s infinite; }
 .sig-thumb.sig-liked { outline: 3px solid $el; outline-offset: 3px; }
 .sig-cheer { font-size: 20px; font-weight: 700; color: $el; opacity: 0; transition: opacity .2s; }
@@ -364,7 +385,10 @@ def _sig_like_button(tok):
 </div>
 <script>
 document.querySelectorAll('.sig-thumb').forEach(function (b) {
-  b.addEventListener('click', function () {
+  b.addEventListener('pointerdown', function () {
+    b.classList.remove('play');
+    void b.offsetWidth;
+    b.classList.add('play');
     b.classList.toggle('sig-liked');
     var any = document.querySelector('.sig-thumb.sig-liked');
     document.getElementById('sig-cheer').classList.toggle('on', !!any);
@@ -373,7 +397,7 @@ document.querySelectorAll('.sig-thumb').forEach(function (b) {
 </script>""").substitute(red=red, green=green, el=el)
     return _sig_wrap(
         "the like button",
-        "Thumbs-up buttons in coloured circles, wobbling on the swing and bounce keyframes quoted in the post. Click one to like it.",
+        "Thumbs-up buttons in coloured circles, wobbling on the swing and bounce keyframes quoted in the post. Hover to wobble, press one to like it.",
         inner, tok)
 
 
@@ -414,19 +438,19 @@ def _sig_press_mechanisms(tok):
 (function () {
   var n = 0;
   document.querySelectorAll('.sig-count-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('pointerdown', function () {
       n = Math.max(0, Math.min(2, n + parseInt(b.getAttribute('data-d'), 10)));
       document.getElementById('sig-count').textContent = n;
     });
   });
   var f = document.getElementById('sig-follow');
-  f.addEventListener('click', function () {
+  f.addEventListener('pointerdown', function () {
     var on = f.classList.toggle('on');
     f.textContent = on ? '✓ フォロー中' : '+ フォロー';
   });
   var pill = document.getElementById('sig-tab-pill');
   document.querySelectorAll('[data-tab]').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('pointerdown', function () {
       pill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-tab'), 10) * 56) + 'px)';
     });
   });
@@ -523,13 +547,13 @@ def _sig_elastic_ui(tok):
       btns.forEach(function (x) { x.classList.remove('on'); });
       btn.classList.add('on');
     }
-    btns.forEach(function (b) { b.addEventListener('click', function () { move(b); }); });
+    btns.forEach(function (b) { b.addEventListener('pointerdown', function () { move(b); }); });
     var active = group.querySelector('button.on') || btns[0];
     if (active) { move(active); }
   }
   bindSlide(document.getElementById('sig-tabs'));
   bindSlide(document.getElementById('sig-dates'));
-  document.getElementById('sig-add-tab').addEventListener('click', function () {
+  document.getElementById('sig-add-tab').addEventListener('pointerdown', function () {
     var g = document.getElementById('sig-tabs');
     var n = g.querySelectorAll('button').length;
     var b = document.createElement('button');
@@ -540,23 +564,23 @@ def _sig_elastic_ui(tok):
     b.click();
   });
   document.querySelectorAll('.sig-dot').forEach(function (d) {
-    d.addEventListener('click', function () {
+    d.addEventListener('pointerdown', function () {
       document.querySelectorAll('.sig-dot').forEach(function (x) { x.classList.remove('on'); });
       d.classList.add('on');
     });
   });
   var num = 1;
   document.querySelectorAll('.sig-pill-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('pointerdown', function () {
       num = Math.max(0, num + parseInt(b.getAttribute('data-d'), 10));
       document.getElementById('sig-num').textContent = num;
     });
   });
   document.querySelectorAll('.sig-signal').forEach(function (b) {
-    b.addEventListener('click', function () { b.classList.toggle('on'); });
+    b.addEventListener('pointerdown', function () { b.classList.toggle('on'); });
   });
   document.querySelectorAll('.sig-radio').forEach(function (b) {
-    b.addEventListener('click', function () {
+    b.addEventListener('pointerdown', function () {
       document.querySelectorAll('.sig-radio').forEach(function (x) { x.classList.remove('on'); });
       b.classList.add('on');
     });
@@ -569,7 +593,7 @@ def _sig_elastic_ui(tok):
     var dx = e.clientX - (r.left + r.width / 2);
     var dy = e.clientY - (r.top + r.height / 2);
     var len = Math.sqrt(dx * dx + dy * dy);
-    var max = 28;
+    var max = 42;
     if (len > max) { dx = dx / len * max; dy = dy / len * max; }
     ball.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   }
@@ -645,7 +669,7 @@ def _sig_guanmo_04(tok):
 (function () {
   var ring = document.getElementById('sig-ring');
   var label = document.getElementById('sig-ring-label');
-  ring.addEventListener('click', function () {
+  ring.addEventListener('pointerdown', function () {
     if (ring.dataset.busy) { return; }
     ring.dataset.busy = '1';
     var p = 0;
@@ -658,7 +682,7 @@ def _sig_guanmo_04(tok):
     }, 40);
   });
   var plane = document.getElementById('sig-plane');
-  plane.addEventListener('click', function () {
+  plane.addEventListener('pointerdown', function () {
     plane.classList.add('fly');
     setTimeout(function () { plane.classList.remove('fly'); }, 900);
   });
@@ -759,16 +783,36 @@ def _sig_guanmo_05(tok):
 </div>
 <script>
 (function () {
-  document.getElementById('sig-lamp').addEventListener('click', function () { this.classList.toggle('on'); });
+  var lamp = document.getElementById('sig-lamp');
+  var bulb = lamp.querySelector('.sig-bulb');
+  var cord = lamp.querySelector('.sig-cord');
+  var pulling = false, startY = 0, pull = 0;
+  lamp.addEventListener('pointerdown', function (e) { pulling = true; startY = e.clientY; lamp.setPointerCapture(e.pointerId); });
+  lamp.addEventListener('pointermove', function (e) {
+    if (!pulling) { return; }
+    pull = Math.max(0, Math.min(36, e.clientY - startY));
+    cord.style.height = (26 + pull) + 'px';
+    bulb.style.boxShadow = pull > 0 ? '0 0 ' + (8 + pull) + 'px ' + (2 + pull / 4) + 'px rgba(255,255,255,.45)' : '';
+  });
+  lamp.addEventListener('pointerup', function () {
+    if (!pulling) { return; }
+    pulling = false;
+    cord.style.height = '26px';
+    bulb.style.boxShadow = '';
+    if (pull >= 20) { lamp.classList.toggle('on'); }
+    pull = 0;
+  });
   var mag = document.getElementById('sig-mag');
   var cell = mag.parentElement;
-  cell.addEventListener('mousemove', function (e) {
+  cell.addEventListener('pointermove', function (e) {
     var r = mag.getBoundingClientRect();
     var dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
     var dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
     mag.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
   });
-  cell.addEventListener('mouseleave', function () { mag.style.transform = 'translate(0,0)'; });
+  cell.addEventListener('pointerleave', function () { mag.style.transform = 'translate(0,0)'; });
+  mag.addEventListener('pointerdown', function () { mag.style.scale = '0.9'; });
+  mag.addEventListener('pointerup', function () { mag.style.scale = '1'; });
   var hold = document.getElementById('sig-hold');
   var fill = document.getElementById('sig-hold-fill');
   var hlabel = document.getElementById('sig-hold-label');
@@ -802,7 +846,7 @@ def _sig_character_animations(tok):
     dim = tok["dim"]
     inner = Template("""<style>
 .sig-stage { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.sig-creature { width: 120px; text-align: center; font-size: 13px; color: $dim; padding: 12px 4px; }
+.sig-creature { width: 120px; text-align: center; font-size: 13px; color: $dim; padding: 12px 4px; cursor: pointer; }
 .sig-creature .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
 .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
 @keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
@@ -832,7 +876,18 @@ def _sig_character_animations(tok):
   <div class="sig-creature"><span class="sig-gag"></span><br>Cycling gag — slides in, tips over, キキーッ</div>
   <div class="sig-creature"><span class="sig-emoji sig-jelly">🪼</span><br>Jellyfish floating</div>
 </div>
-<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s.</p>""").substitute(el=el, dim=dim)
+<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a creature to make it do its move again.</p>
+<script>
+document.querySelectorAll('.sig-creature').forEach(function (c) {
+  c.addEventListener('pointerdown', function () {
+    c.querySelectorAll('.sig-emoji, .sig-gag, .sig-emoji span').forEach(function (el) {
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    });
+  });
+});
+</script>""").substitute(el=el, dim=dim)
     return _sig_wrap(
         "the creatures, dancing",
         "Fish, shrimp, headphones, a sliding block, and a jellyfish — each on the keyframes quoted in the post. The jellyfish is listed only as described in the collection; no detail is invented for it.",
@@ -859,10 +914,21 @@ def _sig_keyframes(tok):
 <div class="sig-kf sig-kf1"><div class="sig-kf-label">01 · from, 30%, 70%, to — quick move, long hold, quick settle</div><div class="sig-track"><div class="sig-ball"></div></div></div>
 <div class="sig-kf sig-kf2"><div class="sig-kf-label">02 · from, 60%, to — most of the change early, then a slow finish</div><div class="sig-track"><div class="sig-ball"></div></div></div>
 <div class="sig-kf sig-kf3"><div class="sig-kf-label">03 · from, to, 50%, 75% — endpoints first, two late stops</div><div class="sig-track"><div class="sig-ball"></div></div></div>
-<div class="sig-kf sig-kf4"><div class="sig-kf-label">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><div class="sig-ball"></div></div></div>""").substitute(el=el, dim=dim, faint=tok["faint"])
+<div class="sig-kf sig-kf4"><div class="sig-kf-label">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><div class="sig-ball"></div></div></div>
+<script>
+document.querySelectorAll('.sig-kf .sig-track').forEach(function (t) {
+  t.style.cursor = 'pointer';
+  t.addEventListener('pointerdown', function () {
+    var b = t.querySelector('.sig-ball');
+    b.style.animation = 'none';
+    void b.offsetWidth;
+    b.style.animation = '';
+  });
+});
+</script>""").substitute(el=el, dim=dim, faint=tok["faint"])
     return _sig_wrap(
         "four keyframe layouts, felt",
-        "The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels.",
+        "The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels. Press a track to replay its ball.",
         inner, tok)
 
 
@@ -874,7 +940,7 @@ def _sig_ultra(tok):
     inner = Template("""<style>
 .sig-editor { display: flex; border: 1px solid $faint; border-radius: 12px; overflow: hidden; }
 .sig-code { flex: 1; background: $card; color: $el; font-family: ui-monospace, monospace; font-size: 13px; padding: 16px; margin: 0; white-space: pre-wrap; }
-.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; }
+.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer; }
 .sig-logo { font-size: 56px; font-weight: 900; color: $el; line-height: 1; animation: sig-squash 1.2s ease-in-out infinite; }
 .sig-logo-sub { font-size: 14px; color: $dim; margin-top: 6px; }
 @keyframes sig-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.15, 0.85); } 55% { transform: scale(0.95, 1.1); } 75% { transform: scale(1.05, 0.95); } }
@@ -895,7 +961,15 @@ def _sig_ultra(tok):
   <div class="sig-stage"><div class="sig-logo">m</div><div class="sig-logo-sub">comimi</div></div>
 </div>
 <div class="sig-timeline"><span class="sig-mark" style="left: 8px;">0%</span><span class="sig-mark" style="left: 50%;">50%</span><span class="sig-mark" style="right: 8px;">100%</span><div class="sig-playhead"></div></div>
-<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot.</p>""").substitute(el=el, faint=faint, dim=dim, card=card)
+<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot. Press the stage to squash it again.</p>
+<script>
+document.querySelector('.sig-stage').addEventListener('pointerdown', function () {
+  var logo = document.querySelector('.sig-logo');
+  logo.style.animation = 'none';
+  void logo.offsetWidth;
+  logo.style.animation = '';
+});
+</script>""").substitute(el=el, faint=faint, dim=dim, card=card)
     return _sig_wrap(
         "the Ultra CSS Animation editor, in miniature",
         "Code pane left, live preview centre with the bouncing comimi logo, timeline at the bottom — the layout of the author's tool.",
@@ -918,7 +992,7 @@ def _sig_ui_transitions(tok):
 (function () {
   var states = ['•', '✕', '•••'];
   var i = 0;
-  document.getElementById('sig-morph').addEventListener('click', function () {
+  document.getElementById('sig-morph').addEventListener('pointerdown', function () {
     i = (i + 1) % states.length;
     this.textContent = states[i];
   });
@@ -981,7 +1055,7 @@ def _sig_expressive_ui(tok):
   <p style="font-size: 13px; color: $dim;">Like: the heart fills pink and small hearts float up. Click it. Code: the author's いいねアニメーション2 (2026-06-07).</p>
 </div>
 <script>
-document.getElementById('sig-exp').addEventListener('click', function () {
+document.getElementById('sig-exp').addEventListener('pointerdown', function () {
   var el = this;
   el.classList.remove('liked');
   void el.offsetWidth;
@@ -1020,7 +1094,16 @@ def _sig_moving_ui(tok):
   <div class="sig-row"><span>表示あり</span><span>ON</span></div>
   <div class="sig-row"><span>自動再生の秒数</span><span><input type="range" min="1" max="30" value="10"> 10秒</span></div>
   <button class="sig-action" type="button">自動再生を開始</button>
-</div>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"])
+</div>
+<script>
+document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown', function () {
+  document.querySelectorAll('.sig-panel .sig-row, .sig-panel .sig-title, .sig-panel .sig-bunny').forEach(function (el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
+});
+</script>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"])
     return _sig_wrap(
         "a settings panel that moves just the right amount",
         "Rows slide in one by one, the bunny handles loading, and exactly one black pill sits at the bottom.",
@@ -1058,13 +1141,13 @@ def _sig_character_ui(tok):
   var fill = document.getElementById('sig-prog-fill');
   var cat = document.getElementById('sig-prog-cat');
   var bubble = document.getElementById('sig-prog-bubble');
-  document.getElementById('sig-prog-next').addEventListener('click', function () {
+  document.getElementById('sig-prog-next').addEventListener('pointerdown', function () {
     p = Math.min(100, p + 25);
     fill.style.width = p + '%';
     cat.style.left = p + '%';
     bubble.textContent = p >= 100 ? 'できた！' : '読み込み中… ' + p + '%';
   });
-  document.getElementById('sig-stamp-btn').addEventListener('click', function () {
+  document.getElementById('sig-stamp-btn').addEventListener('pointerdown', function () {
     var s = document.getElementById('sig-stamp');
     s.classList.remove('show');
     void s.offsetWidth;
@@ -1142,6 +1225,11 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
     if not signature and slug in REPO_SIGNATURES:
         title, note, inner = REPO_SIGNATURES[slug]
         signature = _sig_wrap(title, note, inner, tok)
+    if signature:
+        signature = signature.replace("<section>", '<section class="sig-hero">', 1)
+        components_heading = '  <h2 style="margin: 8px 0 16px;">Components in this style</h2>\n'
+    else:
+        components_heading = ""
 
     return PAGE_TEMPLATE.format(
         name=html.escape(name),
@@ -1172,6 +1260,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         hero_text_color=hero_text_color,
         hero_btn_secondary=hero_btn_secondary,
         signature=signature,
+        components_heading=components_heading,
         btn_transition=btn_transition,
         btn_active=btn_active,
         btn_hover=btn_hover,

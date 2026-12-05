@@ -24,6 +24,23 @@
   .btn:active { transform: scale(0.97); }
   .btn:hover { transform: translateY(-1px); }
   section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
   .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px; }
   .controls label { font-size: 13px; color: #9A9A9A; }
@@ -60,22 +77,13 @@
     <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
-  <header class="hero">
-    <h1>yu1dot Ultra CSS Animation</h1>
-    <p>white editor, code left, live preview, timeline</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" type="button">Get started</button>
-      <button class="btn btn-secondary" type="button">Learn more</button>
-    </div>
-  </header>
-
-  <section>
+  <section class="sig-hero">
     <h2>Signature: the Ultra CSS Animation editor, in miniature</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Code pane left, live preview centre with the bouncing comimi logo, timeline at the bottom — the layout of the author's tool.</p>
     <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
 .sig-editor { display: flex; border: 1px solid #D9D9D9; border-radius: 12px; overflow: hidden; }
 .sig-code { flex: 1; background: #F3F3F3; color: #111111; font-family: ui-monospace, monospace; font-size: 13px; padding: 16px; margin: 0; white-space: pre-wrap; }
-.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; }
+.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer; }
 .sig-logo { font-size: 56px; font-weight: 900; color: #111111; line-height: 1; animation: sig-squash 1.2s ease-in-out infinite; }
 .sig-logo-sub { font-size: 14px; color: #9A9A9A; margin-top: 6px; }
 @keyframes sig-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.15, 0.85); } 55% { transform: scale(0.95, 1.1); } 75% { transform: scale(1.05, 0.95); } }
@@ -96,8 +104,27 @@
   <div class="sig-stage"><div class="sig-logo">m</div><div class="sig-logo-sub">comimi</div></div>
 </div>
 <div class="sig-timeline"><span class="sig-mark" style="left: 8px;">0%</span><span class="sig-mark" style="left: 50%;">50%</span><span class="sig-mark" style="right: 8px;">100%</span><div class="sig-playhead"></div></div>
-<p style="font-size: 13px; color: #9A9A9A; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot.</p></div>
+<p style="font-size: 13px; color: #9A9A9A; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot. Press the stage to squash it again.</p>
+<script>
+document.querySelector('.sig-stage').addEventListener('pointerdown', function () {
+  var logo = document.querySelector('.sig-logo');
+  logo.style.animation = 'none';
+  void logo.offsetWidth;
+  logo.style.animation = '';
+});
+</script></div>
   </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <header class="hero">
+    <h1>yu1dot Ultra CSS Animation</h1>
+    <p>white editor, code left, live preview, timeline</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
 
   <section>
     <h2>Controls</h2>

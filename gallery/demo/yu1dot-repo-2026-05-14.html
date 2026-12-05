@@ -24,6 +24,23 @@
   .btn:active { transform: scale(0.97); }
   .btn:hover { transform: translateY(-1px); }
   section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
   .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .controls label { font-size: 13px; color: #9A9A9A; }
@@ -60,16 +77,7 @@
     <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
-  <header class="hero">
-    <h1>yu1dot Repo 2026-05-14</h1>
-    <p>tissue, curtain, flip-over, headphones</p>
-    <div class="btn-row">
-      <button class="btn btn-primary" type="button">Get started</button>
-      <button class="btn btn-secondary" type="button">Learn more</button>
-    </div>
-  </header>
-
-  <section>
+  <section class="sig-hero">
     <h2>Signature: tissue, curtain, flip-over, headphones</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Four everyday-object motions in monochrome grey, from the author's playground repo.</p>
     <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>.rp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
@@ -622,6 +630,17 @@
     </div>
   </div></div></div></div>
   </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <header class="hero">
+    <h1>yu1dot Repo 2026-05-14</h1>
+    <p>tissue, curtain, flip-over, headphones</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
 
   <section>
     <h2>Controls</h2>
