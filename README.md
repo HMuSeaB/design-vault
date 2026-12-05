@@ -6,7 +6,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 7 styles to start: 6 Tamaken gradients, Flexoki Paper, Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot Elastic UI (8 components), and a yu1dot author collection (24 posts, 2026-10-30 to 2026-12-05).
+- 20 styles to start: 6 Tamaken gradients, Flexoki Paper, Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot Elastic UI (8 components), a yu1dot author collection (24 posts, 2026-10-30 to 2026-12-05), 8 individual yu1dot sets (like button, moving UI, Ultra CSS Animation tool, character UI, UI transitions, expressive UI, press mechanisms, keyframes), and a yu1dot character animation collection (5 posts).
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
 - `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
@@ -37,6 +37,15 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | guanmo-ui-moments-05 | monochrome black, gravity and light micro-interactions (36) |
 | yu1dot-elastic-ui | white, black, moderately elastic toy-like controls (8) |
 | yu1dot-collection | yu1dot author collection, 24 CSS animation posts (2026-10-30 to 2026-12-05) |
+| yu1dot-like-button | bright yellow, thumbs-up wobble, code poster |
+| yu1dot-moving-ui | monochrome grey settings panel, gentle motion |
+| yu1dot-ultra-css-animation | white editor, code left, live preview, timeline |
+| yu1dot-character-ui | warm brown, chibi girl and cat inside the controls |
+| yu1dot-ui-transitions | blue monochrome, one icon morphing into another |
+| yu1dot-expressive-ui | black and white icons, one pink heart, feelings as motion |
+| yu1dot-press-mechanisms | black and white controls, every press does something fun |
+| yu1dot-keyframes | light grey, four keyframe timing layouts |
+| yu1dot-character-animations | bright yellow code posters, Twemoji creatures dancing (5 posts) |
 
 ## Adding a design from X
 
