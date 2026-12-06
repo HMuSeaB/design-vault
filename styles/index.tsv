@@ -41,3 +41,9 @@ ember-ribbon	A	dark	motion	dim room, one glowing thing, molten sine ribbons	stri
 mint-clover	A	dark	motion	dark room, soft green light, glowing mint progress ring	stringers.io	stringers
 dust-slant	A	dark	motion	race-day poster over a black timing board, START disc	stringers.io	stringers
 daybreak-collage	S	light	motion	quiet white room, bright little posters, dawn-gradient phrase	stringers.io	stringers
+yu1dot-page-shell	S	light	layout	black and white portfolio shell, thin 0.4em titles on a white field	yui. @yu1dot, yui540.com (measured)	Layout
+yu1dot-card-grid	S	light	layout	hairline work cards, 10% veil, caption fading out of the image	yui. @yu1dot, yui540.com (measured)	Layout
+yu1dot-motion-index	A	light	layout	square previews in an 820 column, dark pill labels, numbered pager	yui. @yu1dot, yui540.com/motions (measured)	Layout
+yu1dot-tips-grid	A	light	layout	tutorial grid, bare square demos, caption underneath in heavy grey	yui. @yu1dot, yui540.com/css-animation-ch (measured)	Layout
+yu1dot-archive-list	B	light	layout	single 720 column, one wide video per entry, date above title	yui. @yu1dot, yui540.com/stream-archives (measured)	Layout
+yu1dot-banner-wall	B	light	layout	wall of clickable 1200x630 banners, tight 16px gutters	yui. @yu1dot, yui540.com/hitokoto-banner (measured)	Layout

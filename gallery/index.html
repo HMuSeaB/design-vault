@@ -144,7 +144,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 @media (max-width: 767px) { .stage { max-width: 420px; border-radius: 12px; } }
 
 /* the vault itself: 42 styles as 42 tiles, 7 × 6 */
-.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(7, 1fr); gap: 6px; padding: 22px; }
+.mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 6px; padding: 22px; }
 @media (max-width: 767px) { .mosaic { gap: 4px; padding: 12px; } }
 .tile { position: relative; border-radius: 3px; opacity: 0; transform: scale(0.2); }
 .is-ready .tile { animation: tile-in 0.55s var(--ease-out) both; animation-delay: calc(var(--i) * 12ms + 300ms); }
@@ -507,6 +507,27 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-dust::before { content: ""; position: absolute; left: 6px; top: 11px; width: 28px; height: 18px; background: #FF4B0A; transform: skewX(-7deg); }
 .mini-dust::after { content: ""; position: absolute; right: 8px; bottom: 10px; width: 7px; height: 7px; background: #FF2E93; border-radius: 50%; }
 
+/* layout styles: the skeleton of each page register, drawn small */
+.mini-shell::before { content: ""; position: absolute; left: 3px; right: 3px; top: 7px; height: 3px; background: #111; }
+.mini-shell::after { content: ""; position: absolute; left: 7px; right: 7px; top: 14px; bottom: 6px; border: 1.5px solid #111; border-radius: 3px; }
+
+.mini-cards::before, .mini-cards::after { content: ""; position: absolute; top: 9px; width: 15px; height: 12px; border-radius: 2px; }
+.mini-cards::before { left: 4px; background: #111; }
+.mini-cards::after { left: 23px; background: #111; opacity: .55; }
+
+.mini-squares::before { content: ""; position: absolute; left: 6px; top: 7px; width: 14px; height: 14px; background: #111;
+  box-shadow: 17px 0 0 rgba(17,17,17,.55), 0 17px 0 rgba(17,17,17,.55), 17px 17px 0 #111; }
+
+.mini-tips::before { content: ""; position: absolute; left: 7px; top: 6px; width: 20px; height: 20px; background: #111; opacity: .8; }
+.mini-tips::after { content: ""; position: absolute; left: 7px; bottom: 8px; width: 20px; height: 3px; background: #111; }
+
+.mini-list::before { content: ""; position: absolute; left: 5px; right: 5px; top: 6px; height: 14px; background: #111; opacity: .8; }
+.mini-list::after { content: ""; position: absolute; left: 5px; bottom: 11px; width: 24px; height: 2px; background: #111;
+  box-shadow: 0 5px 0 rgba(17,17,17,.45); }
+
+.mini-wall::before { content: ""; position: absolute; left: 4px; top: 8px; width: 16px; height: 11px; background: #111;
+  box-shadow: 20px 0 0 rgba(17,17,17,.5), 0 15px 0 rgba(17,17,17,.5), 20px 15px 0 #111; }
+
 .mini-paper::before, .mini-paper::after { content: ""; position: absolute; width: 18px; height: 22px; border-radius: 2px; }
 .mini-paper::before { left: 10px; top: 12px; background: #FBF7EA; border: 1px solid #D9D2BD; transform: rotate(-7deg); }
 .mini-paper::after { left: 15px; top: 10px; background: #FFFDF6; border: 1px solid #D9D2BD; transform: rotate(5deg); }
@@ -554,7 +575,7 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble">42 套，点一下试试</p>
+        <p class="bubble">48 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -582,15 +603,15 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
             </a>
           </div>
           <div class="shortcuts">
-            <a class="shortcut" href="#g-Motion"><b>动效 24 套</b><span>CSS 时间线</span></a>
+            <a class="shortcut" href="#g-Layout"><b>版式 6 套</b><span>整页骨架</span></a>
             <a class="shortcut" href="#g-Style"><b>风格 8 套</b><span>iOS 界面</span></a>
           </div>
         </div>
 
         <dl class="spec">
-          <div class="spec-row"><dt>收录</dt><dd>42 套风格，6 组</dd></div>
-          <div class="spec-row"><dt>演示页</dt><dd>41 个，同一套组件比对着看</dd></div>
-          <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>禁区清单</span></dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>48 套风格，7 组</dd></div>
+          <div class="spec-row"><dt>演示页</dt><dd>47 个，同一套组件比对着看</dd></div>
+          <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
           <div class="spec-row"><dt>版式</dt><dd>参考 yui540.com，代码自写<small> · 未转载</small></dd></div>
           <div class="spec-row"><dt>许可</dt><dd>MIT，每套注明原作者</dd></div>
@@ -673,6 +694,12 @@ const STYLES = [
   { slug: "yu1dot-repo-2026-06-08", group: "Motion", name: "Repo 2026-06-08", tier: "A", kind: "collection", mood: "bookmark animations, pink and gold", stops: ["#F9F9F9", "#E6508B", "#E1C039"] },
   { slug: "yu1dot-repo-2026-06-09", group: "Motion", name: "Repo 2026-06-09", tier: "A", kind: "collection", mood: "walking cats, inline SVG", stops: ["#F9F9F9", "#FFFFFF", "#AAAAAA"] },
   { slug: "yu1dot-net-day-night", group: "Motion", name: "Day / Night", tier: "A", kind: "motion", mood: "white field, one clickable blob, night is asleep", stops: ["#FFFFFF", "#F5F5F5", "#F5C518"] },
+  { slug: "yu1dot-page-shell", group: "Layout", name: "Page Shell", tier: "S", kind: "layout · page", mood: "thin 0.4em titles, one grey card, 100px breaths", stops: ["#FFFFFF", "#F9F9F9", "#333333"] },
+  { slug: "yu1dot-card-grid", group: "Layout", name: "Card Grid", tier: "S", kind: "layout · grid", mood: "hairline cards, 10% veil, caption fading out of the image", stops: ["#FFFFFF", "#F5F5F5", "#333333"] },
+  { slug: "yu1dot-motion-index", group: "Layout", name: "Motion Index", tier: "A", kind: "layout · index", mood: "square previews, dark pill labels, numbered pager", stops: ["#FFFFFF", "#F1F1F1", "#555555"] },
+  { slug: "yu1dot-tips-grid", group: "Layout", name: "Tips Grid", tier: "A", kind: "layout · grid", mood: "bare square demos, caption underneath in heavy grey", stops: ["#FFFFFF", "#EEEEEE", "#666666"] },
+  { slug: "yu1dot-archive-list", group: "Layout", name: "Archive List", tier: "B", kind: "layout · list", mood: "single 720 column, one wide frame per entry", stops: ["#FFFFFF", "#F9F9F9", "#666666"] },
+  { slug: "yu1dot-banner-wall", group: "Layout", name: "Banner Wall", tier: "B", kind: "layout · wall", mood: "clickable 1200:630 banners, tight 16px gutters", stops: ["#FAFAFA", "#E6E6E6", "#555555"] },
   { slug: "yu1dot-collection", group: "Archive", name: "yu1dot Collection", tier: "C", kind: "archive", mood: "24 posts, 2026-10-30 to 2026-12-05, index only", stops: ["#FFFFFF", "#F3F3F3", "#111111"], archive: true },
   { slug: "sakuga-set", group: "Anime", name: "Sakuga Set", tier: "S", kind: "motion · 11 controls", mood: "squash, splash and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"] },
   { slug: "candy-wheel", group: "Style", name: "Candy Wheel", tier: "B", kind: "ios style", mood: "candy plastic player, click-wheel shell", stops: ["#08A8E0", "#C01868", "#F5D442"] },
@@ -690,6 +717,7 @@ const GROUPS = [
   { key: "Paper", en: "PAPER", cn: "纸感色系", variant: "roll" },
   { key: "Elastic", en: "ELASTIC", cn: "弹性微交互", variant: "wipe" },
   { key: "Motion", en: "MOTION", cn: "动效与时间线", variant: "roll" },
+  { key: "Layout", en: "LAYOUT", cn: "版式与页面", variant: "wipe" },
   { key: "Anime", en: "ANIME", cn: "动漫控件", variant: "wipe" },
   { key: "Style", en: "STYLE", cn: "iOS 应用风格", variant: "roll" }
 ];
@@ -736,7 +764,13 @@ const MINI = {
   "dust-slant": "mini-dust",
   "daybreak-collage": "mini-daybreak",
   "flexoki-paper": "mini-paper",
-  "yu1dot-collection": "mini-index"
+  "yu1dot-collection": "mini-index",
+  "yu1dot-page-shell": "mini-shell",
+  "yu1dot-card-grid": "mini-cards",
+  "yu1dot-motion-index": "mini-squares",
+  "yu1dot-tips-grid": "mini-tips",
+  "yu1dot-archive-list": "mini-list",
+  "yu1dot-banner-wall": "mini-wall"
 };
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
@@ -924,7 +958,9 @@ function render() {
   const arch = document.getElementById("archive");
   arch.innerHTML = "";
   STYLES.filter(s => s.archive).forEach(s => arch.appendChild(makeCard(s)));
-  // the archive block is static markup, so it needs the same reveal hook
+  // the archive block is static markup: same reveal hook, and it has to keep
+  // the ground alternating with however many sections were just rendered
+  archSection.classList.toggle("alt", ground % 2 === 1);
   if (secIo) { archSection.classList.remove("is-in"); secIo.observe(archSection); }
   else archSection.classList.add("is-in");
 }
