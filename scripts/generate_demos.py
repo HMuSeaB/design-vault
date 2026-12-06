@@ -6846,6 +6846,834 @@ def _sig_motions_42(tok):
         tok, grid=True)
 
 
+def _sig_motions_39(tok):
+    css = MO_GRID_CSS + """
+  .mo39-stage { background-color: #FFF2F2; }
+  .mo39-cell { background-color: #FFEBEB; border-radius: 25px; }
+  .mo39-label { color: #FF97AD; }
+  .mo39-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo39-letters { display: flex; gap: 14px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 52px; font-weight: 900; color: #FF8FB0; animation: mo39-sway 1.2s ease-in-out 1.5s both; }
+  .mo39-letters span { display: inline-block; animation: mo39-flip 0.5s ease-in-out var(--d, 0s) both; }
+  @keyframes mo39-flip { from { transform: rotateX(-90deg); opacity: 0; } 60% { transform: rotateX(12deg); opacity: 1; } to { transform: rotateX(0deg); opacity: 1; } }
+  @keyframes mo39-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .mo39-ind { display: flex; gap: 18px; align-items: center; }
+  .mo39-ind i { display: block; width: 18px; height: 18px; border-radius: 50%; background-color: #FF8FB0; }
+  .mo39-ind i.mid { position: relative; animation: mo39-ind-color 2s ease-in-out 0s both; }
+  .mo39-ind i.mid b { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 3px solid #FF8FB0; border-radius: 50%; animation: mo39-ring 0.8s ease-out 0.4s both; }
+  @keyframes mo39-ind-color { from, 30% { background-color: #FF8FB0; } to { background-color: #A1857E; } }
+  @keyframes mo39-ring { from { transform: scale(1); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+  .mo39-cmd { position: relative; width: 76px; height: 76px; }
+  .mo39-cmd .dot { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; background-color: #FF8FB0; border-radius: 50%; animation: mo39-cmd-dot 0.5s ease-in-out 0.2s both; }
+  @keyframes mo39-cmd-dot { from { transform: scale(1); opacity: 1; } to { transform: scale(0); opacity: 0; } }
+  .mo39-cmd .sq { position: absolute; width: 15px; height: 15px; background-color: #E85A7A; border-radius: 4px; transform: scale(0); animation: mo39-cmd-sq 0.4s ease-out var(--d, 0.6s) both; }
+  .mo39-cmd .sq.s1 { left: 14px; top: 14px; }
+  .mo39-cmd .sq.s2 { right: 14px; top: 14px; }
+  .mo39-cmd .sq.s3 { left: 14px; bottom: 14px; }
+  .mo39-cmd .sq.s4 { right: 14px; bottom: 14px; }
+  @keyframes mo39-cmd-sq { from { transform: scale(0) rotate(-20deg); } 60% { transform: scale(1.2) rotate(6deg); } to { transform: scale(1) rotate(0deg); } }
+  .mo39-cmd .frame { position: absolute; inset: 0; border: 3px solid #E85A7A; border-radius: 18px; opacity: 0; animation: mo39-cmd-frame 0.4s ease-in-out 1.4s both; }
+  @keyframes mo39-cmd-frame { from { opacity: 0; transform: scale(1.12); } to { opacity: 1; transform: scale(1); } }
+  .mo39-press { position: relative; width: 200px; height: 120px; }
+  .mo39-press .bar { position: absolute; top: 0; left: 50%; width: 120px; height: 18px; margin-left: -60px; background-color: #E85A7A; border-radius: 6px; animation: mo39-press-bar 1s ease-in-out 0.3s both; }
+  @keyframes mo39-press-bar { 0%, 100% { transform: translateY(0); } 35%, 60% { transform: translateY(36px); } }
+  .mo39-press .balls { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; }
+  .mo39-press .balls i { display: block; width: 26px; height: 26px; background-color: #FF8FB0; border-radius: 50%; animation: mo39-press-squash 0.9s ease-in-out 0.75s both; }
+  @keyframes mo39-press-squash { 0%, 55% { transform: scale(1, 1); } 70% { transform: scale(1.15, 0.7); } 85% { transform: scale(0.95, 1.08); } 100% { transform: scale(1, 1); } }
+  .mo39-fold { position: relative; width: 200px; height: 26px; }
+  .mo39-fold i { position: absolute; top: 0; width: 100px; height: 26px; animation: mo39-fold-l 1.4s ease-in-out 0.3s both; }
+  .mo39-fold i.l { left: 0; background: linear-gradient(90deg, #FF8FB0, #FF97AD); border-radius: 6px 0 0 6px; transform-origin: right center; }
+  .mo39-fold i.r { right: 0; background: linear-gradient(90deg, #FF97AD, #E85A7A); border-radius: 0 6px 6px 0; transform-origin: left center; animation-name: mo39-fold-r; }
+  @keyframes mo39-fold-l { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(35deg); } }
+  @keyframes mo39-fold-r { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-35deg); } }
+  .mo39-blocks { position: relative; width: 190px; height: 96px; }
+  .mo39-blocks i { position: absolute; width: 54px; height: 36px; background-color: #FF8FB0; border-radius: 6px; animation: mo39-block 1.6s ease-in-out var(--d, 0s) both; }
+  .mo39-blocks i.b1 { left: 0; top: 0; --tx: 68px; --ty: 48px; --rot: 90deg; }
+  .mo39-blocks i.b2 { left: 68px; top: 0; background-color: #FF97AD; --tx: -68px; --ty: 48px; --rot: -90deg; }
+  .mo39-blocks i.b3 { left: 136px; top: 48px; background-color: #E85A7A; --tx: -68px; --ty: -48px; --rot: 90deg; }
+  @keyframes mo39-block { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 55% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); } }
+"""
+    cells = [
+        '<div class="mo-cell mo39-cell" data-period="2500"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-letters"><span style="--d:0s">A</span><span style="--d:0.25s">B</span><span style="--d:0.5s">C</span></div>'
+        '</div></div><div class="mo-label mo39-label">もじ</div></div>',
+
+        '<div class="mo-cell mo39-cell" data-period="2000"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-ind"><i></i><i class="mid"><b></b></i><i></i></div>'
+        '</div></div><div class="mo-label mo39-label">インジケーター</div></div>',
+
+        '<div class="mo-cell mo39-cell" data-period="2500"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-cmd"><i class="dot"></i><i class="sq s1" style="--d:0.6s"></i><i class="sq s2" style="--d:0.7s"></i><i class="sq s3" style="--d:0.8s"></i><i class="sq s4" style="--d:0.9s"></i><i class="frame"></i></div>'
+        '</div></div><div class="mo-label mo39-label">command</div></div>',
+
+        '<div class="mo-cell mo39-cell" data-period="2000"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-press"><div class="bar"></div><div class="balls"><i></i><i></i><i></i></div></div>'
+        '</div></div><div class="mo-label mo39-label">プレス</div></div>',
+
+        '<div class="mo-cell mo39-cell" data-period="2500"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-fold"><i class="l"></i><i class="r"></i></div>'
+        '</div></div><div class="mo-label mo39-label">折りたたみ</div></div>',
+
+        '<div class="mo-cell mo39-cell" data-period="3000"><div class="mo-mount"><div class="mo39-center">'
+        '<div class="mo39-blocks"><i class="b1" style="--d:0s"></i><i class="b2" style="--d:0.3s"></i><i class="b3" style="--d:0.6s"></i></div>'
+        '</div></div><div class="mo-label mo39-label">ブロック</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo39-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("39", "Clocks: 2500 / 2000 / 2500 / 2000 / 2500 / 3000 ms")
+    )
+    return _sig_section(
+        "pink 640×640 stage with flipping letters, command key &amp; presser",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_50(tok):
+    css = MO_GRID_CSS + """
+  .mo50-stage { background-color: #FFF2F2; }
+  .mo50-cell { background-color: #FFEBEB; border-radius: 25px; }
+  .mo50-label { color: #FF97AD; }
+  .mo50-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo50-hop { position: relative; width: 220px; height: 120px; }
+  .mo50-hop .ped { position: absolute; bottom: 0; width: 8px; height: 44px; background-color: #FFBECC; }
+  .mo50-hop .ped::before { content: ""; position: absolute; top: -8px; left: -18px; width: 44px; height: 8px; background-color: #FFBECC; border-radius: 4px; }
+  .mo50-hop .ped.l { left: 40px; }
+  .mo50-hop .ped.r { right: 40px; }
+  .mo50-hop .sq { position: absolute; bottom: 52px; left: 22px; width: 44px; height: 44px; background-color: #FF8FB0; border-radius: 12px; animation: mo50-hop 1.4s ease-in-out 0.2s both; }
+  @keyframes mo50-hop { 0% { transform: translate(0, 0) scale(1, 1); } 45% { transform: translate(66px, -52px) scale(1, 1); } 90% { transform: translate(132px, 0) scale(1, 1); } 100% { transform: translate(132px, 0) scale(1.2, 0.75); } }
+  .mo50-chart { width: 200px; height: 110px; overflow: visible; }
+  .mo50-chart path { stroke-dasharray: 260; stroke-dashoffset: 260; animation: mo50-draw 1.6s ease-in-out 0.1s both, mo50-shrink 0.5s ease-in-out 1.9s forwards; }
+  @keyframes mo50-draw { from { stroke-dashoffset: 260; } to { stroke-dashoffset: 0; } }
+  @keyframes mo50-shrink { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 260; } }
+  .mo50-chart circle { transform-box: fill-box; transform-origin: center; opacity: 0; animation: mo50-dot-in 0.3s ease-in-out var(--d, 0s) both, mo50-dot-out 0.3s ease-in-out 1.9s forwards; }
+  @keyframes mo50-dot-in { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  @keyframes mo50-dot-out { from { opacity: 1; } to { opacity: 0; } }
+  .mo50-btns { display: flex; gap: 20px; }
+  .mo50-btns span { display: inline-block; width: 64px; height: 38px; line-height: 38px; text-align: center; font-size: 22px; font-weight: 900; color: #FFFFFF; background-color: #FF8FB0; border-radius: 9999px; animation: mo50-press 0.55s ease-in-out var(--d, 0s) both; }
+  @keyframes mo50-press { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(4px) scale(1, 0.92); } 65% { transform: translateY(-2px) scale(1.02, 1.04); } }
+  .mo50-swap { position: relative; width: 200px; height: 60px; }
+  .mo50-swap .pill { position: absolute; top: 13px; left: 20px; width: 74px; height: 34px; background-color: #FFFFFF; border: 3px solid #FFBECC; border-radius: 9999px; animation: mo50-swap-l 1.2s ease-in-out 0.2s both; }
+  .mo50-swap .dot { position: absolute; top: 17px; right: 24px; width: 26px; height: 26px; background-color: #FF8FB0; border-radius: 50%; animation: mo50-swap-r 1.2s ease-in-out 0.2s both; }
+  @keyframes mo50-swap-l { 0% { transform: translateX(0) scale(1, 1); } 50% { transform: translateX(44px) scale(1.25, 0.8); } 100% { transform: translateX(88px) scale(1, 1); } }
+  @keyframes mo50-swap-r { 0% { transform: translateX(0) scale(1, 1); } 50% { transform: translateX(-44px) scale(1.25, 0.8); } 100% { transform: translateX(-88px) scale(1, 1); } }
+  .mo50-load { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 56px; font-weight: 900; letter-spacing: 0.04em; color: #FF8FB0; }
+  .mo50-load .o { display: inline-block; width: 44px; height: 30px; margin: 0 2px; background-color: #FF8FB0; border-radius: 9999px; vertical-align: 4px; animation: mo50-o-spin 1.2s ease-in-out 0.3s both; }
+  @keyframes mo50-o-spin { 0% { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(180deg) translateX(6px); } 100% { transform: rotate(360deg) translateX(0); } }
+  .mo50-cards { position: relative; width: 150px; height: 100px; }
+  .mo50-cards i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 22px; font-weight: 900; letter-spacing: 0.08em; border-radius: 14px; }
+  .mo50-cards .back { background-color: #FFFFFF; color: #FFBECC; transform: rotate(2deg); }
+  .mo50-cards .front { background-color: #FF8FB0; color: #FFFFFF; transform-origin: bottom center; animation: mo50-tilt 1.4s ease-in-out 0.3s both; }
+  @keyframes mo50-tilt { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-8deg); } }
+"""
+    chart_svg = (
+        '<svg class="mo50-chart" viewBox="0 0 200 110">'
+        '<path d="M10 95 L55 70 L100 78 L145 40 L190 18" fill="none" stroke="#FF8FB0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="10" cy="95" r="6" fill="#E85A7A" style="--d:0.3s"/>'
+        '<circle cx="55" cy="70" r="6" fill="#E85A7A" style="--d:0.7s"/>'
+        '<circle cx="100" cy="78" r="6" fill="#E85A7A" style="--d:1.1s"/>'
+        '<circle cx="145" cy="40" r="6" fill="#E85A7A" style="--d:1.4s"/>'
+        '<circle cx="190" cy="18" r="7" fill="#E85A7A" style="--d:1.6s"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo50-cell" data-period="2500"><div class="mo-mount"><div class="mo50-center">'
+        '<div class="mo50-hop"><i class="ped l"></i><i class="ped r"></i><i class="sq"></i></div>'
+        '</div></div><div class="mo-label mo50-label">ドスン</div></div>',
+
+        '<div class="mo-cell mo50-cell" data-period="3000"><div class="mo-mount"><div class="mo50-center">'
+        + chart_svg +
+        '</div></div><div class="mo-label mo50-label">折れ線グラフ</div></div>',
+
+        '<div class="mo-cell mo50-cell" data-period="2000"><div class="mo-mount"><div class="mo50-center">'
+        '<div class="mo50-btns"><span style="--d:0s">−</span><span style="--d:0.6s">+</span></div>'
+        '</div></div><div class="mo-label mo50-label">ボタン</div></div>',
+
+        '<div class="mo-cell mo50-cell" data-period="2500"><div class="mo-mount"><div class="mo50-center">'
+        '<div class="mo50-swap"><i class="pill"></i><i class="dot"></i></div>'
+        '</div></div><div class="mo-label mo50-label">ぽよぽよ</div></div>',
+
+        '<div class="mo-cell mo50-cell" data-period="2500"><div class="mo-mount"><div class="mo50-center">'
+        '<div class="mo50-load">L<i class="o"></i>AD</div>'
+        '</div></div><div class="mo-label mo50-label">読み込み中</div></div>',
+
+        '<div class="mo-cell mo50-cell" data-period="2500"><div class="mo-mount"><div class="mo50-center">'
+        '<div class="mo50-cards"><i class="back">CARD</i><i class="front">CARD</i></div>'
+        '</div></div><div class="mo-label mo50-label">ホバー</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo50-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("50", "Clocks: 2500 / 3000 / 2000 / 2500 / 2500 / 2500 ms")
+    )
+    return _sig_section(
+        "pink 640×640 stage with hopping square, drawing chart &amp; tilting card",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+def _sig_motions_49(tok):
+    css = MO_GRID_CSS + """
+  .mo49-stage { background-color: #FFF2F2; }
+  .mo49-cell { background-color: #FFEBEB; border-radius: 25px; }
+  .mo49-label { color: #FF97AD; }
+  .mo49-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo49-chat { position: relative; width: 220px; height: 110px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; }
+  .mo49-chat .bub { position: absolute; padding: 10px 16px; border-radius: 18px; animation: mo49-pop 0.35s ease-out var(--d, 0s) both; }
+  .mo49-chat .bub::after { content: ""; position: absolute; bottom: -7px; width: 12px; height: 12px; transform: rotate(45deg); }
+  .mo49-chat .pk { left: 6px; top: 6px; background-color: #FF8FB0; color: #FFFFFF; }
+  .mo49-chat .pk::after { left: 22px; background-color: #FF8FB0; }
+  .mo49-chat .wh { right: 6px; bottom: 6px; background-color: #FFFFFF; color: #E85A7A; border: 2px solid #FFBECC; }
+  .mo49-chat .wh::after { right: 22px; background-color: #FFFFFF; border-right: 2px solid #FFBECC; border-bottom: 2px solid #FFBECC; }
+  @keyframes mo49-pop { from { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+  .mo49-swap { position: relative; width: 150px; height: 90px; animation: mo49-swap-rot 1.4s ease-in-out 0.3s both; }
+  .mo49-swap i { position: absolute; top: 3px; width: 34px; height: 84px; border-radius: 9999px; }
+  .mo49-swap i.pk { left: 14px; background-color: #FF8FB0; }
+  .mo49-swap i.pe { right: 14px; background-color: #FFC9A8; }
+  @keyframes mo49-swap-rot { 0% { transform: rotate(0deg); } 55%, 100% { transform: rotate(180deg); } }
+  .mo49-scroll { position: relative; width: 220px; }
+  .mo49-scroll .ttl { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 28px; font-weight: 900; color: #E85A7A; animation: mo49-ttl-slide 1.6s ease-in-out 0.2s both; }
+  @keyframes mo49-ttl-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-10px); } }
+  .mo49-scroll .line { position: relative; margin-top: 10px; width: 200px; height: 4px; background-color: #FFBECC; border-radius: 2px; }
+  .mo49-scroll .dot { position: absolute; left: 0; top: -5px; width: 14px; height: 14px; background-color: #FF8FB0; border-radius: 50%; animation: mo49-roll 1.2s ease-in-out 0.3s both; }
+  @keyframes mo49-roll { from { transform: translateX(0); } to { transform: translateX(186px); } }
+  .mo49-scroll .curl { position: absolute; right: -10px; top: -9px; width: 22px; height: 22px; border: 3px solid #E85A7A; border-radius: 50%; background-color: #FFFFFF; transform: scale(0); animation: mo49-curl 0.4s ease-out 1.5s both; }
+  @keyframes mo49-curl { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0deg); } }
+  .mo49-mochi { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+  .mo49-mochi i { display: block; width: 110px; height: 34px; background-color: #FF8FB0; border-radius: 9999px; animation: mo49-mochi 0.9s ease-in-out var(--d, 0s) both; }
+  .mo49-mochi i:nth-child(2) { background-color: #FF97AD; }
+  @keyframes mo49-mochi { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.15, 0.75); } 65% { transform: scale(0.95, 1.08); } }
+  .mo49-stick { position: relative; width: 96px; height: 96px; }
+  .mo49-stick .ring { position: absolute; inset: 0; border: 6px solid #E85A7A; border-radius: 50%; }
+  .mo49-stick .dot { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; background-color: #FF8FB0; border-radius: 50%; animation: mo49-stick-move 1.6s ease-in-out 0.2s both; }
+  @keyframes mo49-stick-move { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(20px, 0); } 50% { transform: translate(0, 20px); } 75% { transform: translate(-20px, 0); } }
+  .mo49-split { position: relative; width: 120px; height: 40px; }
+  .mo49-split i { position: absolute; top: 7px; width: 26px; height: 26px; background-color: #FF8FB0; border-radius: 50%; }
+  .mo49-split i.a { left: 47px; animation: mo49-split-a 1.2s ease-in-out 0.2s both; }
+  .mo49-split i.b { left: 47px; animation: mo49-split-b 1.2s ease-in-out 0.2s both; }
+  @keyframes mo49-split-a { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-22px); } }
+  @keyframes mo49-split-b { 0% { transform: translateX(0) scale(0); opacity: 0; } 20% { transform: translateX(0) scale(1); opacity: 1; } 50% { transform: translateX(22px) scale(1); opacity: 1; } 80% { transform: translateX(0) scale(1); opacity: 1; } 100% { transform: translateX(0) scale(0); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo49-cell" data-period="3000"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-chat"><div class="bub pk" style="--d:0s">あそぼー</div><div class="bub wh" style="--d:0.9s">うん！</div></div>'
+        '</div></div><div class="mo-label mo49-label">おしゃべり</div></div>',
+
+        '<div class="mo-cell mo49-cell" data-period="2500"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-swap"><i class="pk"></i><i class="pe"></i></div>'
+        '</div></div><div class="mo-label mo49-label">交代</div></div>',
+
+        '<div class="mo-cell mo49-cell" data-period="3000"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-scroll"><div class="ttl">タイトル</div><div class="line"><i class="dot"></i><i class="curl"></i></div></div>'
+        '</div></div><div class="mo-label mo49-label">巻き物</div></div>',
+
+        '<div class="mo-cell mo49-cell" data-period="2000"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-mochi"><i style="--d:0s"></i><i style="--d:0.25s"></i></div>'
+        '</div></div><div class="mo-label mo49-label">もちもち</div></div>',
+
+        '<div class="mo-cell mo49-cell" data-period="2500"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-stick"><i class="ring"></i><i class="dot"></i></div>'
+        '</div></div><div class="mo-label mo49-label">アナログスティック</div></div>',
+
+        '<div class="mo-cell mo49-cell" data-period="2000"><div class="mo-mount"><div class="mo49-center">'
+        '<div class="mo49-split"><i class="a"></i><i class="b"></i></div>'
+        '</div></div><div class="mo-label mo49-label">分裂</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo49-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("49", "Clocks: 3000 / 2500 / 3000 / 2000 / 2500 / 2000 ms")
+    )
+    return _sig_section(
+        "pink 640×640 stage with chat bubbles, swapping pills &amp; rolling scroll",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_51(tok):
+    css = MO_GRID_CSS + """
+  .mo51-stage { background-color: #FFF2F2; }
+  .mo51-cell { background-color: #FFEBEB; border-radius: 25px; }
+  .mo51-label { color: #FF97AD; }
+  .mo51-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo51-stamp { position: relative; width: 220px; height: 130px; }
+  .mo51-stamp .rods { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; }
+  .mo51-stamp .rod { position: relative; width: 14px; height: 58px; background-color: #FF8FB0; border-radius: 4px; animation: mo51-stamp 0.5s ease-in-out var(--d, 0s) both; }
+  .mo51-stamp .rod::after { content: ""; position: absolute; bottom: -8px; left: -8px; width: 30px; height: 12px; background-color: #FFBECC; border-radius: 4px; }
+  @keyframes mo51-stamp { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(26px); } }
+  .mo51-stamp .chars { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 34px; font-weight: 900; color: #E85A7A; }
+  .mo51-stamp .chars span { display: inline-block; opacity: 0; animation: mo51-char-in 0.4s ease-out var(--d, 0.5s) both; }
+  @keyframes mo51-char-in { from { opacity: 0; transform: scale(1.4); } to { opacity: 1; transform: scale(1); } }
+  .mo51-tumble { position: relative; width: 200px; height: 110px; display: flex; align-items: center; justify-content: center; }
+  .mo51-tumble .sq { position: absolute; width: 64px; height: 64px; background-color: #FF8FB0; border-radius: 16px; animation: mo51-tumble 1.2s ease-in-out 0.1s both, mo51-sq-out 0.4s ease-in-out 1.3s forwards; }
+  @keyframes mo51-tumble { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-22px) rotate(180deg); } 100% { transform: translateY(0) rotate(360deg); } }
+  @keyframes mo51-sq-out { from { opacity: 1; transform: rotate(360deg) scale(1); } to { opacity: 0; transform: rotate(360deg) scale(0.6); } }
+  .mo51-tumble .big { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 44px; font-weight: 900; color: #E85A7A; opacity: 0; animation: mo51-big-in 0.5s ease-out 1.3s both; }
+  @keyframes mo51-big-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+  .mo51-fun { text-align: center; }
+  .mo51-fun .big { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 52px; font-weight: 900; color: #FF8FB0; animation: mo51-fun-bounce 1s ease-in-out 0.2s both; }
+  @keyframes mo51-fun-bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .mo51-fun .tag { display: inline-block; margin-top: 10px; padding: 6px 14px; background-color: #FFBECC; color: #E85A7A; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 14px; font-weight: 900; border-radius: 9999px; animation: mo51-pop 0.35s ease-out 0.5s both; }
+  @keyframes mo51-pop { from { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+  .mo51-poyon { display: flex; gap: 16px; }
+  .mo51-poyon i { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; background-color: #FF8FB0; color: #FFFFFF; font-style: normal; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 24px; font-weight: 900; border-radius: 50%; animation: mo51-bounce 0.8s ease-in-out var(--d, 0s) both; }
+  @keyframes mo51-bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-18px) scale(1, 1); } 55% { transform: translateY(0) scale(1.15, 0.8); } 70% { transform: translateY(0) scale(0.96, 1.05); } }
+  .mo51-genki { position: relative; width: 220px; height: 100px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; }
+  .mo51-genki .bub { position: absolute; padding: 10px 16px; border-radius: 18px; }
+  .mo51-genki .pk { left: 8px; top: 8px; background-color: #FF8FB0; color: #FFFFFF; animation: mo51-alt-pk 3s ease-in-out 0s both; }
+  .mo51-genki .wh { right: 8px; bottom: 8px; background-color: #FFFFFF; color: #E85A7A; border: 2px solid #FFBECC; animation: mo51-alt-wh 3s ease-in-out 0s both; }
+  @keyframes mo51-alt-pk { 0% { transform: scale(0); } 12% { transform: scale(1.1); } 18%, 45% { transform: scale(1); } 55%, 100% { transform: scale(0); } }
+  @keyframes mo51-alt-wh { 0%, 50% { transform: scale(0); } 62% { transform: scale(1.1); } 68%, 90% { transform: scale(1); } 100% { transform: scale(0); } }
+  .mo51-tags { position: relative; width: 220px; height: 80px; font-family: "Noto Sans JP", system-ui, sans-serif; }
+  .mo51-tags span { position: absolute; padding: 8px 16px; border: 3px solid #FF8FB0; border-radius: 10px; font-size: 24px; font-weight: 900; color: #E85A7A; background-color: #FFFFFF; }
+  .mo51-tags .t1 { left: 6px; top: 0; animation: mo51-tag1 3s ease-in-out 0s both; }
+  .mo51-tags .t2 { right: 6px; bottom: 0; animation: mo51-tag2 3s ease-in-out 0s both; }
+  @keyframes mo51-tag1 { 0% { opacity: 0; } 15%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+  @keyframes mo51-tag2 { 0%, 50% { opacity: 0; } 65%, 90% { opacity: 1; } 100% { opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo51-cell" data-period="3500"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-stamp"><div class="rods"><i class="rod" style="--d:0s"></i><i class="rod" style="--d:0.5s"></i><i class="rod" style="--d:1s"></i></div>'
+        '<div class="chars"><span style="--d:0.5s">お</span><span style="--d:1s">は</span><span style="--d:1.5s">よ</span><span style="--d:2s">う</span></div></div>'
+        '</div></div></div>',
+
+        '<div class="mo-cell mo51-cell" data-period="3000"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-tumble"><i class="sq"></i><span class="big">大好き</span></div>'
+        '</div></div></div>',
+
+        '<div class="mo-cell mo51-cell" data-period="2000"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-fun"><div class="big">楽しい</div><div class="tag">毎日ハッピー</div></div>'
+        '</div></div><div class="mo-label mo51-label">楽しい</div></div>',
+
+        '<div class="mo-cell mo51-cell" data-period="2000"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-poyon"><i style="--d:0s">ぽ</i><i style="--d:0.25s">よ</i><i style="--d:0.5s">ん</i></div>'
+        '</div></div><div class="mo-label mo51-label">ぽよん</div></div>',
+
+        '<div class="mo-cell mo51-cell" data-period="3000"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-genki"><div class="bub pk">元気ー？</div><div class="bub wh">うん、元気！</div></div>'
+        '</div></div><div class="mo-label mo51-label">元気ー？</div></div>',
+
+        '<div class="mo-cell mo51-cell" data-period="3000"><div class="mo-mount"><div class="mo51-center">'
+        '<div class="mo51-tags"><span class="t1">明日は</span><span class="t2">お休みだー</span></div>'
+        '</div></div><div class="mo-label mo51-label">明日は</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo51-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("51", "Clocks: 3500 / 3000 / 2000 / 2000 / 3000 / 3000 ms")
+    )
+    return _sig_section(
+        "pink 640×640 stage with stamp rods, tumbling square &amp; chat bubbles",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. The first two cells have no fixed label — the text is the animation.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+def _sig_motions_27(tok):
+    css = MO_GRID_CSS + """
+  .mo27-stage { background-color: #FFFFFF; }
+  .mo27-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo27-label { color: #666666; }
+  .mo27-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo27-peekbox { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 130px; height: 112px; overflow: hidden; }
+  .mo27-peekbox .mo-geo { width: 110px; margin: 0 auto; animation: mo27-peek 2.5s ease-in-out 0s both; }
+  @keyframes mo27-peek { 0% { transform: translateY(45%); } 20% { transform: translateY(0); } 35% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(0) rotate(3deg); } 65% { transform: translateY(0); } 80%, 100% { transform: translateY(45%); } }
+  .mo27-paw { position: relative; width: 110px; height: 110px; }
+  .mo27-paw .ring { position: absolute; inset: 0; border: 3px solid #999999; border-radius: 50%; }
+  .mo27-paw .pad { position: absolute; left: 50%; top: 56px; width: 36px; height: 26px; margin-left: -18px; background-color: #777777; border-radius: 50%; }
+  .mo27-paw .toe { position: absolute; top: 34px; width: 13px; height: 13px; background-color: #777777; border-radius: 50%; }
+  .mo27-paw .toe.t1 { left: 22px; }
+  .mo27-paw .toe.t2 { left: 40px; top: 28px; }
+  .mo27-paw .toe.t3 { right: 40px; top: 28px; }
+  .mo27-paw .toe.t4 { right: 22px; }
+  .mo27-paw .pad, .mo27-paw .toe { transform: scale(0); animation: mo27-paw-in 0.35s ease-out var(--d, 0s) both, mo27-paw-out 0.3s ease-in 1.4s forwards; }
+  @keyframes mo27-paw-in { from { transform: scale(0); } 60% { transform: scale(1.15); } to { transform: scale(1); } }
+  @keyframes mo27-paw-out { from { transform: scale(1); } to { transform: scale(0); } }
+  .mo27-count { position: relative; width: 190px; height: 60px; display: flex; align-items: center; justify-content: space-around; font-family: system-ui, sans-serif; font-size: 28px; font-weight: 900; color: #999999; }
+  .mo27-count span { animation: mo27-num 3s ease-in-out var(--on, 0s) both; }
+  .mo27-count .ring { position: absolute; top: 8px; left: 10px; width: 44px; height: 44px; border: 4px solid #333333; border-radius: 50%; animation: mo27-ring-move 3s ease-in-out 0s both; }
+  @keyframes mo27-num { 0%, 100% { color: #999999; } 10%, 30% { color: #333333; } }
+  @keyframes mo27-ring-move { 0%, 30% { transform: translateX(0); } 35%, 60% { transform: translateX(63px); } 65%, 95% { transform: translateX(126px); } 100% { transform: translateX(0); } }
+  .mo27-sprout { display: flex; gap: 22px; align-items: flex-end; height: 70px; }
+  .mo27-sprout i { display: block; width: 18px; height: 54px; background-color: #777777; border-radius: 9999px; transform-origin: bottom center; transform: scaleY(0.3); animation: mo27-grow 0.9s ease-in-out var(--d, 0s) both; }
+  @keyframes mo27-grow { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+  .mo27-shapes { display: flex; gap: 26px; align-items: center; }
+  .mo27-shapes i { display: block; animation: mo27-squash 0.9s ease-in-out var(--d, 0s) both; }
+  .mo27-shapes .sq { width: 24px; height: 24px; background-color: #333333; }
+  .mo27-shapes .ci { width: 24px; height: 24px; background-color: #777777; border-radius: 50%; }
+  .mo27-shapes .xx { position: relative; width: 24px; height: 24px; }
+  .mo27-shapes .xx::before, .mo27-shapes .xx::after { content: ""; position: absolute; left: 0; top: 10px; width: 24px; height: 4px; background-color: #999999; border-radius: 2px; }
+  .mo27-shapes .xx::before { transform: rotate(45deg); }
+  .mo27-shapes .xx::after { transform: rotate(-45deg); }
+  @keyframes mo27-squash { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.2, 0.75); } 65% { transform: scale(0.9, 1.1); } }
+  .mo27-blob { position: relative; width: 120px; height: 100px; animation: mo27-wobble 1.2s ease-in-out 0.3s both; }
+  .mo27-blob .top { position: absolute; left: 28px; top: 0; width: 64px; height: 48px; background-color: #777777; border-radius: 50%; }
+  .mo27-blob .bot { position: absolute; left: 15px; bottom: 0; width: 90px; height: 56px; background-color: #777777; border-radius: 50%; }
+  .mo27-blob .eye { position: absolute; top: 22px; width: 6px; height: 6px; background-color: #F5F5F5; border-radius: 50%; }
+  .mo27-blob .eye.e1 { left: 48px; }
+  .mo27-blob .eye.e2 { left: 68px; }
+  @keyframes mo27-wobble { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 30% { transform: scale(1.15, 0.8) skewX(-4deg); } 60% { transform: scale(0.95, 1.08) skewX(4deg); } }
+"""
+    cat = _mo_geo_char("mo27-peek-cat", "width:110px;", "#777777", "#f5f5f5", "#f5f5f5", sleep=True, tail=False)
+    cells = [
+        '<div class="mo-cell mo27-cell" data-period="2500"><div class="mo-mount">'
+        '<div class="mo27-peekbox">' + cat + '</div>'
+        '</div><div class="mo-label mo27-label">にゃんにゃん</div></div>',
+
+        '<div class="mo-cell mo27-cell" data-period="2000"><div class="mo-mount"><div class="mo27-center">'
+        '<div class="mo27-paw"><i class="ring"></i><i class="pad" style="--d:0.15s"></i><i class="toe t1" style="--d:0s"></i><i class="toe t2" style="--d:0.1s"></i><i class="toe t3" style="--d:0.2s"></i><i class="toe t4" style="--d:0.25s"></i></div>'
+        '</div></div><div class="mo-label mo27-label">むにゅ</div></div>',
+
+        '<div class="mo-cell mo27-cell" data-period="3000"><div class="mo-mount"><div class="mo27-center">'
+        '<div class="mo27-count"><i class="ring"></i><span style="--on:0s">1</span><span style="--on:0.9s">2</span><span style="--on:1.8s">3</span></div>'
+        '</div></div><div class="mo-label mo27-label">ぽちょん</div></div>',
+
+        '<div class="mo-cell mo27-cell" data-period="2000"><div class="mo-mount"><div class="mo27-center">'
+        '<div class="mo27-sprout"><i style="--d:0s"></i><i style="--d:0.25s"></i><i style="--d:0.5s"></i></div>'
+        '</div></div><div class="mo-label mo27-label">ニョキッ</div></div>',
+
+        '<div class="mo-cell mo27-cell" data-period="2000"><div class="mo-mount"><div class="mo27-center">'
+        '<div class="mo27-shapes"><i class="sq" style="--d:0s"></i><i class="ci" style="--d:0.3s"></i><i class="xx" style="--d:0.6s"></i></div>'
+        '</div></div><div class="mo-label mo27-label">ぐにょん</div></div>',
+
+        '<div class="mo-cell mo27-cell" data-period="2000"><div class="mo-mount"><div class="mo27-center">'
+        '<div class="mo27-blob"><i class="top"></i><i class="bot"></i><i class="eye e1"></i><i class="eye e2"></i></div>'
+        '</div></div><div class="mo-label mo27-label">ぐにゃ</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo27-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("27", "Clocks: 2500 / 2000 / 3000 / 2000 / 2000 / 2000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with original geometric cats: peek, paw, count, sprout, squash",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. Cats are original geometric figures, never the author's art.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_26(tok):
+    css = MO_GRID_CSS + """
+  .mo26-stage { background-color: #FFFFFF; }
+  .mo26-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo26-label { color: #666666; }
+  .mo26-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo26-crash { position: relative; width: 220px; height: 80px; }
+  .mo26-crash .big { position: absolute; left: 50%; top: 14px; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; background: linear-gradient(90deg, #333333 50%, #777777 50%); animation: mo26-big 1.2s ease-in-out 0.2s both; }
+  .mo26-crash .small { position: absolute; left: 50%; top: 26px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background-color: #777777; animation: mo26-small 1.2s ease-in-out 0.2s both; }
+  @keyframes mo26-big { 0% { transform: translateX(-70px) rotate(0deg); } 60% { transform: translateX(-8px) rotate(180deg); } 100% { transform: translateX(-8px) rotate(180deg); } }
+  @keyframes mo26-small { 0% { transform: translateX(70px) rotate(0deg); } 55% { transform: translateX(10px) rotate(-160deg); } 75% { transform: translateX(30px) rotate(-220deg); } 100% { transform: translateX(30px) rotate(-220deg); } }
+  .mo26-toggle { position: relative; width: 84px; height: 40px; background-color: #E8E8E8; border-radius: 9999px; }
+  .mo26-toggle .knob { position: absolute; top: 4px; left: 4px; width: 32px; height: 32px; background-color: #333333; border-radius: 50%; animation: mo26-knob 1.6s ease-in-out 0.2s both; }
+  @keyframes mo26-knob { 0%, 15% { transform: translateX(0); } 45%, 60% { transform: translateX(44px); } 85%, 100% { transform: translateX(0); } }
+  .mo26-minus { position: relative; width: 64px; height: 64px; background-color: #777777; border-radius: 50%; animation: mo26-minus 0.9s ease-in-out 0.3s both; }
+  .mo26-minus::before { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 5px; margin: -2px 0 0 -14px; background-color: #FFFFFF; border-radius: 3px; }
+  @keyframes mo26-minus { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.2, 0.75); } 65% { transform: scale(0.92, 1.08); } }
+  .mo26-tumble { position: relative; width: 96px; height: 96px; animation: mo26-tumble 1.4s ease-in-out 0.2s both; }
+  .mo26-tumble .circ { position: absolute; inset: 0; background-color: #FFFFFF; border: 3px solid #999999; border-radius: 50%; }
+  .mo26-tumble .cap { position: absolute; left: 50%; top: 50%; width: 52px; height: 18px; margin: -9px 0 0 -26px; background-color: #777777; border-radius: 9999px; animation: mo26-cap 1.4s ease-in-out 0.2s both; }
+  @keyframes mo26-tumble { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes mo26-cap { from { transform: rotate(-30deg); } to { transform: rotate(-390deg); } }
+  .mo26-creep { display: flex; gap: 20px; align-items: flex-end; height: 60px; }
+  .mo26-creep i { display: block; border-radius: 50%; background-color: #333333; animation: mo26-creep 0.9s ease-in-out var(--d, 0s) both; }
+  .mo26-creep i:nth-child(1) { width: 14px; height: 14px; background-color: #999999; }
+  .mo26-creep i:nth-child(2) { width: 20px; height: 20px; background-color: #777777; }
+  .mo26-creep i:nth-child(3) { width: 26px; height: 26px; }
+  @keyframes mo26-creep { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(28px, -8px); } }
+  .mo26-bell { position: relative; width: 70px; height: 80px; transform-origin: top center; animation: mo26-sway 1.6s ease-in-out 0.2s both; }
+  .mo26-bell .knob { position: absolute; top: 0; left: 50%; width: 10px; height: 10px; margin-left: -5px; background-color: #333333; border-radius: 50%; }
+  .mo26-bell .dome { position: absolute; top: 10px; left: 7px; width: 56px; height: 44px; background-color: #333333; border-radius: 28px 28px 6px 6px; }
+  .mo26-bell .lip { position: absolute; top: 52px; left: 3px; width: 64px; height: 8px; background-color: #333333; border-radius: 4px; }
+  .mo26-bell .clap { position: absolute; top: 60px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background-color: #777777; border-radius: 50%; animation: mo26-clap 1.6s ease-in-out 0.2s both; }
+  @keyframes mo26-sway { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+  @keyframes mo26-clap { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+"""
+    cells = [
+        '<div class="mo-cell mo26-cell" data-period="2500"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-crash"><i class="big"></i><i class="small"></i></div>'
+        '</div></div><div class="mo-label mo26-label">ガチャン</div></div>',
+
+        '<div class="mo-cell mo26-cell" data-period="2000"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-toggle"><i class="knob"></i></div>'
+        '</div></div><div class="mo-label mo26-label">カチッ</div></div>',
+
+        '<div class="mo-cell mo26-cell" data-period="2000"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-minus"></div>'
+        '</div></div><div class="mo-label mo26-label">むにゅ</div></div>',
+
+        '<div class="mo-cell mo26-cell" data-period="2500"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-tumble"><i class="circ"></i><i class="cap"></i></div>'
+        '</div></div><div class="mo-label mo26-label">カランコロン</div></div>',
+
+        '<div class="mo-cell mo26-cell" data-period="3000"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-creep"><i style="--d:0s"></i><i style="--d:0.4s"></i><i style="--d:0.8s"></i></div>'
+        '</div></div><div class="mo-label mo26-label">よいしょよいしょ</div></div>',
+
+        '<div class="mo-cell mo26-cell" data-period="2000"><div class="mo-mount"><div class="mo26-center">'
+        '<div class="mo26-bell"><i class="knob"></i><i class="dome"></i><i class="lip"></i><i class="clap"></i></div>'
+        '</div></div><div class="mo-label mo26-label">カランカラン</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo26-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("26", "Clocks: 2500 / 2000 / 2000 / 2500 / 3000 / 2000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with colliding balls, toggle, tumbling capsule &amp; bell",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+def _sig_motions_24(tok):
+    css = MO_GRID_CSS + """
+  .mo24-stage { background-color: #FFFFFF; }
+  .mo24-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo24-label { color: #666666; }
+  .mo24-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo24-door { position: relative; width: 130px; height: 96px; background-color: #E8E8E8; border-radius: 8px; overflow: hidden; }
+  .mo24-door .leaf { position: absolute; left: 0; top: 0; width: 64px; height: 96px; background-color: #333333; border-radius: 8px 0 0 8px; animation: mo24-door 1.6s ease-in-out 0.2s both; }
+  @keyframes mo24-door { 0%, 100% { transform: translateX(0); } 45%, 60% { transform: translateX(66px); } }
+  .mo24-roll { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(90deg, #333333 50%, #999999 50%); animation: mo24-roll 1.4s ease-in-out 0.2s both; }
+  @keyframes mo24-roll { from { transform: translateX(-60px) rotate(0deg); } to { transform: translateX(60px) rotate(360deg); } }
+  .mo24-bounce { width: 72px; height: 72px; background-color: #333333; border-radius: 50%; animation: mo24-bounce 1.4s ease-in-out 0.2s both; }
+  @keyframes mo24-bounce { 0% { transform: translateY(0) scale(1.18, 0.78); } 12% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-46px) scale(1, 1); } 88% { transform: translateY(0) scale(1, 1); } 100% { transform: translateY(0) scale(1.18, 0.78); } }
+  .mo24-blob { display: flex; align-items: center; }
+  .mo24-blob i { display: block; width: 40px; height: 40px; margin-left: -8px; background-color: #777777; border-radius: 50%; }
+  .mo24-blob i:first-child { margin-left: 0; }
+  .mo24-blob { animation: mo24-squeeze 1.2s ease-in-out 0.2s both; }
+  @keyframes mo24-squeeze { 0%, 100% { transform: scaleX(1) scaleY(1); } 50% { transform: scaleX(0.8) scaleY(1.15); } }
+  .mo24-bar { width: 30px; height: 12px; background-color: #333333; border-radius: 9999px; animation: mo24-stretch 1s ease-in-out 0.3s both; }
+  @keyframes mo24-stretch { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.9); } }
+  .mo24-grid { position: relative; width: 110px; height: 110px; }
+  .mo24-grid i { position: absolute; background-color: #333333; border-radius: 2px; animation: mo24-blind 1.6s ease-in-out var(--d, 0s) both; }
+  .mo24-grid i.h { left: 0; width: 110px; height: 10px; }
+  .mo24-grid i.h1 { top: 12px; --tx: -90px; }
+  .mo24-grid i.h2 { top: 50px; --tx: 90px; }
+  .mo24-grid i.h3 { top: 88px; --tx: -90px; }
+  .mo24-grid i.v { top: 0; width: 10px; height: 110px; }
+  .mo24-grid i.v1 { left: 12px; --ty: -70px; }
+  .mo24-grid i.v2 { left: 50px; --ty: 70px; }
+  .mo24-grid i.v3 { left: 88px; --ty: -70px; }
+  @keyframes mo24-blind { 0%, 100% { transform: translate(0, 0); opacity: 1; } 50% { transform: translate(var(--tx, 0), var(--ty, 0)); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo24-cell" data-period="2000"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-door"><i class="leaf"></i></div>'
+        '</div></div><div class="mo-label mo24-label">キキーッ</div></div>',
+
+        '<div class="mo-cell mo24-cell" data-period="2000"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-roll"></div>'
+        '</div></div><div class="mo-label mo24-label">コロコロ</div></div>',
+
+        '<div class="mo-cell mo24-cell" data-period="2000"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-bounce"></div>'
+        '</div></div><div class="mo-label mo24-label">ポヨンポヨン</div></div>',
+
+        '<div class="mo-cell mo24-cell" data-period="2000"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-blob"><i></i><i></i><i></i></div>'
+        '</div></div><div class="mo-label mo24-label">ポヨン</div></div>',
+
+        '<div class="mo-cell mo24-cell" data-period="2000"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-bar"></div>'
+        '</div></div><div class="mo-label mo24-label">ピヨ〜ン</div></div>',
+
+        '<div class="mo-cell mo24-cell" data-period="2500"><div class="mo-mount"><div class="mo24-center">'
+        '<div class="mo24-grid"><i class="h h1" style="--d:0s"></i><i class="h h2" style="--d:0.15s"></i><i class="h h3" style="--d:0.3s"></i><i class="v v1" style="--d:0.45s"></i><i class="v v2" style="--d:0.6s"></i><i class="v v3" style="--d:0.75s"></i></div>'
+        '</div></div><div class="mo-label mo24-label">ぁみぁみ</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo24-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("24", "Clocks: 2000 / 2000 / 2000 / 2000 / 2000 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with sliding door, rolling half-dark ball &amp; blind grid",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_25(tok):
+    css = MO_GRID_CSS + """
+  .mo25-stage { background-color: #FFFFFF; }
+  .mo25-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo25-label { color: #666666; }
+  .mo25-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo25-scatter { position: relative; width: 140px; height: 100px; }
+  .mo25-scatter i { position: absolute; left: 50%; top: 50%; animation: mo25-scatter 2.2s ease-in-out var(--d, 0s) both; }
+  .mo25-scatter .x { width: 34px; height: 34px; margin: -17px 0 0 -17px; --tx: -46px; --ty: -26px; --rot: 90deg; }
+  .mo25-scatter .x::before, .mo25-scatter .x::after { content: ""; position: absolute; left: 0; top: 15px; width: 34px; height: 4px; background-color: #333333; border-radius: 2px; }
+  .mo25-scatter .x::before { transform: rotate(45deg); }
+  .mo25-scatter .x::after { transform: rotate(-45deg); }
+  .mo25-scatter .half { width: 40px; height: 20px; margin: -10px 0 0 -20px; background-color: #777777; border-radius: 40px 40px 0 0; --tx: 48px; --ty: -24px; --rot: -60deg; }
+  .mo25-scatter .tri { width: 0; height: 0; margin: -16px 0 0 -18px; border-left: 18px solid transparent; border-right: 18px solid transparent; border-bottom: 32px solid #999999; --tx: 0; --ty: 34px; --rot: 120deg; }
+  @keyframes mo25-scatter { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 35% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 1; } 50%, 70% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; } 85% { transform: translate(0, 0) rotate(0deg); opacity: 0; } 100% { transform: translate(0, 0) rotate(0deg); opacity: 1; } }
+  .mo25-wall { position: relative; width: 120px; height: 110px; }
+  .mo25-wall i { position: absolute; width: 46px; height: 22px; background-color: #333333; border-radius: 3px; animation: mo25-brick 2.6s ease-in-out var(--d, 0s) both; }
+  .mo25-wall i.b1 { left: 6px; bottom: 0; }
+  .mo25-wall i.b2 { right: 6px; bottom: 0; }
+  .mo25-wall i.b3 { left: 6px; bottom: 26px; }
+  .mo25-wall i.b4 { right: 6px; bottom: 26px; }
+  .mo25-wall i.b5 { left: 37px; bottom: 52px; }
+  @keyframes mo25-brick { 0% { transform: translateY(-90px) rotate(0deg); opacity: 0; } 18% { transform: translateY(0) rotate(0deg); opacity: 1; } 58% { transform: translateY(0) rotate(0deg); opacity: 1; } 78% { transform: translateY(70px) rotate(18deg); opacity: 0; } 100% { transform: translateY(70px) rotate(18deg); opacity: 0; } }
+  .mo25-scribble { width: 190px; height: 90px; overflow: visible; animation: mo25-jitter 1.4s ease-in-out 0.1s both; }
+  .mo25-scribble path { stroke-dasharray: 340; stroke-dashoffset: 340; animation: mo25-draw 1.4s ease-in-out 0.1s both; }
+  @keyframes mo25-draw { from { stroke-dashoffset: 340; } to { stroke-dashoffset: 0; } }
+  @keyframes mo25-jitter { 0% { transform: translate(0, 0); } 25% { transform: translate(1px, -1px); } 50% { transform: translate(-1px, 1px); } 75% { transform: translate(1px, 1px); } 100% { transform: translate(0, 0); } }
+  .mo25-tag { position: relative; width: 120px; height: 130px; transform-origin: top center; animation: mo25-tag-swing 2.2s ease-in-out 0.1s both; }
+  .mo25-tag .string { position: absolute; top: 0; left: 50%; width: 2px; height: 46px; margin-left: -1px; background-color: #999999; }
+  .mo25-tag .card { position: absolute; top: 46px; left: 50%; width: 46px; height: 58px; margin-left: -23px; display: flex; align-items: center; justify-content: center; background-color: #333333; color: #FFFFFF; font-size: 28px; font-weight: 900; border-radius: 6px; }
+  @keyframes mo25-tag-swing { 0% { opacity: 0; transform: rotate(-14deg); } 12% { opacity: 1; } 30% { transform: rotate(14deg); } 50% { transform: rotate(-10deg); } 70% { transform: rotate(8deg); } 82% { opacity: 1; transform: rotate(0deg); } 95%, 100% { opacity: 0; transform: rotate(0deg); } }
+  .mo25-page { position: relative; width: 84px; height: 84px; perspective: 500px; }
+  .mo25-page .flip { position: absolute; inset: 0; transform-style: preserve-3d; animation: mo25-flip 0.8s ease-in-out 0.4s both; }
+  .mo25-page .face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; color: #FFFFFF; border-radius: 14px; backface-visibility: hidden; }
+  .mo25-page .face.f { background-color: #333333; }
+  .mo25-page .face.b { background-color: #777777; transform: rotateY(180deg); }
+  @keyframes mo25-flip { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+  .mo25-dots { display: flex; gap: 22px; }
+  .mo25-dots i { display: block; width: 22px; height: 22px; background-color: #777777; border-radius: 50%; animation: mo25-hop 0.8s ease-in-out var(--d, 0s) both; }
+  @keyframes mo25-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-20px) scale(1, 1); } 55% { transform: translateY(0) scale(1.15, 0.8); } 70% { transform: translateY(0) scale(0.96, 1.05); } }
+"""
+    scribble_svg = (
+        '<svg class="mo25-scribble" viewBox="0 0 190 90">'
+        '<path d="M8 70 L28 22 L48 66 L68 18 L88 70 L108 24 L128 64 L148 20 L168 68 L182 30" fill="none" stroke="#333333" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo25-cell" data-period="2500"><div class="mo-mount"><div class="mo25-center">'
+        '<div class="mo25-scatter"><i class="x" style="--d:0s"></i><i class="half" style="--d:0.1s"></i><i class="tri" style="--d:0.2s"></i></div>'
+        '</div></div><div class="mo-label mo25-label">ピョーン</div></div>',
+
+        '<div class="mo-cell mo25-cell" data-period="3000"><div class="mo-mount"><div class="mo25-center">'
+        '<div class="mo25-wall"><i class="b1" style="--d:0s"></i><i class="b2" style="--d:0.2s"></i><i class="b3" style="--d:0.4s"></i><i class="b4" style="--d:0.6s"></i><i class="b5" style="--d:0.8s"></i></div>'
+        '</div></div><div class="mo-label mo25-label">ガタンゴトン</div></div>',
+
+        '<div class="mo-cell mo25-cell" data-period="2500"><div class="mo-mount"><div class="mo25-center">'
+        + scribble_svg +
+        '</div></div><div class="mo-label mo25-label">カキカキ</div></div>',
+
+        '<div class="mo-cell mo25-cell" data-period="2500"><div class="mo-mount"><div class="mo25-center">'
+        '<div class="mo25-tag"><i class="string"></i><div class="card">B</div></div>'
+        '</div></div><div class="mo-label mo25-label">カランカラン</div></div>',
+
+        '<div class="mo-cell mo25-cell" data-period="2500"><div class="mo-mount"><div class="mo25-center">'
+        '<div class="mo25-page"><div class="flip"><div class="face f">D</div><div class="face b">C</div></div></div>'
+        '</div></div><div class="mo-label mo25-label">ペラペラ</div></div>',
+
+        '<div class="mo-cell mo25-cell" data-period="2000"><div class="mo-mount"><div class="mo25-center">'
+        '<div class="mo25-dots"><i style="--d:0s"></i><i style="--d:0.3s"></i><i style="--d:0.6s"></i></div>'
+        '</div></div><div class="mo-label mo25-label">ピョンピョン</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo25-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("25", "Clocks: 2500 / 3000 / 2500 / 2500 / 2500 / 2000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with scattering shapes, stacking bricks &amp; flipping page",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. Three cells sit empty for part of each loop, as on the original.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+def _sig_motions_43(tok):
+    css = MO_GRID_CSS + """
+  .mo43-stage { background-color: #FFFFFF; }
+  .mo43-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo43-label { color: #666666; }
+  .mo43-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo43-tabs { position: relative; width: 140px; height: 48px; background-color: #E8E8E8; border-radius: 9999px; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; }
+  .mo43-tabs .hl { position: absolute; left: 4px; top: 4px; width: 64px; height: 40px; background-color: #333333; border-radius: 9999px; animation: mo43-tab-slide 1.4s ease-in-out 0.2s both; }
+  @keyframes mo43-tab-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(68px); } }
+  .mo43-tabs span { position: absolute; top: 0; width: 68px; height: 48px; line-height: 48px; text-align: center; }
+  .mo43-tabs span.a { left: 2px; animation: mo43-tab-a 1.4s ease-in-out 0.2s both; }
+  .mo43-tabs span.b { right: 2px; animation: mo43-tab-b 1.4s ease-in-out 0.2s both; }
+  @keyframes mo43-tab-a { 0%, 100% { color: #FFFFFF; } 50% { color: #333333; } }
+  @keyframes mo43-tab-b { 0%, 100% { color: #333333; } 50% { color: #FFFFFF; } }
+  .mo43-icons { display: flex; gap: 34px; align-items: center; }
+  .mo43-icons .ic { width: 56px; height: 56px; animation: mo43-icon-pop 0.7s ease-out var(--d, 0s) both; }
+  @keyframes mo43-icon-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .mo43-pager { position: relative; width: 190px; height: 48px; display: flex; align-items: center; justify-content: space-around; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; color: #777777; }
+  .mo43-pager .ring { position: absolute; top: 4px; left: 4px; width: 40px; height: 40px; border: 3px solid #333333; border-radius: 50%; animation: mo43-ring-move 3.2s ease-in-out 0s both; }
+  @keyframes mo43-ring-move { 0%, 22% { transform: translateX(0); } 28%, 47% { transform: translateX(47px); } 53%, 72% { transform: translateX(95px); } 78%, 97% { transform: translateX(142px); } 100% { transform: translateX(0); } }
+  .mo43-counter { display: flex; align-items: center; gap: 14px; font-family: system-ui, sans-serif; font-weight: 900; }
+  .mo43-counter .btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: #333333; color: #FFFFFF; font-size: 22px; border-radius: 50%; animation: mo43-btn-press 0.5s ease-in-out var(--d, 0s) both; }
+  @keyframes mo43-btn-press { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.88); } 65% { transform: scale(1.06); } }
+  .mo43-counter .nums { position: relative; width: 30px; height: 34px; overflow: hidden; text-align: center; font-size: 28px; line-height: 34px; color: #333333; }
+  .mo43-counter .nums span { position: absolute; left: 0; width: 30px; }
+  .mo43-counter .nums .n1 { animation: mo43-num-out 0.5s ease-in-out 0.7s both; }
+  .mo43-counter .nums .n2 { transform: translateY(34px); animation: mo43-num-in 0.5s ease-in-out 0.7s both; }
+  @keyframes mo43-num-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
+  @keyframes mo43-num-in { from { transform: translateY(34px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .mo43-view { display: flex; align-items: center; gap: 14px; }
+  .mo43-view .btn { padding: 10px 18px; border: 2px solid #333333; border-radius: 9999px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 16px; font-weight: 900; color: #333333; background-color: #FFFFFF; }
+  .mo43-view .icwrap { position: relative; width: 44px; height: 44px; }
+  .mo43-view .ic { position: absolute; inset: 0; }
+  .mo43-view .ic i { position: absolute; background-color: #333333; }
+  .mo43-view .list i { left: 6px; width: 32px; height: 5px; border-radius: 3px; }
+  .mo43-view .list i:nth-child(1) { top: 8px; }
+  .mo43-view .list i:nth-child(2) { top: 19px; }
+  .mo43-view .list i:nth-child(3) { top: 30px; }
+  .mo43-view .grid i { width: 13px; height: 13px; border-radius: 3px; }
+  .mo43-view .grid i:nth-child(1) { left: 6px; top: 8px; }
+  .mo43-view .grid i:nth-child(2) { right: 6px; top: 8px; }
+  .mo43-view .grid i:nth-child(3) { left: 6px; bottom: 8px; }
+  .mo43-view .grid i:nth-child(4) { right: 6px; bottom: 8px; }
+  .mo43-view .list { animation: mo43-list-out 1.8s ease-in-out 0s both; }
+  .mo43-view .grid { animation: mo43-grid-in 1.8s ease-in-out 0s both; }
+  @keyframes mo43-list-out { 0%, 42% { opacity: 1; transform: scale(1); } 55%, 100% { opacity: 0; transform: scale(0.7); } }
+  @keyframes mo43-grid-in { 0%, 45% { opacity: 0; transform: scale(0.7); } 58%, 100% { opacity: 1; transform: scale(1); } }
+  .mo43-follow { display: flex; align-items: center; gap: 8px; padding: 12px 22px; background-color: #333333; color: #FFFFFF; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 16px; font-weight: 700; border-radius: 9999px; }
+  .mo43-follow .tick { display: inline-block; font-size: 18px; animation: mo43-tick 1.6s ease-in-out 0.2s both; }
+  @keyframes mo43-tick { 0% { transform: scale(0); } 20% { transform: scale(1.25); } 30% { transform: scale(1); } 70% { transform: scale(1); } 85%, 100% { transform: scale(0); } }
+"""
+    dl_svg = (
+        '<svg class="ic" style="--d:0s" viewBox="0 0 56 56">'
+        '<path d="M28 8v26m0 0l-9-9m9 9l9-9M12 46h32" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+        '</svg>'
+    )
+    chart_svg = (
+        '<svg class="ic" style="--d:0.6s" viewBox="0 0 56 56">'
+        '<rect x="10" y="30" width="9" height="18" rx="2" fill="#333333"/>'
+        '<rect x="24" y="20" width="9" height="28" rx="2" fill="#777777"/>'
+        '<rect x="38" y="10" width="9" height="38" rx="2" fill="#333333"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo43-cell" data-period="2000"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-tabs"><i class="hl"></i><span class="a">A</span><span class="b">B</span></div>'
+        '</div></div><div class="mo-label mo43-label">タブ</div></div>',
+
+        '<div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-icons">' + dl_svg + chart_svg + '</div>'
+        '</div></div><div class="mo-label mo43-label">アイコン</div></div>',
+
+        '<div class="mo-cell mo43-cell" data-period="3500"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-pager"><i class="ring"></i><span>1</span><span>2</span><span>3</span><span>4</span></div>'
+        '</div></div><div class="mo-label mo43-label">ページネーション</div></div>',
+
+        '<div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-counter"><span class="btn" style="--d:0.3s">−</span><span class="nums"><span class="n1">1</span><span class="n2">2</span></span><span class="btn" style="--d:1.2s">+</span></div>'
+        '</div></div><div class="mo-label mo43-label">個数</div></div>',
+
+        '<div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-view"><span class="btn">カラム</span><span class="icwrap"><span class="ic list"><i></i><i></i><i></i></span><span class="ic grid"><i></i><i></i><i></i><i></i></span></span></div>'
+        '</div></div><div class="mo-label mo43-label">表示形式</div></div>',
+
+        '<div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center">'
+        '<div class="mo43-follow"><span class="tick">✓</span>フォロー中</div>'
+        '</div></div><div class="mo-label mo43-label">フォロー</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo43-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("43", "Clocks: 2000 / 2500 / 3500 / 2500 / 2500 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with tabs, pagination, counter &amp; follow button",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. Same controls as yu1dot-press-mechanisms and yu1dot-elastic-ui, shown here as a motions card.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_47(tok):
+    css = MO_GRID_CSS + """
+  .mo47-stage { background-color: #FFFFFF; }
+  .mo47-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo47-label { color: #666666; }
+  .mo47-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo47-tabbar { display: flex; align-items: flex-end; gap: 6px; font-family: "Noto Sans JP", system-ui, sans-serif; }
+  .mo47-tabbar .tab { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background-color: #FFFFFF; border: 2px solid #E0E0E0; border-bottom: none; border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 700; color: #333333; transform-origin: left center; animation: mo47-tab 2.6s ease-in-out var(--d, 0s) both; }
+  .mo47-tabbar .tab .x { color: #999999; font-size: 12px; }
+  .mo47-tabbar .plus { align-self: center; font-size: 20px; font-weight: 900; color: #999999; }
+  @keyframes mo47-tab { 0% { transform: scaleX(1); opacity: 1; } 20% { transform: scaleX(0); opacity: 0; } 45% { transform: scaleX(0); opacity: 0; } 60%, 100% { transform: scaleX(1); opacity: 1; } }
+  .mo47-mode { position: relative; width: 76px; height: 76px; perspective: 400px; }
+  .mo47-mode .flip { position: absolute; inset: 0; transform-style: preserve-3d; animation: mo47-flip 0.8s ease-in-out 0.4s both; }
+  .mo47-mode .face { position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden; }
+  .mo47-mode .face.moon { background-color: #333333; }
+  .mo47-mode .face.moon::before { content: ""; position: absolute; left: 20px; top: 20px; width: 34px; height: 34px; background-color: #FFFFFF; border-radius: 50%; }
+  .mo47-mode .face.moon::after { content: ""; position: absolute; left: 30px; top: 14px; width: 30px; height: 30px; background-color: #333333; border-radius: 50%; }
+  .mo47-mode .face.sun { background-color: #FFFFFF; border: 3px solid #333333; transform: rotateY(180deg); }
+  .mo47-mode .face.sun::before { content: ""; position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; background-color: #333333; border-radius: 50%; }
+  .mo47-mode .face.sun::after { content: ""; position: absolute; left: 50%; top: 6px; width: 4px; height: 12px; margin-left: -2px; background-color: #333333; border-radius: 2px; box-shadow: 0 52px 0 #333333, -24px 26px 0 #333333, 24px 26px 0 #333333; }
+  @keyframes mo47-flip { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+  .mo47-counter { display: flex; align-items: center; gap: 12px; font-family: system-ui, sans-serif; font-weight: 900; }
+  .mo47-counter .btn { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; background-color: #333333; color: #FFFFFF; font-size: 20px; border-radius: 50%; }
+  .mo47-counter .btn.plus { animation: mo47-plus-pulse 0.7s ease-in-out 0.6s both; }
+  @keyframes mo47-plus-pulse { 0%, 100% { transform: scale(1); } 35% { transform: scale(0.85); } 60% { transform: scale(1.08); } }
+  .mo47-counter .num { font-size: 26px; color: #333333; }
+  .mo47-bell { position: relative; width: 80px; height: 80px; }
+  .mo47-bell .body { position: absolute; left: 12px; top: 14px; width: 48px; height: 40px; background-color: #333333; border-radius: 24px 24px 6px 6px; transform-origin: top center; animation: mo47-shake 0.9s ease-in-out 0.3s both; }
+  .mo47-bell .body::after { content: ""; position: absolute; bottom: -8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; background-color: #777777; border-radius: 50%; }
+  .mo47-bell .badge { position: absolute; right: 0; top: 0; min-width: 24px; height: 24px; padding: 0 5px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background-color: #333333; color: #FFFFFF; font-size: 13px; font-weight: 900; border-radius: 9999px; border: 2px solid #F5F5F5; }
+  .mo47-bell .badge .b1 { animation: mo47-badge-1 2.2s ease-in-out 0s both; }
+  .mo47-bell .badge .b12 { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: mo47-badge-12 2.2s ease-in-out 0s both; }
+  @keyframes mo47-shake { 0%, 100% { transform: rotate(0deg); } 20% { transform: rotate(-14deg); } 40% { transform: rotate(14deg); } 60% { transform: rotate(-10deg); } 80% { transform: rotate(8deg); } }
+  @keyframes mo47-badge-1 { 0%, 40% { opacity: 1; transform: scale(1); } 50%, 100% { opacity: 0; transform: scale(0.5); } }
+  @keyframes mo47-badge-12 { 0%, 45% { opacity: 0; transform: scale(0.5); } 55% { opacity: 1; transform: scale(1.2); } 65%, 100% { opacity: 1; transform: scale(1); } }
+  .mo47-dates { position: relative; width: 210px; height: 48px; display: flex; align-items: center; justify-content: space-around; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; color: #777777; }
+  .mo47-dates .ring { position: absolute; top: 4px; left: 12px; width: 40px; height: 40px; background-color: #333333; border-radius: 50%; animation: mo47-ring-move 2.8s ease-in-out 0s both; }
+  .mo47-dates span { position: relative; z-index: 1; animation: mo47-date 2.8s ease-in-out var(--on, 0s) both; }
+  @keyframes mo47-date { 0%, 100% { color: #777777; } 12%, 32% { color: #FFFFFF; } }
+  @keyframes mo47-ring-move { 0%, 32% { transform: translateX(0); } 38%, 62% { transform: translateX(70px); } 68%, 95% { transform: translateX(140px); } 100% { transform: translateX(0); } }
+  .mo47-align { display: flex; gap: 26px; align-items: flex-end; }
+  .mo47-align .col { position: relative; width: 40px; height: 52px; }
+  .mo47-align .col i { position: absolute; left: 0; height: 5px; background-color: #999999; border-radius: 3px; }
+  .mo47-align .col i:nth-child(1) { top: 6px; width: 40px; }
+  .mo47-align .col i:nth-child(2) { top: 18px; width: 26px; }
+  .mo47-align .col i:nth-child(3) { top: 30px; width: 40px; }
+  .mo47-align .col.l i:nth-child(2) { left: 0; }
+  .mo47-align .col.c i:nth-child(2) { left: 7px; }
+  .mo47-align .col.r i:nth-child(2) { left: 14px; }
+  .mo47-align .col b { position: absolute; left: 0; bottom: 0; width: 40px; height: 4px; background-color: #333333; border-radius: 2px; opacity: 0; animation: mo47-hl 2.6s ease-in-out var(--d, 0s) both; }
+  @keyframes mo47-hl { 0%, 100% { opacity: 0; } 12%, 30% { opacity: 1; } }
+"""
+    cells = [
+        '<div class="mo-cell mo47-cell" data-period="3000"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-tabbar"><span class="tab" style="--d:0s">タイトル <span class="x">×</span></span><span class="tab" style="--d:1.2s">タイトル <span class="x">×</span></span><span class="plus">+</span></div>'
+        '</div></div><div class="mo-label mo47-label">タブ</div></div>',
+
+        '<div class="mo-cell mo47-cell" data-period="2000"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-mode"><div class="flip"><div class="face moon"></div><div class="face sun"></div></div></div>'
+        '</div></div><div class="mo-label mo47-label">ライト・ダークモード</div></div>',
+
+        '<div class="mo-cell mo47-cell" data-period="2000"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-counter"><span class="btn">−</span><span class="num">1</span><span class="btn plus">+</span></div>'
+        '</div></div><div class="mo-label mo47-label">カウンター</div></div>',
+
+        '<div class="mo-cell mo47-cell" data-period="2500"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-bell"><i class="body"></i><span class="badge"><span class="b1">1</span><span class="b12">12</span></span></div>'
+        '</div></div><div class="mo-label mo47-label">通知バッジ</div></div>',
+
+        '<div class="mo-cell mo47-cell" data-period="3000"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-dates"><i class="ring"></i><span style="--on:0s">23日</span><span style="--on:0.9s">24日</span><span style="--on:1.8s">25日</span></div>'
+        '</div></div><div class="mo-label mo47-label">現在位置</div></div>',
+
+        '<div class="mo-cell mo47-cell" data-period="3000"><div class="mo-mount"><div class="mo47-center">'
+        '<div class="mo47-align"><span class="col l"><i></i><i></i><i></i><b style="--d:0s"></b></span><span class="col c"><i></i><i></i><i></i><b style="--d:0.85s"></b></span><span class="col r"><i></i><i></i><i></i><b style="--d:1.7s"></b></span></div>'
+        '</div></div><div class="mo-label mo47-label">整列</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo47-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("47", "Clocks: 3000 / 2000 / 2000 / 2500 / 3000 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with browser tabs, light/dark flip, badge &amp; dates",
+        "Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. Same controls as yu1dot-press-mechanisms and yu1dot-elastic-ui, shown here as a motions card.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
 def _sig_motions_82(tok):
     css = MO_GRID_CSS + f"""
   .mo82-stage {{ background-color: #FFFFFF; }}
@@ -8026,6 +8854,16 @@ SIGNATURES = {
     "yu1dot-motions-32": _sig_motions_32,
     "yu1dot-motions-42": _sig_motions_42,
     "yu1dot-motions-82": _sig_motions_82,
+    "yu1dot-motions-39": _sig_motions_39,
+    "yu1dot-motions-50": _sig_motions_50,
+    "yu1dot-motions-49": _sig_motions_49,
+    "yu1dot-motions-51": _sig_motions_51,
+    "yu1dot-motions-27": _sig_motions_27,
+    "yu1dot-motions-26": _sig_motions_26,
+    "yu1dot-motions-24": _sig_motions_24,
+    "yu1dot-motions-25": _sig_motions_25,
+    "yu1dot-motions-43": _sig_motions_43,
+    "yu1dot-motions-47": _sig_motions_47,
     "returnsgd-liquid-fusion": _sig_returnsgd_liquid,
     "returnsgd-rubber-slider": _sig_returnsgd_rubber,
     "returnsgd-magnetic-button": _sig_returnsgd_magnetic,
