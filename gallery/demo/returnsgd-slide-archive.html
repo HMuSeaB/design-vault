@@ -75,6 +75,7 @@
   .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
   .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #6B7660; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
   .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFFFF; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 28px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }

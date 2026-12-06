@@ -1,6 +1,7 @@
 # Working notes and agent memory stay local: the reference file contains
 # account details and is not part of the published vault.
 .workbuddy/
+.antigravity_docs/
 Design-Vault-参考文献.md
 
 # Local source-unpack cache (never commit)
