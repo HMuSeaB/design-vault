@@ -44,6 +44,7 @@
     };
 
     const onAnimEnd = function (e) {
+      if (el.classList.contains("is-closing")) return;
       if (e.animationName === "yuiVeilOutR") {
         cleanup();
       }
@@ -54,6 +55,37 @@
     const fallbackTimer = setTimeout(cleanup, fallbackMs);
 
     return cleanup;
+  }
+
+  /**
+   * Smoothly close the curtain over the current view, then unzip and part open.
+   * @param {{ closeMs?: number }} [options]
+   */
+  function replayVeil(options) {
+    if (typeof document === "undefined") return function noop() {};
+    const existing = document.querySelector(".yui-veil");
+    if (existing) existing.remove();
+
+    const veil = document.createElement("div");
+    veil.className = "yui-veil is-closing yui-veil--force";
+    veil.setAttribute("aria-hidden", "true");
+    veil.innerHTML = '<div class="yui-veil-box"></div><span class="yui-veil-seam"></span>';
+    document.body.appendChild(veil);
+
+    const closeMs = (options && options.closeMs) || 640;
+    let cancelOpen = null;
+    const openTimer = setTimeout(function () {
+      if (!veil.parentNode) return;
+      veil.classList.remove("is-closing");
+      void veil.offsetWidth;
+      cancelOpen = mountVeil(veil);
+    }, closeMs);
+
+    return function cancel() {
+      clearTimeout(openTimer);
+      if (cancelOpen) cancelOpen();
+      veil.remove();
+    };
   }
 
   /**
@@ -243,6 +275,7 @@
   return {
     DEFAULT_REVEAL_ROOT_MARGIN: DEFAULT_REVEAL_ROOT_MARGIN,
     mountVeil: mountVeil,
+    replayVeil: replayVeil,
     splitMotionText: splitMotionText,
     observeReveals: observeReveals,
     createToggleLoop: createToggleLoop,

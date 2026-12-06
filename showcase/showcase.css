@@ -85,7 +85,7 @@ code {
 }
 
 .veil-box {
-  position: fixed;
+  position: absolute;
   top: 50%;
   left: 50%;
   width: 141%;
@@ -97,6 +97,7 @@ code {
 .veil-box::before,
 .veil-box::after {
   content: "";
+  display: block;
   position: absolute;
   top: 0;
   width: 50%;
@@ -106,21 +107,21 @@ code {
 }
 
 .veil-box::before {
-  left: 0;
+  left: -1px;
   animation:
-    veil-curl-left 0.45s ease-out 0.6s both,
-    veil-slide-left 0.9s ease-in-out 0.7s both;
+    veil-curl-left 0.45s ease-out calc(var(--delay) + 0.4s) both,
+    veil-slide-left 0.9s ease-in-out calc(var(--delay) + 0.5s) forwards;
 }
 
 .veil-box::after {
-  right: 0;
+  right: -1px;
   animation:
-    veil-curl-right 0.45s ease-out 0.6s both,
-    veil-slide-right 0.9s ease-in-out 0.7s both;
+    veil-curl-right 0.45s ease-out calc(var(--delay) + 0.4s) both,
+    veil-slide-right 0.9s ease-in-out calc(var(--delay) + 0.5s) forwards;
 }
 
 .veil-seam {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 50%;
   width: 3px;
@@ -130,9 +131,30 @@ code {
   animation: veil-seam-rise 0.4s cubic-bezier(0.93, 0, 0.1, 1.01) var(--delay) both;
 }
 
+.veil.is-closing .veil-box::before {
+  animation:
+    veil-uncurl-left 0.5s ease-in forwards,
+    veil-in-left 0.5s cubic-bezier(0.93, 0, 0.1, 1.01) forwards;
+}
+
+.veil.is-closing .veil-box::after {
+  animation:
+    veil-uncurl-right 0.5s ease-in forwards,
+    veil-in-right 0.5s cubic-bezier(0.93, 0, 0.1, 1.01) forwards;
+}
+
+.veil.is-closing .veil-seam {
+  animation: veil-seam-drop 0.3s cubic-bezier(0.93, 0, 0.1, 1.01) 0.2s both;
+}
+
 @keyframes veil-seam-rise {
   from { transform: translateX(-50%) translateY(0); }
   to   { transform: translateX(-50%) translateY(-101%); }
+}
+
+@keyframes veil-seam-drop {
+  from { transform: translateX(-50%) translateY(-101%); }
+  to   { transform: translateX(-50%) translateY(0); }
 }
 
 @keyframes veil-curl-left {
@@ -145,6 +167,16 @@ code {
   to   { border-bottom-left-radius: 100%; }
 }
 
+@keyframes veil-uncurl-left {
+  from { border-bottom-right-radius: 100%; }
+  to   { border-bottom-right-radius: 0%; }
+}
+
+@keyframes veil-uncurl-right {
+  from { border-bottom-left-radius: 100%; }
+  to   { border-bottom-left-radius: 0%; }
+}
+
 @keyframes veil-slide-left {
   from { transform: translateX(0); }
   to   { transform: translateX(-101%); }
@@ -153,6 +185,16 @@ code {
 @keyframes veil-slide-right {
   from { transform: translateX(0); }
   to   { transform: translateX(101%); }
+}
+
+@keyframes veil-in-left {
+  from { transform: translateX(-101%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes veil-in-right {
+  from { transform: translateX(101%); }
+  to   { transform: translateX(0); }
 }
 
 /* ==========================================================================
@@ -1557,17 +1599,17 @@ code {
 }
 
 .mini-veil-box::before {
-  left: 0;
+  left: -1px;
   animation:
     veil-curl-left 0.45s ease-out 0.6s both,
-    veil-slide-left 0.9s ease-in-out 0.7s both;
+    veil-slide-left 0.9s ease-in-out 0.7s forwards;
 }
 
 .mini-veil-box::after {
-  right: 0;
+  right: -1px;
   animation:
     veil-curl-right 0.45s ease-out 0.6s both,
-    veil-slide-right 0.9s ease-in-out 0.7s both;
+    veil-slide-right 0.9s ease-in-out 0.7s forwards;
 }
 
 .mini-veil-seam {
@@ -1866,9 +1908,10 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .veil-seam,
-  .veil-box::before,
-  .veil-box::after,
+  .veil:not(.veil--force) {
+    display: none !important;
+  }
+
   .sculpture-bar,
   .sculpture-pivot {
     animation-duration: 0.01ms !important;

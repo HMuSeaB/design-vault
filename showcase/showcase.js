@@ -7,38 +7,62 @@
   function attachCurtainUnmount(veilEl) {
     if (!veilEl) return;
     let removed = false;
+    let fallbackTimer = null;
     const cleanup = () => {
       if (removed) return;
       removed = true;
+      if (fallbackTimer) window.clearTimeout(fallbackTimer);
       if (veilEl.parentNode) {
         veilEl.parentNode.removeChild(veilEl);
       }
     };
 
     veilEl.addEventListener('animationend', (e) => {
+      if (veilEl.classList.contains('is-closing')) return;
       if (e.animationName === 'veil-slide-right' || e.animationName === 'veil-slide-left') {
         cleanup();
       }
     });
 
-    window.setTimeout(cleanup, 1780);
+    fallbackTimer = window.setTimeout(cleanup, 2100);
   }
 
+  let replayTimer = null;
+
   function replayFullCurtain() {
+    if (replayTimer) {
+      window.clearTimeout(replayTimer);
+      replayTimer = null;
+    }
     const existing = document.getElementById('opening-veil');
     if (existing && existing.parentNode) {
       existing.parentNode.removeChild(existing);
     }
     const veil = document.createElement('div');
-    veil.className = 'veil';
+    veil.className = 'veil is-closing veil--force';
     veil.id = 'opening-veil';
     veil.setAttribute('aria-hidden', 'true');
     veil.innerHTML = '<div class="veil-box"></div><span class="veil-seam"></span>';
     document.body.appendChild(veil);
-    attachCurtainUnmount(veil);
+
+    // Close smoothly over 520ms, pause 120ms, then unzip + horn-curl + split open
+    replayTimer = window.setTimeout(() => {
+      replayTimer = null;
+      if (!veil.parentNode) return;
+      veil.classList.remove('is-closing');
+      void veil.offsetWidth;
+      attachCurtainUnmount(veil);
+    }, 640);
   }
 
-  attachCurtainUnmount(document.getElementById('opening-veil'));
+  const initialVeil = document.getElementById('opening-veil');
+  if (initialVeil) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      initialVeil.remove();
+    } else {
+      attachCurtainUnmount(initialVeil);
+    }
+  }
 
   ['header-curtain-btn', 'playground-curtain-btn', 'footer-curtain-btn'].forEach((id) => {
     const btn = document.getElementById(id);
@@ -408,11 +432,11 @@
 </div>
 <style>
 .veil { position: fixed; inset: 0; z-index: 2000; pointer-events: none; overflow: hidden; }
-.veil-box { position: fixed; top: 50%; left: 50%; width: 141%; height: 141%; transform: translate(-50%, -50%); }
-.veil-box::before, .veil-box::after { content: ""; position: absolute; top: 0; width: 50%; height: 100%; background: #333; }
-.veil-box::before { left: 0; animation: curl-l 0.45s ease-out 0.6s both, slide-l 0.9s ease-in-out 0.7s both; }
-.veil-box::after { right: 0; animation: curl-r 0.45s ease-out 0.6s both, slide-r 0.9s ease-in-out 0.7s both; }
-.veil-seam { position: fixed; top: 0; left: 50%; width: 3px; height: 100%; background: #333; transform: translateX(-50%); animation: seam-rise 0.4s cubic-bezier(0.93, 0, 0.1, 1.01) 0.2s both; }
+.veil-box { position: absolute; top: 50%; left: 50%; width: 141%; height: 141%; transform: translate(-50%, -50%); }
+.veil-box::before, .veil-box::after { content: ""; display: block; position: absolute; top: 0; width: 50%; height: 100%; background: #333; }
+.veil-box::before { left: -1px; animation: curl-l 0.45s ease-out 0.6s both, slide-l 0.9s ease-in-out 0.7s forwards; }
+.veil-box::after { right: -1px; animation: curl-r 0.45s ease-out 0.6s both, slide-r 0.9s ease-in-out 0.7s forwards; }
+.veil-seam { position: absolute; top: 0; left: 50%; width: 3px; height: 100%; background: #333; transform: translateX(-50%); animation: seam-rise 0.4s cubic-bezier(0.93, 0, 0.1, 1.01) 0.2s both; }
 @keyframes seam-rise { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-101%); } }
 @keyframes curl-l { from { border-bottom-right-radius: 0%; } to { border-bottom-right-radius: 100%; } }
 @keyframes curl-r { from { border-bottom-left-radius: 0%; } to { border-bottom-left-radius: 100%; } }

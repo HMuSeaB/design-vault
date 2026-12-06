@@ -317,6 +317,47 @@
   to   { transform: translateX(101%); }
 }
 
+.yui-veil.is-closing .yui-veil-box::before {
+  animation:
+    yuiVeilUnroundR 0.5s ease-in forwards,
+    yuiVeilInL 0.5s var(--yui-ease-seam) forwards;
+}
+
+.yui-veil.is-closing .yui-veil-box::after {
+  animation:
+    yuiVeilUnroundL 0.5s ease-in forwards,
+    yuiVeilInR 0.5s var(--yui-ease-seam) forwards;
+}
+
+.yui-veil.is-closing .yui-veil-seam {
+  animation: yuiVeilSeamDown 0.3s var(--yui-ease-seam) 0.2s both;
+}
+
+@keyframes yuiVeilInL {
+  from { transform: translateX(-101%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes yuiVeilInR {
+  from { transform: translateX(101%); }
+  to   { transform: translateX(0); }
+}
+
+@keyframes yuiVeilUnroundR {
+  from { border-bottom-right-radius: 100%; }
+  to   { border-bottom-right-radius: 0%; }
+}
+
+@keyframes yuiVeilUnroundL {
+  from { border-bottom-left-radius: 100%; }
+  to   { border-bottom-left-radius: 0%; }
+}
+
+@keyframes yuiVeilSeamDown {
+  from { transform: translateX(-50%) translateY(-101%); }
+  to   { transform: translateX(-50%) translateY(0); }
+}
+
 /* --------------------------------------------------------------------------
    2. Dual-Layer Clip-Path Wipe (.yui-title-wipe) & Per-Char Roll (.yui-title-roll)
    -------------------------------------------------------------------------- */
@@ -640,7 +681,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .yui-veil {
+  .yui-veil:not(.yui-veil--force) {
     display: none;
   }
 
