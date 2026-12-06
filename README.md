@@ -13,7 +13,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
 - `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
-- `gallery/index.html` - a visual picker. Open it, click a style to copy its prompt, or use `?pick=<slug1>,<slug2>` to pre-select.
+- `gallery/index.html` - the visual picker and the live demo site. Click a card to open its demo, hover a card for the copy-prompt button, filter with the bar (`?f=<group>`), pre-select with `?pick=<slug1>,<slug2>`.
 
 ## Quickstart
 
@@ -105,6 +105,8 @@ Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot 
 The gallery is the live demo site: https://hmuseab.github.io/design-vault/
 
 Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked from its gallery card. Each demo shows the same component set (nav, hero, buttons, toggle, text input, cards, pills, footer) styled from that style's own `DESIGN.md` tokens, so styles can be compared side by side. Gradient styles use their gradient as the hero; motion styles get an elastic press; the archive (`yu1dot-collection`) has no demo page.
+
+The shell itself follows one measured design language, written down in `gallery/README.md` so it can be reused or reverted.
 
 Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
 
