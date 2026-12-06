@@ -66,3 +66,7 @@ returnsgd-magnetic-button	A	light	motion	gravity only nearby, button and text mo
 returnsgd-gaussian-dock	A	light	motion	gaussian falloff, neighbours share one wave	returnSGD frontend-design-handbook	returnSGD
 returnsgd-slide-archive	A	light	motion	drag is preview, release commits, undo restores	returnSGD frontend-design-handbook	returnSGD
 returnsgd-titanium-card	A	dark	motion	one pointer drives tilt, glare, and depth	returnSGD frontend-design-handbook	returnSGD
+panache-iris	S	light+dark	color-system	Art Nouveau workbench in wisteria, ivory paper, gold wave	Simon / SXP-Simon Panache	panache
+panache-celadon	A	light+dark	color-system	deep green celadon seed, warm paper, quiet workbench	Simon / SXP-Simon Panache	panache
+panache-coral-rose	A	light+dark	color-system	dusty rose seed, warm paper, soft coral workbench	Simon / SXP-Simon Panache	panache
+panache-paper-ink	A	light+dark	technique	ruled, grid or dot paper, ink with wobble and depth	Simon / SXP-Simon Panache	panache

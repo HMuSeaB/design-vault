@@ -301,7 +301,7 @@ def shell(tok):
       <span class="yp-cta">CONTACT</span>
     </div>
     <div class="yp-hero">
-      <div class="yp-stage"><span class="yp-bubble">67 styles, try one</span></div>
+      <div class="yp-stage"><span class="yp-bubble">71 styles, try one</span></div>
       <div class="yp-cols">
         <div class="yp-who">
           <p class="yp-name">Design Vault</p>

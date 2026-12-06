@@ -7701,6 +7701,262 @@ def _sig_returnsgd_titanium(tok):
                      "同一指针坐标，驱动卡面倾角、镜面高光与内部的深度层次。",
                      stage, tok) + controls + script
 
+
+# panache: three Art Nouveau theme styles + one paper-and-ink technique.
+# Source: SXP-Simon/Panache (AGPL-3.0-only) — values read from the repo's
+# public files, demo code written from scratch for this vault. No code,
+# fonts, or screenshots are copied. Theme pairs come from
+# app/lib/widgets/theme_color_editor.dart; site tokens from
+# website/static/atelier.css; wave geometry from
+# app/lib/theme/nouveau_ornament.dart (_WavePainter: 120px period,
+# amplitude min(8, mid * 0.65), cubic control offset +/-amplitude * 1.33;
+# blossom: 5 petals, gold centre r * 0.24). Dark surfaces are the dark half
+# of atelier.css light-dark() pairs; Iris dark seed/secondary are the
+# moonIris/nightSage specials in handwriting_palette.dart. Celadon and
+# Coral have no fixed dark seed in the repo (Material derives it), so
+# their dark toggle keeps the light seed and says so on the page.
+_PANACHE_DARK = {
+    "paper": "#222223", "sheet": "#2B2A2B", "ink": "#F1ECE3",
+    "muted": "#C0BAB2", "plum": "#D4B9D6", "leaf": "#C0CEB4",
+    "gilt": "#95866C", "line": "#504B4B", "wash": "#292829",
+}
+
+
+def _panache_wave_d(width=360, height=20):
+    """NouveauWaveDivider path: 120px period, alternating up/down cubics."""
+    mid = height / 2.0
+    amp = min(8.0, mid * 0.65)
+    off = amp * 1.33
+    parts = ["M 0 %g" % mid]
+    x = 0.0
+    while x < width:
+        parts.append("C %g %g, %g %g, %g %g" % (x + 20, mid - off, x + 40, mid - off, x + 60, mid))
+        parts.append("C %g %g, %g %g, %g %g" % (x + 80, mid + off, x + 100, mid + off, x + 120, mid))
+        x += 120
+    return " ".join(parts)
+
+
+def _panache_blossom(seed):
+    """Five-petal blossom: petals in the theme seed, gold centre."""
+    petals = "".join(
+        '<ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="%s" transform="rotate(%d)"/>' % (seed, i * 72)
+        for i in range(5)
+    )
+    return ('<svg class="pn-blossom" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true">'
+            '<g>' + petals +
+            '<circle cx="0" cy="0" r="2" fill="#C9A227"/></g></svg>')
+
+
+def _panache_specimen(tok, key, seed, secondary, dark_seed, dark_secondary,
+                      title, note, heading, line1, line2):
+    dark = _PANACHE_DARK
+    d_seed = dark_seed or seed
+    d_secondary = dark_secondary or secondary
+    dark_note = ""
+    if not dark_seed:
+        dark_note = ('<p class="pn-note">深色主色由种子色推导，仓库里没有固定值，'
+                     '这里保留浅色种子；深色纸面与墨色是 atelier.css 的深色值。</p>')
+    stage = """<style>
+.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: """ + seed + """; --pn-secondary: """ + secondary + """; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
+.pn-spec[data-dark="true"] { --pn-paper: """ + dark["paper"] + """; --pn-sheet: """ + dark["sheet"] + """; --pn-ink: """ + dark["ink"] + """; --pn-muted: """ + dark["muted"] + """; --pn-line: """ + dark["line"] + """; --pn-seed: """ + d_seed + """; --pn-secondary: """ + d_secondary + """; --pn-gilt: """ + dark["gilt"] + """; --pn-plum: """ + dark["plum"] + """; }
+.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 32px 28px; max-width: 520px; margin: 0 auto; }
+.pn-sheet h3 { font-family: "Playfair Display", Georgia, "Songti SC", serif; font-size: 36px; line-height: 1.25; font-weight: 700; color: var(--pn-seed); margin: 0 0 8px; }
+.pn-sheet p { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 1.8; color: var(--pn-ink); margin: 0; }
+.pn-wave { position: relative; height: 20px; margin: 20px auto 4px; max-width: 360px; }
+.pn-wave svg.pn-wave-line { display: block; width: 100%; height: 20px; }
+.pn-wave .pn-blossom { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.pn-swatches { display: flex; gap: 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
+.pn-swatches .pn-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--pn-line); }
+.pn-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
+.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+</style>
+<div class="pn-spec" id="pn-spec-""" + key + """" data-dark="false">
+  <div class="pn-sheet">
+    <h3>""" + heading + """</h3>
+    <p>""" + line1 + """<br>""" + line2 + """</p>
+    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d=\"""" + _panache_wave_d() + """\" fill="none" stroke="#B6A178" stroke-width="1.5"/></svg>""" + _panache_blossom(seed) + """</div>
+    <div class="pn-swatches"><span><span class="pn-dot" style="background: """ + seed + """"></span>种子 """ + seed + """</span><span><span class="pn-dot" style="background: """ + secondary + """"></span>次要 """ + secondary + """</span><span><span class="pn-dot" style="background: #C9A227"></span>金 #C9A227</span></div>
+    <button id="pn-toggle-""" + key + """" class="pn-toggle" type="button" aria-pressed="false">切到深色</button>
+    """ + dark_note + """
+  </div>
+</div>"""
+    script = """<script>
+(function () {
+  var spec = document.getElementById('pn-spec-""" + key + """');
+  var btn = document.getElementById('pn-toggle-""" + key + """');
+  btn.addEventListener('click', function () {
+    var dark = spec.getAttribute('data-dark') !== 'true';
+    spec.setAttribute('data-dark', String(dark));
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.textContent = dark ? '切回浅色' : '切到深色';
+  });
+})();
+</script>
+"""
+    return _sig_wrap(title, note, stage, tok) + script
+
+
+def _sig_panache_iris(tok):
+    return _panache_specimen(
+        tok, "iris", "#8B6DB5", "#2D5016", "#C8BAFF", "#BDCAAB",
+        "Panache Iris — 鸢尾",
+        "Art Nouveau workbench in wisteria: ivory paper, one wave divider, seed on small elements only.",
+        "紫藤花开", "墨落纸上，字字有声。", "春天把信写在花瓣上。")
+
+
+def _sig_panache_celadon(tok):
+    return _panache_specimen(
+        tok, "celadon", "#27665D", "#A28247", "", "",
+        "Panache Celadon — 青瓷",
+        "Deep green seed on the same ivory paper: the palette changes the temperature, nothing else moves.",
+        "青瓷", "雨停了，天是青瓷色。", "一盏清茶，半页闲诗。")
+
+
+def _sig_panache_coral(tok):
+    return _panache_specimen(
+        tok, "coral", "#924E56", "#597C70", "", "",
+        "Panache Coral Rose — 珊瑚玫瑰",
+        "Dusty rose seed on the same ivory paper: warm and soft, still one wave and one blossom.",
+        "珊瑚玫瑰", "落日把花染成蔷薇色。", "信纸很软，字很轻。")
+
+
+def _sig_panache_paper(tok):
+    # Paper and ink: four templates (blank/ruled/grid/dots) and four ink
+    # parameters with the repo's own defaults and ranges
+    # (render_parameter.dart): opacity 100 (0-100), thickness 0 (-2..+2),
+    # softness 0 (0-2), ink variation sigma 30. Thickness drives the
+    # demo's font-weight (400 + 50 per step) as the visible proxy for
+    # stroke weight; softness drives a static blur (same pattern as the
+    # returnsgd softness slider); variation jitters per-character opacity
+    # with a fixed seed so the page is stable. Wobble is static per-word
+    # rotation, never animated.
+    words1 = ["纸上有横线，", "字沿着线走。"]
+    words2 = ["墨有一点抖，", "才像人写过。"]
+    def wobble(words):
+        out = []
+        i = 0
+        for w in words:
+            for ch in w:
+                rot = 0.5 if i % 2 == 0 else -0.5
+                out.append('<span style="display: inline-block; transform: rotate(%sdeg);">%s</span>' % (rot, ch))
+                i += 1
+        return "".join(out)
+    stage = """<style>
+.pn-paper { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-gilt: #B6A178; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
+.pn-paper[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-gilt: #95866C; }
+.pn-paper-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 12px; padding: 28px 24px; max-width: 520px; margin: 0 auto; text-align: left; }
+.pn-paper-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.pn-paper-tabs button { font-size: 13px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--pn-line); background: transparent; color: var(--pn-muted); cursor: pointer; font-family: inherit; }
+.pn-paper-tabs button[aria-pressed="true"] { background: var(--pn-sheet); border-color: var(--pn-gilt); color: var(--pn-ink); font-weight: 700; }
+.pn-ink-lines { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 32px; color: var(--pn-ink); padding: 0 4px; }
+.pn-ink-lines.pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--pn-line) 31px, var(--pn-line) 32px); }
+.pn-ink-lines.pn-grid { background-image: linear-gradient(var(--pn-line) 1px, transparent 1px), linear-gradient(90deg, var(--pn-line) 1px, transparent 1px); background-size: 24px 32px; }
+.pn-ink-lines.pn-dots { background-image: radial-gradient(circle, var(--pn-line) 1.2px, transparent 1.4px); background-size: 24px 32px; }
+.pn-ink-lines p { margin: 0; }
+.pn-paper-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
+.pn-paper-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+</style>
+<svg width="0" height="0" style="position: absolute;" aria-hidden="true"><defs><filter id="pn-ink-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="pn-ink-blur-el" stdDeviation="0"/></filter></defs></svg>
+<div class="pn-paper" id="pn-paper" data-dark="false">
+  <div class="pn-paper-sheet">
+    <div class="pn-paper-tabs" role="group" aria-label="纸张模板">
+      <button type="button" data-paper="blank" aria-pressed="false">空白</button>
+      <button type="button" data-paper="ruled" aria-pressed="true">横线</button>
+      <button type="button" data-paper="grid" aria-pressed="false">方格</button>
+      <button type="button" data-paper="dots" aria-pressed="false">点阵</button>
+    </div>
+    <div class="pn-ink-lines pn-ruled" id="pn-ink-lines" style="filter: url(#pn-ink-blur);">
+      <p id="pn-line-1">""" + wobble(words1) + """</p>
+      <p id="pn-line-2">""" + wobble(words2) + """</p>
+    </div>
+  </div>
+  <button id="pn-paper-toggle" class="pn-paper-toggle" type="button" aria-pressed="false">切到深色</button>
+  <p class="pn-paper-note">横线纸是默认模板；墨色参数见下方滑块，默认值与仓库一致。</p>
+</div>"""
+    controls = _rs_controls(tok, """    <div class="rs-row"><label for="pn-ink-opacity">墨色浓淡</label><output id="pn-ink-opacity-value">100</output></div>
+    <input id="pn-ink-opacity" type="range" min="0" max="100" value="100">
+    <div class="rs-row"><label for="pn-ink-thickness">笔画粗细</label><output id="pn-ink-thickness-value">0</output></div>
+    <input id="pn-ink-thickness" type="range" min="-2" max="2" value="0">
+    <div class="rs-row"><label for="pn-ink-softness">边缘柔化</label><output id="pn-ink-softness-value">0</output></div>
+    <input id="pn-ink-softness" type="range" min="0" max="2" value="0">
+    <div class="rs-row"><label for="pn-ink-variation">墨色扰动</label><output id="pn-ink-variation-value">30</output></div>
+    <input id="pn-ink-variation" type="range" min="0" max="60" value="30">
+    <div class="rs-btns"><button id="pn-ink-reset" class="rs-reset" type="button">恢复默认</button></div>
+    <p class="rs-status" id="pn-ink-status" role="status">横线纸，墨色 100，粗细 0，柔化 0，扰动 30。</p>
+    <p class="rs-note">粗细在演示里对应字重（400 加每档 50），柔化是静态模糊，扰动是每字不透明度的抖动——三者都是演示的可见替代，仓库里的墨是引擎画的。</p>""")
+    script = """<script>
+(function () {
+  var root = document.getElementById('pn-paper');
+  var lines = document.getElementById('pn-ink-lines');
+  var toggle = document.getElementById('pn-paper-toggle');
+  var opacity = document.getElementById('pn-ink-opacity');
+  var thickness = document.getElementById('pn-ink-thickness');
+  var softness = document.getElementById('pn-ink-softness');
+  var variation = document.getElementById('pn-ink-variation');
+  var reset = document.getElementById('pn-ink-reset');
+  var status = document.getElementById('pn-ink-status');
+  var blur = document.getElementById('pn-ink-blur-el');
+  var paperName = { blank: '空白', ruled: '横线', grid: '方格', dots: '点阵' };
+  var currentPaper = 'ruled';
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function applyInk() {
+    var op = Number(opacity.value) / 100;
+    var th = Number(thickness.value);
+    var so = Number(softness.value);
+    var va = Number(variation.value);
+    var rng = mulberry32(20261206);
+    var chars = lines.querySelectorAll('span');
+    lines.style.opacity = op;
+    lines.style.fontWeight = 400 + th * 50;
+    blur.setAttribute('stdDeviation', so);
+    chars.forEach(function (c) {
+      var jitter = 1 + (rng() - 0.5) * 2 * va / 100;
+      c.style.opacity = Math.max(0.35, Math.min(1, jitter)).toFixed(2);
+    });
+    document.getElementById('pn-ink-opacity-value').textContent = opacity.value;
+    document.getElementById('pn-ink-thickness-value').textContent = thickness.value;
+    document.getElementById('pn-ink-softness-value').textContent = softness.value;
+    document.getElementById('pn-ink-variation-value').textContent = variation.value;
+    status.textContent = paperName[currentPaper] + '纸，墨色 ' + opacity.value + '，粗细 ' + thickness.value + '，柔化 ' + softness.value + '，扰动 ' + variation.value + '。';
+  }
+  document.querySelectorAll('.pn-paper-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentPaper = btn.getAttribute('data-paper');
+      document.querySelectorAll('.pn-paper-tabs button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      lines.className = 'pn-ink-lines' + (currentPaper === 'blank' ? '' : ' pn-' + currentPaper);
+      applyInk();
+    });
+  });
+  toggle.addEventListener('click', function () {
+    var dark = root.getAttribute('data-dark') !== 'true';
+    root.setAttribute('data-dark', String(dark));
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.textContent = dark ? '切回浅色' : '切到深色';
+  });
+  [opacity, thickness, softness, variation].forEach(function (el) {
+    el.addEventListener('input', applyInk);
+  });
+  reset.addEventListener('click', function () {
+    opacity.value = '100'; thickness.value = '0'; softness.value = '0'; variation.value = '30';
+    applyInk();
+  });
+  applyInk();
+})();
+</script>
+"""
+    return _sig_wrap("Panache Paper and Ink — 纸与墨",
+                     "四种纸模板，四组墨参数：纸定节奏，墨跟纸走。",
+                     stage, tok) + controls + script
+
 SIGNATURES = {
     "sakuga-set": _sig_sakuga,
     "candy-wheel": _sig_candy_wheel,
@@ -7737,6 +7993,10 @@ SIGNATURES = {
     "returnsgd-gaussian-dock": _sig_returnsgd_dock,
     "returnsgd-slide-archive": _sig_returnsgd_archive,
     "returnsgd-titanium-card": _sig_returnsgd_titanium,
+    "panache-iris": _sig_panache_iris,
+    "panache-celadon": _sig_panache_celadon,
+    "panache-coral-rose": _sig_panache_coral,
+    "panache-paper-ink": _sig_panache_paper,
 }
 
 

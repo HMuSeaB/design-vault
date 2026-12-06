@@ -21,8 +21,8 @@ Pick the mode by three inputs, not by taste:
 
 The vault's pages are work-first by design:
 
-- Gallery: the hero mosaic IS the vault itself (67 styles sampled into
-  48 tiles), and the bubble names the action ("67 套，点一下试试").
+- Gallery: the hero mosaic IS the vault itself (71 styles sampled into
+  48 tiles), and the bubble names the action ("71 套，点一下试试").
 - Demo pages: the first screen IS the signature toy (`min-height:
   100svh`); the generic component chassis sits below in a collapsed
   Details disclosure. Styles with no signature (Tamaken, Flexoki) are

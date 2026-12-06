@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panache Coral Rose - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F8F5EB; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #924E56; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #625D58; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 32px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFDF7; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 36px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #625D58; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #924E56; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px; }
+  .controls label { font-size: 13px; color: #625D58; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #D6CFC5; background: #F8F5EB; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D6CFC5; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s ease; }
+  .switch input:checked + .track { background: #924E56; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFDF7; color: #111111; border: 1px solid #D6CFC5; }
+  .pill.accent { background: #924E56; color: #FFFFFF; border-color: #924E56; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #625D58; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D6CFC5; padding-top: 20px; font-size: 13px; color: #625D58; }
+  footer a { color: #625D58; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #D6CFC5; background: #FFFDF7; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #625D58; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFDF7; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="panache-coral-rose" data-name="Panache Coral Rose" data-kind="color-system" data-tier="A" data-mode="light+dark" data-card-radius="32px" data-card="#FFFDF7" data-text-on-card="#111111" data-accent="#924E56" data-text-on-accent="#FFFFFF" data-gap="16px" data-card-padding="24px" data-label-size="13px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Panache Coral Rose</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Panache Coral Rose — 珊瑚玫瑰</h2>
+    <p style="color: #625D58; font-size: 14px; margin: 0 0 16px;">Dusty rose seed on the same ivory paper: warm and soft, still one wave and one blossom.</p>
+    <div class="sig-stage" style="background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px;"><style>
+.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: #924E56; --pn-secondary: #597C70; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
+.pn-spec[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-seed: #924E56; --pn-secondary: #597C70; --pn-gilt: #95866C; --pn-plum: #D4B9D6; }
+.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 32px 28px; max-width: 520px; margin: 0 auto; }
+.pn-sheet h3 { font-family: "Playfair Display", Georgia, "Songti SC", serif; font-size: 36px; line-height: 1.25; font-weight: 700; color: var(--pn-seed); margin: 0 0 8px; }
+.pn-sheet p { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 1.8; color: var(--pn-ink); margin: 0; }
+.pn-wave { position: relative; height: 20px; margin: 20px auto 4px; max-width: 360px; }
+.pn-wave svg.pn-wave-line { display: block; width: 100%; height: 20px; }
+.pn-wave .pn-blossom { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.pn-swatches { display: flex; gap: 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
+.pn-swatches .pn-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--pn-line); }
+.pn-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
+.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+</style>
+<div class="pn-spec" id="pn-spec-coral" data-dark="false">
+  <div class="pn-sheet">
+    <h3>珊瑚玫瑰</h3>
+    <p>落日把花染成蔷薇色。<br>信纸很软，字很轻。</p>
+    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d="M 0 10 C 20 1.355, 40 1.355, 60 10 C 80 18.645, 100 18.645, 120 10 C 140 1.355, 160 1.355, 180 10 C 200 18.645, 220 18.645, 240 10 C 260 1.355, 280 1.355, 300 10 C 320 18.645, 340 18.645, 360 10" fill="none" stroke="#B6A178" stroke-width="1.5"/></svg><svg class="pn-blossom" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><g><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(0)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(72)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(144)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(216)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(288)"/><circle cx="0" cy="0" r="2" fill="#C9A227"/></g></svg></div>
+    <div class="pn-swatches"><span><span class="pn-dot" style="background: #924E56"></span>种子 #924E56</span><span><span class="pn-dot" style="background: #597C70"></span>次要 #597C70</span><span><span class="pn-dot" style="background: #C9A227"></span>金 #C9A227</span></div>
+    <button id="pn-toggle-coral" class="pn-toggle" type="button" aria-pressed="false">切到深色</button>
+    <p class="pn-note">深色主色由种子色推导，仓库里没有固定值，这里保留浅色种子；深色纸面与墨色是 atelier.css 的深色值。</p>
+  </div>
+</div></div>
+  </section>
+<script>
+(function () {
+  var spec = document.getElementById('pn-spec-coral');
+  var btn = document.getElementById('pn-toggle-coral');
+  btn.addEventListener('click', function () {
+    var dark = spec.getAttribute('data-dark') !== 'true';
+    spec.setAttribute('data-dark', String(dark));
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.textContent = dark ? '切回浅色' : '切到深色';
+  });
+})();
+</script>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>36px / 700 &mdash; Panache Coral Rose</h1>
+    <p>dusty rose seed, warm paper, soft coral workbench</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/panache-coral-rose/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">color-system</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light+dark</span>
+        <span class="pill">panache</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 32px</h3><p>Card fill #FFFDF7, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #924E56</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
+      <div class="card"><h3>Gap 16px</h3><p>Grid gap, 24px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#F8F5EB</code></li>
+        <li><code>card</code>: <code>#FFFDF7</code></li>
+        <li><code>element</code>: <code>#2D2928</code></li>
+        <li><code>element-dim</code>: <code>#625D58</code></li>
+        <li><code>element-faint</code>: <code>#D6CFC5</code></li>
+        <li><code>seed</code>: <code>#924E56</code></li>
+        <li><code>secondary</code>: <code>#597C70</code></li>
+        <li><code>gold</code>: <code>#C9A227</code></li>
+        <li><code>plum</code>: <code>#644B65</code></li>
+        <li><code>leaf</code>: <code>#42573C</code></li>
+        <li><code>gilt</code>: <code>#B6A178</code></li>
+        <li><code>ivory</code>: <code>#F5F0E1</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/panache-coral-rose/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/panache-coral-rose/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://github.com/SXP-Simon/Panache">https://github.com/SXP-Simon/Panache</a> &mdash; Simon (SXP-Simon), Panache handwriting workbench, https://github.com/SXP-Simon/Panache — theme values read from the repo&#x27;s public files (see sections 4 and 5 for file sources). AGPL-3.0-only: no code, fonts, images, or screenshots are copied; this style is an original rebuild from the documented values, written in vault-native vanilla CSS/JS</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style panache-coral-rose (Panache Coral Rose). Colours: #F8F5EB, #FFFDF7, #2D2928, #625D58, #D6CFC5, #924E56, #597C70, #C9A227, #644B65, #42573C, #B6A178, #F5F0E1. Read styles/panache-coral-rose/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
