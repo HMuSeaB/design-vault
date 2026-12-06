@@ -80,3 +80,7 @@ Bookmark 3. Three marks slide in and out sideways while the bookmark jumps and b
 ## 7. Use for
 
 Bookmark toggles, save buttons, and collection marks where a pink bookmark should swing in with a shine or a sparkle. Pick one of the three, keep the pink on blush, and keep the swing. Pairs with styles/yu1dot-repo-2026-06-07/DESIGN.md, the previous day's three pink like animations, and with styles/yu1dot-repo-2026-06-09/DESIGN.md, the next day's walking cat.
+
+## Learned
+
+这套教了我什么：书签的三种脾气是摆、闪、跳，粉色负责认出来，动作负责分清楚。

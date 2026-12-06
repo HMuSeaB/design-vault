@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Motions 82 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #111111; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 15px; color: #666666; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #666666; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #666666; }
+  footer a { color: #666666; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Motions 82</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: line icons that morph</h2>
+    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">Black-and-white icons, two variants per cell, ~6s loops — morphing is the whole point. Click any cell to replay it.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
+  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+  .mo-cell { text-align: center; }
+  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
+  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
+  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
+  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
+  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
+  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
+  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
+  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
+  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
+  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
+  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
+  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
+  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
+  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
+  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
+  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+
+  .mo82-pair { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: space-around; }
+  .mo82-pair svg { overflow: visible; }
+  .mo82-roof { animation: mo82-roof 6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+  .mo82-roof.d2 { animation-delay: -1s; }
+  @keyframes mo82-roof { 0%, 30% { transform: translateY(0) rotate(0deg); opacity: 1; } 45% { transform: translateY(-18px) rotate(6deg); opacity: .5; } 60%, 100% { transform: translateY(0) rotate(0deg); opacity: 1; } }
+  .mo82-walls { animation: mo82-walls 6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+  .mo82-walls.d2 { animation-delay: -1s; }
+  @keyframes mo82-walls { 0%, 30% { transform: scaleY(1); } 45%, 55% { transform: scaleY(0.22); } 70%, 100% { transform: scaleY(1); } }
+  .mo82-door { animation: mo82-door 6s ease-in-out infinite; }
+  .mo82-door.d2 { animation-delay: -1s; }
+  @keyframes mo82-door { 0%, 30% { opacity: 1; } 45%, 55% { opacity: 0; } 70%, 100% { opacity: 1; } }
+  .mo82-arrow { animation: mo82-arrow 6s ease-in-out infinite; }
+  .mo82-arrow.up { animation-name: mo82-arrow-up; }
+  .mo82-arrow.d2 { animation-delay: -3s; }
+  @keyframes mo82-arrow { 0%, 20% { transform: translateY(0); } 45% { transform: translateY(12px); } 70%, 100% { transform: translateY(0); } }
+  @keyframes mo82-arrow-up { 0%, 20% { transform: translateY(0); } 45% { transform: translateY(-12px); } 70%, 100% { transform: translateY(0); } }
+  .mo82-fill { animation: mo82-fill 6s ease-in-out infinite; }
+  .mo82-fill.d2 { animation-delay: -3s; }
+  @keyframes mo82-fill { 0%, 45% { opacity: 0; } 55%, 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
+  .mo82-screen { position: relative; width: 150px; height: 96px; border: 3px solid #111; border-radius: 8px; animation: mo82-screen 6s ease-in-out infinite; }
+  .mo82-screen.d2 { animation-delay: -1s; }
+  @keyframes mo82-screen { 0%, 25% { width: 150px; height: 96px; } 50%, 75% { width: 74px; height: 150px; } 100% { width: 150px; height: 96px; } }
+  .mo82-base { position: absolute; left: 50%; top: 100%; width: 60px; height: 8px; margin: 8px 0 0 -30px; background: #111; transform-origin: 50% 0; animation: mo82-base 6s ease-in-out infinite; }
+  .mo82-base.d2 { animation-delay: -1s; }
+  @keyframes mo82-base { 0%, 25% { transform: scaleY(1); opacity: 1; } 50%, 75% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
+  .mo82-phonebar { position: absolute; left: 50%; top: 8px; width: 30px; height: 5px; margin-left: -15px; background: #111; border-radius: 3px; opacity: 0; animation: mo82-phonebar 6s ease-in-out infinite; }
+  .mo82-phonebar.d2 { animation-delay: -1s; }
+  @keyframes mo82-phonebar { 0%, 25% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
+  .mo82-batt { position: relative; width: 120px; height: 64px; border: 3px solid #111; border-radius: 8px; }
+  .mo82-batt::after { content: ""; position: absolute; right: -12px; top: 50%; width: 9px; height: 22px; margin-top: -11px; background: #111; border-radius: 0 4px 4px 0; }
+  .mo82-batt-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #111; animation: mo82-battfill 6s linear infinite; }
+  .mo82-batt-fill.d2 { animation-delay: -1.5s; }
+  @keyframes mo82-battfill { 0%, 8% { width: 0%; } 55% { width: 100%; } 75%, 100% { width: 0%; } }
+  .mo82-cable { position: absolute; left: 50%; top: -46px; width: 4px; height: 46px; margin-left: -2px; background: #111; animation: mo82-cable 6s ease-in-out infinite; }
+  .mo82-cable.d2 { animation-delay: -1.5s; }
+  @keyframes mo82-cable { 0%, 6% { transform: translateY(-40px); } 10%, 62% { transform: translateY(0); } 68%, 100% { transform: translateY(-40px); } }
+</style>
+<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Home</div><div class="mo-stage" style="background:#FFFFFF;"><div class="mo82-pair"><svg width="120" height="120" viewBox="0 0 120 120"><g class="mo82-roof"><path d="M14 62 L60 22 L106 62" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-walls"><path d="M24 60 L24 104 L96 104 L96 60" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-door"><rect x="50" y="76" width="20" height="28" fill="none" stroke="#111" stroke-width="3"/></g></svg><svg width="120" height="120" viewBox="0 0 120 120"><g class="mo82-roof d2"><path d="M14 62 L60 22 L106 62" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-walls d2"><path d="M24 60 L24 104 L96 104 L96 60" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-door d2"><rect x="50" y="76" width="20" height="28" fill="none" stroke="#111" stroke-width="3"/></g></svg></div></div><p class="mo-cell-note">Full house → roof lifts, walls fold flat → rebuilds → holds. The two houses are staggered ~1s.</p></div><div class="mo-cell"><div class="mo-cell-title">Download / upload</div><div class="mo-stage" style="background:#FFFFFF;"><div class="mo82-pair"><svg width="110" height="110" viewBox="0 0 110 110"><path d="M20 78 L20 96 Q20 102 26 102 L84 102 Q90 102 90 78" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><g class="mo82-arrow"><path d="M55 12 L55 66 M38 50 L55 68 L72 50" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-fill"><path d="M55 12 L55 66 M38 50 L55 68 L72 50" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/></g></svg><svg width="110" height="110" viewBox="0 0 110 110"><path d="M20 34 L20 16 Q20 10 26 10 L84 10 Q90 10 90 34" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><g class="mo82-arrow up d2"><path d="M55 98 L55 44 M38 60 L55 42 L72 60" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><g class="mo82-fill d2"><path d="M55 98 L55 44 M38 60 L55 42 L72 60" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/></g></svg></div></div><p class="mo-cell-note">Arrows slide ~12px into the tray / out of the arch, outline to solid and back, in opposite sync.</p></div><div class="mo-cell"><div class="mo-cell-title">PC / phone</div><div class="mo-stage" style="background:#FFFFFF;"><div class="mo82-pair"><div class="mo82-screen"><div class="mo82-base"></div><div class="mo82-phonebar"></div></div><div class="mo82-screen d2"><div class="mo82-base d2"></div><div class="mo82-phonebar d2"></div></div></div></div><p class="mo-cell-note">A wide monitor narrows and grows taller, the base folds away, it becomes a phone — then reverses.</p></div><div class="mo-cell"><div class="mo-cell-title">Battery</div><div class="mo-stage" style="background:#FFFFFF;"><div class="mo82-pair"><div class="mo82-batt"><div class="mo82-cable"></div><div class="mo82-batt-fill"></div></div><div class="mo82-batt"><div class="mo82-cable d2"></div><div class="mo82-batt-fill d2"></div></div></div></div><p class="mo-cell-note">Cable inserts, fill rises left to right to full, cable pulls out, fill empties. Staggered ~1.5s.</p></div></div>
+<script>
+document.querySelectorAll('.mo-stage').forEach(function (stage) {
+  stage.addEventListener('pointerdown', function () {
+    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+  });
+});
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>yu1dot Motions 82</h1>
+    <p>black-and-white line icons that morph, two variants per cell</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#666666</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+        <li><code>accent</code>: <code>#111111</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-motions-82/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-82/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #82, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-motions-82 (yu1dot Motions 82). Colours: #FFFFFF, #FFFFFF, #111111, #666666, #D9D9D9, #111111. Read styles/yu1dot-motions-82/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

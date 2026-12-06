@@ -586,7 +586,7 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble">51 套，点一下试试</p>
+        <p class="bubble">61 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -620,8 +620,8 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
         </div>
 
         <dl class="spec">
-          <div class="spec-row"><dt>收录</dt><dd>51 套风格，7 组</dd></div>
-          <div class="spec-row"><dt>演示页</dt><dd>50 个，同一套组件比对着看</dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>61 套风格，9 组</dd></div>
+          <div class="spec-row"><dt>演示页</dt><dd>60 个，同一套组件比对着看</dd></div>
           <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
           <div class="spec-row"><dt>版式</dt><dd>参考 yui540.com，代码自写<small> · 未转载</small></dd></div>
@@ -714,6 +714,11 @@ const STYLES = [
   { slug: "yu1dot-pill-title", group: "Layout", name: "Pill Title", tier: "A", kind: "layout · title", mood: "transparent word, a pill sweeping behind it", stops: ["#FFFFFF", "#F5F5F5", "#333333"] },
   { slug: "yu1dot-link-list", group: "Layout", name: "Link List", tier: "B", kind: "layout · links", mood: "1200:630 link cards, a source label instead of tags", stops: ["#F9F9F9", "#EDEDED", "#333333"] },
   { slug: "yu1dot-title-reveals", group: "Layout", name: "Title Reveals", tier: "S", kind: "technique · 4 titles", mood: "wipe, roll, squash pop and pill wipe side by side", stops: ["#FFFFFF", "#EEEEEE", "#666666"] },
+  { slug: "yu1dot-motions-40", group: "Motion", name: "Motions 40", tier: "S", kind: "motion · 6 toys", mood: "six small toys on a light blue field, each on its own clock", stops: ["#DCEFFB", "#2B2B33", "#FEC429"] },
+  { slug: "yu1dot-motions-41", group: "Motion", name: "Motions 41", tier: "A", kind: "motion · 6 toys", mood: "six hanging, swinging, snapping things on a purple field", stops: ["#CDBCF2", "#7B61C9", "#FEC429"] },
+  { slug: "yu1dot-motions-32", group: "Motion", name: "Motions 32", tier: "A", kind: "motion · story loop", mood: "grey monochrome cats loading screen, one 22-second story loop", stops: ["#E8E8E8", "#333333", "#555555"] },
+  { slug: "yu1dot-motions-42", group: "Motion", name: "Motions 42", tier: "A", kind: "motion · 6 toys", mood: "pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern", stops: ["#FAD9E3", "#FE587A", "#FEC429"] },
+  { slug: "yu1dot-motions-82", group: "Motion", name: "Motions 82", tier: "A", kind: "motion · icons", mood: "black-and-white line icons that morph, two variants per cell", stops: ["#FFFFFF", "#111111", "#D9D9D9"] },
   { slug: "yu1dot-collection", group: "Archive", name: "yu1dot Collection", tier: "C", kind: "archive", mood: "24 posts, 2026-10-30 to 2026-12-05, index only", stops: ["#FFFFFF", "#F3F3F3", "#111111"], archive: true },
   { slug: "sakuga-set", group: "Anime", name: "Sakuga Set", tier: "S", kind: "motion · 11 controls", mood: "squash, splash and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"] },
   { slug: "candy-wheel", group: "Style", name: "Candy Wheel", tier: "B", kind: "ios style", mood: "candy plastic player, click-wheel shell", stops: ["#08A8E0", "#C01868", "#F5D442"] },
@@ -723,6 +728,11 @@ const STYLES = [
   { slug: "ember-ribbon", group: "Style", name: "Ember Ribbon", tier: "A", kind: "ios style", mood: "dim room, one glowing thing", stops: ["#0C0807", "#E0348F", "#FFC56B"] },
   { slug: "mint-clover", group: "Style", name: "Mint Clover", tier: "A", kind: "ios style", mood: "dark room, glowing mint ring", stops: ["#070809", "#4CE09D", "#FFFFFF"] },
   { slug: "dust-slant", group: "Style", name: "Dust Slant", tier: "A", kind: "ios style", mood: "race-day poster, black timing board", stops: ["#0A0A0A", "#FF4B0A", "#FF2E93"] },
+  { slug: "twoclipping-ui-morph", group: "twoclipping", name: "UI Morph", tier: "S", kind: "motion · 11 states", mood: "one shape morphing through eleven UI states on a 120 BPM beat grid", stops: ["#EDEDE8", "#0A0A0A", "#FFFFFF"] },
+  { slug: "chocolatecake-text-patterns", group: "chocolatecake", name: "Text Patterns", tier: "A", kind: "collection", mood: "text as emotion and weather: 喜怒哀楽, 過去と未来, 雨のち晴れ", stops: ["#FFFFFF", "#FF0000", "#00AA00"] },
+  { slug: "chocolatecake-physics", group: "chocolatecake", name: "Physics Toys", tier: "A", kind: "collection", mood: "falling, bouncing, floating: fall-ball, bound, bubble, particle", stops: ["#BAD3E4", "#EB8F8F", "#CFC9EF"] },
+  { slug: "chocolatecake-color-kit", group: "chocolatecake", name: "Colour Kit", tier: "A", kind: "style", mood: "a complete colour UI kit: catalog, loading, modal, profile, form", stops: ["#6F9BD9", "#8FF8DF", "#C45C66"] },
+  { slug: "chocolatecake-motion-misc", group: "chocolatecake", name: "Motion Misc", tier: "A", kind: "collection", mood: "nineteen small one-off motions from 2018", stops: ["#FFFFFF", "#AC3664", "#82D5EA"] },
   { slug: "daybreak-collage", group: "Style", name: "Daybreak Collage", tier: "S", kind: "ios style", mood: "quiet white room, bright little posters", stops: ["#FFFEFC", "#D3273E", "#F0A62E"] }
 ];
 
@@ -733,6 +743,8 @@ const GROUPS = [
   { key: "Motion", en: "MOTION", cn: "动效与时间线", variant: "roll" },
   { key: "Layout", en: "LAYOUT", cn: "版式与页面", variant: "wipe" },
   { key: "Anime", en: "ANIME", cn: "动漫控件", variant: "wipe" },
+  { key: "twoclipping", en: "MORPH", cn: "单形状变形", variant: "roll" },
+  { key: "chocolatecake", en: "CAKE", cn: "2018 作品集", variant: "wipe" },
   { key: "Style", en: "STYLE", cn: "iOS 应用风格", variant: "roll" }
 ];
 
@@ -787,7 +799,17 @@ const MINI = {
   "yu1dot-banner-wall": "mini-wall",
   "yu1dot-pill-title": "mini-pill",
   "yu1dot-link-list": "mini-links",
-  "yu1dot-title-reveals": "mini-titles"
+  "yu1dot-title-reveals": "mini-titles",
+  "yu1dot-motions-40": "mini-mo40",
+  "yu1dot-motions-41": "mini-mo41",
+  "yu1dot-motions-32": "mini-mo32",
+  "yu1dot-motions-42": "mini-mo42",
+  "yu1dot-motions-82": "mini-mo82",
+  "twoclipping-ui-morph": "mini-morph",
+  "chocolatecake-text-patterns": "mini-cc-text",
+  "chocolatecake-physics": "mini-cc-phys",
+  "chocolatecake-color-kit": "mini-cc-kit",
+  "chocolatecake-motion-misc": "mini-cc-misc"
 };
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);

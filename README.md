@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 51 styles in 7 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (24), yu1dot page layouts (9), Sakuga (1), and stringers (8). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
+- 61 styles in 9 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (29), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), and ChocolateCake (4). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total), and 5 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio.
 - Tier means: S is a best starting point, A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -52,7 +52,7 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | guanmo-ui-moments-04 | monochrome black, elastic micro-interactions (36) |
 | guanmo-ui-moments-05 | monochrome black, gravity and light micro-interactions (36) |
 
-### yu1dot (24)
+### yu1dot (29)
 
 | Slug | Mood |
 |---|---|
@@ -79,6 +79,11 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | yu1dot-repo-2026-06-07 | like animations 1-3, pink hearts |
 | yu1dot-repo-2026-06-08 | bookmark animations 1-3, pink and gold |
 | yu1dot-repo-2026-06-09 | walking cats 1-2, inline SVG |
+| yu1dot-motions-40 | six small toys on a light blue field, each on its own clock |
+| yu1dot-motions-41 | six hanging, swinging, snapping things on a purple field |
+| yu1dot-motions-32 | grey monochrome cats loading screen, one 22-second story loop |
+| yu1dot-motions-42 | pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern, bottles |
+| yu1dot-motions-82 | black-and-white line icons that morph, two variants per cell |
 
 ### Sakuga (1)
 
@@ -115,6 +120,23 @@ Whole-page registers, measured off the author's portfolio rather than a single p
 | yu1dot-link-list | 1200:630 link cards, source label instead of tags, squash-pop title |
 | yu1dot-title-reveals | four section-title reveals measured side by side (technique) |
 
+The whole site they were taken from is rebuilt, page by page, in `clone/`.
+
+### twoclipping (1)
+
+| Slug | Mood |
+|---|---|
+| twoclipping-ui-morph | one shape morphing through eleven UI states on a 120 BPM beat grid |
+
+### ChocolateCake (4)
+
+| Slug | Mood |
+|---|---|
+| chocolatecake-text-patterns | text as emotion and weather: 喜怒哀楽, 過去と未来, 雨のち晴れ, 滲ませるような表現 |
+| chocolatecake-physics | falling, bouncing, floating: fall-ball, bound, bubble, particle, circle-wave, circle-bubbles |
+| chocolatecake-color-kit | a complete colour UI kit: catalog, loading, modal, profile, people, message form, friend request |
+| chocolatecake-motion-misc | nineteen small one-off motions from 2018 |
+
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
 ## Full clone
@@ -131,7 +153,7 @@ Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked 
 
 The shell itself follows one measured design language, written down in `gallery/README.md` so it can be reused or reverted.
 
-Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The nine layout previews live in `scripts/yui_pages.py`, written by hand from values measured in a browser, and are picked up automatically by the generator. PyYAML is required (`pip install pyyaml`); on Windows run it as `py -3.12 scripts/generate_demos.py`. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
+Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The 3 ChocolateCake CSS collections port the author's real HTML/CSS from yui540/ChocolateCake (MIT, 2018) via `scripts/port_chocolatecake.py`, which writes `scripts/chocolatecake_demos.py`; re-run the port script if the repo changes. The nine layout previews live in `scripts/yui_pages.py`, written by hand from values measured in a browser, and are picked up automatically by the generator. The twoclipping-ui-morph, chocolatecake-color-kit and 5 yu1dot-motions-* demo pages are hand-built builders in `scripts/generate_demos.py`. PyYAML is required (`pip install pyyaml`); on Windows run it as `py -3.12 scripts/generate_demos.py`. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
 
 See `CONTRIBUTING.md`. Short version: paste the X link, extract tokens only (colours, type, spacing, radii, rules), credit the author and link the source, do not copy the source image into the repo, and add one row to `styles/index.tsv` plus one `styles/<slug>/DESIGN.md`.
 

@@ -108,3 +108,7 @@ The toggle is a toy, not a switch: a 96×44 pill whose knob is a sun by day and 
 ## 7. Use for
 
 A portfolio-style landing scene, a day/night theme demo, or an empty state with a character. Pick the scene, swap in your own character, keep the hop under 0.8s and the toggle a toy. Pairs with styles/yu1dot-elastic-ui/DESIGN.md (the signal colours and the squash-and-stretch spring) and styles/yu1dot-character-animations/DESIGN.md (the hop recipe and the code-on-the-poster pattern).
+
+## Learned
+
+这套教了我什么：白天黑夜不用换场景，同一只团子闭上眼睛睡着，就是夜晚。

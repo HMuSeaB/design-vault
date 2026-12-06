@@ -91,3 +91,7 @@ White field, light grey cards, black controls. The signature "yei." sits at the 
 ## 7. Use for
 
 Tabs, counters, pagination, follow buttons, toggles, menus, dropdowns, search boxes, and D-pads on web or mobile, wherever an ordinary control should feel fun to press. Pick one control, give its press one clear change, and keep the red for delete only. Pairs with styles/yu1dot-ui-transitions/DESIGN.md, which covers the same controls from the morph side, and with styles/yu1dot-elastic-ui/DESIGN.md for the spring.
+
+## Learned
+
+这套教了我什么：每个控件按下去都得有一个小机关，哪怕只是翻个面，用户才会想再按一次。

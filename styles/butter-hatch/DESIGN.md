@@ -83,3 +83,7 @@ Butter-cream paper #F0EAD8, sheet #F7F5EC with a #D9D2BD edge, ink #222322, warm
 ## 6. Source Note
 
 stringers.io, Butter Hatch: https://stringers.io/styles/cards/butter-hatch.md. MIT, Copyright (c) 2026 stringers.io. Tier S, mode light, light only per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter; type, spacing, and the derived dark/error values are quoted from the card body. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：一本手写日记的质感不靠做旧，靠纸是奶油色、标题是 Georgia Bold、便利贴永远微微歪着。

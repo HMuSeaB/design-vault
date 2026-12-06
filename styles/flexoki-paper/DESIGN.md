@@ -87,3 +87,7 @@ Neutral steps use the Paper / Black 50-950 scale for borders, secondary layers a
 ## 6. Use for
 
 Plain text areas, documentation pages, dashboards and any page that needs to stay readable. Pair with a Tamaken gradient only in a hero band or a card, never as a full-page gradient plus Flexoki text colours mixed at random.
+
+## Learned
+
+这套教了我什么：去 AI 味不用换色板，把底色换成暖纸白 #FFFCF0，紫蓝自己就退下去了。

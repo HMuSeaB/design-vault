@@ -844,7 +844,7 @@
 
 
 <script>
-document.querySelectorAll('.rp-stage').forEach(function (stage) {
+document.querySelectorAll('.rp-stage, .cc-stage').forEach(function (stage) {
   stage.style.cursor = 'pointer';
   stage.addEventListener('pointerdown', function () {
     stage.getAnimations({ subtree: true }).forEach(function (a) {

@@ -72,3 +72,7 @@ A white editor, black text, light grey panels. It opens on a title card, ULTRA C
 ## 7. Use for
 
 Anyone building CSS animation by hand: copy the layout, not the tool. Code on the left, one bare white preview stage in the centre, a timeline at the bottom, and one element at a time. For the animations themselves, start from styles/yu1dot-elastic-ui/DESIGN.md or styles/yu1dot-character-animations/DESIGN.md; for keyframe timing, start from styles/yu1dot-keyframes/DESIGN.md. The author's logo and worldview for this tool are in a separate post, 2026-11-17, listed in styles/yu1dot-collection/DESIGN.md.
+
+## Learned
+
+这套教了我什么：动效工具的价值不在预览多漂亮，在代码和滑杆能互相改，改完还能导出到别的地方。

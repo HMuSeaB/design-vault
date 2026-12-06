@@ -83,3 +83,7 @@ Sudden-brake CSS animation. A dark block (#282C34, 105px) slides in from the rig
 ## 7. Use for
 
 Micro-interactions that need one clear verb: a ball popping in, a page peeling, a box rolling, a panel braking to a stop. Pick one demo, keep its colour, and keep the overshoot. Pairs with styles/yu1dot-character-animations/DESIGN.md, which reuses the sudden-brake code as a gag, and with styles/yu1dot-repo-2026-04-18/DESIGN.md, the next day's four grey toy tricks.
+
+## Learned
+
+这套教了我什么：一个诀窍配一个亮色，弹出来先超调 1.2 再落回 1，物理感就有了。

@@ -73,3 +73,7 @@ Canvas #0C0807, surface #1B1311, warm white text #FFF3EA. SF Pro Rounded through
 ## 6. Source Note
 
 stringers.io, Ember Ribbon: https://stringers.io/styles/cards/ember-ribbon.md. MIT, Copyright (c) 2026 stringers.io. Tier A, mode dark, dark only per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter (the card's hairline #FFFFFF14, glass #FFFFFF1F, and strand-track #FFFFFF1C are 8-digit hex with alpha and are not stored as vault tokens). No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：暗房间里只能亮一件东西，金色一旦用来表示状态，就不能再用来装饰。

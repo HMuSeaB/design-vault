@@ -78,3 +78,7 @@ White and light grey, black text, no colour at all. A small bunny mascot appears
 ## 7. Use for
 
 Settings panels, onboarding screens, and preference pages on web or mobile, wherever a list of controls should feel calm and a little alive. Pick one panel, keep it monochrome, give loading a small mascot, and put exactly one black pill at the bottom. Pairs with styles/yu1dot-elastic-ui/DESIGN.md for the toggle and slider springs.
+
+## Learned
+
+这套教了我什么：单色世界里动效不能多，一块面板轻轻挪一下位置，就够了。

@@ -78,3 +78,7 @@ Dark stage #070809, card #151719, warm off-white ink #F4F1EA. New York serif for
 ## 6. Source Note
 
 stringers.io, Mint Clover: https://stringers.io/styles/cards/mint-clover.md. MIT, Copyright (c) 2026 stringers.io. Tier A, mode dark, variants light+dark per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter; the light set, chart ramp, and light Mint Deep are quoted from the card body. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：主按钮永远不能是主题色，薄荷绿负责发光，白底黑字的胶囊才负责让人点下去。

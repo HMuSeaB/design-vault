@@ -76,3 +76,7 @@ Cream newsprint canvas #F4F0E4, white surface, ink #111111, five flat poster col
 ## 6. Source Note
 
 stringers.io, Stompbox Gig: https://stringers.io/styles/cards/stompbox-gig.md. MIT, Copyright (c) 2026 stringers.io. Tier A, mode light, light only per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：演出海报的劲来自两个硬规矩——色块永远 100% 不透明，字永远又黑又窄。

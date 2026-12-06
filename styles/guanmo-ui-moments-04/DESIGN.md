@@ -113,3 +113,7 @@ Text on the grid is white for titles and grey for labels, small and quiet, so th
 ## 7. Use for
 
 Micro-interactions on buttons, toggles, confirms, downloads, ratings, and menus on web or mobile. Pick one animation from the catalogue, open its live demo at https://github.com/guanmo-ai/ui-moments, copy its prompt or source, and apply it to one control only. Pairs with any colour style in this vault: the motion is monochrome, so it sits on a Tamaken gradient or a Flexoki paper page without clashing.
+
+## Learned
+
+这套教了我什么：手感不是缓动曲线给的，是弹簧积分器给的——按下去 45ms、回来 130ms，东西才像真的。

@@ -82,3 +82,7 @@ Pop-out CSS animation. Two blocks jump while a stack grows beneath them. Keyfram
 ## 7. Use for
 
 Loading states, empty states, and playful transitions where a small grey toy should do the work: a tower settling, dominoes falling, a panel rattling in. Pick one demo and keep its wobble. Pairs with styles/yu1dot-repo-2026-04-17/DESIGN.md, the previous day's four bright single-colour tricks, and with styles/yu1dot-repo-2026-04-25/DESIGN.md, which keeps the grey toy mood for bricks and ripples.
+
+## Learned
+
+这套教了我什么：灰色积木不用颜色讲故事，叠、倒、摇、弹，四种动法就是四种性格。

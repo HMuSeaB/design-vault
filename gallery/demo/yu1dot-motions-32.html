@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Motions 32 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #E8E8E8; color: #333333; font-size: 16px; line-height: 1.5; }
+  a { color: #555555; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #333333; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #333333; }
+  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #555555; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 15px; color: #666666; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #E8E8E8; color: #333333; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #555555; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #555555; color: #FFFFFF; border-color: #555555; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #666666; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #666666; }
+  footer a { color: #666666; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Motions 32</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: a loading screen that is a little story</h2>
+    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">The only page with a progress narrative: one 22-second loop with a long stall near the end, like a real loader. The big cat below the grid slowly rises and falls. Click any cell to replay it.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
+  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+  .mo-cell { text-align: center; }
+  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
+  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
+  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
+  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
+  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
+  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
+  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
+  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
+  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
+  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
+  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
+  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
+  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
+  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
+  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
+  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+
+  .mo32-text { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 17px; font-weight: 700; color: #333; }
+  .mo32-text span { position: absolute; left: 0; right: 0; opacity: 0; animation: mo32-word 22s linear infinite; }
+  .mo32-text span:nth-child(2) { animation-name: mo32-word2; }
+  .mo32-text span:nth-child(3) { animation-name: mo32-word3; }
+  .mo32-text span:nth-child(4) { animation-name: mo32-word4; }
+  @keyframes mo32-word { 0%, 38% { opacity: 1; } 40%, 100% { opacity: 0; } }
+  @keyframes mo32-word2 { 0%, 38% { opacity: 0; } 40%, 68% { opacity: 1; } 70%, 100% { opacity: 0; } }
+  @keyframes mo32-word3 { 0%, 68% { opacity: 0; } 70%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
+  @keyframes mo32-word4 { 0%, 88% { opacity: 0; } 90%, 100% { opacity: 1; } }
+  .mo32-bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 8px; background: #D9D9D9; border-radius: 9999px; overflow: hidden; }
+  .mo32-bar i { display: block; height: 100%; background: #333; border-radius: 9999px; animation: mo32-bar 22s linear infinite; }
+  @keyframes mo32-bar { 0% { width: 0%; } 40% { width: 40%; } 70% { width: 70%; } 88% { width: 95%; } 92%, 100% { width: 100%; } }
+  .mo32-story-cat { animation: mo32-drop 22s ease-in infinite; }
+  @keyframes mo32-drop { 0% { transform: translate(70px, -90px); opacity: 0; } 6% { transform: translate(0, 0); opacity: 1; } 36% { transform: translate(0, 0); opacity: 1; } 40%, 100% { transform: translate(0, 0); opacity: 0; } }
+  .mo32-hang-cat { animation: mo32-hang 22s ease-in-out infinite; }
+  @keyframes mo32-hang { 0%, 38% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } 44% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 64% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 68%, 100% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } }
+  .mo32-peek-cat { animation: mo32-peek 22s ease-in-out infinite; }
+  @keyframes mo32-peek { 0%, 68% { transform: translate(-60px, 70px); opacity: 0; } 74% { transform: translate(-30px, 26px); opacity: 1; } 86% { transform: translate(-30px, 26px); opacity: 1; } 90%, 100% { transform: translate(-60px, 70px); opacity: 0; } }
+  .mo32-pop { animation: mo32-pop 22s ease-out infinite; }
+  .mo32-pop.p2 { animation-name: mo32-pop2; }
+  .mo32-pop.p3 { animation-name: mo32-pop3; }
+  .mo32-pop.p4 { animation-name: mo32-pop4; }
+  @keyframes mo32-pop { 0%, 89% { transform: scale(0); } 93%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
+  @keyframes mo32-pop2 { 0%, 90% { transform: scale(0); } 94%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
+  @keyframes mo32-pop3 { 0%, 91% { transform: scale(0); } 95%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
+  @keyframes mo32-pop4 { 0%, 92% { transform: scale(0); } 96%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
+  .mo32-heart { position: absolute; left: 50%; top: 30px; width: 34px; height: 30px; margin-left: -17px; background: #555; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); animation: mo32-heart 2.5s ease-in-out infinite; }
+  @keyframes mo32-heart { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+  .mo32-flower { position: absolute; left: 60px; bottom: 40px; transform-origin: 50% 100%; animation: mo32-flower 9s ease-in-out infinite; }
+  .mo32-stem { width: 4px; height: 90px; margin: 0 auto; background: #555; }
+  .mo32-leaf { position: absolute; bottom: 30px; width: 22px; height: 12px; background: #555; border-radius: 50% 0 50% 0; }
+  .mo32-leaf.l { left: -18px; transform: rotate(-30deg); }
+  .mo32-leaf.r { right: -18px; transform: rotate(30deg) scaleX(-1); }
+  .mo32-petals { position: absolute; left: 50%; top: -34px; width: 70px; height: 70px; margin-left: -35px; }
+  .mo32-petals i { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; background: #fff; border: 2px solid #555; border-radius: 50%; transform-origin: 50% 50%; }
+  @keyframes mo32-flower { 0% { transform: scaleY(0); } 25% { transform: scaleY(1); } 60% { transform: scaleY(1); } 80% { transform: scaleY(0.35) rotate(6deg); } 100% { transform: scaleY(0); } }
+  .mo32-swing { position: absolute; left: 50%; top: 20px; width: 120px; margin-left: -60px; transform-origin: 50% 0; animation: mo32-swing 3s ease-in-out infinite; }
+  .mo32-swing .rope { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #555; border-right: 2px solid #555; }
+  .mo32-swing .seat { width: 90px; height: 10px; margin: 0 auto; background: #555; border-radius: 5px; }
+  @keyframes mo32-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .mo32-note { position: absolute; right: 60px; top: 170px; font-size: 20px; color: #555; animation: mo32-note 3s ease-in-out infinite; }
+  @keyframes mo32-note { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+</style>
+<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Two cats, one heart</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-heart"></div><div class="mo-cat mo-blink" style="--cat:#555; left: 60px; top: 180px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo-blink" style="--cat:#555; right: 60px; top: 180px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">Two cats side by side, a heart breathing above them.</p></div><div class="mo-cell"><div class="mo-cell-title">The loading story</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-text"><span>読み込み中</span><span>あと半分</span><span>もうちょっと</span><span>完了！</span></div><div class="mo32-bar"><i></i></div><div class="mo-cat mo32-story-cat" style="--cat:#555; right: 30px; top: 90px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-hang-cat" style="--cat:#555; left: 50%; margin-left: -32px; top: 60px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-peek-cat" style="--cat:#555; left: 20px; bottom: 60px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p1" style="--cat:#555; left: 8px; top: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p2" style="--cat:#555; right: 8px; top: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p3" style="--cat:#555; left: 8px; bottom: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p4" style="--cat:#555; right: 8px; bottom: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">One 22s loop: 読み込み中 → あと半分 → もうちょっと (the long stall) → 完了！ — then a hard cut and it starts again.</p></div><div class="mo-cell"><div class="mo-cell-title">Flower and cat</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-flower"><div class="mo32-petals"><i style="transform: rotate(0deg) translateY(-24px);"></i><i style="transform: rotate(60deg) translateY(-24px);"></i><i style="transform: rotate(120deg) translateY(-24px);"></i><i style="transform: rotate(180deg) translateY(-24px);"></i><i style="transform: rotate(240deg) translateY(-24px);"></i><i style="transform: rotate(300deg) translateY(-24px);"></i></div><div class="mo32-stem"></div><div class="mo32-leaf l"></div><div class="mo32-leaf r"></div></div><div class="mo-cat mo-blink" style="--cat:#555; right: 46px; bottom: 40px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">A flower grows from two leaves to six petals, wilts, regrows; the cat beside it blinks.</p></div><div class="mo-cell"><div class="mo-cell-title">Cat on a swing</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-swing"><div class="rope"></div><div class="seat"></div></div><div class="mo-cat mo-blink" style="--cat:#555; left: 50%; margin-left: -32px; top: 104px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo32-note">♪</div></div><p class="mo-cell-note">The swing sways gently, the cat's eyes open and close, a note floats up.</p></div></div>
+<div class="mo-bigcat"><div class="mo-cat mo-blink" style="--cat:#555;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><script>
+document.querySelectorAll('.mo-stage').forEach(function (stage) {
+  stage.addEventListener('pointerdown', function () {
+    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+  });
+});
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>yu1dot Motions 32</h1>
+    <p>grey monochrome cats loading screen, one 22-second story loop</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D9D9D9">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#E8E8E8</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#333333</code></li>
+        <li><code>element-dim</code>: <code>#666666</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+        <li><code>accent</code>: <code>#555555</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-motions-32/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-32/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-motions-32 (yu1dot Motions 32). Colours: #E8E8E8, #FFFFFF, #333333, #666666, #D9D9D9, #555555. Read styles/yu1dot-motions-32/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

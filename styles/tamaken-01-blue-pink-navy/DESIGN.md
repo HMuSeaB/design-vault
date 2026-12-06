@@ -69,3 +69,7 @@ background: linear-gradient(135deg, #FFCEE3 0%, #678EC9 50%, #262277 100%);
 ## 6. Use for
 
 Hero background, poster background, card background. Pairs with Flexoki (styles/flexoki-paper/DESIGN.md) when a page needs a plain paper text area.
+
+## Learned
+
+这套教了我什么：粉蓝撞深蓝，粉色只负责开头亮一下，深蓝兜底，渐变才不会轻飘飘。

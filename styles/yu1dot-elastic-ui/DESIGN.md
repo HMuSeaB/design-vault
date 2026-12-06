@@ -93,3 +93,7 @@ Text is black on white or black on light grey, in Japanese or English, small and
 ## 7. Use for
 
 Buttons, toggles, sliders, tabs, date pickers, and radio controls on web or mobile, wherever the interface should feel soft and toy-like instead of sharp and corporate. Pick one component from the catalogue, open the clickable replica or https://github.com/yui540/css-animations, and apply its spring to one control only. Pairs with any colour style in this vault as a motion layer: the motion is black and white, so it sits on a Tamaken gradient or a Flexoki paper page without clashing, and it is the light-mode companion to Guanmo's black UI Moments sets.
+
+## Learned
+
+这套教了我什么：弹性要刚刚好，秘诀是缓动本身不超调，超调只写在关键帧的多段落点里。

@@ -82,3 +82,7 @@ Rotation. A box spins a full turn while a smaller box orbits it, both turning at
 ## 7. Use for
 
 Icon animations in real UI: an expand control, a dive-under transition, a download in progress, a chart updating, a spinner with an orbit. Pick one demo and keep its lever: height for the arrows and chart, rotation for the bar and the spin. Pairs with styles/yu1dot-repo-2026-04-29/DESIGN.md, the earlier grey icon set, and with styles/yu1dot-repo-2026-05-14/DESIGN.md, which keeps the grey mood for everyday objects.
+
+## Learned
+
+这套教了我什么：图标动效不用换图标，放大、潜水、下载、旋转，同一个灰色图标换个动作就是新意思。

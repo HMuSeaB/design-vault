@@ -93,3 +93,7 @@ Note: the 1fps frames of the video look nearly identical, because the wobble is 
 ## 6. Use for
 
 Like, favourite, and reaction buttons on web or mobile, wherever a tap should feel cheerful instead of flat. Copy the swing and bounce keyframes above onto one button only, on a bright yellow field if the page can take it, or on white with the coloured circles kept. Pairs with styles/yu1dot-elastic-ui/DESIGN.md: same toy-like world, same one-overshoot spring.
+
+## Learned
+
+这套教了我什么：点赞的爽感不在按下去，在按完之后——六个拇指先摇摆，五颗心再飞出来，欢呼还要再响第二遍。

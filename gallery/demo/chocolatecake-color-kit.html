@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChocolateCake Color Kit - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #C45C66; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
+  .btn-primary { background: #C45C66; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transform: scale(0.97); }
+  .btn:hover { transform: translateY(-1px); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 15px; color: #666666; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #E5E5E5; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #E5E5E5; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s ease; }
+  .switch input:checked + .track { background: #C45C66; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #E5E5E5; }
+  .pill.accent { background: #C45C66; color: #111111; border-color: #C45C66; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #666666; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #E5E5E5; padding-top: 20px; font-size: 13px; color: #666666; }
+  footer a { color: #666666; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>ChocolateCake Color Kit</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: a complete colour UI kit, 2018</h2>
+    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">Seven components from the author's color-kit series, rebuilt with his own colours, timings and state machines. Click the loading card to replay it; the modal, form, profile and friend-request cards are interactive.</p>
+    <div class="sig-stage" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
+  .ck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+  .ck-cell { text-align: center; }
+  .ck-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .ck-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
+  .ck-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid #EDEDE8; display: grid; place-items: center; }
+  .ck-stage button { cursor: pointer; }
+  @keyframes ck-scale-in { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes ck-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ck-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes ck-wipe-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  @keyframes ck-block { 0%, 100% { transform: scale(0.35); opacity: .4; } 50% { transform: scale(1); opacity: 1; } }
+  @keyframes ck-wave { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .55; } }
+  @keyframes ck-flash { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes ck-hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+  /* catalog */
+  .ck-catalog { position: relative; width: 320px; height: 320px; overflow: hidden; }
+  .ck-cat-bg { position: absolute; inset: 0; background: linear-gradient(135deg, #6F9BD9, #8FF8DF); animation: ck-scale-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) .4s both; }
+  .ck-cat-frame i { position: absolute; background: #fff; z-index: 2; }
+  .ck-cat-frame .t, .ck-cat-frame .b { left: 0; width: 100%; height: 2px; transform: scaleX(0); animation: ck-wipe .5s ease both; }
+  .ck-cat-frame .l, .ck-cat-frame .r { top: 0; width: 2px; height: 100%; transform: scaleY(0); animation: ck-wipe-y .5s ease both; }
+  .ck-cat-frame .t { top: 10px; transform-origin: left; animation-delay: .3s; }
+  .ck-cat-frame .b { bottom: 10px; transform-origin: right; animation-delay: .5s; }
+  .ck-cat-frame .l { left: 10px; transform-origin: top; animation-delay: .4s; }
+  .ck-cat-frame .r { right: 10px; transform-origin: bottom; animation-delay: .6s; }
+  .ck-cat-thumb { position: absolute; left: 20px; top: 20px; width: 120px; height: 120px; background: linear-gradient(135deg, #E8E0D0, #B9C4CE); display: grid; place-items: center; color: #fff; font-size: 12px; animation: ck-scale-in .6s cubic-bezier(0.87, 0.05, 0.02, 0.97) .8s both; }
+  .ck-cat-text { position: absolute; left: 0; bottom: 0; width: 0; overflow: hidden; background: #fff; animation: ck-wipe .7s ease 1s both; animation-name: ck-cat-text; }
+  @keyframes ck-cat-text { from { width: 0; } to { width: 320px; } }
+  .ck-cat-text h4 { margin: 0; padding: 14px 16px 0; font-size: 20px; background: linear-gradient(90deg, #6F9BD9, #8FF8DF); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+  .ck-cat-text p { margin: 2px 0 14px; padding: 0 16px; font-size: 12px; color: #888; }
+  /* loading */
+  .ck-loading { position: relative; width: 320px; height: 320px; cursor: pointer; }
+  .ck-load-blocks { position: absolute; left: 50%; top: 50%; width: 160px; height: 160px; transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .ck-load-blocks i { background: #fff; border: 1px solid #E5E5E5; animation: ck-block 1.8s ease-in-out infinite; animation-delay: calc((var(--r) + var(--c)) * 0.12s); }
+  .ck-load-letters { position: absolute; left: 0; right: 0; bottom: 44px; text-align: center; font-size: 20px; letter-spacing: .35em; color: #333; }
+  .ck-load-letters span { display: inline-block; opacity: 0; animation: ck-fade-in .4s ease both; }
+  .ck-load-frame i { position: absolute; background: #333; }
+  .ck-load-frame .t, .ck-load-frame .b { left: 0; width: 100%; height: 2px; transform: scaleX(0); animation: ck-wipe .5s ease both; }
+  .ck-load-frame .l, .ck-load-frame .r { top: 0; width: 2px; height: 100%; transform: scaleY(0); animation: ck-wipe-y .5s ease both; }
+  .ck-load-frame .t { top: 6px; transform-origin: left; animation-delay: 2.6s; }
+  .ck-load-frame .b { bottom: 6px; transform-origin: right; animation-delay: 2.8s; }
+  .ck-load-frame .l { left: 6px; transform-origin: top; animation-delay: 2.7s; }
+  .ck-load-frame .r { right: 6px; transform-origin: bottom; animation-delay: 2.9s; }
+  .ck-load-result { position: absolute; inset: 0; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #FF66CC, #FFCC73); opacity: 0; animation: ck-fade-in .5s ease 5.7s both, ck-hue 3s linear 6.2s infinite; }
+  /* modal */
+  .ck-modal { position: relative; width: 320px; background: #fff; border: 1px solid #E5E5E5; border-radius: 10px; overflow: hidden; transition: opacity .4s ease, transform .4s ease; }
+  .ck-modal[data-state="closing"] { opacity: 0; transform: translateY(20px); }
+  .ck-modal-head { height: 200px; display: grid; place-items: center; background: #F9F6F3; transition: height .5s ease; }
+  .ck-modal-head h4 { margin: 0; font-size: 16px; }
+  .ck-modal[data-state="open"] .ck-modal-head { height: 70px; }
+  .ck-modal-body { height: 3px; overflow: hidden; transition: height .5s ease .1s; display: grid; place-items: center; }
+  .ck-modal-body p { margin: 0; font-size: 15px; }
+  .ck-modal[data-state="open"] .ck-modal-body { height: 200px; }
+  .ck-modal-btns { display: flex; justify-content: center; gap: 16px; padding: 16px 0 20px; }
+  .ck-modal-btns button { display: flex; align-items: center; gap: 6px; border: none; border-radius: 9999px; color: #fff; font-size: 14px; padding: 10px 18px; opacity: 0; animation: ck-fade-in .4s ease both; transition: transform .4s ease, opacity .3s ease; }
+  .ck-ok { background: #C45C66; animation-delay: 1.2s !important; }
+  .ck-cancel { background: #00ACA5; animation-delay: 1.3s !important; }
+  .ck-modal[data-state="open"] .ck-ok { transform: translateX(77.5px); }
+  .ck-modal[data-state="open"] .ck-cancel { animation: none; opacity: 0; pointer-events: none; }
+  /* message form */
+  .ck-form { position: relative; width: 300px; height: 300px; }
+  .ck-form-open { position: absolute; inset: 0; margin: auto; width: 220px; height: 56px; border: none; border-radius: 9999px; background: #BC678A; color: #fff; font-size: 16px; }
+  .ck-form[data-state="open"] .ck-form-open { display: block; }
+  .ck-form[data-state="form"] .ck-form-open, .ck-form[data-state="sent"] .ck-form-open { display: none; }
+  .ck-form-panel { display: none; flex-direction: column; gap: 12px; padding: 20px; background: #fff; border: 1px solid #E5E5E5; border-radius: 12px; animation: ck-scale-in .4s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
+  .ck-form[data-state="form"] .ck-form-panel { display: flex; }
+  .ck-form-panel textarea { height: 110px; border: 1px solid #E5E5E5; border-radius: 8px; padding: 10px; font: inherit; font-size: 14px; resize: none; }
+  .ck-form-btns { display: flex; gap: 10px; justify-content: flex-end; }
+  .ck-form-btns button { border: none; border-radius: 9999px; padding: 9px 16px; font-size: 14px; color: #fff; }
+  .ck-form-cancel { background: #999; }
+  .ck-form-send { background: #BC678A; }
+  .ck-form-result { display: none; position: absolute; inset: 0; background: #4AA9A4; color: #fff; place-items: center; text-align: center; font-size: 18px; padding: 24px; animation: ck-fade-in .4s ease both; cursor: pointer; }
+  .ck-form[data-state="sent"] .ck-form-result { display: grid; }
+  /* people */
+  .ck-people { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 320px; }
+  .ck-person { border-radius: 12px; padding: 14px 10px; color: #fff; text-align: center; opacity: 0; animation: ck-fade-in .5s ease both; }
+  .ck-avatar { width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; font-weight: 700; color: #fff; }
+  .ck-pjob, .ck-pname, .ck-ptype { margin: 0; font-size: 12px; }
+  .ck-pname { font-size: 15px; font-weight: 700; }
+  /* profile */
+  .ck-profile { position: relative; width: 320px; height: 320px; display: grid; place-items: center; }
+  .ck-profile-avatar { position: relative; z-index: 2; width: 96px; height: 96px; border: none; border-radius: 50%; background: linear-gradient(135deg, #A092E7, #BD6AD4); color: #fff; font-size: 36px; font-weight: 700; animation: ck-wave 2s ease-in-out infinite; }
+  .ck-profile-avatar em { position: absolute; left: 0; right: 0; top: 104px; font-style: normal; font-size: 13px; color: #BD6AD4; animation: ck-flash 1.2s ease-in-out infinite; }
+  .ck-profile-panel { position: absolute; inset: 20px; background: #fff; border: 1px solid #E5E5E5; border-radius: 14px; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; }
+  .ck-profile[data-state="open"] .ck-profile-panel { display: flex; }
+  .ck-profile-panel .ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #A092E7; animation: ck-scale-in .4s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
+  .ck-profile-panel .b1 { left: 12px; top: 12px; animation-delay: .1s; }
+  .ck-profile-panel .b2 { right: 12px; top: 12px; animation-delay: .2s; background: #BD6AD4; }
+  .ck-profile-panel .b3 { left: 12px; bottom: 12px; animation-delay: .3s; background: #BD6AD4; }
+  .ck-profile-panel .b4 { right: 12px; bottom: 12px; animation-delay: .4s; }
+  .ck-profile-icon { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #A092E7, #BD6AD4); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 700; animation: ck-scale-in .4s cubic-bezier(0.87, 0.05, 0.02, 0.97) .2s both; }
+  .ck-profile-name { margin: 0; font-size: 18px; position: relative; overflow: hidden; }
+  .ck-profile-name span { position: relative; z-index: 1; }
+  .ck-profile-name::before { content: ""; position: absolute; inset: 0; background: #A092E7; transform-origin: left; animation: ck-wipe .5s ease .5s both; }
+  .ck-profile-desc { margin: 0; font-size: 12px; color: #666; text-align: center; line-height: 1.6; }
+  .ck-profile-links { display: flex; gap: 8px; }
+  .ck-profile-links i { width: 12px; height: 12px; border-radius: 50%; background: #BD6AD4; }
+  /* tomodati */
+  .ck-tomodati { position: relative; width: 320px; height: 320px; background: linear-gradient(135deg, #6699DE, #66FFDE); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; overflow: hidden; }
+  .ck-tomo-frame i { position: absolute; background: #fff; z-index: 2; }
+  .ck-tomo-frame .t, .ck-tomo-frame .b { left: 0; width: 100%; height: 2px; transform: scaleX(0); animation: ck-wipe .5s ease both; }
+  .ck-tomo-frame .l, .ck-tomo-frame .r { top: 0; width: 2px; height: 100%; transform: scaleY(0); animation: ck-wipe-y .5s ease both; }
+  .ck-tomo-frame .t { top: 10px; transform-origin: left; animation-delay: .3s; }
+  .ck-tomo-frame .b { bottom: 10px; transform-origin: right; animation-delay: .5s; }
+  .ck-tomo-frame .l { left: 10px; transform-origin: top; animation-delay: .4s; }
+  .ck-tomo-frame .r { right: 10px; transform-origin: bottom; animation-delay: .6s; }
+  .ck-tomo-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #A58EED, #5599ED); display: grid; place-items: center; font-size: 30px; font-weight: 700; }
+  .ck-tomo-from, .ck-tomo-text { margin: 0; font-size: 14px; }
+  .ck-tomo-text { font-size: 16px; font-weight: 700; }
+  .ck-tomo-btns { display: flex; gap: 12px; margin-top: 10px; }
+  .ck-tomo-btns button { border: none; border-radius: 9999px; padding: 10px 22px; font-size: 14px; color: #fff; position: relative; overflow: hidden; transition: transform .2s ease; }
+  .ck-tomo-btns button:hover { transform: translateY(-2px); }
+  .ck-tomo-yes { background: #00ACA5; }
+  .ck-tomo-no { background: #E48089; }
+  .ck-tomo-status { margin: 4px 0 0; font-size: 13px; min-height: 1.4em; }
+</style>
+<div class="ck-grid"><div class="ck-cell"><div class="ck-cell-title">Catalog card</div><div class="ck-stage"><div class="ck-catalog">
+  <div class="ck-cat-bg"></div>
+  <div class="ck-cat-frame"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+  <div class="ck-cat-thumb"><span>thumb</span></div>
+  <div class="ck-cat-text"><h4>タイトルがど〜ん。</h4><p>2018/12/03</p></div>
+</div></div><p class="ck-cell-note">Jacket mounts itself: gradient, frame lines, thumb, then the title box expands.</p></div><div class="ck-cell"><div class="ck-cell-title">Loading</div><div class="ck-stage"><div class="ck-loading ck-replay">
+  <div class="ck-load-blocks"><i style="--r:0;--c:0"></i><i style="--r:0;--c:1"></i><i style="--r:0;--c:2"></i><i style="--r:0;--c:3"></i><i style="--r:1;--c:0"></i><i style="--r:1;--c:1"></i><i style="--r:1;--c:2"></i><i style="--r:1;--c:3"></i><i style="--r:2;--c:0"></i><i style="--r:2;--c:1"></i><i style="--r:2;--c:2"></i><i style="--r:2;--c:3"></i><i style="--r:3;--c:0"></i><i style="--r:3;--c:1"></i><i style="--r:3;--c:2"></i><i style="--r:3;--c:3"></i></div>
+  <div class="ck-load-letters"><span style="animation-delay:1.50s">L</span><span style="animation-delay:1.65s">O</span><span style="animation-delay:1.80s">A</span><span style="animation-delay:1.95s">D</span><span style="animation-delay:2.10s">I</span><span style="animation-delay:2.25s">N</span><span style="animation-delay:2.40s">G</span></div>
+  <div class="ck-load-frame"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+  <div class="ck-load-result">complete</div>
+</div></div><p class="ck-cell-note">Sixteen blocks pulse on a diagonal stagger, LOADING fades in letter by letter, the frame draws, then "complete". Click to replay.</p></div><div class="ck-cell"><div class="ck-cell-title">Modal</div><div class="ck-stage"><div class="ck-modal" data-state="closed">
+  <div class="ck-modal-head"><h4>メッセージが届いています</h4></div>
+  <div class="ck-modal-body"><p>こんばんわ</p></div>
+  <div class="ck-modal-btns">
+    <button class="ck-ok"><svg viewBox="0 0 21.31 21.31" width="18" height="18" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><circle cx="10.65" cy="10.65" r="9.65"/></g></svg><span>OK</span></button>
+    <button class="ck-cancel"><svg viewBox="0 0 15.07 15.07" width="14" height="14" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2"><line x1="0.71" y1="0.71" x2="14.36" y2="14.36"/><line x1="14.36" y1="0.71" x2="0.71" y2="14.36"/></g></svg><span>Cancel</span></button>
+  </div>
+</div></div><p class="ck-cell-note">OK opens the message (header shrinks, article opens, Cancel hides, OK slides). Cancel closes the card. Buttons: the author's own ok/cancel vector icons.</p></div><div class="ck-cell"><div class="ck-cell-title">Message form</div><div class="ck-stage"><div class="ck-form" data-state="open">
+  <button class="ck-form-open">気持ちを伝える。</button>
+  <div class="ck-form-panel">
+    <textarea placeholder="メッセージを書く…"></textarea>
+    <div class="ck-form-btns"><button class="ck-form-cancel">やめる</button><button class="ck-form-send">届ける</button></div>
+  </div>
+  <div class="ck-form-result">あなたの気持ちを伝えました。</div>
+</div></div><p class="ck-cell-note">Open the form, write, send — the result curtain slides down. やめる goes back.</p></div><div class="ck-cell"><div class="ck-cell-title">People</div><div class="ck-stage"><div class="ck-people"><div class="ck-person" style="animation-delay:0.0s"><div class="ck-avatar" style="background:linear-gradient(135deg, #A58EED, #5599ED)"><span>y</span></div><p class="ck-pjob">原作</p><p class="ck-pname">yui540</p><p class="ck-ptype">staff</p></div><div class="ck-person" style="animation-delay:0.2s"><div class="ck-avatar" style="background:linear-gradient(135deg, #0DDBAD, #CDDC39)"><span>y</span></div><p class="ck-pjob">原作イラスト</p><p class="ck-pname">yui540</p><p class="ck-ptype">staff</p></div><div class="ck-person" style="animation-delay:0.4s"><div class="ck-avatar" style="background:linear-gradient(135deg, #A58EED, #5599ED)"><span>y</span></div><p class="ck-pjob">主人公</p><p class="ck-pname">yui540</p><p class="ck-ptype">cast</p></div><div class="ck-person" style="animation-delay:0.6s"><div class="ck-avatar" style="background:linear-gradient(135deg, #0DDBAD, #CDDC39)"><span>y</span></div><p class="ck-pjob">ヒロイン</p><p class="ck-pname">yui540</p><p class="ck-ptype">cast</p></div></div></div><p class="ck-cell-note">Four cards mount in stagger — photo avatars are gradient discs with the initial, the photos are not copied.</p></div><div class="ck-cell"><div class="ck-cell-title">Profile</div><div class="ck-stage"><div class="ck-profile" data-state="closed">
+  <button class="ck-profile-avatar"><span>y</span><em>Click!</em></button>
+  <div class="ck-profile-panel">
+    <i class="ball b1"></i><i class="ball b2"></i><i class="ball b3"></i><i class="ball b4"></i>
+    <div class="ck-profile-icon"><span>y</span></div>
+    <h4 class="ck-profile-name"><span>yui540</span></h4>
+    <p class="ck-profile-desc">JavaScriptとCSSと可愛いのがすこ。<br>1996/11/09 yui540.graphics</p>
+    <div class="ck-profile-links"><i></i><i></i><i></i></div>
+  </div>
+</div></div><p class="ck-cell-note">Click the avatar: four balls fly in from the corners, the name wipes in under #A092E7.</p></div><div class="ck-cell"><div class="ck-cell-title">Friend request</div><div class="ck-stage"><div class="ck-tomodati" data-state="idle">
+  <div class="ck-tomo-frame"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i></div>
+  <div class="ck-tomo-avatar"><span>y</span></div>
+  <p class="ck-tomo-from">yui540さんから</p>
+  <p class="ck-tomo-text">友達申請が来ています</p>
+  <div class="ck-tomo-btns"><button class="ck-tomo-yes">いいよ</button><button class="ck-tomo-no">だめ</button></div>
+  <p class="ck-tomo-status"></p>
+</div></div><p class="ck-cell-note">Frame lines sweep in over the gradient. いいよ / だめ show a status line (a demo addition — the original only styles the buttons).</p></div></div>
+<script>
+(function () {
+  function replay(stage) {
+    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+  }
+  document.querySelectorAll('.ck-replay').forEach(function (stage) {
+    stage.addEventListener('click', function () { replay(stage); });
+  });
+  document.querySelectorAll('.ck-modal').forEach(function (card) {
+    var ok = card.querySelector('.ck-ok'), cancel = card.querySelector('.ck-cancel');
+    ok.addEventListener('click', function () { card.setAttribute('data-state', 'open'); });
+    cancel.addEventListener('click', function () {
+      card.setAttribute('data-state', 'closing');
+      setTimeout(function () { card.setAttribute('data-state', 'closed'); }, 500);
+    });
+  });
+  document.querySelectorAll('.ck-form').forEach(function (form) {
+    form.querySelector('.ck-form-open').addEventListener('click', function () { form.setAttribute('data-state', 'form'); });
+    form.querySelector('.ck-form-cancel').addEventListener('click', function () { form.setAttribute('data-state', 'open'); });
+    form.querySelector('.ck-form-send').addEventListener('click', function () { form.setAttribute('data-state', 'sent'); });
+    form.querySelector('.ck-form-result').addEventListener('click', function () { form.setAttribute('data-state', 'open'); });
+  });
+  document.querySelectorAll('.ck-profile').forEach(function (prof) {
+    prof.querySelector('.ck-profile-avatar').addEventListener('click', function () {
+      prof.setAttribute('data-state', prof.getAttribute('data-state') === 'open' ? 'closed' : 'open');
+    });
+  });
+  document.querySelectorAll('.ck-tomodati').forEach(function (card) {
+    var status = card.querySelector('.ck-tomo-status');
+    card.querySelector('.ck-tomo-yes').addEventListener('click', function () { status.textContent = 'ともだちになりました'; });
+    card.querySelector('.ck-tomo-no').addEventListener('click', function () { status.textContent = 'また今度ね'; });
+  });
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+<!--GEN-START-->
+  <header class="hero">
+    <h1>ChocolateCake Color Kit</h1>
+    <p>a complete colour UI kit: catalog, loading, modal, profile, people, message form, friend request</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">style</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">chocolatecake</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#E5E5E5">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#666666</code></li>
+        <li><code>element-faint</code>: <code>#E5E5E5</code></li>
+        <li><code>accent</code>: <code>#C45C66</code></li>
+        <li><code>gradient-start</code>: <code>#6F9BD9</code></li>
+        <li><code>gradient-end</code>: <code>#8FF8DF</code></li>
+        <li><code>teal</code>: <code>#00ACA5</code></li>
+        <li><code>pink</code>: <code>#BC678A</code></li>
+        <li><code>result</code>: <code>#4AA9A4</code></li>
+        <li><code>loading-pink</code>: <code>#FF66CC</code></li>
+        <li><code>loading-yellow</code>: <code>#FFCC73</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/chocolatecake-color-kit/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/chocolatecake-color-kit/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://github.com/yui540/ChocolateCake">https://github.com/yui540/ChocolateCake</a> &mdash; yui540 / ChocolateCake (2018), https://github.com/yui540/ChocolateCake (MIT, Copyright (c) 2018 yui540). Components in src/color-*/style.js and index.js</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style chocolatecake-color-kit (ChocolateCake Color Kit). Colours: #FFFFFF, #FFFFFF, #111111, #666666, #E5E5E5, #C45C66, #6F9BD9, #8FF8DF, #00ACA5, #BC678A, #4AA9A4, #FF66CC, #FFCC73. Read styles/chocolatecake-color-kit/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

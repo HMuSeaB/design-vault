@@ -82,3 +82,7 @@ Headphones. A pair of headphones drops into a box, the box squashes under the we
 ## 7. Use for
 
 Object animations in real UI: a tissue pull for a dismiss, a curtain for a reveal, a flip for a card change, headphones dropping in for a media control. Pick one demo and keep its beats. Pairs with styles/yu1dot-repo-2026-05-02/DESIGN.md, the earlier grey icon set, and with styles/yu1dot-repo-2026-06-09/DESIGN.md, which keeps the everyday-object mood for a walking cat.
+
+## Learned
+
+这套教了我什么：日常用品本身就是动效，纸巾抽一张、窗帘拉一下，动作写在东西的名字里。
