@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Motions 43 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #333333; font-size: 16px; line-height: 1.5; }
+  a { color: #333333; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #333333; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #333333; }
+  .hero { border-radius: 25px; padding: 48px 32px; margin: 8px 0 32px; background: #F5F5F5; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #333333; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F5F5F5; color: #111111; border-radius: 25px; padding: 24px; }
+  .controls label { font-size: 18px; color: #666666; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #E0E0E0; background: #FFFFFF; color: #333333; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #E0E0E0; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #333333; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F5F5F5; color: #111111; border: 1px solid #E0E0E0; }
+  .pill.accent { background: #333333; color: #FFFFFF; border-color: #333333; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: #F5F5F5; color: #111111; border-radius: 25px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 18px; color: #666666; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #F5F5F5; color: #111111; border-radius: 25px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #E0E0E0; padding-top: 20px; font-size: 13px; color: #666666; }
+  footer a { color: #666666; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #E0E0E0; background: #F5F5F5; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #666666; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #F5F5F5; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 28px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="yu1dot-motions-43" data-name="yu1dot Motions 43" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="25px" data-card="#F5F5F5" data-text-on-card="#111111" data-accent="#333333" data-text-on-accent="#FFFFFF" data-gap="24px" data-card-padding="24px" data-label-size="18px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Motions 43</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: grey 640×640 stage with tabs, pagination, counter &amp; follow button</h2>
+    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">Interpretation from watching the live page-2 card: timings are eye estimates, not the author's code. Same controls as yu1dot-press-mechanisms and yu1dot-elastic-ui, shown here as a motions card.</p>
+    <div class="sig-stage-grid" style="background: #F5F5F5; color: #111111; border-radius: 25px; padding: 24px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .mo-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background-color: #f5f5f5; overflow: hidden; border-radius: 16px; container-type: inline-size; }
+  .mo-stage-640 { --size: 640px; --gap: 24px; position: absolute; top: 50%; left: 50%; width: var(--size); height: var(--size); transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); overflow: hidden; }
+  @supports (width: 100cqi) {
+    .mo-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .mo-grid-2x3 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: var(--gap); position: absolute; inset: var(--gap); }
+  .mo-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: var(--gap); position: absolute; inset: 98px var(--gap) 97px var(--gap); }
+  .mo-cell { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 25px; cursor: pointer; transform: translateZ(0); }
+  .mo-mount { position: absolute; inset: 0; }
+  .mo-label { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none; }
+  .mo-stage-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #333; }
+  .mo-stage-meta small { color: #aaa; font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .mo-geo { position: relative; display: block; }
+  .mo-geo-body { transform-origin: center bottom; animation: mo-geo-breath 1.6s ease-in-out 0s infinite; }
+  .mo-geo-sleep .mo-geo-body { animation: mo-geo-breath-sleep 2.2s ease-in-out 0s infinite; }
+  .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo-geo-ear-l 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo-geo-ear-r 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-eye { transform-box: fill-box; transform-origin: center; animation: mo-geo-blink 2.4s ease-in-out 0.6s infinite; }
+  .mo-geo-tint { color: #f1f1f1; }
+  .mo-geo-cut { color: #f5f5f5; }
+  @keyframes mo-geo-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.01) skewX(-1deg); } }
+  @keyframes mo-geo-breath-sleep { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02) skewX(-1deg); } }
+  @keyframes mo-geo-ear-l { from, to { transform: rotate(0deg); } 50% { transform: rotate(-6deg) scale(1.14); } }
+  @keyframes mo-geo-ear-r { from, to { transform: rotate(0deg); } 50% { transform: rotate(9deg) scale(1.14); } }
+  @keyframes mo-geo-blink { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
+
+  .mo43-stage { background-color: #FFFFFF; }
+  .mo43-cell { background-color: #F5F5F5; border-radius: 25px; }
+  .mo43-label { color: #666666; }
+  .mo43-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo43-tabs { position: relative; width: 140px; height: 48px; background-color: #E8E8E8; border-radius: 9999px; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; }
+  .mo43-tabs .hl { position: absolute; left: 4px; top: 4px; width: 64px; height: 40px; background-color: #333333; border-radius: 9999px; animation: mo43-tab-slide 1.4s ease-in-out 0.2s both; }
+  @keyframes mo43-tab-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(68px); } }
+  .mo43-tabs span { position: absolute; top: 0; width: 68px; height: 48px; line-height: 48px; text-align: center; }
+  .mo43-tabs span.a { left: 2px; animation: mo43-tab-a 1.4s ease-in-out 0.2s both; }
+  .mo43-tabs span.b { right: 2px; animation: mo43-tab-b 1.4s ease-in-out 0.2s both; }
+  @keyframes mo43-tab-a { 0%, 100% { color: #FFFFFF; } 50% { color: #333333; } }
+  @keyframes mo43-tab-b { 0%, 100% { color: #333333; } 50% { color: #FFFFFF; } }
+  .mo43-icons { display: flex; gap: 34px; align-items: center; }
+  .mo43-icons .ic { width: 56px; height: 56px; animation: mo43-icon-pop 0.7s ease-out var(--d, 0s) both; }
+  @keyframes mo43-icon-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .mo43-pager { position: relative; width: 190px; height: 48px; display: flex; align-items: center; justify-content: space-around; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; color: #777777; }
+  .mo43-pager .ring { position: absolute; top: 4px; left: 4px; width: 40px; height: 40px; border: 3px solid #333333; border-radius: 50%; animation: mo43-ring-move 3.2s ease-in-out 0s both; }
+  @keyframes mo43-ring-move { 0%, 22% { transform: translateX(0); } 28%, 47% { transform: translateX(47px); } 53%, 72% { transform: translateX(95px); } 78%, 97% { transform: translateX(142px); } 100% { transform: translateX(0); } }
+  .mo43-counter { display: flex; align-items: center; gap: 14px; font-family: system-ui, sans-serif; font-weight: 900; }
+  .mo43-counter .btn { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; background-color: #333333; color: #FFFFFF; font-size: 22px; border-radius: 50%; animation: mo43-btn-press 0.5s ease-in-out var(--d, 0s) both; }
+  @keyframes mo43-btn-press { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.88); } 65% { transform: scale(1.06); } }
+  .mo43-counter .nums { position: relative; width: 30px; height: 34px; overflow: hidden; text-align: center; font-size: 28px; line-height: 34px; color: #333333; }
+  .mo43-counter .nums span { position: absolute; left: 0; width: 30px; }
+  .mo43-counter .nums .n1 { animation: mo43-num-out 0.5s ease-in-out 0.7s both; }
+  .mo43-counter .nums .n2 { transform: translateY(34px); animation: mo43-num-in 0.5s ease-in-out 0.7s both; }
+  @keyframes mo43-num-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
+  @keyframes mo43-num-in { from { transform: translateY(34px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .mo43-view { display: flex; align-items: center; gap: 14px; }
+  .mo43-view .btn { padding: 10px 18px; border: 2px solid #333333; border-radius: 9999px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 16px; font-weight: 900; color: #333333; background-color: #FFFFFF; }
+  .mo43-view .icwrap { position: relative; width: 44px; height: 44px; }
+  .mo43-view .ic { position: absolute; inset: 0; }
+  .mo43-view .ic i { position: absolute; background-color: #333333; }
+  .mo43-view .list i { left: 6px; width: 32px; height: 5px; border-radius: 3px; }
+  .mo43-view .list i:nth-child(1) { top: 8px; }
+  .mo43-view .list i:nth-child(2) { top: 19px; }
+  .mo43-view .list i:nth-child(3) { top: 30px; }
+  .mo43-view .grid i { width: 13px; height: 13px; border-radius: 3px; }
+  .mo43-view .grid i:nth-child(1) { left: 6px; top: 8px; }
+  .mo43-view .grid i:nth-child(2) { right: 6px; top: 8px; }
+  .mo43-view .grid i:nth-child(3) { left: 6px; bottom: 8px; }
+  .mo43-view .grid i:nth-child(4) { right: 6px; bottom: 8px; }
+  .mo43-view .list { animation: mo43-list-out 1.8s ease-in-out 0s both; }
+  .mo43-view .grid { animation: mo43-grid-in 1.8s ease-in-out 0s both; }
+  @keyframes mo43-list-out { 0%, 42% { opacity: 1; transform: scale(1); } 55%, 100% { opacity: 0; transform: scale(0.7); } }
+  @keyframes mo43-grid-in { 0%, 45% { opacity: 0; transform: scale(0.7); } 58%, 100% { opacity: 1; transform: scale(1); } }
+  .mo43-follow { display: flex; align-items: center; gap: 8px; padding: 12px 22px; background-color: #333333; color: #FFFFFF; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 16px; font-weight: 700; border-radius: 9999px; }
+  .mo43-follow .tick { display: inline-block; font-size: 18px; animation: mo43-tick 1.6s ease-in-out 0.2s both; }
+  @keyframes mo43-tick { 0% { transform: scale(0); } 20% { transform: scale(1.25); } 30% { transform: scale(1); } 70% { transform: scale(1); } 85%, 100% { transform: scale(0); } }
+</style>
+<div class="mo-viewport"><div class="mo-stage-640 mo43-stage"><div class="mo-grid-2x3"><div class="mo-cell mo43-cell" data-period="2000"><div class="mo-mount"><div class="mo43-center"><div class="mo43-tabs"><i class="hl"></i><span class="a">A</span><span class="b">B</span></div></div></div><div class="mo-label mo43-label">タブ</div></div><div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center"><div class="mo43-icons"><svg class="ic" style="--d:0s" viewBox="0 0 56 56"><path d="M28 8v26m0 0l-9-9m9 9l9-9M12 46h32" fill="none" stroke="#333333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="ic" style="--d:0.6s" viewBox="0 0 56 56"><rect x="10" y="30" width="9" height="18" rx="2" fill="#333333"/><rect x="24" y="20" width="9" height="28" rx="2" fill="#777777"/><rect x="38" y="10" width="9" height="38" rx="2" fill="#333333"/></svg></div></div></div><div class="mo-label mo43-label">アイコン</div></div><div class="mo-cell mo43-cell" data-period="3500"><div class="mo-mount"><div class="mo43-center"><div class="mo43-pager"><i class="ring"></i><span>1</span><span>2</span><span>3</span><span>4</span></div></div></div><div class="mo-label mo43-label">ページネーション</div></div><div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center"><div class="mo43-counter"><span class="btn" style="--d:0.3s">−</span><span class="nums"><span class="n1">1</span><span class="n2">2</span></span><span class="btn" style="--d:1.2s">+</span></div></div></div><div class="mo-label mo43-label">個数</div></div><div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center"><div class="mo43-view"><span class="btn">カラム</span><span class="icwrap"><span class="ic list"><i></i><i></i><i></i></span><span class="ic grid"><i></i><i></i><i></i><i></i></span></span></div></div></div><div class="mo-label mo43-label">表示形式</div></div><div class="mo-cell mo43-cell" data-period="2500"><div class="mo-mount"><div class="mo43-center"><div class="mo43-follow"><span class="tick">✓</span>フォロー中</div></div></div><div class="mo-label mo43-label">フォロー</div></div></div></div></div><div class="mo-stage-meta"><span>Clocks: 2000 / 2500 / 3500 / 2500 / 2500 / 2500 ms</span><small>motions / #43 &middot; 640&times;640</small></div>
+<script>
+(function () {
+  function remount(el) {
+    var mount = el.querySelector('.mo-mount');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+  document.querySelectorAll('[data-period]').forEach(function (el) {
+    var ms = Number(el.getAttribute('data-period'));
+    if (ms > 0) {
+      setInterval(function () { remount(el); }, ms);
+    }
+    el.addEventListener('pointerdown', function () { remount(el); });
+  });
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>28px / 700 &mdash; yu1dot Motions 43</h1>
+    <p>grey UI controls as a motions card: tabs, icons, pagination, counter, list/grid, follow</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/yu1dot-motions-43/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 25px</h3><p>Card fill #F5F5F5, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #333333</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
+      <div class="card"><h3>Gap 24px</h3><p>Grid gap, 24px card padding, 18px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#F5F5F5</code></li>
+        <li><code>element</code>: <code>#333333</code></li>
+        <li><code>element-dim</code>: <code>#666666</code></li>
+        <li><code>element-faint</code>: <code>#E0E0E0</code></li>
+        <li><code>accent</code>: <code>#333333</code></li>
+        <li><code>grey-mid</code>: <code>#777777</code></li>
+        <li><code>grey-soft</code>: <code>#999999</code></li>
+        <li><code>grey-pale</code>: <code>#E8E8E8</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-motions-43/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-43/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #43, https://yui540.com/motions — closed source, footer forbids reproduction; timings are interpretations from watching, not the author&#x27;s code</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-motions-43 (yu1dot Motions 43). Colours: #FFFFFF, #F5F5F5, #333333, #666666, #E0E0E0, #333333, #777777, #999999, #E8E8E8. Read styles/yu1dot-motions-43/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
