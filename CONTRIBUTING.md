@@ -37,3 +37,5 @@ Paste the X post link and, if it is an image post, the image. Say what you like 
 - A design you do not have a source link for.
 - A full copy of someone else's paid asset, font, or image.
 - A style with no usable tokens, for example a screenshot too blurry to read colour values from.
+
+After regenerating, run `python3 scripts/audit_demos.py`: it fails if a demo's painted values (background, card fill, accent, radius, title size and weight) do not match the style's own `DESIGN.md`.
