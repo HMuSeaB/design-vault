@@ -568,15 +568,23 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .tokens li {{ margin-bottom: 4px; }}
   footer {{ border-top: 1px solid {faint}; padding-top: 20px; font-size: 13px; color: {dim}; }}
   footer a {{ color: {dim}; }}
+  .dv-lang {{ display: inline-grid; grid-auto-flow: column; align-items: center; padding: 2px; border-radius: 9999px; border: 1px solid {faint}; background: {card}; flex-shrink: 0; }}
+  .dv-lang button {{ border: 0; background: transparent; color: {dim}; font: 700 11px/1.1 system-ui, sans-serif; padding: 4px 8px; border-radius: 9999px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }}
+  .dv-lang button[aria-pressed="true"] {{ background: {text_on_card}; color: {card}; }}
 </style>
 </head>
-<body>
+<body data-slug="{slug}" data-name="{name}" data-kind="{kind}" data-tier="{tier}" data-mode="{mode}" data-card-radius="{card_radius}" data-card="{card}" data-text-on-card="{text_on_card}" data-accent="{accent}" data-text-on-accent="{text_on_accent}" data-gap="{gap}" data-card-padding="{card_padding}" data-label-size="{label_size}">
 <div class="wrap">
   <nav>
     <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>{name}</span>
     <span class="spacer"></span>
-    <a href="../index.html">Gallery</a>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
   </nav>
 
 {signature}
@@ -638,18 +646,27 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {{
     navigator.clipboard.writeText(promptText).then(function () {{
-      e.target.textContent = "Copied";
-      setTimeout(function () {{ e.target.textContent = "Copy prompt for AI"; }}, 1500);
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {{
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }}, 1500);
     }});
   }});
   var topBtn = document.getElementById("copyBtnTop");
   if (topBtn) topBtn.addEventListener("click", function () {{
     navigator.clipboard.writeText(promptText).then(function () {{
-      topBtn.textContent = "Copied";
-      setTimeout(function () {{ topBtn.textContent = "Copy prompt"; }}, 1500);
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {{
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }}, 1500);
     }});
   }});
 </script>
+<script src="./demo-i18n.js"></script>
 </body>
 </html>
 """

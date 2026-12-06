@@ -70,6 +70,9 @@
   .tokens li { margin-bottom: 4px; }
   footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
   footer a { color: #9A9A9A; }
+  .dv-lang { display: inline-grid; grid-auto-flow: column; align-items: center; padding: 2px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #FFFFFF; flex-shrink: 0; }
+  .dv-lang button { border: 0; background: transparent; color: #9A9A9A; font: 700 11px/1.1 system-ui, sans-serif; padding: 4px 8px; border-radius: 9999px; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+  .dv-lang button[aria-pressed="true"] { background: #111111; color: #FFFFFF; }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
@@ -96,13 +99,18 @@
 
 </style>
 </head>
-<body>
+<body data-slug="yu1dot-repo-2026-04-29" data-name="yu1dot Repo 2026-04-29" data-kind="collection" data-tier="A" data-mode="light" data-card-radius="24px" data-card="#FFFFFF" data-text-on-card="#111111" data-accent="#111111" data-text-on-accent="#FFFFFF" data-gap="16px" data-card-padding="24px" data-label-size="13px">
 <div class="wrap">
   <nav>
     <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>yu1dot Repo 2026-04-29</span>
     <span class="spacer"></span>
-    <a href="../index.html">Gallery</a>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language">
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
   </nav>
 
   <section class="sig-hero">
@@ -717,18 +725,27 @@
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {
     navigator.clipboard.writeText(promptText).then(function () {
-      e.target.textContent = "Copied";
-      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
     });
   });
   var topBtn = document.getElementById("copyBtnTop");
   if (topBtn) topBtn.addEventListener("click", function () {
     navigator.clipboard.writeText(promptText).then(function () {
-      topBtn.textContent = "Copied";
-      setTimeout(function () { topBtn.textContent = "Copy prompt"; }, 1500);
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
     });
   });
 </script>
+<script src="./demo-i18n.js"></script>
 
 <script>
 (function () {
