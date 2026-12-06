@@ -3,6 +3,14 @@
 .workbuddy/
 Design-Vault-参考文献.md
 
+# Local source-unpack cache (never commit)
+.local-unpack/
+
+# Node & local study-remake probe/unpack artifacts
+node_modules/
+study-remake/tools/unpacked/
+study-remake/tools/probe-*
+
 # Python
 __pycache__/
 *.pyc

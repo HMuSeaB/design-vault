@@ -6,20 +6,20 @@
 <title>yu1dot Motions 41 - Design Vault demo</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #CDBCF2; color: #2B2B33; font-size: 16px; line-height: 1.5; }
-  a { color: #7B61C9; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F8F2FF; color: #787CAC; font-size: 16px; line-height: 1.5; }
+  a { color: #A6ACFF; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
   nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
-  nav .logo { font-weight: 700; font-size: 18px; color: #2B2B33; text-decoration: none; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #787CAC; text-decoration: none; }
   nav .spacer { flex: 1; }
-  nav a { color: #5A4A8A; text-decoration: none; font-size: 14px; }
-  nav a:hover { color: #2B2B33; }
-  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  nav a { color: #787CAC; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #787CAC; }
+  .hero { border-radius: 25px; padding: 48px 32px; margin: 8px 0 32px; background: #F7EBFF; color: #111111; }
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
-  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #5A4A8A; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #787CAC; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .btn-primary { background: #7B61C9; color: #FFFFFF; }
+  .btn-primary { background: #A6ACFF; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -48,28 +48,28 @@
   .sig-hero .sig-well { width: 140px; height: 140px; }
   .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
-  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
-  .controls label { font-size: 15px; color: #5A4A8A; }
-  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #B9A6E8; background: #CDBCF2; color: #2B2B33; font-size: 15px; width: 220px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F7EBFF; color: #111111; border-radius: 25px; padding: 24px; }
+  .controls label { font-size: 18px; color: #787CAC; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #C7CBFF; background: #F8F2FF; color: #787CAC; font-size: 15px; width: 220px; }
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .track { position: absolute; inset: 0; background: #B9A6E8; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track { position: absolute; inset: 0; background: #C7CBFF; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .switch input:checked + .track { background: #7B61C9; }
-  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .switch input:checked + .track { background: #A6ACFF; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #B9A6E8; }
-  .pill.accent { background: #7B61C9; color: #FFFFFF; border-color: #7B61C9; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F7EBFF; color: #111111; border: 1px solid #C7CBFF; }
+  .pill.accent { background: #A6ACFF; color: #111111; border-color: #A6ACFF; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: #F7EBFF; color: #111111; border-radius: 25px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
-  .card p { margin: 0 0 16px; font-size: 15px; color: #5A4A8A; }
+  .card p { margin: 0 0 16px; font-size: 18px; color: #787CAC; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
-  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens { background: #F7EBFF; color: #111111; border-radius: 25px; padding: 24px; font-size: 14px; }
   .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
   .tokens li { margin-bottom: 4px; }
-  footer { border-top: 1px solid #B9A6E8; padding-top: 20px; font-size: 13px; color: #5A4A8A; }
-  footer a { color: #5A4A8A; }
+  footer { border-top: 1px solid #C7CBFF; padding-top: 20px; font-size: 13px; color: #787CAC; }
+  footer a { color: #787CAC; }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
@@ -106,81 +106,148 @@
   </nav>
 
   <section class="sig-hero">
-    <h2>Signature: six hanging, swinging, snapping things</h2>
-    <p style="color: #5A4A8A; font-size: 14px; margin: 0 0 16px;">Each cell loops on its own clock (~3-6s). Click any cell to replay it.</p>
-    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
-  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
-  .mo-cell { text-align: center; }
-  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
-  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
-  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
-  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
-  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
-  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
-  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
-  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
-  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
-  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
-  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
-  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
-  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
-  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
-  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
-  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
-  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
-  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+    <h2>Signature: six lavender frosted-glass &amp; swinging toys</h2>
+    <p style="color: #787CAC; font-size: 14px; margin: 0 0 16px;">Independent remount clocks with pin-hole pivots (center 18px), 3D perspective shutters, and backdrop-filter blur(5px–10px) layers.</p>
+    <div class="sig-stage-grid" style="background: #F7EBFF; color: #111111; border-radius: 25px; padding: 24px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .mo-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background-color: #f5f5f5; overflow: hidden; border-radius: 16px; container-type: inline-size; }
+  .mo-stage-640 { --size: 640px; --gap: 24px; position: absolute; top: 50%; left: 50%; width: var(--size); height: var(--size); transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); overflow: hidden; }
+  @supports (width: 100cqi) {
+    .mo-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .mo-grid-2x3 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: var(--gap); position: absolute; inset: var(--gap); }
+  .mo-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: var(--gap); position: absolute; inset: 98px var(--gap) 97px var(--gap); }
+  .mo-cell { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 25px; cursor: pointer; transform: translateZ(0); }
+  .mo-mount { position: absolute; inset: 0; }
+  .mo-label { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none; }
+  .mo-stage-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #333; }
+  .mo-stage-meta small { color: #aaa; font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .mo-geo { position: relative; display: block; }
+  .mo-geo-body { transform-origin: center bottom; animation: mo-geo-breath 1.6s ease-in-out 0s infinite; }
+  .mo-geo-sleep .mo-geo-body { animation: mo-geo-breath-sleep 2.2s ease-in-out 0s infinite; }
+  .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo-geo-ear-l 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo-geo-ear-r 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-eye { transform-box: fill-box; transform-origin: center; animation: mo-geo-blink 2.4s ease-in-out 0.6s infinite; }
+  .mo-geo-tint { color: #f1f1f1; }
+  .mo-geo-cut { color: #f5f5f5; }
+  @keyframes mo-geo-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.01) skewX(-1deg); } }
+  @keyframes mo-geo-breath-sleep { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02) skewX(-1deg); } }
+  @keyframes mo-geo-ear-l { from, to { transform: rotate(0deg); } 50% { transform: rotate(-6deg) scale(1.14); } }
+  @keyframes mo-geo-ear-r { from, to { transform: rotate(0deg); } 50% { transform: rotate(9deg) scale(1.14); } }
+  @keyframes mo-geo-blink { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
 
-  .mo41-beam { position: absolute; left: 50%; top: 24px; width: 220px; height: 200px; margin-left: -110px; background: linear-gradient(to bottom, rgba(255, 244, 170, .9), rgba(255, 244, 170, 0)); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: mo41-beam 6s ease-in-out infinite; }
-  @keyframes mo41-beam { 0%, 100% { transform: rotate(-28deg) scaleX(1); } 25% { transform: rotate(-8deg) scaleX(1.15); } 50% { transform: rotate(28deg) scaleX(1); } 75% { transform: rotate(8deg) scaleX(1.15); } }
-  .mo41-shadow { position: absolute; right: 0; top: 0; width: 50%; height: 100%; background: rgba(20, 20, 31, .35); animation: mo41-shadow 6s ease-in-out infinite; }
-  @keyframes mo41-shadow { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
-  .mo41-eyes { position: absolute; left: 60px; top: 240px; width: 64px; height: 56px; }
-  .mo41-eyes i { position: absolute; top: 24px; width: 9px; height: 11px; background: #FFF4AA; border-radius: 50%; box-shadow: 0 0 12px 4px rgba(255, 244, 170, .9); animation: mo41-glow 6s ease-in-out infinite; }
-  .mo41-eyes i.l { left: 16px; } .mo41-eyes i.r { right: 16px; }
-  @keyframes mo41-glow { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
-  .mo41-string { position: absolute; left: 50%; top: 0; width: 0; border-left: 2px dotted #fff; transform-origin: top; }
-  .mo41-pend { position: absolute; left: 50%; transform-origin: 50% 0; }
-  .mo41-star { width: 54px; height: 54px; margin-left: -27px; background: #FEC429; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-  .mo41-heart { width: 54px; height: 48px; margin-left: -27px; background: #FE587A; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); }
-  .mo41-sway-a { animation: mo41-sway 3.5s ease-in-out infinite; }
-  .mo41-sway-b { animation: mo41-sway 3.5s ease-in-out -1.75s infinite; }
-  @keyframes mo41-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
-  .mo41-string-a { height: 110px; animation: mo41-str 3.5s ease-in-out infinite; }
-  .mo41-string-b { height: 130px; animation: mo41-str 3.5s ease-in-out -1.75s infinite; }
-  @keyframes mo41-str { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.18); } }
-  .mo41-tag { position: absolute; left: 50%; top: 0; transform-origin: 50% 0; animation: mo41-tag 3.5s ease-in-out infinite; }
-  .mo41-tag-string { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #fff; }
-  .mo41-tag-body { width: 120px; height: 74px; margin-left: -60px; background: #fff; border-radius: 10px; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #2B2B33; position: relative; }
-  .mo41-tag-body::before { content: ""; position: absolute; left: 50%; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #CDBCF2; }
-  @keyframes mo41-tag { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
-  .mo41-mag { position: absolute; top: 130px; width: 64px; height: 84px; border: 15px solid #E5484D; border-bottom: none; border-radius: 34px 34px 0 0; }
-  .mo41-mag.b { border-color: #2F80ED; }
-  .mo41-mag.l { left: 56px; animation: mo41-mag-l 6s ease-in-out infinite; }
-  .mo41-mag.r { right: 56px; animation: mo41-mag-r 6s ease-in-out infinite; }
-  @keyframes mo41-mag-l { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(14px) rotate(160deg); } 30%, 50% { transform: translateX(52px) rotate(90deg); border-radius: 50%; } 65% { transform: translateX(52px) rotate(90deg); } 80% { transform: translateX(0) rotate(200deg); } 100% { transform: translateX(0) rotate(360deg); } }
-  @keyframes mo41-mag-r { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-14px) rotate(-160deg); } 30%, 50% { transform: translateX(-52px) rotate(-90deg); border-radius: 50%; } 65% { transform: translateX(-52px) rotate(-90deg); } 80% { transform: translateX(0) rotate(-200deg); } 100% { transform: translateX(0) rotate(-360deg); } }
-  .mo41-window { position: absolute; left: 50%; top: 50px; width: 200px; height: 180px; margin-left: -100px; border: 6px solid #fff; border-radius: 6px; overflow: hidden; }
-  .mo41-pane { position: absolute; inset: 0; background: rgba(255, 255, 255, .35); transform-origin: left; animation: mo41-pane 8s ease-in-out infinite; }
-  @keyframes mo41-pane { 0%, 8% { transform: rotateY(0deg); opacity: 1; } 18%, 72% { transform: rotateY(-72deg); opacity: .4; } 82%, 100% { transform: rotateY(0deg); opacity: 1; } }
-  .mo41-wincat { position: absolute; left: 50%; bottom: -8px; margin-left: -32px; animation: mo41-wincat 8s ease-in-out infinite; }
-  @keyframes mo41-wincat { 0%, 12% { transform: translateY(70px); } 24%, 62% { transform: translateY(0); } 74%, 100% { transform: translateY(70px); } }
-  .mo41-wincat i.y { animation: mo41-close 8s ease-in-out infinite; }
-  @keyframes mo41-close { 0%, 30% { transform: scaleY(1); } 45%, 62% { transform: scaleY(0.08); } 75%, 100% { transform: scaleY(1); } }
-  .mo41-zz { position: absolute; right: 26px; top: 66px; font-size: 18px; font-weight: 700; color: #fff; animation: mo41-zz 8s ease-in-out infinite; }
-  @keyframes mo41-zz { 0%, 30% { opacity: 0; transform: translateY(0); } 45% { opacity: 1; } 60%, 100% { opacity: 0; transform: translateY(-30px); } }
-  .mo41-card { position: absolute; left: 50%; width: 150px; height: 100px; margin-left: -75px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; }
-  .mo41-card.a { top: 60px; background: #fff; color: #2B2B33; animation: mo41-swap-a 6s ease-in-out infinite; }
-  .mo41-card.b { top: 190px; background: #2B2B33; color: #fff; animation: mo41-swap-b 6s ease-in-out infinite; }
-  @keyframes mo41-swap-a { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(130px) rotate(-8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
-  @keyframes mo41-swap-b { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(-130px) rotate(8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+  .mo41-stage { background-color: #F8F2FF; }
+  .mo41-cell { background-color: #F7EBFF; border-radius: 25px; }
+  .mo41-label { color: #A6ACFF; }
+
+  .mo41-beam-wrap { position: absolute; inset: 0; }
+  .mo41-beam { position: absolute; inset: 0; animation: mo41-beam 3s ease-in-out 0.8s both; }
+  .mo41-beam::before { content: ""; display: block; position: absolute; top: -20px; left: 50%; width: 170px; height: 220px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0% 100%); }
+  @keyframes mo41-beam { 0% { transform: translateX(0); } 30% { transform: translateX(-20%) rotate(20deg); } 70% { transform: translateX(20%) rotate(-20deg); } 100% { transform: translateX(0); } }
+  .mo41-curtain { position: absolute; top: 0; width: 50%; height: 100%; }
+  .mo41-curtain.l { left: 0; animation: mo41-curt-l 0.6s ease-in-out 0.2s both, mo41-curt-l-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain.r { right: 0; animation: mo41-curt-r 0.6s ease-in-out 0.2s both, mo41-curt-r-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain::before { content: ""; position: absolute; top: 50%; width: 200%; height: 300%; transform: translateY(-50%); background-color: rgba(166, 172, 255, 0.9); backdrop-filter: blur(10px); }
+  .mo41-curtain.l::before { right: 0; animation: mo41-curt-rot-l 0.6s ease-in-out 0.2s both, mo41-curt-rot-l-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain.r::before { left: 0; animation: mo41-curt-rot-r 0.6s ease-in-out 0.2s both, mo41-curt-rot-r-c 0.4s ease-in-out 3.8s forwards; }
+  @keyframes mo41-curt-l { from { transform: translateX(0); } 60% { transform: translateX(-35%); } to { transform: translateX(-30%); } }
+  @keyframes mo41-curt-l-c { from { transform: translateX(-30%); } to { transform: translateX(0); } }
+  @keyframes mo41-curt-r { from { transform: translateX(0); } 60% { transform: translateX(35%); } to { transform: translateX(30%); } }
+  @keyframes mo41-curt-r-c { from { transform: translateX(30%); } to { transform: translateX(0); } }
+  @keyframes mo41-curt-rot-l { from { transform: translateY(-50%) rotate(0); } 60% { transform: translateY(-50%) rotate(10deg); } to { transform: translateY(-50%) rotate(8deg); } }
+  @keyframes mo41-curt-rot-l-c { from { transform: translateY(-50%) rotate(8deg); } to { transform: translateY(-50%) rotate(0); } }
+  @keyframes mo41-curt-rot-r { from { transform: translateY(-50%) rotate(0); } 60% { transform: translateY(-50%) rotate(-10deg); } to { transform: translateY(-50%) rotate(-8deg); } }
+  @keyframes mo41-curt-rot-r-c { from { transform: translateY(-50%) rotate(-8deg); } to { transform: translateY(-50%) rotate(0); } }
+  .mo41-spot-c1 { position: absolute; bottom: 50px; left: 15%; width: 80px; }
+  .mo41-spot-c2 { position: absolute; bottom: 50px; right: 10%; width: 80px; }
+
+  .mo41-pin { position: absolute; top: 0; width: 23px; height: 23px; transform: translate(-50%, -50%); animation: mo41-pin 1.5s ease-in-out calc(0s + var(--d, 0s)) both; }
+  .mo41-pin.a { --d: 0.2s; left: 30%; }
+  .mo41-pin.b { right: 30%; transform: translate(50%, -50%); }
+  .mo41-pin::before { content: ""; display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; background-color: #A6ACFF; border-radius: 50%; }
+  .mo41-pin-drop { position: absolute; inset: 0; transform: translate(0%, 100%); animation: mo41-pin-drop 1.5s ease-in-out calc(var(--d, 0s)) both; }
+  .mo41-pin-drop::before { content: ""; display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; background-color: var(--pcol, #C7CBFF); border-radius: 50%; }
+  @keyframes mo41-pin { 0%, 100% { transform: translate(-50%, -50%) translateX(0); } 30% { transform: translate(-50%, -50%) translateX(-40%); } 70% { transform: translate(-50%, -50%) translateX(40%); } }
+  @keyframes mo41-pin-drop { 0%, 100% { transform: translate(0%, 100%) translateX(0); } 30% { transform: translate(0%, 100%) translateX(-40%); } 70% { transform: translate(0%, 100%) translateX(40%); } }
+  .mo41-charm { position: absolute; top: 0; left: 50%; transform: translate(-50%, 23px); width: 66px; height: 66px; overflow: hidden; transform-origin: top center; animation: mo41-charm 1.5s ease-in-out 0.4s both; }
+  .mo41-charm::after { content: ""; display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(247, 235, 255, 0), rgba(247, 235, 255, 0.5), rgba(247, 235, 255, 0)); animation: mo41-sheen 1s ease-out 0.6s both; }
+  @keyframes mo41-charm { 0%, 100% { transform: translate(-50%, 23px) translateX(0); } 30% { transform: translate(-50%, 23px) translateX(-11px) rotate(14deg); } 70% { transform: translate(-50%, 23px) translateX(11px) rotate(-14deg); } }
+  @keyframes mo41-sheen { from { transform: translateX(-100%) skewX(-14deg); } to { transform: translateX(101%) skewX(-14deg); } }
+
+  .mo41-tag-stage { position: absolute; inset: 0; transform: translateY(4%); }
+  .mo41-tag-wrap { position: absolute; top: 16px; left: 102px; width: 80px; height: 118px; filter: drop-shadow(0 0 8px rgba(138, 158, 255, 0.2)); animation: mo41-tag-in 1.6s ease-in-out 0s both, mo41-tag-out 0.7s ease-in-out 2s forwards; }
+  @keyframes mo41-tag-in { 0% { opacity: 0; transform: translate(-150%, -60%) rotate(20deg); } 10% { opacity: 1; } 25% { transform: translate(50%, 10%) rotate(-10deg); } 50% { transform: translate(-20%, -5%) rotate(5deg); } 75% { transform: translate(5%, 2%) rotate(-2.5deg); } 100% { opacity: 1; transform: translate(0, 0) rotate(0deg); } }
+  @keyframes mo41-tag-out { from { transform: translateY(0); } 40% { transform: translateY(20%); } to { transform: translateY(-140%); } }
+  .mo41-tag-string { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 5px; height: 100%; background-color: #D49C9C; border-radius: 999px; transform-origin: center bottom; }
+  .mo41-tag-leaf { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center 18px; animation: mo41-tag-swing 1.6s ease-in-out var(--td, 0s) both; }
+  .mo41-tag-leaf.l2 { --td: 0.3s; opacity: 0.8; }
+  .mo41-tag-leaf.l3 { --td: 0.2s; }
+  @keyframes mo41-tag-swing { 0% { transform: rotate(80deg); } 25% { transform: rotate(-30deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }
+
+  .mo41-mag-stage { position: absolute; inset: 0; transform: translateY(-5%); }
+  .mo41-recoil { position: absolute; inset: 0; transform-origin: bottom center; animation: mo41-recoil 0.5s ease-in-out 2.55s both; }
+  @keyframes mo41-recoil { 0%, 60%, 100% { transform: translateY(0); } 40% { transform: translateY(-6%) rotate(-4deg); } 80% { transform: translateY(-2.5%) rotate(2deg); } }
+  .mo41-mag-slot { position: absolute; top: 50%; width: 90px; height: 75px; }
+  .mo41-mag-slot.l { right: 50%; transform: translate(0%, -50%); }
+  .mo41-mag-slot.r { --delay: 0.08s; left: 50%; transform: translate(0%, -50%) scaleX(-1); }
+  .mo41-mag-body { position: absolute; inset: 0; transform-origin: bottom right; animation: mo41-mag-in 0.6s ease-in-out calc(0.2s + var(--delay, 0s)) both, mo41-mag-creep 1.6s ease-in 1s forwards, mo41-mag-snap 0.1s ease-out 2.5s forwards, mo41-mag-out 0.65s ease-in-out 3.7s forwards; }
+  @keyframes mo41-mag-in { from { transform: translate(-60%, 20%) rotate(-15deg); } 60% { transform: translate(-40%, -5%) rotate(4deg); } to { transform: translate(-40%, 0%) rotate(0deg); } }
+  @keyframes mo41-mag-creep { from { transform: translate(-40%, 0%); } to { transform: translate(-15%, 0%); } }
+  @keyframes mo41-mag-snap { from { transform: translate(-15%, 0%); } to { transform: translate(0%, 0%); } }
+  @keyframes mo41-mag-out { from { transform: translate(0%, 0%); } 60% { transform: translate(-65%, 20%) rotate(-18deg); } to { transform: translate(-60%, 20%) rotate(-15deg); } }
+  .mo41-spark-grp { --delay: 2.3s; position: absolute; left: 50%; width: 6%; display: grid; row-gap: 25px; }
+  .mo41-spark-grp.t { top: 50%; transform: translate(-50%, -180%) scaleX(-1) rotate(90deg); }
+  .mo41-spark-grp.b { bottom: 50%; transform: translate(-50%, 140%) scaleX(-1) rotate(-90deg); }
+  .mo41-spark-bar { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; }
+  .mo41-spark-bar.a { transform: rotate(20deg); }
+  .mo41-spark-bar.b { transform: rotate(-20deg); }
+  .mo41-spark-fill { width: 100%; height: 100%; border-radius: 999px; background-color: #DCDFFF; animation: mo41-spark-wipe 0.7s cubic-bezier(0.76, 0, 0.25, 0.97) var(--delay, 0s) both; }
+  @keyframes mo41-spark-wipe { from { transform: translateX(101%); } to { transform: translateX(-101%); } }
+
+  .mo41-win-stage { position: absolute; inset: 0; transform: translateY(4%); }
+  .mo41-win-bg { box-sizing: border-box; position: absolute; top: 12px; left: 50%; transform: translate(-50%, 0); width: 172px; height: 118px; background-color: #fff; overflow: hidden; border-radius: 8px; }
+  .mo41-win-char { position: absolute; left: 50%; bottom: -8px; width: 88px; transform: translateX(-50%); }
+  .mo41-win-frame { box-sizing: border-box; position: absolute; top: 12px; left: 50%; transform: translate(-50%, 0); width: 172px; height: 118px; border: 8px solid #C7CBFF; border-radius: 8px; }
+  .mo41-shutter { box-sizing: border-box; position: absolute; top: 0; width: 78px; height: 102px; border: 8px solid #A6ACFF; background-color: rgba(255, 255, 255, 0.5); backdrop-filter: blur(8px); }
+  .mo41-shutter::before { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 8px; transform: translateY(-50%); background-color: #A6ACFF; }
+  .mo41-shutter.l { left: 0; transform-origin: left center; animation: mo41-shut-l-o 0.6s ease-in-out 0.3s both, mo41-shut-l-c 0.4s ease-in-out 2.5s forwards; }
+  .mo41-shutter.r { right: 0; transform-origin: right center; animation: mo41-shut-r-o 0.6s ease-in-out 0.3s both, mo41-shut-r-c 0.4s ease-in-out 2.5s forwards; }
+  @keyframes mo41-shut-l-o { from { transform: perspective(600px) rotateY(0deg); } 60% { transform: perspective(600px) rotateY(-140deg); } to { transform: perspective(600px) rotateY(-130deg); } }
+  @keyframes mo41-shut-l-c { from { transform: perspective(600px) rotateY(-130deg); } to { transform: perspective(600px) rotateY(0deg); } }
+  @keyframes mo41-shut-r-o { from { transform: perspective(600px) rotateY(0deg); } 60% { transform: perspective(600px) rotateY(140deg); } to { transform: perspective(600px) rotateY(130deg); } }
+  @keyframes mo41-shut-r-c { from { transform: perspective(600px) rotateY(130deg); } to { transform: perspective(600px) rotateY(0deg); } }
+  .mo41-win-z { position: absolute; top: 18px; right: 26px; font-size: 13px; font-weight: 900; color: #787CAC; animation: mo41-zzz 2.2s linear 0.4s both; }
+  @keyframes mo41-zzz { from, to { opacity: 0; transform: translateY(12px); } 50% { opacity: 1; } }
+
+  .mo41-swap-stage { position: absolute; inset: 0; transform: translateY(3.5%); }
+  .mo41-stack { position: absolute; top: 51px; left: 50%; width: 150px; height: 80px; transform: translate(-50%, 0%); }
+  .mo41-glass-card { position: absolute; inset: 0; border-radius: 15px; backdrop-filter: blur(5px); }
+  .mo41-glass-card.back { background-color: rgba(199, 203, 255, 0.7); animation: mo41-card-back 0.6s ease-in-out 0.9s both; }
+  .mo41-glass-card.mid { background-color: rgba(210, 187, 255, 0.7); animation: mo41-card-mid 0.6s ease-in-out 0.8s both; }
+  .mo41-glass-card.front { background-color: rgba(179, 184, 255, 0.7); animation: mo41-card-f1 0.6s ease-in-out 0.2s both, mo41-card-f2 0.8s ease-in-out 0.8s forwards, mo41-card-f3 0.6s ease-in-out 1.6s forwards; }
+  @keyframes mo41-card-back { from { background-color: rgba(199, 203, 255, 0.7); transform: translateY(-44%) scale(0.66); } 60% { transform: translateY(-22%) scale(0.9); } to { background-color: rgba(210, 187, 255, 0.7); transform: translateY(-22%) scale(0.86); } }
+  @keyframes mo41-card-mid { from { background-color: rgba(210, 187, 255, 0.7); transform: translateY(-22%) scale(0.86); } 60% { transform: translateY(0) scale(1.04); } to { background-color: rgba(179, 184, 255, 0.7); transform: translateY(0) scale(1); } }
+  @keyframes mo41-card-f1 { from { transform: rotate(0deg); } 60% { transform: translate(-22%, -134%) rotate(-15deg); } to { transform: translate(-20%, -130%) rotate(-15deg); } }
+  @keyframes mo41-card-f2 { from { background-color: rgba(179, 184, 255, 0.7); transform: translate(-20%, -130%) rotate(-15deg); z-index: 2; } 60% { transform: translate(-20%, -110%) rotate(-12deg) scale(0.63); z-index: -1; } to { background-color: rgba(199, 203, 255, 0.7); transform: translate(-20%, -110%) rotate(-12deg) scale(0.66); z-index: -1; } }
+  @keyframes mo41-card-f3 { from { transform: translate(-20%, -110%) rotate(-12deg) scale(0.66); } 60% { transform: translateY(-40%) scale(0.66); } to { transform: translateY(-44%) scale(0.66); } }
 </style>
-<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Spotlight</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-beam"></div><div class="mo41-shadow"></div><div class="mo-cat " style="left: 60px; top: 240px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo41-eyes"><i class="l"></i><i class="r"></i></div><div class="mo-cat " style="right: 40px; top: 240px; opacity: .55;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">Beam sweeps left-right; the left cat's eyes light up, the right side darkens.</p></div><div class="mo-cell"><div class="mo-cell-title">Ornaments</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-string mo41-string-a" style="left: 32%;"></div><div class="mo41-pend mo41-sway-a" style="left: 32%; top: 110px;"><div class="mo41-star"></div></div><div class="mo41-string mo41-string-b" style="left: 68%;"></div><div class="mo41-pend mo41-sway-b" style="left: 68%; top: 130px;"><div class="mo41-heart"></div></div></div><p class="mo-cell-note">Star and heart pendants sway out of phase, strings lengthen and shorten.</p></div><div class="mo-cell"><div class="mo-cell-title">Hanging tag</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-tag"><div class="mo41-tag-string"></div><div class="mo41-tag-body">yui.</div></div></div><p class="mo-cell-note">A tag pendulums around its top string, slowing at each turn.</p></div><div class="mo-cell"><div class="mo-cell-title">Magnets</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-mag l"></div><div class="mo41-mag b r"></div></div><p class="mo-cell-note">Two U-magnets flip, snap together into a ring, hold, then spring apart.</p></div><div class="mo-cell"><div class="mo-cell-title">Window</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-window"><div class="mo41-pane"></div><div class="mo-cat mo41-wincat" style=""><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><div class="mo41-zz">Z Z</div></div><p class="mo-cell-note">Window opens, the cat leans out and dozes off, Z Z drifts up, then it all closes.</p></div><div class="mo-cell"><div class="mo-cell-title">Swap</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-card a">A</div><div class="mo41-card b">B</div></div><p class="mo-cell-note">Two cards exchange places — the upper one tilts and slides down over the lower.</p></div></div>
+<div class="mo-viewport"><div class="mo-stage-640 mo41-stage"><div class="mo-grid-2x3"><div class="mo-cell mo41-cell" data-period="4400"><div class="mo-mount"><div class="mo41-beam-wrap"><div class="mo41-beam"></div></div><div class="mo-geo mo41-spot-c1" style="color:#787CAC; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#787CAC" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#787CAC"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div><div class="mo-geo mo41-spot-c2" style="color:#787CAC; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#787CAC" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#787CAC"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div><div class="mo41-curtain l"></div><div class="mo41-curtain r"></div></div><div class="mo-label mo41-label">スポットライト</div></div><div class="mo-cell mo41-cell" data-period="2300"><div class="mo-mount"><div class="mo41-pin a"><div class="mo41-pin-drop" style="--pcol:#C7CBFF;"></div></div><div class="mo41-pin b"><div class="mo41-pin-drop" style="--pcol:#C7CBFF;"></div></div><div class="mo41-charm"><svg viewBox="0 0 66 66" width="66" height="66" style="display:block;"><rect x="31" y="0" width="4" height="14" rx="2" fill="#C7CBFF"/><polygon points="33,12 41,28 58,31 45,42 49,59 33,50 17,59 21,42 8,31 25,28" fill="#A6ACFF"/><circle cx="33" cy="36" r="7" fill="#F7EBFF"/></svg></div></div><div class="mo-label mo41-label">飾り</div></div><div class="mo-cell mo41-cell" data-period="2900"><div class="mo-mount"><div class="mo41-tag-stage"><div class="mo41-tag-wrap"><div class="mo41-tag-string"></div><div class="mo41-tag-leaf l1"><svg viewBox="0 0 80 118" width="80" height="118" style="display:block;"><path d="M18 32 L40 12 L62 32 L66 108 Q66 114 60 114 L20 114 Q14 114 14 108 Z" fill="#C7CBFF"/><circle cx="40" cy="24" r="5" fill="#F7EBFF"/></svg></div><div class="mo41-tag-leaf l2"><svg viewBox="0 0 80 118" width="80" height="118" style="display:block;"><path d="M18 32 L40 12 L62 32 L66 108 Q66 114 60 114 L20 114 Q14 114 14 108 Z" fill="#A6ACFF"/><circle cx="40" cy="24" r="5" fill="#F7EBFF"/></svg></div><div class="mo41-tag-leaf l3"><svg viewBox="0 0 80 118" width="80" height="118" style="display:block;"><path d="M18 32 L40 12 L62 32 L66 108 Q66 114 60 114 L20 114 Q14 114 14 108 Z" fill="#C7CBFF"/><circle cx="40" cy="24" r="5" fill="#F7EBFF"/></svg></div></div></div></div><div class="mo-label mo41-label">タグ</div></div><div class="mo-cell mo41-cell" data-period="4500"><div class="mo-mount"><div class="mo41-mag-stage"><div class="mo41-recoil"><div class="mo41-mag-slot l"><div class="mo41-mag-body"><svg viewBox="0 0 90 75" width="90" height="75" style="display:block;"><path d="M80 16 H36 A22 22 0 0 0 36 59 H80" fill="none" stroke="#A6ACFF" stroke-width="18" stroke-linecap="butt"/><rect x="68" y="7" width="14" height="18" rx="2" fill="#C7CBFF"/><rect x="68" y="50" width="14" height="18" rx="2" fill="#787CAC"/></svg></div></div><div class="mo41-mag-slot r"><div class="mo41-mag-body"><svg viewBox="0 0 90 75" width="90" height="75" style="display:block;"><path d="M80 16 H36 A22 22 0 0 0 36 59 H80" fill="none" stroke="#A6ACFF" stroke-width="18" stroke-linecap="butt"/><rect x="68" y="7" width="14" height="18" rx="2" fill="#C7CBFF"/><rect x="68" y="50" width="14" height="18" rx="2" fill="#787CAC"/></svg></div></div><div class="mo41-spark-grp t"><div class="mo41-spark-bar a"><div class="mo41-spark-fill"></div></div><div class="mo41-spark-bar b"><div class="mo41-spark-fill"></div></div></div><div class="mo41-spark-grp b"><div class="mo41-spark-bar a"><div class="mo41-spark-fill"></div></div><div class="mo41-spark-bar b"><div class="mo41-spark-fill"></div></div></div></div></div></div><div class="mo-label mo41-label">磁石</div></div><div class="mo-cell mo41-cell" data-period="3500"><div class="mo-mount"><div class="mo41-win-stage"><div class="mo41-win-bg"><div class="mo-geo mo-geo-sleep mo41-win-char" style="color:#787CAC; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#787CAC" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#787CAC" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#787CAC"/><rect x="34" y="48" width="10" height="3" rx="1.5" fill="#f5f5f5"/><rect x="56" y="48" width="10" height="3" rx="1.5" fill="#f5f5f5"/></g></svg></div><div class="mo41-win-z">Z z</div></div><div class="mo41-win-frame"><div class="mo41-shutter l"></div><div class="mo41-shutter r"></div></div></div></div><div class="mo-label mo41-label">窓</div></div><div class="mo-cell mo41-cell" data-period="2200"><div class="mo-mount"><div class="mo41-swap-stage"><div class="mo41-stack"><div class="mo41-glass-card back"></div><div class="mo41-glass-card mid"></div><div class="mo41-glass-card front"></div></div></div></div><div class="mo-label mo41-label">入れ替え</div></div></div></div></div><div class="mo-stage-meta"><span>Clocks: 4400 / 2300 / 2900 / 4500 / 3500 / 2200 ms</span><small>motions / #41 &middot; 640&times;640</small></div>
 <script>
-document.querySelectorAll('.mo-stage').forEach(function (stage) {
-  stage.addEventListener('pointerdown', function () {
-    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+(function () {
+  function remount(el) {
+    var mount = el.querySelector('.mo-mount');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+  document.querySelectorAll('[data-period]').forEach(function (el) {
+    var ms = Number(el.getAttribute('data-period'));
+    if (ms > 0) {
+      setInterval(function () { remount(el); }, ms);
+    }
+    el.addEventListener('pointerdown', function () { remount(el); });
   });
-});
+})();
 </script>
 </div>
   </section>
@@ -216,9 +283,9 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
   <section>
     <h2>Cards</h2>
     <div class="cards">
-      <div class="card"><h3>Card radius 12px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
-      <div class="card"><h3>Accent #7B61C9</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
-      <div class="card"><h3>Gap 16px</h3><p>Grid gap, 24px card padding, 15px label type. Same block on every demo, painted with this style's tokens.</p></div>
+      <div class="card"><h3>Card radius 25px</h3><p>Card fill #F7EBFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #A6ACFF</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 24px</h3><p>Grid gap, 24px card padding, 18px label type. Same block on every demo, painted with this style's tokens.</p></div>
     </div>
   </section>
 
@@ -227,16 +294,15 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
     <h2>Tokens used</h2>
     <div class="tokens">
       <ul>
-        <li><code>background</code>: <code>#CDBCF2</code></li>
-        <li><code>card</code>: <code>#FFFFFF</code></li>
-        <li><code>element</code>: <code>#2B2B33</code></li>
-        <li><code>element-dim</code>: <code>#5A4A8A</code></li>
-        <li><code>element-faint</code>: <code>#B9A6E8</code></li>
-        <li><code>accent</code>: <code>#7B61C9</code></li>
-        <li><code>star-yellow</code>: <code>#FEC429</code></li>
-        <li><code>heart-pink</code>: <code>#FE587A</code></li>
-        <li><code>magnet-red</code>: <code>#E5484D</code></li>
-        <li><code>magnet-blue</code>: <code>#2F80ED</code></li>
+        <li><code>background</code>: <code>#F8F2FF</code></li>
+        <li><code>card</code>: <code>#F7EBFF</code></li>
+        <li><code>element</code>: <code>#787CAC</code></li>
+        <li><code>element-dim</code>: <code>#787CAC</code></li>
+        <li><code>element-faint</code>: <code>#C7CBFF</code></li>
+        <li><code>accent</code>: <code>#A6ACFF</code></li>
+        <li><code>frame-lavender</code>: <code>#C7CBFF</code></li>
+        <li><code>spark-tint</code>: <code>#DCDFFF</code></li>
+        <li><code>tag-string</code>: <code>#D49C9C</code></li>
       </ul>
       <p>Tokens come from <code>styles/yu1dot-motions-41/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
@@ -247,12 +313,12 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
     <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
     <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
     <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-41/DESIGN.md">DESIGN.md</a></p>
-    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #41, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #41, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction; numerical specs extracted from bundle/CSSOM analysis)</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>
 </div>
 <script>
-  var promptText = "Use my design vault style yu1dot-motions-41 (yu1dot Motions 41). Colours: #CDBCF2, #FFFFFF, #2B2B33, #5A4A8A, #B9A6E8, #7B61C9, #FEC429, #FE587A, #E5484D, #2F80ED. Read styles/yu1dot-motions-41/DESIGN.md and apply it exactly, keeping all existing features.";
+  var promptText = "Use my design vault style yu1dot-motions-41 (yu1dot Motions 41). Colours: #F8F2FF, #F7EBFF, #787CAC, #787CAC, #C7CBFF, #A6ACFF, #C7CBFF, #DCDFFF, #D49C9C. Read styles/yu1dot-motions-41/DESIGN.md and apply it exactly, keeping all existing features.";
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {
     navigator.clipboard.writeText(promptText).then(function () {

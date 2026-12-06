@@ -1,0 +1,13 @@
+{
+  "name": "anim-probe",
+  "private": true,
+  "type": "module",
+  "description": "抓一个页面里所有动效的时长/缓动/关键帧属性，输出 JSON + HTML 报告",
+  "scripts": {
+    "probe": "node anim-probe.mjs"
+  },
+  "dependencies": {
+    "js-beautify": "^2.0.3",
+    "playwright-core": "^1.49.0"
+  }
+}

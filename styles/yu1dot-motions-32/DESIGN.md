@@ -4,67 +4,68 @@ name: yu1dot Motions 32
 slug: yu1dot-motions-32
 kind: motion
 mode: light
-mood: a grey monochrome cats loading screen with one 22-second story loop
-source: "yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)"
+mood: grey monochrome 2x2 rounded cards on a 640x640 stage with an 8.8s multi-beat loading narrative
+source: "yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction; numerical specs extracted from bundle/CSSOM analysis)"
 colors:
-  background: "#E8E8E8"
+  background: "#F5F5F5"
   card: "#FFFFFF"
   element: "#333333"
-  element-dim: "#666666"
-  element-faint: "#D9D9D9"
-  accent: "#555555"
+  element-dim: "#999999"
+  element-faint: "#E0E0E0"
+  accent: "#AAAAAA"
+  grey-mid: "#CCCCCC"
+  grey-rope: "#D9D9D9"
 typography:
   title: { fontFamily: "system sans, sans-serif", fontSize: 28px, fontWeight: 700, lineHeight: 1.1 }
-  label: { fontFamily: "system sans, sans-serif", fontSize: 15px, fontWeight: 500, lineHeight: 1.4 }
-  number: { fontFamily: "system sans, sans-serif", fontSize: 21px, fontWeight: 700, lineHeight: 1.1 }
+  label: { fontFamily: "Noto Sans JP, system sans, sans-serif", fontSize: 15px, fontWeight: 800, lineHeight: 1.1 }
+  number: { fontFamily: "system sans, sans-serif", fontSize: 12px, fontWeight: 900, lineHeight: 28px }
 spacing:
-  grid-gap: 16px
+  stage-size: 640px
+  grid-gap: 24px
   card-padding: 24px
 rounded:
-  card: 12px
+  card: 30px
   button: 9999px
   pill: 9999px
 ---
 
 # Design System: yu1dot Motions 32
 
-Source: yui. (@yu1dot), yui540.com/motions page #32. The motion here is an interpretation rebuilt from watching the live page: timings are approximate estimates (±~1s), not the author's code. The site is closed-source (React + @emotion/styled, footer forbids reproduction), so nothing was ported — everything is drawn and timed from observation. Cats are simple original CSS cats, never the author's cat art.
+Source: yui. (@yu1dot), `yui540.com/motions` `#32`. Numerical geometry, colors, `transform-origin` pivots, and `@keyframes` stops below were extracted via Next.js bundle & CSSOM analysis and abstracted into copyright-free structural blueprints.
 
-## 1. Visual Theme
+## 1. Exact Stage & Grid Geometry
 
-Grey monochrome: field #E8E8E8, ink #333333, cats #555555, white petals and cards. No colour at all — the story is told by position and timing, not hue. 2x2 cells plus a large cat half-emerging at the bottom centre, slowly rising and falling.
+- **Stage**: `640px × 640px` (`#FFFFFF` / soft monochrome background), scaled via `scale(calc(min(100vw, 640px) / 640px))`.
+- **2×2 Card Positioning** (absolute coordinates inside 640×640 stage, each `264px × 211px`, `border-radius: 30px`, `overflow: hidden; transform: translateZ(0)`):
+  - Cell 1 (Top-Left): `top: 98px; left: 44px`
+  - Cell 2 (Top-Right): `top: 98px; right: 44px`
+  - Cell 3 (Bottom-Left): `bottom: 98px; left: 44px`
+  - Cell 4 (Bottom-Right): `bottom: 97px; right: 44px`
+- **Story Label**: `font-size: 15px; font-weight: 800; line-height: 1.1; color: #999999`.
 
-## 2. Motion Principles
+## 2. Colour Palette and Roles
 
-- The loading story (top-right cell, ONE ~20-25s loop, the only page with a progress narrative): the progress bar and text drive everything. 読み込み中 (bar ~0-40%, cat drops from top-right) → あと半分 (~40%, cat hangs upside-down from the top, then peeks from bottom-left) → もうちょっと (~70%, long stall with slow creeping, cat peeks from the bottom, deliberately mimics a real loader stuck near the end) → 完了！ (bar full, four cat heads pop out from all four corners to celebrate, springy pop-in ~0.5s, slightly staggered) → then a hard cut back to 読み込み中, bar empties, cats retreat, loop restarts.
-- Top-left: two cats side by side, heart above fades in and out breathing ~2-3s.
-- Bottom-left: flower grows from two sprout leaves to a six-petal flower, wilts, regrows, ~8-10s, cat sits beside it blinking. (Rebuilt as one unit growing and wilting; the six petals do not open one by one.)
-- Bottom-right: cat on a swing sways gently, eyes open and close, musical note "♪" floats up and fades.
-- Large cat at bottom centre: half-emerges, slowly rising and falling.
+- `#F5F5F5`: outer viewport ground & silhouette cutout fill.
+- `#FFFFFF`: stage ground & blink highlight.
+- `#333333`: metadata footer ink.
+- `#999999`: loading copy & second character tint.
+- `#AAAAAA`: progress bar fill, flower stem/center, character ink.
+- `#CCCCCC`: bottom peeking figure.
+- `#D9D9D9`: swing ropes (`6px` wide).
+- `#E0E0E0`: progress track (`80×15px`) & soft ground shadow (`filter: blur(4px)`).
 
-## 3. Colour Palette and Roles
+## 3. Per-Cell DOM Skeleton, Independent Clocks & Exact Keyframes
 
-- Background #E8E8E8: the grey field.
-- Card #FFFFFF: white components (petals, cards).
-- Element #333333: ink, progress bar, text.
-- Element-dim #666666: secondary text. Element-faint #D9D9D9: the empty progress track.
-- Accent #555555: the cats.
+| Cell | `setInterval` | DOM Skeleton & Pivots | Exact Timeline & Keyframe Stops |
+|---|---|---|---|
+| **1. Pair + Heart** (Top-Left) | `4000ms` | 2 mirrored figures (`120px`, 2nd `scaleX(-1)`, `--d1: 0.1s`) + floating heart (`60×60px`, `transform-origin: center bottom`) | Bodies breathe (`1s infinite`: `scale 1 1 -> 1.04 1.025`) & shift (`3s` @ `0.1s`: `translate 0 -> -4%`). Heart travels (`2s linear 0.6s`: `opacity 0 -> 20%/80% 1 -> 0`, `translate(-50%,-80%) -> (-50%,-150%)`) with inner pop (`0.55s` @ `0.8s`: `scale(0.8) -> 50% scale(1.3,1.15) -> (1,1)`). |
+| **2. Loading Story** (Top-Right) | `8800ms` | 4 stacked text lines (`top: 84px`, `--delay: 0.2s, 2.2s, 4.2s, 6.2s`) + track (`80×15px`, `bottom: 84px`, `::after` fill) + 7 corner peek slots (`120px`, `transform-origin: 50% 90%`) | Text fades `0.4s linear` in (`--delay`) and out (`+1.4s`). Bar steps in 5 chained animations (`0.7s ease-in-out`): `0->25%` (`0.2s`), `25->50%` (`2.2s`), `50->75%` (`4.2s`), `75->100%` (`6.2s`), `100->0%` (`0.5s` @ `8.2s`). Peeks pop `0.7s` (`translate 0 82% scale(1.3,0.9) -> 60% 0 -5% scale(0.9,1.06) -> 0 0`) and retract `0.5s` (`+1.4s`); final 4-corner burst fires at `6.2s, 6.25s, 6.3s, 6.35s`. |
+| **3. Flower** (Bottom-Left) | `4300ms` | Stem (`4.7%×65.8%`, `::before`) + Left/Right leaves (`transform-origin: 100% 87%` / `0% 87%`) + Blossom (`80%`) + Center (`22.8%`, `#aaa`) | Stem (`0.4s 0s`: `height 0->37%`; `0.3s 1.6s`: `37%->100%`; `0.6s 3.2s`: `100%->0%`). Left leaf (`0.8s 0.4s`: `scale(0) rotate(-50deg) skewX(-10deg) -> 50% scale(1.1) rotate(10deg) -> scale(1)`). Right leaf (`0.8s 0.3s`). Blossom (`0.7s 1.85s`: `scale(0) rotate(-30deg) -> 50% scale(1.1) rotate(5deg) -> scale(1)`), retract (`0.4s 3s`). |
+| **4. Swing** (Bottom-Right) | `3000ms` | Pivot box (`120×163px`, `top: 0; left: 72px`, `transform-origin: top center`) + 2 ropes (`6px×200%`, `#d9d9d9`) + seat (`100%×15px`, `#aaa`) + ground shadow (`blur(4px)`) + rising notes (`2s linear`, delays `0.5s, 0.9s`) | Swing pendulum (`1.5s ease-in-out infinite alternate`): `translate(15%,-4%) rotate(-7deg) scale(0.9) -> translate(-10%,0) rotate(5deg) scale(1.04)`. Shadow (`3s infinite`): `translate(40%,0%) scale(1.6) opacity 1 -> 50% (-110%,140%) scale(2.5) opacity 0.6`. |
+| **5. Bottom Figure** | `2000ms` | Bottom-center SVG (`140px`, `translate(-50%, 50%)`) | Infinite breath (`2s`: `scale(1,1) -> 50% (1.05,1.02)`), ear twitch (`0.4s 0.5s ×2`: `±14deg scale(1.18)`), blink (`0.4s 1s`: `scale(1,1) -> 50% scale(1.4,0.2)`). |
 
-## 4. Components
+## 4. Pitfalls & Rules
 
-- Four cells (two cats + heart, the loading story, flower + cat, cat on a swing) plus the large cat strip below the grid. The story cell runs one 22s loop; the other cells loop independently. Each auto-plays forever; click a cell to replay it. No drag or hover interaction on the toys themselves — the original page does not respond to any of it.
-
-## 5. Rules
-
-- Never shorten the stall: the long creep near 70% is the joke, and the four cats popping out is the payoff for waiting.
-- Never copy the author's cat art: the cats here are original CSS shapes.
-- The hard cut at the end is part of the loop — do not fade it out.
-- Timings are estimates from watching, not the author's code — say so, don't present them as measured.
-
-## 6. Source Note
-
-yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions. Closed source; footer forbids reproduction. Rebuilt from live observation only. Full catalogue of the 71 works in styles/motions-catalogue.md. No source images are copied into the repo.
-
-## Learned
-
-这套教了我什么：加载动画可以故意卡住——在 70% 附近拖得越久，最后四只猫一起探头的 payoff 就越大。
+- **Add `transform: translateZ(0)` on `border-radius: 30px; overflow: hidden` cards** so sliding corner characters clip cleanly against rounded corners.
+- **Exact 8.8s narrative cadence**: Keep the `0.2s / 2.2s / 4.2s / 6.2s / 8.2s` beat spacing intact so corner peeks lock to progress bar jumps.
+- **No copied cat art**: Replace character silhouettes with original geometric shapes.

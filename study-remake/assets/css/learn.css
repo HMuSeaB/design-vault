@@ -1,0 +1,421 @@
+/* ==========================================================================
+   learn.css — 「原理」页：每条机制一个章节，左边现场演示，右边可复制的代码
+   ========================================================================== */
+
+body.learn-page{background:var(--bg);}
+
+.learn{
+  display:grid;
+  row-gap:28px;
+  padding:calc(var(--header-h) + 48px) 0 96px;
+}
+
+.learn-head{
+  display:grid;
+  row-gap:14px;
+  justify-items:center;
+  text-align:center;
+  padding:0 16px;
+}
+.learn-title{
+  font-size:34px;
+  font-weight:300;
+  letter-spacing:.18em;
+  line-height:1.4;
+}
+.learn-lead{
+  max-width:520px;
+  font-size:12px;
+  font-weight:400;
+  line-height:1.9;
+  color:#8c8c8c;
+}
+
+.rules{
+  display:grid;
+  gap:12px;
+  width:min(760px, calc(100% - 32px));
+  margin:0 auto;
+  grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+}
+.rule{
+  padding:14px 16px;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.05);
+}
+.rule b{
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.04em;
+  margin-bottom:6px;
+}
+.rule p{
+  font-size:10.5px;
+  font-weight:400;
+  line-height:1.75;
+  color:#8f8f8f;
+}
+
+/* ---------------------------------------------------------------- chapter */
+.chapters{
+  display:grid;
+  row-gap:24px;
+  width:min(1080px, calc(100% - 32px));
+  margin:0 auto;
+}
+
+.chapter{
+  border-radius:18px;
+  background:#fff;
+  overflow:hidden;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+
+.chapter .ch-head{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:baseline;
+  gap:14px;
+  padding:20px 22px 0;
+}
+.ch-no{
+  font-size:11px;
+  font-weight:400;
+  letter-spacing:.14em;
+  color:#c3c3c3;
+  font-variant-numeric:tabular-nums;
+}
+.ch-title{
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.02em;
+  line-height:1.5;
+}
+.ch-title small{
+  display:block;
+  margin-top:3px;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:.14em;
+  color:#b5b5b5;
+}
+.ch-tag{
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:.12em;
+  color:#c1c1c1;
+  white-space:nowrap;
+}
+
+.chapter .ch-body{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  padding:18px 22px 20px;
+  align-items:start;
+}
+
+.chapter .ch-demo{
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:170px;
+  padding:22px 18px;
+  border-radius:14px;
+  background:#f7f7f8;
+  overflow:hidden;
+}
+.chapter .ch-demo .replay{
+  position:absolute;
+  right:8px;
+  bottom:8px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#fff;
+  font-size:9px;
+  font-weight:500;
+  color:#8d8d8d;
+  box-shadow:0 1px 3px rgba(0,0,0,.08);
+  transition:background .18s, color .18s;
+}
+.chapter .ch-demo .replay:hover{background:#333;color:#fff;}
+
+.chapter .ch-code{
+  position:relative;
+  border-radius:12px;
+  background:#fbfbfc;
+  border:1px solid #f0f0f1;
+  overflow:auto;
+  max-height:340px;
+}
+.chapter .ch-code pre{
+  margin:0;
+  padding:14px 14px 16px;
+  font-family:"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size:10px;
+  line-height:1.75;
+  color:#55595f;
+  white-space:pre;
+}
+.chapter .ch-copy{
+  position:absolute;
+  top:8px;right:8px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #ececef;
+  font-size:9px;
+  font-weight:500;
+  color:#7a7a7a;
+  transition:background .18s, color .18s;
+}
+.ch-copy:hover{background:#333;color:#fff;border-color:#333;}
+
+.chapter .ch-note{
+  display:grid;
+  gap:6px;
+  margin:0 22px 20px;
+  padding:14px 16px;
+  border-radius:12px;
+  background:#fdf8f0;
+}
+.ch-note b{
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.08em;
+  color:#b58a4a;
+}
+.ch-note p{
+  font-size:10.5px;
+  font-weight:400;
+  line-height:1.85;
+  color:#8a7a63;
+}
+.ch-note code{
+  font-family:"SFMono-Regular", Consolas, monospace;
+  font-size:10px;
+  color:#a07b45;
+}
+
+.learn-foot{
+  display:grid;
+  justify-items:center;
+  gap:10px;
+  padding:8px 16px 0;
+  text-align:center;
+}
+.learn-foot p{font-size:10.5px;font-weight:400;line-height:1.9;color:#a8a8a8;}
+.learn-foot b{color:#6f6f6f;font-weight:700;}
+
+/* ============================== 各章演示 ============================== */
+
+/* 01 逐字上滾 */
+.c1 .roll{
+  display:flex;
+  justify-content:center;
+  gap:.1em;
+  font-size:26px;
+  font-weight:300;
+  letter-spacing:.16em;
+  color:#333;
+}
+.c1 .ch{
+  display:inline-block;
+  overflow:hidden;
+  line-height:1.3;
+}
+.c1 .ch > span{
+  display:inline-block;
+  transform:translateY(120%);
+  transition:transform .8s cubic-bezier(0, 0, .28, 1);
+  transition-delay:calc(var(--i) * 45ms);
+}
+.c1 .roll.is-in .ch > span{transform:none;}
+
+/* 02 描邊疊字 */
+.c2 .stack{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:96px;
+}
+.c2 .ghost{
+  position:absolute;
+  font-size:46px;
+  font-weight:300;
+  letter-spacing:.16em;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(51,51,51,.22);
+  transform:translateY(-30px);
+  white-space:nowrap;
+}
+.c2 .front{
+  position:relative;
+  margin:0;
+  font-size:20px;
+  font-weight:300;
+  letter-spacing:.4em;
+  padding-left:.4em;
+  color:#333;
+  white-space:nowrap;
+}
+
+/* 03 手寫簽名 */
+.c3 svg{
+  width:230px;
+  overflow:visible;
+  color:#333;
+}
+.c3 path{
+  fill:none;
+  stroke:currentColor;
+  stroke-width:7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+}
+.c3 .drawing path{
+  animation:learnDraw 1.5s cubic-bezier(0, 0, .28, 1) forwards;
+}
+.c3 .drawing path:nth-child(2){animation-delay:.9s;animation-duration:.6s;}
+.c3 .drawing path:nth-child(3){animation-delay:1.2s;animation-duration:.3s;}
+@keyframes learnDraw{to{stroke-dashoffset:0;}}
+
+/* 04 滾動揭示 */
+.c4 .grid{
+  display:grid;
+  grid-template-columns:repeat(3, 1fr);
+  gap:8px;
+  width:100%;
+}
+.c4 .box{
+  aspect-ratio:1;
+  border-radius:8px;
+  background:#3a3a3a;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .6s cubic-bezier(0, 0, .28, 1),
+             transform .6s cubic-bezier(0, 0, .28, 1);
+  transition-delay:calc(var(--i) * 70ms);
+}
+.c4 .grid.is-in .box{opacity:1;transform:none;}
+
+/* 05 懸停放大 */
+.c5 .mini{
+  position:relative;
+  display:block;
+  width:100%;
+  max-width:290px;
+  aspect-ratio:16 / 9;
+  border-radius:12px;
+  overflow:hidden;
+  background:#dfe4ea;
+}
+.c5 .shot{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg, #9ab6e8, #7fc7c4 55%, #f2c46f);
+  transform:scale(1.01);
+  transition:transform .55s cubic-bezier(0, .15, .25, .99);
+}
+.c5 .mini:hover .shot{transform:scale(1.06);}
+.c5 .cap{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:60%;
+  display:flex;
+  align-items:flex-end;
+  padding:10px 12px;
+  color:#fff;
+  font-size:11px;
+  font-weight:700;
+  background:linear-gradient(to top, rgba(0,0,0,.6), rgba(0,0,0,0));
+}
+
+/* 06 無縫跑馬燈 */
+.c6 .win{
+  width:100%;
+  overflow:hidden;
+  -webkit-mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.c6 .track{
+  display:flex;
+  gap:10px;
+  width:max-content;
+  animation:learnMarquee 7s linear infinite;
+}
+.c6 .win:hover .track{animation-play-state:paused;}
+.c6 .chip{
+  flex:none;
+  padding:7px 14px;
+  border-radius:999px;
+  background:#333;
+  color:#fff;
+  font-size:10px;
+  letter-spacing:.12em;
+}
+@keyframes learnMarquee{to{transform:translateX(-50%);}}
+
+/* 07 彈性按壓 */
+.c7 .btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:15px 26px;
+  border-radius:999px;
+  background:#333;
+  color:#fff;
+  font-size:13px;
+  letter-spacing:.04em;
+  box-shadow:0 6px 0 #17171a, 0 14px 20px rgba(0,0,0,.16);
+  transform:translateY(0);
+  transition:transform .18s cubic-bezier(.34, 1.56, .64, 1),
+             box-shadow .18s cubic-bezier(.34, 1.56, .64, 1);
+}
+.c7 .btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 0 #17171a, 0 18px 24px rgba(0,0,0,.18);
+}
+.c7 .btn:active{
+  transform:translateY(6px) scale(1.06, .88);
+  box-shadow:0 0 0 #17171a, 0 2px 6px rgba(0,0,0,.22);
+}
+
+/* 08 點擊波紋 */
+.c8 .btn{
+  position:relative;
+  overflow:hidden;
+  padding:15px 28px;
+  border-radius:999px;
+  background:#333;
+  color:#fff;
+  font-size:13px;
+  letter-spacing:.06em;
+}
+.c8 .ink{
+  position:absolute;
+  border-radius:50%;
+  background:rgba(255,255,255,.42);
+  transform:translate(-50%, -50%) scale(0);
+  pointer-events:none;
+  animation:learnInk .6s cubic-bezier(0, .15, .25, .99) forwards;
+}
+@keyframes learnInk{
+  to{transform:translate(-50%, -50%) scale(1);opacity:0;}
+}
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 860px){
+  .chapter .ch-body{grid-template-columns:1fr;}
+  .chapter .chapter .ch-code{max-height:240px;}
+  .learn-title{font-size:24px;}
+  .chapter .ch-head{grid-template-columns:auto 1fr;padding:16px 16px 0;}
+  .ch-tag{display:none;}
+  .chapter .ch-body{padding:14px 16px 16px;}
+  .chapter .ch-note{margin:0 16px 16px;}
+}

@@ -1,0 +1,250 @@
+/* ==========================================================================
+   buttons.css — 「ボタン図鑑」实验室页面样式
+   （演示按钮各自的动效 CSS 都写在 buttons.js 的字符串里，方便整段复制）
+   ========================================================================== */
+
+.lab{
+  display:grid;
+  row-gap:32px;
+  padding:calc(var(--header-h) + 56px) 0 96px;
+  background:var(--bg);
+}
+
+.lab-head{
+  display:grid;
+  row-gap:14px;
+  justify-items:center;
+  text-align:center;
+  padding:0 16px;
+}
+.lab-title{
+  position:relative;
+  font-size:44px;
+  font-weight:300;
+  letter-spacing:.34em;
+  padding-left:.34em;
+  line-height:1.3;
+}
+.lab-title span{display:inline-block;animation:labFloat 3.4s ease-in-out infinite;}
+.lab-title span:nth-child(2){animation-delay:.15s;}
+.lab-title span:nth-child(3){animation-delay:.3s;}
+.lab-title span:nth-child(4){animation-delay:.45s;}
+.lab-title span:nth-child(5){animation-delay:.6s;}
+@keyframes labFloat{
+  0%,100%{transform:translateY(0) rotate(0);}
+  50%{transform:translateY(-6px) rotate(-3deg);}
+}
+.lab-sub{
+  font-size:12px;
+  font-weight:400;
+  line-height:1.8;
+  color:var(--muted);
+  letter-spacing:.04em;
+}
+.lab-sub b{color:var(--ink);font-weight:700;}
+
+.lab-filters{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  padding:0 16px;
+}
+.lab-filters button{
+  padding:8px 16px;
+  border-radius:999px;
+  background:var(--surface);
+  color:#777;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.06em;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+  transition:transform .18s var(--ease-out), background .18s, color .18s, box-shadow .18s;
+}
+.lab-filters button:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.1);}
+.lab-filters button.is-on{background:var(--ink);color:#fff;}
+
+.demo-grid{
+  --margin:20px;
+  display:grid;
+  align-items:start;
+  gap:var(--margin);
+  grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));
+  width:calc(100% - var(--margin) * 2);
+  max-width:1320px;
+  margin:0 auto;
+}
+
+.demo{
+  position:relative;
+  display:grid;
+  grid-template-rows:1fr auto auto;
+  border-radius:var(--radius);
+  background:var(--surface);
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+  transition:box-shadow .3s var(--ease-out), transform .3s var(--ease-out);
+}
+.demo:hover{
+  box-shadow:0 10px 26px rgba(0,0,0,.08);
+  transform:translateY(-2px);
+}
+.demo-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  padding:14px 16px 0;
+}
+.demo-name{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.demo-tag{
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:.1em;
+  color:#b5b5b5;
+  white-space:nowrap;
+}
+.demo-stage{
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:184px;
+  padding:24px 16px;
+  overflow:hidden;
+}
+.demo-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 16px;
+  border-top:1px solid #f2f2f2;
+}
+.demo-note{
+  font-size:10px;
+  font-weight:400;
+  color:#a8a8a8;
+  letter-spacing:.02em;
+}
+.demo-code-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:#f4f4f5;
+  font-size:10px;
+  font-weight:500;
+  color:#6d6d6d;
+  transition:background .18s, color .18s, transform .18s var(--ease-out);
+}
+.demo-code-btn:hover{background:#ececee;color:#333;transform:translateY(-1px);}
+.demo-code-btn::before{content:"</>";font-size:9px;letter-spacing:-.05em;}
+
+.demo-code{
+  position:relative;
+  display:none;
+  margin:0;
+  border-top:1px solid #f0f0f0;
+  background:#fbfbfc;
+  max-height:0;
+  overflow:hidden;
+  transition:max-height .4s var(--ease-out);
+}
+.demo.is-open .demo-code{display:block;max-height:520px;overflow:auto;}
+.demo-code pre{
+  margin:0;
+  padding:14px 16px 18px;
+  font-family:"SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size:10.5px;
+  line-height:1.7;
+  color:#55595f;
+  white-space:pre;
+  -webkit-user-select:text;
+  user-select:text;
+}
+.demo-code .cmt{color:#b6b9c0;}
+
+/* 演示舞台里的通用按钮底色，避免每个 demo 都重复写 */
+.btn{
+  font-family:inherit;
+  font-weight:600;
+  font-size:14px;
+  line-height:1;
+  cursor:pointer;
+  border:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+
+.demo-copy{
+  position:absolute;
+  top:8px;
+  right:10px;
+  padding:4px 10px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #ececef;
+  font-size:9px;
+  font-weight:500;
+  color:#7a7a7a;
+  transition:background .18s, color .18s, transform .18s var(--ease-out);
+}
+.demo-copy:hover{background:#333;color:#fff;border-color:#333;transform:translateY(-1px);}
+
+.lab-switch{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+}
+.lab-switch a{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:11px 22px;
+  border-radius:999px;
+  background:#fff;
+  color:#555;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:.06em;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+  transition:transform .18s var(--ease-out), box-shadow .18s, color .18s;
+}
+.lab-switch a:hover{transform:translateY(-2px);color:#333;box-shadow:0 6px 16px rgba(0,0,0,.1);}
+
+.lab-foot{
+  display:grid;
+  justify-items:center;
+  row-gap:12px;
+  padding:0 16px;
+  text-align:center;
+}
+.lab-back{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 26px;
+  border-radius:999px;
+  background:var(--ink);
+  color:#fff;
+  font-size:13px;
+  font-weight:400;
+  letter-spacing:.08em;
+  box-shadow:0 2px 6px rgba(0,0,0,.2);
+  transition:transform .2s var(--ease-out), box-shadow .2s;
+}
+.lab-back:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.18);}
+.lab-note{font-size:11px;font-weight:400;color:#b0b0b0;}
+
+@media (max-width: 767px){
+  .lab{padding:calc(var(--header-h) + 40px) 0 64px;row-gap:24px;}
+  .lab-title{font-size:30px;}
+  .demo-grid{--margin:14px;grid-template-columns:1fr;}
+  .demo-stage{min-height:160px;}
+}
+

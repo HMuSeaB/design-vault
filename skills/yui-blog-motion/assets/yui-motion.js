@@ -1,0 +1,252 @@
+/**
+ * yui-blog-motion Starter Kit (Zero-dependency runtime helpers)
+ * Works as a plain <script src="yui-motion.js" defer></script> or CommonJS module.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  }
+  root.YuiMotion = api;
+})(typeof globalThis !== "undefined" ? globalThis : window, function () {
+  "use strict";
+
+  const DEFAULT_REVEAL_ROOT_MARGIN = "0px -200px";
+
+  function prefersReducedMotion() {
+    return (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  /**
+   * Unmount .yui-veil cleanly once the right curtain finishes sliding (1.6s).
+   * @param {HTMLElement | null} [veilEl]
+   * @param {{ fallbackMs?: number }} [options]
+   */
+  function mountVeil(veilEl, options) {
+    const el = veilEl || (typeof document !== "undefined" ? document.querySelector(".yui-veil") : null);
+    if (!el) return function noop() {};
+
+    if (prefersReducedMotion()) {
+      el.remove();
+      return function noop() {};
+    }
+
+    let removed = false;
+    const cleanup = function () {
+      if (removed) return;
+      removed = true;
+      clearTimeout(fallbackTimer);
+      el.remove();
+    };
+
+    const onAnimEnd = function (e) {
+      if (e.animationName === "yuiVeilOutR") {
+        cleanup();
+      }
+    };
+
+    el.addEventListener("animationend", onAnimEnd);
+    const fallbackMs = (options && options.fallbackMs) || 2200;
+    const fallbackTimer = setTimeout(cleanup, fallbackMs);
+
+    return cleanup;
+  }
+
+  /**
+   * Split heading or subtitle text into per-character animated cells with 50ms stagger.
+   * @param {HTMLElement} el
+   * @param {"roll" | "bounce"} [mode]
+   */
+  function splitMotionText(el, mode) {
+    if (!el || el.dataset.yuiSplitDone === "true") return;
+    const kind = mode || (el.classList.contains("yui-subtitle-bounce") ? "bounce" : "roll");
+    const raw = el.textContent || "";
+
+    el.setAttribute("aria-label", raw.trim());
+    el.dataset.yuiSplitDone = "true";
+    el.textContent = "";
+
+    Array.from(raw).forEach(function (ch, idx) {
+      const charText = ch === " " ? "\u00A0" : ch;
+      if (kind === "roll") {
+        const clip = document.createElement("span");
+        clip.className = "yui-char-clip";
+        clip.setAttribute("aria-hidden", "true");
+
+        const inner = document.createElement("span");
+        inner.className = "yui-char-inner";
+        inner.style.setProperty("--i", String(idx));
+        inner.textContent = charText;
+
+        clip.appendChild(inner);
+        el.appendChild(clip);
+      } else {
+        const span = document.createElement("span");
+        span.className = "yui-bounce-char";
+        span.setAttribute("aria-hidden", "true");
+        span.style.setProperty("--i", String(idx));
+        span.textContent = charText;
+        el.appendChild(span);
+      }
+    });
+  }
+
+  /**
+   * One-shot IntersectionObserver scroll reveal matching source rootMargin ("0px -200px").
+   * @param {string | NodeListOf<Element> | Element[]} [targets]
+   * @param {{ rootMargin?: string, threshold?: number, visibleClass?: string }} [options]
+   */
+  function observeReveals(targets, options) {
+    if (typeof document === "undefined") return function noop() {};
+
+    const opts = options || {};
+    const visibleClass = opts.visibleClass || "is-visible";
+    const elements =
+      typeof targets === "string"
+        ? Array.from(document.querySelectorAll(targets))
+        : targets
+          ? Array.from(targets)
+          : Array.from(document.querySelectorAll(".yui-reveal, [data-yui-reveal]"));
+
+    if (!elements.length) return function noop() {};
+
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+      elements.forEach(function (el) {
+        el.classList.add(visibleClass);
+      });
+      return function noop() {};
+    }
+
+    // Source spec uses rootMargin: "0px -200px"; narrow mobile viewports (< 440px) fall back to 0px horizontal margin
+    const narrowViewport = typeof window !== "undefined" && window.innerWidth <= 440;
+    const rootMargin = opts.rootMargin || (narrowViewport ? "0px" : DEFAULT_REVEAL_ROOT_MARGIN);
+
+    const observer = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add(visibleClass);
+          observer.unobserve(entry.target);
+        });
+      },
+      {
+        rootMargin: rootMargin,
+        threshold: typeof opts.threshold === "number" ? opts.threshold : 0,
+      }
+    );
+
+    elements.forEach(function (el) {
+      observer.observe(el);
+    });
+
+    return function disconnect() {
+      observer.disconnect();
+    };
+  }
+
+  /**
+   * Independent-clock CSS replay engine (vanilla JS equivalent of React useToggle key remount).
+   * Restarts chained multi-phase animations cleanly every `periodMs` without synchronizing sibling cells.
+   * @param {HTMLElement} el
+   * @param {number} periodMs
+   * @returns {() => void} stop function
+   */
+  function createToggleLoop(el, periodMs) {
+    if (!el || typeof periodMs !== "number" || periodMs <= 0) {
+      return function noop() {};
+    }
+    if (prefersReducedMotion()) {
+      return function noop() {};
+    }
+
+    const template = el.innerHTML;
+    const replay = function () {
+      if (typeof document !== "undefined" && document.hidden) return;
+      el.innerHTML = "";
+      void el.offsetWidth;
+      el.innerHTML = template;
+    };
+
+    const timerId = setInterval(replay, periodMs);
+    return function stop() {
+      clearInterval(timerId);
+    };
+  }
+
+  /**
+   * Stop click bubbling on nested card anchor links.
+   * @param {ParentNode} [scope]
+   */
+  function bindCardLinkIsolation(scope) {
+    const rootNode = scope || (typeof document !== "undefined" ? document : null);
+    if (!rootNode) return;
+    rootNode.querySelectorAll(".yui-card__dot, [data-yui-stop-propagation]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+    });
+  }
+
+  /**
+   * Auto-initialize all declarative yui-blog-motion primitives inside `scope`.
+   * @param {ParentNode} [scope]
+   */
+  function initYuiMotion(scope) {
+    const rootNode = scope || (typeof document !== "undefined" ? document : null);
+    if (!rootNode) return { destroy: function () {} };
+
+    const cleanups = [];
+    cleanups.push(mountVeil(rootNode.querySelector(".yui-veil")));
+
+    rootNode.querySelectorAll(".yui-title-roll, [data-yui-roll]").forEach(function (el) {
+      splitMotionText(el, "roll");
+    });
+
+    rootNode.querySelectorAll(".yui-subtitle-bounce, [data-yui-bounce]").forEach(function (el) {
+      splitMotionText(el, "bounce");
+    });
+
+    cleanups.push(observeReveals(rootNode.querySelectorAll(".yui-reveal, [data-yui-reveal]")));
+
+    rootNode.querySelectorAll("[data-yui-loop]").forEach(function (el) {
+      const period = Number(el.getAttribute("data-yui-loop"));
+      if (Number.isFinite(period) && period > 0) {
+        cleanups.push(createToggleLoop(el, period));
+      }
+    });
+
+    bindCardLinkIsolation(rootNode);
+
+    return {
+      destroy: function () {
+        cleanups.forEach(function (fn) {
+          if (typeof fn === "function") fn();
+        });
+      },
+    };
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        initYuiMotion(document);
+      });
+    } else if (!document.currentScript || !document.currentScript.hasAttribute("data-yui-manual")) {
+      initYuiMotion(document);
+    }
+  }
+
+  return {
+    DEFAULT_REVEAL_ROOT_MARGIN: DEFAULT_REVEAL_ROOT_MARGIN,
+    mountVeil: mountVeil,
+    splitMotionText: splitMotionText,
+    observeReveals: observeReveals,
+    createToggleLoop: createToggleLoop,
+    bindCardLinkIsolation: bindCardLinkIsolation,
+    initYuiMotion: initYuiMotion,
+  };
+});

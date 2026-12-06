@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>yui-blog-motion · 静谧网格与机械动效展示站</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700;800;900&display=swap"></noscript>
+  <link rel="stylesheet" href="./showcase.css">
+</head>
+<body>
+  <!-- Opening Split Horn Curtain: unmounts automatically on animationend (~1.6s) -->
+  <div class="veil" id="opening-veil" aria-hidden="true">
+    <div class="veil-box"></div>
+    <span class="veil-seam"></span>
+  </div>
+
+  <!-- Fixed 62px Masked Header -->
+  <header class="site-header" id="site-header">
+    <div class="header-mask" aria-hidden="true"></div>
+    <div class="header-inner">
+      <a href="#hero" class="brand-link" aria-label="yui-blog-motion 首页">
+        <svg class="brand-logo" width="92" height="22" viewBox="0 0 92 22" fill="none" aria-hidden="true">
+          <rect x="1" y="5" width="12" height="12" rx="4" stroke="#333333" stroke-width="2.4"/>
+          <circle cx="7" cy="11" r="2" fill="#333333"/>
+          <path d="M22 16V6L28 13L34 6V16" stroke="#333333" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="43" cy="11" r="4.5" stroke="#333333" stroke-width="2.2"/>
+          <path d="M54 6V16M61 6H69M65 6V16M75 6V16M82 11H89" stroke="#333333" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#journal" class="nav-link">Journal</a>
+        <a href="#playground" class="nav-link">Playground</a>
+        <a href="#vault" class="nav-link">Vault</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="curtain-replay-btn" id="header-curtain-btn" title="重播分裂号角幕帘">
+          <span class="btn-icon" aria-hidden="true">◐</span>
+          <span class="btn-text">重播幕帘</span>
+        </button>
+        <a href="#footer" class="contact-pill" aria-label="联系与索引">
+          <span class="pill-label">ARCHIVE</span>
+          <span class="pill-glyph" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Section 0: Hero (#FFFFFF, 100px 0 120px) -->
+    <section id="hero" class="section section--white hero-section">
+      <div class="hero-card" aria-label="yui-blog-motion 几何主题展示画布">
+        <div class="hero-stage">
+          <div class="hero-grid-lines" aria-hidden="true"></div>
+          <div class="hero-orbit hero-orbit--outer" aria-hidden="true"></div>
+          <div class="hero-orbit hero-orbit--inner" aria-hidden="true"></div>
+          <div class="hero-sculpture" aria-hidden="true">
+            <div class="sculpture-bar sculpture-bar--left"></div>
+            <div class="sculpture-pivot">
+              <div class="sculpture-beam"></div>
+              <div class="sculpture-node sculpture-node--a"></div>
+              <div class="sculpture-node sculpture-node--b"></div>
+            </div>
+            <div class="sculpture-bar sculpture-bar--right"></div>
+          </div>
+          <div class="hero-card-meta">
+            <span class="hero-kicker">DESIGN VAULT · CLEAN-ROOM SYSTEM</span>
+            <h1 class="hero-headline">静谧骨架与机械玩具动效系统</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-columns">
+        <div class="profile-col">
+          <p class="profile-lead">
+            <strong>一间白室，一件灰器，与七组精密机械动效。</strong>
+            页面维持近黑文字与纯粹留白，以 100px 呼吸间距划分节奏；当视线穿过 62px 渐隐顶栏，由 60%/40% 过冲曲线与 101 点 <code>linear()</code> 弹簧驱动的交互原语逐一苏醒。
+          </p>
+          <p class="profile-sub">
+            Zero-build standalone showcase verifying the measured <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code>, and <code>motions/{40,41,82}</code> primitives with clean-room geometric graphics.
+          </p>
+        </div>
+
+        <dl class="spec-table" aria-label="系统度量参数表">
+          <div class="spec-row">
+            <dt>Shell</dt>
+            <dd>62px fixed bar<span class="sep">,</span> 100px mask<span class="sep">,</span> 100px breath</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Curtain</dt>
+            <dd>141% horn box<span class="sep">,</span> 3px seam 0.4s<span class="sep">,</span> auto-unmount</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Titles</dt>
+            <dd>50px w300 0.4em<span class="sep">,</span> wipe &amp; char roll-up</dd>
+          </div>
+          <div class="spec-row">
+            <dt>Physics</dt>
+            <dd>60%/40% overshoot<span class="sep">,</span> 101-pt linear() spring</dd>
+          </div>
+          <div class="spec-row spec-row--last">
+            <dt>Clocks</dt>
+            <dd>1400 / 2500 / 2400 / 2200 / 3500 / 4500 ms</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Section 1: Blog Posts Grid (#F9F9F9, Title Reveal: Dual-layer clip-path wipe) -->
+    <section id="journal" class="section section--wash">
+      <div class="section-header reveal-target" data-reveal="wipe">
+        <div class="title-wipe-wrap">
+          <h2 class="section-title title-wipe-front" aria-hidden="true">JOURNAL</h2>
+          <h2 class="section-title title-wipe-back">JOURNAL</h2>
+        </div>
+        <p class="section-subtitle subtitle-wipe">动效原理解析与博客文章 · DESIGN NOTES</p>
+      </div>
+
+      <div class="filter-bar" role="toolbar" aria-label="文章分类筛选">
+        <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">全部 All (6)</button>
+        <button type="button" class="filter-pill" data-filter="curtain" aria-pressed="false">转场幕帘 Curtain</button>
+        <button type="button" class="filter-pill" data-filter="spring" aria-pressed="false">弹簧过冲 Spring</button>
+        <button type="button" class="filter-pill" data-filter="depth" aria-pressed="false">透视质感 Depth</button>
+        <button type="button" class="filter-pill" data-filter="perf" aria-pressed="false">工程性能 Perf</button>
+      </div>
+
+      <div class="card-grid" id="blog-grid">
+        <!-- Card 1 -->
+        <article class="journal-card reveal-card" data-category="curtain" data-article-id="horn-curtain" tabindex="0" role="button" aria-label="阅读文章：141% 号角开幕幕帘的几何与时序">
+          <div class="card-media media-horn">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#1E2022"/>
+              <path d="M0 0 H198 V110 C198 165 135 210 0 210 Z" fill="#333333"/>
+              <path d="M400 0 H202 V110 C202 165 265 210 400 210 Z" fill="#3A3D42"/>
+              <rect x="198.5" y="18" width="3" height="174" fill="#F5F5F5"/>
+              <circle cx="200" cy="105" r="54" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="4 6"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">141% 号角开幕幕帘：中心缝线与底角圆弧的力学</h3>
+            <p class="card-tags"><span>转场幕帘</span><span class="tag-val">0.4s cubic-bezier(0.93,0,0.1,1.01)</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="journal-card reveal-card" data-category="spring" data-article-id="overshoot-stops" tabindex="0" role="button" aria-label="阅读文章：60% 与 40% 关键帧过冲法则">
+          <div class="card-media media-overshoot">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#EBF6FF"/>
+              <circle cx="200" cy="105" r="76" fill="#CFEDFF"/>
+              <circle cx="200" cy="105" r="52" fill="#FFFFFF"/>
+              <path d="M135 105 A65 65 0 1 1 248 150" fill="none" stroke="#8AD6FF" stroke-width="10" stroke-linecap="round"/>
+              <rect x="193" y="65" width="14" height="80" rx="7" transform="rotate(42 200 105)" fill="#8AD6FF"/>
+              <circle cx="222" cy="81" r="6" fill="#FFEF08"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">60% / 40% 关键帧过冲：比超高贝塞尔更可控的玩具弹性</h3>
+            <p class="card-tags"><span>弹簧过冲</span><span class="tag-val">ease-in-out · #40 Knob</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="journal-card reveal-card" data-category="spring" data-article-id="linear-spring" tabindex="0" role="button" aria-label="阅读文章：101 点 linear() 弹簧与端点支点">
+          <div class="card-media media-linear">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#F4F4F4"/>
+              <rect x="90" y="45" width="96" height="62" rx="14" stroke="#333333" stroke-width="7" fill="#FFFFFF"/>
+              <rect x="120" y="122" width="36" height="7" rx="3.5" fill="#333333"/>
+              <path d="M204 105 H236 M228 97 L236 105 L228 113" fill="none" stroke="#999999" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="254" y="42" width="60" height="96" rx="14" stroke="#333333" stroke-width="7" fill="#FFFFFF"/>
+              <rect x="275" y="120" width="18" height="6" rx="3" fill="#333333"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">101 点 linear() 弹簧函数：纯 CSS 实现 PC 与手机原位变形</h3>
+            <p class="card-tags"><span>弹簧过冲</span><span class="tag-val">-0.0499 recoil → 1.0499 overshoot</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="journal-card reveal-card" data-category="depth" data-article-id="frosted-hinge" tabindex="0" role="button" aria-label="阅读文章：3D 透视磨砂窗与双面厚度欺骗">
+          <div class="card-media media-frosted">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#F7EBFF"/>
+              <rect x="116" y="42" width="168" height="126" rx="10" stroke="#C7CBFF" stroke-width="10" fill="#EDE2FF"/>
+              <polygon points="122,48 182,30 182,180 122,162" fill="rgba(255,255,255,0.65)" stroke="#A6ACFF" stroke-width="6" stroke-linejoin="round"/>
+              <polygon points="278,48 218,30 218,180 278,162" fill="rgba(255,255,255,0.65)" stroke="#A6ACFF" stroke-width="6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">3D 透视铰链与毛玻璃遮叶：perspective(600px) 空间分层</h3>
+            <p class="card-tags"><span>透视质感</span><span class="tag-val">backdrop-filter: blur(8px)</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+
+        <!-- Card 5 -->
+        <article class="journal-card reveal-card" data-category="depth" data-article-id="magnetic-snap" tabindex="0" role="button" aria-label="阅读文章：四段式磁吸碰撞与父容器震荡">
+          <div class="card-media media-magnet">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#F2EEFF"/>
+              <path d="M120 75 H176 C192 75 192 135 176 135 H120" stroke="#787CAC" stroke-width="18" stroke-linecap="butt" fill="none"/>
+              <path d="M280 75 H224 C208 75 208 135 224 135 H280" stroke="#A6ACFF" stroke-width="18" stroke-linecap="butt" fill="none"/>
+              <line x1="200" y1="36" x2="200" y2="56" stroke="#A6ACFF" stroke-width="5" stroke-linecap="round"/>
+              <line x1="200" y1="154" x2="200" y2="174" stroke="#A6ACFF" stroke-width="5" stroke-linecap="round"/>
+              <line x1="184" y1="46" x2="191" y2="60" stroke="#DCDFFF" stroke-width="4" stroke-linecap="round"/>
+              <line x1="216" y1="46" x2="209" y2="60" stroke="#DCDFFF" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">四段式磁吸编排：潜行加速、0.1s 急停撞击与父级后坐力</h3>
+            <p class="card-tags"><span>透视质感</span><span class="tag-val">4500ms · Spark Wipe</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+
+        <!-- Card 6 -->
+        <article class="journal-card reveal-card" data-category="perf" data-article-id="usetoggle-perf" tabindex="0" role="button" aria-label="阅读文章：异步时钟重挂载与非阻塞字体加载">
+          <div class="card-media media-perf">
+            <svg viewBox="0 0 400 210" class="card-svg" aria-hidden="true">
+              <rect width="400" height="210" fill="#232528"/>
+              <line x1="56" y1="68" x2="344" y2="68" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <line x1="56" y1="105" x2="344" y2="105" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <line x1="56" y1="142" x2="344" y2="142" stroke="rgba(255,255,255,0.12)" stroke-width="2"/>
+              <rect x="64" y="61" width="94" height="14" rx="7" fill="#8AD6FF"/>
+              <rect x="190" y="61" width="76" height="14" rx="7" fill="#CFEDFF"/>
+              <rect x="96" y="98" width="136" height="14" rx="7" fill="#A6ACFF"/>
+              <rect x="78" y="135" width="66" height="14" rx="7" fill="#FFFFFF"/>
+              <rect x="172" y="135" width="144" height="14" rx="7" fill="#999999"/>
+            </svg>
+          </div>
+          <div class="card-veil" aria-hidden="true"></div>
+          <div class="card-caption">
+            <h3 class="card-title">useToggle 独立时钟与非阻塞字体：零卡顿首屏实践</h3>
+            <p class="card-tags"><span>工程性能</span><span class="tag-val">media="print" + translateZ(0)</span></p>
+          </div>
+          <span class="card-dot" aria-hidden="true">→</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Motion Primitives Playground (#FFFFFF, Title Reveal: Per-char roll-up + 5-stop squash-bounce subtitle) -->
+    <section id="playground" class="section section--white">
+      <div class="section-header reveal-target" data-reveal="rollup">
+        <h2 class="section-title title-rollup" data-text="PRIMITIVES">PRIMITIVES</h2>
+        <p class="section-subtitle subtitle-bounce" data-text="PLAYABLE·MOTION·LAB">PLAYABLE·MOTION·LAB</p>
+      </div>
+
+      <div class="playground-toolbar">
+        <p class="playground-hint">每张组件卡片保持独立的 <code>setInterval</code> 重挂载时钟，点击「重播」立即触发单次周期，点击「复制代码」获取独立可用的 HTML + CSS 片段。</p>
+      </div>
+
+      <div class="playground-grid">
+        <!-- 1. Seesaw (#40) -->
+        <article class="play-card play-card--sky" data-primitive="seesaw">
+          <div class="play-stage play-stage--sky">
+            <div class="toy-mount" id="mount-seesaw"></div>
+            <span class="toy-badge toy-badge--sky">シーソー · 1400ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>Seesaw 跷跷板</h3>
+              <span class="play-source">#40 · ease-out / in</span>
+            </div>
+            <p class="play-desc">35×26px 三角支点搭配 200×16px 跷板倾斜 ±15deg，双球经 <code>::after</code> 垂直形变弹射。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="seesaw">重播</button>
+              <button type="button" class="btn-copy" data-copy="seesaw">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Knob (#40) -->
+        <article class="play-card play-card--sky" data-primitive="knob">
+          <div class="play-stage play-stage--sky">
+            <div class="toy-mount" id="mount-knob"></div>
+            <span class="toy-badge toy-badge--sky">つまみ · 2500ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>Knob 阻尼旋钮</h3>
+              <span class="play-source">#40 · 60% / 40% overshoot</span>
+            </div>
+            <p class="play-desc">80px 旋钮盘由 -45deg 旋转至 60% 处 55deg 过冲再回落 45deg，同步点亮 #FFEF08 LED 与弧形轨道。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="knob">重播</button>
+              <button type="button" class="btn-copy" data-copy="knob">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. PC <-> Phone (#82) -->
+        <article class="play-card play-card--mono" data-primitive="pcphone">
+          <div class="play-stage play-stage--mono">
+            <div class="toy-mount" id="mount-pcphone"></div>
+            <span class="toy-badge toy-badge--mono">PC・スマホ · 2400ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>PC ↔ Phone 原位变形</h3>
+              <span class="play-source">#82 · 101-pt linear()</span>
+            </div>
+            <p class="play-desc">6px 等宽圆角边框直接执行 101 点 <code>linear()</code> 机械弹簧曲线（-0.0499 回撤至 +1.0499 过冲）。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="pcphone">重播</button>
+              <button type="button" class="btn-copy" data-copy="pcphone">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Home (#82) -->
+        <article class="play-card play-card--mono" data-primitive="home">
+          <div class="play-stage play-stage--mono">
+            <div class="toy-mount" id="mount-home"></div>
+            <span class="toy-badge toy-badge--mono">ホーム · 2200ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>Home 端盖支点筑家</h3>
+              <span class="play-source">#82 · calc(100% - 3px)</span>
+            </div>
+            <p class="play-desc">屋檐斜梁以半圆端盖圆心 <code>center calc(100% - 3px)</code> 为轴心从 ±90deg 扣合至 ±53deg。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="home">重播</button>
+              <button type="button" class="btn-copy" data-copy="home">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. 3D Frosted Hinge (#41) -->
+        <article class="play-card play-card--lavender" data-primitive="window">
+          <div class="play-stage play-stage--lavender">
+            <div class="toy-mount" id="mount-window"></div>
+            <span class="toy-badge toy-badge--lavender">窓 · 3500ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>3D Frosted Hinge 磨砂窗</h3>
+              <span class="play-source">#41 · perspective(600px)</span>
+            </div>
+            <p class="play-desc">双开毛玻璃窗扇沿左右边缘在 <code>perspective(600px)</code> 下甩开至 ±140deg 过冲后停稳 ±130deg。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="window">重播</button>
+              <button type="button" class="btn-copy" data-copy="window">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Magnetic Snap (#41) -->
+        <article class="play-card play-card--lavender" data-primitive="magnet">
+          <div class="play-stage play-stage--lavender">
+            <div class="toy-mount" id="mount-magnet"></div>
+            <span class="toy-badge toy-badge--lavender">磁石 · 4500ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>Magnetic Snap 磁吸震荡</h3>
+              <span class="play-source">#41 · 4-stage impact</span>
+            </div>
+            <p class="play-desc">入场倾斜 → 1.6s 加速潜行 → 0.1s 猛烈吸附 → 父容器受冲击震荡与火花擦除。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="magnet">重播</button>
+              <button type="button" class="btn-copy" data-copy="magnet">复制代码</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Split Horn Curtain Trigger (Shell) -->
+        <article class="play-card play-card--shell play-card--wide" data-primitive="curtain">
+          <div class="play-stage play-stage--shell">
+            <div class="toy-mount" id="mount-curtain"></div>
+            <span class="toy-badge toy-badge--shell">開幕カーテン · 1600ms</span>
+          </div>
+          <div class="play-meta">
+            <div class="play-head">
+              <h3>Split Horn Curtain 分裂号角开幕幕帘</h3>
+              <span class="play-source">PageTransition · 141% box</span>
+            </div>
+            <p class="play-desc">141% 居中画布先由 3px 中缝在 <code>0.4s cubic-bezier(0.93,0,0.1,1.01)</code> 上抽，左右半幅底角圆弧由 0% 卷至 100% 后向两侧 ±101% 分裂展开，并于 <code>animationend</code> 自动卸载。</p>
+            <div class="play-actions">
+              <button type="button" class="btn-replay" data-replay="curtain">重播预览</button>
+              <button type="button" class="btn-trigger-full" id="playground-curtain-btn">全屏重播幕帘</button>
+              <button type="button" class="btn-copy" data-copy="curtain">复制代码</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 3: Vault Links (#F9F9F9, Title Reveal: Dual-layer clip-path wipe) -->
+    <section id="vault" class="section section--wash">
+      <div class="section-header reveal-target" data-reveal="wipe">
+        <div class="title-wipe-wrap">
+          <h2 class="section-title title-wipe-front" aria-hidden="true">ARCHIVE</h2>
+          <h2 class="section-title title-wipe-back">ARCHIVE</h2>
+        </div>
+        <p class="section-subtitle subtitle-wipe">设计库原始演示与技能规范 · VAULT INDEX</p>
+      </div>
+
+      <div class="vault-grid">
+        <a href="../gallery/demo/yu1dot-motions-40.html" class="vault-link-card">
+          <span class="vault-num">#40</span>
+          <div class="vault-info">
+            <h3>yu1dot-motions-40.html</h3>
+            <p>640×640 天蓝玩具六宫格 · Seesaw / Knob / Candy / Bottle / Gears / Stretch</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a href="../gallery/demo/yu1dot-motions-41.html" class="vault-link-card">
+          <span class="vault-num">#41</span>
+          <div class="vault-info">
+            <h3>yu1dot-motions-41.html</h3>
+            <p>薰衣草紫悬吊与透视系列 · Spotlight / Ornaments / Tag / Magnets / Window / Swap</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a href="../gallery/demo/yu1dot-motions-32.html" class="vault-link-card">
+          <span class="vault-num">#32</span>
+          <div class="vault-info">
+            <h3>yu1dot-motions-32.html</h3>
+            <p>8.8s 四幕加载叙事 · 4-Beat Loading Storyboard</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a href="../gallery/demo/yu1dot-motions-42.html" class="vault-link-card">
+          <span class="vault-num">#42</span>
+          <div class="vault-info">
+            <h3>yu1dot-motions-42.html</h3>
+            <p>储物柜双面厚度翻门 · Locker 160deg → 150deg &amp; Back-Face Swap</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a href="../gallery/demo/yu1dot-motions-82.html" class="vault-link-card">
+          <span class="vault-num">#82</span>
+          <div class="vault-info">
+            <h3>yu1dot-motions-82.html</h3>
+            <p>6px 单色线性变形图标 · Home / Down-Up / PC-Phone / Battery</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+
+        <a href="../skills/yui-blog-motion/SKILL.md" class="vault-link-card vault-link-card--skill">
+          <span class="vault-num">SKILL</span>
+          <div class="vault-info">
+            <h3>yui-blog-motion / SKILL.md</h3>
+            <p>可复用技能规范 · Blog Shell Tokens, Motion Recipes &amp; Runtime Assets</p>
+          </div>
+          <span class="vault-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer (#FFFFFF, 100px 0, 46px lifting social circles 0.16s) -->
+  <footer id="footer" class="site-footer">
+    <div class="footer-inner">
+      <div class="social-row" aria-label="快捷入口">
+        <a href="#hero" class="social-circle" title="回到顶部" aria-label="回到顶部">↑</a>
+        <a href="#journal" class="social-circle" title="设计笔记" aria-label="设计笔记">J</a>
+        <a href="#playground" class="social-circle" title="交互实验室" aria-label="交互实验室">P</a>
+        <a href="../skills/yui-blog-motion/SKILL.md" class="social-circle" title="查看 SKILL.md" aria-label="查看 SKILL.md">S</a>
+      </div>
+
+      <button type="button" class="footer-cta" id="footer-curtain-btn">重播开幕分裂幕帘 · REPLAY CURTAIN</button>
+
+      <p class="footer-note">
+        Clean-room geometric implementation of <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code> &amp; <code>motions/{40,41,32,42,82}</code>.<br>
+        Zero third-party build step · Original geometric SVG artwork only.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Minimal Article Reader Modal -->
+  <div class="article-modal" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span class="modal-kicker" id="modal-kicker">JOURNAL</span>
+        <button type="button" class="modal-close" id="modal-close" aria-label="关闭文章">×</button>
+      </div>
+      <h3 class="modal-title" id="modal-title"></h3>
+      <div class="modal-body" id="modal-body"></div>
+      <pre class="modal-code"><code id="modal-code"></code></pre>
+      <div class="modal-footer">
+        <button type="button" class="btn-copy" id="modal-copy-btn">复制示例片段</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./showcase.js"></script>
+</body>
+</html>

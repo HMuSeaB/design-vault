@@ -4,69 +4,71 @@ name: yu1dot Motions 40
 slug: yu1dot-motions-40
 kind: motion
 mode: light
-mood: six small toys on a light blue field, each on its own clock
-source: "yui. (@yu1dot), yui540.com/motions #40, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)"
+mood: six small sky-blue toys on a 640x640 stage, each driven by an independent useToggle clock
+source: "yui. (@yu1dot), yui540.com/motions #40, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction; numerical specs extracted from bundle/CSSOM analysis)"
 colors:
-  background: "#DCEFFB"
-  card: "#FFFFFF"
-  element: "#2B2B33"
+  background: "#F2F9FF"
+  card: "#EBF6FF"
+  element: "#8AD6FF"
   element-dim: "#666666"
-  element-faint: "#BFE0F2"
-  accent: "#FEC429"
-  pink: "#FE587A"
-  blue: "#2F80ED"
+  element-faint: "#CFEDFF"
+  accent: "#8AD6FF"
+  sky-mid: "#A3E8FF"
+  sky-soft: "#BEE4FF"
+  led-yellow: "#FFEF08"
 typography:
   title: { fontFamily: "system sans, sans-serif", fontSize: 28px, fontWeight: 700, lineHeight: 1.1 }
-  label: { fontFamily: "system sans, sans-serif", fontSize: 15px, fontWeight: 500, lineHeight: 1.4 }
-  number: { fontFamily: "system sans, sans-serif", fontSize: 21px, fontWeight: 700, lineHeight: 1.1 }
+  label: { fontFamily: "Noto Sans JP, system sans, sans-serif", fontSize: 18px, fontWeight: 900, lineHeight: 1 }
+  number: { fontFamily: "system sans, sans-serif", fontSize: 12px, fontWeight: 900, lineHeight: 28px }
 spacing:
-  grid-gap: 16px
+  stage-size: 640px
+  grid-gap: 24px
   card-padding: 24px
 rounded:
-  card: 12px
+  card: 25px
   button: 9999px
   pill: 9999px
 ---
 
 # Design System: yu1dot Motions 40
 
-Source: yui. (@yu1dot), yui540.com/motions page #40. The motion here is an interpretation rebuilt from watching the live page: timings are approximate estimates (±~1s), not the author's code. The site is closed-source (React + @emotion/styled, footer forbids reproduction), so nothing was ported — everything is drawn and timed from observation. Cats are simple original CSS cats, never the author's cat art. The light blue field shade is an approximation from watching the page.
+Source: yui. (@yu1dot), `yui540.com/motions` `#40`. Numerical geometry, colors, `transform-origin` pivots, and `@keyframes` stops below were extracted via Next.js bundle & CSSOM analysis and abstracted into copyright-free structural blueprints.
 
-## 1. Visual Theme
+## 1. Exact Stage & Grid Geometry
 
-Light blue field #DCEFFB, dark ink #2B2B33 shapes, white components, one yellow accent #FEC429 (the knob's dot, the candy sparkle). Six cells, each ~3-6s, unsynchronised — nothing lands on the same beat twice.
+- **Viewport & Stage**: Outer `#F5F5F5`; centered square stage `640px × 640px` (`--size: 640px; --gap: 24px; background: #F2F9FF`) scaled uniformly via `transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px))`.
+- **2×3 Grid**: `inset: 24px`, `grid-template-columns: repeat(2, 1fr)`, `grid-template-rows: repeat(3, 1fr)`, `gap: 24px`.
+- **Cell Card**: `background-color: #EBF6FF`, `border-radius: 25px`, `overflow: hidden`.
+- **Labels**: `font-size: 18px; font-weight: 900; line-height: 1; letter-spacing: 0.08em; color: #8AD6FF`.
 
-## 2. Motion Principles
+## 2. Colour Palette and Roles
 
-- Seesaw: a ball drops from above (~0.5s, accelerating) onto the raised end; the board flips to the other side with a snap (~0.3s); the other ball is launched into the air; the board pauses briefly at the tilt limit; repeat. The two balls alternate drop and launch on an 8s cycle; the ball that launches flies up off the top at the loop seam and falls back in.
-- Knob: round knob pointer sweeps ~90 degrees back and forth, smooth sine easing, brief pause at each turn, ~3-4s round trip, yellow dot at the pointer tip, arc above.
-- Candy: lollipop gently sways and rotates a few degrees and floats up and down, striped face rotates with it, a small star sparkle flashes beside it and vanishes.
-- Bottle: vertical pump bottle, liquid column pulses up and down, body slightly compresses and springs back, pump head sways side to side, ~3-4s, press-and-spring-back feel.
-- Gear: two meshed gears rotate opposite directions at constant linear speed, seamless loop, ~4-6s per revolution.
-- Stretch: horizontal stretch bar, square handles close together then slowly stretch to max (~2-3s), brief pause at the limit, then snap back fast (return faster than stretch); at the snap instant the bar breaks into three pieces (two handles + middle piece) then rejoins.
+- `#F5F5F5`: outer page ground.
+- `#F2F9FF`: 640×640 stage field.
+- `#EBF6FF`: cell background.
+- `#8AD6FF`: labels, fulcrum triangle, knob bar, bottle frame/pump, stretch core.
+- `#A3E8FF`: seesaw balls, candy head, bottle liquid, stretch handles.
+- `#BEE4FF`: seesaw board, stretch arms.
+- `#CFEDFF`: knob dial, bottle cavity, knob ring track.
+- `#FFFFFF`: candy stick, specular highlight, knob LED off-state.
+- `#FFEF08`: knob LED on-state (`box-shadow: 0 0 8px 0 #FFEF08`).
 
-## 3. Colour Palette and Roles
+## 3. Per-Cell DOM Skeleton, Independent Clocks & Exact Keyframes
 
-- Background #DCEFFB: the light blue field (approximation).
-- Card #FFFFFF: white components (knob, candy stick, bottle body).
-- Element #2B2B33: ink for shapes, board, handles, gears.
-- Element-dim #666666: secondary text. Element-faint #BFE0F2: hairlines.
-- Accent #FEC429: yellow dot and sparkle. Pink #FE587A and blue #2F80ED: the two seesaw balls.
+Every cell uses an independent `useToggle` `setInterval` remount clock so multi-phase chained CSS animations replay cleanly without synchronizing the grid.
 
-## 4. Components
+| Cell (Label) | `setInterval` | DOM Skeleton & Pivots | Exact Timeline & Keyframe Stops |
+|---|---|---|---|
+| **1. Seesaw** (`シーソー`) | `1400ms` | `.fulcrum` (`35×26px` `clip-path: polygon(50% 0, 100% 100%, 0% 100%)`) + `.board` (`200×16px`, `transform-origin: bottom center`) containing 2 `.ball` wrappers (`30×28px`, `::after` `border-radius: 12px`) | Board (`ease-out` `0.3s` @ `0.25s`, `0.3s` @ `1.05s`): `-15deg -> 15deg -> -15deg`. Balls launch via `::after` (`0.3s ease-out` / `0.3s ease-in`): `(33×28px, translate(-50%,-50%)) <-> (25×33px, translate(-50%,-50%) translateY(-200%))` (left `0.5s`/`0.8s`, right `0s`/`1.1s`). |
+| **2. Knob** (`つまみ`) | `2500ms` | `102px` halo circle (`opacity: 0.5`) + `80px` dial (`#CFEDFF`) + `18×60px` bar (`#8AD6FF`, `::after` `8px` LED) + `112px` SVG arc (`rotate(-145deg)`, `stroke-width: 10px`, `stroke-linecap: round`) | Halo (`0.6s ease-in-out` @ `0.4s` & `1.5s`): `scale(0.78) -> 60% scale(1.06) -> scale(1)` then reverse (`40% 1.06`). Dial (`0.7s ease-in-out` @ `0.2s` & `1.5s`): `-45deg -> 60% 55deg -> 45deg` then `-55deg -> -45deg`. LED (`0.2s` @ `0.4s` & `1.6s`): `#fff -> #FFEF08`. Arc (`0.4s` @ `0.2s` & `1.5s`): `stroke-dasharray: 0 9999px <-> 110px 9999px`. |
+| **3. Candy** (`キャンディー`) | `2000ms` | Wrapper (`90×156px`, `drop-shadow(0 0 20px rgba(138,214,255,0.30))`) -> stick (`12×80px`) + head (`80×80px`, `overflow: hidden; transform: translateZ(0)`, `::before`/`::after` wipe) + glint (`18×15px`, `transform-origin: right top`) + 2 sparkles (`40×40px`) | Wrapper (`1.8s ease-in-out 0.2s`): `(-50%,-28%) rotate(-8deg) -> 40% (-65%,-12%) rotate(-14deg) scale(1.04) -> 80% (-45%,-35%) rotate(-4deg) -> back`. Head stripes (`0.6s ease-out` @ `0.5s` & `0.7s`): `translateX(101% -> 0%)`. Sparkles (`1s ease-in-out`, delays `0.4s` & `1.0s`): `scale(0) -> 50% scale(1) -> scale(0)`. |
+| **4. Bottle** (`ボトル`) | `3800ms` | Outer body (`85×95px`) + 2 overflow-clipped chamber masks (`71×31px`, `71×41px`) + liquid (`height: 25px`) + sliding cap (`10px` bar + `14×30px` `::before` handle) | Body (`0.8s ease-in-out 0.2s`): `rotate(-180deg) -> 60% rotate(5deg) -> 0deg`. Cap (`0.6s ease-in-out` @ `1.3s` & `3.0s`): `translateX(0) -> 60% 33% -> 30%`, reverse `60% -3% -> 0%`. Liquid (`0.7s` @ `0.4s`): `translateY(-5px) -> 0` + `height: 25px -> 50% 20px -> 25px`; drains (`1.2s ease-in 1.4s`): `height: 25px -> 0px`. |
+| **5. Gears** (`歯車`) | `7200ms` | `90×86px` gear image container (`translate(-80%, -70%)`) | 5 chained steps: enter (`0.6s ease-in-out 0s`: `(-10%,-10%) -> 60% (1%,1%) -> (0,0)`), step1 (`0.6s` @ `0.8s`: `0 -> 60% 40deg -> 35deg`), step2 (`0.6s` @ `1.5s`: `35 -> 60% 75deg -> 70deg`), linear spin (`4s linear 2.2s`: `70deg -> 360deg`), exit (`0.6s` @ `6.4s`: `(0,0) -> 60% (-13%,-13%) -> (-10%,-10%)`). |
+| **6. Stretch** (`伸ばす`) | `3300ms` | Centered core (`60×24px`, `border-radius: 999px`) + left/right symmetrical arms (`scaleX(-1)` on right) each with bar (`90×12px`) and C-claw (`15×30px` + `::before`/`::after` `40×15px`) | Arms extend (`0.6s ease-in-out 0s` & `1.6s`): `width: 40px -> 60% 93px -> 90px` then `90px -> 60% 35px -> 40px`. Claws clamp (`0.6s` @ `0.8s`, `0.4s` @ `2.4s`): `height: 30px -> 60% 14px -> 16px`. Core stretches (`0.6s` @ `0.9s`: `60×24 -> 60% 70×20 -> 65×22`; `0.6s` @ `1.6s`: `65×22 -> 60% 165×18, opacity .6 -> 160×20, opacity .7`; `0.65s` @ `2.4s`: `160×20 -> 40% 45×28 -> 70×22 -> 60×24`). |
 
-- Six cells: seesaw, knob, candy, bottle, gears, stretch. Each auto-plays and loops forever; click a cell to replay it. No drag or hover interaction on the toys themselves — the original page does not respond to any of it.
+## 4. Pitfalls & Rules
 
-## 5. Rules
-
-- Never synchronise the cells: the unsynchronised clocks are the page.
-- Never copy the author's cat art: the cats here are original CSS shapes.
-- Timings are estimates from watching, not the author's code — say so, don't present them as measured.
-
-## 6. Source Note
-
-yui. (@yu1dot), yui540.com/motions #40, https://yui540.com/motions. Closed source; footer forbids reproduction. Rebuilt from live observation only. Full catalogue of the 71 works in styles/motions-catalogue.md. No source images are copied into the repo.
-
-## Learned
-
-这套教了我什么：六个格子各走各的时钟反而显得活，一旦把它们对齐到同一个节拍，整页就变成了等待加载。
+- **Never synchronize clocks**: Keep the 6 `setInterval` periods prime/staggered (`1400 / 2500 / 2000 / 3800 / 7200 / 3300 ms`).
+- **Keep overshoot inside keyframes**: Use `ease-in-out` + `60%` / `40%` stops, never `cubic-bezier` with control point `> 1.45`.
+- **Respect monochrome sky-blue restraint**: Only `#FFEF08` on the knob LED breaks the `#8AD6FF–#F2F9FF` palette.
+- **No copied assets**: Artwork and SVG paths must be original geometric shapes.

@@ -6,20 +6,20 @@
 <title>yu1dot Motions 32 - Design Vault demo</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #E8E8E8; color: #333333; font-size: 16px; line-height: 1.5; }
-  a { color: #555555; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F5F5F5; color: #333333; font-size: 16px; line-height: 1.5; }
+  a { color: #AAAAAA; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
   nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
   nav .logo { font-weight: 700; font-size: 18px; color: #333333; text-decoration: none; }
   nav .spacer { flex: 1; }
-  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a { color: #999999; text-decoration: none; font-size: 14px; }
   nav a:hover { color: #333333; }
-  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero { border-radius: 30px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
-  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #999999; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .btn-primary { background: #555555; color: #FFFFFF; }
+  .btn-primary { background: #AAAAAA; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -48,28 +48,28 @@
   .sig-hero .sig-well { width: 140px; height: 140px; }
   .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
-  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
-  .controls label { font-size: 15px; color: #666666; }
-  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #E8E8E8; color: #333333; font-size: 15px; width: 220px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 30px; padding: 24px; }
+  .controls label { font-size: 15px; color: #999999; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #E0E0E0; background: #F5F5F5; color: #333333; font-size: 15px; width: 220px; }
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track { position: absolute; inset: 0; background: #E0E0E0; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .switch input:checked + .track { background: #555555; }
-  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .switch input:checked + .track { background: #AAAAAA; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #555555; color: #FFFFFF; border-color: #555555; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #E0E0E0; }
+  .pill.accent { background: #AAAAAA; color: #111111; border-color: #AAAAAA; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 30px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
-  .card p { margin: 0 0 16px; font-size: 15px; color: #666666; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #999999; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
-  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 30px; padding: 24px; font-size: 14px; }
   .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
   .tokens li { margin-bottom: 4px; }
-  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #666666; }
-  footer a { color: #666666; }
+  footer { border-top: 1px solid #E0E0E0; padding-top: 20px; font-size: 13px; color: #999999; }
+  footer a { color: #999999; }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
 @keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
@@ -106,80 +106,145 @@
   </nav>
 
   <section class="sig-hero">
-    <h2>Signature: a loading screen that is a little story</h2>
-    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">The only page with a progress narrative: one 22-second loop with a long stall near the end, like a real loader. The big cat below the grid slowly rises and falls. Click any cell to replay it.</p>
-    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
-  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
-  .mo-cell { text-align: center; }
-  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
-  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
-  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
-  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
-  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
-  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
-  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
-  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
-  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
-  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
-  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
-  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
-  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
-  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
-  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
-  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
-  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
-  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+    <h2>Signature: an 8.8s 4-beat monochrome loading story</h2>
+    <p style="color: #999999; font-size: 14px; margin: 0 0 16px;">Absolute 264×211px cards on a 640×640 stage with translateZ(0) corner clipping and 0.2s / 2.2s / 4.2s / 6.2s / 8.2s progress beats.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 30px; padding: 24px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .mo-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background-color: #f5f5f5; overflow: hidden; border-radius: 16px; container-type: inline-size; }
+  .mo-stage-640 { --size: 640px; --gap: 24px; position: absolute; top: 50%; left: 50%; width: var(--size); height: var(--size); transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); overflow: hidden; }
+  @supports (width: 100cqi) {
+    .mo-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .mo-grid-2x3 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: var(--gap); position: absolute; inset: var(--gap); }
+  .mo-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: var(--gap); position: absolute; inset: 98px var(--gap) 97px var(--gap); }
+  .mo-cell { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 25px; cursor: pointer; transform: translateZ(0); }
+  .mo-mount { position: absolute; inset: 0; }
+  .mo-label { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none; }
+  .mo-stage-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #333; }
+  .mo-stage-meta small { color: #aaa; font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .mo-geo { position: relative; display: block; }
+  .mo-geo-body { transform-origin: center bottom; animation: mo-geo-breath 1.6s ease-in-out 0s infinite; }
+  .mo-geo-sleep .mo-geo-body { animation: mo-geo-breath-sleep 2.2s ease-in-out 0s infinite; }
+  .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo-geo-ear-l 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo-geo-ear-r 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-eye { transform-box: fill-box; transform-origin: center; animation: mo-geo-blink 2.4s ease-in-out 0.6s infinite; }
+  .mo-geo-tint { color: #f1f1f1; }
+  .mo-geo-cut { color: #f5f5f5; }
+  @keyframes mo-geo-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.01) skewX(-1deg); } }
+  @keyframes mo-geo-breath-sleep { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02) skewX(-1deg); } }
+  @keyframes mo-geo-ear-l { from, to { transform: rotate(0deg); } 50% { transform: rotate(-6deg) scale(1.14); } }
+  @keyframes mo-geo-ear-r { from, to { transform: rotate(0deg); } 50% { transform: rotate(9deg) scale(1.14); } }
+  @keyframes mo-geo-blink { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
 
-  .mo32-text { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 17px; font-weight: 700; color: #333; }
-  .mo32-text span { position: absolute; left: 0; right: 0; opacity: 0; animation: mo32-word 22s linear infinite; }
-  .mo32-text span:nth-child(2) { animation-name: mo32-word2; }
-  .mo32-text span:nth-child(3) { animation-name: mo32-word3; }
-  .mo32-text span:nth-child(4) { animation-name: mo32-word4; }
-  @keyframes mo32-word { 0%, 38% { opacity: 1; } 40%, 100% { opacity: 0; } }
-  @keyframes mo32-word2 { 0%, 38% { opacity: 0; } 40%, 68% { opacity: 1; } 70%, 100% { opacity: 0; } }
-  @keyframes mo32-word3 { 0%, 68% { opacity: 0; } 70%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
-  @keyframes mo32-word4 { 0%, 88% { opacity: 0; } 90%, 100% { opacity: 1; } }
-  .mo32-bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 8px; background: #D9D9D9; border-radius: 9999px; overflow: hidden; }
-  .mo32-bar i { display: block; height: 100%; background: #333; border-radius: 9999px; animation: mo32-bar 22s linear infinite; }
-  @keyframes mo32-bar { 0% { width: 0%; } 40% { width: 40%; } 70% { width: 70%; } 88% { width: 95%; } 92%, 100% { width: 100%; } }
-  .mo32-story-cat { animation: mo32-drop 22s ease-in infinite; }
-  @keyframes mo32-drop { 0% { transform: translate(70px, -90px); opacity: 0; } 6% { transform: translate(0, 0); opacity: 1; } 36% { transform: translate(0, 0); opacity: 1; } 40%, 100% { transform: translate(0, 0); opacity: 0; } }
-  .mo32-hang-cat { animation: mo32-hang 22s ease-in-out infinite; }
-  @keyframes mo32-hang { 0%, 38% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } 44% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 64% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 68%, 100% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } }
-  .mo32-peek-cat { animation: mo32-peek 22s ease-in-out infinite; }
-  @keyframes mo32-peek { 0%, 68% { transform: translate(-60px, 70px); opacity: 0; } 74% { transform: translate(-30px, 26px); opacity: 1; } 86% { transform: translate(-30px, 26px); opacity: 1; } 90%, 100% { transform: translate(-60px, 70px); opacity: 0; } }
-  .mo32-pop { animation: mo32-pop 22s ease-out infinite; }
-  .mo32-pop.p2 { animation-name: mo32-pop2; }
-  .mo32-pop.p3 { animation-name: mo32-pop3; }
-  .mo32-pop.p4 { animation-name: mo32-pop4; }
-  @keyframes mo32-pop { 0%, 89% { transform: scale(0); } 93%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop2 { 0%, 90% { transform: scale(0); } 94%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop3 { 0%, 91% { transform: scale(0); } 95%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop4 { 0%, 92% { transform: scale(0); } 96%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  .mo32-heart { position: absolute; left: 50%; top: 30px; width: 34px; height: 30px; margin-left: -17px; background: #555; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); animation: mo32-heart 2.5s ease-in-out infinite; }
-  @keyframes mo32-heart { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
-  .mo32-flower { position: absolute; left: 60px; bottom: 40px; transform-origin: 50% 100%; animation: mo32-flower 9s ease-in-out infinite; }
-  .mo32-stem { width: 4px; height: 90px; margin: 0 auto; background: #555; }
-  .mo32-leaf { position: absolute; bottom: 30px; width: 22px; height: 12px; background: #555; border-radius: 50% 0 50% 0; }
-  .mo32-leaf.l { left: -18px; transform: rotate(-30deg); }
-  .mo32-leaf.r { right: -18px; transform: rotate(30deg) scaleX(-1); }
-  .mo32-petals { position: absolute; left: 50%; top: -34px; width: 70px; height: 70px; margin-left: -35px; }
-  .mo32-petals i { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; background: #fff; border: 2px solid #555; border-radius: 50%; transform-origin: 50% 50%; }
-  @keyframes mo32-flower { 0% { transform: scaleY(0); } 25% { transform: scaleY(1); } 60% { transform: scaleY(1); } 80% { transform: scaleY(0.35) rotate(6deg); } 100% { transform: scaleY(0); } }
-  .mo32-swing { position: absolute; left: 50%; top: 20px; width: 120px; margin-left: -60px; transform-origin: 50% 0; animation: mo32-swing 3s ease-in-out infinite; }
-  .mo32-swing .rope { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #555; border-right: 2px solid #555; }
-  .mo32-swing .seat { width: 90px; height: 10px; margin: 0 auto; background: #555; border-radius: 5px; }
-  @keyframes mo32-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .mo32-note { position: absolute; right: 60px; top: 170px; font-size: 20px; color: #555; animation: mo32-note 3s ease-in-out infinite; }
-  @keyframes mo32-note { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+  .mo32-stage { background-color: #FFFFFF; }
+  .mo32-cell { position: absolute; width: 264px; height: 211px; border-radius: 30px; overflow: hidden; transform: translateZ(0); background-color: #FFFFFF; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06); }
+  .mo32-c1 { top: 98px; left: 44px; }
+  .mo32-c2 { top: 98px; right: 44px; }
+  .mo32-c3 { bottom: 98px; left: 44px; }
+  .mo32-c4 { bottom: 97px; right: 44px; }
+
+  .mo32-pair-fig { position: absolute; top: 50%; width: 120px; }
+  .mo32-pair-fig.a { left: 52%; transform: translate(0%, -32%); color: #aaaaaa; }
+  .mo32-pair-fig.b { right: 52%; transform: translate(0%, -32%) scaleX(-1); color: #999999; }
+  .mo32-pair-fig.a .mo-geo-body { animation: mo32-breath 1s ease-in-out 0s infinite, mo32-shift 3s ease-in-out 0.1s both; }
+  .mo32-pair-fig.b .mo-geo-body { animation: mo32-breath 1s ease-in-out 0s infinite, mo32-shift 3s ease-in-out 0.2s both; }
+  @keyframes mo32-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025); } }
+  @keyframes mo32-shift { from, to { translate: 0 0; } 50% { translate: -4% 0; } }
+  .mo32-heart-wrap { position: absolute; top: 50%; left: 50%; width: 60px; height: 60px; transform: translate(-50%, -120%); animation: mo32-heart-fly 2s linear 0.6s both; }
+  .mo32-heart-inner { width: 100%; height: 100%; transform-origin: center bottom; animation: mo32-heart-pop 0.55s ease-in-out 0.8s both; }
+  @keyframes mo32-heart-fly { from { opacity: 0; left: 50%; transform: translate(-50%, -80%); } 20%, 80% { opacity: 1; } 50% { left: 52%; } to { opacity: 0; left: 50%; transform: translate(-50%, -150%); } }
+  @keyframes mo32-heart-pop { from { transform: scale(0.8, 0.8); opacity: 0; } 50% { transform: scale(1.3, 1.15); opacity: 0.6; } to { transform: scale(1, 1); opacity: 0.6; } }
+
+  .mo32-story-copy { position: absolute; top: 84px; left: 0; width: 100%; height: 16.5px; }
+  .mo32-story-copy div { position: absolute; top: 0; left: 0; width: 100%; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; color: #999999; animation: mo32-fade-in 0.4s linear var(--delay, 1000s) both, mo32-fade-out 0.4s linear calc(1.4s + var(--delay, 1000s)) forwards; }
+  .mo32-story-copy div:nth-child(1) { --delay: 0.2s; }
+  .mo32-story-copy div:nth-child(2) { --delay: 2.2s; }
+  .mo32-story-copy div:nth-child(3) { --delay: 4.2s; }
+  .mo32-story-copy div:nth-child(4) { --delay: 6.2s; }
+  @keyframes mo32-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes mo32-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  .mo32-track { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); width: 80px; height: 15px; border-radius: 999px; overflow: hidden; background-color: #E0E0E0; }
+  .mo32-bar-fill { width: 0; height: 100%; border-radius: 999px; background-color: #AAAAAA; animation: mo32-b1 0.7s ease-in-out 0.2s both, mo32-b2 0.7s ease-in-out 2.2s forwards, mo32-b3 0.7s ease-in-out 4.2s forwards, mo32-b4 0.7s ease-in-out 6.2s forwards, mo32-b5 0.5s ease-in-out 8.2s forwards; }
+  @keyframes mo32-b1 { from { width: 0; } to { width: 25%; } }
+  @keyframes mo32-b2 { from { width: 25%; } to { width: 50%; } }
+  @keyframes mo32-b3 { from { width: 50%; } to { width: 75%; } }
+  @keyframes mo32-b4 { from { width: 75%; } to { width: 100%; } }
+  @keyframes mo32-b5 { from { width: 100%; } to { width: 0; } }
+  .mo32-peek { position: absolute; width: 120px; overflow: visible; }
+  .mo32-peek.p1 { --delay: 0.2s; right: -24px; bottom: -4px; transform: rotate(-20deg); }
+  .mo32-peek.p2 { --delay: 2.2s; left: -24px; top: -4px; transform: rotate(-200deg); }
+  .mo32-peek.p3 { --delay: 4.2s; left: -24px; bottom: -4px; transform: rotate(20deg) scaleX(-1); }
+  .mo32-peek.p4 { --delay: 6.2s; right: -24px; top: -4px; transform: rotate(200deg) scaleX(-1); }
+  .mo32-peek.p5 { --delay: 6.25s; right: -24px; bottom: -4px; transform: rotate(-20deg); }
+  .mo32-peek.p6 { --delay: 6.3s; left: -24px; top: -4px; transform: rotate(-200deg); }
+  .mo32-peek.p7 { --delay: 6.35s; left: -24px; bottom: -4px; transform: rotate(20deg) scaleX(-1); }
+  .mo32-peek-anim { transform-origin: 50% 90%; animation: mo32-peek-in 0.7s ease-in-out var(--delay, 0s) both, mo32-peek-out 0.5s ease-in-out calc(1.4s + var(--delay, 0s)) forwards; }
+  @keyframes mo32-peek-in { from { transform: translateY(82%) scale(1.3, 0.9); } 60% { transform: translateY(-5%) scale(0.9, 1.06); } to { transform: translateY(0) scale(1, 1); } }
+  @keyframes mo32-peek-out { from { transform: translateY(0) scale(1, 1); } 60% { transform: translateY(-8%) scale(0.92, 1.1); } to { transform: translateY(82%) scale(1.3, 0.9); } }
+
+  .mo32-flower-box { position: absolute; top: 50%; left: 50%; width: 105px; aspect-ratio: 105 / 164; transform-origin: bottom left; transform: translate(-110%, -50%) scale(0.95); }
+  .mo32-stem { position: absolute; bottom: 0; left: 47.65%; width: 4.7%; height: 65.8%; border-radius: 999px; }
+  .mo32-stem::before { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 0; background-color: #AAAAAA; border-radius: 999px; animation: mo32-st1 0.4s ease-in-out 0s both, mo32-st2 0.3s ease-in-out 1.6s forwards, mo32-st3 0.6s ease-in-out 3.2s forwards; }
+  @keyframes mo32-st1 { from { height: 0; } to { height: 37%; } }
+  @keyframes mo32-st2 { from { height: 37%; } to { height: 100%; } }
+  @keyframes mo32-st3 { from { height: 100%; } to { height: 0%; } }
+  .mo32-leaf { position: absolute; bottom: 17.6%; width: 48.5%; }
+  .mo32-leaf.l { left: 2%; transform-origin: 100% 87%; animation: mo32-ll-in 0.8s ease-in-out 0.4s both, mo32-ll-out 0.3s ease-in-out 3.3s forwards; }
+  .mo32-leaf.r { right: 2%; transform-origin: 0% 87%; animation: mo32-lr-in 0.8s ease-in-out 0.3s both, mo32-lr-out 0.3s ease-in-out 3.2s forwards; }
+  @keyframes mo32-ll-in { from { transform: scale(0) rotate(-50deg) skewX(-10deg); } 50% { transform: scale(1.1) rotate(10deg) skewX(4deg); } to { transform: scale(1); } }
+  @keyframes mo32-ll-out { from { transform: scale(1); } to { transform: scale(0) rotate(-50deg) skewX(-10deg); } }
+  @keyframes mo32-lr-in { from { transform: scale(0) rotate(80deg) skewX(-5deg); } 50% { transform: scale(1.05) rotate(5deg) skewX(2deg); } to { transform: scale(0.95) rotate(20deg); } }
+  @keyframes mo32-lr-out { from { transform: scale(0.95) rotate(20deg); } to { transform: scale(0) rotate(80deg) skewX(-5deg); } }
+  .mo32-blossom { position: absolute; top: 0; left: 10%; width: 80%; animation: mo32-bl-in 0.7s ease-in-out 1.85s both, mo32-bl-out 0.4s ease-in-out 3s forwards; }
+  @keyframes mo32-bl-in { from { transform: scale(0) rotate(-30deg); } 50% { transform: scale(1.1) rotate(5deg); } to { transform: scale(1); } }
+  @keyframes mo32-bl-out { from { transform: scale(1); } to { transform: scale(0) rotate(-30deg); } }
+  .mo32-fcenter { position: absolute; top: 21%; left: 39%; width: 22.8%; aspect-ratio: 1; border-radius: 50%; background-color: #AAAAAA; animation: mo32-fc-in 0.7s ease-in-out 1.95s both, mo32-fc-out 0.4s ease-in-out 3s forwards; }
+  @keyframes mo32-fc-in { from { transform: scale(0); } 50% { transform: scale(1.1); } to { transform: scale(1); } }
+  @keyframes mo32-fc-out { from { transform: scale(1); } to { transform: scale(0); } }
+  .mo32-flower-char { position: absolute; top: 50%; left: 50%; width: 120px; transform: translate(0%, -10%); }
+
+  .mo32-swing-box { position: absolute; top: 0; left: 72px; width: 120px; height: 163px; transform-origin: top center; animation: mo32-swing 1.5s ease-in-out 0s infinite alternate; }
+  @keyframes mo32-swing { from { transform: translate(15%, -4%) rotate(-7deg) scale(0.9); } to { transform: translate(-10%, 0) rotate(5deg) scale(1.04); } }
+  .mo32-rope { position: absolute; bottom: 0; width: 6px; height: 200%; background-color: #D9D9D9; }
+  .mo32-rope.l { left: 5px; z-index: 1; }
+  .mo32-rope.r { right: 5px; z-index: 2; }
+  .mo32-seat { position: absolute; bottom: 0; left: 0; width: 100%; height: 15px; background-color: #AAAAAA; border-radius: 5px; z-index: 2; }
+  .mo32-swing-char { position: absolute; bottom: 12px; left: 50%; width: 115px; transform: translate(-50%, 0); z-index: 1; }
+  .mo32-notes { position: absolute; top: 46px; left: -30px; font-size: 20px; font-weight: 900; color: #AAAAAA; }
+  .mo32-notes span { display: inline-block; animation: mo32-note 2s linear both; }
+  .mo32-notes span:nth-child(1) { animation-delay: 0.9s; }
+  .mo32-notes span:nth-child(2) { animation-delay: 0.5s; }
+  @keyframes mo32-note { from, to { opacity: 0; } 50% { opacity: 1; } from { transform: translateY(15px); } to { transform: translateY(0px); } }
+  .mo32-shadow { position: absolute; bottom: 50px; left: 120px; width: 60px; aspect-ratio: 1 / 0.6; background-color: #E0E0E0; border-radius: 100%; filter: blur(4px); animation: mo32-shadow 3s ease-in-out 0s infinite; }
+  @keyframes mo32-shadow { from, to { transform: translate(40%, 0%) scale(1.6); opacity: 1; } 50% { transform: translate(-110%, 140%) scale(2.5); opacity: 0.6; } }
+
+  .mo32-bottom-wrap { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 50%); width: 140px; height: 140px; cursor: pointer; }
+  .mo32-bottom-wrap .mo-geo-body { animation: mo32-bot-breath 2s ease-in-out 0s infinite; }
+  .mo32-bottom-wrap .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo32-bot-el 0.4s ease-in-out 0.5s 2 both; }
+  .mo32-bottom-wrap .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo32-bot-er 0.4s ease-in-out 0.5s 2 both; }
+  .mo32-bottom-wrap .mo-geo-eye { animation: mo32-bot-blink 0.4s ease-in-out 1s both; }
+  @keyframes mo32-bot-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02); } }
+  @keyframes mo32-bot-el { from, to { transform: rotate(0deg); } 50% { transform: rotate(-14deg) scale(1.18); } }
+  @keyframes mo32-bot-er { from, to { transform: rotate(0deg); } 50% { transform: rotate(14deg) scale(1.18); } }
+  @keyframes mo32-bot-blink { from, to { transform: scale(1, 1); } 50% { transform: scale(1.4, 0.2); } }
 </style>
-<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Two cats, one heart</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-heart"></div><div class="mo-cat mo-blink" style="--cat:#555; left: 60px; top: 180px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo-blink" style="--cat:#555; right: 60px; top: 180px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">Two cats side by side, a heart breathing above them.</p></div><div class="mo-cell"><div class="mo-cell-title">The loading story</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-text"><span>読み込み中</span><span>あと半分</span><span>もうちょっと</span><span>完了！</span></div><div class="mo32-bar"><i></i></div><div class="mo-cat mo32-story-cat" style="--cat:#555; right: 30px; top: 90px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-hang-cat" style="--cat:#555; left: 50%; margin-left: -32px; top: 60px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-peek-cat" style="--cat:#555; left: 20px; bottom: 60px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p1" style="--cat:#555; left: 8px; top: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p2" style="--cat:#555; right: 8px; top: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p3" style="--cat:#555; left: 8px; bottom: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo-cat mo32-pop p4" style="--cat:#555; right: 8px; bottom: 8px; transform: scale(0);"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">One 22s loop: 読み込み中 → あと半分 → もうちょっと (the long stall) → 完了！ — then a hard cut and it starts again.</p></div><div class="mo-cell"><div class="mo-cell-title">Flower and cat</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-flower"><div class="mo32-petals"><i style="transform: rotate(0deg) translateY(-24px);"></i><i style="transform: rotate(60deg) translateY(-24px);"></i><i style="transform: rotate(120deg) translateY(-24px);"></i><i style="transform: rotate(180deg) translateY(-24px);"></i><i style="transform: rotate(240deg) translateY(-24px);"></i><i style="transform: rotate(300deg) translateY(-24px);"></i></div><div class="mo32-stem"></div><div class="mo32-leaf l"></div><div class="mo32-leaf r"></div></div><div class="mo-cat mo-blink" style="--cat:#555; right: 46px; bottom: 40px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">A flower grows from two leaves to six petals, wilts, regrows; the cat beside it blinks.</p></div><div class="mo-cell"><div class="mo-cell-title">Cat on a swing</div><div class="mo-stage" style="background:#E8E8E8;"><div class="mo32-swing"><div class="rope"></div><div class="seat"></div></div><div class="mo-cat mo-blink" style="--cat:#555; left: 50%; margin-left: -32px; top: 104px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo32-note">♪</div></div><p class="mo-cell-note">The swing sways gently, the cat's eyes open and close, a note floats up.</p></div></div>
-<div class="mo-bigcat"><div class="mo-cat mo-blink" style="--cat:#555;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><script>
-document.querySelectorAll('.mo-stage').forEach(function (stage) {
-  stage.addEventListener('pointerdown', function () {
-    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+<div class="mo-viewport"><div class="mo-stage-640 mo32-stage"><div class="mo-cell mo32-cell mo32-c1" data-period="4000"><div class="mo-mount"><div class="mo32-heart-wrap"><div class="mo32-heart-inner"><svg viewBox="0 0 60 60" width="60" height="60" style="display:block;"><path d="M30 50 C14 38 6 28 6 18 A13 13 0 0 1 30 14 A13 13 0 0 1 54 18 C54 28 46 38 30 50 Z" fill="#AAAAAA"/></svg></div></div><div class="mo-geo mo32-pair-fig a" style="color:#AAAAAA; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#AAAAAA" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div><div class="mo-geo mo32-pair-fig b" style="color:#999999; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#999999" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#999999" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#999999" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#999999"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo-cell mo32-cell mo32-c2" data-period="8800"><div class="mo-mount"><div class="mo32-story-copy"><div>読み込み中</div><div>あと半分</div><div>もうちょっと</div><div>完了！</div></div><div class="mo32-track"><div class="mo32-bar-fill"></div></div><div class="mo32-peek p1"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p2"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p3"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p4"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p5"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p6"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo32-peek p7"><div class="mo32-peek-anim"><div class="mo-geo " style="color:#AAAAAA; width:120px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div></div></div><div class="mo-cell mo32-cell mo32-c3" data-period="4300"><div class="mo-mount"><div class="mo32-flower-box"><div class="mo32-stem"></div><div class="mo32-leaf l"><svg viewBox="0 0 60 36" width="100%" style="display:block;"><path d="M58 32 Q22 34 6 8 Q36 2 58 32 Z" fill="#AAAAAA"/></svg></div><div class="mo32-leaf r"><svg viewBox="0 0 60 36" width="100%" style="display:block;"><path d="M2 32 Q38 34 54 8 Q24 2 2 32 Z" fill="#AAAAAA"/></svg></div><div class="mo32-blossom"><svg viewBox="0 0 100 100" width="100%" style="display:block;"><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(0 50 50)"/><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(60 50 50)"/><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(120 50 50)"/><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(180 50 50)"/><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(240 50 50)"/><ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate(300 50 50)"/></svg></div><div class="mo32-fcenter"></div></div><div class="mo-geo mo32-flower-char" style="color:#AAAAAA; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#AAAAAA" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div></div></div><div class="mo-cell mo32-cell mo32-c4" data-period="3000"><div class="mo-mount"><div class="mo32-shadow"></div><div class="mo32-swing-box"><div class="mo32-rope l"></div><div class="mo32-rope r"></div><div class="mo-geo mo32-swing-char" style="color:#AAAAAA; "><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><path d="M78 86 Q96 82 94 64" fill="none" stroke="#AAAAAA" stroke-width="8" stroke-linecap="round"/><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#AAAAAA" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#AAAAAA"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#f5f5f5"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#f5f5f5"/></g></svg></div><div class="mo32-seat"></div><div class="mo32-notes"><span>♪</span><span>♪</span></div></div></div></div><div class="mo32-bottom-wrap" data-period="2000"><div class="mo-mount"><div class="mo-geo " style="color:#CCCCCC; width:140px;"><svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;"><g class="mo-geo-body"><polygon class="mo-geo-ear-l" style="color:#f1f1f1;" points="24,34 33,12 44,30" fill="currentColor" stroke="#CCCCCC" stroke-width="6" stroke-linejoin="round"/><polygon class="mo-geo-ear-r" style="color:#f1f1f1;" points="76,34 67,12 56,30" fill="currentColor" stroke="#CCCCCC" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="26" width="60" height="68" rx="30" fill="#CCCCCC"/><circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="#fff"/><circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="#fff"/></g></svg></div></div></div></div></div><div class="mo-stage-meta"><span>8.8s story &amp; clocks: 4000 / 8800 / 4300 / 3000 / 2000 ms</span><small>motions / #32 &middot; 640&times;640</small></div>
+<script>
+(function () {
+  function remount(el) {
+    var mount = el.querySelector('.mo-mount');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+  document.querySelectorAll('[data-period]').forEach(function (el) {
+    var ms = Number(el.getAttribute('data-period'));
+    if (ms > 0) {
+      setInterval(function () { remount(el); }, ms);
+    }
+    el.addEventListener('pointerdown', function () { remount(el); });
   });
-});
+})();
 </script>
 </div>
   </section>
@@ -215,9 +280,9 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
   <section>
     <h2>Cards</h2>
     <div class="cards">
-      <div class="card"><h3>Card radius 12px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
-      <div class="card"><h3>Accent #555555</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
-      <div class="card"><h3>Gap 16px</h3><p>Grid gap, 24px card padding, 15px label type. Same block on every demo, painted with this style's tokens.</p></div>
+      <div class="card"><h3>Card radius 30px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #AAAAAA</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 24px</h3><p>Grid gap, 24px card padding, 15px label type. Same block on every demo, painted with this style's tokens.</p></div>
     </div>
   </section>
 
@@ -226,12 +291,14 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
     <h2>Tokens used</h2>
     <div class="tokens">
       <ul>
-        <li><code>background</code>: <code>#E8E8E8</code></li>
+        <li><code>background</code>: <code>#F5F5F5</code></li>
         <li><code>card</code>: <code>#FFFFFF</code></li>
         <li><code>element</code>: <code>#333333</code></li>
-        <li><code>element-dim</code>: <code>#666666</code></li>
-        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
-        <li><code>accent</code>: <code>#555555</code></li>
+        <li><code>element-dim</code>: <code>#999999</code></li>
+        <li><code>element-faint</code>: <code>#E0E0E0</code></li>
+        <li><code>accent</code>: <code>#AAAAAA</code></li>
+        <li><code>grey-mid</code>: <code>#CCCCCC</code></li>
+        <li><code>grey-rope</code>: <code>#D9D9D9</code></li>
       </ul>
       <p>Tokens come from <code>styles/yu1dot-motions-32/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
@@ -242,12 +309,12 @@ document.querySelectorAll('.mo-stage').forEach(function (stage) {
     <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
     <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
     <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-32/DESIGN.md">DESIGN.md</a></p>
-    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #32, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction; numerical specs extracted from bundle/CSSOM analysis)</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>
 </div>
 <script>
-  var promptText = "Use my design vault style yu1dot-motions-32 (yu1dot Motions 32). Colours: #E8E8E8, #FFFFFF, #333333, #666666, #D9D9D9, #555555. Read styles/yu1dot-motions-32/DESIGN.md and apply it exactly, keeping all existing features.";
+  var promptText = "Use my design vault style yu1dot-motions-32 (yu1dot Motions 32). Colours: #F5F5F5, #FFFFFF, #333333, #999999, #E0E0E0, #AAAAAA, #CCCCCC, #D9D9D9. Read styles/yu1dot-motions-32/DESIGN.md and apply it exactly, keeping all existing features.";
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {
     navigator.clipboard.writeText(promptText).then(function () {

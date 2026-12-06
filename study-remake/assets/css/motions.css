@@ -1,0 +1,346 @@
+/* ==========================================================================
+   motions.css — 「ねこのモーション」演示页
+   2×2 灰色小方塊 + 單色小貓循環動效，整頁像一張貼紙紙張
+   ========================================================================== */
+
+body.lab-page{background:#f4f4f4;}
+
+.motions{
+  display:grid;
+  justify-items:center;
+  row-gap:28px;
+  padding:calc(var(--header-h) + 48px) 16px 72px;
+}
+
+/* ---------------------------------------------------------------- sheet */
+.sheet{
+  position:relative;
+  display:grid;
+  row-gap:20px;
+  width:min(560px, 100%);
+  padding:40px 32px 0;
+  background:#fff;
+  overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.03);
+}
+
+.sheet-logo{
+  display:block;
+  width:150px;
+  height:auto;
+  margin:0 auto;
+  color:#333;
+}
+.sheet-logo path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;}
+.sheet-logo circle{fill:currentColor;}
+
+.sheet-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+}
+
+/* ---------------------------------------------------------------- tiles */
+.tile{
+  position:relative;
+  aspect-ratio:1;
+  border-radius:16px;
+  background:#f2f2f2;
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+}
+.tile-cap{
+  position:absolute;
+  left:12px;
+  bottom:10px;
+  z-index:2;
+  font-size:9px;
+  font-weight:400;
+  letter-spacing:.1em;
+  color:#a6a6a6;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .25s var(--ease-out), transform .25s var(--ease-out);
+}
+.tile:hover .tile-cap{opacity:1;transform:none;}
+
+/* 貓的基礎造型 */
+.cat{
+  width:56%;
+  height:auto;
+  color:#b9b9b9;
+  overflow:visible;
+}
+.cat--sm{width:40%;}
+
+/* 讓耳朵/尾巴可以獨立動 */
+.cat-body{fill:currentColor;}
+.cat-eye{fill:#fff;}
+.cat-mouth{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;}
+.cat-tail{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;}
+.cat-whisker{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.75;}
+
+/* ------------------------------------------------- 01 兩隻貓一起跳舞 */
+.t-dance .dance{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+}
+.t-dance .cat{width:44%;}
+.t-dance .cat{animation:catBob 1.1s ease-in-out infinite;}
+.t-dance .cat:nth-child(2){animation-delay:.32s;}
+@keyframes catBob{
+  0%,100%{transform:translateY(0) scale(1, 1);}
+  30%{transform:translateY(-7px) scale(.97, 1.04);}
+  60%{transform:translateY(0) scale(1.04, .96);}
+}
+
+/* ---------------------------------------------------- 02 從邊角探出頭 */
+.t-peek .peeker{
+  position:absolute;
+  top:-10px;
+  right:5%;
+  width:54%;
+  animation:peekDown 2.6s cubic-bezier(.2,.8,.2,1) infinite;
+}
+@keyframes peekDown{
+  0%,52%,100%{transform:translateY(-42%) rotate(5deg);}
+  68%,86%{transform:translateY(6%) rotate(0deg);}
+}
+.t-peek .dash{
+  position:absolute;
+  top:46%;left:22%;
+  width:34%;height:7px;
+  border-radius:999px;
+  background:#c9c9c9;
+  animation:dashSlide 2.6s ease-in-out infinite;
+}
+@keyframes dashSlide{
+  0%,100%{transform:translateX(-14%) scaleX(.72);}
+  65%,80%{transform:translateX(14%) scaleX(1);}
+}
+.t-peek .curve{
+  position:absolute;
+  right:14%;bottom:18%;
+  width:32px;
+  color:#c9c9c9;
+  animation:curveRoll 2.6s ease-in-out infinite;
+}
+@keyframes curveRoll{
+  0%,100%{transform:rotate(0) translateY(4px);opacity:.5;}
+  65%,80%{transform:rotate(28deg) translateY(0);opacity:1;}
+}
+
+/* ------------------------------------------------- 03 坐著，點點忽明忽暗 */
+.t-dot .cat{animation:catBreathe 2.8s ease-in-out infinite;}
+@keyframes catBreathe{
+  0%,100%{transform:scale(1, 1);}
+  50%{transform:scale(1.02, .97);}
+}
+.t-dot .dot{
+  position:absolute;
+  left:24%;bottom:26%;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#c9c9c9;
+  animation:dotTwinkle 1.9s ease-in-out infinite;
+}
+@keyframes dotTwinkle{
+  0%,100%{transform:scale(.4);opacity:.25;}
+  50%{transform:scale(1.15);opacity:1;}
+}
+
+/* ------------------------------------------------------ 04 盪鞦韆 + 音符 */
+.t-swing .swing{
+  position:absolute;
+  inset:0;
+  transform-origin:50% 0;
+  animation:swingRock 2.4s ease-in-out infinite;
+}
+@keyframes swingRock{
+  0%,100%{transform:rotate(-6deg);}
+  50%{transform:rotate(6deg);}
+}
+.t-swing .rope{
+  position:absolute;
+  top:0;
+  width:2px;
+  height:46%;
+  background:linear-gradient(#dcdcdc, #c9c9c9);
+  border-radius:2px;
+}
+.t-swing .rope--l{left:30%;}
+.t-swing .rope--r{right:30%;}
+.t-swing .seat{
+  position:absolute;
+  top:46%;
+  left:24%;right:24%;
+  height:6px;
+  border-radius:999px;
+  background:#c9c9c9;
+}
+.t-swing .cat{
+  position:absolute;
+  left:50%;
+  top:46%;
+  width:48%;
+  transform:translate(-50%, -100%);
+  z-index:1;
+}
+
+.t-swing .note{
+  position:absolute;
+  font-size:11px;
+  color:#c1c1c1;
+  animation:noteFloat 3.2s linear infinite;
+}
+.t-swing .note:nth-of-type(1){left:26%;bottom:36%;animation-delay:.2s;}
+.t-swing .note:nth-of-type(2){left:34%;bottom:30%;animation-delay:1.1s;}
+.t-swing .note:nth-of-type(3){left:20%;bottom:26%;animation-delay:2.1s;}
+@keyframes noteFloat{
+  0%{transform:translateY(6px) scale(.85);opacity:0;}
+  25%{opacity:.9;}
+  100%{transform:translateY(-46px) scale(1.12) rotate(12deg);opacity:0;}
+}
+
+/* ------------------------------------------------------ 05 探出紙張下緣 */
+.sheet-peek{
+  position:relative;
+  display:grid;
+  justify-items:center;
+  height:74px;
+  margin-top:6px;
+  overflow:hidden;
+}
+.sheet-peek .cat{
+  width:96px;
+  transform:translateY(26%);
+  animation:peekBob 3.4s ease-in-out infinite;
+}
+@keyframes peekBob{
+  0%,100%{transform:translateY(26%);}
+  50%{transform:translateY(18%);}
+}
+
+/* --------------------------------------------------------- 06 尾巴搖搖 */
+.t-wag .cat{animation:catBob 1.9s ease-in-out infinite;}
+.t-wag .cat-tail{transform-origin:86px 58px;animation:tailWag 1.1s ease-in-out infinite;}
+@keyframes tailWag{
+  0%,100%{transform:rotate(-16deg);}
+  50%{transform:rotate(14deg);}
+}
+
+/* ------------------------------------------------------- 07 打字中的游標 */
+.t-type .line{
+  width:54%;
+  height:7px;
+  border-radius:999px;
+  background:#cfcfcf;
+  transform-origin:left center;
+  animation:typeBar 2.6s steps(1, end) infinite;
+}
+@keyframes typeBar{
+  0%{transform:scaleX(.2);}
+  55%{transform:scaleX(1);}
+  90%,100%{transform:scaleX(.2);}
+}
+.t-type .caret{
+  width:2px;height:12px;
+  background:#b9b9b9;
+  animation:caretBlink .8s steps(1) infinite;
+}
+@keyframes caretBlink{50%{opacity:0;}}
+.t-type .row{display:flex;align-items:center;gap:6px;width:100%;padding:0 18px;}
+.t-type .cat{position:absolute;right:12%;bottom:14%;width:34%;}
+
+/* --------------------------------------------------------- 08 睡覺 zzz */
+.t-sleep .cat{animation:catBreathe 3.6s ease-in-out infinite;}
+.t-sleep .zzz{
+  position:absolute;
+  right:22%;top:26%;
+  font-size:11px;
+  font-weight:700;
+  color:#c1c1c1;
+  animation:zzzFloat 3s ease-in-out infinite;
+}
+.t-sleep .zzz:nth-child(2){animation-delay:1s;font-size:9px;right:18%;top:20%;}
+.t-sleep .zzz:nth-child(3){animation-delay:2s;font-size:13px;right:28%;top:14%;}
+@keyframes zzzFloat{
+  0%{transform:translate(0, 8px) rotate(-6deg);opacity:0;}
+  30%{opacity:.9;}
+  100%{transform:translate(10px, -26px) rotate(10deg);opacity:0;}
+}
+
+/* ------------------------------------------------- 08 ろーでぃんぐ中 */
+.t-loading .ldots{
+  position:absolute;
+  right:16%;
+  display:flex;
+  gap:6px;
+}
+.t-loading .ldots i{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#c9c9c9;
+  animation:ldotBounce 1.2s ease-in-out infinite;
+}
+.t-loading .ldots i:nth-child(2){animation-delay:.16s;}
+.t-loading .ldots i:nth-child(3){animation-delay:.32s;}
+@keyframes ldotBounce{
+  0%,100%{transform:translateY(3px);opacity:.4;}
+  50%{transform:translateY(-4px);opacity:1;}
+}
+
+/* ---------------------------------------------------------------- foot */
+.sheet-credit{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  font-weight:400;
+  color:#a9a9a9;
+  letter-spacing:.04em;
+}
+.sheet-credit b{
+  font-family:"SFMono-Regular", Consolas, monospace;
+  font-weight:600;
+  font-size:11px;
+  color:#777;
+}
+.sheet-credit span{color:#cfcfcf;}
+
+.lab-switch{
+  display:flex;
+  gap:10px;
+  padding-top:8px;
+}
+.lab-switch a{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:12px 24px;
+  border-radius:999px;
+  background:#fff;
+  color:#555;
+  font-size:12px;
+  font-weight:500;
+  letter-spacing:.06em;
+  box-shadow:0 1px 3px rgba(0,0,0,.06);
+  transition:transform .18s var(--ease-out), box-shadow .18s, color .18s;
+}
+.lab-switch a:hover{transform:translateY(-2px);color:#333;box-shadow:0 6px 16px rgba(0,0,0,.1);}
+.lab-switch a.is-here{background:#333;color:#fff;}
+
+/* ---------------------------------------------------------------- responsive */
+@media (max-width: 767px){
+  .motions{padding:calc(var(--header-h) + 28px) 12px 48px;row-gap:20px;}
+  .sheet{padding:28px 20px 0;row-gap:16px;}
+  .sheet-grid{gap:12px;}
+  .tile{border-radius:12px;}
+  .sheet-logo{width:112px;}
+  .tile-cap{display:none;}
+}
+

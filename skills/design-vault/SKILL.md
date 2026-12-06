@@ -14,16 +14,26 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | User intent | Load | Notes |
 |---|---|---|
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
+| Implementing or recreating motion, transitions, title reveals, or ambient loops | [references/motion-primitives.md](references/motion-primitives.md) | Exact DOM skeletons, `transform-origin` pivots, keyframe stops, `cubic-bezier`/`linear()` curves, and `useToggle` periods. |
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
 
 ## Motion systems (two, never one)
 
 Motion styles in this vault use two different systems. Do not unify them under one easing curve.
 
-- yu1dot — pure CSS timeline. Ease-out family: `cubic-bezier(0.87, 0.05, 0.02, 0.97)` for entrances and slides, `cubic-bezier(0.64, 0.08, 1, 0.97)` for floating and secondary motion, `cubic-bezier(0, 0.31, 0.18, 0.99)` for secondary drift. Durations 0.6–0.8s. Overshoot lives only in multi-stop keyframes (for example a pop running 0 to 1.6 to 1.04 to 1.1 to 1.04), never in the easing function. Transform and opacity only. Toys auto-play on load with staggered delays (0.4–1.1s fan for secondary elements); a click or press replays the motion once.
+- yu1dot — source-verified CSS timeline & `useToggle` replay engine (see [references/motion-primitives.md](references/motion-primitives.md)). Never compress yu1dot into one curve; select the exact family from `DESIGN.md` and `motion-primitives.md`:
+  - **Ambient Toys (`/motions/*`)**: `ease-in-out` (`0.4s–0.8s`) with explicit `60%` arrival overshoot / `40%` anticipation keyframes, chained multi-phase `animation:` lists, and independent per-cell `setInterval` remount loops (`1400–16200ms`).
+  - **Icon Morphs (`#82`)**: 101-point CSS `linear(...)` anticipation-overshoot curve (`0.75s`) + endcap pivots (`transform-origin: center calc(100% - 3px)`).
+  - **Page Curtain & Title Reveals**: Split horn curtain (`0.4s cubic-bezier(0.93, 0, 0.1, 1.01)` seam, `0.45s ease-out` bottom-radius curl, `0.9s ease-in-out` slide), dual-layer `clip-path` wipe (`0.7s cubic-bezier(1, 0.02, 0, 0.97)`), per-char clip roll (`0.9s cubic-bezier(0.91, 0.02, 0.12, 0.99)`, `50ms` stagger), and 5-stop squash-bounce (`0.8s ease-in-out`).
 - Guanmo — JS spring physics, ported from the author's own repo (guanmo-ai/ui-moments, MIT). Two tokens: spring `cubic-bezier(0.3, 1.45, 0.5, 1)` and ease `cubic-bezier(0.16, 1, 0.3, 1)`. Press is split: 45ms in with `cubic-bezier(0.2, 0.8, 0.2, 1)`, scale 0.95–0.96 plus opacity 0.78; return 130ms with `cubic-bezier(0.2, 0.9, 0.34, 1.16)`. Drag controls use the shared spring integrator (`springValue`: decay exp(-15t), ω=13 rad/s, 0.48s cap, release velocity clamped to ±1100), `rubberBand`, and `bindDrag` with a 7px direction lock. Durations are fast: 0.25–0.55s transitions, 260–760ms flights.
 
 The old single spring (overshoot 1.56) is banned. It overshoots far outside anything either author uses, and made every page feel jittery. Never use any easing whose second control point exceeds 1.45.
+
+## Source-First Motion Fidelity
+
+- **DOM Skeleton First**: Before styling or timing, build the exact clipping/pivot hierarchy (`overflow: hidden` wrappers with `transform: translateZ(0)`, `transform-origin` pivots such as `center 18px` or `center calc(100% - 3px)`, and `::before`/`::after` moving layers).
+- **Zero Eyeball Curves**: Read exact durations, delays, `cubic-bezier` / `linear()` curves, and keyframe percentage stops from the locked `DESIGN.md` and `references/motion-primitives.md`. Never approximate motion from prose or screenshots alone.
+- **Non-Blocking Fonts**: Load external fonts asynchronously (`media="print" onload="this.media='all'"`) so FCP never stalls CSS intro animations.
 
 ## Demo page structure (toy first)
 

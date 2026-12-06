@@ -21,14 +21,18 @@ Give any web page, poster, or screen an intentional, non-AI-slop visual identity
 
 ## Step 2 - Lock DESIGN.md
 
-1. Read `styles/<slug>/DESIGN.md` in full before writing code. Exact colours, font sizes, radii, and spacing always come from `DESIGN.md`, not from eyeballing a screenshot.
-2. If the user asked for any customization, record a short `## Project overrides` block immediately after the YAML front matter at the top of the project's `DESIGN.md`. The user's brief always wins.
-3. Create one centralized tokens file (`src/theme/tokens.ts`, `theme.css`, etc.) from `DESIGN.md` before writing screen code.
+1. Read `styles/<slug>/DESIGN.md` in full before writing code. Exact colours, font sizes, radii, spacing, DOM skeletons, and keyframe stops always come from `DESIGN.md`, not from eyeballing a screenshot.
+2. For any `motion`, `collection`, `layout`, or `technique` style (or whenever animations/transitions are part of the brief), read [motion-primitives.md](motion-primitives.md) alongside `DESIGN.md`.
+3. If the user asked for any customization, record a short `## Project overrides` block immediately after the YAML front matter at the top of the project's `DESIGN.md`. The user's brief always wins.
+4. Create one centralized tokens file (`src/theme/tokens.ts`, `theme.css`, etc.) from `DESIGN.md` before writing screen code.
 
 ## Step 3 - Build with Craft Floor
 
 1. Read [craft-floor.md](craft-floor.md) silently before editing UI code.
 2. In Redesign mode: preserve every existing feature, state, control, and data field. Replace the visual layer cleanly rather than stripping the product down into a mock.
-3. Apply the motion system of the locked style, exactly as defined in `SKILL.md`: yu1dot = CSS timeline with the ease-out family; Guanmo = JS spring physics with the spring/ease tokens and the press/return split. Never mix the two systems, and never fall back to the banned pre-rebuild spring (overshoot 1.56). Overshoot belongs in multi-stop keyframes, not in the easing. Animate transform and opacity only; never animate `width`, `box-shadow`, or `filter`.
-4. Toy first: the signature interaction is the page. Put it in the first viewport, auto-playing on load with staggered secondary motion, and make a press or click replay it. Generic components go below in a collapsed Details section.
-5. If no preview is available: run a quick static check on tokens, contrast, and the card's `Never` list. Do not block or fail because of missing preview tooling.
+3. Assemble the exact DOM skeleton first (`overflow: hidden` + `translateZ(0)` clippers, `transform-origin` pivots, pseudo-element layers), then wire the locked motion system from `SKILL.md` and `motion-primitives.md`:
+   - yu1dot = exact CSS keyframes (`60%` overshoot / `40%` anticipation or `linear(...)` spring / `cubic-bezier` shell curves) + per-cell independent `setInterval` replay periods (`useToggle` pattern).
+   - Guanmo = JS spring physics with the spring/ease tokens and the press/return split.
+   - Never mix the two systems, never fall back to the banned pre-rebuild spring (overshoot 1.56), and always load external fonts asynchronously (`media="print" onload="this.media='all'"`) so FCP never stalls CSS intro timelines.
+4. Toy first: the signature interaction is the page. Put it in the first viewport, auto-playing on load with staggered/independent clocks, and make a press or click replay it. Generic components go below in a collapsed Details section.
+5. Verify against the locked style's `Pitfalls` / `Never` list (and run `scripts/verify_motion.mjs` when Playwright is available); if no preview is available, run a static check on tokens, contrast, curves, and pivots without blocking.

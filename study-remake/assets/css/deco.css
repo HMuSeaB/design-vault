@@ -1,0 +1,364 @@
+/* ==========================================================================
+   deco.css — 主頁 hero 兩側的「LOADING 塗鴉牆」
+   每個小方塊都有：循環動效 + 點擊反應
+   ========================================================================== */
+
+@keyframes tilePulse{
+  0%,100%{opacity:.94;}
+  50%{opacity:1;}
+}
+@keyframes tileIn{
+  from{opacity:0;transform:translateY(12px) scale(.96);}
+  to{opacity:1;}
+}
+
+.tile{
+  --ink-tile:#c9c9c9;
+  position:relative;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  background:#f4f4f4;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .25s var(--ease-out), background .25s;
+  animation:tileIn .4s ease-in-out var(--d, 0ms) both,
+             tilePulse 1.4s ease-in-out .5s infinite;
+  -webkit-tap-highlight-color:transparent;
+}
+.tile:hover{background:#f0f0f0;transform:translateY(-2px) scale(1.02);}
+.tile.is-poked{animation:tileSquish .5s var(--ease-out);}
+@keyframes tileSquish{
+  0%{transform:scale(1,1);}
+  30%{transform:scale(1.08,.9);}
+  60%{transform:scale(.96,1.04);}
+  100%{transform:scale(1,1);}
+}
+
+/* ---------------------------------------------------------------- 文字型 */
+.dc-loading{
+  display:flex;
+  gap:.16em;
+  font-size:9.5px;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:var(--ink-tile);
+}
+.dc-loading i{
+  font-style:normal;
+  animation:dcBlink 2.6s ease-in-out infinite;
+  animation-delay:calc(var(--i) * .13s);
+}
+@keyframes dcBlink{
+  0%,70%,100%{opacity:1;}
+  80%{opacity:.15;}
+}
+.tile.is-poked .dc-loading i{
+  animation:dcJump .55s var(--ease-out) both;
+  animation-delay:calc(var(--i) * .05s);
+}
+@keyframes dcJump{
+  0%,100%{transform:translateY(0);}
+  40%{transform:translateY(-7px);}
+}
+
+.dc-stack{display:grid;gap:2px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#c4c4c4;}
+.dc-stack b{font-weight:700;animation:dcBlink 3.2s ease-in-out infinite;}
+.dc-stack b:nth-child(2){animation-delay:.4s;opacity:.75;}
+.dc-stack b:nth-child(3){animation-delay:.8s;opacity:.55;}
+.tile.is-poked .dc-stack b{animation:dcJump .5s var(--ease-out) both;}
+.tile.is-poked .dc-stack b:nth-child(2){animation-delay:.08s;}
+.tile.is-poked .dc-stack b:nth-child(3){animation-delay:.16s;}
+
+.dc-thanks{
+  display:flex;
+  gap:1px;
+  font-family:var(--font-hand);
+  font-size:17px;
+  color:#bfbfbf;
+}
+.dc-thanks i{font-style:normal;animation:dcWaveY 3s ease-in-out infinite;animation-delay:calc(var(--i) * .1s);}
+@keyframes dcWaveY{0%,100%{transform:translateY(1px) rotate(-2deg);}50%{transform:translateY(-2px) rotate(2deg);}}
+.tile.is-poked .dc-thanks i{animation:dcJump .55s var(--ease-out) both;animation-delay:calc(var(--i) * .06s);}
+
+.dc-ellipsis{display:flex;gap:7px;}
+.dc-ellipsis i{width:7px;height:7px;border-radius:50%;background:var(--ink-tile);animation:dcBlink 1.8s ease-in-out infinite;}
+.dc-ellipsis i:nth-child(2){animation-delay:.25s;}
+.dc-ellipsis i:nth-child(3){animation-delay:.5s;}
+
+/* ---------------------------------------------------------------- 點陣/格 */
+.dc-grid{display:grid;grid-template-columns:repeat(3, 7px);gap:7px;}
+.dc-grid i{
+  width:7px;height:7px;border-radius:50%;background:var(--ink-tile);
+  animation:dcGridWave 2.4s ease-in-out infinite;
+  animation-delay:calc((var(--x) + var(--y)) * .09s);
+}
+@keyframes dcGridWave{
+  0%,100%{transform:scale(.6);opacity:.35;}
+  45%{transform:scale(1);opacity:1;}
+}
+.tile.is-poked .dc-grid i{animation:dcGridWave .6s ease-in-out 2;animation-delay:calc((var(--x) + var(--y)) * .05s);}
+
+/* ---------------------------------------------------------------- 旋轉型 */
+.dc-spinner{position:relative;width:40px;height:40px;}
+.dc-spinner i{
+  position:absolute;
+  left:50%;top:8%;
+  width:2px;height:24%;
+  margin-left:-1px;
+  border-radius:2px;
+  background:var(--ink-tile);
+  transform-origin:50% 175%;
+  transform:rotate(calc(var(--i) * 30deg));
+  animation:dcFade 1.1s linear infinite;
+  animation-delay:calc(var(--i) * -.0916s);
+}
+@keyframes dcFade{0%{opacity:1;}100%{opacity:.12;}}
+.tile.is-poked .dc-spinner i{animation-duration:.45s;}
+
+.dc-arc{
+  width:38px;height:38px;
+  border-radius:50%;
+  background:conic-gradient(from 0deg, #c6c6c6 0deg 120deg, transparent 120deg 360deg);
+  -webkit-mask:radial-gradient(circle, transparent 45%, #000 46%);
+  mask:radial-gradient(circle, transparent 45%, #000 46%);
+  animation:dcSpin 2.2s linear infinite;
+}
+@keyframes dcSpin{to{transform:rotate(360deg);}}
+.tile.is-poked .dc-arc{animation:dcSpin .8s var(--ease-out) 1;}
+
+.dc-ring{
+  width:34px;height:34px;
+  border-radius:50%;
+  border:2.5px dashed #c9c9c9;
+  animation:dcSpin 5s linear infinite;
+}
+.tile.is-poked .dc-ring{animation:dcSpin 1.1s var(--ease-out) 1;}
+
+.dc-plus{position:relative;width:26px;height:26px;animation:dcSpin 6s linear infinite;}
+.dc-plus::before,
+.dc-plus::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:26px;height:4px;border-radius:3px;background:var(--ink-tile);
+  transform:translate(-50%,-50%);
+}
+.dc-plus::after{transform:translate(-50%,-50%) rotate(90deg);}
+.tile.is-poked .dc-plus{animation:dcSpin .7s var(--ease-out) 1;}
+
+.dc-cross{position:relative;width:24px;height:24px;animation:dcSpin 7s linear infinite reverse;}
+.dc-cross::before,
+.dc-cross::after{
+  content:"";position:absolute;left:50%;top:50%;
+  width:24px;height:4px;border-radius:3px;background:var(--ink-tile);
+  transform:translate(-50%,-50%) rotate(45deg);
+}
+.dc-cross::after{transform:translate(-50%,-50%) rotate(-45deg);}
+.tile.is-poked .dc-cross{animation:dcSpin .7s var(--ease-out) 1;}
+
+/* ---------------------------------------------------------------- 柱狀/波浪 */
+.dc-bars{display:flex;align-items:center;gap:4px;height:30px;}
+.dc-bars i{
+  width:3.5px;
+  height:100%;
+  border-radius:3px;
+  background:var(--ink-tile);
+  animation:dcBar 1.1s ease-in-out infinite;
+  animation-delay:calc(var(--i) * .11s);
+}
+@keyframes dcBar{0%,100%{transform:scaleY(.3);}50%{transform:scaleY(1);}}
+.tile.is-poked .dc-bars i{animation:dcBar .5s ease-in-out 3;}
+
+.dc-wave svg{width:56px;overflow:visible;}
+.dc-wave path{
+  fill:none;stroke:var(--ink-tile);stroke-width:3;stroke-linecap:round;
+  stroke-dasharray:6 8;
+  animation:dcDash 1.4s linear infinite;
+}
+@keyframes dcDash{to{stroke-dashoffset:-28;}}
+.tile.is-poked .dc-wave path{animation:dcDash .5s linear 3;}
+
+/* ---------------------------------------------------------------- 滑字 */
+.dc-slide{
+  width:72%;
+  height:36px;
+  overflow:hidden;
+}
+.dc-slide .track{
+  display:grid;
+  animation:dcSlideUp 2.8s linear infinite;
+}
+.dc-slide b{
+  height:18px;
+  line-height:18px;
+  text-align:center;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.2em;
+  color:#c2c2c2;
+}
+@keyframes dcSlideUp{to{transform:translateY(-50%);}}
+.tile.is-poked .dc-slide .track{animation-duration:1.1s;}
+
+/* ---------------------------------------------------------------- 膠囊 */
+.dc-pill{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:74%;
+  height:30px;
+  border-radius:999px;
+  background:#e7e7e7;
+  overflow:hidden;
+}
+.dc-pill b{
+  position:relative;
+  z-index:1;
+  font-size:8.5px;
+  letter-spacing:.22em;
+  color:#b9b9b9;
+  font-weight:700;
+}
+.dc-pill .bar{
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:38%;
+  background:#dcdcdc;
+  animation:dcSlide 2.8s var(--ease-out) infinite;
+}
+@keyframes dcSlide{
+  0%{transform:translateX(-100%);}
+  60%,100%{transform:translateX(260%);}
+}
+.tile.is-poked .dc-pill .bar{animation:dcSlide 1.1s var(--ease-out) 2;}
+.tile.is-poked .dc-pill b{color:#8a8a8a;}
+
+/* ---------------------------------------------------------------- 疊盤 */
+.dc-discs{display:grid;justify-items:center;gap:3px;}
+.dc-discs i{
+  width:40px;height:7px;
+  border-radius:999px;
+  background:#cccccc;
+  animation:dcDisc 2.2s ease-in-out infinite;
+  animation-delay:calc(var(--i) * .12s);
+}
+@keyframes dcDisc{0%,100%{transform:translateY(0);opacity:.7;}50%{transform:translateY(-3px);opacity:1;}}
+.tile.is-poked .dc-discs i{animation:dcDiscPop .6s var(--ease-out) both;animation-delay:calc(var(--i) * .07s);}
+@keyframes dcDiscPop{0%{transform:translateY(0);}45%{transform:translateY(-13px) scaleY(.8);}100%{transform:translateY(0);}}
+
+/* ---------------------------------------------------------------- 便條 */
+.dc-note{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:44px;height:44px;
+  border-radius:8px;
+  background:#fff;
+  color:#c2c2c2;
+  font-family:var(--font-hand);
+  font-size:22px;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+  transform:rotate(-7deg);
+  transition:transform .35s var(--ease-out), box-shadow .35s;
+}
+.dc-note::after{
+  content:"";
+  position:absolute;
+  right:0;bottom:0;
+  width:12px;height:12px;
+  background:linear-gradient(135deg, transparent 50%, #ececec 50%);
+  border-radius:0 0 8px 0;
+}
+.tile:hover .dc-note{transform:rotate(3deg) translateY(-4px);box-shadow:0 8px 14px rgba(0,0,0,.12);}
+.tile.is-poked .dc-note{animation:noteFlip .6s var(--ease-out);}
+@keyframes noteFlip{
+  0%{transform:rotate(-7deg) scale(1);}
+  40%{transform:rotate(160deg) scale(.82);}
+  70%{transform:rotate(350deg) scale(1.04);}
+  100%{transform:rotate(353deg) scale(1);}
+}
+
+/* ---------------------------------------------------------------- 聊天 */
+.dc-chat{
+  position:relative;
+  display:flex;
+  gap:4px;
+  align-items:center;
+  justify-content:center;
+  padding:11px 14px;
+  border-radius:12px 12px 12px 3px;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.07);
+}
+.dc-chat i{width:5px;height:5px;border-radius:50%;background:#c6c6c6;animation:dcBlink 1.6s ease-in-out infinite;}
+.dc-chat i:nth-child(2){animation-delay:.2s;}
+.dc-chat i:nth-child(3){animation-delay:.4s;}
+.tile.is-poked .dc-chat{animation:noteFlip .55s var(--ease-out);}
+.tile.is-poked .dc-chat i{animation:dcJump .4s var(--ease-out) 2;}
+.dc-bang{
+  font-size:13px;
+  font-weight:700;
+  line-height:1;
+  color:#a9a9a9;
+}
+
+/* ---------------------------------------------------------------- 星 */
+.dc-spark{font-size:22px;color:#c6c6c6;animation:dcTwinkle 2.2s ease-in-out infinite;}
+@keyframes dcTwinkle{
+  0%,100%{transform:scale(.86) rotate(0);opacity:.7;}
+  50%{transform:scale(1.16) rotate(18deg);opacity:1;}
+}
+.tile.is-poked .dc-spark{animation:dcSpin .6s var(--ease-out) 1;}
+
+/* ---------------------------------------------------------------- 鉛筆 */
+.dc-pencil{position:relative;width:56px;height:34px;}
+.dc-pencil .tip{
+  position:absolute;left:50%;top:2px;
+  width:0;height:0;
+  transform:translateX(-50%) rotate(-38deg);
+  border-left:5px solid transparent;
+  border-right:5px solid transparent;
+  border-bottom:17px solid #cccccc;
+  transform-origin:50% 100%;
+  animation:dcTipWig 1.6s ease-in-out infinite;
+}
+.dc-pencil .line{
+  position:absolute;left:4%;right:4%;bottom:-2px;
+  width:92%;
+  height:14px;
+  overflow:visible;
+}
+.dc-pencil .line path{
+  fill:none;
+  stroke:#cccccc;
+  stroke-width:2.4;
+  stroke-linecap:round;
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+}
+.tile.is-poked .dc-pencil .line path{animation:dcWrite 1.1s var(--ease-out) forwards;}
+@keyframes dcWrite{to{stroke-dashoffset:0;}}
+@keyframes dcTipWig{
+  0%,100%{transform:translateX(-50%) rotate(-42deg) translateY(0);}
+  50%{transform:translateX(-52%) rotate(-34deg) translateY(1.5px);}
+}
+
+/* ---------------------------------------------------------------- 半圓 */
+.dc-half{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(90deg, #cccccc 50%, #e3e3e3 50%);
+  animation:dcSpin 8s linear infinite;
+}
+.tile.is-poked .dc-half{animation:dcSpin .9s var(--ease-out) 1;}
+
+/* ---------------------------------------------------------------- 大標籤 */
+.dc-tag{
+  padding:6px 12px;
+  border-radius:8px;
+  background:#eaeaea;
+  font-size:9px;
+  letter-spacing:.16em;
+  font-weight:700;
+  color:#bdbdbd;
+}
+.tile.is-poked .dc-tag{background:#e0e0e0;color:#8f8f8f;}

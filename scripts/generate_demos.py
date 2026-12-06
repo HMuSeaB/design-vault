@@ -5996,515 +5996,943 @@ def _sig_cc_color_kit(tok):
 
 
 # --- yu1dot motions pages (yui540.com/motions) ---
-# Ambient loops rebuilt from watching the live pages: every page
-# auto-plays an infinite loop and ignores hover/click/drag, so the
-# vault rebuilds do the same (click = replay only, the vault's
-# standard affordance). Timings are approximate estimates (+-~1s),
-# not the author's code; the site is closed-source (React +
-# @emotion/styled, footer forbids reproduction). Cats are simple
-# ORIGINAL CSS cats, never the author's cat art.
+# Rebuilt from DESIGN.md numerical blueprints and source-extracted CSSOM specs:
+# 640x640 scaled stages, 60%/40% overshoot keyframes, 101-point linear() spring
+# (#82), frosted backdrop-filter (#41), 8.8s 4-beat loading story (#32), and
+# independent per-cell setInterval remount clocks. All character/figure slots
+# use strictly original geometric CSS/SVG shapes (no copied cat artwork).
 
-def _mo_cat(cls="", style=""):
-    return (f'<div class="mo-cat {cls}" style="{style}">'
-            '<i class="e l"></i><i class="e r"></i>'
-            '<i class="y l"></i><i class="y r"></i></div>')
-
+MO_LINEAR_SPRING = (
+    "linear(0, -0.0003, -0.0013, -0.0028, -0.0047, -0.0071, -0.0099, -0.013, "
+    "-0.0162, -0.0197, -0.0232, -0.0268, -0.0303, -0.0337, -0.037, -0.04, "
+    "-0.0428, -0.0452, -0.0472, -0.0487, -0.0496, -0.0499, -0.0496, -0.0485, "
+    "-0.0465, -0.0437, -0.04, -0.0353, -0.0295, -0.0225, -0.0144, -0.005, "
+    "0.0057, 0.0179, 0.0314, 0.0465, 0.0632, 0.0816, 0.1017, 0.1235, 0.1472, "
+    "0.1728, 0.2004, 0.23, 0.2617, 0.2957, 0.3318, 0.3702, 0.411, 0.4543, "
+    "0.5, 0.5457, 0.589, 0.6298, 0.6682, 0.7044, 0.7383, 0.77, 0.7996, "
+    "0.8272, 0.8528, 0.8765, 0.8983, 0.9184, 0.9368, 0.9535, 0.9686, 0.9821, "
+    "0.9943, 1.005, 1.0144, 1.0225, 1.0295, 1.0353, 1.04, 1.0438, 1.0465, "
+    "1.0485, 1.0496, 1.0499, 1.0496, 1.0487, 1.0472, 1.0452, 1.0428, 1.0401, "
+    "1.037, 1.0337, 1.0303, 1.0268, 1.0232, 1.0197, 1.0162, 1.013, 1.0099, "
+    "1.0072, 1.0047, 1.0028, 1.0013, 1.0003, 1)"
+)
 
 MO_GRID_CSS = """
-  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
-  .mo-cell { text-align: center; }
-  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
-  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
-  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
-  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
-  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
-  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
-  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
-  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
-  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
-  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
-  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
-  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
-  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
-  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
-  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
-  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
-  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
-  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .mo-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background-color: #f5f5f5; overflow: hidden; border-radius: 16px; container-type: inline-size; }
+  .mo-stage-640 { --size: 640px; --gap: 24px; position: absolute; top: 50%; left: 50%; width: var(--size); height: var(--size); transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); overflow: hidden; }
+  @supports (width: 100cqi) {
+    .mo-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .mo-grid-2x3 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: var(--gap); position: absolute; inset: var(--gap); }
+  .mo-grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: var(--gap); position: absolute; inset: 98px var(--gap) 97px var(--gap); }
+  .mo-cell { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 25px; cursor: pointer; transform: translateZ(0); }
+  .mo-mount { position: absolute; inset: 0; }
+  .mo-label { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; line-height: 1; letter-spacing: 0.08em; white-space: nowrap; pointer-events: none; }
+  .mo-stage-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 12px; color: #333; }
+  .mo-stage-meta small { color: #aaa; font-weight: 900; font-size: 12px; white-space: nowrap; }
+  .mo-geo { position: relative; display: block; }
+  .mo-geo-body { transform-origin: center bottom; animation: mo-geo-breath 1.6s ease-in-out 0s infinite; }
+  .mo-geo-sleep .mo-geo-body { animation: mo-geo-breath-sleep 2.2s ease-in-out 0s infinite; }
+  .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo-geo-ear-l 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo-geo-ear-r 0.4s ease-in-out 0.8s 2 both; }
+  .mo-geo-eye { transform-box: fill-box; transform-origin: center; animation: mo-geo-blink 2.4s ease-in-out 0.6s infinite; }
+  .mo-geo-tint { color: #f1f1f1; }
+  .mo-geo-cut { color: #f5f5f5; }
+  @keyframes mo-geo-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.03, 1.01) skewX(-1deg); } }
+  @keyframes mo-geo-breath-sleep { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02) skewX(-1deg); } }
+  @keyframes mo-geo-ear-l { from, to { transform: rotate(0deg); } 50% { transform: rotate(-6deg) scale(1.14); } }
+  @keyframes mo-geo-ear-r { from, to { transform: rotate(0deg); } 50% { transform: rotate(9deg) scale(1.14); } }
+  @keyframes mo-geo-blink { 0%, 88%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.12); } }
 """
 
 MO_REPLAY_SCRIPT = """<script>
-document.querySelectorAll('.mo-stage').forEach(function (stage) {
-  stage.addEventListener('pointerdown', function () {
-    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+(function () {
+  function remount(el) {
+    var mount = el.querySelector('.mo-mount');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+  document.querySelectorAll('[data-period]').forEach(function (el) {
+    var ms = Number(el.getAttribute('data-period'));
+    if (ms > 0) {
+      setInterval(function () { remount(el); }, ms);
+    }
+    el.addEventListener('pointerdown', function () { remount(el); });
   });
-});
+})();
 </script>
 """
 
-MO_STAR = ('<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">'
-           '<path d="M12 1 L14.5 8.5 L22 9 L16.5 14 L18.5 21.5 L12 17.5 L5.5 21.5 L8 14 L2 9 L9.5 8.5 Z" fill="#FEC429"/></svg>')
+
+def _mo_geo_char(cls="", style="", ink="#787CAC", inner="#f1f1f1", eye="#f5f5f5", sleep=False, tail=True):
+    """Original minimal geometric figure (rounded capsule silhouette + triangular fins) — zero copied artwork."""
+    eye_svg = (
+        f'<rect x="34" y="48" width="10" height="3" rx="1.5" fill="{eye}"/>'
+        f'<rect x="56" y="48" width="10" height="3" rx="1.5" fill="{eye}"/>'
+        if sleep else
+        f'<circle class="mo-geo-eye" cx="39" cy="49" r="4.5" fill="{eye}"/>'
+        f'<circle class="mo-geo-eye" cx="61" cy="49" r="4.5" fill="{eye}"/>'
+    )
+    tail_svg = (
+        f'<path d="M78 86 Q96 82 94 64" fill="none" stroke="{ink}" stroke-width="8" stroke-linecap="round"/>'
+        if tail else ""
+    )
+    return (
+        f'<div class="mo-geo {"mo-geo-sleep " if sleep else ""}{cls}" style="color:{ink}; {style}">'
+        '<svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible;">'
+        '<g class="mo-geo-body">'
+        f'{tail_svg}'
+        f'<polygon class="mo-geo-ear-l" style="color:{inner};" points="24,34 33,12 44,30" fill="currentColor" stroke="{ink}" stroke-width="6" stroke-linejoin="round"/>'
+        f'<polygon class="mo-geo-ear-r" style="color:{inner};" points="76,34 67,12 56,30" fill="currentColor" stroke="{ink}" stroke-width="6" stroke-linejoin="round"/>'
+        f'<rect x="20" y="26" width="60" height="68" rx="30" fill="{ink}"/>'
+        f'{eye_svg}'
+        '</g></svg></div>'
+    )
 
 
-def _mo_cell(title, stage_style, inner, note=""):
-    note_html = f'<p class="mo-cell-note">{note}</p>' if note else ""
-    return (f'<div class="mo-cell"><div class="mo-cell-title">{title}</div>'
-            f'<div class="mo-stage" style="{stage_style}">{inner}</div>{note_html}</div>')
+def _mo_stage_footer(num_label, note_text):
+    return (
+        f'<div class="mo-stage-meta"><span>{note_text}</span>'
+        f'<small>motions / #{num_label} &middot; 640&times;640</small></div>'
+    )
 
 
 def _sig_motions_40(tok):
-    # #40, light blue field, 6 cells, each ~3-6s, unsynchronised.
-    # Field shade is an approximation from watching the page.
     css = MO_GRID_CSS + """
-  .mo40-seesaw { position: absolute; left: 50%; top: 52%; width: 220px; height: 10px; margin-left: -110px; background: #2B2B33; border-radius: 5px; transform-origin: center; animation: mo40-board 4s ease-in-out infinite; }
-  @keyframes mo40-board { 0%, 32% { transform: rotate(-16deg); } 42%, 82% { transform: rotate(16deg); } 92%, 100% { transform: rotate(-16deg); } }
-  .mo40-fulcrum { position: absolute; left: 50%; top: 54%; margin-left: -16px; border-left: 16px solid transparent; border-right: 16px solid transparent; border-bottom: 34px solid #2B2B33; }
-  .mo40-ball { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: #FE587A; }
-  .mo40-ball.l { left: 26px; animation: mo40-ball-l 8s ease-in infinite; }
-  .mo40-ball.r { right: 26px; background: #2F80ED; animation: mo40-ball-r 8s ease-in infinite; }
-  @keyframes mo40-ball-l { 0% { top: -60px; } 12% { top: 113px; } 22% { top: 173px; } 42% { top: 173px; } 45% { top: 100px; } 52% { top: 113px; } 68% { top: 113px; } 72% { top: 173px; } 92% { top: 173px; } 95% { top: 100px; } 100% { top: -60px; } }
-  @keyframes mo40-ball-r { 0% { top: 173px; } 18% { top: 173px; } 21% { top: 100px; } 28% { top: 113px; } 42% { top: 113px; } 47% { top: 173px; } 68% { top: 173px; } 71% { top: 100px; } 78% { top: 113px; } 92% { top: 113px; } 97% { top: 173px; } 100% { top: 173px; } }
-  .mo40-knob { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: #fff; border: 3px solid #2B2B33; }
-  .mo40-pointer { position: absolute; left: 50%; top: 50%; width: 4px; height: 52px; margin: -52px 0 0 -2px; background: #2B2B33; border-radius: 2px; transform-origin: 50% 100%; animation: mo40-knob 3.5s ease-in-out infinite; }
-  .mo40-pointer::after { content: ""; position: absolute; left: 50%; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #FEC429; }
-  @keyframes mo40-knob { 0%, 12% { transform: rotate(-45deg); } 45%, 55% { transform: rotate(45deg); } 88%, 100% { transform: rotate(-45deg); } }
-  .mo40-arc { position: absolute; left: 50%; top: 26px; width: 150px; height: 75px; margin-left: -75px; border: 3px solid #2B2B33; border-bottom: none; border-radius: 75px 75px 0 0; opacity: .5; }
-  .mo40-candy { position: absolute; left: 50%; top: 60px; width: 90px; margin-left: -45px; transform-origin: 50% 100%; animation: mo40-candy 4s ease-in-out infinite; }
-  .mo40-candy-head { width: 90px; height: 90px; border-radius: 50%; background: repeating-conic-gradient(#FE587A 0 30deg, #fff 30deg 60deg); border: 3px solid #2B2B33; animation: mo40-candy-spin 4s linear infinite; }
-  .mo40-candy-stick { width: 5px; height: 110px; margin: -2px auto 0; background: #fff; border: 2px solid #2B2B33; }
-  @keyframes mo40-candy { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-8px); } }
-  @keyframes mo40-candy-spin { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
-  .mo40-spark { position: absolute; right: 52px; top: 84px; animation: mo40-spark 4s ease-in-out infinite; }
-  @keyframes mo40-spark { 0%, 70%, 100% { opacity: 0; transform: scale(.4) rotate(0deg); } 80% { opacity: 1; transform: scale(1.2) rotate(20deg); } 90% { opacity: 0; transform: scale(.6) rotate(40deg); } }
-  .mo40-bottle { position: absolute; left: 50%; top: 70px; width: 110px; margin-left: -55px; transform-origin: 50% 100%; animation: mo40-bottle 3.5s ease-in-out infinite; }
-  .mo40-bottle-body { position: relative; width: 110px; height: 150px; background: #fff; border: 3px solid #2B2B33; border-radius: 14px; overflow: hidden; }
-  .mo40-liquid { position: absolute; left: 0; bottom: 0; width: 100%; background: #7DE3B1; animation: mo40-liquid 3.5s ease-in-out infinite; }
-  @keyframes mo40-liquid { 0%, 100% { height: 40%; } 50% { height: 68%; } }
-  .mo40-pump { position: absolute; left: 50%; top: -34px; width: 60px; margin-left: -30px; transform-origin: 50% 100%; animation: mo40-pump 3.5s ease-in-out infinite; }
-  .mo40-pump i { display: block; height: 18px; background: #2B2B33; border-radius: 4px; }
-  .mo40-pump b { display: block; width: 16px; height: 18px; margin: 0 auto; background: #2B2B33; }
-  @keyframes mo40-pump { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-  @keyframes mo40-bottle { 0%, 100% { transform: scaleY(1); } 30% { transform: scaleY(0.94); } 55% { transform: scaleY(1.02); } }
-  .mo40-gear { position: absolute; top: 110px; animation: mo40-gear 5s linear infinite; }
-  .mo40-gear.rev { animation-direction: reverse; }
-  @keyframes mo40-gear { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
-  .mo40-stretch { position: absolute; left: 50%; top: 50%; width: 240px; height: 40px; margin: -20px 0 0 -120px; }
-  .mo40-handle { position: absolute; top: 0; width: 40px; height: 40px; background: #2B2B33; border-radius: 8px; }
-  .mo40-handle.l { left: 0; animation: mo40-handle-l 4s cubic-bezier(0.87, 0.05, 0.02, 0.97) infinite; }
-  .mo40-handle.r { right: 0; animation: mo40-handle-r 4s cubic-bezier(0.87, 0.05, 0.02, 0.97) infinite; }
-  .mo40-mid { position: absolute; left: 40px; top: 14px; width: 160px; height: 12px; background: #2B2B33; border-radius: 6px; transform-origin: center; animation: mo40-mid 4s ease-in-out infinite; }
-  @keyframes mo40-handle-l { 0% { transform: translateX(60px); } 55%, 62% { transform: translateX(0); } 70% { transform: translateX(60px); } 100% { transform: translateX(60px); } }
-  @keyframes mo40-handle-r { 0% { transform: translateX(-60px); } 55%, 62% { transform: translateX(0); } 70% { transform: translateX(-60px); } 100% { transform: translateX(-60px); } }
-  @keyframes mo40-mid { 0% { transform: scaleX(0.25); } 55%, 62% { transform: scaleX(1); } 66% { transform: scaleX(1) translateY(14px); opacity: .4; } 70% { transform: scaleX(0.25) translateY(0); opacity: 1; } 100% { transform: scaleX(0.25); } }
+  .mo40-stage { background-color: #F2F9FF; }
+  .mo40-cell { background-color: #EBF6FF; border-radius: 25px; }
+  .mo40-label { color: #8AD6FF; }
+  .mo40-center { position: absolute; inset: 0; }
+  .mo40-s1 { transform: translateY(4%); }
+  .mo40-fulcrum { position: absolute; bottom: 49px; left: 50%; transform: translateX(-50%); width: 35px; height: 26px; background-color: #8AD6FF; clip-path: polygon(50% 0, 100% 100%, 0% 100%); }
+  .mo40-board { position: absolute; left: 42px; bottom: 75px; width: 200px; height: 16px; transform-origin: bottom center; transform: rotate(-15deg); animation: mo40-board-a 0.3s ease-out 0.25s both, mo40-board-b 0.3s ease-out 1.05s forwards; }
+  .mo40-board-bar { position: absolute; inset: 0; background-color: #BEE4FF; border-radius: 5px; }
+  @keyframes mo40-board-a { from { transform: rotate(-15deg); } to { transform: rotate(15deg); } }
+  @keyframes mo40-board-b { from { transform: rotate(15deg); } to { transform: rotate(-15deg); } }
+  .mo40-ball { position: absolute; top: 0; width: 30px; height: 28px; animation: mo40-ball-rot-a 0.3s ease-out 0.25s both, mo40-ball-rot-b 0.3s ease-out 1.05s forwards; }
+  .mo40-ball.l { left: 5px; transform: translateY(-80%) rotate(15deg); }
+  .mo40-ball.r { right: 5px; transform: translateY(-80%) rotate(15deg); }
+  .mo40-ball-dot { display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 28px; background-color: #A3E8FF; border-radius: 12px; }
+  .mo40-ball.l .mo40-ball-dot { animation: mo40-ball-up 0.3s ease-out 0.5s both, mo40-ball-down 0.3s ease-in 0.8s forwards; }
+  .mo40-ball.r .mo40-ball-dot { animation: mo40-ball-down 0.3s ease-in 0s both, mo40-ball-up 0.3s ease-out 1.1s forwards; }
+  @keyframes mo40-ball-rot-a { from { transform: translateY(-80%) rotate(15deg); } to { transform: translateY(-80%) rotate(-15deg); } }
+  @keyframes mo40-ball-rot-b { from { transform: translateY(-80%) rotate(-15deg); } to { transform: translateY(-80%) rotate(15deg); } }
+  @keyframes mo40-ball-up { from { width: 33px; height: 28px; transform: translate(-50%, -50%); } to { width: 25px; height: 33px; transform: translate(-50%, -50%) translateY(-200%); } }
+  @keyframes mo40-ball-down { from { width: 25px; height: 33px; transform: translate(-50%, -50%) translateY(-200%); } to { width: 33px; height: 28px; transform: translate(-50%, -50%); } }
+
+  .mo40-s2 { transform: translateY(-3%) scale(1.05); }
+  .mo40-halo { position: absolute; top: 50%; left: 50%; width: 102px; height: 102px; transform: translate(-50%, -50%); background-color: #fff; opacity: 0.5; border-radius: 999px; animation: mo40-halo-in 0.6s ease-in-out 0.4s both, mo40-halo-out 0.6s ease-in-out 1.5s forwards; }
+  @keyframes mo40-halo-in { from { transform: translate(-50%, -50%) scale(0.78); } 60% { transform: translate(-50%, -50%) scale(1.06); } to { transform: translate(-50%, -50%) scale(1); } }
+  @keyframes mo40-halo-out { from { transform: translate(-50%, -50%) scale(1); } 40% { transform: translate(-50%, -50%) scale(1.06); } to { transform: translate(-50%, -50%) scale(0.78); } }
+  .mo40-knob-box { position: absolute; top: 50%; left: 50%; width: 80px; height: 80px; transform: translate(-50%, -50%); }
+  .mo40-dial { position: absolute; inset: 0; background-color: #CFEDFF; border-radius: 999px; animation: mo40-dial-a 0.7s ease-in-out 0.2s both, mo40-dial-b 0.7s ease-in-out 1.5s forwards; }
+  @keyframes mo40-dial-a { from { transform: rotate(-45deg); } 60% { transform: rotate(55deg); } to { transform: rotate(45deg); } }
+  @keyframes mo40-dial-b { from { transform: rotate(45deg); } 60% { transform: rotate(-55deg); } to { transform: rotate(-45deg); } }
+  .mo40-knob-bar { position: absolute; top: 50%; left: 50%; width: 18px; height: 60px; transform: translate(-50%, -50%); background-color: #8AD6FF; border-radius: 5px; }
+  .mo40-led { display: block; position: absolute; top: 5px; left: 5px; width: 8px; height: 8px; background-color: #fff; border-top: 0px solid #FFEF08; border-radius: 999px; animation: mo40-led-on 0.2s ease-in-out 0.4s both, mo40-led-off 0.2s ease-in-out 1.6s forwards; }
+  @keyframes mo40-led-on { from { background-color: #fff; box-shadow: 0 0 0 0 #FFEF08; } to { background-color: #FFEF08; box-shadow: 0 0 8px 0 #FFEF08; } }
+  @keyframes mo40-led-off { from { background-color: #FFEF08; box-shadow: 0 0 8px 0 #FFEF08; } to { background-color: #fff; box-shadow: 0 0 0 0 #FFEF08; } }
+  .mo40-arc { display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-145deg); width: 112px; height: 112px; overflow: visible; }
+  .mo40-arc circle { fill: none; stroke-width: 10px; stroke-linecap: round; }
+  .mo40-arc circle:nth-child(1) { stroke: #CFEDFF; stroke-dasharray: 110px 9999px; }
+  .mo40-arc circle:nth-child(2) { stroke: #8AD6FF; stroke-dasharray: 0 9999px; animation: mo40-arc-in 0.4s ease-in-out 0.2s both, mo40-arc-out 0.4s ease-in-out 1.5s forwards; }
+  @keyframes mo40-arc-in { from { opacity: 0; stroke-dasharray: 0 9999px; } 10% { opacity: 1; } to { opacity: 1; stroke-dasharray: 110px 9999px; } }
+  @keyframes mo40-arc-out { from { opacity: 1; stroke-dasharray: 110px 9999px; } 90% { opacity: 1; } to { opacity: 0; stroke-dasharray: 0 9999px; } }
+
+  .mo40-s3 { transform: translate(5%, -10%) scale(1.06); }
+  .mo40-candy-wrap { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -28%) rotate(-8deg); width: 90px; height: 156px; filter: drop-shadow(0 0 20px rgba(138, 214, 255, 0.30)); animation: mo40-candy-float 1.8s ease-in-out 0.2s both; }
+  @keyframes mo40-candy-float { from, to { transform: translate(-50%, -28%) rotate(-8deg); filter: drop-shadow(0 0 20px rgba(138, 214, 255, 0.30)); } 40% { transform: translate(-65%, -12%) rotate(-14deg) scale(1.04); filter: drop-shadow(0 0 30px rgba(138, 214, 255, 0.30)); } 80% { transform: translate(-45%, -35%) rotate(-4deg); filter: drop-shadow(0 0 35px rgba(138, 214, 255, 0.30)); } }
+  .mo40-candy-stick { position: absolute; bottom: 0; left: 50%; width: 12px; height: 80px; background-color: #fff; transform: translateX(-50%); }
+  .mo40-candy-head { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 80px; height: 80px; }
+  .mo40-candy-sphere { position: absolute; inset: 0; border-radius: 50%; background-color: #A3E8FF; overflow: hidden; transform: translateZ(0); }
+  .mo40-candy-sphere::before, .mo40-candy-sphere::after { content: ""; display: block; position: absolute; inset: 0; border-radius: 50%; animation: mo40-wipe 0.6s ease-out both; }
+  .mo40-candy-sphere::before { background-color: rgba(255, 255, 255, 0.3); animation-delay: 0.5s; }
+  .mo40-candy-sphere::after { background-color: #A3E8FF; animation-delay: 0.7s; }
+  @keyframes mo40-wipe { from { transform: translateX(101%); } to { transform: translateX(0%); } }
+  .mo40-candy-belt { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90px; height: 15px; background-color: #8AD6FF; border-radius: 5px; animation: mo40-belt 1.5s ease-in-out 0.2s both; }
+  @keyframes mo40-belt { from, to { transform: translate(-50%, -50%); } 50% { transform: translate(-50%, -20%) scale(0.98, 0.9); } }
+  .mo40-candy-glint { position: absolute; top: 7px; right: 14px; width: 18px; height: 15px; transform-origin: right top; transform: scale(1.2); animation: mo40-glint 1.5s ease-in-out 0.2s both; }
+  .mo40-candy-glint::before, .mo40-candy-glint::after { content: ""; display: block; position: absolute; aspect-ratio: 1; background-color: #fff; border-radius: 50%; animation: mo40-glint-dot 1.8s ease-in-out 0s infinite; }
+  .mo40-candy-glint::before { top: 0; left: 0; width: 10px; }
+  .mo40-candy-glint::after { bottom: 0; right: 0; width: 5px; }
+  @keyframes mo40-glint { from, to { transform: scale(1.2); } 50% { transform: translate(0%, 15%) scale(1.3); } }
+  @keyframes mo40-glint-dot { from, to { transform: scale(0.9); } 50% { transform: scale(1.1); } }
+  .mo40-sparkle { position: absolute; width: 40px; height: 40px; }
+  .mo40-sparkle.a { --delay: 0.4s; top: 110px; left: 35px; }
+  .mo40-sparkle.b { --delay: 1s; top: 90px; right: 55px; }
+  .mo40-sparkle svg { display: block; width: 100%; height: 100%; transform: scale(0); animation: mo40-sparkle 1s ease-in-out var(--delay, 0s) both; }
+  @keyframes mo40-sparkle { from, to { transform: scale(0); } 50% { transform: scale(1); } }
+
+  .mo40-s4 { transform: translateY(-8%); }
+  .mo40-bottle { position: absolute; top: 50%; left: 50%; width: 85px; height: 95px; transform: translate(-50%, -50%); animation: mo40-bottle-flip 0.8s ease-in-out 0.2s both; }
+  @keyframes mo40-bottle-flip { from { transform: translate(-50%, -50%) rotate(-180deg); } 60% { transform: translate(-50%, -50%) rotate(5deg); } to { transform: translate(-50%, -50%); } }
+  .mo40-bottle-cavity { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 71px; height: 71px; background-color: #CFEDFF; }
+  .mo40-bottle-bar { position: absolute; left: 0; width: 100%; height: 12px; background-color: #8AD6FF; border-radius: 4px; }
+  .mo40-bottle-bar.top { top: 0; }
+  .mo40-bottle-bar.bot { bottom: 0; }
+  .mo40-chamber { position: absolute; left: 50%; transform: translateX(-50%); width: 71px; overflow: hidden; }
+  .mo40-chamber.top { top: 12px; height: 31px; }
+  .mo40-chamber.bot { bottom: 12px; height: 41px; }
+  .mo40-liq-top { position: absolute; left: 0; bottom: 0; width: 100%; height: 25px; background-color: #A3E8FF; animation: mo40-liq-slosh 0.7s ease-in-out 0.4s both, mo40-liq-drain 1.2s ease-in 1.4s forwards; }
+  @keyframes mo40-liq-slosh { from { transform: translateY(-5px); height: 25px; } 50% { transform: translateY(0); height: 20px; } to { transform: translateY(0); height: 25px; } }
+  @keyframes mo40-liq-drain { from { height: 25px; } to { height: 0px; } }
+  .mo40-liq-bot { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+  .mo40-liq-bot::after { content: ""; display: block; position: absolute; top: 0; left: 0; width: 22px; height: 0; background-color: #A3E8FF; animation: mo40-stream-w 0.3s ease-in 1.3s both, mo40-stream-h 0.2s ease-in 1.4s both, mo40-stream-drop 1s ease-out 2.8s both; }
+  .mo40-liq-bot::before { content: ""; display: block; position: absolute; bottom: 0; left: 0; width: 100%; height: 0; background-color: #A3E8FF; animation: mo40-pool-rise 1.2s ease-in 1.6s both; }
+  @keyframes mo40-stream-w { from { width: 0px; } to { width: 22px; } }
+  @keyframes mo40-stream-h { from { height: 0px; } to { height: 100%; } }
+  @keyframes mo40-stream-drop { from { transform: translateY(0); } to { transform: translateY(100%); } }
+  @keyframes mo40-pool-rise { from { height: 0px; } to { height: 25px; } }
+  .mo40-cap { position: absolute; top: 42.5px; left: 0; width: 100%; height: 10px; background-color: #8AD6FF; border-radius: 7px 0 0 7px; animation: mo40-cap-open 0.6s ease-in-out 1.3s both, mo40-cap-close 0.6s ease-in-out 3s forwards; }
+  .mo40-cap-handle { display: block; position: absolute; top: 50%; right: 0; width: 14px; height: 30px; background-color: #A3E8FF; border-radius: 999px; transform: translate(100%, -50%); }
+  @keyframes mo40-cap-open { from { transform: translateX(0); } 60% { transform: translateX(33%); } to { transform: translateX(30%); } }
+  @keyframes mo40-cap-close { from { transform: translateX(30%); } 60% { transform: translateX(-3%); } to { transform: translateX(0%); } }
+
+  .mo40-s5 { transform: translateY(-8%); }
+  .mo40-gears-anchor { position: absolute; top: 50%; left: 50%; transform: translate(-80%, -70%); width: 90px; height: 86px; }
+  .mo40-gear-slot { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .mo40-gear-slot.b { transform: translate(80%, 43%); }
+  .mo40-gear-slot svg { display: block; width: 100%; height: 100%; }
+  .mo40-gear-slot.a svg { animation: mo40-g1-in 0.6s ease-in-out 0s both, mo40-g1-s1 0.6s ease-in-out 0.8s forwards, mo40-g1-s2 0.6s ease-in-out 1.5s forwards, mo40-g1-spin 4s linear 2.2s forwards, mo40-g1-out 0.6s ease-in-out 6.4s forwards; }
+  .mo40-gear-slot.b svg { animation: mo40-g2-in 0.6s ease-in-out 0s both, mo40-g2-s1 0.6s ease-in-out 0.8s forwards, mo40-g2-s2 0.6s ease-in-out 1.5s forwards, mo40-g2-spin 4s linear 2.2s forwards, mo40-g2-out 0.6s ease-in-out 6.4s forwards; }
+  @keyframes mo40-g1-in { from { transform: translate(-10%, -10%); } 60% { transform: translate(1%, 1%); } to { transform: translate(0, 0); } }
+  @keyframes mo40-g1-s1 { from { transform: rotate(0deg); } 60% { transform: rotate(40deg); } to { transform: rotate(35deg); } }
+  @keyframes mo40-g1-s2 { from { transform: rotate(35deg); } 60% { transform: rotate(75deg); } to { transform: rotate(70deg); } }
+  @keyframes mo40-g1-spin { from { transform: rotate(70deg); } to { transform: rotate(360deg); } }
+  @keyframes mo40-g1-out { from { transform: translate(0, 0); } 60% { transform: translate(-13%, -13%); } to { transform: translate(-10%, -10%); } }
+  @keyframes mo40-g2-in { from { transform: translate(10%, 10%); } 60% { transform: translate(-1%, -1%); } to { transform: translate(0, 0); } }
+  @keyframes mo40-g2-s1 { from { transform: rotate(0deg); } 60% { transform: rotate(-40deg); } to { transform: rotate(-35deg); } }
+  @keyframes mo40-g2-s2 { from { transform: rotate(-35deg); } 60% { transform: rotate(-75deg); } to { transform: rotate(-70deg); } }
+  @keyframes mo40-g2-spin { from { transform: rotate(-70deg); } to { transform: rotate(-360deg); } }
+  @keyframes mo40-g2-out { from { transform: translate(0, 0); } 60% { transform: translate(13%, 13%); } to { transform: translate(10%, 10%); } }
+
+  .mo40-s6 { transform: translateY(-8%) scale(1.15); }
+  .mo40-arm { position: absolute; top: 50%; display: grid; grid-template-columns: repeat(2, auto); align-items: center; }
+  .mo40-arm.l { left: 0; transform: translateY(-50%); }
+  .mo40-arm.r { right: 0; transform: translateY(-50%) scaleX(-1); }
+  .mo40-arm-bar { width: 90px; height: 12px; background-color: #BEE4FF; animation: mo40-arm-ext 0.6s ease-in-out 0s both, mo40-arm-ret 0.6s ease-in-out 1.6s forwards; }
+  @keyframes mo40-arm-ext { from { width: 40px; } 60% { width: 93px; } to { width: 90px; } }
+  @keyframes mo40-arm-ret { from { width: 90px; } 60% { width: 35px; } to { width: 40px; } }
+  .mo40-claw { position: relative; width: 15px; height: 30px; background-color: #A3E8FF; animation: mo40-claw-clamp 0.6s ease-in-out 0.8s both, mo40-claw-open 0.4s ease-in-out 2.4s forwards; }
+  .mo40-claw::before, .mo40-claw::after { content: ""; display: block; position: absolute; left: 0; width: 40px; height: 15px; background-color: #A3E8FF; }
+  .mo40-claw::before { top: 0; transform: translateY(-100%); border-radius: 6px 6px 6px 0; }
+  .mo40-claw::after { bottom: 0; transform: translateY(100%); border-radius: 0 6px 6px 6px; }
+  @keyframes mo40-claw-clamp { from { height: 30px; } 60% { height: 14px; } to { height: 16px; } }
+  @keyframes mo40-claw-open { from { height: 16px; } 60% { height: 33px; } to { height: 30px; } }
+  .mo40-core { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 24px; background-color: #8AD6FF; border-radius: 999px; animation: mo40-core-a 0.6s ease-in-out 0.9s both, mo40-core-b 0.6s ease-in-out 1.6s forwards, mo40-core-c 0.65s ease-in-out 2.4s forwards; }
+  @keyframes mo40-core-a { from { width: 60px; height: 24px; } 60% { width: 70px; height: 20px; } to { width: 65px; height: 22px; } }
+  @keyframes mo40-core-b { from { width: 65px; height: 22px; opacity: 1; } 60% { width: 165px; height: 18px; opacity: 0.6; } to { width: 160px; height: 20px; opacity: 0.7; } }
+  @keyframes mo40-core-c { from { width: 160px; height: 20px; opacity: 0.7; } 40% { width: 45px; height: 28px; opacity: 1; } 70% { width: 70px; height: 22px; opacity: 0.9; } to { width: 60px; height: 24px; opacity: 1; } }
 """
-    field = "background:#DCEFFB;"
+    sparkle_svg = (
+        '<svg viewBox="0 0 40 40" aria-hidden="true">'
+        '<path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" fill="#fff"/>'
+        '</svg>'
+    )
     cells = [
-        _mo_cell("Seesaw", field,
-                 '<div class="mo40-ball l"></div><div class="mo40-ball r"></div>'
-                 '<div class="mo40-seesaw"></div><div class="mo40-fulcrum"></div>',
-                 "Ball drops, board snaps over, the other ball launches."),
-        _mo_cell("Knob", field,
-                 '<div class="mo40-arc"></div><div class="mo40-knob"></div><div class="mo40-pointer"></div>',
-                 "Pointer sweeps ~90 degrees, pauses at each turn, yellow dot at the tip."),
-        _mo_cell("Candy", field,
-                 '<div class="mo40-candy"><div class="mo40-candy-head"></div><div class="mo40-candy-stick"></div></div>'
-                 f'<div class="mo40-spark">{MO_STAR}</div>',
-                 "Lollipop sways and floats, striped face rotates, a sparkle flashes beside it."),
-        _mo_cell("Bottle", field,
-                 '<div class="mo40-bottle"><div class="mo40-pump"><i></i><b></b></div>'
-                 '<div class="mo40-bottle-body"><div class="mo40-liquid"></div></div></div>',
-                 "Liquid column pulses, body compresses and springs back, pump head sways."),
-        _mo_cell("Gears", field,
-                 _mo_gear(60, "left: 46px;") + _mo_gear(60, "right: 46px; top: 152px;", rev=True),
-                 "Two meshed gears turn opposite ways at constant speed."),
-        _mo_cell("Stretch", field,
-                 '<div class="mo40-stretch"><div class="mo40-mid"></div>'
-                 '<div class="mo40-handle l"></div><div class="mo40-handle r"></div></div>',
-                 "Slow stretch to the limit, then a fast snap back — the bar breaks into three pieces at the snap and rejoins."),
+        '<div class="mo-cell mo40-cell" data-period="1400"><div class="mo-mount"><div class="mo40-center mo40-s1">'
+        '<div class="mo40-fulcrum"></div>'
+        '<div class="mo40-board"><div class="mo40-board-bar"></div>'
+        '<div class="mo40-ball l"><span class="mo40-ball-dot"></span></div>'
+        '<div class="mo40-ball r"><span class="mo40-ball-dot"></span></div>'
+        '</div></div></div><div class="mo-label mo40-label">シーソー</div></div>',
+
+        '<div class="mo-cell mo40-cell" data-period="2500"><div class="mo-mount"><div class="mo40-center mo40-s2">'
+        '<div class="mo40-halo"></div>'
+        '<svg class="mo40-arc" viewBox="0 0 112 112"><circle cx="56" cy="56" r="51"/><circle cx="56" cy="56" r="51"/></svg>'
+        '<div class="mo40-knob-box"><div class="mo40-dial"><div class="mo40-knob-bar"><span class="mo40-led"></span></div></div></div>'
+        '</div></div><div class="mo-label mo40-label">つまみ</div></div>',
+
+        '<div class="mo-cell mo40-cell" data-period="2000"><div class="mo-mount"><div class="mo40-center mo40-s3">'
+        f'<div class="mo40-sparkle a">{sparkle_svg}</div><div class="mo40-sparkle b">{sparkle_svg}</div>'
+        '<div class="mo40-candy-wrap"><div class="mo40-candy-stick"></div>'
+        '<div class="mo40-candy-head"><div class="mo40-candy-sphere"></div><div class="mo40-candy-belt"></div><div class="mo40-candy-glint"></div></div>'
+        '</div></div></div><div class="mo-label mo40-label">キャンディー</div></div>',
+
+        '<div class="mo-cell mo40-cell" data-period="3800"><div class="mo-mount"><div class="mo40-center mo40-s4">'
+        '<div class="mo40-bottle"><div class="mo40-bottle-cavity"></div>'
+        '<div class="mo40-chamber top"><div class="mo40-liq-top"></div></div>'
+        '<div class="mo40-chamber bot"><div class="mo40-liq-bot"></div></div>'
+        '<div class="mo40-bottle-bar top"></div><div class="mo40-bottle-bar bot"></div>'
+        '<div class="mo40-cap"><span class="mo40-cap-handle"></span></div>'
+        '</div></div></div><div class="mo-label mo40-label">ボトル</div></div>',
+
+        '<div class="mo-cell mo40-cell" data-period="7200"><div class="mo-mount"><div class="mo40-center mo40-s5">'
+        '<div class="mo40-gears-anchor">'
+        f'<div class="mo40-gear-slot a">{_mo_gear(90, "", "#8AD6FF", "#EBF6FF")}</div>'
+        f'<div class="mo40-gear-slot b">{_mo_gear(90, "", "#A3E8FF", "#EBF6FF")}</div>'
+        '</div></div></div><div class="mo-label mo40-label">歯車</div></div>',
+
+        '<div class="mo-cell mo40-cell" data-period="3300"><div class="mo-mount"><div class="mo40-center mo40-s6">'
+        '<div class="mo40-core"></div>'
+        '<div class="mo40-arm l"><div class="mo40-arm-bar"></div><div class="mo40-claw"></div></div>'
+        '<div class="mo40-arm r"><div class="mo40-arm-bar"></div><div class="mo40-claw"></div></div>'
+        '</div></div><div class="mo-label mo40-label">伸ばす</div></div>',
     ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo40-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("40", "Clocks: 1400 / 2500 / 2000 / 3800 / 7200 / 3300 ms")
+    )
     return _sig_section(
-        "six small toys, unsynchronised",
-        "Each cell loops on its own clock (~3-6s), like the original page. Click any cell to replay it.",
-        "<style>" + css + "</style>\n" + '<div class="mo-grid">' + "".join(cells) + "</div>\n" + MO_REPLAY_SCRIPT,
+        "six small sky-blue toys on a 640×640 stage",
+        "Each cell remounts on its own staggered setInterval clock with 60%/40% overshoot keyframes. Click any cell to replay.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
         tok, grid=True)
 
 
-def _mo_gear(size, style, rev=False):
+def _mo_gear(size, style, fill="#8AD6FF", hole="#EBF6FF"):
     teeth = "".join(
-        f'<rect x="46" y="4" width="8" height="14" fill="#2B2B33" transform="rotate({i * 45} 50 50)"/>'
+        f'<rect x="44" y="4" width="12" height="16" rx="3" fill="{fill}" transform="rotate({i * 45} 50 50)"/>'
         for i in range(8))
-    return (f'<svg class="mo40-gear{" rev" if rev else ""}" width="{size}" height="{size}" viewBox="0 0 100 100" style="{style}">'
-            f'{teeth}<circle cx="50" cy="50" r="28" fill="#fff" stroke="#2B2B33" stroke-width="4"/>'
-            '<circle cx="50" cy="50" r="9" fill="#2B2B33"/></svg>')
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 100 100" style="{style}">'
+            f'{teeth}<circle cx="50" cy="50" r="32" fill="{fill}"/>'
+            f'<circle cx="50" cy="50" r="14" fill="{hole}"/></svg>')
 
 
 def _sig_motions_41(tok):
-    # #41, purple field, 6 cells, ~3-6s each.
     css = MO_GRID_CSS + """
-  .mo41-beam { position: absolute; left: 50%; top: 24px; width: 220px; height: 200px; margin-left: -110px; background: linear-gradient(to bottom, rgba(255, 244, 170, .9), rgba(255, 244, 170, 0)); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: mo41-beam 6s ease-in-out infinite; }
-  @keyframes mo41-beam { 0%, 100% { transform: rotate(-28deg) scaleX(1); } 25% { transform: rotate(-8deg) scaleX(1.15); } 50% { transform: rotate(28deg) scaleX(1); } 75% { transform: rotate(8deg) scaleX(1.15); } }
-  .mo41-shadow { position: absolute; right: 0; top: 0; width: 50%; height: 100%; background: rgba(20, 20, 31, .35); animation: mo41-shadow 6s ease-in-out infinite; }
-  @keyframes mo41-shadow { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
-  .mo41-eyes { position: absolute; left: 60px; top: 240px; width: 64px; height: 56px; }
-  .mo41-eyes i { position: absolute; top: 24px; width: 9px; height: 11px; background: #FFF4AA; border-radius: 50%; box-shadow: 0 0 12px 4px rgba(255, 244, 170, .9); animation: mo41-glow 6s ease-in-out infinite; }
-  .mo41-eyes i.l { left: 16px; } .mo41-eyes i.r { right: 16px; }
-  @keyframes mo41-glow { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
-  .mo41-string { position: absolute; left: 50%; top: 0; width: 0; border-left: 2px dotted #fff; transform-origin: top; }
-  .mo41-pend { position: absolute; left: 50%; transform-origin: 50% 0; }
-  .mo41-star { width: 54px; height: 54px; margin-left: -27px; background: #FEC429; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-  .mo41-heart { width: 54px; height: 48px; margin-left: -27px; background: #FE587A; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); }
-  .mo41-sway-a { animation: mo41-sway 3.5s ease-in-out infinite; }
-  .mo41-sway-b { animation: mo41-sway 3.5s ease-in-out -1.75s infinite; }
-  @keyframes mo41-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
-  .mo41-string-a { height: 110px; animation: mo41-str 3.5s ease-in-out infinite; }
-  .mo41-string-b { height: 130px; animation: mo41-str 3.5s ease-in-out -1.75s infinite; }
-  @keyframes mo41-str { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.18); } }
-  .mo41-tag { position: absolute; left: 50%; top: 0; transform-origin: 50% 0; animation: mo41-tag 3.5s ease-in-out infinite; }
-  .mo41-tag-string { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #fff; }
-  .mo41-tag-body { width: 120px; height: 74px; margin-left: -60px; background: #fff; border-radius: 10px; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #2B2B33; position: relative; }
-  .mo41-tag-body::before { content: ""; position: absolute; left: 50%; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #CDBCF2; }
-  @keyframes mo41-tag { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
-  .mo41-mag { position: absolute; top: 130px; width: 64px; height: 84px; border: 15px solid #E5484D; border-bottom: none; border-radius: 34px 34px 0 0; }
-  .mo41-mag.b { border-color: #2F80ED; }
-  .mo41-mag.l { left: 56px; animation: mo41-mag-l 6s ease-in-out infinite; }
-  .mo41-mag.r { right: 56px; animation: mo41-mag-r 6s ease-in-out infinite; }
-  @keyframes mo41-mag-l { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(14px) rotate(160deg); } 30%, 50% { transform: translateX(52px) rotate(90deg); border-radius: 50%; } 65% { transform: translateX(52px) rotate(90deg); } 80% { transform: translateX(0) rotate(200deg); } 100% { transform: translateX(0) rotate(360deg); } }
-  @keyframes mo41-mag-r { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-14px) rotate(-160deg); } 30%, 50% { transform: translateX(-52px) rotate(-90deg); border-radius: 50%; } 65% { transform: translateX(-52px) rotate(-90deg); } 80% { transform: translateX(0) rotate(-200deg); } 100% { transform: translateX(0) rotate(-360deg); } }
-  .mo41-window { position: absolute; left: 50%; top: 50px; width: 200px; height: 180px; margin-left: -100px; border: 6px solid #fff; border-radius: 6px; overflow: hidden; }
-  .mo41-pane { position: absolute; inset: 0; background: rgba(255, 255, 255, .35); transform-origin: left; animation: mo41-pane 8s ease-in-out infinite; }
-  @keyframes mo41-pane { 0%, 8% { transform: rotateY(0deg); opacity: 1; } 18%, 72% { transform: rotateY(-72deg); opacity: .4; } 82%, 100% { transform: rotateY(0deg); opacity: 1; } }
-  .mo41-wincat { position: absolute; left: 50%; bottom: -8px; margin-left: -32px; animation: mo41-wincat 8s ease-in-out infinite; }
-  @keyframes mo41-wincat { 0%, 12% { transform: translateY(70px); } 24%, 62% { transform: translateY(0); } 74%, 100% { transform: translateY(70px); } }
-  .mo41-wincat i.y { animation: mo41-close 8s ease-in-out infinite; }
-  @keyframes mo41-close { 0%, 30% { transform: scaleY(1); } 45%, 62% { transform: scaleY(0.08); } 75%, 100% { transform: scaleY(1); } }
-  .mo41-zz { position: absolute; right: 26px; top: 66px; font-size: 18px; font-weight: 700; color: #fff; animation: mo41-zz 8s ease-in-out infinite; }
-  @keyframes mo41-zz { 0%, 30% { opacity: 0; transform: translateY(0); } 45% { opacity: 1; } 60%, 100% { opacity: 0; transform: translateY(-30px); } }
-  .mo41-card { position: absolute; left: 50%; width: 150px; height: 100px; margin-left: -75px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; }
-  .mo41-card.a { top: 60px; background: #fff; color: #2B2B33; animation: mo41-swap-a 6s ease-in-out infinite; }
-  .mo41-card.b { top: 190px; background: #2B2B33; color: #fff; animation: mo41-swap-b 6s ease-in-out infinite; }
-  @keyframes mo41-swap-a { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(130px) rotate(-8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
-  @keyframes mo41-swap-b { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(-130px) rotate(8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+  .mo41-stage { background-color: #F8F2FF; }
+  .mo41-cell { background-color: #F7EBFF; border-radius: 25px; }
+  .mo41-label { color: #A6ACFF; }
+
+  .mo41-beam-wrap { position: absolute; inset: 0; }
+  .mo41-beam { position: absolute; inset: 0; animation: mo41-beam 3s ease-in-out 0.8s both; }
+  .mo41-beam::before { content: ""; display: block; position: absolute; top: -20px; left: 50%; width: 170px; height: 220px; transform: translateX(-50%); background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0)); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0% 100%); }
+  @keyframes mo41-beam { 0% { transform: translateX(0); } 30% { transform: translateX(-20%) rotate(20deg); } 70% { transform: translateX(20%) rotate(-20deg); } 100% { transform: translateX(0); } }
+  .mo41-curtain { position: absolute; top: 0; width: 50%; height: 100%; }
+  .mo41-curtain.l { left: 0; animation: mo41-curt-l 0.6s ease-in-out 0.2s both, mo41-curt-l-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain.r { right: 0; animation: mo41-curt-r 0.6s ease-in-out 0.2s both, mo41-curt-r-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain::before { content: ""; position: absolute; top: 50%; width: 200%; height: 300%; transform: translateY(-50%); background-color: rgba(166, 172, 255, 0.9); backdrop-filter: blur(10px); }
+  .mo41-curtain.l::before { right: 0; animation: mo41-curt-rot-l 0.6s ease-in-out 0.2s both, mo41-curt-rot-l-c 0.4s ease-in-out 3.8s forwards; }
+  .mo41-curtain.r::before { left: 0; animation: mo41-curt-rot-r 0.6s ease-in-out 0.2s both, mo41-curt-rot-r-c 0.4s ease-in-out 3.8s forwards; }
+  @keyframes mo41-curt-l { from { transform: translateX(0); } 60% { transform: translateX(-35%); } to { transform: translateX(-30%); } }
+  @keyframes mo41-curt-l-c { from { transform: translateX(-30%); } to { transform: translateX(0); } }
+  @keyframes mo41-curt-r { from { transform: translateX(0); } 60% { transform: translateX(35%); } to { transform: translateX(30%); } }
+  @keyframes mo41-curt-r-c { from { transform: translateX(30%); } to { transform: translateX(0); } }
+  @keyframes mo41-curt-rot-l { from { transform: translateY(-50%) rotate(0); } 60% { transform: translateY(-50%) rotate(10deg); } to { transform: translateY(-50%) rotate(8deg); } }
+  @keyframes mo41-curt-rot-l-c { from { transform: translateY(-50%) rotate(8deg); } to { transform: translateY(-50%) rotate(0); } }
+  @keyframes mo41-curt-rot-r { from { transform: translateY(-50%) rotate(0); } 60% { transform: translateY(-50%) rotate(-10deg); } to { transform: translateY(-50%) rotate(-8deg); } }
+  @keyframes mo41-curt-rot-r-c { from { transform: translateY(-50%) rotate(-8deg); } to { transform: translateY(-50%) rotate(0); } }
+  .mo41-spot-c1 { position: absolute; bottom: 50px; left: 15%; width: 80px; }
+  .mo41-spot-c2 { position: absolute; bottom: 50px; right: 10%; width: 80px; }
+
+  .mo41-pin { position: absolute; top: 0; width: 23px; height: 23px; transform: translate(-50%, -50%); animation: mo41-pin 1.5s ease-in-out calc(0s + var(--d, 0s)) both; }
+  .mo41-pin.a { --d: 0.2s; left: 30%; }
+  .mo41-pin.b { right: 30%; transform: translate(50%, -50%); }
+  .mo41-pin::before { content: ""; display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; background-color: #A6ACFF; border-radius: 50%; }
+  .mo41-pin-drop { position: absolute; inset: 0; transform: translate(0%, 100%); animation: mo41-pin-drop 1.5s ease-in-out calc(var(--d, 0s)) both; }
+  .mo41-pin-drop::before { content: ""; display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 15px; height: 15px; background-color: var(--pcol, #C7CBFF); border-radius: 50%; }
+  @keyframes mo41-pin { 0%, 100% { transform: translate(-50%, -50%) translateX(0); } 30% { transform: translate(-50%, -50%) translateX(-40%); } 70% { transform: translate(-50%, -50%) translateX(40%); } }
+  @keyframes mo41-pin-drop { 0%, 100% { transform: translate(0%, 100%) translateX(0); } 30% { transform: translate(0%, 100%) translateX(-40%); } 70% { transform: translate(0%, 100%) translateX(40%); } }
+  .mo41-charm { position: absolute; top: 0; left: 50%; transform: translate(-50%, 23px); width: 66px; height: 66px; overflow: hidden; transform-origin: top center; animation: mo41-charm 1.5s ease-in-out 0.4s both; }
+  .mo41-charm::after { content: ""; display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to right, rgba(247, 235, 255, 0), rgba(247, 235, 255, 0.5), rgba(247, 235, 255, 0)); animation: mo41-sheen 1s ease-out 0.6s both; }
+  @keyframes mo41-charm { 0%, 100% { transform: translate(-50%, 23px) translateX(0); } 30% { transform: translate(-50%, 23px) translateX(-11px) rotate(14deg); } 70% { transform: translate(-50%, 23px) translateX(11px) rotate(-14deg); } }
+  @keyframes mo41-sheen { from { transform: translateX(-100%) skewX(-14deg); } to { transform: translateX(101%) skewX(-14deg); } }
+
+  .mo41-tag-stage { position: absolute; inset: 0; transform: translateY(4%); }
+  .mo41-tag-wrap { position: absolute; top: 16px; left: 102px; width: 80px; height: 118px; filter: drop-shadow(0 0 8px rgba(138, 158, 255, 0.2)); animation: mo41-tag-in 1.6s ease-in-out 0s both, mo41-tag-out 0.7s ease-in-out 2s forwards; }
+  @keyframes mo41-tag-in { 0% { opacity: 0; transform: translate(-150%, -60%) rotate(20deg); } 10% { opacity: 1; } 25% { transform: translate(50%, 10%) rotate(-10deg); } 50% { transform: translate(-20%, -5%) rotate(5deg); } 75% { transform: translate(5%, 2%) rotate(-2.5deg); } 100% { opacity: 1; transform: translate(0, 0) rotate(0deg); } }
+  @keyframes mo41-tag-out { from { transform: translateY(0); } 40% { transform: translateY(20%); } to { transform: translateY(-140%); } }
+  .mo41-tag-string { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 5px; height: 100%; background-color: #D49C9C; border-radius: 999px; transform-origin: center bottom; }
+  .mo41-tag-leaf { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center 18px; animation: mo41-tag-swing 1.6s ease-in-out var(--td, 0s) both; }
+  .mo41-tag-leaf.l2 { --td: 0.3s; opacity: 0.8; }
+  .mo41-tag-leaf.l3 { --td: 0.2s; }
+  @keyframes mo41-tag-swing { 0% { transform: rotate(80deg); } 25% { transform: rotate(-30deg); } 50% { transform: rotate(10deg); } 75% { transform: rotate(-5deg); } 100% { transform: rotate(0deg); } }
+
+  .mo41-mag-stage { position: absolute; inset: 0; transform: translateY(-5%); }
+  .mo41-recoil { position: absolute; inset: 0; transform-origin: bottom center; animation: mo41-recoil 0.5s ease-in-out 2.55s both; }
+  @keyframes mo41-recoil { 0%, 60%, 100% { transform: translateY(0); } 40% { transform: translateY(-6%) rotate(-4deg); } 80% { transform: translateY(-2.5%) rotate(2deg); } }
+  .mo41-mag-slot { position: absolute; top: 50%; width: 90px; height: 75px; }
+  .mo41-mag-slot.l { right: 50%; transform: translate(0%, -50%); }
+  .mo41-mag-slot.r { --delay: 0.08s; left: 50%; transform: translate(0%, -50%) scaleX(-1); }
+  .mo41-mag-body { position: absolute; inset: 0; transform-origin: bottom right; animation: mo41-mag-in 0.6s ease-in-out calc(0.2s + var(--delay, 0s)) both, mo41-mag-creep 1.6s ease-in 1s forwards, mo41-mag-snap 0.1s ease-out 2.5s forwards, mo41-mag-out 0.65s ease-in-out 3.7s forwards; }
+  @keyframes mo41-mag-in { from { transform: translate(-60%, 20%) rotate(-15deg); } 60% { transform: translate(-40%, -5%) rotate(4deg); } to { transform: translate(-40%, 0%) rotate(0deg); } }
+  @keyframes mo41-mag-creep { from { transform: translate(-40%, 0%); } to { transform: translate(-15%, 0%); } }
+  @keyframes mo41-mag-snap { from { transform: translate(-15%, 0%); } to { transform: translate(0%, 0%); } }
+  @keyframes mo41-mag-out { from { transform: translate(0%, 0%); } 60% { transform: translate(-65%, 20%) rotate(-18deg); } to { transform: translate(-60%, 20%) rotate(-15deg); } }
+  .mo41-spark-grp { --delay: 2.3s; position: absolute; left: 50%; width: 6%; display: grid; row-gap: 25px; }
+  .mo41-spark-grp.t { top: 50%; transform: translate(-50%, -180%) scaleX(-1) rotate(90deg); }
+  .mo41-spark-grp.b { bottom: 50%; transform: translate(-50%, 140%) scaleX(-1) rotate(-90deg); }
+  .mo41-spark-bar { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; }
+  .mo41-spark-bar.a { transform: rotate(20deg); }
+  .mo41-spark-bar.b { transform: rotate(-20deg); }
+  .mo41-spark-fill { width: 100%; height: 100%; border-radius: 999px; background-color: #DCDFFF; animation: mo41-spark-wipe 0.7s cubic-bezier(0.76, 0, 0.25, 0.97) var(--delay, 0s) both; }
+  @keyframes mo41-spark-wipe { from { transform: translateX(101%); } to { transform: translateX(-101%); } }
+
+  .mo41-win-stage { position: absolute; inset: 0; transform: translateY(4%); }
+  .mo41-win-bg { box-sizing: border-box; position: absolute; top: 12px; left: 50%; transform: translate(-50%, 0); width: 172px; height: 118px; background-color: #fff; overflow: hidden; border-radius: 8px; }
+  .mo41-win-char { position: absolute; left: 50%; bottom: -8px; width: 88px; transform: translateX(-50%); }
+  .mo41-win-frame { box-sizing: border-box; position: absolute; top: 12px; left: 50%; transform: translate(-50%, 0); width: 172px; height: 118px; border: 8px solid #C7CBFF; border-radius: 8px; }
+  .mo41-shutter { box-sizing: border-box; position: absolute; top: 0; width: 78px; height: 102px; border: 8px solid #A6ACFF; background-color: rgba(255, 255, 255, 0.5); backdrop-filter: blur(8px); }
+  .mo41-shutter::before { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 8px; transform: translateY(-50%); background-color: #A6ACFF; }
+  .mo41-shutter.l { left: 0; transform-origin: left center; animation: mo41-shut-l-o 0.6s ease-in-out 0.3s both, mo41-shut-l-c 0.4s ease-in-out 2.5s forwards; }
+  .mo41-shutter.r { right: 0; transform-origin: right center; animation: mo41-shut-r-o 0.6s ease-in-out 0.3s both, mo41-shut-r-c 0.4s ease-in-out 2.5s forwards; }
+  @keyframes mo41-shut-l-o { from { transform: perspective(600px) rotateY(0deg); } 60% { transform: perspective(600px) rotateY(-140deg); } to { transform: perspective(600px) rotateY(-130deg); } }
+  @keyframes mo41-shut-l-c { from { transform: perspective(600px) rotateY(-130deg); } to { transform: perspective(600px) rotateY(0deg); } }
+  @keyframes mo41-shut-r-o { from { transform: perspective(600px) rotateY(0deg); } 60% { transform: perspective(600px) rotateY(140deg); } to { transform: perspective(600px) rotateY(130deg); } }
+  @keyframes mo41-shut-r-c { from { transform: perspective(600px) rotateY(130deg); } to { transform: perspective(600px) rotateY(0deg); } }
+  .mo41-win-z { position: absolute; top: 18px; right: 26px; font-size: 13px; font-weight: 900; color: #787CAC; animation: mo41-zzz 2.2s linear 0.4s both; }
+  @keyframes mo41-zzz { from, to { opacity: 0; transform: translateY(12px); } 50% { opacity: 1; } }
+
+  .mo41-swap-stage { position: absolute; inset: 0; transform: translateY(3.5%); }
+  .mo41-stack { position: absolute; top: 51px; left: 50%; width: 150px; height: 80px; transform: translate(-50%, 0%); }
+  .mo41-glass-card { position: absolute; inset: 0; border-radius: 15px; backdrop-filter: blur(5px); }
+  .mo41-glass-card.back { background-color: rgba(199, 203, 255, 0.7); animation: mo41-card-back 0.6s ease-in-out 0.9s both; }
+  .mo41-glass-card.mid { background-color: rgba(210, 187, 255, 0.7); animation: mo41-card-mid 0.6s ease-in-out 0.8s both; }
+  .mo41-glass-card.front { background-color: rgba(179, 184, 255, 0.7); animation: mo41-card-f1 0.6s ease-in-out 0.2s both, mo41-card-f2 0.8s ease-in-out 0.8s forwards, mo41-card-f3 0.6s ease-in-out 1.6s forwards; }
+  @keyframes mo41-card-back { from { background-color: rgba(199, 203, 255, 0.7); transform: translateY(-44%) scale(0.66); } 60% { transform: translateY(-22%) scale(0.9); } to { background-color: rgba(210, 187, 255, 0.7); transform: translateY(-22%) scale(0.86); } }
+  @keyframes mo41-card-mid { from { background-color: rgba(210, 187, 255, 0.7); transform: translateY(-22%) scale(0.86); } 60% { transform: translateY(0) scale(1.04); } to { background-color: rgba(179, 184, 255, 0.7); transform: translateY(0) scale(1); } }
+  @keyframes mo41-card-f1 { from { transform: rotate(0deg); } 60% { transform: translate(-22%, -134%) rotate(-15deg); } to { transform: translate(-20%, -130%) rotate(-15deg); } }
+  @keyframes mo41-card-f2 { from { background-color: rgba(179, 184, 255, 0.7); transform: translate(-20%, -130%) rotate(-15deg); z-index: 2; } 60% { transform: translate(-20%, -110%) rotate(-12deg) scale(0.63); z-index: -1; } to { background-color: rgba(199, 203, 255, 0.7); transform: translate(-20%, -110%) rotate(-12deg) scale(0.66); z-index: -1; } }
+  @keyframes mo41-card-f3 { from { transform: translate(-20%, -110%) rotate(-12deg) scale(0.66); } 60% { transform: translateY(-40%) scale(0.66); } to { transform: translateY(-44%) scale(0.66); } }
 """
-    field = "background:#CDBCF2;"
+    charm_svg = (
+        '<svg viewBox="0 0 66 66" width="66" height="66" style="display:block;">'
+        '<rect x="31" y="0" width="4" height="14" rx="2" fill="#C7CBFF"/>'
+        '<polygon points="33,12 41,28 58,31 45,42 49,59 33,50 17,59 21,42 8,31 25,28" fill="#A6ACFF"/>'
+        '<circle cx="33" cy="36" r="7" fill="#F7EBFF"/></svg>'
+    )
+    tag_svg = (
+        '<svg viewBox="0 0 80 118" width="80" height="118" style="display:block;">'
+        '<path d="M18 32 L40 12 L62 32 L66 108 Q66 114 60 114 L20 114 Q14 114 14 108 Z" fill="#C7CBFF"/>'
+        '<circle cx="40" cy="24" r="5" fill="#F7EBFF"/></svg>'
+    )
+    tag_svg2 = (
+        '<svg viewBox="0 0 80 118" width="80" height="118" style="display:block;">'
+        '<path d="M18 32 L40 12 L62 32 L66 108 Q66 114 60 114 L20 114 Q14 114 14 108 Z" fill="#A6ACFF"/>'
+        '<circle cx="40" cy="24" r="5" fill="#F7EBFF"/></svg>'
+    )
+    mag_svg = (
+        '<svg viewBox="0 0 90 75" width="90" height="75" style="display:block;">'
+        '<path d="M80 16 H36 A22 22 0 0 0 36 59 H80" fill="none" stroke="#A6ACFF" stroke-width="18" stroke-linecap="butt"/>'
+        '<rect x="68" y="7" width="14" height="18" rx="2" fill="#C7CBFF"/>'
+        '<rect x="68" y="50" width="14" height="18" rx="2" fill="#787CAC"/></svg>'
+    )
     cells = [
-        _mo_cell("Spotlight", field,
-                 '<div class="mo41-beam"></div><div class="mo41-shadow"></div>'
-                 + _mo_cat("", "left: 60px; top: 240px;") +
-                 '<div class="mo41-eyes"><i class="l"></i><i class="r"></i></div>'
-                 + _mo_cat("", "right: 40px; top: 240px; opacity: .55;"),
-                 "Beam sweeps left-right; the left cat's eyes light up, the right side darkens."),
-        _mo_cell("Ornaments", field,
-                 '<div class="mo41-string mo41-string-a" style="left: 32%;"></div>'
-                 '<div class="mo41-pend mo41-sway-a" style="left: 32%; top: 110px;"><div class="mo41-star"></div></div>'
-                 '<div class="mo41-string mo41-string-b" style="left: 68%;"></div>'
-                 '<div class="mo41-pend mo41-sway-b" style="left: 68%; top: 130px;"><div class="mo41-heart"></div></div>',
-                 "Star and heart pendants sway out of phase, strings lengthen and shorten."),
-        _mo_cell("Hanging tag", field,
-                 '<div class="mo41-tag"><div class="mo41-tag-string"></div><div class="mo41-tag-body">yui.</div></div>',
-                 "A tag pendulums around its top string, slowing at each turn."),
-        _mo_cell("Magnets", field,
-                 '<div class="mo41-mag l"></div><div class="mo41-mag b r"></div>',
-                 "Two U-magnets flip, snap together into a ring, hold, then spring apart."),
-        _mo_cell("Window", field,
-                 '<div class="mo41-window"><div class="mo41-pane"></div>'
-                 + _mo_cat("mo41-wincat", "") +
-                 '</div><div class="mo41-zz">Z Z</div>',
-                 "Window opens, the cat leans out and dozes off, Z Z drifts up, then it all closes."),
-        _mo_cell("Swap", field,
-                 '<div class="mo41-card a">A</div><div class="mo41-card b">B</div>',
-                 "Two cards exchange places — the upper one tilts and slides down over the lower."),
+        '<div class="mo-cell mo41-cell" data-period="4400"><div class="mo-mount">'
+        '<div class="mo41-beam-wrap"><div class="mo41-beam"></div></div>'
+        + _mo_geo_char("mo41-spot-c1", "", "#787CAC", "#f1f1f1", "#f5f5f5")
+        + _mo_geo_char("mo41-spot-c2", "", "#787CAC", "#f1f1f1", "#f5f5f5")
+        + '<div class="mo41-curtain l"></div><div class="mo41-curtain r"></div>'
+        '</div><div class="mo-label mo41-label">スポットライト</div></div>',
+
+        '<div class="mo-cell mo41-cell" data-period="2300"><div class="mo-mount">'
+        '<div class="mo41-pin a"><div class="mo41-pin-drop" style="--pcol:#C7CBFF;"></div></div>'
+        '<div class="mo41-pin b"><div class="mo41-pin-drop" style="--pcol:#C7CBFF;"></div></div>'
+        f'<div class="mo41-charm">{charm_svg}</div>'
+        '</div><div class="mo-label mo41-label">飾り</div></div>',
+
+        '<div class="mo-cell mo41-cell" data-period="2900"><div class="mo-mount"><div class="mo41-tag-stage">'
+        '<div class="mo41-tag-wrap"><div class="mo41-tag-string"></div>'
+        f'<div class="mo41-tag-leaf l1">{tag_svg}</div>'
+        f'<div class="mo41-tag-leaf l2">{tag_svg2}</div>'
+        f'<div class="mo41-tag-leaf l3">{tag_svg}</div>'
+        '</div></div></div><div class="mo-label mo41-label">タグ</div></div>',
+
+        '<div class="mo-cell mo41-cell" data-period="4500"><div class="mo-mount"><div class="mo41-mag-stage">'
+        '<div class="mo41-recoil">'
+        f'<div class="mo41-mag-slot l"><div class="mo41-mag-body">{mag_svg}</div></div>'
+        f'<div class="mo41-mag-slot r"><div class="mo41-mag-body">{mag_svg}</div></div>'
+        '<div class="mo41-spark-grp t"><div class="mo41-spark-bar a"><div class="mo41-spark-fill"></div></div><div class="mo41-spark-bar b"><div class="mo41-spark-fill"></div></div></div>'
+        '<div class="mo41-spark-grp b"><div class="mo41-spark-bar a"><div class="mo41-spark-fill"></div></div><div class="mo41-spark-bar b"><div class="mo41-spark-fill"></div></div></div>'
+        '</div></div></div><div class="mo-label mo41-label">磁石</div></div>',
+
+        '<div class="mo-cell mo41-cell" data-period="3500"><div class="mo-mount"><div class="mo41-win-stage">'
+        '<div class="mo41-win-bg">'
+        + _mo_geo_char("mo41-win-char", "", "#787CAC", "#f1f1f1", "#f5f5f5", sleep=True)
+        + '<div class="mo41-win-z">Z z</div></div>'
+        '<div class="mo41-win-frame"><div class="mo41-shutter l"></div><div class="mo41-shutter r"></div></div>'
+        '</div></div><div class="mo-label mo41-label">窓</div></div>',
+
+        '<div class="mo-cell mo41-cell" data-period="2200"><div class="mo-mount"><div class="mo41-swap-stage">'
+        '<div class="mo41-stack">'
+        '<div class="mo41-glass-card back"></div>'
+        '<div class="mo41-glass-card mid"></div>'
+        '<div class="mo41-glass-card front"></div>'
+        '</div></div></div><div class="mo-label mo41-label">入れ替え</div></div>',
     ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo41-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("41", "Clocks: 4400 / 2300 / 2900 / 4500 / 3500 / 2200 ms")
+    )
     return _sig_section(
-        "six hanging, swinging, snapping things",
-        "Each cell loops on its own clock (~3-6s). Click any cell to replay it.",
-        "<style>" + css + "</style>\n" + '<div class="mo-grid">' + "".join(cells) + "</div>\n" + MO_REPLAY_SCRIPT,
+        "six lavender frosted-glass &amp; swinging toys",
+        "Independent remount clocks with pin-hole pivots (center 18px), 3D perspective shutters, and backdrop-filter blur(5px–10px) layers.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
         tok, grid=True)
 
 
 def _sig_motions_32(tok):
-    # #32, grey monochrome, 2x2 cats loading screen. ONE 22s story
-    # loop driven by the top-right cell; the other cells loop
-    # independently. The large cat at the bottom centre is part of
-    # the page, not a cell.
     css = MO_GRID_CSS + """
-  .mo32-text { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 17px; font-weight: 700; color: #333; }
-  .mo32-text span { position: absolute; left: 0; right: 0; opacity: 0; animation: mo32-word 22s linear infinite; }
-  .mo32-text span:nth-child(2) { animation-name: mo32-word2; }
-  .mo32-text span:nth-child(3) { animation-name: mo32-word3; }
-  .mo32-text span:nth-child(4) { animation-name: mo32-word4; }
-  @keyframes mo32-word { 0%, 38% { opacity: 1; } 40%, 100% { opacity: 0; } }
-  @keyframes mo32-word2 { 0%, 38% { opacity: 0; } 40%, 68% { opacity: 1; } 70%, 100% { opacity: 0; } }
-  @keyframes mo32-word3 { 0%, 68% { opacity: 0; } 70%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
-  @keyframes mo32-word4 { 0%, 88% { opacity: 0; } 90%, 100% { opacity: 1; } }
-  .mo32-bar { position: absolute; left: 30px; right: 30px; bottom: 30px; height: 8px; background: #D9D9D9; border-radius: 9999px; overflow: hidden; }
-  .mo32-bar i { display: block; height: 100%; background: #333; border-radius: 9999px; animation: mo32-bar 22s linear infinite; }
-  @keyframes mo32-bar { 0% { width: 0%; } 40% { width: 40%; } 70% { width: 70%; } 88% { width: 95%; } 92%, 100% { width: 100%; } }
-  .mo32-story-cat { animation: mo32-drop 22s ease-in infinite; }
-  @keyframes mo32-drop { 0% { transform: translate(70px, -90px); opacity: 0; } 6% { transform: translate(0, 0); opacity: 1; } 36% { transform: translate(0, 0); opacity: 1; } 40%, 100% { transform: translate(0, 0); opacity: 0; } }
-  .mo32-hang-cat { animation: mo32-hang 22s ease-in-out infinite; }
-  @keyframes mo32-hang { 0%, 38% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } 44% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 64% { transform: translate(0, 0) rotate(180deg); opacity: 1; } 68%, 100% { transform: translate(0, -90px) rotate(180deg); opacity: 0; } }
-  .mo32-peek-cat { animation: mo32-peek 22s ease-in-out infinite; }
-  @keyframes mo32-peek { 0%, 68% { transform: translate(-60px, 70px); opacity: 0; } 74% { transform: translate(-30px, 26px); opacity: 1; } 86% { transform: translate(-30px, 26px); opacity: 1; } 90%, 100% { transform: translate(-60px, 70px); opacity: 0; } }
-  .mo32-pop { animation: mo32-pop 22s ease-out infinite; }
-  .mo32-pop.p2 { animation-name: mo32-pop2; }
-  .mo32-pop.p3 { animation-name: mo32-pop3; }
-  .mo32-pop.p4 { animation-name: mo32-pop4; }
-  @keyframes mo32-pop { 0%, 89% { transform: scale(0); } 93%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop2 { 0%, 90% { transform: scale(0); } 94%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop3 { 0%, 91% { transform: scale(0); } 95%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  @keyframes mo32-pop4 { 0%, 92% { transform: scale(0); } 96%, 97% { transform: scale(1); } 100% { transform: scale(0); } }
-  .mo32-heart { position: absolute; left: 50%; top: 30px; width: 34px; height: 30px; margin-left: -17px; background: #555; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); animation: mo32-heart 2.5s ease-in-out infinite; }
-  @keyframes mo32-heart { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
-  .mo32-flower { position: absolute; left: 60px; bottom: 40px; transform-origin: 50% 100%; animation: mo32-flower 9s ease-in-out infinite; }
-  .mo32-stem { width: 4px; height: 90px; margin: 0 auto; background: #555; }
-  .mo32-leaf { position: absolute; bottom: 30px; width: 22px; height: 12px; background: #555; border-radius: 50% 0 50% 0; }
-  .mo32-leaf.l { left: -18px; transform: rotate(-30deg); }
-  .mo32-leaf.r { right: -18px; transform: rotate(30deg) scaleX(-1); }
-  .mo32-petals { position: absolute; left: 50%; top: -34px; width: 70px; height: 70px; margin-left: -35px; }
-  .mo32-petals i { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; background: #fff; border: 2px solid #555; border-radius: 50%; transform-origin: 50% 50%; }
-  @keyframes mo32-flower { 0% { transform: scaleY(0); } 25% { transform: scaleY(1); } 60% { transform: scaleY(1); } 80% { transform: scaleY(0.35) rotate(6deg); } 100% { transform: scaleY(0); } }
-  .mo32-swing { position: absolute; left: 50%; top: 20px; width: 120px; margin-left: -60px; transform-origin: 50% 0; animation: mo32-swing 3s ease-in-out infinite; }
-  .mo32-swing .rope { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #555; border-right: 2px solid #555; }
-  .mo32-swing .seat { width: 90px; height: 10px; margin: 0 auto; background: #555; border-radius: 5px; }
-  @keyframes mo32-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .mo32-note { position: absolute; right: 60px; top: 170px; font-size: 20px; color: #555; animation: mo32-note 3s ease-in-out infinite; }
-  @keyframes mo32-note { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+  .mo32-stage { background-color: #FFFFFF; }
+  .mo32-cell { position: absolute; width: 264px; height: 211px; border-radius: 30px; overflow: hidden; transform: translateZ(0); background-color: #FFFFFF; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06); }
+  .mo32-c1 { top: 98px; left: 44px; }
+  .mo32-c2 { top: 98px; right: 44px; }
+  .mo32-c3 { bottom: 98px; left: 44px; }
+  .mo32-c4 { bottom: 97px; right: 44px; }
+
+  .mo32-pair-fig { position: absolute; top: 50%; width: 120px; }
+  .mo32-pair-fig.a { left: 52%; transform: translate(0%, -32%); color: #aaaaaa; }
+  .mo32-pair-fig.b { right: 52%; transform: translate(0%, -32%) scaleX(-1); color: #999999; }
+  .mo32-pair-fig.a .mo-geo-body { animation: mo32-breath 1s ease-in-out 0s infinite, mo32-shift 3s ease-in-out 0.1s both; }
+  .mo32-pair-fig.b .mo-geo-body { animation: mo32-breath 1s ease-in-out 0s infinite, mo32-shift 3s ease-in-out 0.2s both; }
+  @keyframes mo32-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025); } }
+  @keyframes mo32-shift { from, to { translate: 0 0; } 50% { translate: -4% 0; } }
+  .mo32-heart-wrap { position: absolute; top: 50%; left: 50%; width: 60px; height: 60px; transform: translate(-50%, -120%); animation: mo32-heart-fly 2s linear 0.6s both; }
+  .mo32-heart-inner { width: 100%; height: 100%; transform-origin: center bottom; animation: mo32-heart-pop 0.55s ease-in-out 0.8s both; }
+  @keyframes mo32-heart-fly { from { opacity: 0; left: 50%; transform: translate(-50%, -80%); } 20%, 80% { opacity: 1; } 50% { left: 52%; } to { opacity: 0; left: 50%; transform: translate(-50%, -150%); } }
+  @keyframes mo32-heart-pop { from { transform: scale(0.8, 0.8); opacity: 0; } 50% { transform: scale(1.3, 1.15); opacity: 0.6; } to { transform: scale(1, 1); opacity: 0.6; } }
+
+  .mo32-story-copy { position: absolute; top: 84px; left: 0; width: 100%; height: 16.5px; }
+  .mo32-story-copy div { position: absolute; top: 0; left: 0; width: 100%; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 800; line-height: 1.1; text-align: center; color: #999999; animation: mo32-fade-in 0.4s linear var(--delay, 1000s) both, mo32-fade-out 0.4s linear calc(1.4s + var(--delay, 1000s)) forwards; }
+  .mo32-story-copy div:nth-child(1) { --delay: 0.2s; }
+  .mo32-story-copy div:nth-child(2) { --delay: 2.2s; }
+  .mo32-story-copy div:nth-child(3) { --delay: 4.2s; }
+  .mo32-story-copy div:nth-child(4) { --delay: 6.2s; }
+  @keyframes mo32-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes mo32-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  .mo32-track { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); width: 80px; height: 15px; border-radius: 999px; overflow: hidden; background-color: #E0E0E0; }
+  .mo32-bar-fill { width: 0; height: 100%; border-radius: 999px; background-color: #AAAAAA; animation: mo32-b1 0.7s ease-in-out 0.2s both, mo32-b2 0.7s ease-in-out 2.2s forwards, mo32-b3 0.7s ease-in-out 4.2s forwards, mo32-b4 0.7s ease-in-out 6.2s forwards, mo32-b5 0.5s ease-in-out 8.2s forwards; }
+  @keyframes mo32-b1 { from { width: 0; } to { width: 25%; } }
+  @keyframes mo32-b2 { from { width: 25%; } to { width: 50%; } }
+  @keyframes mo32-b3 { from { width: 50%; } to { width: 75%; } }
+  @keyframes mo32-b4 { from { width: 75%; } to { width: 100%; } }
+  @keyframes mo32-b5 { from { width: 100%; } to { width: 0; } }
+  .mo32-peek { position: absolute; width: 120px; overflow: visible; }
+  .mo32-peek.p1 { --delay: 0.2s; right: -24px; bottom: -4px; transform: rotate(-20deg); }
+  .mo32-peek.p2 { --delay: 2.2s; left: -24px; top: -4px; transform: rotate(-200deg); }
+  .mo32-peek.p3 { --delay: 4.2s; left: -24px; bottom: -4px; transform: rotate(20deg) scaleX(-1); }
+  .mo32-peek.p4 { --delay: 6.2s; right: -24px; top: -4px; transform: rotate(200deg) scaleX(-1); }
+  .mo32-peek.p5 { --delay: 6.25s; right: -24px; bottom: -4px; transform: rotate(-20deg); }
+  .mo32-peek.p6 { --delay: 6.3s; left: -24px; top: -4px; transform: rotate(-200deg); }
+  .mo32-peek.p7 { --delay: 6.35s; left: -24px; bottom: -4px; transform: rotate(20deg) scaleX(-1); }
+  .mo32-peek-anim { transform-origin: 50% 90%; animation: mo32-peek-in 0.7s ease-in-out var(--delay, 0s) both, mo32-peek-out 0.5s ease-in-out calc(1.4s + var(--delay, 0s)) forwards; }
+  @keyframes mo32-peek-in { from { transform: translateY(82%) scale(1.3, 0.9); } 60% { transform: translateY(-5%) scale(0.9, 1.06); } to { transform: translateY(0) scale(1, 1); } }
+  @keyframes mo32-peek-out { from { transform: translateY(0) scale(1, 1); } 60% { transform: translateY(-8%) scale(0.92, 1.1); } to { transform: translateY(82%) scale(1.3, 0.9); } }
+
+  .mo32-flower-box { position: absolute; top: 50%; left: 50%; width: 105px; aspect-ratio: 105 / 164; transform-origin: bottom left; transform: translate(-110%, -50%) scale(0.95); }
+  .mo32-stem { position: absolute; bottom: 0; left: 47.65%; width: 4.7%; height: 65.8%; border-radius: 999px; }
+  .mo32-stem::before { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 0; background-color: #AAAAAA; border-radius: 999px; animation: mo32-st1 0.4s ease-in-out 0s both, mo32-st2 0.3s ease-in-out 1.6s forwards, mo32-st3 0.6s ease-in-out 3.2s forwards; }
+  @keyframes mo32-st1 { from { height: 0; } to { height: 37%; } }
+  @keyframes mo32-st2 { from { height: 37%; } to { height: 100%; } }
+  @keyframes mo32-st3 { from { height: 100%; } to { height: 0%; } }
+  .mo32-leaf { position: absolute; bottom: 17.6%; width: 48.5%; }
+  .mo32-leaf.l { left: 2%; transform-origin: 100% 87%; animation: mo32-ll-in 0.8s ease-in-out 0.4s both, mo32-ll-out 0.3s ease-in-out 3.3s forwards; }
+  .mo32-leaf.r { right: 2%; transform-origin: 0% 87%; animation: mo32-lr-in 0.8s ease-in-out 0.3s both, mo32-lr-out 0.3s ease-in-out 3.2s forwards; }
+  @keyframes mo32-ll-in { from { transform: scale(0) rotate(-50deg) skewX(-10deg); } 50% { transform: scale(1.1) rotate(10deg) skewX(4deg); } to { transform: scale(1); } }
+  @keyframes mo32-ll-out { from { transform: scale(1); } to { transform: scale(0) rotate(-50deg) skewX(-10deg); } }
+  @keyframes mo32-lr-in { from { transform: scale(0) rotate(80deg) skewX(-5deg); } 50% { transform: scale(1.05) rotate(5deg) skewX(2deg); } to { transform: scale(0.95) rotate(20deg); } }
+  @keyframes mo32-lr-out { from { transform: scale(0.95) rotate(20deg); } to { transform: scale(0) rotate(80deg) skewX(-5deg); } }
+  .mo32-blossom { position: absolute; top: 0; left: 10%; width: 80%; animation: mo32-bl-in 0.7s ease-in-out 1.85s both, mo32-bl-out 0.4s ease-in-out 3s forwards; }
+  @keyframes mo32-bl-in { from { transform: scale(0) rotate(-30deg); } 50% { transform: scale(1.1) rotate(5deg); } to { transform: scale(1); } }
+  @keyframes mo32-bl-out { from { transform: scale(1); } to { transform: scale(0) rotate(-30deg); } }
+  .mo32-fcenter { position: absolute; top: 21%; left: 39%; width: 22.8%; aspect-ratio: 1; border-radius: 50%; background-color: #AAAAAA; animation: mo32-fc-in 0.7s ease-in-out 1.95s both, mo32-fc-out 0.4s ease-in-out 3s forwards; }
+  @keyframes mo32-fc-in { from { transform: scale(0); } 50% { transform: scale(1.1); } to { transform: scale(1); } }
+  @keyframes mo32-fc-out { from { transform: scale(1); } to { transform: scale(0); } }
+  .mo32-flower-char { position: absolute; top: 50%; left: 50%; width: 120px; transform: translate(0%, -10%); }
+
+  .mo32-swing-box { position: absolute; top: 0; left: 72px; width: 120px; height: 163px; transform-origin: top center; animation: mo32-swing 1.5s ease-in-out 0s infinite alternate; }
+  @keyframes mo32-swing { from { transform: translate(15%, -4%) rotate(-7deg) scale(0.9); } to { transform: translate(-10%, 0) rotate(5deg) scale(1.04); } }
+  .mo32-rope { position: absolute; bottom: 0; width: 6px; height: 200%; background-color: #D9D9D9; }
+  .mo32-rope.l { left: 5px; z-index: 1; }
+  .mo32-rope.r { right: 5px; z-index: 2; }
+  .mo32-seat { position: absolute; bottom: 0; left: 0; width: 100%; height: 15px; background-color: #AAAAAA; border-radius: 5px; z-index: 2; }
+  .mo32-swing-char { position: absolute; bottom: 12px; left: 50%; width: 115px; transform: translate(-50%, 0); z-index: 1; }
+  .mo32-notes { position: absolute; top: 46px; left: -30px; font-size: 20px; font-weight: 900; color: #AAAAAA; }
+  .mo32-notes span { display: inline-block; animation: mo32-note 2s linear both; }
+  .mo32-notes span:nth-child(1) { animation-delay: 0.9s; }
+  .mo32-notes span:nth-child(2) { animation-delay: 0.5s; }
+  @keyframes mo32-note { from, to { opacity: 0; } 50% { opacity: 1; } from { transform: translateY(15px); } to { transform: translateY(0px); } }
+  .mo32-shadow { position: absolute; bottom: 50px; left: 120px; width: 60px; aspect-ratio: 1 / 0.6; background-color: #E0E0E0; border-radius: 100%; filter: blur(4px); animation: mo32-shadow 3s ease-in-out 0s infinite; }
+  @keyframes mo32-shadow { from, to { transform: translate(40%, 0%) scale(1.6); opacity: 1; } 50% { transform: translate(-110%, 140%) scale(2.5); opacity: 0.6; } }
+
+  .mo32-bottom-wrap { position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 50%); width: 140px; height: 140px; cursor: pointer; }
+  .mo32-bottom-wrap .mo-geo-body { animation: mo32-bot-breath 2s ease-in-out 0s infinite; }
+  .mo32-bottom-wrap .mo-geo-ear-l { transform-origin: 36px 26px; animation: mo32-bot-el 0.4s ease-in-out 0.5s 2 both; }
+  .mo32-bottom-wrap .mo-geo-ear-r { transform-origin: 64px 26px; animation: mo32-bot-er 0.4s ease-in-out 0.5s 2 both; }
+  .mo32-bottom-wrap .mo-geo-eye { animation: mo32-bot-blink 0.4s ease-in-out 1s both; }
+  @keyframes mo32-bot-breath { from, to { transform: scale(1, 1); } 50% { transform: scale(1.05, 1.02); } }
+  @keyframes mo32-bot-el { from, to { transform: rotate(0deg); } 50% { transform: rotate(-14deg) scale(1.18); } }
+  @keyframes mo32-bot-er { from, to { transform: rotate(0deg); } 50% { transform: rotate(14deg) scale(1.18); } }
+  @keyframes mo32-bot-blink { from, to { transform: scale(1, 1); } 50% { transform: scale(1.4, 0.2); } }
 """
-    field = "background:#E8E8E8;"
-    petals = "".join(
-        f'<i style="transform: rotate({a}deg) translateY(-24px);"></i>' for a in (0, 60, 120, 180, 240, 300))
-    story = (
-        '<div class="mo32-text"><span>読み込み中</span><span>あと半分</span><span>もうちょっと</span><span>完了！</span></div>'
-        '<div class="mo32-bar"><i></i></div>'
-        + _mo_cat("mo32-story-cat", "--cat:#555; right: 30px; top: 90px;")
-        + _mo_cat("mo32-hang-cat", "--cat:#555; left: 50%; margin-left: -32px; top: 60px;")
-        + _mo_cat("mo32-peek-cat", "--cat:#555; left: 20px; bottom: 60px;")
-        + _mo_cat("mo32-pop p1", "--cat:#555; left: 8px; top: 8px; transform: scale(0);")
-        + _mo_cat("mo32-pop p2", "--cat:#555; right: 8px; top: 8px; transform: scale(0);")
-        + _mo_cat("mo32-pop p3", "--cat:#555; left: 8px; bottom: 8px; transform: scale(0);")
-        + _mo_cat("mo32-pop p4", "--cat:#555; right: 8px; bottom: 8px; transform: scale(0);")
+    heart_svg = (
+        '<svg viewBox="0 0 60 60" width="60" height="60" style="display:block;">'
+        '<path d="M30 50 C14 38 6 28 6 18 A13 13 0 0 1 30 14 A13 13 0 0 1 54 18 C54 28 46 38 30 50 Z" fill="#AAAAAA"/>'
+        '</svg>'
+    )
+    leaf_l = '<svg viewBox="0 0 60 36" width="100%" style="display:block;"><path d="M58 32 Q22 34 6 8 Q36 2 58 32 Z" fill="#AAAAAA"/></svg>'
+    leaf_r = '<svg viewBox="0 0 60 36" width="100%" style="display:block;"><path d="M2 32 Q38 34 54 8 Q24 2 2 32 Z" fill="#AAAAAA"/></svg>'
+    petals_svg = (
+        '<svg viewBox="0 0 100 100" width="100%" style="display:block;">'
+        + "".join(
+            f'<ellipse cx="50" cy="24" rx="13" ry="20" fill="#E0E0E0" transform="rotate({a} 50 50)"/>'
+            for a in (0, 60, 120, 180, 240, 300)
+        )
+        + '</svg>'
+    )
+    peeks = "".join(
+        f'<div class="mo32-peek p{i}"><div class="mo32-peek-anim">'
+        + _mo_geo_char("", "width:120px;", "#AAAAAA", "#f1f1f1", "#f5f5f5", tail=False)
+        + '</div></div>'
+        for i in range(1, 8)
     )
     cells = [
-        _mo_cell("Two cats, one heart", field,
-                 '<div class="mo32-heart"></div>'
-                 + _mo_cat("mo-blink", "--cat:#555; left: 60px; top: 180px;")
-                 + _mo_cat("mo-blink", "--cat:#555; right: 60px; top: 180px;"),
-                 "Two cats side by side, a heart breathing above them."),
-        _mo_cell("The loading story", field, story,
-                 "One 22s loop: 読み込み中 → あと半分 → もうちょっと (the long stall) → 完了！ — then a hard cut and it starts again."),
-        _mo_cell("Flower and cat", field,
-                 f'<div class="mo32-flower"><div class="mo32-petals">{petals}</div><div class="mo32-stem"></div>'
-                 '<div class="mo32-leaf l"></div><div class="mo32-leaf r"></div></div>'
-                 + _mo_cat("mo-blink", "--cat:#555; right: 46px; bottom: 40px;"),
-                 "A flower grows from two leaves to six petals, wilts, regrows; the cat beside it blinks."),
-        _mo_cell("Cat on a swing", field,
-                 '<div class="mo32-swing"><div class="rope"></div><div class="seat"></div></div>'
-                 + _mo_cat("mo-blink", "--cat:#555; left: 50%; margin-left: -32px; top: 104px;")
-                 + '<div class="mo32-note">♪</div>',
-                 "The swing sways gently, the cat's eyes open and close, a note floats up."),
+        '<div class="mo-cell mo32-cell mo32-c1" data-period="4000"><div class="mo-mount">'
+        f'<div class="mo32-heart-wrap"><div class="mo32-heart-inner">{heart_svg}</div></div>'
+        + _mo_geo_char("mo32-pair-fig a", "", "#AAAAAA", "#f1f1f1", "#f5f5f5")
+        + _mo_geo_char("mo32-pair-fig b", "", "#999999", "#f1f1f1", "#f5f5f5")
+        + '</div></div>',
+
+        '<div class="mo-cell mo32-cell mo32-c2" data-period="8800"><div class="mo-mount">'
+        '<div class="mo32-story-copy"><div>読み込み中</div><div>あと半分</div><div>もうちょっと</div><div>完了！</div></div>'
+        '<div class="mo32-track"><div class="mo32-bar-fill"></div></div>'
+        + peeks + '</div></div>',
+
+        '<div class="mo-cell mo32-cell mo32-c3" data-period="4300"><div class="mo-mount">'
+        '<div class="mo32-flower-box">'
+        '<div class="mo32-stem"></div>'
+        f'<div class="mo32-leaf l">{leaf_l}</div>'
+        f'<div class="mo32-leaf r">{leaf_r}</div>'
+        f'<div class="mo32-blossom">{petals_svg}</div>'
+        '<div class="mo32-fcenter"></div>'
+        '</div>'
+        + _mo_geo_char("mo32-flower-char", "", "#AAAAAA", "#f1f1f1", "#f5f5f5")
+        + '</div></div>',
+
+        '<div class="mo-cell mo32-cell mo32-c4" data-period="3000"><div class="mo-mount">'
+        '<div class="mo32-shadow"></div>'
+        '<div class="mo32-swing-box">'
+        '<div class="mo32-rope l"></div><div class="mo32-rope r"></div>'
+        + _mo_geo_char("mo32-swing-char", "", "#AAAAAA", "#f1f1f1", "#f5f5f5")
+        + '<div class="mo32-seat"></div>'
+        '<div class="mo32-notes"><span>♪</span><span>♪</span></div>'
+        '</div></div></div>',
     ]
-    bigcat = ('<div class="mo-bigcat">' + _mo_cat("mo-blink", "--cat:#555;") + '</div>')
+    bottom_fig = (
+        '<div class="mo32-bottom-wrap" data-period="2000"><div class="mo-mount">'
+        + _mo_geo_char("", "width:140px;", "#CCCCCC", "#f1f1f1", "#fff", tail=False)
+        + '</div></div>'
+    )
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo32-stage">'
+        + "".join(cells) + bottom_fig +
+        '</div></div>'
+        + _mo_stage_footer("32", "8.8s story &amp; clocks: 4000 / 8800 / 4300 / 3000 / 2000 ms")
+    )
     return _sig_section(
-        "a loading screen that is a little story",
-        "The only page with a progress narrative: one 22-second loop with a long stall near the end, like a real loader. The big cat below the grid slowly rises and falls. Click any cell to replay it.",
-        "<style>" + css + "</style>\n" + '<div class="mo-grid">' + "".join(cells) + "</div>\n" + bigcat + MO_REPLAY_SCRIPT,
+        "an 8.8s 4-beat monochrome loading story",
+        "Absolute 264×211px cards on a 640×640 stage with translateZ(0) corner clipping and 0.2s / 2.2s / 4.2s / 6.2s / 8.2s progress beats.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
         tok, grid=True)
 
 
 def _sig_motions_42(tok):
-    # #42, pink field, 6 cells, ~3-5s each. Only 4 cells have text
-    # labels in the DOM (飾り, ドット風ハート, リボン, びん); the
-    # locker and lantern cells have no text label on the original
-    # page, said plainly in the DESIGN.md.
     css = MO_GRID_CSS + """
-  .mo42-flag-row { position: absolute; left: 20px; right: 20px; height: 60px; }
-  .mo42-flag-row .string { position: absolute; left: 0; right: 0; top: 0; height: 30px; border-bottom: 2px solid #FE587A; border-radius: 0 0 50% 50%; }
-  .mo42-flag { position: absolute; top: 12px; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #FE587A; animation: mo42-flag 3.5s ease-in-out infinite; }
-  .mo42-flag.w { border-top-color: #fff; }
-  .mo42-flag.y { border-top-color: #FEC429; }
-  @keyframes mo42-flag { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-6px); } }
-  .mo42-locker { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #FE8FB0; padding: 10px; border-radius: 8px; }
-  .mo42-comp { position: relative; background: #FAD9E3; border-radius: 4px; overflow: hidden; }
-  .mo42-door { position: absolute; inset: 0; background: #FE587A; transform-origin: left; border-radius: 4px; animation: mo42-door-tr 9s ease-in-out infinite; }
-  .mo42-door.br { animation-name: mo42-door-br; }
-  .mo42-door.bl { animation-name: mo42-door-bl; }
-  .mo42-door.tl { animation: none; }
-  @keyframes mo42-door-tr { 0%, 4% { transform: scaleX(1); } 12%, 30% { transform: scaleX(0.12); } 36%, 100% { transform: scaleX(1); } }
-  @keyframes mo42-door-br { 0%, 36% { transform: scaleX(1); } 44%, 62% { transform: scaleX(0.12); } 68%, 100% { transform: scaleX(1); } }
-  @keyframes mo42-door-bl { 0%, 68% { transform: scaleX(1); } 76%, 94% { transform: scaleX(0.12); } 100% { transform: scaleX(1); } }
-  .mo42-sleep { position: absolute; left: 50%; top: 50%; width: 44px; height: 38px; margin: -19px 0 0 -22px; background: #2B2B33; border-radius: 50% 50% 46% 46%; }
-  .mo42-sleep i { position: absolute; top: -8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid #2B2B33; }
-  .mo42-sleep i.l { left: 4px; transform: rotate(-14deg); }
-  .mo42-sleep i.r { right: 4px; transform: rotate(14deg); }
-  .mo42-zz { position: absolute; right: 8px; top: 6px; font-size: 12px; font-weight: 700; color: #2B2B33; animation: mo42-zz 9s ease-in-out infinite; }
-  @keyframes mo42-zz { 0%, 10% { opacity: 0; } 16%, 30% { opacity: 1; transform: translateY(-4px); } 34%, 100% { opacity: 0; } }
-  .mo42-fish { position: absolute; left: 50%; top: 50%; width: 44px; height: 26px; margin: -13px 0 0 -22px; background: #FF8A65; border-radius: 50%; }
-  .mo42-fish::after { content: ""; position: absolute; right: -14px; top: 0; border-left: 16px solid #FF8A65; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
-  .mo42-dotheart { position: absolute; top: 50%; left: 50%; width: 110px; height: 110px; margin: -55px 0 0 -55px; }
-  .mo42-dotheart.b { animation: mo42-heart-phase 2.5s ease-in-out -1.25s infinite; }
-  .mo42-dotheart.a { animation: mo42-heart-phase 2.5s ease-in-out infinite; }
-  .mo42-dot { position: absolute; width: 30px; height: 30px; transform: rotate(45deg); animation: mo42-dot 2.5s ease-in-out infinite; }
-  .mo42-dotheart.b .mo42-dot { animation-delay: -1.25s; }
-  @keyframes mo42-dot { 0%, 100% { transform: rotate(45deg) translate(0, 0) scale(1); } 50% { transform: rotate(45deg) translate(var(--dx, 0), var(--dy, 0)) scale(0.5); } }
-  @keyframes mo42-heart-phase { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  .mo42-ribbon { position: absolute; left: 50%; top: 30px; width: 56px; margin-left: -28px; transform-origin: 50% 0; perspective: 400px; animation: mo42-ribbon 4.5s ease-in-out infinite; }
-  .mo42-ribbon-top { height: 150px; background: #FE587A; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
-  .mo42-ribbon-fold { height: 60px; background: #E5484D; transform-origin: 50% 0; animation: mo42-fold 4.5s ease-in-out infinite; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
-  @keyframes mo42-ribbon { 0% { transform: rotate(-50deg); } 25% { transform: rotate(0deg); } 80%, 100% { transform: rotate(3deg); } }
-  @keyframes mo42-fold { 0%, 25% { transform: rotateX(0deg); } 40%, 55% { transform: rotateX(-165deg); } 70%, 100% { transform: rotateX(0deg); } }
-  .mo42-seal { position: absolute; left: 50%; top: 56px; width: 52px; height: 52px; margin-left: -26px; background: #fff; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #FE587A; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-  .mo42-lantern { position: absolute; left: 50%; top: 20px; width: 120px; margin-left: -60px; transform-origin: 50% 0; animation: mo42-swing 4s ease-in-out infinite; }
-  .mo42-stand { width: 6px; height: 60px; margin: 0 auto; background: #2B2B33; }
-  .mo42-lamp { position: relative; width: 110px; height: 130px; margin: 0 auto; border: 4px solid #2B2B33; border-radius: 50% 50% 40% 40%; background: rgba(255, 255, 255, .6); display: grid; place-items: center; }
-  .mo42-flame { width: 26px; height: 38px; background: #FEC429; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); animation: mo42-flame 1s ease-in-out infinite; }
-  @keyframes mo42-flame { 0%, 100% { transform: rotate(-45deg) scale(1); opacity: 1; } 50% { transform: rotate(-45deg) scale(1.18); opacity: .8; } }
-  .mo42-halo { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(254, 196, 41, .45), transparent 70%); animation: mo42-halo 1s ease-in-out infinite; z-index: -1; }
-  @keyframes mo42-halo { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
-  @keyframes mo42-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
-  .mo42-bottle { position: absolute; bottom: 20px; width: 74px; height: 150px; background: rgba(255, 255, 255, .75); border: 3px solid #FE587A; border-radius: 12px 12px 16px 16px; overflow: visible; }
-  .mo42-bottle .liquid { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; background: #FE8FB0; border-radius: 0 0 12px 12px; transform-origin: 50% 0; animation: mo42-slosh 4s ease-in-out infinite; }
-  @keyframes mo42-slosh { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .mo42-cap { position: absolute; left: 50%; top: -22px; width: 34px; height: 20px; margin-left: -17px; background: #FE587A; border-radius: 6px 6px 0 0; animation: mo42-cap 4s ease-in-out infinite; }
-  .mo42-cap.c2 { animation-delay: -2s; }
-  @keyframes mo42-cap { 0%, 55% { transform: translateY(0) rotate(0deg); } 65% { transform: translateY(-26px) rotate(-14deg); } 80% { transform: translateY(-26px) rotate(10deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
-  .mo42-straw { position: absolute; right: 12px; top: -34px; width: 5px; height: 70px; background: #FEC429; transform: rotate(12deg); border-radius: 3px; }
-  .mo42-hidden-cat { position: absolute; left: 50%; bottom: 0; width: 90px; height: 60px; margin-left: -45px; background: #2B2B33; border-radius: 50% 50% 0 0; }
+  .mo42-stage { background-color: #FFF2F2; }
+  .mo42-cell { background-color: #FFEBEB; border-radius: 25px; }
+  .mo42-label { color: #FF97AD; }
+
+  .mo42-bunting-arc { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: grid; place-content: center; grid-auto-flow: column; }
+  .mo42-flag { position: relative; width: 60px; height: 45px; }
+  .mo42-flag:nth-child(1) { --d: 0.6s; transform-origin: right top; transform: translateY(-11px) rotate(20deg); }
+  .mo42-flag:nth-child(2) { --d: 0.5s; transform-origin: right top; transform: rotate(10deg); }
+  .mo42-flag:nth-child(3) { --d: 0.4s; }
+  .mo42-flag:nth-child(4) { --d: 0.3s; transform-origin: left top; transform: rotate(-10deg); }
+  .mo42-flag:nth-child(5) { --d: 0.2s; transform-origin: left top; transform: translateY(-11px) rotate(-20deg); }
+  .mo42-flag-fill { position: absolute; inset: 0; animation: mo42-flag-wipe 1s ease-in-out var(--d, 0s) both; }
+  @keyframes mo42-flag-wipe { from { clip-path: polygon(0 0, 100% 0, 100% 0%); } 30% { clip-path: polygon(0 0, 100% 0, 20% 90%); } 70% { clip-path: polygon(0 0, 100% 0, 65% 65%); } to { clip-path: polygon(0 0, 100% 0, 50% 80%); } }
+  .mo42-bot-char { position: absolute; bottom: 2px; left: 50%; transform: translateX(-45%); width: 70px; }
+
+  .mo42-locker { position: absolute; inset: 0; background-color: #FFA3B7; border-radius: 25px; display: grid; place-content: center; gap: 8px; grid-template-columns: repeat(2, 110px); grid-template-rows: repeat(2, 77px); }
+  .mo42-locker-cell { position: relative; width: 110px; height: 77px; background-color: #FFEBEB; border-radius: 6px; }
+  .mo42-locker-cell:nth-child(2) { --d: 0.2s; }
+  .mo42-locker-cell:nth-child(3) { --d: 4.2s; }
+  .mo42-locker-cell:nth-child(4) { --d: 8.2s; }
+  .mo42-locker-cell:nth-child(1) { --d: 12.2s; }
+  .mo42-door { position: absolute; top: 0; right: 0; width: 100%; height: 100%; background-color: #FFBECC; border: 4px solid #FFEBEB; border-radius: 6px; filter: drop-shadow(2px 2px 3px #FF8AA3); animation: mo42-knock 0.5s ease-in-out calc(0s + var(--d, 0s)) 2 both, mo42-door-open 0.6s ease-in-out calc(1s + var(--d, 0s)) forwards, mo42-door-close 0.4s ease-in-out calc(3s + var(--d, 0s)) forwards; }
+  .mo42-door-back { position: absolute; top: 4px; left: 4px; width: 40%; height: calc(100% - 8px); background-color: #FFCFD9; border-radius: 3px; opacity: 0; animation: mo42-back-on 0.1s ease-in-out calc(1.15s + var(--d, 0s)) both, mo42-back-on 0.1s ease-in-out calc(3.15s + var(--d, 0s)) reverse forwards; }
+  @keyframes mo42-knock { from, 60%, to { transform: scale(1, 1); } 30% { transform: scale(1.06, 1.1) skewX(-0.5deg); } }
+  @keyframes mo42-door-open { from { transform-origin: right center; z-index: 1; transform: perspective(600px) rotateY(0deg); } 60% { transform: perspective(600px) rotateY(160deg); } to { transform-origin: right center; z-index: 1; transform: perspective(600px) rotateY(150deg); } }
+  @keyframes mo42-door-close { from { transform-origin: right center; transform: perspective(600px) rotateY(150deg); z-index: 1; } to { transform-origin: right center; transform: perspective(600px) rotateY(0deg); z-index: 0; } }
+  @keyframes mo42-back-on { from { opacity: 0; } to { opacity: 1; } }
+  .mo42-locker-guest { position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 58px; }
+
+  .mo42-dh-wrap { --size: 32px; position: absolute; inset: 0; transform: scale(1.16); }
+  .mo42-dh-left { position: absolute; top: 45%; left: 32%; transform: translate(-50%, -50%) rotate(-45deg); width: var(--size); height: var(--size); }
+  .mo42-dh-curtains { position: absolute; inset: 0; overflow: hidden; }
+  .mo42-dh-seg { position: absolute; inset: 0; }
+  .mo42-dh-seg.s1 { --color: #FFBECC; --d2: 3s; transform: rotate(-90deg); }
+  .mo42-dh-seg.s2 { --color: #D49C9C; --delay: 0.2s; --d2: 2.7s; }
+  .mo42-dh-seg.s3 { --color: #FFA3B7; --delay: 0.4s; --d2: 2.4s; transform: rotate(90deg); }
+  .mo42-dh-seg::before, .mo42-dh-seg::after { content: ""; display: block; position: absolute; top: 0; width: 50%; height: 100%; background-color: var(--color); }
+  .mo42-dh-seg::before { left: 0; animation: mo42-dh-top 0.3s ease-in-out calc(0s + var(--delay, 0s)) both, mo42-dh-top 0.3s ease-in-out calc(var(--d2, 0s) + 0.2s) reverse forwards; }
+  .mo42-dh-seg::after { right: 0; animation: mo42-dh-bot 0.3s ease-in-out calc(0.2s + var(--delay, 0s)) both, mo42-dh-bot 0.3s ease-in-out calc(var(--d2, 0s)) reverse forwards; }
+  @keyframes mo42-dh-top { from { transform: translateY(-100%); border-radius: 0 0 16px 16px; } to { transform: translateY(0); border-radius: 0; } }
+  @keyframes mo42-dh-bot { from { transform: translateY(100%); border-radius: 16px 16px 0 0; } to { transform: translateY(0); border-radius: 0; } }
+  .mo42-dh-flap1 { position: absolute; inset: 0; transform: translateY(-100%); }
+  .mo42-dh-flap1::before { content: ""; display: block; position: absolute; inset: 0; background-color: #FFBECC; transform-origin: left bottom; animation: mo42-flap1-in 0.6s ease-in-out 1s both, mo42-flap1-out 0.3s ease-in-out 2s forwards; }
+  .mo42-dh-flap2 { position: absolute; inset: 0; transform: translateX(100%); }
+  .mo42-dh-flap2::before { content: ""; display: block; position: absolute; inset: 0; background-color: #D49C9C; transform-origin: left bottom; animation: mo42-flap2-in 0.6s ease-in-out 1.2s both, mo42-flap2-out 0.3s ease-in-out 2.2s forwards; }
+  @keyframes mo42-flap1-in { from { opacity: 0; transform: rotate(90deg); } 10% { opacity: 1; } 50% { transform: rotate(0deg); } 75% { transform: rotate(8deg); } to { opacity: 1; transform: rotate(0deg); } }
+  @keyframes mo42-flap1-out { from { opacity: 1; transform: rotate(0deg); } 90% { opacity: 1; } to { opacity: 0; transform: rotate(90deg); } }
+  @keyframes mo42-flap2-in { from { opacity: 0; transform: rotate(-90deg); } 10% { opacity: 1; } 50% { transform: rotate(0deg); } 75% { transform: rotate(-8deg); } to { opacity: 1; transform: rotate(0deg); } }
+  @keyframes mo42-flap2-out { from { opacity: 1; transform: rotate(0deg); } 90% { opacity: 1; } to { opacity: 0; transform: rotate(-90deg); } }
+  .mo42-dh-right { position: absolute; top: 55%; right: 32%; transform: translate(50%, -50%) rotate(-45deg); width: var(--size); height: var(--size); }
+  .mo42-dh-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+  .mo42-dh-grid div { width: 100%; height: 100%; animation: mo42-tile-in 0.5s ease-in-out var(--d, 0s) both, mo42-tile-out 0.3s ease-in-out calc(0.5s + var(--d2, 2.2s)) forwards; }
+  @keyframes mo42-tile-in { from { transform: scale(0) rotate(45deg); } 50% { transform: scale(1.35); } to { transform: scale(1); } }
+  @keyframes mo42-tile-out { from { transform: scale(1); } to { transform: scale(0) rotate(45deg); } }
+
+  .mo42-ribbon-wrap { --diff: 22px; position: absolute; inset: 0; animation: mo42-rib-exit 0.8s ease-in-out 2.6s both; }
+  @keyframes mo42-rib-exit { from { transform: translateY(0); } 40% { transform: translateY(11px); } to { transform: translateY(-101%); } }
+  .mo42-ribbon-strip { position: absolute; top: calc(var(--diff) * -0.5); right: 119px; width: 80px; height: calc(172px + var(--diff) * 0.5); background-color: #D49C9C; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--diff)), 0 100%); animation: mo42-rib-drop 0.8s ease-in-out 0s both; }
+  .mo42-ribbon-strip::before, .mo42-ribbon-strip::after { content: ""; display: block; position: absolute; top: 0; width: 3px; height: 100%; background-color: #FFEBEB; }
+  .mo42-ribbon-strip::before { left: 6px; }
+  .mo42-ribbon-strip::after { right: 6px; }
+  @keyframes mo42-rib-drop { from { transform: translateY(-101%); } 60% { transform: translateY(calc(var(--diff) * 0.5)); } to { transform: translateY(0); } }
+  .mo42-seal { position: absolute; top: 29px; right: 105px; width: 107px; height: 107px; box-sizing: border-box; background-color: #FFBECC; border: 6px solid #fff; border-radius: 50%; filter: drop-shadow(0 8px 10px rgba(255, 138, 163, 0.30)); animation: mo42-seal-in 0.6s ease-in-out 1.7s both, mo42-seal-bob 0.8s ease-in-out 2.7s forwards; }
+  @keyframes mo42-seal-in { from { opacity: 0; transform: scale(1.2); } 30% { opacity: 1; } 50% { transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+  @keyframes mo42-seal-bob { from, to { transform: translateY(0); } 50% { transform: translateY(10px); } }
+  .mo42-label-ribbon { top: 81px; right: 34px; left: auto; bottom: auto; transform: none; }
+
+  .mo42-pin-dot { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; background-color: #A1857E; border-radius: 50%; z-index: 2; }
+  .mo42-lantern { position: absolute; top: 8px; left: 50%; width: 95px; height: 123px; transform-origin: top center; transform: translate(-50%, 0); animation: mo42-lant-sway 2s ease-in-out 0s infinite; }
+  @keyframes mo42-lant-sway { from, to { transform: translate(-51%, 0%) rotate(5deg); } 50% { transform: translate(-49%, 0%) rotate(-5deg); } }
+  .mo42-lant-halo { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 138, 163, 0.30), transparent 68%); animation: mo42-lant-halo 1.6s ease-in-out 0s infinite; }
+  @keyframes mo42-lant-halo { from, to { transform: translate(-50%, -50%) scale(0.8); opacity: 0.6; } 50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; } }
+  .mo42-lant-shade { position: absolute; left: 7.5px; bottom: 8px; width: 80px; height: 83px; background-color: #FFCFD9; clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%); }
+  .mo42-flame { display: block; overflow: visible; position: absolute; bottom: 17px; width: 32px; left: 50%; transform: translateX(-50%); transform-origin: 50% 85%; animation: mo42-flame-wrap 0.4s ease-out 0s infinite; }
+  .mo42-flame path { transform-box: fill-box; transform-origin: 50% 85%; }
+  .mo42-flame path:nth-child(1) { animation: mo42-flame-1 1.6s ease-in-out infinite; }
+  .mo42-flame path:nth-child(2) { animation: mo42-flame-2 1.6s ease-in-out infinite; }
+  @keyframes mo42-flame-wrap { from, to { transform: translateX(-50%); } 50% { transform: translateX(-50%) scale(1.1, 1.06); } }
+  @keyframes mo42-flame-1 { from, to { transform: scale(0.8, 0.8) skewX(5deg); } 50% { transform: scale(1, 1.08) skewX(-5deg); } }
+  @keyframes mo42-flame-2 { from, to { transform: scale(0.6, 0.6) skewX(4deg); } 50% { transform: scale(1.12, 1.2) skewX(-4deg); } }
+
+  .mo42-bottle-main { position: absolute; top: 55px; right: 103px; width: 80px; height: 109px; animation: mo42-bot-exit 0.5s ease-in-out 4s both; }
+  @keyframes mo42-bot-exit { from { transform: translateY(0%); } to { transform: translateY(130%); } }
+  .mo42-bottle-glass { position: absolute; left: 0; bottom: 0; width: 80px; height: 89px; border: 5px solid #FFBECC; border-radius: 14px; background-color: #FFEBEB; }
+  .mo42-bottle-inner { position: absolute; inset: 5px; overflow: hidden; border-radius: 10px; transform: translateZ(0); }
+  .mo42-bottle-liq { position: absolute; bottom: 0; left: 0; width: 100%; height: 42%; background-color: #FFA3B7; }
+  .mo42-straw { position: absolute; top: 0; left: 50%; width: 8px; height: 158px; overflow: hidden; }
+  .mo42-straw-fill { width: 100%; height: 100%; background-color: #FF8AA3; border-radius: 99px; animation: mo42-straw-in 0.3s ease-in-out 0.7s both, mo42-straw-out 0.3s ease-in-out 2.1s forwards; }
+  @keyframes mo42-straw-in { from { transform: translateY(-101%); } to { transform: translateY(0%); } }
+  @keyframes mo42-straw-out { from { transform: translateY(0%); } to { transform: translateY(101%); } }
+  .mo42-bottle-cap { position: absolute; top: 0; left: 50%; width: 30px; height: 22px; background-color: #FF8AA3; border-radius: 6px; transform: translate(-50%, -32%); transform-origin: bottom left; animation: mo42-bcap1 0.6s ease-in-out 0.2s both, mo42-bcap2 0.6s ease-in-out 2.6s forwards, mo42-bcap3 0.6s ease-in-out 3.2s forwards; }
+  @keyframes mo42-bcap1 { from { top: 0; left: 50%; transform: translate(-50%, -32%) rotate(0deg); } 60% { top: -35px; left: 40%; transform: translate(-50%, -32%) rotate(-30deg); } to { top: -30px; left: 44%; transform: translate(-50%, -32%) rotate(-25deg); } }
+  @keyframes mo42-bcap2 { from { top: -30px; left: 44%; transform: translate(-50%, -32%) rotate(-25deg); } 60% { top: -30px; left: 52%; transform: translate(-50%, -32%) rotate(1deg); } to { top: -30px; left: 50%; transform: translate(-50%, -32%) rotate(0deg); } }
+  @keyframes mo42-bcap3 { from { top: -30px; left: 50%; transform: translate(-50%, -32%) rotate(0deg); } 60% { top: 2px; left: 50%; transform: translate(-50%, -32%) rotate(1deg); } to { top: 0; left: 50%; transform: translate(-50%, -32%) rotate(0deg); } }
+  .mo42-bottle-slide { position: absolute; top: 55px; right: 103px; width: 80px; height: 109px; transform: translateX(-120%); }
+  .mo42-bottle-slide.s1 { animation: mo42-bsl1 0.8s ease-in-out 4.2s both; }
+  .mo42-bottle-slide.s2 { animation: mo42-bsl2 0.8s ease-in-out 4.2s both; }
+  @keyframes mo42-bsl1 { from { transform: translateX(-120%); } 60% { transform: translateX(5%); } to { transform: translateX(0%); } }
+  @keyframes mo42-bsl2 { from { transform: translateX(-240%); } 60% { transform: translateX(-115%); } to { transform: translateX(-120%); } }
+  .mo42-label-bottle { top: 105px; right: 45px; left: auto; bottom: auto; transform: rotate(-16deg); }
 """
-    field = "background:#FAD9E3;"
+    flag_colors = ["#FF8AA3", "#FFBECC", "#e6c0c0", "#FFA3B7", "#D49C9C"]
     flags = "".join(
-        f'<div class="mo42-flag{" w" if i % 3 == 1 else (" y" if i % 3 == 2 else "")}" style="left:{8 + i * 19}%; animation-delay:{i * 0.15:.2f}s"></div>'
-        for i in range(5))
-    flags2 = "".join(
-        f'<div class="mo42-flag{" y" if i % 3 == 1 else (" w" if i % 3 == 2 else "")}" style="left:{8 + i * 19}%; animation-delay:{0.2 + i * 0.15:.2f}s"></div>'
-        for i in range(5))
-    dots_a = "".join(
-        f'<div class="mo42-dot" style="left:{x}%; top:{y}%; --dx:{dx}px; --dy:{dy}px; background:{"#FE587A" if (i % 2 == 0) else "#FEC2D4"}; animation-delay:{i * 0.08:.2f}s"></div>'
-        for i, (x, y, dx, dy) in enumerate([(10, 10, -16, -16), (60, 10, 16, -16), (10, 60, -16, 16), (60, 60, 16, 16)]))
-    dots_b = "".join(
-        f'<div class="mo42-dot" style="left:{x}%; top:{y}%; --dx:{dx}px; --dy:{dy}px; background:{"#FEC2D4" if (i % 2 == 0) else "#FE587A"}; animation-delay:{i * 0.08:.2f}s"></div>'
-        for i, (x, y, dx, dy) in enumerate([(10, 10, -16, -16), (60, 10, 16, -16), (10, 60, -16, 16), (60, 60, 16, 16)]))
+        f'<div class="mo42-flag"><div class="mo42-flag-fill" style="background-color:{c};"></div></div>'
+        for c in flag_colors
+    )
+    dh_tiles = "".join(
+        f'<div style="background-color:{c}; --d:{d}s; --d2:{d2}s;"></div>'
+        for c, d, d2 in [("#FFBECC", 0.0, 2.2), ("#FFA3B7", 0.1, 2.1), ("#D49C9C", 0.15, 2.05), ("#FF8AA3", 0.2, 2.0)]
+    )
     locker = (
         '<div class="mo42-locker">'
-        '<div class="mo42-comp"><div class="mo42-door tl"></div></div>'
-        '<div class="mo42-comp"><div class="mo42-sleep"><i class="l"></i><i class="r"></i></div><div class="mo42-zz">Z Z</div><div class="mo42-door"></div></div>'
-        '<div class="mo42-comp"><div class="mo42-sleep"><i class="l"></i><i class="r"></i></div><div class="mo42-door bl"></div></div>'
-        '<div class="mo42-comp"><div class="mo42-fish"></div><div class="mo42-door br"></div></div>'
-        '</div>')
+        '<div class="mo42-locker-cell">' + _mo_geo_char("mo42-locker-guest", "", "#787CAC", "#f1f1f1", "#f5f5f5", sleep=True) + '<div class="mo42-door"><div class="mo42-door-back"></div></div></div>'
+        '<div class="mo42-locker-cell">' + _mo_geo_char("mo42-locker-guest", "", "#AC7884", "#f1f1f1", "#f5f5f5", sleep=True) + '<div class="mo42-door"><div class="mo42-door-back"></div></div></div>'
+        '<div class="mo42-locker-cell">' + _mo_geo_char("mo42-locker-guest", "", "#AC7884", "#f1f1f1", "#f5f5f5") + '<div class="mo42-door"><div class="mo42-door-back"></div></div></div>'
+        '<div class="mo42-locker-cell"><svg viewBox="0 0 60 36" width="54" style="position:absolute;left:28px;top:21px;"><ellipse cx="24" cy="18" rx="18" ry="11" fill="#FF8AA3"/><polygon points="38,18 54,8 54,28" fill="#FF8AA3"/></svg><div class="mo42-door"><div class="mo42-door-back"></div></div></div>'
+        '</div>'
+    )
+    flame_svg = (
+        '<svg class="mo42-flame" viewBox="0 0 32 42">'
+        '<path d="M16 2 C24 14 28 24 28 31 A12 12 0 1 1 4 31 C4 24 8 14 16 2 Z" fill="#FF8AA3"/>'
+        '<path d="M16 14 C21 22 23 27 23 32 A7 7 0 1 1 9 32 C9 27 11 22 16 14 Z" fill="#FFBECC"/>'
+        '</svg>'
+    )
     cells = [
-        _mo_cell("Bunting", field,
-                 f'<div class="mo42-flag-row" style="top: 40px;"><div class="string"></div>{flags}</div>'
-                 f'<div class="mo42-flag-row" style="top: 170px;"><div class="string"></div>{flags2}</div>',
-                 "Two rows of flags tilt and rise one after another — the wave travels left to right."),
-        _mo_cell("Locker", field, locker,
-                 "Doors open in rotation: sleeping cat, then a fish, then the cat again. (No text label on the original page.)"),
-        _mo_cell("Dot hearts", field,
-                 f'<div class="mo42-dotheart a" style="margin-left:-130px;">{dots_a}</div>'
-                 f'<div class="mo42-dotheart b" style="margin-left:10px;">{dots_b}</div>',
-                 "Two hearts of four diamond blocks gather, scatter into dots, regroup — in opposite phase."),
-        _mo_cell("Ribbon", field,
-                 '<div class="mo42-ribbon"><div class="mo42-ribbon-top"></div><div class="mo42-ribbon-fold"></div><div class="mo42-seal">yui.</div></div>',
-                 "The ribbon swings in, folds up once, drops down and unfolds; the forked end sways."),
-        _mo_cell("Lantern", field,
-                 '<div class="mo42-lantern"><div class="mo42-stand"></div>'
-                 '<div class="mo42-lamp"><div class="mo42-halo"></div><div class="mo42-flame"></div></div></div>',
-                 "The lantern pendulum-swings; its teardrop flame breathes and the halo brightens with it. (No text label on the original page.)"),
-        _mo_cell("Bottles", field,
-                 '<div class="mo42-bottle" style="left: 50px;"><div class="liquid"></div><div class="mo42-cap"></div><div class="mo42-straw"></div></div>'
-                 '<div class="mo42-bottle" style="right: 50px;"><div class="liquid"></div><div class="mo42-cap c2"></div></div>'
-                 '<div class="mo42-bottle" style="left: 50%; margin-left: -37px; opacity: .55;"><div class="liquid"></div></div>'
-                 '<div class="mo42-hidden-cat"></div>',
-                 "Caps pop up, tilt, hover, drop back — staggered. A third bottle hides behind the big cat."),
+        '<div class="mo-cell mo42-cell" data-period="3200"><div class="mo-mount">'
+        f'<div class="mo42-bunting-arc">{flags}</div>'
+        + _mo_geo_char("mo42-bot-char", "", "#AC7884", "#f1f1f1", "#f5f5f5")
+        + '</div><div class="mo-label mo42-label">飾り</div></div>',
+
+        '<div class="mo-cell mo42-cell" data-period="16200"><div class="mo-mount">' + locker + '</div></div>',
+
+        '<div class="mo-cell mo42-cell" data-period="3500"><div class="mo-mount"><div class="mo42-dh-wrap">'
+        '<div class="mo42-dh-left"><div class="mo42-dh-curtains">'
+        '<div class="mo42-dh-seg s1"></div><div class="mo42-dh-seg s2"></div><div class="mo42-dh-seg s3"></div>'
+        '<div class="mo42-dh-flap1"></div><div class="mo42-dh-flap2"></div>'
+        '</div></div>'
+        f'<div class="mo42-dh-right"><div class="mo42-dh-grid">{dh_tiles}</div></div>'
+        '</div></div><div class="mo-label mo42-label">ドット風ハート</div></div>',
+
+        '<div class="mo-cell mo42-cell" data-period="3400"><div class="mo-mount"><div class="mo42-ribbon-wrap">'
+        '<div class="mo42-ribbon-strip"></div>'
+        '<div class="mo42-seal"></div>'
+        '</div></div><div class="mo-label mo42-label mo42-label-ribbon">リボン</div></div>',
+
+        '<div class="mo-cell mo42-cell" data-period="0"><div class="mo-mount">'
+        '<div class="mo42-lant-halo"></div><div class="mo42-pin-dot"></div>'
+        f'<div class="mo42-lantern"><div class="mo42-lant-shade"></div>{flame_svg}</div>'
+        + _mo_geo_char("mo42-bot-char", "left:30px;transform:none;width:82px;", "#AC7884", "#f1f1f1", "#f5f5f5")
+        + '</div></div>',
+
+        '<div class="mo-cell mo42-cell" data-period="5000"><div class="mo-mount">'
+        '<div class="mo42-bottle-main"><div class="mo42-bottle-glass"><div class="mo42-bottle-inner"><div class="mo42-bottle-liq"></div></div></div>'
+        '<div class="mo42-straw"><div class="mo42-straw-fill"></div></div><div class="mo42-bottle-cap"></div></div>'
+        '<div class="mo42-bottle-slide s1"><div class="mo42-bottle-glass"><div class="mo42-bottle-inner"><div class="mo42-bottle-liq" style="background-color:#FFBECC;"></div></div></div></div>'
+        '<div class="mo42-bottle-slide s2"><div class="mo42-bottle-glass"><div class="mo42-bottle-inner"><div class="mo42-bottle-liq" style="background-color:#FF8AA3;"></div></div></div></div>'
+        '</div><div class="mo-label mo42-label mo42-label-bottle">びん</div></div>',
     ]
-    bigcat = ('<div class="mo-bigcat">' + _mo_cat("mo-blink", "--cat:#2B2B33;") + '</div>')
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo42-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("42", "Clocks: 3200 / 16200 / 3500 / 3400 / inf / 5000 ms")
+    )
     return _sig_section(
-        "pink, soft, a little sleepy",
-        "Six cells, ~3-5s each, plus the big dark cat at the bottom centre that slowly rises, falls and blinks. Click any cell to replay it.",
-        "<style>" + css + "</style>\n" + '<div class="mo-grid">' + "".join(cells) + "</div>\n" + bigcat + MO_REPLAY_SCRIPT,
+        "blush-pink 640×640 stage with 4-door locker &amp; ribbon",
+        "Only 4 cells carry labels (飾り, ドット風ハート, リボン, びん); the 4-door 16.2s locker uses the 0.15s back-face swap trick.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
         tok, grid=True)
 
 
 def _sig_motions_82(tok):
-    # #82, black-and-white line icons, 2x2, two icon variants per
-    # cell, ~6s loops. Morphing is the core.
-    css = MO_GRID_CSS + """
-  .mo82-pair { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: space-around; }
-  .mo82-pair svg { overflow: visible; }
-  .mo82-roof { animation: mo82-roof 6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
-  .mo82-roof.d2 { animation-delay: -1s; }
-  @keyframes mo82-roof { 0%, 30% { transform: translateY(0) rotate(0deg); opacity: 1; } 45% { transform: translateY(-18px) rotate(6deg); opacity: .5; } 60%, 100% { transform: translateY(0) rotate(0deg); opacity: 1; } }
-  .mo82-walls { animation: mo82-walls 6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
-  .mo82-walls.d2 { animation-delay: -1s; }
-  @keyframes mo82-walls { 0%, 30% { transform: scaleY(1); } 45%, 55% { transform: scaleY(0.22); } 70%, 100% { transform: scaleY(1); } }
-  .mo82-door { animation: mo82-door 6s ease-in-out infinite; }
-  .mo82-door.d2 { animation-delay: -1s; }
-  @keyframes mo82-door { 0%, 30% { opacity: 1; } 45%, 55% { opacity: 0; } 70%, 100% { opacity: 1; } }
-  .mo82-arrow { animation: mo82-arrow 6s ease-in-out infinite; }
-  .mo82-arrow.up { animation-name: mo82-arrow-up; }
-  .mo82-arrow.d2 { animation-delay: -3s; }
-  @keyframes mo82-arrow { 0%, 20% { transform: translateY(0); } 45% { transform: translateY(12px); } 70%, 100% { transform: translateY(0); } }
-  @keyframes mo82-arrow-up { 0%, 20% { transform: translateY(0); } 45% { transform: translateY(-12px); } 70%, 100% { transform: translateY(0); } }
-  .mo82-fill { animation: mo82-fill 6s ease-in-out infinite; }
-  .mo82-fill.d2 { animation-delay: -3s; }
-  @keyframes mo82-fill { 0%, 45% { opacity: 0; } 55%, 70% { opacity: 1; } 85%, 100% { opacity: 0; } }
-  .mo82-screen { position: relative; width: 150px; height: 96px; border: 3px solid #111; border-radius: 8px; animation: mo82-screen 6s ease-in-out infinite; }
-  .mo82-screen.d2 { animation-delay: -1s; }
-  @keyframes mo82-screen { 0%, 25% { width: 150px; height: 96px; } 50%, 75% { width: 74px; height: 150px; } 100% { width: 150px; height: 96px; } }
-  .mo82-base { position: absolute; left: 50%; top: 100%; width: 60px; height: 8px; margin: 8px 0 0 -30px; background: #111; transform-origin: 50% 0; animation: mo82-base 6s ease-in-out infinite; }
-  .mo82-base.d2 { animation-delay: -1s; }
-  @keyframes mo82-base { 0%, 25% { transform: scaleY(1); opacity: 1; } 50%, 75% { transform: scaleY(0); opacity: 0; } 100% { transform: scaleY(1); opacity: 1; } }
-  .mo82-phonebar { position: absolute; left: 50%; top: 8px; width: 30px; height: 5px; margin-left: -15px; background: #111; border-radius: 3px; opacity: 0; animation: mo82-phonebar 6s ease-in-out infinite; }
-  .mo82-phonebar.d2 { animation-delay: -1s; }
-  @keyframes mo82-phonebar { 0%, 25% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
-  .mo82-batt { position: relative; width: 120px; height: 64px; border: 3px solid #111; border-radius: 8px; }
-  .mo82-batt::after { content: ""; position: absolute; right: -12px; top: 50%; width: 9px; height: 22px; margin-top: -11px; background: #111; border-radius: 0 4px 4px 0; }
-  .mo82-batt-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #111; animation: mo82-battfill 6s linear infinite; }
-  .mo82-batt-fill.d2 { animation-delay: -1.5s; }
-  @keyframes mo82-battfill { 0%, 8% { width: 0%; } 55% { width: 100%; } 75%, 100% { width: 0%; } }
-  .mo82-cable { position: absolute; left: 50%; top: -46px; width: 4px; height: 46px; margin-left: -2px; background: #111; animation: mo82-cable 6s ease-in-out infinite; }
-  .mo82-cable.d2 { animation-delay: -1.5s; }
-  @keyframes mo82-cable { 0%, 6% { transform: translateY(-40px); } 10%, 62% { transform: translateY(0); } 68%, 100% { transform: translateY(-40px); } }
+    css = MO_GRID_CSS + f"""
+  .mo82-stage {{ background-color: #FFFFFF; }}
+  .mo82-cell {{ background-color: #FFFFFF; border-radius: 50px; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06); }}
+  .mo82-label {{ font-size: 15px; font-weight: 700; color: #333333; }}
+  .mo82-pair {{ position: absolute; inset: 0; transform: translate(0, -4%) scale(1.3); display: grid; column-gap: 16px; grid-template-columns: repeat(2, auto); justify-content: center; align-items: center; }}
+  .mo82-tile {{ position: relative; width: 80px; height: 80px; background-color: #FFFFFF; border-radius: 18px; overflow: hidden; }}
+
+  .mo82-home-box {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45px; height: 45px; }}
+  .mo82-u1 {{ position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; height: 30px; animation: mo82-u1w 0.4s ease-in-out 0.1s both, mo82-u1h 0.4s ease-in-out 0.5s forwards; }}
+  .mo82-u1 div {{ position: absolute; background-color: #333; border-radius: 18px; }}
+  .mo82-u1 div:nth-of-type(1) {{ left: 0; bottom: 0; width: 100%; height: 6px; }}
+  .mo82-u1 div:nth-of-type(2), .mo82-u1 div:nth-of-type(3) {{ bottom: 0; width: 6px; height: 100%; animation: mo82-fade1 0.1s ease-in-out 0.5s both; }}
+  .mo82-u1 div:nth-of-type(2) {{ right: 0; }}
+  .mo82-u1 div:nth-of-type(3) {{ left: 0; }}
+  @keyframes mo82-u1w {{ from {{ width: 0; height: 6px; }} 60% {{ width: 110%; height: 6px; }} to {{ width: 100%; height: 6px; }} }}
+  @keyframes mo82-u1h {{ from {{ height: 6px; }} 60% {{ height: 34px; }} to {{ height: 30px; }} }}
+  @keyframes mo82-fade1 {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
+  .mo82-r1l, .mo82-r1r {{ position: absolute; top: 3px; width: 6px; height: 30px; background-color: #333; border-radius: 18px; transform-origin: center calc(100% - 3px); }}
+  .mo82-r1l {{ left: 0; transform: translateY(calc(-100% + 3px)) rotate(90deg); animation: mo82-fade1 0.1s ease-in-out 0.4s both, mo82-r1l 0.5s ease-in-out 0.7s forwards; }}
+  .mo82-r1r {{ right: 0; transform: translateY(calc(-100% + 3px)) rotate(-90deg); animation: mo82-fade1 0.1s ease-in-out 0.4s both, mo82-r1r 0.5s ease-in-out 0.7s forwards; }}
+  @keyframes mo82-r1l {{ from {{ transform: translateY(calc(-100% + 3px)) rotate(90deg); height: 24px; }} 60% {{ transform: translateY(calc(-100% + 3px)) rotate(44deg); height: 33px; }} to {{ transform: translateY(calc(-100% + 3px)) rotate(53deg); height: 30px; }} }}
+  @keyframes mo82-r1r {{ from {{ transform: translateY(calc(-100% + 3px)) rotate(-90deg); height: 24px; }} 60% {{ transform: translateY(calc(-100% + 3px)) rotate(-44deg); height: 33px; }} to {{ transform: translateY(calc(-100% + 3px)) rotate(-53deg); height: 30px; }} }}
+  .mo82-door1 {{ box-sizing: border-box; position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 0%); width: 20px; border-top: 6px solid #333; border-left: 6px solid #333; border-right: 6px solid #333; border-radius: 3px; opacity: 0; animation: mo82-door1 0.7s ease-in-out 0.8s both; }}
+  @keyframes mo82-door1 {{ from {{ opacity: 0; width: 20px; height: 0px; }} 10% {{ opacity: 1; }} 50% {{ width: 17px; height: 25px; }} 75% {{ width: 22px; height: 18px; }} to {{ opacity: 1; width: 20px; height: 20px; }} }}
+
+  .mo82-u2 {{ position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; height: 30px; }}
+  .mo82-u2 div {{ position: absolute; background-color: #333; border-radius: 18px; }}
+  .mo82-u2 div:nth-of-type(1) {{ left: 0; bottom: 0; width: 100%; height: 6px; }}
+  .mo82-u2 div:nth-of-type(2), .mo82-u2 div:nth-of-type(3) {{ bottom: 0; width: 6px; height: 100%; transform-origin: center calc(100% - 3px); }}
+  .mo82-u2 div:nth-of-type(2) {{ right: 0; transform: rotate(-90deg); animation: mo82-sw-r 0.5s ease-in-out 0.1s both; }}
+  .mo82-u2 div:nth-of-type(3) {{ left: 0; transform: rotate(90deg); animation: mo82-sw-l 0.5s ease-in-out 0.2s both; }}
+  @keyframes mo82-sw-r {{ from {{ transform: rotate(-90deg); }} 60% {{ transform: rotate(8deg); }} to {{ transform: rotate(0deg); }} }}
+  @keyframes mo82-sw-l {{ from {{ transform: rotate(90deg); }} 60% {{ transform: rotate(-8deg); }} to {{ transform: rotate(0deg); }} }}
+  .mo82-r2l, .mo82-r2r {{ position: absolute; top: 3px; width: 6px; height: 30px; background-color: #333; border-radius: 18px; transform-origin: center calc(100% - 3px); }}
+  .mo82-r2l {{ left: 0; animation: mo82-r2l 0.5s ease-in-out 0.6s both; }}
+  .mo82-r2r {{ right: 0; animation: mo82-r2r 0.5s ease-in-out 0.7s both; }}
+  @keyframes mo82-r2l {{ from {{ opacity: 0; transform: translateY(calc(-100% + 3px)) rotate(180deg); }} 1% {{ opacity: 1; }} 60% {{ transform: translateY(calc(-100% + 3px)) rotate(43deg); }} to {{ opacity: 1; transform: translateY(calc(-100% + 3px)) rotate(53deg); }} }}
+  @keyframes mo82-r2r {{ from {{ opacity: 0; transform: translateY(calc(-100% + 3px)) rotate(-180deg); }} 1% {{ opacity: 1; }} 60% {{ transform: translateY(calc(-100% + 3px)) rotate(-43deg); }} to {{ opacity: 1; transform: translateY(calc(-100% + 3px)) rotate(-53deg); }} }}
+  .mo82-door2 {{ position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 0%); width: 20px; height: 20px; }}
+  .mo82-door2 div {{ position: absolute; bottom: 0; width: 6px; height: 100%; background-color: #333; border-radius: 18px; transform-origin: center calc(100% - 3px); }}
+  .mo82-door2 div:nth-of-type(1) {{ left: 0; animation: mo82-sw-l 0.5s ease-in-out 1s both; }}
+  .mo82-door2 div:nth-of-type(1)::after {{ content: ""; display: block; position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; background-color: #333; border-radius: 18px; transform-origin: 3px 3px; animation: mo82-lintel 0.5s ease-in-out 1.5s both; }}
+  .mo82-door2 div:nth-of-type(2) {{ right: 0; animation: mo82-sw-r 0.5s ease-in-out 1.1s both; }}
+  @keyframes mo82-lintel {{ from {{ transform: rotate(0deg); }} 60% {{ transform: rotate(-98deg); }} to {{ transform: rotate(-90deg); }} }}
+
+  .mo82-du-box {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45px; height: 42px; }}
+  .mo82-tray-dl {{ position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; height: 16px; border-left: 6px solid #333; border-right: 6px solid #333; border-bottom: 6px solid #333; border-radius: 3px; animation: mo82-tray-dl 0.7s ease-in-out 0.2s both; }}
+  @keyframes mo82-tray-dl {{ from, to {{ bottom: 0; width: 100%; height: 16px; border-radius: 3px 3px 4px 4px; }} 50% {{ bottom: -14px; width: 120%; height: 30px; border-radius: 3px 3px 18px 18px; }} 75% {{ bottom: 6px; width: 95%; height: 10px; border-radius: 3px 3px 4px 4px; }} }}
+  .mo82-tray-ul {{ position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; height: 6px; border-left: 6px solid #333; border-right: 6px solid #333; border-top: 6px solid #333; animation: mo82-tray-ul 0.9s ease-in-out 0.2s both; }}
+  @keyframes mo82-tray-ul {{ from, to {{ bottom: 0; width: 100%; height: 6px; border-radius: 4px 4px 3px 3px; }} 40% {{ bottom: 0; width: 92%; height: 25px; border-radius: 30px 30px 3px 3px; }} 60% {{ bottom: -10px; width: 120%; height: 6px; border-radius: 4px 4px 3px 3px; }} 80% {{ bottom: 2px; width: 95%; height: 6px; border-radius: 4px 4px 3px 3px; }} }}
+  .mo82-ul-flip {{ position: absolute; inset: 0; transform: translateY(-30%) scaleY(-1); }}
+  .mo82-arrow {{ position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 6px; height: 28px; background-color: #333; border-radius: 16px; animation: mo82-arrow 1.1s ease-in-out 0.1s both; }}
+  .mo82-arrow::before, .mo82-arrow::after {{ content: ""; display: block; position: absolute; bottom: 0; left: 0; width: 100%; height: 16px; background-color: #333; border-radius: 16px; transform-origin: bottom; }}
+  .mo82-arrow::before {{ transform: rotate(-45deg) translateX(30%); }}
+  .mo82-arrow::after {{ transform: rotate(45deg) translateX(-30%); }}
+  @keyframes mo82-arrow {{ from, to {{ transform: translateY(0) translateX(-50%); }} 40% {{ transform: translateY(21px) translateX(-50%); }} 60% {{ transform: translateY(-12px) translateX(-50%) rotate(3deg); }} 80% {{ transform: translateY(2px) translateX(-50%) rotate(-1deg); }} }}
+
+  .mo82-pc-box {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 54px; height: 42px; }}
+  .mo82-scr1 {{ box-sizing: border-box; position: relative; width: 54px; height: 32px; border: 6px solid #333; border-radius: 10px; animation: mo82-scr1-f 0.75s {MO_LINEAR_SPRING} 0s both, mo82-scr1-r 0.75s {MO_LINEAR_SPRING} 1.2s forwards; }}
+  @keyframes mo82-scr1-f {{ from {{ height: 32px; transform: translateY(0) rotate(0deg); }} to {{ height: 37px; transform: translateY(3px) rotate(90deg); }} }}
+  @keyframes mo82-scr1-r {{ from {{ height: 37px; transform: translateY(3px) rotate(90deg); }} to {{ height: 32px; transform: translateY(0) rotate(0deg); }} }}
+  .mo82-stand {{ position: absolute; bottom: 0; left: 50%; transform: translate(-50%, 0%); width: 25px; height: 6px; background-color: #333; border-radius: 6px; animation: mo82-stand-f 0.75s {MO_LINEAR_SPRING} 0s both, mo82-stand-r 0.75s {MO_LINEAR_SPRING} 1.2s forwards; }}
+  @keyframes mo82-stand-f {{ from {{ width: 25px; transform: translate(-50%, 0px); }} to {{ width: 13px; transform: translate(-50%, -31px); }} }}
+  @keyframes mo82-stand-r {{ from {{ width: 13px; transform: translate(-50%, -31px); }} to {{ width: 25px; transform: translate(-50%, 0px); }} }}
+  .mo82-scr2 {{ box-sizing: border-box; position: absolute; top: 0; left: 50%; transform: translate(-50%, 0%); width: 54px; height: 32px; border: 6px solid #333; border-radius: 10px; animation: mo82-scr2-f 0.75s {MO_LINEAR_SPRING} 0s both, mo82-scr2-r 0.75s {MO_LINEAR_SPRING} 1.2s forwards; }}
+  @keyframes mo82-scr2-f {{ from {{ width: 54px; height: 32px; transform: translate(-50%, 0); }} to {{ width: 37px; height: 54px; transform: translate(-50%, -5px); }} }}
+  @keyframes mo82-scr2-r {{ from {{ width: 37px; height: 54px; transform: translate(-50%, -5px); }} to {{ width: 54px; height: 32px; transform: translate(-50%, 0); }} }}
+
+  .mo82-bat-grid {{ position: absolute; top: 50%; left: 50%; transform: translate(-45%, -50%); display: grid; gap: 3px; grid-template-columns: repeat(2, auto); justify-content: center; align-items: center; }}
+  .mo82-bat-grid.v2 {{ animation: mo82-bat-nudge 0.6s ease-in-out 0.2s both; }}
+  @keyframes mo82-bat-nudge {{ from, to {{ transform: translate(-45%, -50%); }} 50% {{ transform: translate(-40%, -50%) rotate(2deg); }} 75% {{ transform: translate(-48%, -50%) rotate(-1deg); }} }}
+  .mo82-bat-tip {{ position: relative; width: 6px; height: 20px; background-color: #333; border-radius: 6px; }}
+  .mo82-bat-grid.v2 .mo82-bat-tip {{ animation: mo82-tip-nudge 0.6s ease-in-out 0.3s both; }}
+  @keyframes mo82-tip-nudge {{ from, to {{ transform: translateX(0); }} 50% {{ transform: translateX(50%) rotate(4deg); }} 75% {{ transform: translateX(-25%) rotate(-2deg); }} }}
+  .mo82-bat-body {{ box-sizing: border-box; position: relative; width: 50px; height: 36px; border: 6px solid #333; border-radius: 10px; }}
+  .mo82-bat-chamber {{ position: absolute; inset: 3px; border-radius: 3px; overflow: hidden; }}
+  .mo82-bat-liq {{ position: absolute; left: 50%; bottom: 0; width: 150%; height: 150%; transform: translate(-50%, 100%); background-color: #999; border-top: 0px solid #999; animation: mo82-liq-in 1.4s ease-in-out 0.15s both, mo82-liq-out 0.35s ease-in-out 1.6s forwards; }}
+  @keyframes mo82-liq-in {{ from {{ background-color: #999; transform: translate(-50%, 100%); }} 30% {{ transform: translate(-50%, 50%) rotate(7deg); }} 60% {{ transform: translate(-50%, 70%) rotate(-5deg); }} to {{ background-color: #333; transform: translate(-50%, 0%); }} }}
+  @keyframes mo82-liq-out {{ from {{ transform: translate(-50%, 0%); }} to {{ transform: translate(-50%, 100%); }} }}
+  .mo82-cable {{ position: absolute; top: 0%; left: 50%; transform: translate(-57%, -3px); width: 6px; height: 65%; border-radius: 18px; overflow: hidden; }}
+  .mo82-cable-fill {{ position: absolute; inset: 0; background-color: #999; border-radius: 18px; transform: translateY(-100%); animation: mo82-cab-in 0.27s ease-in-out 0s both, mo82-cab-out 0.16s ease-in-out 1.3s forwards; }}
+  @keyframes mo82-cab-in {{ from {{ background-color: #999; transform: translateY(-100%); }} to {{ background-color: #333; transform: translateY(0%); }} }}
+  @keyframes mo82-cab-out {{ from {{ transform: translateY(0%); }} to {{ transform: translateY(100%); }} }}
+  .mo82-bat-slam {{ position: absolute; inset: 3px; border-radius: 3px; overflow: hidden; background-color: #333; transform-origin: left bottom; animation: mo82-slam-in 0.5s ease-in-out 0.1s both, mo82-slam-out 0.3s ease-in-out 1.6s forwards; }}
+  @keyframes mo82-slam-in {{ from {{ transform: translateX(-170%); }} 60% {{ transform: translateX(10%); }} to {{ transform: translateX(0%); }} }}
+  @keyframes mo82-slam-out {{ from {{ transform: scaleY(1); }} to {{ transform: scaleY(0); }} }}
 """
-    field = "background:#FFFFFF;"
-    house = ('<svg width="120" height="120" viewBox="0 0 120 120">'
-             '<g class="mo82-roof{cls}"><path d="M14 62 L60 22 L106 62" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-             '<g class="mo82-walls{cls}"><path d="M24 60 L24 104 L96 104 L96 60" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-             '<g class="mo82-door{cls}"><rect x="50" y="76" width="20" height="28" fill="none" stroke="#111" stroke-width="3"/></g>'
-             '</svg>')
-    dl = ('<svg width="110" height="110" viewBox="0 0 110 110">'
-          '<path d="M20 78 L20 96 Q20 102 26 102 L84 102 Q90 102 90 78" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
-          '<g class="mo82-arrow{cls}"><path d="M55 12 L55 66 M38 50 L55 68 L72 50" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-          '<g class="mo82-fill{cls}"><path d="M55 12 L55 66 M38 50 L55 68 L72 50" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/></g>'
-          '</svg>')
-    ul = ('<svg width="110" height="110" viewBox="0 0 110 110">'
-          '<path d="M20 34 L20 16 Q20 10 26 10 L84 10 Q90 10 90 34" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/>'
-          '<g class="mo82-arrow up{cls}"><path d="M55 98 L55 44 M38 60 L55 42 L72 60" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>'
-          '<g class="mo82-fill{cls}"><path d="M55 98 L55 44 M38 60 L55 42 L72 60" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/></g>'
-          '</svg>')
     cells = [
-        _mo_cell("Home", field,
-                 '<div class="mo82-pair">' + house.format(cls="") + house.format(cls=" d2") + '</div>',
-                 "Full house → roof lifts, walls fold flat → rebuilds → holds. The two houses are staggered ~1s."),
-        _mo_cell("Download / upload", field,
-                 '<div class="mo82-pair">' + dl.format(cls="") + ul.format(cls=" d2") + '</div>',
-                 "Arrows slide ~12px into the tray / out of the arch, outline to solid and back, in opposite sync."),
-        _mo_cell("PC / phone", field,
-                 '<div class="mo82-pair">'
-                 '<div class="mo82-screen"><div class="mo82-base"></div><div class="mo82-phonebar"></div></div>'
-                 '<div class="mo82-screen d2"><div class="mo82-base d2"></div><div class="mo82-phonebar d2"></div></div>'
-                 '</div>',
-                 "A wide monitor narrows and grows taller, the base folds away, it becomes a phone — then reverses."),
-        _mo_cell("Battery", field,
-                 '<div class="mo82-pair">'
-                 '<div class="mo82-batt"><div class="mo82-cable"></div><div class="mo82-batt-fill"></div></div>'
-                 '<div class="mo82-batt"><div class="mo82-cable d2"></div><div class="mo82-batt-fill d2"></div></div>'
-                 '</div>',
-                 "Cable inserts, fill rises left to right to full, cable pulls out, fill empties. Staggered ~1.5s."),
+        '<div class="mo-cell mo82-cell" data-period="2200"><div class="mo-mount"><div class="mo82-pair">'
+        '<div class="mo82-tile"><div class="mo82-home-box">'
+        '<div class="mo82-u1"><div></div><div></div><div></div></div>'
+        '<div class="mo82-r1l"></div><div class="mo82-r1r"></div><div class="mo82-door1"></div>'
+        '</div></div>'
+        '<div class="mo82-tile"><div class="mo82-home-box">'
+        '<div class="mo82-u2"><div></div><div></div><div></div></div>'
+        '<div class="mo82-r2l"></div><div class="mo82-r2r"></div><div class="mo82-door2"><div></div><div></div></div>'
+        '</div></div>'
+        '</div></div><div class="mo-label mo82-label">ホーム</div></div>',
+
+        '<div class="mo-cell mo82-cell" data-period="1400"><div class="mo-mount"><div class="mo82-pair">'
+        '<div class="mo82-tile"><div class="mo82-du-box"><div class="mo82-tray-dl"></div><div class="mo82-arrow"></div></div></div>'
+        '<div class="mo82-tile"><div class="mo82-du-box"><div class="mo82-tray-ul"></div><div class="mo82-ul-flip"><div class="mo82-arrow"></div></div></div></div>'
+        '</div></div><div class="mo-label mo82-label">ダウン・アップロード</div></div>',
+
+        '<div class="mo-cell mo82-cell" data-period="2400"><div class="mo-mount"><div class="mo82-pair">'
+        '<div class="mo82-tile"><div class="mo82-pc-box"><div class="mo82-scr1"></div><div class="mo82-stand"></div></div></div>'
+        '<div class="mo82-tile"><div class="mo82-pc-box"><div class="mo82-scr2"></div></div></div>'
+        '</div></div><div class="mo-label mo82-label">PC・スマホ</div></div>',
+
+        '<div class="mo-cell mo82-cell" data-period="2200"><div class="mo-mount"><div class="mo82-pair">'
+        '<div class="mo82-tile"><div class="mo82-cable"><div class="mo82-cable-fill"></div></div><div class="mo82-bat-grid"><div class="mo82-bat-tip"></div><div class="mo82-bat-body"><div class="mo82-bat-chamber"><div class="mo82-bat-liq"></div></div></div></div></div>'
+        '<div class="mo82-tile"><div class="mo82-bat-grid v2"><div class="mo82-bat-tip"></div><div class="mo82-bat-body"><div class="mo82-bat-slam"></div></div></div></div>'
+        '</div></div><div class="mo-label mo82-label">電池</div></div>',
     ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo82-stage">'
+        '<div class="mo-grid-2x2">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("82", "101-pt linear() &amp; clocks: 2200 / 1400 / 2400 / 2200 ms")
+    )
     return _sig_section(
-        "line icons that morph",
-        "Black-and-white icons, two variants per cell, ~6s loops — morphing is the whole point. Click any cell to replay it.",
-        "<style>" + css + "</style>\n" + '<div class="mo-grid">' + "".join(cells) + "</div>\n" + MO_REPLAY_SCRIPT,
+        "monochrome 2×2 morphing CSS line icons",
+        "Pure 6px CSS bars with endcap joint pivots (center calc(100% - 3px)) and the 101-point linear() anticipation-overshoot spring.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
         tok, grid=True)
+
 
 
 SIGNATURES = {
