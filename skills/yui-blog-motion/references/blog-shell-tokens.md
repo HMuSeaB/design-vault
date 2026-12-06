@@ -98,3 +98,13 @@ The shell's visual tension comes from inverting conventional weights: monumental
 - **Contact Pill**: `height: 30px; padding: 0 16px; border-radius: 999px; background: #333333; color: #FFFFFF`. Footer CTA variant expands to `padding: 12px 32px; height: auto`. On mobile (`max-width: 767px`), header pill collapses to a `36px × 36px` circle holding a single glyph.
 - **Social Circle**: `width: 46px; height: 46px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1)`. On hover (`0.16s ease-out`): `transform: translateY(-8%)` with `box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14)`.
 - **Link Isolation**: External anchor links inside cards carry `target="_blank" rel="noopener noreferrer"` and `e.stopPropagation()` on click so nested links never double-trigger card navigation.
+
+---
+
+## 6. Day / Night Dark Mode & ZH / JA / EN Switcher
+
+- **Dark Mode Palette** (inherited from `yu1dot-net-day-night`):
+  - `--yui-bg`: `#14141F`, `--yui-wash`: `#1E1E2E`, `--yui-skeleton`: `#262638`, `--yui-line`: `#2E2E44`, `--yui-ink`: `#F5F5F5`, `--yui-ink-dim`: `#9A9AB0`, `--yui-ink-faint`: `#7A7A95`, `--yui-curtain`: `#0D0D16`.
+  - Toggle is a toy pill (`.yui-theme-toggle`: `48×26px`, `20px` knob sliding `22px` in `0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97)`, press squash `scale(0.88)`, sun `#F5C518` by day → cratered moon `#F5E9B8` by night), persisted via `localStorage("dv-theme")` + early `<head>` bootstrap so first paint never flashes white.
+- **Trilingual Switcher (`zh` / `ja` / `en`)**:
+  - Compact segmented pill (`.yui-lang-switch`: `中 | 日 | EN`) inside the `62px` header, persisted via `localStorage("dv-lang")` and `?lang=zh|ja|en`, updating `<html lang>`, nav labels, hero/section subtitles, card actions, and footer copy in place.

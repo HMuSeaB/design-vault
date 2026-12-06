@@ -200,16 +200,21 @@
 
   function showCopyFeedback(btn) {
     if (!btn) return;
-    if (!btn.dataset.defaultLabel) {
-      btn.dataset.defaultLabel = btn.textContent.trim();
-    }
+    const prevLabel = btn.textContent.trim();
+    const copiedLabel = (typeof I18N_SHOWCASE !== 'undefined' && I18N_SHOWCASE[currentLang])
+      ? I18N_SHOWCASE[currentLang].copied
+      : '已复制 ✓';
+    btn.dataset.defaultLabel = prevLabel;
     btn.classList.add('is-copied');
-    btn.textContent = '已复制 ✓';
+    btn.textContent = copiedLabel;
     btn.setAttribute('data-copied', 'true');
     window.clearTimeout(Number(btn.dataset.timerId || 0));
     const tid = window.setTimeout(() => {
       btn.classList.remove('is-copied');
-      btn.textContent = btn.dataset.defaultLabel;
+      const fallbackLabel = (typeof I18N_SHOWCASE !== 'undefined' && I18N_SHOWCASE[currentLang])
+        ? (btn.id === 'modal-copy-btn' ? I18N_SHOWCASE[currentLang].modalCopy : I18N_SHOWCASE[currentLang].copyCode)
+        : btn.dataset.defaultLabel;
+      btn.textContent = fallbackLabel;
       btn.removeAttribute('data-copied');
     }, 1800);
     btn.dataset.timerId = String(tid);
@@ -559,8 +564,11 @@
   let activeModalSnippet = '';
 
   function openArticle(id) {
-    const data = ARTICLES[id];
-    if (!data || !modal) return;
+    const langDict = I18N_SHOWCASE[currentLang] || I18N_SHOWCASE.zh;
+    const base = ARTICLES[id];
+    const localized = langDict.articles && langDict.articles[id];
+    if (!base || !modal) return;
+    const data = localized ? { ...base, ...localized } : base;
     modalKicker.textContent = data.kicker;
     modalTitle.textContent = data.title;
     modalBody.innerHTML = data.paragraphs.map((p) => `<p>${p}</p>`).join('');
@@ -598,4 +606,358 @@
       closeArticle();
     }
   });
+
+  /* ========================================================================
+     7. Day / Night Dark Mode & ZH / JA / EN Switcher (shared dv-theme/dv-lang)
+     ======================================================================== */
+  const I18N_SHOWCASE = {
+    zh: {
+      htmlLang: 'zh-CN',
+      pageTitle: 'yui-blog-motion · 静谧网格与机械动效展示站',
+      nav: ['笔记', '实验室', '归档'],
+      replayCurtainBtn: '重播幕帘',
+      galleryPill: 'GALLERY',
+      themeLabel: '切换昼夜模式',
+      heroHeadline: '静谧骨架与机械玩具动效系统',
+      heroLead: '<strong>一间白室，一件灰器，与七组精密机械动效。</strong>页面维持近黑文字与纯粹留白，以 100px 呼吸间距划分节奏；当视线穿过 62px 渐隐顶栏，由 60%/40% 过冲曲线与 101 点 <code>linear()</code> 弹簧驱动的交互原语逐一苏醒。',
+      heroSub: 'Zero-build standalone showcase verifying the measured <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code>, and <code>motions/{40,41,82}</code> primitives with clean-room geometric graphics.',
+      journalSub: '动效原理解析与博客文章 · DESIGN NOTES',
+      filters: ['全部 All (6)', '转场幕帘 Curtain', '弹簧过冲 Spring', '透视质感 Depth', '工程性能 Perf'],
+      cards: [
+        ['141% 号角开幕幕帘：中心缝线与底角圆弧的力学', '转场幕帘'],
+        ['60% / 40% 关键帧过冲：比超高贝塞尔更可控的玩具弹性', '弹簧过冲'],
+        ['101 点 linear() 弹簧函数：纯 CSS 实现 PC 与手机原位变形', '弹簧过冲'],
+        ['3D 透视铰链与毛玻璃遮叶：perspective(600px) 空间分层', '透视质感'],
+        ['四段式磁吸编排：潜行加速、0.1s 急停撞击与父级后坐力', '透视质感'],
+        ['useToggle 独立时钟与非阻塞字体：零卡顿首屏实践', '工程性能']
+      ],
+      playgroundTitle: 'PRIMITIVES',
+      playgroundSub: 'PLAYABLE·MOTION·LAB',
+      playgroundHint: '每张组件卡片保持独立的 <code>setInterval</code> 重挂载时钟，点击「重播」立即触发单次周期，点击「复制代码」获取独立可用的 HTML + CSS 片段。',
+      playCards: [
+        ['Seesaw 跷跷板', '35×26px 三角支点搭配 200×16px 跷板倾斜 ±15deg，双球经 <code>::after</code> 垂直形变弹射。'],
+        ['Knob 阻尼旋钮', '80px 旋钮盘由 -45deg 旋转至 60% 处 55deg 过冲再回落 45deg，同步点亮 #FFEF08 LED 与弧形轨道。'],
+        ['PC ↔ Phone 原位变形', '6px 等宽圆角边框直接执行 101 点 <code>linear()</code> 机械弹簧曲线（-0.0499 回撤至 +1.0499 过冲）。'],
+        ['Home 端盖支点筑家', '屋檐斜梁以半圆端盖圆心 <code>center calc(100% - 3px)</code> 为轴心从 ±90deg 扣合至 ±53deg。'],
+        ['3D Frosted Hinge 磨砂窗', '双开毛玻璃窗扇沿左右边缘在 <code>perspective(600px)</code> 下甩开至 ±140deg 过冲后停稳 ±130deg。'],
+        ['Magnetic Snap 磁吸震荡', '入场倾斜 → 1.6s 加速潜行 → 0.1s 猛烈吸附 → 父容器受冲击震荡与火花擦除。'],
+        ['Split Horn Curtain 分裂号角开幕幕帘', '141% 居中画布先由 3px 中缝在 <code>0.4s cubic-bezier(0.93,0,0.1,1.01)</code> 上抽，左右半幅底角圆弧由 0% 卷至 100% 后向两侧 ±101% 分裂展开，并于 <code>animationend</code> 自动卸载。']
+      ],
+      replay: '重播',
+      replayPreview: '重播预览',
+      replayFull: '全屏重播幕帘',
+      copyCode: '复制代码',
+      copied: '已复制 ✓',
+      modalCopy: '复制示例片段',
+      vaultSub: '设计库原始演示与技能规范 · VAULT INDEX',
+      vaultDescs: [
+        '640×640 天蓝玩具六宫格 · Seesaw / Knob / Candy / Bottle / Gears / Stretch',
+        '薰衣草紫悬吊与透视系列 · Spotlight / Ornaments / Tag / Magnets / Window / Swap',
+        '8.8s 四幕加载叙事 · 4-Beat Loading Storyboard',
+        '储物柜双面厚度翻门 · Locker 160deg → 150deg & Back-Face Swap',
+        '6px 单色线性变形图标 · Home / Down-Up / PC-Phone / Battery',
+        '可复用技能规范 · Blog Shell Tokens, Motion Recipes & Runtime Assets'
+      ],
+      footerCta: '重播开幕分裂幕帘 · REPLAY CURTAIN',
+      footerNote: 'Clean-room geometric implementation of <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code> &amp; <code>motions/{40,41,32,42,82}</code>.<br>Zero third-party build step · Original geometric SVG artwork only.',
+      articles: {}
+    },
+    ja: {
+      htmlLang: 'ja',
+      pageTitle: 'yui-blog-motion · 静謐な骨格と機械玩具モーション',
+      nav: ['ノート', '実験室', 'アーカイブ'],
+      replayCurtainBtn: '幕を再再生',
+      galleryPill: 'GALLERY',
+      themeLabel: '昼夜モード切替',
+      heroHeadline: '静謐な骨格と機械玩具モーションシステム',
+      heroLead: '<strong>白い部屋、ひとつの器、そして七つの精密モーション。</strong>黒に近い文字と広い余白を 100px の呼吸で区切り、62px のマスク付きヘッダーをくぐるたびに 60%/40% オーバーシュートと 101 点 <code>linear()</code> バネが目覚めます。',
+      heroSub: '計測済み <code>yu1dot-page-shell</code>、<code>yu1dot-card-grid</code>、<code>motions/{40,41,82}</code> プリミティブを幾何図形のみで新規再構成したビルド不要ショーケース。',
+      journalSub: 'モーション原理ノート · DESIGN NOTES',
+      filters: ['すべて All (6)', '開幕カーテン Curtain', 'バネ・過走 Spring', '立体・摩擦 Depth', '実装・性能 Perf'],
+      cards: [
+        ['141% ラッパ型開幕カーテン：3px 縫い目と底角アールの力学', '開幕カーテン'],
+        ['60% / 40% オーバーシュート：イージング曲線に頼らない制御則', 'バネ・過走'],
+        ['101 点 linear() スプリング：純 CSS による PC↔スマホ変形', 'バネ・過走'],
+        ['3D すりガラス蝶番：perspective(600px) と両面パネル表現', '立体・摩擦'],
+        ['4 段階マグネット吸着：加速接近・0.1s 衝突・親要素反動', '立体・摩擦'],
+        ['useToggle 独立クロックと非ブロッキング Web フォント設計', '実装・性能']
+      ],
+      playgroundTitle: 'PRIMITIVES',
+      playgroundSub: 'PLAYABLE·MOTION·LAB',
+      playgroundHint: '各カードは独立した <code>setInterval</code> 再マウント時計で駆動します。「再再生」で単発リプレイ、「コピー」で独立 HTML+CSS スニペットを取得できます。',
+      playCards: [
+        ['Seesaw シーソー', '35×26px 三角支点と 200×16px ボードが ±15deg 傾き、両側の球が <code>::after</code> 伸縮とともに弾みます。'],
+        ['Knob ノブつまみ', '80px ダイヤルが -45deg から 60% で 55deg へ過走し 45deg に着地。同時に #FFEF08 LED と弧が点灯。'],
+        ['PC ↔ Phone モーフ', '6px 等幅ボーダーのまま 101 点 <code>linear()</code> バネ（-0.0499 反動 → +1.0499 過走）で変形します。'],
+        ['Home 端キャップ支点', '屋根の垂木が半円端の中心 <code>center calc(100% - 3px)</code> を軸に ±90deg から ±53deg へ閉じます。'],
+        ['3D 磨りガラス窓', '両開き窓が <code>perspective(600px)</code> 下で ±140deg まで勢いよく開き、±130deg で静止します。'],
+        ['Magnet 吸着インパクト', '斜め入場 → 1.6s 加速接近 → 0.1s 急吸着 → 親コンテナの反動揺れと火花ワイプ。'],
+        ['Split Horn Curtain ラッパ型開幕幕', '141% 中央ボックスの 3px 縫目が <code>0.4s cubic-bezier(0.93,0,0.1,1.01)</code> で上へ抜け、左右パネルが底角 100% へ丸まりながら ±101% へ割れます。']
+      ],
+      replay: '再再生',
+      replayPreview: 'プレビュー',
+      replayFull: '全画面で幕を再再生',
+      copyCode: 'コードコピー',
+      copied: 'コピー済 ✓',
+      modalCopy: 'スニペットをコピー',
+      vaultSub: '実測デモと再利用スキル仕様 · VAULT INDEX',
+      vaultDescs: [
+        '640×640 水色 6 セル玩具 · Seesaw / Knob / Candy / Bottle / Gears / Stretch',
+        'ラベンダー吊り下げ＆すりガラス · Spotlight / Ornaments / Tag / Magnets / Window / Swap',
+        '8.8 秒 4 幕ロード物語 · 4-Beat Loading Storyboard',
+        'ロッカー両面扉トリック · Locker 160deg → 150deg & Back-Face Swap',
+        '6px モノクロ線形アイコン変形 · Home / Down-Up / PC-Phone / Battery',
+        'ブログ向け再利用スキル · Blog Shell Tokens, Motion Recipes & Runtime Assets'
+      ],
+      footerCta: '開幕カーテンを再再生 · REPLAY CURTAIN',
+      footerNote: '<code>yu1dot-page-shell</code>・<code>yu1dot-card-grid</code>・<code>motions/{40,41,32,42,82}</code> の実測値に基づく新規幾何実装。<br>ビルド不要・完全オリジナル SVG 構成。',
+      articles: {
+        'horn-curtain': {
+          title: '141% ラッパ型開幕カーテン：3px 縫い目と底角アールの力学',
+          paragraphs: [
+            '141% × 141% の中央ボックスにより左右パネルはビューポート幅の 70.5% を占めます。底角の border-radius が 0%→100% へ丸まることで、上は細く下へ行くほど大きく開くラッパ形状が生まれます。',
+            '0.2s 後に 3px 中縫が 0.4s で上へ抜け、0.6s から底角が丸まり、0.7s から ±101% へ滑走して animationend で DOM から自動削除されます。'
+          ]
+        },
+        'overshoot-stops': {
+          title: '60% / 40% オーバーシュート：イージング曲線に頼らない制御則',
+          paragraphs: [
+            '#40 のつまみや伸縮バーでは ease-in-out のまま 60%（到着過走）と 40%（退場前の溜め）に明示値を置くことで、多段直列アニメーションのタイミングを破綻させずに弾性を出しています。'
+          ]
+        },
+        'linear-spring': {
+          title: '101 点 linear() スプリング：純 CSS による PC↔スマホ変形',
+          paragraphs: [
+            '2 枚の SVG を差し替えるのではなく、6px 線の枠と台座が 101 点対称 linear() カーブ（-0.0499 反動→+1.0499 過走）でその場で変形します。'
+          ]
+        },
+        'frosted-hinge': {
+          title: '3D すりガラス蝶番：perspective(600px) と両面パネル表現',
+          paragraphs: [
+            '8px solid #C7CBFF の外枠に左右の半透明扉（backdrop-filter: blur(8px)）を組み合わせ、±140deg 過走後に ±130deg へ落ち着かせます。'
+          ]
+        },
+        'magnetic-snap': {
+          title: '4 段階マグネット吸着：加速接近・0.1s 衝突・親要素反動',
+          paragraphs: [
+            '斜め入場 → 1.6s ease-in 接近 → 0.1s 急吸着の直後に親ラッパーが 2.55s で反動揺れを起こし、火花ラインが走ります。'
+          ]
+        },
+        'usetoggle-perf': {
+          title: 'useToggle 独立クロックと非ブロッキング Web フォント設計',
+          paragraphs: [
+            '1400/2500/2400/2200/3500/4500ms の非同期周期で再マウントし、Google Fonts は media="print" onload="this.media=\'all\'" で初フレーム停止を防ぎます。'
+          ]
+        }
+      }
+    },
+    en: {
+      htmlLang: 'en',
+      pageTitle: 'yui-blog-motion · Quiet Shell & Mechanical Motion Showcase',
+      nav: ['Journal', 'Playground', 'Vault'],
+      replayCurtainBtn: 'Replay Curtain',
+      galleryPill: 'GALLERY',
+      themeLabel: 'Toggle day/night theme',
+      heroHeadline: 'Quiet Portfolio Shell & Mechanical Toy Motion',
+      heroLead: '<strong>A calm room, one grey object, and seven precision motion primitives.</strong>Near-black ink and 100px breathing rhythm cross a 62px masked bar while 60%/40% keyframe overshoots and a 101-point <code>linear()</code> spring wake on scroll.',
+      heroSub: 'Zero-build standalone showcase verifying the measured <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code>, and <code>motions/{40,41,82}</code> primitives with clean-room geometric graphics.',
+      journalSub: 'MECHANICS & DESIGN NOTES',
+      filters: ['All (6)', 'Curtain', 'Spring', 'Depth', 'Perf'],
+      cards: [
+        ['141% Split Horn Curtain: 3px Seam & Bottom-Radius Geometry', 'Curtain'],
+        ['60% / 40% Keyframe Overshoot: Controlled Toy Elasticity', 'Spring'],
+        ['101-Point linear() Spring: In-Place PC ↔ Phone Morph', 'Spring'],
+        ['3D Frosted Hinge: perspective(600px) & Translucent Depth', 'Depth'],
+        ['4-Stage Magnetic Snap: Creep, 0.1s Impact & Parent Recoil', 'Depth'],
+        ['useToggle Independent Clocks & Non-Blocking Font Loading', 'Perf']
+      ],
+      playgroundTitle: 'PRIMITIVES',
+      playgroundSub: 'PLAYABLE·MOTION·LAB',
+      playgroundHint: 'Each card runs on an independent <code>setInterval</code> remount clock. Click Replay to trigger one cycle, or Copy Code for a standalone HTML + CSS snippet.',
+      playCards: [
+        ['Seesaw', '35×26px fulcrum with 200×16px board tilting ±15deg while both balls squash and launch via <code>::after</code>.'],
+        ['Damped Knob', '80px dial sweeps -45deg to 55deg overshoot at 60%, settles at 45deg, and lights the #FFEF08 LED + arc.'],
+        ['PC ↔ Phone Morph', '6px rounded outline morphs in-place via the 101-point <code>linear()</code> spring (-0.0499 recoil to +1.0499 overshoot).'],
+        ['Home Endcap Pivot', 'Roof rafters pivot around semicircular endcap centers <code>center calc(100% - 3px)</code> from ±90deg to ±53deg.'],
+        ['3D Frosted Hinge', 'Translucent shutters swing under <code>perspective(600px)</code> past ±140deg before settling at ±130deg.'],
+        ['Magnetic Snap', 'Tilted entry → 1.6s ease-in creep → 0.1s violent snap → parent recoil shake and spark wipe.'],
+        ['Split Horn Curtain', '141% centered box unzips its 3px center seam in <code>0.4s cubic-bezier(0.93,0,0.1,1.01)</code>, curls bottom corners 0%→100%, splits ±101%, and auto-unmounts.']
+      ],
+      replay: 'Replay',
+      replayPreview: 'Replay',
+      replayFull: 'Replay Full Curtain',
+      copyCode: 'Copy Code',
+      copied: 'Copied ✓',
+      modalCopy: 'Copy Snippet',
+      vaultSub: 'SOURCE-MEASURED DEMOS & SKILL SPEC · VAULT INDEX',
+      vaultDescs: [
+        '640×640 sky-blue 6-cell toy grid · Seesaw / Knob / Candy / Bottle / Gears / Stretch',
+        'Lavender hanging & perspective set · Spotlight / Ornaments / Tag / Magnets / Window / Swap',
+        '8.8s four-beat loading narrative · 4-Beat Loading Storyboard',
+        'Double-sided locker door flip · Locker 160deg → 150deg & Back-Face Swap',
+        '6px monochrome line morph icons · Home / Down-Up / PC-Phone / Battery',
+        'Reusable blog UI & motion skill · Blog Shell Tokens, Motion Recipes & Runtime Assets'
+      ],
+      footerCta: 'REPLAY SPLIT HORN CURTAIN',
+      footerNote: 'Clean-room geometric implementation of <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code> &amp; <code>motions/{40,41,32,42,82}</code>.<br>Zero third-party build step · Original geometric SVG artwork only.',
+      articles: {
+        'horn-curtain': {
+          title: '141% Split Horn Curtain: 3px Seam & Bottom-Radius Geometry',
+          paragraphs: [
+            'Centering a 141% × 141% box makes each 50% half span 70.5% of the viewport. Curling bottom corners from 0% to 100% while sliding ±101% opens a narrow top slit that flares wide at the bottom.',
+            'At 0.2s the 3px seam shoots up in 0.4s (revealing the 2px center slit), corners curl at 0.6s, halves split at 0.7s, and animationend removes the curtain node.'
+          ]
+        },
+        'overshoot-stops': {
+          title: '60% / 40% Keyframe Overshoot: Controlled Toy Elasticity',
+          paragraphs: [
+            'Keeping the easing curve as ease-in-out while writing arrival overshoot at 60% and exit recoil at 40% prevents timing distortion in multi-phase chained animations.'
+          ]
+        },
+        'linear-spring': {
+          title: '101-Point linear() Spring: In-Place PC ↔ Phone Morph',
+          paragraphs: [
+            'Instead of swapping two SVGs, one 6px outline and stand morph in-place along a symmetric 101-point linear() curve (-0.0499 anticipation to +1.0499 overshoot).'
+          ]
+        },
+        'frosted-hinge': {
+          title: '3D Frosted Hinge: perspective(600px) & Translucent Depth',
+          paragraphs: [
+            'An 8px solid #C7CBFF frame pairs with rgba(255,255,255,0.5) + backdrop-filter: blur(8px) shutters swinging to ±140deg and settling at ±130deg.'
+          ]
+        },
+        'magnetic-snap': {
+          title: '4-Stage Magnetic Snap: Creep, 0.1s Impact & Parent Recoil',
+          paragraphs: [
+            'Tilted entry, 1.6s ease-in creep, and a 0.1s snap trigger a 0.5s parent wrapper shake at 2.55s paired with clipped spark bars.'
+          ]
+        },
+        'usetoggle-perf': {
+          title: 'useToggle Independent Clocks & Non-Blocking Font Loading',
+          paragraphs: [
+            'Staggered setInterval remount periods (1400–4500ms) keep cells unsynchronized, while media="print" onload="this.media=\'all\'" prevents web fonts from stalling intro CSS animations.'
+          ]
+        }
+      }
+    }
+  };
+
+  function getInitialShowcaseLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q && I18N_SHOWCASE[q]) return q;
+    try {
+      const saved = localStorage.getItem('dv-lang');
+      if (saved && I18N_SHOWCASE[saved]) return saved;
+    } catch (_) {}
+    return 'zh';
+  }
+
+  let currentLang = getInitialShowcaseLang();
+
+  function applyShowcaseTheme(theme) {
+    const isDark = theme === 'dark';
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    try { localStorage.setItem('dv-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.setAttribute('aria-checked', String(isDark));
+  }
+
+  function applyShowcaseLang(lang, isInteractive) {
+    if (!I18N_SHOWCASE[lang]) return;
+    currentLang = lang;
+    const t = I18N_SHOWCASE[lang];
+    document.documentElement.lang = t.htmlLang;
+    document.title = t.pageTitle;
+    try { localStorage.setItem('dv-lang', lang); } catch (_) {}
+
+    document.querySelectorAll('#lang-switch [data-lang]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+
+    document.querySelectorAll('.site-nav .nav-link').forEach((el, i) => {
+      if (t.nav[i]) el.textContent = t.nav[i];
+    });
+    const replayHeader = document.querySelector('#header-curtain-btn .btn-text');
+    if (replayHeader) replayHeader.textContent = t.replayCurtainBtn;
+    const pillLabel = document.querySelector('.contact-pill .pill-label');
+    if (pillLabel) pillLabel.textContent = t.galleryPill;
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) themeToggle.setAttribute('aria-label', t.themeLabel);
+
+    const headline = document.querySelector('.hero-headline');
+    if (headline) headline.textContent = t.heroHeadline;
+    const lead = document.querySelector('.profile-lead');
+    if (lead) lead.innerHTML = t.heroLead;
+    const sub = document.querySelector('.profile-sub');
+    if (sub) sub.innerHTML = t.heroSub;
+
+    const jSub = document.querySelector('#journal .section-subtitle');
+    if (jSub) jSub.textContent = t.journalSub;
+    document.querySelectorAll('.filter-pill').forEach((el, i) => {
+      if (t.filters[i]) el.textContent = t.filters[i];
+    });
+    document.querySelectorAll('.journal-card').forEach((card, i) => {
+      if (!t.cards[i]) return;
+      const titleEl = card.querySelector('.card-title');
+      const tagEl = card.querySelector('.card-tags span:first-child');
+      if (titleEl) titleEl.textContent = t.cards[i][0];
+      if (tagEl) tagEl.textContent = t.cards[i][1];
+    });
+
+    const pTitle = document.querySelector('#playground .title-rollup');
+    const pSub = document.querySelector('#playground .subtitle-bounce');
+    if (pTitle) {
+      pTitle.setAttribute('data-text', t.playgroundTitle);
+      if (isInteractive) splitTextForChars(pTitle, true);
+    }
+    if (pSub) {
+      pSub.setAttribute('data-text', t.playgroundSub);
+      if (isInteractive) splitTextForChars(pSub, false);
+    }
+    const pHint = document.querySelector('.playground-hint');
+    if (pHint) pHint.innerHTML = t.playgroundHint;
+
+    document.querySelectorAll('.play-card').forEach((card, i) => {
+      if (!t.playCards[i]) return;
+      const h3 = card.querySelector('.play-head h3');
+      const desc = card.querySelector('.play-desc');
+      if (h3) h3.textContent = t.playCards[i][0];
+      if (desc) desc.innerHTML = t.playCards[i][1];
+    });
+    document.querySelectorAll('[data-replay]').forEach((btn) => {
+      const isCurtain = btn.getAttribute('data-replay') === 'curtain';
+      btn.textContent = isCurtain ? t.replayPreview : t.replay;
+    });
+    const fullBtn = document.getElementById('playground-curtain-btn');
+    if (fullBtn) fullBtn.textContent = t.replayFull;
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      if (!btn.hasAttribute('data-copied')) btn.textContent = t.copyCode;
+    });
+    if (modalCopyBtn && !modalCopyBtn.hasAttribute('data-copied')) {
+      modalCopyBtn.textContent = t.modalCopy;
+    }
+
+    const vSub = document.querySelector('#vault .section-subtitle');
+    if (vSub) vSub.textContent = t.vaultSub;
+    document.querySelectorAll('.vault-link-card .vault-info p').forEach((p, i) => {
+      if (t.vaultDescs[i]) p.textContent = t.vaultDescs[i];
+    });
+    const fCta = document.getElementById('footer-curtain-btn');
+    if (fCta) fCta.textContent = t.footerCta;
+    const fNote = document.querySelector('.footer-note');
+    if (fNote) fNote.innerHTML = t.footerNote;
+  }
+
+  const showcaseThemeBtn = document.getElementById('theme-toggle');
+  if (showcaseThemeBtn) {
+    applyShowcaseTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    showcaseThemeBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyShowcaseTheme(next);
+    });
+  }
+  document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
+    btn.addEventListener('click', () => applyShowcaseLang(btn.getAttribute('data-lang'), true));
+  });
+  applyShowcaseLang(currentLang, false);
 })();

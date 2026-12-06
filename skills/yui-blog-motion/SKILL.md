@@ -15,9 +15,9 @@ All values are distilled from browser measurements (`getComputedStyle`, `documen
 
 | User intent | Load | What it provides |
 |---|---|---|
-| Designing or upgrading blog/portfolio layout, header, hero, article column, card grid, or footer | [references/blog-shell-tokens.md](references/blog-shell-tokens.md) | Exact measured palette, 62px masked header, 1080px/800px/720px frames, alternating `#FFF`/`#F9F9F9` 100px sections, weight 300 `0.4em` titles vs 700–900 metadata, hairline card grid, 46px social circles. |
+| Designing or upgrading blog/portfolio layout, header, hero, article column, card grid, dark mode, or i18n bar | [references/blog-shell-tokens.md](references/blog-shell-tokens.md) | Exact measured palette + `[data-theme="dark"]` night inversion (`#14141F/#1E1E2E/#262638`), 62px masked header, 1080/800/720px frames, alternating 100px sections, weight 300 `0.4em` titles vs 700–900 metadata, hairline cards, 46px social circles, and `zh/ja/en` switcher. |
 | Implementing curtains, animated titles, `useToggle` toy loops, 60%/40% overshoot toys, frosted 3D hinges, or 101-point icon morphs | [references/motion-recipes.md](references/motion-recipes.md) | Copy-pasteable HTML+CSS+JS recipes with exact DOM nesting, `transform-origin` pivots, curves, and keyframe stops. |
-| Dropping a zero-dependency starter kit straight into a static blog or app | [assets/yui-motion.css](assets/yui-motion.css) & [assets/yui-motion.js](assets/yui-motion.js) | Reusable CSS tokens, `.yui-veil`, `.yui-title-wipe`, `.yui-title-roll`, `.yui-card`, `.yui-pill`, `.yui-social`, `.yui-stage-640`, `IntersectionObserver` (`rootMargin: "0px -200px"`), and `createToggleLoop(el, periodMs)`. |
+| Dropping a zero-dependency starter kit straight into a static blog or app | [assets/yui-motion.css](assets/yui-motion.css) & [assets/yui-motion.js](assets/yui-motion.js) | Reusable light/dark CSS tokens, `.yui-veil` (with `replayVeil`), `.yui-theme-toggle`, `.yui-lang-switch`, `.yui-title-wipe`, `.yui-title-roll`, `.yui-card`, `.yui-pill`, `.yui-social`, `.yui-stage-640`, `initThemeToggle`, `initLangSwitch`, and `createToggleLoop(el, periodMs)`. |
 
 ## Non-Negotiable Rules
 

@@ -224,6 +224,100 @@
   }
 
   /**
+   * Initialize Day/Night theme toggle (`[data-theme="dark"]`, stored under `storageKey`).
+   * @param {HTMLElement | null} [buttonEl]
+   * @param {{ storageKey?: string, onChange?: (theme: "light"|"dark") => void }} [options]
+   */
+  function initThemeToggle(buttonEl, options) {
+    if (typeof document === "undefined") return function noop() {};
+    const opts = options || {};
+    const storageKey = opts.storageKey || "dv-theme";
+
+    function resolveInitial() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved === "dark" || saved === "light") return saved;
+      } catch (_) {}
+      if (typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        return "dark";
+      }
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+
+    function apply(theme) {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(storageKey, next); } catch (_) {}
+      if (buttonEl) buttonEl.setAttribute("aria-checked", String(next === "dark"));
+      if (typeof opts.onChange === "function") opts.onChange(next);
+    }
+
+    apply(resolveInitial());
+    if (!buttonEl) return function noop() {};
+
+    const onClick = function () {
+      apply(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+    };
+    buttonEl.addEventListener("click", onClick);
+    return function destroy() {
+      buttonEl.removeEventListener("click", onClick);
+    };
+  }
+
+  /**
+   * Initialize segmented ZH / JA / EN language switcher (`data-yui-i18n` nodes + `dict`).
+   * @param {HTMLElement | null} containerEl
+   * @param {Record<string, Record<string, string>>} dict
+   * @param {{ storageKey?: string, defaultLang?: string, onChange?: (lang: string) => void }} [options]
+   */
+  function initLangSwitch(containerEl, dict, options) {
+    if (typeof document === "undefined" || !dict) return function noop() {};
+    const opts = options || {};
+    const storageKey = opts.storageKey || "dv-lang";
+    const def = opts.defaultLang || "zh";
+
+    function resolveLang() {
+      try {
+        const q = new URLSearchParams(window.location.search).get("lang");
+        if (q && dict[q]) return q;
+        const saved = localStorage.getItem(storageKey);
+        if (saved && dict[saved]) return saved;
+      } catch (_) {}
+      return dict[def] ? def : Object.keys(dict)[0];
+    }
+
+    function apply(lang) {
+      const table = dict[lang];
+      if (!table) return;
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
+      try { localStorage.setItem(storageKey, lang); } catch (_) {}
+      if (containerEl) {
+        containerEl.querySelectorAll("[data-lang]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
+        });
+      }
+      document.querySelectorAll("[data-yui-i18n]").forEach(function (node) {
+        const key = node.getAttribute("data-yui-i18n");
+        if (key && typeof table[key] === "string") node.textContent = table[key];
+      });
+      if (typeof opts.onChange === "function") opts.onChange(lang, table);
+    }
+
+    apply(resolveLang());
+    if (!containerEl) return function noop() {};
+
+    const onClick = function (e) {
+      const btn = e.target.closest && e.target.closest("[data-lang]");
+      if (!btn) return;
+      apply(btn.getAttribute("data-lang"));
+    };
+    containerEl.addEventListener("click", onClick);
+    return function destroy() {
+      containerEl.removeEventListener("click", onClick);
+    };
+  }
+
+  /**
    * Auto-initialize all declarative yui-blog-motion primitives inside `scope`.
    * @param {ParentNode} [scope]
    */
@@ -233,6 +327,8 @@
 
     const cleanups = [];
     cleanups.push(mountVeil(rootNode.querySelector(".yui-veil")));
+    const themeBtn = rootNode.querySelector(".yui-theme-toggle");
+    if (themeBtn) cleanups.push(initThemeToggle(themeBtn));
 
     rootNode.querySelectorAll(".yui-title-roll, [data-yui-roll]").forEach(function (el) {
       splitMotionText(el, "roll");
@@ -263,12 +359,15 @@
   }
 
   if (typeof document !== "undefined") {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", function () {
+    const isManual = document.currentScript && document.currentScript.hasAttribute("data-yui-manual");
+    if (!isManual) {
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+          initYuiMotion(document);
+        });
+      } else {
         initYuiMotion(document);
-      });
-    } else if (!document.currentScript || !document.currentScript.hasAttribute("data-yui-manual")) {
-      initYuiMotion(document);
+      }
     }
   }
 
@@ -280,6 +379,8 @@
     observeReveals: observeReveals,
     createToggleLoop: createToggleLoop,
     bindCardLinkIsolation: bindCardLinkIsolation,
+    initThemeToggle: initThemeToggle,
+    initLangSwitch: initLangSwitch,
     initYuiMotion: initYuiMotion,
   };
 });

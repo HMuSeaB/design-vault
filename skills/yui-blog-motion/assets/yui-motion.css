@@ -11,6 +11,10 @@
   --yui-ink-faint: #AAAAAA;
   --yui-line: #EEEEEE;
   --yui-skeleton: #F5F5F5;
+  --yui-curtain: #333333;
+  --yui-pill-ink: #FFFFFF;
+  --yui-mask-top: rgba(255, 255, 255, 1);
+  --yui-mask-end: rgba(255, 255, 255, 0);
 
   /* Typography */
   --yui-font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -78,7 +82,84 @@
   height: 100px;
   z-index: 25;
   pointer-events: none;
-  background: linear-gradient(to bottom, #FFFFFF 45%, transparent);
+  background: linear-gradient(to bottom, var(--yui-mask-top) 45%, var(--yui-mask-end));
+}
+
+[data-theme="dark"] {
+  --yui-bg: #14141F;
+  --yui-wash: #1E1E2E;
+  --yui-ink: #F5F5F5;
+  --yui-ink-dim: #9A9AB0;
+  --yui-ink-faint: #7A7A95;
+  --yui-line: #2E2E44;
+  --yui-skeleton: #262638;
+  --yui-curtain: #0D0D16;
+  --yui-pill-ink: #14141F;
+  --yui-mask-top: rgba(20, 20, 31, 1);
+  --yui-mask-end: rgba(20, 20, 31, 0);
+}
+
+.yui-lang-switch {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--yui-radius-pill);
+  border: 1px solid var(--yui-line);
+  background: var(--yui-wash);
+}
+
+.yui-lang-switch button {
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  border-radius: var(--yui-radius-pill);
+  font-family: var(--yui-font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--yui-ink-dim);
+  cursor: pointer;
+}
+
+.yui-lang-switch button[aria-pressed="true"] {
+  background-color: var(--yui-ink);
+  color: var(--yui-pill-ink);
+}
+
+.yui-theme-toggle {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: var(--yui-radius-pill);
+  border: 1px solid var(--yui-line);
+  background-color: var(--yui-wash);
+  padding: 0;
+  cursor: pointer;
+}
+
+.yui-theme-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: #F5C518;
+  transition: transform 0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97), background-color 0.4s ease;
+}
+
+.yui-theme-toggle:active .yui-theme-knob {
+  transform: scale(0.88);
+}
+
+[data-theme="dark"] .yui-theme-knob {
+  transform: translateX(22px);
+  background-color: #F5E9B8;
+}
+
+[data-theme="dark"] .yui-theme-toggle:active .yui-theme-knob {
+  transform: translateX(22px) scale(0.88);
 }
 
 .yui-header {
@@ -264,7 +345,7 @@
   top: 0;
   width: 50%;
   height: 100%;
-  background-color: var(--yui-ink);
+  background-color: var(--yui-curtain);
 }
 
 .yui-veil-box::before {
@@ -288,7 +369,7 @@
   transform: translateX(-50%);
   width: 3px;
   height: 100%;
-  background-color: var(--yui-ink);
+  background-color: var(--yui-curtain);
   animation: yuiVeilSeamUp 0.4s var(--yui-ease-seam) calc(var(--yui-veil-d) + var(--yui-veil-delay)) both;
 }
 
@@ -375,7 +456,7 @@
   position: absolute;
   inset: 0;
   background-color: var(--yui-ink);
-  color: #FFFFFF;
+  color: var(--yui-pill-ink);
   clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
   animation:
     yuiWipeReveal 0.7s var(--yui-ease-wipe) var(--yui-wipe-delay, 0s) both,
@@ -536,14 +617,20 @@
   width: 28px;
   height: 28px;
   border-radius: var(--yui-radius-pill);
-  background-color: rgba(255, 255, 255, 0.9);
-  color: var(--yui-ink);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #333333;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 12px;
   line-height: 1;
   text-decoration: none;
+}
+
+[data-theme="dark"] .yui-card__dot {
+  background-color: rgba(20, 20, 31, 0.9);
+  color: #F5F5F5;
+  border: 1px solid rgba(245, 245, 245, 0.16);
 }
 
 /* Scroll reveal state (paired with observeReveals / data-yui-reveal) */
@@ -572,7 +659,7 @@
   padding: 0 16px;
   border-radius: var(--yui-radius-pill);
   background-color: var(--yui-ink);
-  color: #FFFFFF;
+  color: var(--yui-pill-ink);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -599,6 +686,7 @@
   height: 46px;
   border-radius: var(--yui-radius-pill);
   background-color: var(--yui-bg);
+  border: 1px solid var(--yui-line);
   color: var(--yui-ink);
   display: inline-flex;
   align-items: center;

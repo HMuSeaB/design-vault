@@ -852,7 +852,8 @@ def _sig_press_mechanisms(tok):
 .sig-follow.on .sig-follow-wipe { transform: translateX(0); }
 .sig-follow:active { transition-duration: .15s; transform: scale(0.92); }
 .sig-tab { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
-.sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; }
+.sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; transition: color .25s ease-out; }
+.sig-tab button.is-active { color: $bg; }
 .sig-tab-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 56px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
 .sig-press .sig-cell:nth-child(3n+1) { animation-delay: 0s; }
@@ -878,7 +879,8 @@ def _sig_press_mechanisms(tok):
 .sig-select-btn { padding: 10px 16px; border-radius: 9999px; border: 1px solid $faint; background: $card; color: $el; font-weight: 700; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-select-btn:active { transition-duration: .15s; transform: scale(0.94); }
 .sig-pages { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
-.sig-pages button { position: relative; z-index: 1; width: 36px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; }
+.sig-pages button { position: relative; z-index: 1; width: 36px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; transition: color .25s ease-out; }
+.sig-pages button.is-active { color: $bg; }
 .sig-page-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 36px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 /* Back / Forward: two light-grey rounded rectangles, long black arrows;
    the pressed side darkens briefly and springs back. */
@@ -895,8 +897,10 @@ def _sig_press_mechanisms(tok):
 .sig-view-list i { display: block; width: 21px; height: 4px; background: $el; border-radius: 2px; }
 .sig-view.list .sig-view-grid { display: none; }
 .sig-view.list .sig-view-list { display: flex; }
-/* Toggle switch: two toggles side by side, one OFF, one ON. */
-.sig-toggles { display: inline-flex; gap: 12px; }
+/* Toggle switch: two toggles side by side, one OFF, one ON, with clear state labels. */
+.sig-toggles { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
+.sig-toggle-pair { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.sig-toggle-state { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: $dim; line-height: 1; }
 .sig-toggle { position: relative; width: 52px; height: 30px; border: none; border-radius: 9999px; background: $faint; cursor: pointer; padding: 0; }
 .sig-toggle.on { background: $el; }
 .sig-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
@@ -925,7 +929,7 @@ def _sig_press_mechanisms(tok):
     <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー<span class="sig-follow-wipe">✓ フォロー中</span></button></div>
   </div>
   <div class="sig-cell">Tab
-    <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
+    <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button class="is-active" type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
   </div>
   <div class="sig-cell">D-pad
     <div><span class="sig-dpad">
@@ -956,7 +960,7 @@ def _sig_press_mechanisms(tok):
     </span></div>
   </div>
   <div class="sig-cell">Pagination
-    <div><span class="sig-pages"><span class="sig-page-pill" id="sig-page-pill"></span><button type="button" data-page="0">1</button><button type="button" data-page="1">2</button><button type="button" data-page="2">3</button><button type="button" data-page="3">4</button></span></div>
+    <div><span class="sig-pages"><span class="sig-page-pill" id="sig-page-pill"></span><button class="is-active" type="button" data-page="0">1</button><button type="button" data-page="1">2</button><button type="button" data-page="2">3</button><button type="button" data-page="3">4</button></span></div>
   </div>
   <div class="sig-cell">Back / Forward
     <div><span class="sig-nav"><button type="button" data-nav="back" aria-label="Back">←</button><button type="button" data-nav="fwd" aria-label="Forward">→</button></span></div>
@@ -965,9 +969,17 @@ def _sig_press_mechanisms(tok):
     <div><button class="sig-view" type="button" id="sig-view" aria-label="Toggle view format"><span class="sig-view-icon sig-view-grid"><i></i><i></i><i></i><i></i></span><span class="sig-view-icon sig-view-list"><i></i><i></i><i></i></span><span class="sig-view-label">カラム</span></button></div>
   </div>
   <div class="sig-cell">Toggle switch
-    <div class="sig-toggles">
-      <button class="sig-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle off"><span class="sig-toggle-knob"></span></button>
-      <button class="sig-toggle on" type="button" role="switch" aria-checked="true" aria-label="Toggle on"><span class="sig-toggle-knob"></span></button>
+    <div>
+      <div class="sig-toggles">
+        <div class="sig-toggle-pair">
+          <button class="sig-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle off"><span class="sig-toggle-knob"></span></button>
+          <span class="sig-toggle-state">OFF</span>
+        </div>
+        <div class="sig-toggle-pair">
+          <button class="sig-toggle on" type="button" role="switch" aria-checked="true" aria-label="Toggle on"><span class="sig-toggle-knob"></span></button>
+          <span class="sig-toggle-state">ON</span>
+        </div>
+      </div>
     </div>
   </div>
   <div class="sig-cell">Hover card
@@ -994,9 +1006,11 @@ def _sig_press_mechanisms(tok):
     f.classList.toggle('on');
   });
   var pill = document.getElementById('sig-tab-pill');
-  document.querySelectorAll('[data-tab]').forEach(function (b) {
+  var tabBtns = document.querySelectorAll('[data-tab]');
+  tabBtns.forEach(function (b) {
     b.addEventListener('pointerdown', function () {
       pill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-tab'), 10) * 56) + 'px)';
+      tabBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
     });
   });
   var menuBtn = document.getElementById('sig-menu-btn');
@@ -1029,9 +1043,11 @@ def _sig_press_mechanisms(tok):
     selPop.classList.remove('open');
   });
   var pagePill = document.getElementById('sig-page-pill');
-  document.querySelectorAll('[data-page]').forEach(function (b) {
+  var pageBtns = document.querySelectorAll('[data-page]');
+  pageBtns.forEach(function (b) {
     b.addEventListener('pointerdown', function () {
       pagePill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-page'), 10) * 36) + 'px)';
+      pageBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
     });
   });
   document.querySelectorAll('[data-nav]').forEach(function (b) {
@@ -1049,6 +1065,9 @@ def _sig_press_mechanisms(tok):
     t.addEventListener('pointerdown', function () {
       var on = t.classList.toggle('on');
       t.setAttribute('aria-checked', String(on));
+      var pair = t.closest('.sig-toggle-pair');
+      var lbl = pair && pair.querySelector('.sig-toggle-state');
+      if (lbl) lbl.textContent = on ? 'ON' : 'OFF';
     });
   });
   // The video cycles through groups of four controls: every 2.4s the

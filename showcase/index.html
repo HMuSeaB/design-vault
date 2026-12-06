@@ -8,6 +8,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600;700;800;900&display=swap"></noscript>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('dv-theme');
+        if (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+        if (t === 'dark') document.documentElement.dataset.theme = 'dark';
+        var p = new URLSearchParams(location.search).get('lang');
+        var l = (p === 'zh' || p === 'ja' || p === 'en') ? p : localStorage.getItem('dv-lang');
+        if (l === 'zh' || l === 'ja' || l === 'en') document.documentElement.lang = (l === 'zh' ? 'zh-CN' : l);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./showcase.css">
 </head>
 <body>
@@ -38,12 +50,20 @@
       </nav>
 
       <div class="header-actions">
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">中</button>
+          <button type="button" data-lang="ja" aria-pressed="false">日</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="切换昼夜模式">
+          <span class="theme-knob" aria-hidden="true"></span>
+        </button>
         <button type="button" class="curtain-replay-btn" id="header-curtain-btn" title="重播分裂号角幕帘">
           <span class="btn-icon" aria-hidden="true">◐</span>
           <span class="btn-text">重播幕帘</span>
         </button>
-        <a href="#footer" class="contact-pill" aria-label="联系与索引">
-          <span class="pill-label">ARCHIVE</span>
+        <a href="../gallery/" class="contact-pill" aria-label="返回图库首页">
+          <span class="pill-label">GALLERY</span>
           <span class="pill-glyph" aria-hidden="true">↗</span>
         </a>
       </div>
