@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 32 styles in 4 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), and yu1dot (23). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
+- 33 styles in 4 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), and yu1dot (24). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
 - Tier means: S is a best starting point (4 of them), A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -51,12 +51,12 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | guanmo-ui-moments-04 | monochrome black, elastic micro-interactions (36) |
 | guanmo-ui-moments-05 | monochrome black, gravity and light micro-interactions (36) |
 
-### yu1dot (23)
+### yu1dot (24)
 
 | Slug | Mood |
 |---|---|
 | yu1dot-elastic-ui | white, black, moderately elastic toy-like controls (8) |
-| yu1dot-like-button | bright yellow, thumbs-up wobble, code poster |
+| yu1dot-like-button | bright yellow, six thumbs-up buttons, code poster |
 | yu1dot-moving-ui | monochrome grey settings panel, gentle motion |
 | yu1dot-ultra-css-animation | white editor, code left, live preview, timeline |
 | yu1dot-character-ui | warm brown, chibi girl and cat inside the controls |
@@ -65,6 +65,7 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | yu1dot-press-mechanisms | black and white controls, every press does something fun |
 | yu1dot-keyframes | light grey, four keyframe timing layouts |
 | yu1dot-character-animations | bright yellow code posters, Twemoji creatures dancing (5 posts) |
+| yu1dot-net-day-night | white field, toy-like world, big MOTION type, one clickable blob; night is the same scene asleep |
 | yu1dot-repo-2025-02-25 | title card wipes: slide, mask, arrow, blocks |
 | yu1dot-repo-2025-03-11 | five SVG loading icons |
 | yu1dot-repo-2026-04-17 | pop-out, page-flip, rolling ball, sudden brake |

@@ -4,14 +4,17 @@ name: yu1dot Like Button
 slug: yu1dot-like-button
 kind: motion
 mode: light
-mood: bright yellow, thumbs-up buttons, small continuous wobble, cute
+mood: bright yellow, six thumbs-up buttons, code poster
 source: "yui. / ゆいどっと (@yu1dot) X post 2026-12-05, https://x.com/yu1dot/status/2129038090744504806 - 'いいね👍.css', 0:21 video. Portfolio: https://yuidot.net . Practice repo: https://github.com/yui540/css-animations"
 colors:
-  background: "#FFDF01"
+  background: "#FEDC01"
   card: "#FFFFFF"
   element: "#111111"
-  like-red: "#EC294B"
-  like-green: "#72E262"
+  like-red: "#DC2D44"
+  like-green: "#77D961"
+  like-orange: "#FD7929"
+  like-blue: "#7275F9"
+  like-gold: "#FEC429"
 typography:
   title: { fontFamily: "system sans, sans-serif", fontSize: 28px, fontWeight: 700, lineHeight: 1.1 }
   label: { fontFamily: "system sans, sans-serif", fontSize: 13px, fontWeight: 400, lineHeight: 1.3 }
@@ -27,7 +30,7 @@ rounded:
 
 # Design System: yu1dot Like Button
 
-Source: yui. / ゆいどっと (@yu1dot), 2026-12-05. A like button demo where the code is the poster: a code window in the middle shows the exact CSS, and thumbs-up buttons in coloured circles wobble around it. The video itself is not redistributed here. The yellow background (#FFDF01), the red (#EC294B), and the green (#72E262) were sampled from the video frames; the orange and blue thumbs are described, not measured.
+Source: yui. / ゆいどっと (@yu1dot), 2026-12-05. A like button demo where the code is the poster: a code window in the middle shows the exact CSS, and thumbs-up buttons in coloured circles wobble around it. The video itself is not redistributed here. All six thumb colours were measured from the video frames with PIL (stable ±2 across 5 frames): field #FEDC01, red #DC2D44, orange #FD7929, green #77D961, blue #7275F9, gold #FEC429 (two gold thumbs, top-centre and bottom-centre).
 
 ## 1. Visual Theme
 

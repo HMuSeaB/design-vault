@@ -70,6 +70,30 @@
   .tokens li { margin-bottom: 4px; }
   footer { border-top: 1px solid #555555; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
   footer a { color: #9A9A9A; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
 </style>
 </head>
 <body>
@@ -82,8 +106,8 @@
   </nav>
 
   <section class="sig-hero">
-    <h2>Signature: twelve micro-interactions from episode 04</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch. Bookmark is a video-frame approximation; Gooey Tab Bar, Card Fan, Worm Dots and Dot Revolve have no repo implementation and are not here.</p>
+    <h2>Signature: twenty-four micro-interactions from episode 04</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch, Bloom Toggle, Merge Drops, Detent Dial, Pebble Rating, Ripple Pad, Leaf Tabs, Bell Toggle, Ink Switch, Scrub Wave, Tide Progress, Magnet Grid, Flip Coin. Bookmark is a video-frame approximation; the remaining video-only cells have no repo implementation and are not here.</p>
     <div class="sig-gm-grid">
 <script>
 var GM = (function () {
@@ -322,34 +346,135 @@ var GM = (function () {
 .gm-rocker[aria-checked="true"] .gm-rocker-face { transform: rotateY(13deg); background: linear-gradient(90deg, #9A9A9A 50%, #111111 50%); }
 .gm-rocker-face svg { width: 16px; height: 16px; fill: none; stroke: #9A9A9A; stroke-width: 2.2; stroke-linecap: round; transition: stroke .3s; }
 .gm-rocker[aria-checked="true"] .gm-rocker-face .gm-on, .gm-rocker[aria-checked="false"] .gm-rocker-face .gm-off { stroke: #FFFFFF; }
+/* Bloom Toggle (visual.html) */
+.gm-bloom { position: relative; width: 110px; height: 110px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gm-bloom i { position: absolute; top: 50%; left: 50%; width: 30px; height: 46px; margin: -46px 0 0 -15px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: rgba(255,255,255,.7); transform-origin: 50% 100%; transform: rotate(var(--r)) scale(.3, .2); opacity: .5; transition: transform .55s cubic-bezier(0.3, 1.45, 0.5, 1) calc(var(--n) * 35ms), opacity .3s, background .3s; }
+.gm-bloom[aria-checked="true"] i { transform: rotate(var(--r)) scale(1); opacity: 1; background: #FFFFFF; }
+.gm-bloom::after { position: absolute; inset: 41px; content: ''; border-radius: 50%; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: scale .45s cubic-bezier(0.3, 1.45, 0.5, 1), background .3s; }
+.gm-bloom[aria-checked="true"]::after { background: #000000; scale: .8; }
+.gm-bloom:hover::after { scale: 1.08; }
+
+/* Merge Drops (visual.html) */
+.gm-drops { width: 210px; height: 140px; cursor: grab; touch-action: pan-x; }
+.gm-drops svg { width: 100%; height: 100%; overflow: visible; }
+.gm-drops .gm-small { transform-box: fill-box; transform-origin: center; }
+.gm-drops[data-pointer-active] .gm-small { scale: .96; }
+.gm-drops circle { fill: #FFFFFF; }
+/* Detent Dial (index.html) */
+.gm-dial { position: relative; width: 140px; height: 140px; }
+.gm-dial-ticks i { position: absolute; left: 50%; top: 50%; width: 3px; height: 8px; margin: -4px -1.5px; border-radius: 2px; background: #555555; transform: rotate(var(--a)) translateY(-63px); transition: background .25s, height .3s cubic-bezier(0.3, 1.45, 0.5, 1), margin .3s cubic-bezier(0.3, 1.45, 0.5, 1); }
+.gm-dial-ticks i[data-on] { background: #FFFFFF; height: 12px; margin-top: -6px; }
+.gm-dial-knob { position: absolute; inset: 26px; border-radius: 50%; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07), inset 0 0 0 1px #555555; rotate: var(--turn, 0deg); transition: scale 130ms cubic-bezier(0.2, 0.9, 0.34, 1.16); touch-action: pan-y; cursor: grab; }
+.gm-dial-knob:focus-visible { outline-offset: 6px; outline-color: #FFFFFF; }
+.gm-dial[data-dragging] .gm-dial-knob { scale: .96; transition: scale 45ms cubic-bezier(0.2, 0.8, 0.2, 1); cursor: grabbing; }
+.gm-dial-notch { position: absolute; top: 7px; left: 50%; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: #FFFFFF; }
+.gm-dial-value { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 22px; font-weight: 650; color: #FFFFFF; }
+/* Pebble Rating (inputs.html) */
+.gm-pebbles { display: grid; justify-items: center; gap: 12px; margin: 0; padding: 0; border: 0; }
+.gm-pebble-row { display: flex; flex-direction: row-reverse; gap: 7px; }
+.gm-pebble-row input { position: absolute; opacity: 0; pointer-events: none; }
+.gm-pebble-row label { display: block; width: 28px; height: 24px; border-radius: var(--shape); background: #555555; cursor: pointer; transition: background .25s, translate .3s cubic-bezier(0.3, 1.45, 0.5, 1); }
+.gm-pebble-row label:nth-of-type(1) { --shape: 52% 48% 46% 54% / 60% 55% 45% 40%; }
+.gm-pebble-row label:nth-of-type(2) { --shape: 45% 55% 58% 42% / 50% 62% 38% 50%; }
+.gm-pebble-row label:nth-of-type(3) { --shape: 58% 42% 50% 50% / 46% 52% 48% 54%; }
+.gm-pebble-row label:nth-of-type(4) { --shape: 48% 52% 42% 58% / 58% 44% 56% 42%; }
+.gm-pebble-row label:nth-of-type(5) { --shape: 55% 45% 52% 48% / 42% 58% 42% 58%; }
+.gm-pebble-row input:checked ~ label { background: #FFFFFF; }
+.gm-pebble-row:hover input ~ label { background: #555555; }
+.gm-pebble-row label:hover, .gm-pebble-row label:hover ~ label { background: #9A9A9A !important; translate: 0 -2px; }
+.gm-pebble-row input:focus-visible + label { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+.gm-pebble-word { min-height: 20px; margin: 0; font-size: 13px; color: #9A9A9A; }
+/* Leaf Tabs (index.html) */
+.gm-leafs { display: grid; gap: 14px; justify-items: center; }
+.gm-tabs { position: relative; display: grid; grid-template-columns: repeat(4, 50px); padding: 3px; border-radius: 12px; background: #555555; perspective: 260px; }
+.gm-tab-leaf { position: absolute; top: 3px; left: 3px; width: 50px; height: 34px; border-radius: 9px; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transform: translateX(calc(var(--index, 0) * 50px)); backface-visibility: visible; }
+.gm-tabs [role="tab"] { position: relative; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; color: #9A9A9A; font-size: 13px; font-weight: 560; transition: color .25s .1s; }
+.gm-tabs [role="tab"][aria-selected="true"] { color: #FFFFFF; font-weight: 650; }
+.gm-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+.gm-bars { display: flex; align-items: flex-end; gap: 7px; height: 60px; }
+.gm-bars i { width: 14px; height: var(--h, 20px); border-radius: 4px 4px 2px 2px; background: #FFFFFF; opacity: var(--tone, .45); transition: height .55s cubic-bezier(0.3, 1.45, 0.5, 1), opacity .4s; transition-delay: calc(var(--i) * 28ms); }
+/* Bell Toggle (actions.html) */
+.gm-bell-wrap { display: grid; justify-items: center; gap: 10px; }
+.gm-bell { position: relative; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 1px solid #555555; border-radius: 18px; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); color: #9A9A9A; transition: color .3s, scale .3s cubic-bezier(0.3, 1.45, 0.5, 1); cursor: pointer; }
+.gm-bell:active { scale: .93; }
+.gm-bell[aria-pressed="true"] { color: #FFFFFF; }
+.gm-bell svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.gm-bell-body, .gm-bell-clapper { transform-box: view-box; transform-origin: 12px 3px; }
+.gm-bell-slash { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset .35s cubic-bezier(0.16, 1, 0.3, 1); }
+.gm-bell[aria-pressed="false"] .gm-bell-slash { stroke-dashoffset: 0; }
+.gm-bell-badge { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid #111111; border-radius: 10px; background: #FFFFFF; color: #000000; font-size: 11px; font-weight: 700; transition: scale .35s cubic-bezier(0.3, 1.45, 0.5, 1); }
+.gm-bell[aria-pressed="false"] .gm-bell-badge { scale: 0; }
+.gm-bell-state { margin: 0; font-size: 12px; color: #9A9A9A; }
+/* Ink Switch (index.html) */
+.gm-ink { position: relative; width: 84px; height: 46px; padding: 0; border: 0; border-radius: 23px; background: #555555; overflow: hidden; isolation: isolate; cursor: pointer; }
+.gm-ink-fill { position: absolute; inset: 0; background: #FFFFFF; clip-path: circle(0 at 23px 50%); }
+.gm-ink[aria-checked="true"] .gm-ink-fill { clip-path: circle(80px at 61px 50%); }
+.gm-ink-knob { position: absolute; top: 5px; left: 5px; width: 36px; height: 36px; border-radius: 18px; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: translate .52s cubic-bezier(0.3, 1.45, 0.5, 1); }
+.gm-ink-knob::after { position: absolute; inset: 12px; content: ''; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; background: #FFFFFF; transition: scale .42s cubic-bezier(0.3, 1.45, 0.5, 1) .26s; }
+.gm-ink[aria-checked="true"] .gm-ink-knob { translate: 38px 0; }
+.gm-ink[aria-checked="true"] .gm-ink-knob::after { scale: 0; transition-delay: 0s; transition-duration: .22s; }
+.gm-ink-splash i { position: absolute; top: 50%; left: 23px; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #FFFFFF; opacity: 0; pointer-events: none; }
+.gm-ink:hover .gm-ink-knob { box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07), 0 0 0 4px #555555; }
+/* Scrub Wave (gestures.html) */
+.gm-wave { display: flex; align-items: center; gap: 10px; }
+.gm-wave-play { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: #000000; cursor: pointer; }
+.gm-wave-play svg { width: 14px; height: 14px; fill: currentColor; }
+.gm-wave-pause-icon, .gm-wave-play[aria-pressed="true"] .gm-wave-play-icon { display: none; }
+.gm-wave-play[aria-pressed="true"] .gm-wave-pause-icon { display: block; }
+.gm-wave-bars { position: relative; display: flex; align-items: center; gap: 2px; height: 48px; cursor: grab; touch-action: pan-y; border-radius: 6px; }
+.gm-wave-bars i { width: 3px; height: var(--h); border-radius: 2px; background: #555555; transition: background .15s; }
+.gm-wave-bars i[data-on] { background: #FFFFFF; }
+.gm-wave-bars[data-pointer-active] { scale: .96; }
+/* Tide Progress (index.html) */
+.gm-tide-wrap { display: grid; justify-items: center; }
+.gm-tide { position: relative; width: 116px; height: 116px; padding: 0; border: 1px solid #555555; border-radius: 50%; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); overflow: hidden; transition: scale .35s cubic-bezier(0.3, 1.45, 0.5, 1); cursor: pointer; }
+.gm-tide:active { scale: .96; transition-duration: .12s; }
+.gm-tide canvas { display: block; width: 100%; height: 100%; }
+.gm-tide-hint { margin: 10px 0 0; font-size: 12px; color: #9A9A9A; text-align: center; }
+/* Ripple Pad (visual.html) */
+.gm-ripples { position: relative; width: 210px; height: 140px; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px #555555; cursor: pointer; touch-action: pan-y; }
+.gm-ripples b { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border: 2px solid #FFFFFF; border-radius: 50%; pointer-events: none; }
+.gm-ripples .gm-seed { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #FFFFFF; pointer-events: none; scale: var(--grow, 1); transition: scale .1s linear; }
+/* Magnet Grid (visual.html) */
+.gm-magnet { display: grid; grid-template-columns: repeat(8, 1fr); place-items: center; width: 210px; height: 140px; padding: 14px; border-radius: 18px; cursor: crosshair; }
+.gm-magnet i { width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; opacity: calc(.28 + var(--p, 0) * .72); transform: translate(var(--x, 0), var(--y, 0)) scale(calc(1 + var(--p, 0) * 1.5)); transition: transform .45s cubic-bezier(0.3, 1.45, 0.5, 1), opacity .3s; }
+/* Flip Coin (color.html) */
+.gm-coin-wrap { position: relative; display: grid; place-items: center; width: 120px; height: 150px; perspective: 500px; }
+.gm-coin { position: relative; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; transform-style: preserve-3d; cursor: pointer; }
+.gm-coin-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; backface-visibility: hidden; box-shadow: inset 0 0 0 4px rgba(0,0,0,.08), inset 0 -5px 10px rgba(0,0,0,.12); }
+.gm-coin-sun { background: #e09a2b; }
+.gm-coin-moon { background: #6b74c9; transform: rotateY(180deg); }
+.gm-coin-sun::before { width: 26px; height: 26px; content: ''; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+.gm-coin-moon::before { width: 28px; height: 28px; content: ''; border-radius: 50%; box-shadow: inset -8px 4px 0 0 #fff; opacity: .9; rotate: -20deg; }
+.gm-coin-shadow { position: absolute; bottom: 14px; width: 54px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.18); filter: blur(2px); }
 </style>
-<div class="sig-gm-grid"><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><button class="gm-pill gm-dl" type="button" data-state="idle">
+<div class="sig-gm-grid"><div class="gm-cell" id="gm-cell-dl" style="animation-delay: 0s"><div class="gm-stage"><button class="gm-pill gm-dl" type="button" data-state="idle">
       <span class="gm-dl-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16.5h12"/></svg>Download</span>
       <svg class="gm-dl-ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="gm-track" cx="16" cy="16" r="13"/><circle class="gm-bar" cx="16" cy="16" r="13"/></svg>
       <svg class="gm-dl-check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
-    </button><span class="sr-only" id="gm-dl-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Download Ring</h3><p>Tap to download</p></div></div><div class="gm-cell" style="animation-delay: 0.48s"><div class="gm-stage"><button class="gm-pill gm-send" type="button">
+    </button><span class="sr-only" id="gm-dl-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Download Ring</h3><p>Tap to download</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><button class="gm-pill gm-send" type="button">
       <span class="gm-send-plane" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M17.5 2.5 9 11M17.5 2.5l-5 15-3.5-6.5L2.5 7.5l15-5Z"/></svg></span>
       <span class="gm-swap"><span>Send</span><span aria-hidden="true">Sent</span></span>
-    </button><span class="sr-only" id="gm-send-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Paper Plane</h3><p>Tap to send</p></div></div><div class="gm-cell" style="animation-delay: 0.56s"><div class="gm-stage"><div class="gm-swipe" style="--x:0">
+    </button><span class="sr-only" id="gm-send-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Paper Plane</h3><p>Tap to send</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-swipe" style="--x:0">
       <span class="gm-swipe-hint" aria-hidden="true"><span>Slide to confirm</span><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></span>
       <button class="gm-swipe-knob" type="button" aria-label="Confirm"><svg class="gm-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-4-4 4 4-4 4"/></svg><svg class="gm-done" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></button>
       <span class="sr-only" id="gm-swipe-status" aria-live="polite"></span>
-    </div></div><div class="gm-cap"><h3>Swipe Confirm</h3><p>Drag to the end</p></div></div><div class="gm-cell" style="animation-delay: 0.64s"><div class="gm-stage"><div class="gm-book" id="gm-book" role="button" tabindex="0" aria-label="Bookmark" aria-pressed="false"></div></div><div class="gm-cap"><h3>Bookmark</h3><p>Tap to save</p></div></div><div class="gm-cell" style="animation-delay: 0.72s"><div class="gm-stage"><fieldset class="gm-todo"><legend class="sr-only">Today</legend>
+    </div></div><div class="gm-cap"><h3>Swipe Confirm</h3><p>Drag to the end</p></div></div><div class="gm-cell" style="animation-delay: 0s"><div class="gm-stage"><div class="gm-book" id="gm-book" role="button" tabindex="0" aria-label="Bookmark" aria-pressed="false"></div></div><div class="gm-cap"><h3>Bookmark</h3><p>Tap to save</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><fieldset class="gm-todo"><legend class="sr-only">Today</legend>
       <label><input type="checkbox"><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Pack the bag</span></label>
       <label><input type="checkbox" checked><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Book the ticket</span></label>
       <label><input type="checkbox"><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Set the alarm</span></label>
-    </fieldset></div><div class="gm-cap"><h3>Checklist</h3><p>Check to finish</p></div></div><div class="gm-cell" style="animation-delay: 0.8s"><div class="gm-stage"><div class="gm-string" tabindex="0" role="img" aria-label="Elastic string: drag it and let go, or press Space to pluck">
+    </fieldset></div><div class="gm-cap"><h3>Checklist</h3><p>Check to finish</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-string" tabindex="0" role="img" aria-label="Elastic string: drag it and let go, or press Space to pluck">
       <svg viewBox="0 0 220 120" aria-hidden="true"><path d="M14 60 Q110 60 206 60"/><circle cx="14" cy="60" r="5"/><circle cx="206" cy="60" r="5"/></svg>
-    </div></div><div class="gm-cap"><h3>Elastic String</h3><p>Pluck it</p></div></div><div class="gm-cell" style="animation-delay: 0.88s"><div class="gm-stage"><button class="gm-domino" type="button" aria-pressed="false" aria-label="Domino row: tap to topple"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i></button></div><div class="gm-cap"><h3>Domino Row</h3><p>Tap to topple</p></div></div><div class="gm-cell" style="animation-delay: 0.96s"><div class="gm-stage"><button class="gm-jelly" type="button" aria-label="Jelly cube: drag or use arrow keys">
+    </div></div><div class="gm-cap"><h3>Elastic String</h3><p>Pluck it</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0s"><div class="gm-stage"><button class="gm-domino" type="button" aria-pressed="false" aria-label="Domino row: tap to topple"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><i style="--n:5"></i><i style="--n:6"></i></button></div><div class="gm-cap"><h3>Domino Row</h3><p>Tap to topple</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0.2s"><div class="gm-stage"><button class="gm-jelly" type="button" aria-label="Jelly cube: drag or use arrow keys">
       <span class="gm-jelly-cube"><span class="gm-jelly-surface"></span></span>
-    </button></div><div class="gm-cap"><h3>Jelly Cube</h3><p>Drag or use arrow keys</p></div></div><div class="gm-cell" style="animation-delay: 1.04s"><div class="gm-stage"><div class="gm-stepper">
+    </button></div><div class="gm-cap"><h3>Jelly Cube</h3><p>Drag or use arrow keys</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-stepper">
       <button class="gm-step" type="button" data-step="-1" aria-label="Decrease"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg></button>
       <div class="gm-reels" role="spinbutton" tabindex="0" aria-valuemin="0" aria-valuemax="99" aria-valuenow="8">
         <span class="gm-reel" aria-hidden="true"><span class="gm-strip"></span></span>
         <span class="gm-reel" aria-hidden="true"><span class="gm-strip"></span></span>
       </div>
       <button class="gm-step" type="button" data-step="1" aria-label="Increase"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9"/></svg></button>
-    </div></div><div class="gm-cap"><h3>Odometer</h3><p>Tap or hold</p></div></div><div class="gm-cell" style="animation-delay: 1.12s"><div class="gm-stage"><div class="gm-radial">
+    </div></div><div class="gm-cap"><h3>Odometer</h3><p>Tap or hold</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0s"><div class="gm-stage"><div class="gm-radial">
       <div class="gm-radial-items" inert>
         <button type="button" aria-label="Like" style="--n:0"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5s-6-3.7-6-8.2A3.4 3.4 0 0 1 10 6a3.4 3.4 0 0 1 6 2.3c0 4.5-6 8.2-6 8.2Z"/></svg></button>
         <button type="button" aria-label="Save" style="--n:1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 3.5h9v13l-4.5-3-4.5 3z"/></svg></button>
@@ -357,12 +482,55 @@ var GM = (function () {
         <button type="button" aria-label="Delete" style="--n:3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg></button>
       </div>
       <button class="gm-radial-main" type="button" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
-    </div></div><div class="gm-cap"><h3>Radial Menu</h3><p>Tap to open</p></div></div><div class="gm-cell" style="animation-delay: 1.2s"><div class="gm-stage"><div class="gm-snap" tabindex="0" role="application" aria-label="Snap grid: drag the tile">
+    </div></div><div class="gm-cap"><h3>Radial Menu</h3><p>Tap to open</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0.2s"><div class="gm-stage"><div class="gm-snap" tabindex="0" role="application" aria-label="Snap grid: drag the tile">
       <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="gm-snap-tile" aria-hidden="true"></span>
       <span class="sr-only" id="gm-snap-status" aria-live="polite"></span>
-    </div></div><div class="gm-cap"><h3>Snap Grid</h3><p>Drag the tile</p></div></div><div class="gm-cell" style="animation-delay: 1.28s"><div class="gm-stage"><button class="gm-rocker" type="button" role="switch" aria-checked="false" aria-label="Rocker switch">
+    </div></div><div class="gm-cap"><h3>Snap Grid</h3><p>Drag the tile</p></div></div><div class="gm-cell" data-io="" style="animation-delay: 0.4s"><div class="gm-stage"><button class="gm-rocker" type="button" role="switch" aria-checked="false" aria-label="Rocker switch">
       <span class="gm-rocker-face" aria-hidden="true"><svg class="gm-on" viewBox="0 0 16 16"><path d="M8 3v10"/></svg><svg class="gm-off" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg></span>
-    </button></div><div class="gm-cap"><h3>Rocker Switch</h3><p>Tap to rock</p></div></div></div>
+    </button></div><div class="gm-cap"><h3>Rocker Switch</h3><p>Tap to rock</p></div></div><div class="gm-cell" style="animation-delay: 0s"><div class="gm-stage"><button class="gm-bloom" type="button" role="switch" aria-checked="false" aria-label="Bloom toggle"></button><span class="sr-only" id="gm-bloom-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Bloom Toggle</h3><p>Tap to bloom</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><div class="gm-drops" tabindex="0" role="img" aria-label="Merge drops: drag the small drop into the big one and they merge">
+      <svg viewBox="0 0 210 140" aria-hidden="true"><defs><filter id="gm-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs><g filter="url(#gm-goo)"><circle class="gm-big" cx="78" cy="70" r="30"/><circle class="gm-small" cx="150" cy="70" r="17"/></g></svg>
+    </div><span class="sr-only" id="gm-drops-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Merge Drops</h3><p>Drag it closer</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-dial" style="--turn:-27deg">
+      <div class="gm-dial-ticks" aria-hidden="true"></div>
+      <div class="gm-dial-knob" role="slider" tabindex="0" aria-label="Detent dial" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4"><span class="gm-dial-notch" aria-hidden="true"></span></div>
+      <output class="gm-dial-value" aria-hidden="true">4</output>
+    </div><span class="sr-only" id="gm-dial-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Detent Dial</h3><p>Drag to turn</p></div></div><div class="gm-cell" style="animation-delay: 0s"><div class="gm-stage"><fieldset class="gm-pebbles"><legend class="sr-only">Rating</legend>
+      <div class="gm-pebble-row">
+        <input type="radio" name="gm-pebble" id="gm-pebble-5" value="5"><label for="gm-pebble-5" title="Great"><span class="sr-only">5 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-4" value="4" checked><label for="gm-pebble-4" title="Good"><span class="sr-only">4 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-3" value="3"><label for="gm-pebble-3" title="Okay"><span class="sr-only">3 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-2" value="2"><label for="gm-pebble-2" title="Poor"><span class="sr-only">2 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-1" value="1"><label for="gm-pebble-1" title="Bad"><span class="sr-only">1 of 5</span></label>
+      </div>
+      <p class="gm-pebble-word" aria-live="polite">4 / 5 · Good</p>
+    </fieldset></div><div class="gm-cap"><h3>Pebble Rating</h3><p>Tap to rate</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><div class="gm-ripples" tabindex="0" role="button" aria-label="Ripple pad: tap to make ripples; hold longer for bigger ones"></div></div><div class="gm-cap"><h3>Ripple Pad</h3><p>Tap or hold</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-leafs">
+      <div class="gm-tabs" role="tablist" aria-label="Leaf tabs">
+        <span class="gm-tab-leaf" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">D</button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="gm-leaf-panel">W</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">M</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">Y</button>
+      </div>
+      <div class="gm-bars" id="gm-leaf-panel" role="tabpanel" aria-label="Weekly trend"></div>
+    </div></div><div class="gm-cap"><h3>Leaf Tabs</h3><p>Switch range</p></div></div><div class="gm-cell" style="animation-delay: 0s"><div class="gm-stage"><div class="gm-bell-wrap">
+      <button class="gm-bell" type="button" aria-pressed="true" aria-label="Bell toggle, notifications on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="gm-bell-body"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z"/><path d="M12 3v2"/></g><path class="gm-bell-clapper" d="M10 20.5a2 2 0 0 0 4 0"/><path class="gm-bell-slash" d="M4 4l16 16"/></svg>
+        <span class="gm-bell-badge" aria-hidden="true">3</span>
+      </button>
+      <p class="gm-bell-state" aria-live="polite">Notifications on</p>
+    </div></div><div class="gm-cap"><h3>Bell Toggle</h3><p>Tap to toggle</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><button class="gm-ink" type="button" role="switch" aria-checked="false" aria-label="Ink switch">
+      <span class="gm-ink-fill" aria-hidden="true"></span>
+      <span class="gm-ink-splash" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="gm-ink-knob" aria-hidden="true"></span>
+    </button><span class="sr-only" id="gm-ink-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Ink Switch</h3><p>Tap to toggle</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-wave">
+      <button class="gm-wave-play" type="button" aria-pressed="false" aria-label="Play"><svg class="gm-wave-play-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="gm-wave-pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg></button>
+      <div class="gm-wave-bars" role="slider" tabindex="0" aria-label="Scrub wave" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"></div>
+    </div></div><div class="gm-cap"><h3>Scrub Wave</h3><p>Drag to scrub</p></div></div><div class="gm-cell" style="animation-delay: 0s"><div class="gm-stage"><div class="gm-tide-wrap">
+      <button class="gm-tide" type="button" aria-label="Tide Progress 40%" aria-describedby="gm-tide-hint"><canvas aria-hidden="true"></canvas></button>
+      <p class="gm-tide-hint" id="gm-tide-hint">Tap to add 25%. Tap again when full to empty.</p>
+    </div><span class="sr-only" id="gm-tide-status" aria-live="polite"></span></div><div class="gm-cap"><h3>Tide Progress</h3><p>Tap to fill</p></div></div><div class="gm-cell" style="animation-delay: 0.2s"><div class="gm-stage"><div class="gm-magnet" tabindex="0" role="img" aria-label="Magnet grid: move the pointer or use the arrow keys and the dots gather toward it"></div></div><div class="gm-cap"><h3>Magnet Grid</h3><p>Move the pointer</p></div></div><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-coin-wrap">
+      <span class="gm-coin-shadow" aria-hidden="true"></span>
+      <button class="gm-coin" type="button" aria-label="Flip coin, showing sun"><span class="gm-coin-face gm-coin-sun"></span><span class="gm-coin-face gm-coin-moon"></span></button>
+    </div></div><div class="gm-cap"><h3>Flip Coin</h3><p>Tap to flip</p></div></div></div>
 <script>
 (function () {
   var q = function (s, sc) { return (sc || document).querySelector(s); };
@@ -374,13 +542,14 @@ var GM = (function () {
   var dlBar = q('.gm-bar', dlBtn);
   var dlStatus = q('#gm-dl-status');
   var dlLen = 81.7, dlFrame, dlTimer, dlProgress = 0;
+  window.__gmDlSpeed = 1;
   function dlReset() {
     cancelAnimationFrame(dlFrame); clearTimeout(dlTimer);
     dlBtn.dataset.state = 'idle'; dlBtn.removeAttribute('aria-label');
     dlBar.style.strokeDashoffset = dlLen;
   }
   function dlTick() {
-    dlProgress = Math.min(1, dlProgress + (dlProgress > .8 ? .006 : .004 + Math.random() * .016));
+    dlProgress = Math.min(1, dlProgress + (dlProgress > .8 ? .006 : .004 + Math.random() * .016) * (window.__gmDlSpeed || 1));
     dlBar.style.strokeDashoffset = dlLen * (1 - dlProgress);
     if (dlProgress < 1) { dlFrame = requestAnimationFrame(dlTick); return; }
     dlBtn.dataset.state = 'done';
@@ -703,6 +872,583 @@ var GM = (function () {
     rocker.setAttribute('aria-checked', String(rocker.getAttribute('aria-checked') !== 'true'));
   });
 
+
+  /* Bloom Toggle (visual.html) */
+  var bloom = q('.gm-bloom');
+  var bloomStatus = q('#gm-bloom-status');
+  Array.from({ length: 6 }, function (_, index) {
+    var petal = document.createElement('i');
+    petal.style.cssText = '--r:' + (index * 60) + 'deg;--n:' + index;
+    bloom.appendChild(petal);
+  });
+  bloom.addEventListener('click', function () {
+    var open = bloom.getAttribute('aria-checked') !== 'true';
+    bloom.setAttribute('aria-checked', String(open));
+    bloomStatus.textContent = open ? 'Bloom open' : 'Bloom closed';
+  });
+
+  /* Merge Drops (visual.html) */
+  var dropPad = q('.gm-drops');
+  var dropSvg = q('svg', dropPad);
+  var dropSmall = q('.gm-small', dropPad);
+  var dropStatus = q('#gm-drops-status');
+  var dropHome = [150, 70];
+  var dropOrigin, dropUnits, dropKeyTimer, dropMerged;
+  var dropPos = GM.springValue(dropHome, function (v) {
+    dropSmall.setAttribute('cx', v[0].toFixed(1));
+    dropSmall.setAttribute('cy', v[1].toFixed(1));
+  }, GM.motionEnabled);
+  function dropToSvg(event) {
+    var point = new DOMPoint(event.clientX, event.clientY).matrixTransform(dropSvg.getScreenCTM().inverse());
+    return [point.x, point.y];
+  }
+  GM.bindDrag(dropPad, {
+    horizontal: true,
+    start: function (event) {
+      clearTimeout(dropKeyTimer);
+      dropPos.stop();
+      dropUnits = 1 / Math.abs(dropSvg.getScreenCTM().a);
+      var point = dropToSvg(event);
+      dropOrigin = point.map(function (value, axis) { return value - dropPos.value[axis]; });
+      dropMerged = false;
+    },
+    move: function (event) {
+      var xy = dropToSvg(event).map(function (value, axis) { return value - dropOrigin[axis]; });
+      dropPos.set([GM.rubberBand(xy[0], 18, 192, 16), GM.rubberBand(xy[1], 18, 122, 12)]);
+      var touching = Math.hypot(xy[0] - 75, xy[1] - 70) < 23;
+      if (touching && !dropMerged) {
+        GM.vibrateOnTouch(event);
+        dropStatus.textContent = 'Drops merged';
+      }
+      dropMerged = touching;
+    },
+    end: function (_event, v) { dropPos.to(dropHome, [v.vx * dropUnits * .3, v.vy * dropUnits * .3]); }
+  });
+  dropPad.addEventListener('keydown', function (event) {
+    var move = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[event.key];
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); dropPos.to(dropHome); return; }
+    if (!move) return;
+    event.preventDefault();
+    clearTimeout(dropKeyTimer);
+    var xy = dropPos.value;
+    dropPos.set([clamp(xy[0] + move[0], 18, 192), clamp(xy[1] + move[1], 18, 122)]);
+    dropKeyTimer = setTimeout(function () { dropPos.to(dropHome); }, 900);
+  });
+
+  /* Detent Dial (index.html) */
+  var dial = q('.gm-dial');
+  var dialKnob = q('.gm-dial-knob', dial);
+  var dialOut = q('.gm-dial-value', dial);
+  var dialTicks = q('.gm-dial-ticks', dial);
+  var dialStatus = q('#gm-dial-status');
+  var dialMin = 0, dialMax = 10, dialSweep = 135, dialStep = dialSweep * 2 / dialMax;
+  var dialAngleOf = function (value) { return -dialSweep + value * dialStep; };
+  var dialNormalize = function (value) { return clamp(Math.round(value), dialMin, dialMax); };
+  var dialValue = dialNormalize(Number(dialKnob.getAttribute('aria-valuenow')) || 0);
+  var dialDragAngle, dialOffset, dialPop;
+  Array.from({ length: dialMax + 1 }, function (_, index) {
+    var tick = document.createElement('i');
+    tick.style.setProperty('--a', dialAngleOf(index) + 'deg');
+    dialTicks.appendChild(tick);
+  });
+  var dialTickList = Array.from(dialTicks.children);
+  var dialPos = GM.springValue([dialAngleOf(dialValue)], function (v) {
+    dial.style.setProperty('--turn', v[0] + 'deg');
+  }, GM.motionEnabled);
+  function dialRender() {
+    dialOut.value = String(dialValue);
+    dialKnob.setAttribute('aria-valuenow', dialValue);
+    dialStatus.textContent = 'Dial value ' + dialValue;
+    dialTickList.forEach(function (tick, index) { tick.toggleAttribute('data-on', index <= dialValue); });
+  }
+  function dialSet(next, pointerTurn) {
+    var previous = dialValue;
+    dialValue = dialNormalize(next);
+    var detent = dialAngleOf(dialValue);
+    var turn = pointerTurn !== undefined && GM.motionEnabled() ? detent + (pointerTurn - detent) * .32 : detent;
+    if (pointerTurn === undefined) dialPos.to([turn]);
+    else dialPos.set([turn]);
+    if (previous === dialValue) return;
+    dialRender();
+    if (dialPop) dialPop.cancel();
+    if (GM.motionEnabled()) {
+      dialPop = dialOut.animate([
+        { transform: 'translateY(' + (dialValue > previous ? 7 : -7) + 'px)', opacity: .2 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      dialTickList[dialValue].animate([{ scale: '1 1.6' }, { scale: '1 1' }], { duration: 300, easing: 'ease-out' });
+    }
+  }
+  function dialPointerAngle(event) {
+    var box = dial.getBoundingClientRect();
+    var dx = event.clientX - (box.left + box.width / 2);
+    var dy = event.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) < box.width * .07) return dialDragAngle;
+    var angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+    return Math.abs(angle) > dialSweep ? (dialDragAngle < 0 ? -dialSweep : dialSweep) : angle;
+  }
+  GM.bindDrag(dialKnob, {
+    horizontal: true,
+    start: function (event) {
+      dialPos.stop();
+      dialDragAngle = dialPos.value[0];
+      dialOffset = dialPos.value[0] - dialPointerAngle(event);
+      dial.dataset.dragging = '';
+    },
+    move: function (event) {
+      var angle = dialPointerAngle(event);
+      dialDragAngle = angle;
+      var turn = GM.rubberBand(angle + dialOffset, -dialSweep, dialSweep, 22);
+      dialSet((turn + dialSweep) / dialStep, turn);
+    },
+    end: function () {
+      delete dial.dataset.dragging;
+      dialPos.to([dialAngleOf(dialValue)]);
+    }
+  });
+  dialKnob.addEventListener('keydown', function (event) {
+    var delta = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 2, PageDown: -2 }[event.key];
+    var next = delta === undefined ? null : dialValue + delta;
+    if (event.key === 'Home') next = dialMin;
+    if (event.key === 'End') next = dialMax;
+    if (next === null) return;
+    event.preventDefault();
+    dialSet(next);
+  });
+  dialPos.set(dialPos.value);
+  dialRender();
+
+  /* Pebble Rating (inputs.html) */
+  var pebWords = ['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'];
+  var pebGroup = q('.gm-pebbles');
+  var pebWord = q('.gm-pebble-word', pebGroup);
+  pebGroup.addEventListener('change', function (event) {
+    var value = Number(event.target.value);
+    pebWord.textContent = value + ' / 5 · ' + pebWords[value];
+    if (!GM.motionEnabled()) return;
+    for (var index = 1; index <= value; index++) {
+      q('label[for="gm-pebble-' + index + '"]', pebGroup).animate(
+        [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-7px) scale(1.12, .9)' }, { transform: 'none' }],
+        { duration: 380, delay: (index - 1) * 45, easing: 'cubic-bezier(.3,.7,.4,1.4)' });
+    }
+  });
+
+  /* Ripple Pad (visual.html) */
+  var ripples = q('.gm-ripples');
+  var rippleHold = null;
+  function rippleDrop(x, y, strength) {
+    if (!GM.motionEnabled()) return;
+    for (var ring = 0; ring < 3; ring++) {
+      (function (ring) {
+        var wave = document.createElement('b');
+        var size = 40 + strength * 150;
+        wave.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--d:' + size + 'px';
+        ripples.appendChild(wave);
+        wave.animate(
+          [{ scale: .05, opacity: .9 }, { scale: 1, opacity: 0 }],
+          { duration: 900 + strength * 600, delay: ring * 140, easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'backwards' }
+        ).onfinish = function () { wave.remove(); };
+      })(ring);
+    }
+  }
+  function rippleLocal(event) {
+    var box = ripples.getBoundingClientRect();
+    var scale = box.width / ripples.offsetWidth || 1;
+    return [(event.clientX - box.left) / scale, (event.clientY - box.top) / scale];
+  }
+  GM.bindDrag(ripples, {
+    start: function (event) {
+      var xy = rippleLocal(event);
+      var seed = document.createElement('span');
+      seed.className = 'gm-seed';
+      seed.style.cssText = 'left:' + xy[0] + 'px;top:' + xy[1] + 'px';
+      ripples.appendChild(seed);
+      rippleHold = { x: xy[0], y: xy[1], start: performance.now(), seed: seed, frame: 0 };
+      (function grow() {
+        if (!GM.motionEnabled()) return;
+        seed.style.setProperty('--grow', 1 + Math.min(1, (performance.now() - rippleHold.start) / 1200) * 2.4);
+        rippleHold.frame = requestAnimationFrame(grow);
+      })();
+    },
+    end: function (_event, v) {
+      cancelAnimationFrame(rippleHold.frame);
+      rippleHold.seed.remove();
+      if (v.released) rippleDrop(rippleHold.x, rippleHold.y, Math.min(1, (performance.now() - rippleHold.start) / 1200));
+      rippleHold = null;
+    }
+  });
+  ripples.addEventListener('keydown', function (event) {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    rippleDrop(ripples.offsetWidth / 2, ripples.offsetHeight / 2, event.repeat ? 0 : .5);
+  });
+
+  /* Leaf Tabs (index.html) */
+  var leafTabs = q('.gm-tabs');
+  var leafLeaf = q('.gm-tab-leaf', leafTabs);
+  var leafPanel = q('#gm-leaf-panel');
+  var leafBtns = qa('[role="tab"]', leafTabs);
+  var leafData = [
+    [2, 4, 3, 6, 5, 3, 4],
+    [5, 7, 6, 8, 7, 9, 6],
+    [3, 5, 8, 6, 9, 7, 10],
+    [4, 6, 5, 7, 8, 9, 10]
+  ];
+  var leafNames = ['Daily trend', 'Weekly trend', 'Monthly trend', 'Yearly trend'];
+  var leafIndex = 1, leafFlip;
+  Array.from({ length: 7 }, function (_, bar) {
+    var item = document.createElement('i');
+    item.style.setProperty('--i', bar);
+    leafPanel.appendChild(item);
+  });
+  var leafBars = Array.from(leafPanel.children);
+  function leafPaint() {
+    var series = leafData[leafIndex], peak = Math.max.apply(null, series);
+    leafBars.forEach(function (bar, position) {
+      bar.style.setProperty('--h', Math.round(series[position] / 10 * 56) + 'px');
+      bar.style.setProperty('--tone', series[position] === peak ? 1 : 0.3 + series[position] * 0.04);
+    });
+    leafPanel.setAttribute('aria-label', leafNames[leafIndex]);
+  }
+  function leafSelect(next, focus) {
+    if (next === leafIndex) return;
+    var width = leafBtns[0].offsetWidth;
+    var from = leafIndex * width, to = next * width;
+    var turn = next > leafIndex ? -180 : 180;
+    leafBtns.forEach(function (button, position) {
+      button.setAttribute('aria-selected', String(position === next));
+      button.tabIndex = position === next ? 0 : -1;
+    });
+    if (focus) leafBtns[next].focus();
+    leafIndex = next;
+    leafLeaf.style.setProperty('--index', next);
+    if (leafFlip) leafFlip.cancel();
+    if (GM.motionEnabled()) {
+      leafFlip = leafLeaf.animate([
+        { transform: 'translateX(' + from + 'px) rotateY(0deg)', filter: 'brightness(1)' },
+        { transform: 'translateX(' + ((from + to) / 2) + 'px) translateZ(14px) rotateY(' + (turn / 2) + 'deg) scaleY(1.08)', filter: 'brightness(.82)', offset: .5 },
+        { transform: 'translateX(' + to + 'px) rotateY(' + turn + 'deg)', filter: 'brightness(1)' }
+      ], { duration: 460, easing: 'cubic-bezier(.45,.05,.25,1)' });
+    }
+    leafPaint();
+  }
+  leafTabs.addEventListener('click', function (event) {
+    var button = event.target.closest('[role="tab"]');
+    if (button) leafSelect(leafBtns.indexOf(button));
+  });
+  leafTabs.addEventListener('keydown', function (event) {
+    var last = leafBtns.length - 1;
+    var next = { ArrowRight: leafIndex + 1, ArrowLeft: leafIndex - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    leafSelect((next + leafBtns.length) % leafBtns.length, true);
+  });
+  leafLeaf.style.setProperty('--index', leafIndex);
+  leafPaint();
+
+  /* Bell Toggle (actions.html) */
+  var bellBtn = q('.gm-bell');
+  var bellState = q('.gm-bell-state');
+  bellBtn.addEventListener('click', function () {
+    var on = bellBtn.getAttribute('aria-pressed') !== 'true';
+    bellBtn.setAttribute('aria-pressed', String(on));
+    bellBtn.setAttribute('aria-label', on ? 'Bell toggle, notifications on' : 'Bell toggle, notifications off');
+    bellState.textContent = on ? 'Notifications on' : 'Notifications off';
+    if (!on || !GM.motionEnabled()) return;
+    var swing = [0, 18, -15, 11, -7, 3, 0].map(function (deg) { return { rotate: deg + 'deg' }; });
+    q('.gm-bell-body', bellBtn).animate(swing, { duration: 760, easing: 'ease-out' });
+    q('.gm-bell-clapper', bellBtn).animate(swing.map(function (frame) {
+      var deg = parseFloat(frame.rotate);
+      return { rotate: (-deg * 1.4) + 'deg', translate: (deg * .08) + 'px 0' };
+    }), { duration: 760, delay: 40, easing: 'ease-out' });
+  });
+
+  /* Ink Switch (index.html) */
+  var inkBtn = q('.gm-ink');
+  var inkFill = q('.gm-ink-fill', inkBtn);
+  var inkKnob = q('.gm-ink-knob', inkBtn);
+  var inkSplash = qa('.gm-ink-splash i', inkBtn);
+  var inkStatus = q('#gm-ink-status');
+  var inkMotions = [];
+  function inkCancel() {
+    inkMotions.forEach(function (motion) { motion.cancel(); });
+    inkMotions = [];
+  }
+  inkBtn.addEventListener('click', function () {
+    var on = inkBtn.getAttribute('aria-checked') !== 'true';
+    inkBtn.setAttribute('aria-checked', String(on));
+    inkStatus.textContent = on ? 'Ink switch on' : 'Ink switch off';
+    inkCancel();
+    if (!GM.motionEnabled()) return;
+    inkMotions.push(inkKnob.animate([
+      { scale: '1 1' },
+      { scale: '1.3 .84', offset: .32 },
+      { scale: '.94 1.06', offset: .68 },
+      { scale: '1 1' }
+    ], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }));
+    if (on) {
+      inkMotions.push(inkFill.animate([
+        { clipPath: 'circle(0px at 23px 50%)' },
+        { clipPath: 'circle(14px at 23px 50%)', offset: .18 },
+        { clipPath: 'circle(80px at 23px 50%)' }
+      ], { duration: 640, easing: 'cubic-bezier(.2,.75,.25,1)' }));
+      inkSplash.forEach(function (drop, index) {
+        var angle = (-60 + index * 60) * Math.PI / 180;
+        var x = Math.cos(angle) * (22 + index * 4), y = Math.sin(angle) * 14;
+        inkMotions.push(drop.animate([
+          { opacity: 1, transform: 'translate(0, 0) scale(1)' },
+          { opacity: 1, transform: 'translate(' + x + 'px, ' + y + 'px) scale(.9)', offset: .55 },
+          { opacity: 0, transform: 'translate(' + (x * 1.25) + 'px, ' + (y * 1.25) + 'px) scale(0)' }
+        ], { duration: 460, delay: 40 + index * 30, easing: 'cubic-bezier(.2,.8,.3,1)' }));
+      });
+    } else {
+      inkMotions.push(inkFill.animate([
+        { clipPath: 'circle(80px at 61px 50%)' },
+        { clipPath: 'circle(18px at 61px 50%)', offset: .7 },
+        { clipPath: 'circle(0px at 61px 50%)' }
+      ], { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)' }));
+    }
+  });
+
+  /* Scrub Wave (gestures.html) */
+  var waveBars = q('.gm-wave-bars');
+  var wavePlay = q('.gm-wave-play');
+  var waveHeights = [12, 20, 30, 18, 38, 44, 26, 16, 34, 40, 22, 14, 28, 42, 36, 20, 12, 24, 38, 30, 18, 26, 44, 32, 16, 22, 34, 20, 14, 10];
+  var waveItems = waveHeights.map(function (h) {
+    var bar = document.createElement('i');
+    bar.style.setProperty('--h', h + 'px');
+    return waveBars.appendChild(bar);
+  });
+  var waveValue = 35, waveFrame = 0, waveBox;
+  var wavePos = GM.springValue([waveValue], function (v) { waveSet(v[0]); }, GM.motionEnabled);
+  function waveSet(next) {
+    waveValue = clamp(next, 0, 100);
+    var lit = Math.round(waveValue / 100 * waveItems.length);
+    waveItems.forEach(function (bar, index) { bar.toggleAttribute('data-on', index < lit); });
+    waveBars.setAttribute('aria-valuenow', Math.round(waveValue));
+    waveBars.setAttribute('aria-valuetext', Math.round(waveValue) + ' percent');
+  }
+  function waveStop() {
+    cancelAnimationFrame(waveFrame);
+    waveFrame = 0;
+    wavePlay.setAttribute('aria-pressed', 'false');
+    wavePlay.setAttribute('aria-label', 'Play');
+  }
+  function waveRun(last) {
+    waveFrame = requestAnimationFrame(function (now) {
+      if (!GM.motionEnabled()) return waveStop();
+      waveSet(waveValue + (now - last) / 60);
+      if (waveValue >= 100) { waveSet(0); return waveStop(); }
+      waveRun(now);
+    });
+  }
+  wavePlay.addEventListener('click', function () {
+    if (waveFrame) return waveStop();
+    wavePos.stop();
+    wavePlay.setAttribute('aria-pressed', 'true');
+    wavePlay.setAttribute('aria-label', 'Pause');
+    waveRun(performance.now());
+  });
+  function waveFromPointer(event) {
+    wavePos.set([(event.clientX - waveBox.left) / waveBox.width * 100]);
+  }
+  GM.bindDrag(waveBars, {
+    horizontal: true,
+    start: function (event) {
+      if (waveFrame) waveStop();
+      wavePos.stop();
+      waveBox = waveBars.getBoundingClientRect();
+      waveFromPointer(event);
+    },
+    move: waveFromPointer,
+    end: function (_event, v) {
+      var velocity = v.vx / waveBox.width * 100;
+      wavePos.to([clamp(waveValue + (v.released ? velocity * .07 : 0), 0, 100)], [velocity * .3]);
+    }
+  });
+  waveBars.addEventListener('keydown', function (event) {
+    var delta = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[event.key];
+    if (event.key === 'Home') waveSet(0);
+    else if (event.key === 'End') waveSet(100);
+    else if (delta !== undefined) waveSet(waveValue + delta);
+    else return;
+    event.preventDefault();
+    wavePos.stop();
+  });
+  waveSet(waveValue);
+
+  /* Tide Progress (index.html) */
+  var tideBtn = q('.gm-tide');
+  var tideCanvas = q('canvas', tideBtn);
+  var tideCtx = tideCanvas.getContext('2d');
+  var tideStatus = q('#gm-tide-status');
+  var tideTarget = .4, tideLevel = .4, tideVel = 0, tideSlosh = .02, tidePhase = 0;
+  var tideColors = { accent: '#FFFFFF', onAccent: '#000000', ink: '#FFFFFF', soft: '#555555' };
+  var tideFrame = 0, tideLast = 0, tideSize = 0, tideRatio = 1;
+  function tideResize() {
+    tideRatio = Math.min(window.devicePixelRatio || 1, 2);
+    tideSize = tideBtn.clientWidth;
+    tideCanvas.width = Math.round(tideSize * tideRatio);
+    tideCanvas.height = Math.round(tideSize * tideRatio);
+    tideDraw();
+  }
+  function tideSurface(offset, amplitude, tilt) {
+    var base = tideSize * (1 - tideLevel);
+    tideCtx.beginPath();
+    tideCtx.moveTo(0, tideSize);
+    for (var x = 0; x <= tideSize; x += 2) {
+      var t = x / tideSize;
+      tideCtx.lineTo(x, base + Math.sin(t * Math.PI * 2.2 + tidePhase + offset) * amplitude * tideSize + (t - .5) * tilt * tideSize);
+    }
+    tideCtx.lineTo(tideSize, tideSize);
+    tideCtx.closePath();
+  }
+  function tideLabel(color) {
+    tideCtx.fillStyle = color;
+    tideCtx.font = '650 ' + Math.round(tideSize * .2) + 'px system-ui, sans-serif';
+    tideCtx.textAlign = 'center';
+    tideCtx.textBaseline = 'middle';
+    tideCtx.fillText(Math.round(tideLevel * 100) + '%', tideSize / 2, tideSize / 2 + 1);
+  }
+  function tideDraw() {
+    if (!tideSize) return;
+    tideCtx.setTransform(tideRatio, 0, 0, tideRatio, 0, 0);
+    tideCtx.clearRect(0, 0, tideSize, tideSize);
+    var amplitude = tideLevel <= .002 || tideLevel >= .998 ? 0 : tideSlosh;
+    var tilt = clamp(tideVel * .5, -.25, .25);
+    tideSurface(1.6, amplitude * .8, -tilt * .6);
+    tideCtx.fillStyle = tideColors.soft;
+    tideCtx.fill();
+    tideLabel(tideColors.ink);
+    tideCtx.save();
+    tideSurface(0, amplitude, tilt);
+    tideCtx.fillStyle = tideColors.accent;
+    tideCtx.fill();
+    tideCtx.clip();
+    tideLabel(tideColors.onAccent);
+    tideCtx.restore();
+  }
+  function tideStep(now) {
+    var dt = Math.min(.034, (now - tideLast) / 1000 || .016);
+    tideLast = now;
+    var acceleration = 46 * (tideTarget - tideLevel) - 10.5 * tideVel;
+    tideVel += acceleration * dt;
+    tideLevel = clamp(tideLevel + tideVel * dt, 0, 1);
+    tideSlosh += (.016 + Math.min(.09, Math.abs(tideVel) * .22) - tideSlosh) * Math.min(1, dt * 3.2);
+    tidePhase += dt * (2.2 + Math.abs(tideVel) * 6);
+    tideDraw();
+    tideFrame = requestAnimationFrame(tideStep);
+  }
+  function tideSync() {
+    cancelAnimationFrame(tideFrame);
+    tideFrame = 0;
+    if (GM.motionEnabled() && !document.hidden) {
+      tideLast = performance.now();
+      tideFrame = requestAnimationFrame(tideStep);
+    } else {
+      tideLevel = tideTarget;
+      tideVel = 0;
+      tideSlosh = .016;
+      tideDraw();
+    }
+    tideBtn.setAttribute('aria-label', 'Tide Progress ' + Math.round(tideTarget * 100) + '%');
+  }
+  tideBtn.addEventListener('click', function () {
+    tideTarget = tideTarget >= .999 ? 0 : Math.min(1, Math.round((tideTarget + .25) * 4) / 4);
+    tideSlosh = Math.min(.1, tideSlosh + .03);
+    tideStatus.textContent = 'Tide Progress ' + Math.round(tideTarget * 100) + '%';
+    if (!tideFrame) tideSync();
+    tideBtn.setAttribute('aria-label', 'Tide Progress ' + Math.round(tideTarget * 100) + '%');
+  });
+  new ResizeObserver(tideResize).observe(tideBtn);
+  document.addEventListener('visibilitychange', tideSync);
+  tideResize();
+  tideSync();
+
+  /* Magnet Grid (visual.html) */
+  var magnet = q('.gm-magnet');
+  var dots = Array.from({ length: 40 }, function () { return magnet.appendChild(document.createElement('i')); });
+  var magCursor, magCenters, magWidth, magHeight, magFrame = 0, magPoint;
+  function magAttract(x, y) {
+    if (magnet.offsetWidth !== magWidth || magnet.offsetHeight !== magHeight) {
+      magWidth = magnet.offsetWidth;
+      magHeight = magnet.offsetHeight;
+      magCenters = dots.map(function (dot) { return [dot.offsetLeft + dot.offsetWidth / 2, dot.offsetTop + dot.offsetHeight / 2]; });
+    }
+    dots.forEach(function (dot, index) {
+      var c = magCenters[index];
+      var dx = x - c[0], dy = y - c[1];
+      var distance = Math.hypot(dx, dy);
+      var pull = Math.max(0, 1 - distance / 80);
+      dot.style.setProperty('--x', (dx / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--y', (dy / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--p', pull.toFixed(3));
+    });
+  }
+  function magRelease() {
+    cancelAnimationFrame(magFrame);
+    magFrame = 0;
+    magCursor = null;
+    dots.forEach(function (dot) {
+      dot.style.setProperty('--x', '0px');
+      dot.style.setProperty('--y', '0px');
+      dot.style.setProperty('--p', 0);
+    });
+  }
+  function magFollow(event) {
+    var box = magnet.getBoundingClientRect();
+    var scale = box.width / magnet.offsetWidth || 1;
+    magCursor = { x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale };
+    magAttract(magCursor.x, magCursor.y);
+  }
+  magnet.addEventListener('pointermove', function (event) {
+    magPoint = event;
+    if (!magFrame) magFrame = requestAnimationFrame(function () { magFrame = 0; magFollow(magPoint); });
+  }, { passive: true });
+  magnet.addEventListener('pointerdown', function (event) {
+    if (event.isPrimary && event.button === 0) magFollow(event);
+  });
+  magnet.addEventListener('pointerleave', magRelease);
+  magnet.addEventListener('blur', magRelease);
+  magnet.addEventListener('keydown', function (event) {
+    var move = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    magCursor = magCursor || { x: magnet.offsetWidth / 2, y: magnet.offsetHeight / 2 };
+    magCursor.x = clamp(magCursor.x + move[0], 0, magnet.offsetWidth);
+    magCursor.y = clamp(magCursor.y + move[1], 0, magnet.offsetHeight);
+    magAttract(magCursor.x, magCursor.y);
+  });
+  /* Flip Coin (color.html) */
+  var coin = q('.gm-coin');
+  var coinShadow = q('.gm-coin-shadow');
+  var coinSide = 0, coinBusy = false;
+  coin.addEventListener('click', function () {
+    if (coinBusy) return;
+    var next = Math.random() < .5 ? 0 : 1;
+    var turns = 4 + next - coinSide + (Math.random() < .5 ? 2 : 0);
+    var from = coinSide * 180, to = from + turns * 180;
+    coinSide = next;
+    coin.setAttribute('aria-label', 'Flip coin, showing ' + (coinSide ? 'moon' : 'sun'));
+    if (!GM.motionEnabled()) { coin.style.transform = 'rotateY(' + to + 'deg)'; return; }
+    coinBusy = true;
+    var toss = coin.animate([
+      { transform: 'translateY(0) rotateY(' + from + 'deg)' },
+      { transform: 'translateY(-58px) rotateY(' + ((from + to) / 2) + 'deg)', easing: 'cubic-bezier(.2,.6,.4,1)' },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)', easing: 'cubic-bezier(.6,0,.8,.4)' },
+      { transform: 'translateY(-6px) rotateY(' + to + 'deg)', offset: .9 },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)' }
+    ], { duration: 900, fill: 'forwards' });
+    coinShadow.animate(
+      [{ scale: '1', opacity: 1 }, { scale: '.5', opacity: .4 }, { scale: '1', opacity: 1 }],
+      { duration: 820 });
+    toss.onfinish = function () {
+      coin.style.transform = 'rotateY(' + (to % 360) + 'deg)';
+      toss.cancel();
+      coinBusy = false;
+    };
+  });
+
   /* Opening beats: the ring fills and the plane flies on load, the
      domino topples once, then everything rests for the user. */
   setTimeout(function () { dlBtn.click(); }, 400);
@@ -712,10 +1458,64 @@ var GM = (function () {
 })();
 </script></div>
   </section>
+  <section class="sig-params">
+    <style>
+    .sig-params { max-width: 480px; margin: 0 auto 32px; }
+    .sig-params h2 { font-size: 14px; margin: 0 0 8px; }
+    .sig-params-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .sig-params label { font-size: 12px; color: #9A9A9A; display: flex; flex-direction: column; gap: 4px; }
+    .sig-params output { font-weight: 700; color: #FFFFFF; }
+    .sig-params input[type="range"] { width: 140px; accent-color: #FFFFFF; }
+    .sig-params-reset { margin-top: 10px; padding: 6px 14px; border-radius: 9999px; border: 1px solid #555555; background: transparent; color: #FFFFFF; font-size: 12px; cursor: pointer; }
+    </style>
+    <h2>Adjust</h2>
+    <div class="sig-params-row"><label>Download Ring speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="speed" data-target="#gm-cell-dl" data-unit="×"></label></div>
+    <button class="sig-params-reset" type="button" data-reset>Reset</button>
+  </section>
+<script>
+(function () {
+  var root = document.currentScript.parentElement;
+  function apply(input) {
+    var v = parseFloat(input.value);
+    var out = input.parentElement.querySelector('output');
+    if (out) out.textContent = input.value + (input.dataset.unit || '');
+    document.querySelectorAll(input.dataset.target).forEach(function (t) {
+      var mode = input.dataset.mode;
+      if (mode === 'css-var') {
+        t.style.setProperty(input.dataset.var, input.value + (input.dataset.unit || ''));
+      } else if (mode === 'duration') {
+        t.style.animationDuration = input.value + (input.dataset.unit || 's');
+      } else if (mode === 'playback') {
+        t.__speed = v;
+        t.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = v; });
+      } else if (mode === 'hue') {
+        if (window.__gmHueSet) window.__gmHueSet(v);
+      } else if (mode === 'speed') {
+        window.__gmDlSpeed = v;
+      } else if (mode === 'stage-size') {
+        var stage = t.querySelector('.gm-stage');
+        if (stage) stage.style.height = input.value + 'px';
+        var toy = input.dataset.toy ? t.querySelector(input.dataset.toy) : null;
+        if (toy) toy.style.scale = (v / 220);
+      }
+    });
+  }
+  root.querySelectorAll('input[type="range"]').forEach(function (input) {
+    input.addEventListener('input', function () { apply(input); });
+  });
+  var reset = root.querySelector('[data-reset]');
+  if (reset) reset.addEventListener('click', function () {
+    root.querySelectorAll('input[type="range"]').forEach(function (input) {
+      input.value = input.defaultValue;
+      apply(input);
+    });
+  });
+})();
+</script>
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
-  <details><summary>Details — components, controls and tokens in this style</summary>
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>Guanmo UI Moments 04</h1>
     <p>monochrome black, elastic, physical, minimal</p>
@@ -780,5 +1580,65 @@ var GM = (function () {
     });
   });
 </script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
 </body>
 </html>

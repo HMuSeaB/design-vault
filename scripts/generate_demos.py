@@ -196,6 +196,135 @@ var GM = (function () {
 """
 
 
+
+# Shared primitives, injected once per page into the template <style>.
+# Tier 1 is verbatim from the author's tutorial repo
+# (yui540/learn-css-animation, src/scss/keyframes/_common.scss, MIT),
+# renamed with a prim- prefix. Tier 2 is verbatim from his own
+# css-animations repo (MIT): popup-a (2026-04-17/tips-1, 0.6s),
+# popup-b/heart (2026-06-07/tips-2, 0.7s), breathe + tail-wag
+# (2026-06-09/tips-1), scale-hop (2026-04-29/tips-4 scale1, 0.7s),
+# fly + move (2026-06-07/tips-2, 0.8s, delays 0.4/0.5/0.75/0.9/1.1s),
+# sway (2026-04-29/tips-2, 0.7s), swing + bounce (the like-button
+# post's own keyframes, 1s), jump (the shrimp dance post's own 0.7s
+# jump, merged from the duplicate-percentage form the old builder used).
+PRIMS = """
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+"""
+
+# IntersectionObserver replay, injected once per page before </body>.
+# Guanmo's two-observer model + yu1dot's P10 rule: first-screen
+# elements are marked played on load and never replay; one-shot
+# entrances below the fold replay ONCE on first scroll-into-view,
+# then unobserve; infinite loops below the fold start paused and
+# resume while visible. Reduced motion never replays. JS one-shots
+# expose their play function as el.__replay.
+IO_SCRIPT = """
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+"""
+
+# Tap-to-replay on repo-collection demo stages: restart every animation
+# in the stage once, keeping the page speed set by the params slider.
+REPO_REPLAY_SCRIPT = """
+<script>
+document.querySelectorAll('.rp-stage').forEach(function (stage) {
+  stage.style.cursor = 'pointer';
+  stage.addEventListener('pointerdown', function () {
+    stage.getAnimations({ subtree: true }).forEach(function (a) {
+      a.cancel();
+      a.play();
+      a.playbackRate = stage.__speed || 1;
+    });
+  });
+});
+</script>
+"""
+
+# Tamaken gradient drift: same three stops, background-position
+# animating very slowly (20s, ease-in-out, infinite alternate).
+TAMAKEN_DRIFT_CSS = """
+@keyframes sig-grad-drift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+.hero { background-size: 200% 200%; animation: sig-grad-drift 20s ease-in-out infinite alternate; }
+"""
+
 def parse_front_matter(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     parts = text.split("---")
@@ -521,11 +650,12 @@ def _sig_wrap(title, note, inner, tok, grid=False):
 def _sig_like_button(tok):
     # Poster rebuild, from styles/yu1dot-like-button/DESIGN.md: a bright
     # yellow field, a white code window in the centre showing the exact
-    # CSS, a red pill reading iine.css on top, FOUR thumbs (red, orange,
-    # green, blue) floating around it, and a chibi girl mascot on the
-    # right saying iine!. The orange and blue hexes were not measured
-    # in the post (DESIGN.md says so); #FF7A00 and #2F80ED are
-    # approximations, flagged as such in the page note. The thumbs-up
+    # CSS, a red pill reading iine.css on top, SIX thumbs (red, orange,
+    # green, blue, and two gold) floating around it, and a chibi girl
+    # mascot on the right saying iine!. All six thumb colours were
+    # measured from the video frames with PIL (stable +/-2 across 5
+    # frames): red #DC2D44, orange #FD7929, green #77D961, blue
+    # #7275F9, gold #FEC429, field #FEDC01. The thumbs-up
     # is a fixed white vector (inline SVG), never the platform emoji,
     # which renders yellow on Android. The mascot is a simple CSS/SVG
     # approximation, not the author's artwork.
@@ -536,16 +666,17 @@ def _sig_like_button(tok):
     # as a second beat. No infinite synchronized wobble: that read as
     # a loading spinner, not a hand waving.
     c = tok["colors"]
-    red = c.get("like-red", "#EC294B")
-    green = c.get("like-green", "#72E262")
-    orange = "#FF7A00"  # approximation: described, not measured
-    blue = "#2F80ED"    # approximation: described, not measured
+    red = c.get("like-red", "#DC2D44")
+    green = c.get("like-green", "#77D961")
+    orange = c.get("like-orange", "#FD7929")  # measured from frames
+    blue = c.get("like-blue", "#7275F9")      # measured from frames
+    gold = c.get("like-gold", "#FEC429")      # measured from frames
     el = tok["element"]
     bg = tok["bg"]
     thumb_svg = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#FFFFFF" '
                  'd="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>')
     hearts = "".join(
-        f'<span class="sig-like-heart" style="--d:{d}; --x:{x}; --y:{y}; --r:{r};"><svg viewBox="0 0 24 25"><path d="M16.2857 3.2998C14.5714 3.2998 13.0476 4.05958 12 5.29422C10.9524 4.05958 9.33333 3.2998 7.61905 3.2998C4.57143 3.2998 2 5.86405 2 8.90316C2 9.0931 2 9.28304 2 9.47299C2.38095 14.1266 7.33333 18.0205 10.2857 19.8249C10.7619 20.1099 11.3333 20.2998 12 20.2998C12.5714 20.2998 13.1429 20.1099 13.7143 19.8249C16.6667 17.9255 21.619 14.1266 22 9.47299C22 9.28304 22 9.0931 22 8.90316C22 5.86405 19.4286 3.2998 16.2857 3.2998Z" fill="#EC294B"/></svg></span>'
+        f'<span class="sig-like-heart" style="--d:{d}; --x:{x}; --y:{y}; --r:{r};"><svg viewBox="0 0 24 25"><path d="M16.2857 3.2998C14.5714 3.2998 13.0476 4.05958 12 5.29422C10.9524 4.05958 9.33333 3.2998 7.61905 3.2998C4.57143 3.2998 2 5.86405 2 8.90316C2 9.0931 2 9.28304 2 9.47299C2.38095 14.1266 7.33333 18.0205 10.2857 19.8249C10.7619 20.1099 11.3333 20.2998 12 20.2998C12.5714 20.2998 13.1429 20.1099 13.7143 19.8249C16.6667 17.9255 21.619 14.1266 22 9.47299C22 9.28304 22 9.0931 22 8.90316C22 5.86405 19.4286 3.2998 16.2857 3.2998Z" fill="{red}"/></svg></span>'
         for d, x, y, r in [
             ("0.9s", "-100%", "60%", "-10deg"),
             ("0.4s", "-150%", "60%", "-20deg"),
@@ -566,25 +697,26 @@ def _sig_like_button(tok):
 .sig-codewin .sig-bar span { margin-left: 6px; font-size: 12px; font-weight: 700; color: $el; }
 .sig-codewin pre { margin: 0; padding: 4px 14px 14px; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.55; color: $el; white-space: pre-wrap; }
 .sig-thumb { position: absolute; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; margin: 0; padding: 0; display: grid; place-items: center; touch-action: manipulation; z-index: 3;
-  transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); transform-origin: left bottom; animation: sig-thumb-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); transform-origin: left bottom; animation: prim-fadein 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) backwards, prim-scale0-1 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) backwards; }
 .sig-thumb:nth-of-type(1) { animation-delay: 0.4s; }
-.sig-thumb:nth-of-type(2) { animation-delay: 0.7s; }
-.sig-thumb:nth-of-type(3) { animation-delay: 1s; }
-.sig-thumb:nth-of-type(4) { animation-delay: 1.3s; }
-@keyframes sig-thumb-in { from { opacity: 0; transform: translateY(12px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.sig-thumb:nth-of-type(2) { animation-delay: 0.55s; }
+.sig-thumb:nth-of-type(3) { animation-delay: 0.7s; }
+.sig-thumb:nth-of-type(4) { animation-delay: 0.85s; }
+.sig-thumb:nth-of-type(5) { animation-delay: 1s; }
+.sig-thumb:nth-of-type(6) { animation-delay: 1.15s; }
 .sig-thumb svg { width: 34px; height: 34px; display: block; }
 .sig-thumb:active { transition-duration: .15s; transform: scale(0.85, 0.9); }
-.sig-thumb.play { animation: sig-bounce 1s ease-in-out 0s backwards; }
-.sig-thumb.play svg { animation: sig-swing 1s ease-in-out 0.1s backwards; }
+.sig-thumb.play { animation: prim-bounce 1s ease-in-out 0s backwards; }
+.sig-thumb.play svg { animation: prim-swing 1s ease-in-out 0.1s backwards; }
 .sig-thumb.sig-liked { outline: 3px solid $el; outline-offset: 3px; }
-@keyframes sig-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
-@keyframes sig-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+
+
 .sig-like-heart { position: absolute; width: 18px; height: 18px; opacity: 0; pointer-events: none; z-index: 4; }
 .sig-like-heart svg { display: block; width: 100%; }
-.sig-poster.liked .sig-like-heart { animation: sig-like-fly 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d) both; }
-.sig-poster.liked .sig-like-heart svg { animation: sig-like-move 0.8s cubic-bezier(0, 0.31, 0.18, 0.99) var(--d) both; }
-@keyframes sig-like-fly { from, to { opacity: 0; } 30%, 70% { opacity: 1; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
-@keyframes sig-like-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+.sig-poster.liked .sig-like-heart { animation: prim-fly 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d) both; }
+.sig-poster.liked .sig-like-heart svg { animation: prim-move 0.8s cubic-bezier(0, 0.31, 0.18, 0.99) var(--d) both; }
+
+
 .sig-cheer { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%) scale(0.8); font-size: 22px; font-weight: 700; color: $el; opacity: 0; z-index: 3; white-space: nowrap; }
 .sig-cheer.on { opacity: 1; transform: translateX(-50%) scale(1); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97), opacity .2s; }
 .sig-mascot { position: absolute; right: 14px; top: 208px; width: 60px; text-align: center; z-index: 3; }
@@ -608,11 +740,13 @@ def _sig_like_button(tok):
   <button class="sig-thumb" type="button" style="right: 22px; top: 64px; background: $orange;" aria-label="Like">$thumb</button>
   <button class="sig-thumb" type="button" style="left: 22px; bottom: 64px; background: $green;" aria-label="Like">$thumb</button>
   <button class="sig-thumb" type="button" style="right: 22px; bottom: 64px; background: $blue;" aria-label="Like">$thumb</button>
+  <button class="sig-thumb" type="button" style="left: 50%; top: 64px; margin-left: -32px; background: $gold;" aria-label="Like">$thumb</button>
+  <button class="sig-thumb" type="button" style="left: 50%; bottom: 64px; margin-left: -32px; background: $gold;" aria-label="Like">$thumb</button>
   <div class="sig-mascot" aria-hidden="true"><div class="sig-bubble">いいね!</div><svg viewBox="0 0 60 64" width="60" height="64"><ellipse cx="30" cy="26" rx="17" ry="15" fill="#FFE3C2"/><path d="M13 26 Q12 6 30 6 Q48 6 47 26 Q44 12 30 12 Q16 12 13 26Z" fill="#5A4632"/><circle cx="24" cy="26" r="2.4" fill="#111111"/><circle cx="36" cy="26" r="2.4" fill="#111111"/><path d="M25 33 Q30 37 35 33" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round"/><path d="M30 41 L30 64 M18 64 L42 64" stroke="#111111" stroke-width="0"/><rect x="20" y="44" width="20" height="18" rx="8" fill="#FFFFFF"/></svg></div>
   $hearts
   <span class="sig-cheer" id="sig-cheer">いいね!</span>
 </div>
-<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">Press a thumb: it squashes, swings and bounces once, hearts fly out, and the cheer pops twice. The mascot is a simple approximation of the one in the post; the orange and blue thumb colours are approximations too — the post describes them but gives no hex.</p>
+<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">Press a thumb: it squashes, swings and bounces once, hearts fly out, and the cheer pops twice. Six thumbs in the original (red, orange, green, blue, two gold), all colours measured from the video frames. The mascot is a simple approximation of the one in the post.</p>
 <script>
 (function () {
   var poster = document.getElementById('sig-poster');
@@ -650,7 +784,7 @@ def _sig_like_button(tok):
     if (first) playAt(first);
   }, 800);
 })();
-</script>""").substitute(red=red, green=green, orange=orange, blue=blue,
+</script>""").substitute(red=red, green=green, orange=orange, blue=blue, gold=gold,
                          el=el, bg=bg, thumb=thumb_svg, hearts=hearts,
                          dim=tok["dim"])
     return Template("""  <section>
@@ -659,22 +793,24 @@ def _sig_like_button(tok):
     $inner
   </section>
 """).substitute(title="the like button, as a poster",
-                note="The post is a poster: yellow field, code window, four coloured thumbs, mascot. Press a thumb to like it.",
+                note="The post is a poster: yellow field, code window, six coloured thumbs, mascot. Press a thumb to like it.",
                 dim=tok["dim"], inner=inner)
 
 def _sig_press_mechanisms(tok):
-    # Seven of the twelve controls from the post (DESIGN.md section 3):
-    # counter, follow, tab (as before) plus D-pad, Menu, Select box and
-    # Pagination. Every press now has a spring settle on release: the
-    # counter and follow buttons previously had no transition at all,
-    # so they snapped back instantly. The menu's delete row is the one
-    # red in the whole set; the DESIGN.md gives no hex for it, so
-    # #E5484D is an approximation, flagged in the page note.
+    # All twelve controls from the post (DESIGN.md section 3): counter,
+    # follow, tab, D-pad, Menu, Select box, Pagination, Back/Forward,
+    # View Format, Toggle Switch, Hover Card, Search Box. Every press
+    # has a spring settle on release. The menu's delete row is the one
+    # red in the whole set; #B20217 was measured from the video frame
+    # (median #AF0218, mean #B20417). The search box has no magnifier
+    # icon in the frames, despite the first draft of the DESIGN.md
+    # saying otherwise. The video cycles through groups of four
+    # controls, so every 2.4s the next group pulses once.
     el = tok["element"]
     bg = tok["bg"]
     faint = tok["faint"]
     dim = tok["dim"]
-    red = "#E5484D"  # approximation: the one red row, no hex measured
+    red = "#B20217"  # measured from the video frame (median #AF0218)
     inner = Template("""<style>
 .sig-press { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
 .sig-press .sig-cell { text-align: center; font-size: 13px; color: $dim; }
@@ -682,19 +818,19 @@ def _sig_press_mechanisms(tok):
 .sig-count-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: $el; color: $bg; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-count-btn:active { transition-duration: .15s; transform: scale(0.85); }
 .sig-count-num { display: inline-block; min-width: 32px; font-size: 20px; font-weight: 700; color: $el; }
-.sig-follow { padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow { position: relative; overflow: hidden; padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow-wipe { position: absolute; inset: 0; display: grid; place-items: center; background: $el; color: $bg; transform: translateX(-101%); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow.on .sig-follow-wipe { transform: translateX(0); }
 .sig-follow:active { transition-duration: .15s; transform: scale(0.92); }
 .sig-tab { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
 .sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; }
 .sig-tab-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 56px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-press .sig-cell:nth-child(1) { animation-delay: 0.4s; }
-.sig-press .sig-cell:nth-child(2) { animation-delay: 0.5s; }
-.sig-press .sig-cell:nth-child(3) { animation-delay: 0.6s; }
-.sig-press .sig-cell:nth-child(4) { animation-delay: 0.7s; }
-.sig-press .sig-cell:nth-child(5) { animation-delay: 0.8s; }
-.sig-press .sig-cell:nth-child(6) { animation-delay: 0.9s; }
-.sig-press .sig-cell:nth-child(7) { animation-delay: 1s; }
+.sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
+.sig-press .sig-cell:nth-child(3n+1) { animation-delay: 0s; }
+.sig-press .sig-cell:nth-child(3n+2) { animation-delay: 0.2s; }
+.sig-press .sig-cell:nth-child(3n) { animation-delay: 0.4s; }
+.sig-press .sig-cell.sig-group-on { animation: sig-group-pulse .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+@keyframes sig-group-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
 .sig-dpad { position: relative; display: inline-grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 4px; }
 .sig-dpad button { border: none; border-radius: 10px; background: $el; color: $bg; font-size: 16px; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-dpad button:active { transition-duration: .15s; transform: scale(0.85); }
@@ -715,6 +851,38 @@ def _sig_press_mechanisms(tok):
 .sig-pages { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
 .sig-pages button { position: relative; z-index: 1; width: 36px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; }
 .sig-page-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 36px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+/* Back / Forward: two light-grey rounded rectangles, long black arrows;
+   the pressed side darkens briefly and springs back. */
+.sig-nav { display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; gap: 4px; }
+.sig-nav button { border: none; background: $card; color: $el; width: 64px; height: 36px; border-radius: 9999px; font-size: 18px; cursor: pointer; transition: background .2s, transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-nav button.pressed { background: $el; color: $bg; transition-duration: .15s; transform: scale(0.94); }
+/* View format: white pill; grid = 2x2 black squares + カラム, list =
+   three thick black bars + リスト; press swaps icon and label together. */
+.sig-view { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 9999px; border: none; background: $card; color: $el; font-weight: 700; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.12); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-view:active { transition-duration: .15s; transform: scale(0.94); }
+.sig-view-grid { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
+.sig-view-grid i { width: 9px; height: 9px; background: $el; border-radius: 2px; }
+.sig-view-list { display: none; flex-direction: column; gap: 3px; }
+.sig-view-list i { display: block; width: 21px; height: 4px; background: $el; border-radius: 2px; }
+.sig-view.list .sig-view-grid { display: none; }
+.sig-view.list .sig-view-list { display: flex; }
+/* Toggle switch: two toggles side by side, one OFF, one ON. */
+.sig-toggles { display: inline-flex; gap: 12px; }
+.sig-toggle { position: relative; width: 52px; height: 30px; border: none; border-radius: 9999px; background: $faint; cursor: pointer; padding: 0; }
+.sig-toggle.on { background: $el; }
+.sig-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-toggle.on .sig-toggle-knob { transform: translateX(22px); }
+/* Hover card: white pill link on top, grey pill button below; hover lifts. */
+.sig-hover { display: inline-flex; flex-direction: column; gap: 8px; align-items: center; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-hover:hover { transform: translateY(-3px); }
+.sig-hover-url { display: inline-flex; align-items: center; gap: 6px; background: $card; color: $el; padding: 8px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.sig-hover-url svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.sig-hover-btn { background: $faint; color: $el; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
+/* Search box: wide pill, thick black outline, grey placeholder, centred.
+   No magnifier icon: the frames show none. */
+.sig-search { width: 200px; padding: 10px 18px; border-radius: 9999px; border: 2px solid $el; background: $card; color: $el; font-size: 14px; text-align: center; outline: none; }
+.sig-search::placeholder { color: $dim; }
+.sig-search:focus { box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
 </style>
 <div class="sig-press">
   <div class="sig-cell">Counter
@@ -725,7 +893,7 @@ def _sig_press_mechanisms(tok):
     </div>
   </div>
   <div class="sig-cell">Follow
-    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー</button></div>
+    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー<span class="sig-follow-wipe">✓ フォロー中</span></button></div>
   </div>
   <div class="sig-cell">Tab
     <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
@@ -761,8 +929,26 @@ def _sig_press_mechanisms(tok):
   <div class="sig-cell">Pagination
     <div><span class="sig-pages"><span class="sig-page-pill" id="sig-page-pill"></span><button type="button" data-page="0">1</button><button type="button" data-page="1">2</button><button type="button" data-page="2">3</button><button type="button" data-page="3">4</button></span></div>
   </div>
+  <div class="sig-cell">Back / Forward
+    <div><span class="sig-nav"><button type="button" data-nav="back" aria-label="Back">←</button><button type="button" data-nav="fwd" aria-label="Forward">→</button></span></div>
+  </div>
+  <div class="sig-cell">View format
+    <div><button class="sig-view" type="button" id="sig-view" aria-label="Toggle view format"><span class="sig-view-icon sig-view-grid"><i></i><i></i><i></i><i></i></span><span class="sig-view-icon sig-view-list"><i></i><i></i><i></i></span><span class="sig-view-label">カラム</span></button></div>
+  </div>
+  <div class="sig-cell">Toggle switch
+    <div class="sig-toggles">
+      <button class="sig-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle off"><span class="sig-toggle-knob"></span></button>
+      <button class="sig-toggle on" type="button" role="switch" aria-checked="true" aria-label="Toggle on"><span class="sig-toggle-knob"></span></button>
+    </div>
+  </div>
+  <div class="sig-cell">Hover card
+    <div><a class="sig-hover" href="https://yui540.com" target="_blank" rel="noopener"><span class="sig-hover-url"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 1 0-4.2-4.2l-1 1M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 1 0 4.2 4.2l1-1"/></svg>https://yui540.com</span><span class="sig-hover-btn">ポートフォリオ</span></a></div>
+  </div>
+  <div class="sig-cell">Search box
+    <div><input class="sig-search" type="text" placeholder="キーワード" aria-label="Search"></div>
+  </div>
 </div>
-<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">Seven of the twelve controls from the post. The menu's delete row is the only red in the set; its hex is an approximation — the post gives no hex for it.</p>
+<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">All twelve controls from the post. The menu's delete row is the only red in the set; its hex #B20217 was measured from the video frame (median #AF0218, mean #B20417). The search box has no magnifier icon — the frames show none. The video cycles through groups of four controls, so every 2.4s the next group pulses.</p>
 <script>
 (function () {
   var n = 0;
@@ -774,8 +960,9 @@ def _sig_press_mechanisms(tok):
   });
   var f = document.getElementById('sig-follow');
   f.addEventListener('pointerdown', function () {
-    var on = f.classList.toggle('on');
-    f.textContent = on ? '✓ フォロー中' : '+ フォロー';
+    // Follow wipe, as read off the frames: a black pill slides in
+    // left to right over the button instead of a fade.
+    f.classList.toggle('on');
   });
   var pill = document.getElementById('sig-tab-pill');
   document.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -818,11 +1005,42 @@ def _sig_press_mechanisms(tok):
       pagePill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-page'), 10) * 36) + 'px)';
     });
   });
+  document.querySelectorAll('[data-nav]').forEach(function (b) {
+    b.addEventListener('pointerdown', function () {
+      b.classList.add('pressed');
+      setTimeout(function () { b.classList.remove('pressed'); }, 350);
+    });
+  });
+  var viewBtn = document.getElementById('sig-view');
+  viewBtn.addEventListener('pointerdown', function () {
+    var list = viewBtn.classList.toggle('list');
+    viewBtn.querySelector('.sig-view-label').textContent = list ? 'リスト' : 'カラム';
+  });
+  document.querySelectorAll('.sig-toggle').forEach(function (t) {
+    t.addEventListener('pointerdown', function () {
+      var on = t.classList.toggle('on');
+      t.setAttribute('aria-checked', String(on));
+    });
+  });
+  // The video cycles through groups of four controls: every 2.4s the
+  // next group pulses once. Paused under reduced motion.
+  var pressCells = Array.from(document.querySelectorAll('.sig-press .sig-cell'));
+  var pressGroup = 0;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(function () {
+      pressCells.forEach(function (c) { c.classList.remove('sig-group-on'); });
+      pressCells.slice(pressGroup * 4, pressGroup * 4 + 4).forEach(function (c) {
+        void c.offsetWidth;
+        c.classList.add('sig-group-on');
+      });
+      pressGroup = (pressGroup + 1) % 3;
+    }, 2400);
+  }
 })();
 </script>""").substitute(el=el, bg=bg, faint=faint, dim=dim, red=red, card=tok["card"])
     return _sig_wrap(
         "press, and something happens",
-        "Counter, follow, tab, D-pad, menu, select box, and pagination from the post: one press, one change, squash on press with a spring settle on release.",
+        "Counter, follow, tab, D-pad, menu, select box, pagination, back/forward, view format, toggle switch, hover card, and search box from the post: one press, one change, squash on press with a spring settle on release.",
         inner, tok, grid=True)
 
 def _sig_elastic_ui(tok):
@@ -835,21 +1053,16 @@ def _sig_elastic_ui(tok):
     dim = tok["dim"]
     inner = Template("""<style>
 .sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; width: 100%; }
-.sig-mini { animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; color: $dim; padding: 12px; }
-.sig-mini:nth-child(1) { animation-delay: 0.4s; }
-.sig-mini:nth-child(2) { animation-delay: 0.5s; }
-.sig-mini:nth-child(3) { animation-delay: 0.6s; }
-.sig-mini:nth-child(4) { animation-delay: 0.7s; }
-.sig-mini:nth-child(5) { animation-delay: 0.8s; }
-.sig-mini:nth-child(6) { animation-delay: 0.9s; }
-.sig-mini:nth-child(7) { animation-delay: 1s; }
-.sig-mini:nth-child(8) { animation-delay: 1.1s; }
+.sig-mini { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; color: $dim; padding: 12px; }
+.sig-mini:nth-child(3n+1) { animation-delay: 0s; }
+.sig-mini:nth-child(3n+2) { animation-delay: 0.2s; }
+.sig-mini:nth-child(3n) { animation-delay: 0.4s; }
 .sig-mini > div { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .sig-mini-label { font-size: 13px; color: $dim; }
 .sig-sq { width: 48px; height: 48px; border-radius: 12px; border: none; background: $card; color: $el; font-size: 22px; cursor: pointer; transform-origin: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 .sig-sq:active { transform: scale(1.1, 0.85); }
-.sig-dl-btn { animation: sig-arrow-down 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.5s backwards; }
-.sig-up-btn { animation: sig-arrow-up 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.65s backwards; }
+.sig-dl-btn { animation: sig-arrow-down 1.4s ease-in-out infinite; }
+.sig-up-btn { animation: sig-arrow-up 1.4s ease-in-out infinite; }
 @keyframes sig-arrow-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
 @keyframes sig-arrow-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 .sig-well { position: relative; width: 96px; height: 96px; border-radius: 50%; background: $faint; margin: 0 auto; touch-action: none; }
@@ -857,7 +1070,8 @@ def _sig_elastic_ui(tok):
 .sig-ball.spring { transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-ind { position: relative; display: inline-block; width: 120px; height: 32px; }
 .sig-ind-dot { position: absolute; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: $faint; }
-.sig-ind-big { position: absolute; top: 0; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: $el; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-ind-big { position: absolute; top: 0; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: $el; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); animation: sig-ind-breathe 2s ease-in-out infinite; }
+@keyframes sig-ind-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
 .sig-ind-btn { position: absolute; top: 0; width: 40px; height: 32px; border: none; background: transparent; cursor: pointer; padding: 0; }
 .sig-pill-btn { border: none; background: $el; color: $bg; width: 40px; height: 40px; border-radius: 9999px; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-pill-btn:active { transition-duration: .15s; transform: scale(0.85, 1.1); }
@@ -1022,9 +1236,14 @@ def _sig_guanmo_04(tok):
     tcol = tok["text_on_card"]
     cells = []
 
-    def cell(title, caption, widget, delay):
+    def cell(title, caption, widget, delay, io=False, cell_id=None):
+        attrs = ''
+        if cell_id:
+            attrs += f' id="{cell_id}"'
+        if io:
+            attrs += ' data-io=""'
         cells.append(
-            f'<div class="gm-cell" style="animation-delay: {delay}s">'
+            f'<div class="gm-cell"{attrs} style="animation-delay: {delay}s">'
             f'<div class="gm-stage">{widget}</div>'
             f'<div class="gm-cap"><h3>{title}</h3><p>{caption}</p></div></div>')
 
@@ -1033,44 +1252,44 @@ def _sig_guanmo_04(tok):
       <span class="gm-dl-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16.5h12"/></svg>Download</span>
       <svg class="gm-dl-ring" viewBox="0 0 32 32" aria-hidden="true"><circle class="gm-track" cx="16" cy="16" r="13"/><circle class="gm-bar" cx="16" cy="16" r="13"/></svg>
       <svg class="gm-dl-check" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>
-    </button><span class="sr-only" id="gm-dl-status" aria-live="polite"></span>""", 0.4)
+    </button><span class="sr-only" id="gm-dl-status" aria-live="polite"></span>""", 0, cell_id="gm-cell-dl")
 
     # 2. Paper Plane (actions.html, verbatim flight)
     cell("Paper Plane", "Tap to send", """<button class="gm-pill gm-send" type="button">
       <span class="gm-send-plane" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M17.5 2.5 9 11M17.5 2.5l-5 15-3.5-6.5L2.5 7.5l15-5Z"/></svg></span>
       <span class="gm-swap"><span>Send</span><span aria-hidden="true">Sent</span></span>
-    </button><span class="sr-only" id="gm-send-status" aria-live="polite"></span>""", 0.48)
+    </button><span class="sr-only" id="gm-send-status" aria-live="polite"></span>""", 0.2)
 
     # 3. Swipe Confirm (gestures.html, verbatim logic)
     cell("Swipe Confirm", "Drag to the end", """<div class="gm-swipe" style="--x:0">
       <span class="gm-swipe-hint" aria-hidden="true"><span>Slide to confirm</span><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i></span>
       <button class="gm-swipe-knob" type="button" aria-label="Confirm"><svg class="gm-go" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-4-4 4 4-4 4"/></svg><svg class="gm-done" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></button>
       <span class="sr-only" id="gm-swipe-status" aria-live="polite"></span>
-    </div>""", 0.56)
+    </div>""", 0.4)
 
     # 4. Bookmark (video-frame approximation; no repo sample exists)
-    cell("Bookmark", "Tap to save", """<div class="gm-book" id="gm-book" role="button" tabindex="0" aria-label="Bookmark" aria-pressed="false"></div>""", 0.64)
+    cell("Bookmark", "Tap to save", """<div class="gm-book" id="gm-book" role="button" tabindex="0" aria-label="Bookmark" aria-pressed="false"></div>""", 0)
 
     # 5. Stroke Checklist (inputs.html, verbatim CSS behaviour)
     cell("Checklist", "Check to finish", """<fieldset class="gm-todo"><legend class="sr-only">Today</legend>
       <label><input type="checkbox"><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Pack the bag</span></label>
       <label><input type="checkbox" checked><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Book the ticket</span></label>
       <label><input type="checkbox"><span class="gm-box"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span class="gm-text">Set the alarm</span></label>
-    </fieldset>""", 0.72)
+    </fieldset>""", 0.2)
 
     # 6. Elastic String (gestures.html, verbatim logic)
     cell("Elastic String", "Pluck it", """<div class="gm-string" tabindex="0" role="img" aria-label="Elastic string: drag it and let go, or press Space to pluck">
       <svg viewBox="0 0 220 120" aria-hidden="true"><path d="M14 60 Q110 60 206 60"/><circle cx="14" cy="60" r="5"/><circle cx="206" cy="60" r="5"/></svg>
-    </div>""", 0.8)
+    </div>""", 0.4)
 
     # 7. Domino Row (gestures.html, verbatim)
     domino_bars = "".join(f'<i style="--n:{i}"></i>' for i in range(7))
-    cell("Domino Row", "Tap to topple", f"""<button class="gm-domino" type="button" aria-pressed="false" aria-label="Domino row: tap to topple">{domino_bars}</button>""", 0.88)
+    cell("Domino Row", "Tap to topple", f"""<button class="gm-domino" type="button" aria-pressed="false" aria-label="Domino row: tap to topple">{domino_bars}</button>""", 0, io=True)
 
     # 8. Jelly Cube (visual.html, verbatim logic)
     cell("Jelly Cube", "Drag or use arrow keys", """<button class="gm-jelly" type="button" aria-label="Jelly cube: drag or use arrow keys">
       <span class="gm-jelly-cube"><span class="gm-jelly-surface"></span></span>
-    </button>""", 0.96)
+    </button>""", 0.2, io=True)
 
     # 9. Odometer Stepper (index.html, verbatim roll logic)
     cell("Odometer", "Tap or hold", """<div class="gm-stepper">
@@ -1080,7 +1299,7 @@ def _sig_guanmo_04(tok):
         <span class="gm-reel" aria-hidden="true"><span class="gm-strip"></span></span>
       </div>
       <button class="gm-step" type="button" data-step="1" aria-label="Increase"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9"/></svg></button>
-    </div>""", 1.04)
+    </div>""", 0.4, io=True)
 
     # 10. Radial Menu (gestures.html, verbatim)
     cell("Radial Menu", "Tap to open", """<div class="gm-radial">
@@ -1091,19 +1310,99 @@ def _sig_guanmo_04(tok):
         <button type="button" aria-label="Delete" style="--n:3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4h4v2M6 6l.7 10h6.6L14 6"/></svg></button>
       </div>
       <button class="gm-radial-main" type="button" aria-expanded="false" aria-label="Open menu"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></button>
-    </div>""", 1.12)
+    </div>""", 0, io=True)
 
     # 11. Snap Grid (gestures.html, verbatim logic)
     snap_cells = "<i></i>" * 9
     cell("Snap Grid", "Drag the tile", f"""<div class="gm-snap" tabindex="0" role="application" aria-label="Snap grid: drag the tile">
       {snap_cells}<span class="gm-snap-tile" aria-hidden="true"></span>
       <span class="sr-only" id="gm-snap-status" aria-live="polite"></span>
-    </div>""", 1.2)
+    </div>""", 0.2, io=True)
 
     # 12. Rocker Switch (gestures.html, verbatim)
     cell("Rocker Switch", "Tap to rock", """<button class="gm-rocker" type="button" role="switch" aria-checked="false" aria-label="Rocker switch">
       <span class="gm-rocker-face" aria-hidden="true"><svg class="gm-on" viewBox="0 0 16 16"><path d="M8 3v10"/></svg><svg class="gm-off" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/></svg></span>
-    </button>""", 1.28)
+    </button>""", 0.4, io=True)
+
+
+    # 13. Bloom Toggle (visual.html, verbatim logic; reused from ep05)
+    cell("Bloom Toggle", "Tap to bloom", """<button class="gm-bloom" type="button" role="switch" aria-checked="false" aria-label="Bloom toggle"></button><span class="sr-only" id="gm-bloom-status" aria-live="polite"></span>""", 0)
+
+    # 14. Merge Drops (visual.html, verbatim gooey logic)
+    cell("Merge Drops", "Drag it closer", """<div class="gm-drops" tabindex="0" role="img" aria-label="Merge drops: drag the small drop into the big one and they merge">
+      <svg viewBox="0 0 210 140" aria-hidden="true"><defs><filter id="gm-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"/></filter></defs><g filter="url(#gm-goo)"><circle class="gm-big" cx="78" cy="70" r="30"/><circle class="gm-small" cx="150" cy="70" r="17"/></g></svg>
+    </div><span class="sr-only" id="gm-drops-status" aria-live="polite"></span>""", 0.2)
+
+    # 15. Detent Dial (index.html, verbatim logic)
+    cell("Detent Dial", "Drag to turn", """<div class="gm-dial" style="--turn:-27deg">
+      <div class="gm-dial-ticks" aria-hidden="true"></div>
+      <div class="gm-dial-knob" role="slider" tabindex="0" aria-label="Detent dial" aria-valuemin="0" aria-valuemax="10" aria-valuenow="4"><span class="gm-dial-notch" aria-hidden="true"></span></div>
+      <output class="gm-dial-value" aria-hidden="true">4</output>
+    </div><span class="sr-only" id="gm-dial-status" aria-live="polite"></span>""", 0.4)
+
+    # 16. Pebble Rating (inputs.html, verbatim logic)
+    cell("Pebble Rating", "Tap to rate", """<fieldset class="gm-pebbles"><legend class="sr-only">Rating</legend>
+      <div class="gm-pebble-row">
+        <input type="radio" name="gm-pebble" id="gm-pebble-5" value="5"><label for="gm-pebble-5" title="Great"><span class="sr-only">5 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-4" value="4" checked><label for="gm-pebble-4" title="Good"><span class="sr-only">4 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-3" value="3"><label for="gm-pebble-3" title="Okay"><span class="sr-only">3 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-2" value="2"><label for="gm-pebble-2" title="Poor"><span class="sr-only">2 of 5</span></label>
+        <input type="radio" name="gm-pebble" id="gm-pebble-1" value="1"><label for="gm-pebble-1" title="Bad"><span class="sr-only">1 of 5</span></label>
+      </div>
+      <p class="gm-pebble-word" aria-live="polite">4 / 5 · Good</p>
+    </fieldset>""", 0)
+
+    # 17. Ripple Pad (visual.html, verbatim logic; reused from ep05)
+    cell("Ripple Pad", "Tap or hold", """<div class="gm-ripples" tabindex="0" role="button" aria-label="Ripple pad: tap to make ripples; hold longer for bigger ones"></div>""", 0.2)
+
+    # 18. Leaf Tabs (index.html, verbatim logic)
+    cell("Leaf Tabs", "Switch range", """<div class="gm-leafs">
+      <div class="gm-tabs" role="tablist" aria-label="Leaf tabs">
+        <span class="gm-tab-leaf" aria-hidden="true"></span>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">D</button>
+        <button type="button" role="tab" aria-selected="true" aria-controls="gm-leaf-panel">W</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">M</button>
+        <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="gm-leaf-panel">Y</button>
+      </div>
+      <div class="gm-bars" id="gm-leaf-panel" role="tabpanel" aria-label="Weekly trend"></div>
+    </div>""", 0.4)
+
+    # 19. Bell Toggle (actions.html, verbatim logic)
+    cell("Bell Toggle", "Tap to toggle", """<div class="gm-bell-wrap">
+      <button class="gm-bell" type="button" aria-pressed="true" aria-label="Bell toggle, notifications on">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="gm-bell-body"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z"/><path d="M12 3v2"/></g><path class="gm-bell-clapper" d="M10 20.5a2 2 0 0 0 4 0"/><path class="gm-bell-slash" d="M4 4l16 16"/></svg>
+        <span class="gm-bell-badge" aria-hidden="true">3</span>
+      </button>
+      <p class="gm-bell-state" aria-live="polite">Notifications on</p>
+    </div>""", 0)
+
+    # 20. Ink Switch (index.html, verbatim logic)
+    cell("Ink Switch", "Tap to toggle", """<button class="gm-ink" type="button" role="switch" aria-checked="false" aria-label="Ink switch">
+      <span class="gm-ink-fill" aria-hidden="true"></span>
+      <span class="gm-ink-splash" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="gm-ink-knob" aria-hidden="true"></span>
+    </button><span class="sr-only" id="gm-ink-status" aria-live="polite"></span>""", 0.2)
+
+    # 21. Scrub Wave (gestures.html, verbatim logic)
+    cell("Scrub Wave", "Drag to scrub", """<div class="gm-wave">
+      <button class="gm-wave-play" type="button" aria-pressed="false" aria-label="Play"><svg class="gm-wave-play-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z"/></svg><svg class="gm-wave-pause-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z"/></svg></button>
+      <div class="gm-wave-bars" role="slider" tabindex="0" aria-label="Scrub wave" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35"></div>
+    </div>""", 0.4)
+
+    # 22. Tide Progress (index.html, verbatim logic)
+    cell("Tide Progress", "Tap to fill", """<div class="gm-tide-wrap">
+      <button class="gm-tide" type="button" aria-label="Tide Progress 40%" aria-describedby="gm-tide-hint"><canvas aria-hidden="true"></canvas></button>
+      <p class="gm-tide-hint" id="gm-tide-hint">Tap to add 25%. Tap again when full to empty.</p>
+    </div><span class="sr-only" id="gm-tide-status" aria-live="polite"></span>""", 0)
+
+    # 23. Magnet Grid (visual.html, verbatim logic; reused from ep05)
+    cell("Magnet Grid", "Move the pointer", """<div class="gm-magnet" tabindex="0" role="img" aria-label="Magnet grid: move the pointer or use the arrow keys and the dots gather toward it"></div>""", 0.2)
+
+    # 24. Flip Coin (color.html, verbatim logic; reused from ep05)
+    cell("Flip Coin", "Tap to flip", """<div class="gm-coin-wrap">
+      <span class="gm-coin-shadow" aria-hidden="true"></span>
+      <button class="gm-coin" type="button" aria-label="Flip coin, showing sun"><span class="gm-coin-face gm-coin-sun"></span><span class="gm-coin-face gm-coin-moon"></span></button>
+    </div>""", 0.4)
 
     inner = Template("""$physics
 <style>
@@ -1222,6 +1521,107 @@ def _sig_guanmo_04(tok):
 .gm-rocker[aria-checked="true"] .gm-rocker-face { transform: rotateY(13deg); background: linear-gradient(90deg, $dim 50%, $card 50%); }
 .gm-rocker-face svg { width: 16px; height: 16px; fill: none; stroke: $dim; stroke-width: 2.2; stroke-linecap: round; transition: stroke .3s; }
 .gm-rocker[aria-checked="true"] .gm-rocker-face .gm-on, .gm-rocker[aria-checked="false"] .gm-rocker-face .gm-off { stroke: $el; }
+/* Bloom Toggle (visual.html) */
+.gm-bloom { position: relative; width: 110px; height: 110px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gm-bloom i { position: absolute; top: 50%; left: 50%; width: 30px; height: 46px; margin: -46px 0 0 -15px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: rgba(255,255,255,.7); transform-origin: 50% 100%; transform: rotate(var(--r)) scale(.3, .2); opacity: .5; transition: transform .55s $gm_spring calc(var(--n) * 35ms), opacity .3s, background .3s; }
+.gm-bloom[aria-checked="true"] i { transform: rotate(var(--r)) scale(1); opacity: 1; background: $el; }
+.gm-bloom::after { position: absolute; inset: 41px; content: ''; border-radius: 50%; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: scale .45s $gm_spring, background .3s; }
+.gm-bloom[aria-checked="true"]::after { background: $bg; scale: .8; }
+.gm-bloom:hover::after { scale: 1.08; }
+
+/* Merge Drops (visual.html) */
+.gm-drops { width: 210px; height: 140px; cursor: grab; touch-action: pan-x; }
+.gm-drops svg { width: 100%; height: 100%; overflow: visible; }
+.gm-drops .gm-small { transform-box: fill-box; transform-origin: center; }
+.gm-drops[data-pointer-active] .gm-small { scale: .96; }
+.gm-drops circle { fill: $el; }
+/* Detent Dial (index.html) */
+.gm-dial { position: relative; width: 140px; height: 140px; }
+.gm-dial-ticks i { position: absolute; left: 50%; top: 50%; width: 3px; height: 8px; margin: -4px -1.5px; border-radius: 2px; background: $faint; transform: rotate(var(--a)) translateY(-63px); transition: background .25s, height .3s $gm_spring, margin .3s $gm_spring; }
+.gm-dial-ticks i[data-on] { background: $el; height: 12px; margin-top: -6px; }
+.gm-dial-knob { position: absolute; inset: 26px; border-radius: 50%; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07), inset 0 0 0 1px $faint; rotate: var(--turn, 0deg); transition: scale 130ms $gm_return; touch-action: pan-y; cursor: grab; }
+.gm-dial-knob:focus-visible { outline-offset: 6px; outline-color: $el; }
+.gm-dial[data-dragging] .gm-dial-knob { scale: .96; transition: scale 45ms $gm_press; cursor: grabbing; }
+.gm-dial-notch { position: absolute; top: 7px; left: 50%; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: $el; }
+.gm-dial-value { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: 22px; font-weight: 650; color: $el; }
+/* Pebble Rating (inputs.html) */
+.gm-pebbles { display: grid; justify-items: center; gap: 12px; margin: 0; padding: 0; border: 0; }
+.gm-pebble-row { display: flex; flex-direction: row-reverse; gap: 7px; }
+.gm-pebble-row input { position: absolute; opacity: 0; pointer-events: none; }
+.gm-pebble-row label { display: block; width: 28px; height: 24px; border-radius: var(--shape); background: $faint; cursor: pointer; transition: background .25s, translate .3s $gm_spring; }
+.gm-pebble-row label:nth-of-type(1) { --shape: 52% 48% 46% 54% / 60% 55% 45% 40%; }
+.gm-pebble-row label:nth-of-type(2) { --shape: 45% 55% 58% 42% / 50% 62% 38% 50%; }
+.gm-pebble-row label:nth-of-type(3) { --shape: 58% 42% 50% 50% / 46% 52% 48% 54%; }
+.gm-pebble-row label:nth-of-type(4) { --shape: 48% 52% 42% 58% / 58% 44% 56% 42%; }
+.gm-pebble-row label:nth-of-type(5) { --shape: 55% 45% 52% 48% / 42% 58% 42% 58%; }
+.gm-pebble-row input:checked ~ label { background: $el; }
+.gm-pebble-row:hover input ~ label { background: $faint; }
+.gm-pebble-row label:hover, .gm-pebble-row label:hover ~ label { background: $dim !important; translate: 0 -2px; }
+.gm-pebble-row input:focus-visible + label { outline: 2px solid $el; outline-offset: 3px; }
+.gm-pebble-word { min-height: 20px; margin: 0; font-size: 13px; color: $dim; }
+/* Leaf Tabs (index.html) */
+.gm-leafs { display: grid; gap: 14px; justify-items: center; }
+.gm-tabs { position: relative; display: grid; grid-template-columns: repeat(4, 50px); padding: 3px; border-radius: 12px; background: $faint; perspective: 260px; }
+.gm-tab-leaf { position: absolute; top: 3px; left: 3px; width: 50px; height: 34px; border-radius: 9px; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transform: translateX(calc(var(--index, 0) * 50px)); backface-visibility: visible; }
+.gm-tabs [role="tab"] { position: relative; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; color: $dim; font-size: 13px; font-weight: 560; transition: color .25s .1s; }
+.gm-tabs [role="tab"][aria-selected="true"] { color: $el; font-weight: 650; }
+.gm-tabs [role="tab"]:focus-visible { outline-offset: -2px; }
+.gm-bars { display: flex; align-items: flex-end; gap: 7px; height: 60px; }
+.gm-bars i { width: 14px; height: var(--h, 20px); border-radius: 4px 4px 2px 2px; background: $el; opacity: var(--tone, .45); transition: height .55s $gm_spring, opacity .4s; transition-delay: calc(var(--i) * 28ms); }
+/* Bell Toggle (actions.html) */
+.gm-bell-wrap { display: grid; justify-items: center; gap: 10px; }
+.gm-bell { position: relative; display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 1px solid $faint; border-radius: 18px; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); color: $dim; transition: color .3s, scale .3s $gm_spring; cursor: pointer; }
+.gm-bell:active { scale: .93; }
+.gm-bell[aria-pressed="true"] { color: $el; }
+.gm-bell svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.gm-bell-body, .gm-bell-clapper { transform-box: view-box; transform-origin: 12px 3px; }
+.gm-bell-slash { stroke-dasharray: 26; stroke-dashoffset: 26; transition: stroke-dashoffset .35s $gm_ease; }
+.gm-bell[aria-pressed="false"] .gm-bell-slash { stroke-dashoffset: 0; }
+.gm-bell-badge { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid $card; border-radius: 10px; background: $el; color: $bg; font-size: 11px; font-weight: 700; transition: scale .35s $gm_spring; }
+.gm-bell[aria-pressed="false"] .gm-bell-badge { scale: 0; }
+.gm-bell-state { margin: 0; font-size: 12px; color: $dim; }
+/* Ink Switch (index.html) */
+.gm-ink { position: relative; width: 84px; height: 46px; padding: 0; border: 0; border-radius: 23px; background: $faint; overflow: hidden; isolation: isolate; cursor: pointer; }
+.gm-ink-fill { position: absolute; inset: 0; background: $el; clip-path: circle(0 at 23px 50%); }
+.gm-ink[aria-checked="true"] .gm-ink-fill { clip-path: circle(80px at 61px 50%); }
+.gm-ink-knob { position: absolute; top: 5px; left: 5px; width: 36px; height: 36px; border-radius: 18px; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: translate .52s $gm_spring; }
+.gm-ink-knob::after { position: absolute; inset: 12px; content: ''; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; background: $el; transition: scale .42s $gm_spring .26s; }
+.gm-ink[aria-checked="true"] .gm-ink-knob { translate: 38px 0; }
+.gm-ink[aria-checked="true"] .gm-ink-knob::after { scale: 0; transition-delay: 0s; transition-duration: .22s; }
+.gm-ink-splash i { position: absolute; top: 50%; left: 23px; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: $el; opacity: 0; pointer-events: none; }
+.gm-ink:hover .gm-ink-knob { box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07), 0 0 0 4px $faint; }
+/* Scrub Wave (gestures.html) */
+.gm-wave { display: flex; align-items: center; gap: 10px; }
+.gm-wave-play { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: $el; color: $bg; cursor: pointer; }
+.gm-wave-play svg { width: 14px; height: 14px; fill: currentColor; }
+.gm-wave-pause-icon, .gm-wave-play[aria-pressed="true"] .gm-wave-play-icon { display: none; }
+.gm-wave-play[aria-pressed="true"] .gm-wave-pause-icon { display: block; }
+.gm-wave-bars { position: relative; display: flex; align-items: center; gap: 2px; height: 48px; cursor: grab; touch-action: pan-y; border-radius: 6px; }
+.gm-wave-bars i { width: 3px; height: var(--h); border-radius: 2px; background: $faint; transition: background .15s; }
+.gm-wave-bars i[data-on] { background: $el; }
+.gm-wave-bars[data-pointer-active] { scale: .96; }
+/* Tide Progress (index.html) */
+.gm-tide-wrap { display: grid; justify-items: center; }
+.gm-tide { position: relative; width: 116px; height: 116px; padding: 0; border: 1px solid $faint; border-radius: 50%; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); overflow: hidden; transition: scale .35s $gm_spring; cursor: pointer; }
+.gm-tide:active { scale: .96; transition-duration: .12s; }
+.gm-tide canvas { display: block; width: 100%; height: 100%; }
+.gm-tide-hint { margin: 10px 0 0; font-size: 12px; color: $dim; text-align: center; }
+/* Ripple Pad (visual.html) */
+.gm-ripples { position: relative; width: 210px; height: 140px; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px $faint; cursor: pointer; touch-action: pan-y; }
+.gm-ripples b { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border: 2px solid $el; border-radius: 50%; pointer-events: none; }
+.gm-ripples .gm-seed { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: $el; pointer-events: none; scale: var(--grow, 1); transition: scale .1s linear; }
+/* Magnet Grid (visual.html) */
+.gm-magnet { display: grid; grid-template-columns: repeat(8, 1fr); place-items: center; width: 210px; height: 140px; padding: 14px; border-radius: 18px; cursor: crosshair; }
+.gm-magnet i { width: 7px; height: 7px; border-radius: 50%; background: $el; opacity: calc(.28 + var(--p, 0) * .72); transform: translate(var(--x, 0), var(--y, 0)) scale(calc(1 + var(--p, 0) * 1.5)); transition: transform .45s $gm_spring, opacity .3s; }
+/* Flip Coin (color.html) */
+.gm-coin-wrap { position: relative; display: grid; place-items: center; width: 120px; height: 150px; perspective: 500px; }
+.gm-coin { position: relative; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; transform-style: preserve-3d; cursor: pointer; }
+.gm-coin-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; backface-visibility: hidden; box-shadow: inset 0 0 0 4px rgba(0,0,0,.08), inset 0 -5px 10px rgba(0,0,0,.12); }
+.gm-coin-sun { background: #e09a2b; }
+.gm-coin-moon { background: #6b74c9; transform: rotateY(180deg); }
+.gm-coin-sun::before { width: 26px; height: 26px; content: ''; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+.gm-coin-moon::before { width: 28px; height: 28px; content: ''; border-radius: 50%; box-shadow: inset -8px 4px 0 0 #fff; opacity: .9; rotate: -20deg; }
+.gm-coin-shadow { position: absolute; bottom: 14px; width: 54px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.18); filter: blur(2px); }
 </style>
 <div class="sig-gm-grid">$cells</div>
 <script>
@@ -1235,13 +1635,14 @@ def _sig_guanmo_04(tok):
   var dlBar = q('.gm-bar', dlBtn);
   var dlStatus = q('#gm-dl-status');
   var dlLen = 81.7, dlFrame, dlTimer, dlProgress = 0;
+  window.__gmDlSpeed = 1;
   function dlReset() {
     cancelAnimationFrame(dlFrame); clearTimeout(dlTimer);
     dlBtn.dataset.state = 'idle'; dlBtn.removeAttribute('aria-label');
     dlBar.style.strokeDashoffset = dlLen;
   }
   function dlTick() {
-    dlProgress = Math.min(1, dlProgress + (dlProgress > .8 ? .006 : .004 + Math.random() * .016));
+    dlProgress = Math.min(1, dlProgress + (dlProgress > .8 ? .006 : .004 + Math.random() * .016) * (window.__gmDlSpeed || 1));
     dlBar.style.strokeDashoffset = dlLen * (1 - dlProgress);
     if (dlProgress < 1) { dlFrame = requestAnimationFrame(dlTick); return; }
     dlBtn.dataset.state = 'done';
@@ -1564,6 +1965,583 @@ def _sig_guanmo_04(tok):
     rocker.setAttribute('aria-checked', String(rocker.getAttribute('aria-checked') !== 'true'));
   });
 
+
+  /* Bloom Toggle (visual.html) */
+  var bloom = q('.gm-bloom');
+  var bloomStatus = q('#gm-bloom-status');
+  Array.from({ length: 6 }, function (_, index) {
+    var petal = document.createElement('i');
+    petal.style.cssText = '--r:' + (index * 60) + 'deg;--n:' + index;
+    bloom.appendChild(petal);
+  });
+  bloom.addEventListener('click', function () {
+    var open = bloom.getAttribute('aria-checked') !== 'true';
+    bloom.setAttribute('aria-checked', String(open));
+    bloomStatus.textContent = open ? 'Bloom open' : 'Bloom closed';
+  });
+
+  /* Merge Drops (visual.html) */
+  var dropPad = q('.gm-drops');
+  var dropSvg = q('svg', dropPad);
+  var dropSmall = q('.gm-small', dropPad);
+  var dropStatus = q('#gm-drops-status');
+  var dropHome = [150, 70];
+  var dropOrigin, dropUnits, dropKeyTimer, dropMerged;
+  var dropPos = GM.springValue(dropHome, function (v) {
+    dropSmall.setAttribute('cx', v[0].toFixed(1));
+    dropSmall.setAttribute('cy', v[1].toFixed(1));
+  }, GM.motionEnabled);
+  function dropToSvg(event) {
+    var point = new DOMPoint(event.clientX, event.clientY).matrixTransform(dropSvg.getScreenCTM().inverse());
+    return [point.x, point.y];
+  }
+  GM.bindDrag(dropPad, {
+    horizontal: true,
+    start: function (event) {
+      clearTimeout(dropKeyTimer);
+      dropPos.stop();
+      dropUnits = 1 / Math.abs(dropSvg.getScreenCTM().a);
+      var point = dropToSvg(event);
+      dropOrigin = point.map(function (value, axis) { return value - dropPos.value[axis]; });
+      dropMerged = false;
+    },
+    move: function (event) {
+      var xy = dropToSvg(event).map(function (value, axis) { return value - dropOrigin[axis]; });
+      dropPos.set([GM.rubberBand(xy[0], 18, 192, 16), GM.rubberBand(xy[1], 18, 122, 12)]);
+      var touching = Math.hypot(xy[0] - 75, xy[1] - 70) < 23;
+      if (touching && !dropMerged) {
+        GM.vibrateOnTouch(event);
+        dropStatus.textContent = 'Drops merged';
+      }
+      dropMerged = touching;
+    },
+    end: function (_event, v) { dropPos.to(dropHome, [v.vx * dropUnits * .3, v.vy * dropUnits * .3]); }
+  });
+  dropPad.addEventListener('keydown', function (event) {
+    var move = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[event.key];
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); dropPos.to(dropHome); return; }
+    if (!move) return;
+    event.preventDefault();
+    clearTimeout(dropKeyTimer);
+    var xy = dropPos.value;
+    dropPos.set([clamp(xy[0] + move[0], 18, 192), clamp(xy[1] + move[1], 18, 122)]);
+    dropKeyTimer = setTimeout(function () { dropPos.to(dropHome); }, 900);
+  });
+
+  /* Detent Dial (index.html) */
+  var dial = q('.gm-dial');
+  var dialKnob = q('.gm-dial-knob', dial);
+  var dialOut = q('.gm-dial-value', dial);
+  var dialTicks = q('.gm-dial-ticks', dial);
+  var dialStatus = q('#gm-dial-status');
+  var dialMin = 0, dialMax = 10, dialSweep = 135, dialStep = dialSweep * 2 / dialMax;
+  var dialAngleOf = function (value) { return -dialSweep + value * dialStep; };
+  var dialNormalize = function (value) { return clamp(Math.round(value), dialMin, dialMax); };
+  var dialValue = dialNormalize(Number(dialKnob.getAttribute('aria-valuenow')) || 0);
+  var dialDragAngle, dialOffset, dialPop;
+  Array.from({ length: dialMax + 1 }, function (_, index) {
+    var tick = document.createElement('i');
+    tick.style.setProperty('--a', dialAngleOf(index) + 'deg');
+    dialTicks.appendChild(tick);
+  });
+  var dialTickList = Array.from(dialTicks.children);
+  var dialPos = GM.springValue([dialAngleOf(dialValue)], function (v) {
+    dial.style.setProperty('--turn', v[0] + 'deg');
+  }, GM.motionEnabled);
+  function dialRender() {
+    dialOut.value = String(dialValue);
+    dialKnob.setAttribute('aria-valuenow', dialValue);
+    dialStatus.textContent = 'Dial value ' + dialValue;
+    dialTickList.forEach(function (tick, index) { tick.toggleAttribute('data-on', index <= dialValue); });
+  }
+  function dialSet(next, pointerTurn) {
+    var previous = dialValue;
+    dialValue = dialNormalize(next);
+    var detent = dialAngleOf(dialValue);
+    var turn = pointerTurn !== undefined && GM.motionEnabled() ? detent + (pointerTurn - detent) * .32 : detent;
+    if (pointerTurn === undefined) dialPos.to([turn]);
+    else dialPos.set([turn]);
+    if (previous === dialValue) return;
+    dialRender();
+    if (dialPop) dialPop.cancel();
+    if (GM.motionEnabled()) {
+      dialPop = dialOut.animate([
+        { transform: 'translateY(' + (dialValue > previous ? 7 : -7) + 'px)', opacity: .2 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1.2)' });
+      dialTickList[dialValue].animate([{ scale: '1 1.6' }, { scale: '1 1' }], { duration: 300, easing: 'ease-out' });
+    }
+  }
+  function dialPointerAngle(event) {
+    var box = dial.getBoundingClientRect();
+    var dx = event.clientX - (box.left + box.width / 2);
+    var dy = event.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) < box.width * .07) return dialDragAngle;
+    var angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+    return Math.abs(angle) > dialSweep ? (dialDragAngle < 0 ? -dialSweep : dialSweep) : angle;
+  }
+  GM.bindDrag(dialKnob, {
+    horizontal: true,
+    start: function (event) {
+      dialPos.stop();
+      dialDragAngle = dialPos.value[0];
+      dialOffset = dialPos.value[0] - dialPointerAngle(event);
+      dial.dataset.dragging = '';
+    },
+    move: function (event) {
+      var angle = dialPointerAngle(event);
+      dialDragAngle = angle;
+      var turn = GM.rubberBand(angle + dialOffset, -dialSweep, dialSweep, 22);
+      dialSet((turn + dialSweep) / dialStep, turn);
+    },
+    end: function () {
+      delete dial.dataset.dragging;
+      dialPos.to([dialAngleOf(dialValue)]);
+    }
+  });
+  dialKnob.addEventListener('keydown', function (event) {
+    var delta = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 2, PageDown: -2 }[event.key];
+    var next = delta === undefined ? null : dialValue + delta;
+    if (event.key === 'Home') next = dialMin;
+    if (event.key === 'End') next = dialMax;
+    if (next === null) return;
+    event.preventDefault();
+    dialSet(next);
+  });
+  dialPos.set(dialPos.value);
+  dialRender();
+
+  /* Pebble Rating (inputs.html) */
+  var pebWords = ['', 'Bad', 'Poor', 'Okay', 'Good', 'Great'];
+  var pebGroup = q('.gm-pebbles');
+  var pebWord = q('.gm-pebble-word', pebGroup);
+  pebGroup.addEventListener('change', function (event) {
+    var value = Number(event.target.value);
+    pebWord.textContent = value + ' / 5 · ' + pebWords[value];
+    if (!GM.motionEnabled()) return;
+    for (var index = 1; index <= value; index++) {
+      q('label[for="gm-pebble-' + index + '"]', pebGroup).animate(
+        [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-7px) scale(1.12, .9)' }, { transform: 'none' }],
+        { duration: 380, delay: (index - 1) * 45, easing: 'cubic-bezier(.3,.7,.4,1.4)' });
+    }
+  });
+
+  /* Ripple Pad (visual.html) */
+  var ripples = q('.gm-ripples');
+  var rippleHold = null;
+  function rippleDrop(x, y, strength) {
+    if (!GM.motionEnabled()) return;
+    for (var ring = 0; ring < 3; ring++) {
+      (function (ring) {
+        var wave = document.createElement('b');
+        var size = 40 + strength * 150;
+        wave.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--d:' + size + 'px';
+        ripples.appendChild(wave);
+        wave.animate(
+          [{ scale: .05, opacity: .9 }, { scale: 1, opacity: 0 }],
+          { duration: 900 + strength * 600, delay: ring * 140, easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'backwards' }
+        ).onfinish = function () { wave.remove(); };
+      })(ring);
+    }
+  }
+  function rippleLocal(event) {
+    var box = ripples.getBoundingClientRect();
+    var scale = box.width / ripples.offsetWidth || 1;
+    return [(event.clientX - box.left) / scale, (event.clientY - box.top) / scale];
+  }
+  GM.bindDrag(ripples, {
+    start: function (event) {
+      var xy = rippleLocal(event);
+      var seed = document.createElement('span');
+      seed.className = 'gm-seed';
+      seed.style.cssText = 'left:' + xy[0] + 'px;top:' + xy[1] + 'px';
+      ripples.appendChild(seed);
+      rippleHold = { x: xy[0], y: xy[1], start: performance.now(), seed: seed, frame: 0 };
+      (function grow() {
+        if (!GM.motionEnabled()) return;
+        seed.style.setProperty('--grow', 1 + Math.min(1, (performance.now() - rippleHold.start) / 1200) * 2.4);
+        rippleHold.frame = requestAnimationFrame(grow);
+      })();
+    },
+    end: function (_event, v) {
+      cancelAnimationFrame(rippleHold.frame);
+      rippleHold.seed.remove();
+      if (v.released) rippleDrop(rippleHold.x, rippleHold.y, Math.min(1, (performance.now() - rippleHold.start) / 1200));
+      rippleHold = null;
+    }
+  });
+  ripples.addEventListener('keydown', function (event) {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    rippleDrop(ripples.offsetWidth / 2, ripples.offsetHeight / 2, event.repeat ? 0 : .5);
+  });
+
+  /* Leaf Tabs (index.html) */
+  var leafTabs = q('.gm-tabs');
+  var leafLeaf = q('.gm-tab-leaf', leafTabs);
+  var leafPanel = q('#gm-leaf-panel');
+  var leafBtns = qa('[role="tab"]', leafTabs);
+  var leafData = [
+    [2, 4, 3, 6, 5, 3, 4],
+    [5, 7, 6, 8, 7, 9, 6],
+    [3, 5, 8, 6, 9, 7, 10],
+    [4, 6, 5, 7, 8, 9, 10]
+  ];
+  var leafNames = ['Daily trend', 'Weekly trend', 'Monthly trend', 'Yearly trend'];
+  var leafIndex = 1, leafFlip;
+  Array.from({ length: 7 }, function (_, bar) {
+    var item = document.createElement('i');
+    item.style.setProperty('--i', bar);
+    leafPanel.appendChild(item);
+  });
+  var leafBars = Array.from(leafPanel.children);
+  function leafPaint() {
+    var series = leafData[leafIndex], peak = Math.max.apply(null, series);
+    leafBars.forEach(function (bar, position) {
+      bar.style.setProperty('--h', Math.round(series[position] / 10 * 56) + 'px');
+      bar.style.setProperty('--tone', series[position] === peak ? 1 : 0.3 + series[position] * 0.04);
+    });
+    leafPanel.setAttribute('aria-label', leafNames[leafIndex]);
+  }
+  function leafSelect(next, focus) {
+    if (next === leafIndex) return;
+    var width = leafBtns[0].offsetWidth;
+    var from = leafIndex * width, to = next * width;
+    var turn = next > leafIndex ? -180 : 180;
+    leafBtns.forEach(function (button, position) {
+      button.setAttribute('aria-selected', String(position === next));
+      button.tabIndex = position === next ? 0 : -1;
+    });
+    if (focus) leafBtns[next].focus();
+    leafIndex = next;
+    leafLeaf.style.setProperty('--index', next);
+    if (leafFlip) leafFlip.cancel();
+    if (GM.motionEnabled()) {
+      leafFlip = leafLeaf.animate([
+        { transform: 'translateX(' + from + 'px) rotateY(0deg)', filter: 'brightness(1)' },
+        { transform: 'translateX(' + ((from + to) / 2) + 'px) translateZ(14px) rotateY(' + (turn / 2) + 'deg) scaleY(1.08)', filter: 'brightness(.82)', offset: .5 },
+        { transform: 'translateX(' + to + 'px) rotateY(' + turn + 'deg)', filter: 'brightness(1)' }
+      ], { duration: 460, easing: 'cubic-bezier(.45,.05,.25,1)' });
+    }
+    leafPaint();
+  }
+  leafTabs.addEventListener('click', function (event) {
+    var button = event.target.closest('[role="tab"]');
+    if (button) leafSelect(leafBtns.indexOf(button));
+  });
+  leafTabs.addEventListener('keydown', function (event) {
+    var last = leafBtns.length - 1;
+    var next = { ArrowRight: leafIndex + 1, ArrowLeft: leafIndex - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    leafSelect((next + leafBtns.length) % leafBtns.length, true);
+  });
+  leafLeaf.style.setProperty('--index', leafIndex);
+  leafPaint();
+
+  /* Bell Toggle (actions.html) */
+  var bellBtn = q('.gm-bell');
+  var bellState = q('.gm-bell-state');
+  bellBtn.addEventListener('click', function () {
+    var on = bellBtn.getAttribute('aria-pressed') !== 'true';
+    bellBtn.setAttribute('aria-pressed', String(on));
+    bellBtn.setAttribute('aria-label', on ? 'Bell toggle, notifications on' : 'Bell toggle, notifications off');
+    bellState.textContent = on ? 'Notifications on' : 'Notifications off';
+    if (!on || !GM.motionEnabled()) return;
+    var swing = [0, 18, -15, 11, -7, 3, 0].map(function (deg) { return { rotate: deg + 'deg' }; });
+    q('.gm-bell-body', bellBtn).animate(swing, { duration: 760, easing: 'ease-out' });
+    q('.gm-bell-clapper', bellBtn).animate(swing.map(function (frame) {
+      var deg = parseFloat(frame.rotate);
+      return { rotate: (-deg * 1.4) + 'deg', translate: (deg * .08) + 'px 0' };
+    }), { duration: 760, delay: 40, easing: 'ease-out' });
+  });
+
+  /* Ink Switch (index.html) */
+  var inkBtn = q('.gm-ink');
+  var inkFill = q('.gm-ink-fill', inkBtn);
+  var inkKnob = q('.gm-ink-knob', inkBtn);
+  var inkSplash = qa('.gm-ink-splash i', inkBtn);
+  var inkStatus = q('#gm-ink-status');
+  var inkMotions = [];
+  function inkCancel() {
+    inkMotions.forEach(function (motion) { motion.cancel(); });
+    inkMotions = [];
+  }
+  inkBtn.addEventListener('click', function () {
+    var on = inkBtn.getAttribute('aria-checked') !== 'true';
+    inkBtn.setAttribute('aria-checked', String(on));
+    inkStatus.textContent = on ? 'Ink switch on' : 'Ink switch off';
+    inkCancel();
+    if (!GM.motionEnabled()) return;
+    inkMotions.push(inkKnob.animate([
+      { scale: '1 1' },
+      { scale: '1.3 .84', offset: .32 },
+      { scale: '.94 1.06', offset: .68 },
+      { scale: '1 1' }
+    ], { duration: 520, easing: 'cubic-bezier(.3,.7,.4,1)' }));
+    if (on) {
+      inkMotions.push(inkFill.animate([
+        { clipPath: 'circle(0px at 23px 50%)' },
+        { clipPath: 'circle(14px at 23px 50%)', offset: .18 },
+        { clipPath: 'circle(80px at 23px 50%)' }
+      ], { duration: 640, easing: 'cubic-bezier(.2,.75,.25,1)' }));
+      inkSplash.forEach(function (drop, index) {
+        var angle = (-60 + index * 60) * Math.PI / 180;
+        var x = Math.cos(angle) * (22 + index * 4), y = Math.sin(angle) * 14;
+        inkMotions.push(drop.animate([
+          { opacity: 1, transform: 'translate(0, 0) scale(1)' },
+          { opacity: 1, transform: 'translate(' + x + 'px, ' + y + 'px) scale(.9)', offset: .55 },
+          { opacity: 0, transform: 'translate(' + (x * 1.25) + 'px, ' + (y * 1.25) + 'px) scale(0)' }
+        ], { duration: 460, delay: 40 + index * 30, easing: 'cubic-bezier(.2,.8,.3,1)' }));
+      });
+    } else {
+      inkMotions.push(inkFill.animate([
+        { clipPath: 'circle(80px at 61px 50%)' },
+        { clipPath: 'circle(18px at 61px 50%)', offset: .7 },
+        { clipPath: 'circle(0px at 61px 50%)' }
+      ], { duration: 460, easing: 'cubic-bezier(.5,0,.3,1)' }));
+    }
+  });
+
+  /* Scrub Wave (gestures.html) */
+  var waveBars = q('.gm-wave-bars');
+  var wavePlay = q('.gm-wave-play');
+  var waveHeights = [12, 20, 30, 18, 38, 44, 26, 16, 34, 40, 22, 14, 28, 42, 36, 20, 12, 24, 38, 30, 18, 26, 44, 32, 16, 22, 34, 20, 14, 10];
+  var waveItems = waveHeights.map(function (h) {
+    var bar = document.createElement('i');
+    bar.style.setProperty('--h', h + 'px');
+    return waveBars.appendChild(bar);
+  });
+  var waveValue = 35, waveFrame = 0, waveBox;
+  var wavePos = GM.springValue([waveValue], function (v) { waveSet(v[0]); }, GM.motionEnabled);
+  function waveSet(next) {
+    waveValue = clamp(next, 0, 100);
+    var lit = Math.round(waveValue / 100 * waveItems.length);
+    waveItems.forEach(function (bar, index) { bar.toggleAttribute('data-on', index < lit); });
+    waveBars.setAttribute('aria-valuenow', Math.round(waveValue));
+    waveBars.setAttribute('aria-valuetext', Math.round(waveValue) + ' percent');
+  }
+  function waveStop() {
+    cancelAnimationFrame(waveFrame);
+    waveFrame = 0;
+    wavePlay.setAttribute('aria-pressed', 'false');
+    wavePlay.setAttribute('aria-label', 'Play');
+  }
+  function waveRun(last) {
+    waveFrame = requestAnimationFrame(function (now) {
+      if (!GM.motionEnabled()) return waveStop();
+      waveSet(waveValue + (now - last) / 60);
+      if (waveValue >= 100) { waveSet(0); return waveStop(); }
+      waveRun(now);
+    });
+  }
+  wavePlay.addEventListener('click', function () {
+    if (waveFrame) return waveStop();
+    wavePos.stop();
+    wavePlay.setAttribute('aria-pressed', 'true');
+    wavePlay.setAttribute('aria-label', 'Pause');
+    waveRun(performance.now());
+  });
+  function waveFromPointer(event) {
+    wavePos.set([(event.clientX - waveBox.left) / waveBox.width * 100]);
+  }
+  GM.bindDrag(waveBars, {
+    horizontal: true,
+    start: function (event) {
+      if (waveFrame) waveStop();
+      wavePos.stop();
+      waveBox = waveBars.getBoundingClientRect();
+      waveFromPointer(event);
+    },
+    move: waveFromPointer,
+    end: function (_event, v) {
+      var velocity = v.vx / waveBox.width * 100;
+      wavePos.to([clamp(waveValue + (v.released ? velocity * .07 : 0), 0, 100)], [velocity * .3]);
+    }
+  });
+  waveBars.addEventListener('keydown', function (event) {
+    var delta = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[event.key];
+    if (event.key === 'Home') waveSet(0);
+    else if (event.key === 'End') waveSet(100);
+    else if (delta !== undefined) waveSet(waveValue + delta);
+    else return;
+    event.preventDefault();
+    wavePos.stop();
+  });
+  waveSet(waveValue);
+
+  /* Tide Progress (index.html) */
+  var tideBtn = q('.gm-tide');
+  var tideCanvas = q('canvas', tideBtn);
+  var tideCtx = tideCanvas.getContext('2d');
+  var tideStatus = q('#gm-tide-status');
+  var tideTarget = .4, tideLevel = .4, tideVel = 0, tideSlosh = .02, tidePhase = 0;
+  var tideColors = { accent: '$el', onAccent: '$bg', ink: '$el', soft: '$faint' };
+  var tideFrame = 0, tideLast = 0, tideSize = 0, tideRatio = 1;
+  function tideResize() {
+    tideRatio = Math.min(window.devicePixelRatio || 1, 2);
+    tideSize = tideBtn.clientWidth;
+    tideCanvas.width = Math.round(tideSize * tideRatio);
+    tideCanvas.height = Math.round(tideSize * tideRatio);
+    tideDraw();
+  }
+  function tideSurface(offset, amplitude, tilt) {
+    var base = tideSize * (1 - tideLevel);
+    tideCtx.beginPath();
+    tideCtx.moveTo(0, tideSize);
+    for (var x = 0; x <= tideSize; x += 2) {
+      var t = x / tideSize;
+      tideCtx.lineTo(x, base + Math.sin(t * Math.PI * 2.2 + tidePhase + offset) * amplitude * tideSize + (t - .5) * tilt * tideSize);
+    }
+    tideCtx.lineTo(tideSize, tideSize);
+    tideCtx.closePath();
+  }
+  function tideLabel(color) {
+    tideCtx.fillStyle = color;
+    tideCtx.font = '650 ' + Math.round(tideSize * .2) + 'px system-ui, sans-serif';
+    tideCtx.textAlign = 'center';
+    tideCtx.textBaseline = 'middle';
+    tideCtx.fillText(Math.round(tideLevel * 100) + '%', tideSize / 2, tideSize / 2 + 1);
+  }
+  function tideDraw() {
+    if (!tideSize) return;
+    tideCtx.setTransform(tideRatio, 0, 0, tideRatio, 0, 0);
+    tideCtx.clearRect(0, 0, tideSize, tideSize);
+    var amplitude = tideLevel <= .002 || tideLevel >= .998 ? 0 : tideSlosh;
+    var tilt = clamp(tideVel * .5, -.25, .25);
+    tideSurface(1.6, amplitude * .8, -tilt * .6);
+    tideCtx.fillStyle = tideColors.soft;
+    tideCtx.fill();
+    tideLabel(tideColors.ink);
+    tideCtx.save();
+    tideSurface(0, amplitude, tilt);
+    tideCtx.fillStyle = tideColors.accent;
+    tideCtx.fill();
+    tideCtx.clip();
+    tideLabel(tideColors.onAccent);
+    tideCtx.restore();
+  }
+  function tideStep(now) {
+    var dt = Math.min(.034, (now - tideLast) / 1000 || .016);
+    tideLast = now;
+    var acceleration = 46 * (tideTarget - tideLevel) - 10.5 * tideVel;
+    tideVel += acceleration * dt;
+    tideLevel = clamp(tideLevel + tideVel * dt, 0, 1);
+    tideSlosh += (.016 + Math.min(.09, Math.abs(tideVel) * .22) - tideSlosh) * Math.min(1, dt * 3.2);
+    tidePhase += dt * (2.2 + Math.abs(tideVel) * 6);
+    tideDraw();
+    tideFrame = requestAnimationFrame(tideStep);
+  }
+  function tideSync() {
+    cancelAnimationFrame(tideFrame);
+    tideFrame = 0;
+    if (GM.motionEnabled() && !document.hidden) {
+      tideLast = performance.now();
+      tideFrame = requestAnimationFrame(tideStep);
+    } else {
+      tideLevel = tideTarget;
+      tideVel = 0;
+      tideSlosh = .016;
+      tideDraw();
+    }
+    tideBtn.setAttribute('aria-label', 'Tide Progress ' + Math.round(tideTarget * 100) + '%');
+  }
+  tideBtn.addEventListener('click', function () {
+    tideTarget = tideTarget >= .999 ? 0 : Math.min(1, Math.round((tideTarget + .25) * 4) / 4);
+    tideSlosh = Math.min(.1, tideSlosh + .03);
+    tideStatus.textContent = 'Tide Progress ' + Math.round(tideTarget * 100) + '%';
+    if (!tideFrame) tideSync();
+    tideBtn.setAttribute('aria-label', 'Tide Progress ' + Math.round(tideTarget * 100) + '%');
+  });
+  new ResizeObserver(tideResize).observe(tideBtn);
+  document.addEventListener('visibilitychange', tideSync);
+  tideResize();
+  tideSync();
+
+  /* Magnet Grid (visual.html) */
+  var magnet = q('.gm-magnet');
+  var dots = Array.from({ length: 40 }, function () { return magnet.appendChild(document.createElement('i')); });
+  var magCursor, magCenters, magWidth, magHeight, magFrame = 0, magPoint;
+  function magAttract(x, y) {
+    if (magnet.offsetWidth !== magWidth || magnet.offsetHeight !== magHeight) {
+      magWidth = magnet.offsetWidth;
+      magHeight = magnet.offsetHeight;
+      magCenters = dots.map(function (dot) { return [dot.offsetLeft + dot.offsetWidth / 2, dot.offsetTop + dot.offsetHeight / 2]; });
+    }
+    dots.forEach(function (dot, index) {
+      var c = magCenters[index];
+      var dx = x - c[0], dy = y - c[1];
+      var distance = Math.hypot(dx, dy);
+      var pull = Math.max(0, 1 - distance / 80);
+      dot.style.setProperty('--x', (dx / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--y', (dy / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--p', pull.toFixed(3));
+    });
+  }
+  function magRelease() {
+    cancelAnimationFrame(magFrame);
+    magFrame = 0;
+    magCursor = null;
+    dots.forEach(function (dot) {
+      dot.style.setProperty('--x', '0px');
+      dot.style.setProperty('--y', '0px');
+      dot.style.setProperty('--p', 0);
+    });
+  }
+  function magFollow(event) {
+    var box = magnet.getBoundingClientRect();
+    var scale = box.width / magnet.offsetWidth || 1;
+    magCursor = { x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale };
+    magAttract(magCursor.x, magCursor.y);
+  }
+  magnet.addEventListener('pointermove', function (event) {
+    magPoint = event;
+    if (!magFrame) magFrame = requestAnimationFrame(function () { magFrame = 0; magFollow(magPoint); });
+  }, { passive: true });
+  magnet.addEventListener('pointerdown', function (event) {
+    if (event.isPrimary && event.button === 0) magFollow(event);
+  });
+  magnet.addEventListener('pointerleave', magRelease);
+  magnet.addEventListener('blur', magRelease);
+  magnet.addEventListener('keydown', function (event) {
+    var move = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    magCursor = magCursor || { x: magnet.offsetWidth / 2, y: magnet.offsetHeight / 2 };
+    magCursor.x = clamp(magCursor.x + move[0], 0, magnet.offsetWidth);
+    magCursor.y = clamp(magCursor.y + move[1], 0, magnet.offsetHeight);
+    magAttract(magCursor.x, magCursor.y);
+  });
+  /* Flip Coin (color.html) */
+  var coin = q('.gm-coin');
+  var coinShadow = q('.gm-coin-shadow');
+  var coinSide = 0, coinBusy = false;
+  coin.addEventListener('click', function () {
+    if (coinBusy) return;
+    var next = Math.random() < .5 ? 0 : 1;
+    var turns = 4 + next - coinSide + (Math.random() < .5 ? 2 : 0);
+    var from = coinSide * 180, to = from + turns * 180;
+    coinSide = next;
+    coin.setAttribute('aria-label', 'Flip coin, showing ' + (coinSide ? 'moon' : 'sun'));
+    if (!GM.motionEnabled()) { coin.style.transform = 'rotateY(' + to + 'deg)'; return; }
+    coinBusy = true;
+    var toss = coin.animate([
+      { transform: 'translateY(0) rotateY(' + from + 'deg)' },
+      { transform: 'translateY(-58px) rotateY(' + ((from + to) / 2) + 'deg)', easing: 'cubic-bezier(.2,.6,.4,1)' },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)', easing: 'cubic-bezier(.6,0,.8,.4)' },
+      { transform: 'translateY(-6px) rotateY(' + to + 'deg)', offset: .9 },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)' }
+    ], { duration: 900, fill: 'forwards' });
+    coinShadow.animate(
+      [{ scale: '1', opacity: 1 }, { scale: '.5', opacity: .4 }, { scale: '1', opacity: 1 }],
+      { duration: 820 });
+    toss.onfinish = function () {
+      coin.style.transform = 'rotateY(' + (to % 360) + 'deg)';
+      toss.cancel();
+      coinBusy = false;
+    };
+  });
+
   /* Opening beats: the ring fills and the plane flies on load, the
      domino topples once, then everything rests for the user. */
   setTimeout(function () { dlBtn.click(); }, 400);
@@ -1577,9 +2555,10 @@ def _sig_guanmo_04(tok):
         gm_press=GM_PRESS_EASE, gm_return=GM_RETURN_EASE,
         cells="".join(cells))
     return _sig_gm_wrap(
-        "twelve micro-interactions from episode 04",
-        "Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch. Bookmark is a video-frame approximation; Gooey Tab Bar, Card Fan, Worm Dots and Dot Revolve have no repo implementation and are not here.",
+        "twenty-four micro-interactions from episode 04",
+        "Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch, Bloom Toggle, Merge Drops, Detent Dial, Pebble Rating, Ripple Pad, Leaf Tabs, Bell Toggle, Ink Switch, Scrub Wave, Tide Progress, Magnet Grid, Flip Coin. Bookmark is a video-frame approximation; the remaining video-only cells have no repo implementation and are not here.",
         inner, tok)
+
 
 def _sig_guanmo_05(tok):
     el = tok["element"]
@@ -1590,9 +2569,14 @@ def _sig_guanmo_05(tok):
     tcol = tok["text_on_card"]
     cells = []
 
-    def cell(title, caption, widget, delay):
+    def cell(title, caption, widget, delay, io=False, cell_id=None):
+        attrs = ''
+        if cell_id:
+            attrs += f' id="{cell_id}"'
+        if io:
+            attrs += ' data-io=""'
         cells.append(
-            f'<div class="gm-cell" style="animation-delay: {delay}s">'
+            f'<div class="gm-cell"{attrs} style="animation-delay: {delay}s">'
             f'<div class="gm-stage">{widget}</div>'
             f'<div class="gm-cap"><h3>{title}</h3><p>{caption}</p></div></div>')
 
@@ -1600,16 +2584,16 @@ def _sig_guanmo_05(tok):
     cell("Pull Cord Lamp", "Pull down", """<div class="gm-lamp">
       <span class="gm-lamp-light" aria-hidden="true"></span><span class="gm-lamp-shade" aria-hidden="true"></span><span class="gm-lamp-bulb" aria-hidden="true"></span><span class="gm-lamp-cord" aria-hidden="true"></span>
       <button class="gm-lamp-bead" type="button" role="switch" aria-checked="false" aria-label="Pull cord lamp"></button>
-    </div>""", 0.4)
+    </div>""", 0)
 
     # 2. Magnet Grid (visual.html, verbatim logic)
-    cell("Magnet Grid", "Move the pointer", """<div class="gm-magnet" tabindex="0" role="img" aria-label="Magnet grid: move the pointer or use the arrow keys and the dots gather toward it"></div>""", 0.48)
+    cell("Magnet Grid", "Move the pointer", """<div class="gm-magnet" tabindex="0" role="img" aria-label="Magnet grid: move the pointer or use the arrow keys and the dots gather toward it"></div>""", 0.2)
 
     # 3. Hue Orbit (color.html, verbatim logic)
-    cell("Hue Orbit", "Circle to pick", """<div class="gm-hue" role="slider" tabindex="0" aria-label="Hue orbit" aria-valuemin="0" aria-valuemax="330" aria-valuenow="270" style="--hue:270"><span class="gm-hue-core"></span></div>""", 0.56)
+    cell("Hue Orbit", "Circle to pick", """<div class="gm-hue" role="slider" tabindex="0" aria-label="Hue orbit" aria-valuemin="0" aria-valuemax="330" aria-valuenow="270" style="--hue:270"><span class="gm-hue-core"></span></div>""", 0.4, io=True, cell_id="gm-cell-hue")
 
     # 4. Breath Orb (gestures.html, verbatim)
-    cell("Breath Orb", "Breathe along", """<button class="gm-orb" type="button" aria-pressed="false" aria-label="Pause breathing"><span class="gm-ring gm-ring-2"></span><span class="gm-ring"></span><span class="gm-core"></span></button>""", 0.64)
+    cell("Breath Orb", "Breathe along", """<button class="gm-orb" type="button" aria-pressed="false" aria-label="Pause breathing"><span class="gm-ring gm-ring-2"></span><span class="gm-ring"></span><span class="gm-core"></span></button>""", 0, io=True, cell_id="gm-cell-orb")
 
     # 5. Hold to Confirm (index.html, verbatim logic)
     cell("Hold to Confirm", "Hold to delete", """<div class="gm-hold-wrap">
@@ -1619,19 +2603,85 @@ def _sig_guanmo_05(tok):
         <svg class="gm-hold-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
       </button>
       <p class="gm-hold-hint" id="gm-hold-status" aria-live="polite"></p>
-    </div>""", 0.72)
+    </div>""", 0.2)
 
     # 6. Flip Coin (color.html, verbatim logic)
     cell("Flip Coin", "Tap to flip", """<div class="gm-coin-wrap">
       <span class="gm-coin-shadow" aria-hidden="true"></span>
       <button class="gm-coin" type="button" aria-label="Flip coin, showing sun"><span class="gm-coin-face gm-coin-sun"></span><span class="gm-coin-face gm-coin-moon"></span></button>
-    </div>""", 0.8)
+    </div>""", 0.4)
 
     # 7. Ripple Pad (visual.html, verbatim logic)
-    cell("Ripple Pad", "Tap or hold", """<div class="gm-ripples" tabindex="0" role="button" aria-label="Ripple pad: tap to make ripples; hold longer for bigger ones"></div>""", 0.88)
+    cell("Ripple Pad", "Tap or hold", """<div class="gm-ripples" tabindex="0" role="button" aria-label="Ripple pad: tap to make ripples; hold longer for bigger ones"></div>""", 0)
 
     # 8. Bloom Toggle (visual.html, verbatim logic)
-    cell("Bloom Toggle", "Tap to bloom", """<button class="gm-bloom" type="button" role="switch" aria-checked="false" aria-label="Bloom toggle"></button>""", 0.96)
+    cell("Bloom Toggle", "Tap to bloom", """<button class="gm-bloom" type="button" role="switch" aria-checked="false" aria-label="Bloom toggle"></button>""", 0.2)
+
+
+    # 9. Jelly (visual.html, press-wobble variant of the ep04 Jelly Cube)
+    cell("Jelly", "Press to wobble", """<button class="gm-jelly" type="button" aria-label="Jelly: drag or use arrow keys, press to wobble">
+      <span class="gm-jelly-cube"><span class="gm-jelly-surface"></span></span>
+    </button>""", 0.4)
+
+    # 10. Chip Input (inputs.html, verbatim logic)
+    cell("Chip Input", "Press Enter", """<div class="gm-chips" role="group" aria-label="Chip input">
+      <input type="text" placeholder="Press Enter" aria-label="New tag" enterkeyhint="done" maxlength="8">
+    </div><span class="sr-only" id="gm-chips-status" aria-live="polite"></span>""", 0)
+
+    # 11. Pull to Refresh (gestures.html, verbatim logic)
+    cell("Pull to Refresh", "Drag down", """<div class="gm-pull" tabindex="0" role="button" aria-label="Pull to refresh">
+      <svg class="gm-pull-spin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>
+      <div class="gm-pull-list" aria-hidden="true"></div>
+      <span class="sr-only" id="gm-pull-status" aria-live="polite"></span>
+    </div>""", 0.2)
+
+    # 12. Copy Button (actions.html, verbatim logic)
+    cell("Copy Button", "Tap to copy", """<button class="gm-copy" type="button">
+      <span class="gm-copy-icon" aria-hidden="true"><svg class="gm-copy-clip" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="10" height="10" rx="2.5"/><path d="M13.5 6.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v7A1.5 1.5 0 0 0 5 13.5h1.5"/></svg><svg class="gm-copy-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg></span>
+      <span class="gm-copy-swap"><span>Copy link</span><span aria-hidden="true">Copied</span></span>
+    </button><span class="sr-only" id="gm-copy-status" aria-live="polite"></span>""", 0.4)
+
+    # 13. Plan Picker (inputs.html, verbatim logic)
+    cell("Plan Picker", "Pick a plan", """<fieldset class="gm-plans"><legend class="sr-only">Choose a plan</legend>
+      <span class="gm-plan-ring" aria-hidden="true"></span>
+      <label><input type="radio" name="gm-plan" value="basic"><b>Basic</b><small>Free</small></label>
+      <label><input type="radio" name="gm-plan" value="pro" checked><b>Pro</b><small>$4/mo</small></label>
+      <label><input type="radio" name="gm-plan" value="team"><b>Team</b><small>$12/mo</small></label>
+    </fieldset>""", 0)
+
+    # 14. Notch Slider (inputs.html, verbatim logic)
+    cell("Notch Slider", "Drag to size", """<div class="gm-notch" style="--v:2">
+      <div class="gm-notch-labels" aria-hidden="true"><span>XS</span><span>S</span><span data-on>M</span><span>L</span><span>XL</span></div>
+      <input type="range" min="0" max="4" step="1" value="2" aria-label="Notch slider" aria-valuetext="M">
+      <div class="gm-notch-track" aria-hidden="true"><span class="gm-notch-fill"></span><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i><span class="gm-notch-thumb"></span></div>
+    </div>""", 0.2)
+
+    # 15. Code Shake (actions.html, verbatim logic)
+    cell("Code Shake", "Shakes when wrong", """<div class="gm-code">
+      <div class="gm-code-boxes" role="group" aria-label="Verification code" aria-describedby="gm-code-hint">
+        <input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Digit 4">
+      </div>
+      <p class="gm-code-hint" id="gm-code-hint" aria-live="polite">Try 2468</p>
+    </div>""", 0.4)
+
+    # 16. Strength Meter (inputs.html, verbatim logic)
+    cell("Strength Meter", "Type to test", """<div class="gm-secret">
+      <div class="gm-secret-field">
+        <input type="password" value="moments" aria-label="Password" aria-describedby="gm-secret-note" autocomplete="new-password" spellcheck="false">
+        <button class="gm-secret-eye" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="gm-secret-lid" d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10Z"/><circle class="gm-secret-lid" cx="10" cy="10" r="2.4"/><path class="gm-secret-slash" d="M3.5 3.5l13 13"/></svg></button>
+      </div>
+      <div class="gm-secret-meter" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i></div>
+      <p class="gm-secret-note" id="gm-secret-note" aria-live="polite"><span>Strength</span><strong>Fair</strong></p>
+    </div>""", 0)
+
+    # 17. Step Track (gestures.html, verbatim logic)
+    cell("Step Track", "Step through", """<div class="gm-steps">
+      <div class="gm-steps-track" role="progressbar" tabindex="0" aria-label="Step track" aria-valuemin="1" aria-valuemax="4" aria-valuenow="2" style="--f:.333"><span class="gm-steps-line"></span><i data-on></i><i data-on></i><i></i><i></i></div>
+      <div class="gm-steps-nav"><button type="button" data-step="-1" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button><button type="button" data-step="1" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button></div>
+    </div>""", 0.2)
 
     inner = Template("""$physics
 <style>
@@ -1663,8 +2713,8 @@ def _sig_guanmo_05(tok):
 .gm-hue i[data-on] { --s: 1.45; box-shadow: 0 0 0 3px $card, 0 0 0 4.5px oklch(.72 .15 var(--h)); }
 .gm-hue-core { position: absolute; inset: 40px; border-radius: 50%; background: oklch(.72 .15 var(--hue)); box-shadow: 0 10px 28px -6px oklch(.6 .17 var(--hue) / .7); transition: background .25s, box-shadow .25s; }
 /* Breath Orb (gestures.html) */
-.gm-orb { position: relative; display: grid; place-items: center; width: 130px; height: 130px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.gm-orb span { position: absolute; inset: 0; border-radius: 50%; animation: gm-orb-breathe 8s ease-in-out infinite; }
+.gm-orb { position: relative; display: grid; place-items: center; width: var(--orb-size, 130px); height: var(--orb-size, 130px); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gm-orb span { position: absolute; inset: 0; border-radius: 50%; animation: gm-orb-breathe var(--orb-dur, 8s) ease-in-out infinite; }
 .gm-orb .gm-core { inset: 24%; background: $el; }
 .gm-orb .gm-ring { border: 1.5px solid rgba(255,255,255,.35); animation-delay: -.25s; }
 .gm-orb .gm-ring-2 { inset: -6%; border-color: rgba(255,255,255,.15); animation-delay: -.5s; }
@@ -1704,6 +2754,116 @@ def _sig_guanmo_05(tok):
 .gm-bloom::after { position: absolute; inset: 41px; content: ''; border-radius: 50%; background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: scale .45s $gm_spring, background .3s; }
 .gm-bloom[aria-checked="true"]::after { background: $bg; scale: .8; }
 .gm-bloom:hover::after { scale: 1.08; }
+/* Jelly Cube */
+.gm-jelly { display: grid; place-items: center; width: 210px; height: 140px; padding: 0; border: 0; background: none; cursor: grab; }
+.gm-jelly[data-drag] { cursor: grabbing; }
+.gm-jelly[data-drag] .gm-jelly-cube { scale: .96; }
+.gm-jelly-cube { width: 62px; height: 62px; will-change: transform; transition: scale 45ms $gm_press; }
+.gm-jelly-surface { display: block; width: 100%; height: 100%; border-radius: 18px; background: linear-gradient(145deg, $el, $el); box-shadow: inset 0 -6px 12px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transform: rotate(var(--angle, 0deg)) scale(calc(1 + var(--stretch, 0)), calc(1 - var(--stretch, 0) * .6)) rotate(calc(-1 * var(--angle, 0deg))); }
+.gm-jelly-surface::after { display: block; width: 18px; height: 9px; margin: 11px 0 0 12px; content: ''; border-radius: 50%; background: rgba(0,0,0,.25); rotate: -18deg; }
+
+/* Chip Input (inputs.html) */
+.gm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 200px; min-height: 46px; padding: 7px; border: 1px solid $faint; border-radius: 13px; background: $card; cursor: text; transition: border-color .25s, box-shadow .25s; }
+.gm-chips:focus-within { border-color: $el; box-shadow: 0 0 0 4px $faint; }
+.gm-chip { display: inline-flex; align-items: center; gap: 3px; height: 28px; padding: 0 4px 0 10px; border-radius: 8px; background: $faint; color: $el; font-size: 13px; font-weight: 560; white-space: nowrap; animation: gm-chip-in .38s $gm_spring; }
+.gm-chip button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font-size: 15px; line-height: 1; opacity: .7; cursor: pointer; }
+.gm-chip button:hover { opacity: 1; background: rgba(255,255,255,.07); }
+.gm-chips input { flex: 1; min-width: 64px; height: 28px; padding: 0 4px; border: 0; outline: 0; background: none; font-size: 14px; color: $el; }
+.gm-chips input::placeholder { color: $dim; }
+@keyframes gm-chip-in { from { scale: .6; opacity: 0; } }
+/* Pull to Refresh (gestures.html) */
+.gm-pull { position: relative; width: 196px; height: 138px; border-radius: 16px; background: $card; box-shadow: inset 0 0 0 1px $faint; overflow: hidden; cursor: grab; touch-action: pan-x; }
+.gm-pull-spin { position: absolute; top: 10px; left: 50%; width: 22px; height: 22px; margin-left: -11px; opacity: var(--o, 0); rotate: calc(var(--p, 0) * 270deg); }
+.gm-pull-spin circle { fill: none; stroke: $el; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 50; stroke-dashoffset: calc(50 - var(--p, 0) * 38); }
+.gm-pull[data-state="loading"] .gm-pull-spin { opacity: 1; animation: gm-pull-spin .7s linear infinite; }
+@keyframes gm-pull-spin { to { rotate: 1turn; } }
+.gm-pull-list { display: grid; gap: 8px; padding: 14px; transform: translateY(calc(var(--y, 0) * 1px)); transition: scale 130ms $gm_return; }
+.gm-pull[data-drag] .gm-pull-list { scale: .96; }
+.gm-pull-row { display: grid; grid-template-columns: 20px 1fr; align-items: center; gap: 8px; }
+.gm-pull-row b { width: 20px; height: 20px; border-radius: 50%; background: $faint; }
+.gm-pull-row span { height: 6px; border-radius: 3px; background: $faint; width: var(--w); }
+.gm-pull-row[data-new] b { background: $el; }
+.gm-pull-row[data-new] { animation: gm-pull-new .5s $gm_ease; }
+@keyframes gm-pull-new { from { opacity: 0; translate: 0 -10px; } }
+/* Copy Button (actions.html) */
+.gm-copy { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 46px; padding: 0 20px; border: 1px solid $faint; border-radius: 23px; background: $card; color: $el; font-size: 14px; font-weight: 620; cursor: pointer; transition: scale .3s $gm_spring, background .3s, color .3s, border-color .3s; }
+.gm-copy:active { scale: .95; transition-duration: .1s; }
+.gm-copy[data-done] { color: $el; border-color: $dim; }
+.gm-copy-icon { display: grid; }
+.gm-copy-icon svg { grid-area: 1 / 1; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: scale .35s $gm_spring, opacity .2s; }
+.gm-copy-icon .gm-copy-check { stroke-width: 2.2; stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .35s $gm_ease .1s; }
+.gm-copy[data-done] .gm-copy-icon .gm-copy-clip { scale: .4; opacity: 0; }
+.gm-copy[data-done] .gm-copy-icon .gm-copy-check { stroke-dashoffset: 0; }
+.gm-copy-swap { display: grid; overflow: hidden; }
+.gm-copy-swap > * { grid-area: 1 / 1; transition: translate .4s $gm_spring, opacity .25s; }
+.gm-copy-swap > :last-child { translate: 0 110%; opacity: 0; }
+.gm-copy[data-done] .gm-copy-swap > :first-child { translate: 0 -110%; opacity: 0; }
+.gm-copy[data-done] .gm-copy-swap > :last-child { translate: 0 0; opacity: 1; }
+/* Plan Picker (inputs.html) */
+.gm-plans { --gm-plan-gap: 8px; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gm-plan-gap); width: 206px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.gm-plans label { position: relative; display: grid; align-content: center; gap: 2px; height: 86px; padding: 0 10px; border: 1px solid $faint; border-radius: 14px; background: $card; cursor: pointer; transition: translate .3s $gm_spring; }
+.gm-plans label:hover:not(:has(input:checked)) { translate: 0 -2px; }
+.gm-plans input { position: absolute; opacity: 0; pointer-events: none; }
+.gm-plans b { font-size: 13px; font-weight: 650; color: $el; }
+.gm-plans small { font-size: 12px; color: $dim; }
+.gm-plans input:checked ~ small { color: $el; }
+.gm-plans input:focus-visible ~ b { text-decoration: underline; text-underline-offset: 3px; }
+.gm-plan-ring { position: absolute; top: 0; left: 0; width: calc((100% - 2 * var(--gm-plan-gap)) / 3); height: 100%; border: 2px solid $el; border-radius: 14px; pointer-events: none; z-index: 1; translate: calc(var(--plan-index, 1) * (100% + var(--gm-plan-gap))) 0; transition: translate .5s $gm_spring; }
+.gm-plan-ring::after { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 20px; height: 20px; content: '✓'; border-radius: 50%; background: $el; color: $bg; font-size: 12px; font-weight: 700; }
+.gm-plan-ring[data-move] { animation: gm-ring-squash .5s $gm_ease; }
+@keyframes gm-ring-squash { 40% { scale: 1.08 .94; } }
+/* Notch Slider (inputs.html) */
+.gm-notch { position: relative; width: 210px; padding-top: 26px; }
+.gm-notch-labels { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; font-size: 12px; color: $dim; }
+.gm-notch-labels span { width: 34px; text-align: center; transition: color .25s, translate .35s $gm_spring, font-weight .25s; }
+.gm-notch-labels span[data-on] { color: $el; font-weight: 650; translate: 0 -3px; }
+.gm-notch-track { position: relative; height: 34px; border-radius: 17px; background: $faint; }
+.gm-notch-track i { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: $dim; opacity: .5; left: calc(20px + var(--n) * (100% - 40px) / 4); }
+.gm-notch-thumb { position: absolute; top: 3px; height: 28px; width: 34px; border-radius: 14px; left: calc(var(--v) * (100% - 40px) / 4 + 3px); background: $card; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: left .45s $gm_spring, width .3s $gm_spring, margin .3s $gm_spring; }
+.gm-notch[data-drag] .gm-notch-thumb { width: 44px; margin-left: -5px; scale: .96; }
+.gm-notch-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * (100% - 40px) / 4 + 37px); border-radius: 17px; background: $faint; transition: width .45s $gm_spring; }
+.gm-notch input { position: absolute; inset: 26px 0 0; width: 100%; height: 34px; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; z-index: 1; }
+.gm-notch input:focus-visible ~ .gm-notch-track { outline: 2px solid $el; outline-offset: 3px; }
+/* Code Shake (actions.html) */
+.gm-code { display: grid; justify-items: center; gap: 10px; }
+.gm-code-boxes { display: flex; gap: 8px; }
+.gm-code-boxes input { width: 42px; height: 50px; padding: 0; border: 1.5px solid $faint; border-radius: 12px; background: $card; text-align: center; font-size: 22px; font-weight: 650; color: $el; caret-color: $el; outline: 0; transition: border-color .2s, background .3s, color .3s, box-shadow .2s; }
+.gm-code-boxes input:focus { border-color: $el; box-shadow: 0 0 0 4px $faint; }
+.gm-code[data-state="error"] input { border-color: $dim; color: $dim; border-style: dashed; }
+.gm-code[data-state="ok"] input { border-color: $el; background: $faint; color: $el; }
+.gm-code-hint { margin: 0; font-size: 12px; color: $dim; }
+.gm-code[data-state="error"] .gm-code-hint { color: $dim; }
+.gm-code[data-state="ok"] .gm-code-hint { color: $el; }
+/* Strength Meter (inputs.html) */
+.gm-secret { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; width: 200px; }
+.gm-secret-field { display: flex; align-items: center; height: 44px; padding: 0 6px 0 14px; border: 1px solid $faint; border-radius: 12px; background: $card; transition: border-color .25s, box-shadow .25s; }
+.gm-secret-field:focus-within { border-color: $el; box-shadow: 0 0 0 4px $faint; }
+.gm-secret-field input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font-size: 15px; letter-spacing: .04em; color: $el; }
+.gm-secret-eye { display: grid; place-items: center; flex: 0 0 34px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; color: $dim; cursor: pointer; }
+.gm-secret-eye:hover { color: $el; background: $faint; }
+.gm-secret-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.gm-secret-eye .gm-secret-slash { stroke-dasharray: 22; stroke-dashoffset: 0; transition: stroke-dashoffset .3s $gm_ease; }
+.gm-secret-eye[aria-pressed="true"] .gm-secret-slash { stroke-dashoffset: 22; }
+.gm-secret-eye .gm-secret-lid { transform-origin: center; transition: scale .25s $gm_ease; }
+.gm-secret-meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.gm-secret-meter i { height: 5px; border-radius: 3px; background: $faint; overflow: hidden; }
+.gm-secret-meter i::after { display: block; height: 100%; content: ''; background: var(--tone, $el); transform: scaleX(0); transform-origin: left; transition: transform .35s $gm_ease calc(var(--n) * 50ms), background .3s; }
+.gm-secret-meter i[data-on]::after { transform: scaleX(1); }
+.gm-secret-note { display: flex; justify-content: space-between; margin: 0; font-size: 12px; color: $dim; }
+.gm-secret-note strong { color: var(--tone, $dim); font-weight: 650; transition: color .3s; }
+/* Step Track (gestures.html) */
+.gm-steps { display: grid; justify-items: center; gap: 16px; }
+.gm-steps-track { position: relative; display: flex; justify-content: space-between; width: 190px; }
+.gm-steps-track::before, .gm-steps-line { position: absolute; top: 50%; left: 8px; right: 8px; height: 2px; margin-top: -1px; content: ''; background: $faint; }
+.gm-steps-line { right: auto; width: calc((100% - 16px) * var(--f)); background: $el; transition: width .5s $gm_ease; }
+.gm-steps-track i { position: relative; width: 16px; height: 16px; border-radius: 50%; border: 2px solid $faint; background: $card; transition: border-color .3s, background .3s; }
+.gm-steps-track i[data-on] { border-color: $el; background: $el; }
+.gm-steps-track i[data-current] { animation: gm-step-pop .45s $gm_spring; }
+@keyframes gm-step-pop { 50% { scale: 1.35; } }
+.gm-steps-nav { display: flex; gap: 8px; }
+.gm-steps-nav button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid $faint; border-radius: 50%; background: $card; color: $el; cursor: pointer; }
+.gm-steps-nav button:disabled { opacity: .35; cursor: default; }
+.gm-steps-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 </style>
 <div class="sig-gm-grid">$cells</div>
 <script>
@@ -1845,6 +3005,7 @@ def _sig_guanmo_05(tok):
     hueSet(hueValue + delta);
   });
   hueSet(hueValue, false);
+  window.__gmHueSet = hueSet;
 
   /* Breath Orb (gestures.html) */
   var orb = q('.gm-orb');
@@ -2010,6 +3171,321 @@ def _sig_guanmo_05(tok):
     rippleDrop(ripples.offsetWidth / 2, ripples.offsetHeight / 2, event.repeat ? 0 : .5);
   });
 
+
+  /* Jelly (visual.html) */
+  var jelly = q('.gm-jelly');
+  var jellyCube = q('.gm-jelly-cube', jelly);
+  var jellyOrigin, jellyScale, jellyResetTimer;
+  var jellyPos = GM.springValue([0, 0], function (v) {
+    jellyCube.style.transform = 'translate(' + v[0] + 'px, ' + v[1] + 'px)';
+    var stretch = GM.motionEnabled() ? Math.min(.18, Math.hypot(v[0], v[1]) / 280) : 0;
+    jellyCube.style.setProperty('--stretch', stretch);
+    jellyCube.style.setProperty('--angle', Math.atan2(v[1], v[0]) + 'rad');
+  }, GM.motionEnabled);
+  GM.bindDrag(jelly, {
+    horizontal: true,
+    start: function (event) {
+      clearTimeout(jellyResetTimer);
+      jellyPos.stop();
+      jellyScale = jelly.getBoundingClientRect().width / jelly.offsetWidth || 1;
+      jellyOrigin = [event.clientX / jellyScale - jellyPos.value[0], event.clientY / jellyScale - jellyPos.value[1]];
+      jelly.dataset.drag = '';
+    },
+    move: function (event) {
+      var limits = [jelly.offsetWidth / 2 - 30, jelly.offsetHeight / 2 - 30];
+      jellyPos.set([event.clientX, event.clientY].map(function (value, axis) {
+        var limit = limits[axis];
+        return GM.rubberBand(value / jellyScale - jellyOrigin[axis], -limit, limit, 18);
+      }));
+    },
+    end: function (_event, v) {
+      delete jelly.dataset.drag;
+      jellyPos.to([0, 0], [v.vx / jellyScale * .35, v.vy / jellyScale * .35]);
+    }
+  });
+  function jellyNudge(x, y) {
+    if (jelly.hasAttribute('data-pointer-active')) return;
+    clearTimeout(jellyResetTimer);
+    jellyPos.set([x * 14, y * 14]);
+    if (GM.motionEnabled()) jellyPos.to([0, 0], [x * 300, y * 300]);
+    else jellyResetTimer = setTimeout(function () { jellyPos.set([0, 0]); }, 150);
+  }
+  jelly.addEventListener('keydown', function (event) {
+    var push = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!push) return;
+    event.preventDefault();
+    jellyNudge(push[0], push[1]);
+  });
+  jelly.addEventListener('click', function (event) { if (event.detail === 0) jellyNudge(0, -1); });
+
+  /* Chip Input (inputs.html) */
+  var chipField = q('.gm-chips');
+  var chipInput = q('input', chipField);
+  var chipStatus = q('#gm-chips-status');
+  var chipMax = 5;
+  function chipAdd(text) {
+    text = text.trim();
+    var existing = qa('.gm-chip', chipField).map(function (chip) { return chip.dataset.value; });
+    if (!text || existing.indexOf(text) !== -1) {
+      if (GM.motionEnabled()) chipField.animate([{ translate: '0 0' }, { translate: '-4px 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 240 });
+      return;
+    }
+    if (existing.length >= chipMax) chipRemove(q('.gm-chip', chipField));
+    var chip = document.createElement('span');
+    chip.className = 'gm-chip';
+    chip.dataset.value = text;
+    chip.append(text);
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Remove ' + text);
+    close.addEventListener('click', function () { chipRemove(chip); chipInput.focus(); });
+    chip.append(close);
+    chipField.insertBefore(chip, chipInput);
+    chipField.scrollTop = chipField.scrollHeight;
+    chipStatus.textContent = 'Added tag ' + text;
+  }
+  function chipRemove(chip) {
+    if (!chip || chip.dataset.leaving) return;
+    chip.dataset.leaving = '';
+    if (!GM.motionEnabled()) return chip.remove();
+    chip.animate([{ scale: 1, opacity: 1 }, { scale: .5, opacity: 0 }], { duration: 180, easing: 'ease-in' }).onfinish = function () { chip.remove(); };
+  }
+  chipInput.addEventListener('keydown', function (event) {
+    if (event.isComposing) return;
+    if (event.key === 'Enter' || event.key === ',' || event.key === '，') {
+      event.preventDefault();
+      chipAdd(chipInput.value);
+      chipInput.value = '';
+    } else if (event.key === 'Backspace' && !chipInput.value) {
+      chipRemove(qa('.gm-chip:not([data-leaving])', chipField).slice(-1)[0]);
+    }
+  });
+  chipField.addEventListener('pointerdown', function (event) { if (event.target === chipField) { event.preventDefault(); chipInput.focus(); } });
+  ['design', 'motion'].forEach(chipAdd);
+
+  /* Pull to Refresh (gestures.html) */
+  var pull = q('.gm-pull');
+  var pullList = q('.gm-pull-list', pull);
+  var pullSpin = q('.gm-pull-spin', pull);
+  var pullStatus = q('#gm-pull-status');
+  var pullWidths = ['70%', '52%', '84%', '60%', '76%', '46%'];
+  var pullCount = 0, pullOrigin = 0, pullScale = 1;
+  function pullRow(fresh) {
+    var item = document.createElement('div');
+    item.className = 'gm-pull-row';
+    item.innerHTML = '<b></b><span style="--w:' + pullWidths[pullCount++ % pullWidths.length] + '"></span>';
+    if (fresh) item.dataset.new = '';
+    return item;
+  }
+  pullList.append(pullRow(), pullRow(), pullRow(), pullRow());
+  var pullPos = GM.springValue([0], function (v) {
+    pull.style.setProperty('--y', v[0]);
+    pullSpin.style.setProperty('--p', clamp(v[0] / 56, 0, 1).toFixed(3));
+    pullSpin.style.setProperty('--o', clamp(v[0] / 30, 0, 1).toFixed(3));
+  }, GM.motionEnabled);
+  function pullRefresh(event) {
+    if (pull.dataset.state) return;
+    pull.dataset.state = 'loading';
+    pullStatus.textContent = 'Refreshing';
+    pullPos.to([44]);
+    GM.vibrateOnTouch(event);
+    setTimeout(function () {
+      qa('[data-new]', pullList).forEach(function (item) { delete item.dataset.new; });
+      pullList.prepend(pullRow(true));
+      pullList.lastElementChild.remove();
+      delete pull.dataset.state;
+      pullStatus.textContent = 'Updated';
+      pullPos.to([0]);
+    }, 1100);
+  }
+  GM.bindDrag(pull, {
+    start: function (event) {
+      if (pull.dataset.state) return false;
+      pullPos.stop();
+      pullScale = pull.getBoundingClientRect().width / pull.offsetWidth || 1;
+      pullOrigin = event.clientY / pullScale - pullPos.value[0];
+      pull.dataset.drag = '';
+    },
+    move: function (event) {
+      var distance = event.clientY / pullScale - pullOrigin;
+      pullPos.set([GM.rubberBand(distance <= 0 ? distance * .35 : distance, 0, 46, 22)]);
+    },
+    end: function (event, v) {
+      delete pull.dataset.drag;
+      var y = pullPos.value[0];
+      if (v.released && (y > 45 || (y > 28 && v.vy / pullScale > 420))) pullRefresh(event);
+      else pullPos.to([0], [v.vy / pullScale * .25]);
+    }
+  });
+  pull.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    pullRefresh();
+  });
+
+  /* Copy Button (actions.html) */
+  var copyBtn = q('.gm-copy');
+  var copyStatus = q('#gm-copy-status');
+  var copyTimer;
+  copyBtn.addEventListener('click', function () {
+    function done() {
+      copyBtn.dataset.done = '';
+      copyStatus.textContent = 'Link copied';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { delete copyBtn.dataset.done; copyStatus.textContent = ''; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(location.href.split('?')[0]).then(done, done);
+    } else { done(); }
+  });
+
+  /* Plan Picker (inputs.html) */
+  var planGroup = q('.gm-plans');
+  var planRing = q('.gm-plan-ring', planGroup);
+  var planLabels = qa('label', planGroup);
+  function planPlace(animate) {
+    var index = -1;
+    planLabels.forEach(function (label, i) { if (q('input', label).checked) index = i; });
+    planRing.style.setProperty('--plan-index', index);
+    if (!animate || !GM.motionEnabled()) return;
+    planRing.removeAttribute('data-move');
+    void planRing.offsetWidth;
+    planRing.dataset.move = '';
+  }
+  planGroup.addEventListener('change', function () { planPlace(true); });
+  planRing.style.transition = 'none';
+  planPlace(false);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { planRing.style.transition = ''; }); });
+
+  /* Notch Slider (inputs.html) */
+  var notch = q('.gm-notch');
+  var notchRange = q('input', notch);
+  var notchLabels = qa('.gm-notch-labels span', notch);
+  var notchSizes = ['XS', 'S', 'M', 'L', 'XL'];
+  notchRange.addEventListener('input', function () {
+    notch.style.setProperty('--v', notchRange.value);
+    notchLabels.forEach(function (label, index) { label.toggleAttribute('data-on', index === notchRange.valueAsNumber); });
+    notchRange.setAttribute('aria-valuetext', notchSizes[notchRange.value]);
+  });
+  GM.bindDrag(notchRange, {
+    native: true,
+    start: function () { notch.dataset.drag = ''; },
+    end: function () { delete notch.dataset.drag; }
+  });
+
+  /* Code Shake (actions.html) */
+  var codeBox = q('.gm-code');
+  var codeInputs = qa('input', codeBox);
+  var codeHint = q('.gm-code-hint', codeBox);
+  var codeAnswer = '2468';
+  var codeTimer;
+  function codeCheck() {
+    var value = codeInputs.map(function (box) { return box.value; }).join('');
+    if (value.length < codeInputs.length) return;
+    clearTimeout(codeTimer);
+    if (value === codeAnswer) {
+      codeBox.dataset.state = 'ok';
+      codeHint.textContent = 'Verified';
+      if (GM.motionEnabled()) codeInputs.forEach(function (box, index) { box.animate([{ scale: '1' }, { scale: '1.12' }, { scale: '1' }], { duration: 320, delay: index * 60, easing: 'ease-out' }); });
+      codeTimer = setTimeout(function () {
+        delete codeBox.dataset.state;
+        codeInputs.forEach(function (box) { box.value = ''; });
+        codeHint.textContent = 'Try 2468';
+      }, 1800);
+      return;
+    }
+    codeBox.dataset.state = 'error';
+    codeHint.textContent = 'Wrong code, try again';
+    if (GM.motionEnabled()) q('.gm-code-boxes', codeBox).animate([
+      { translate: '0 0' }, { translate: '-9px 0' }, { translate: '8px 0' }, { translate: '-6px 0' }, { translate: '4px 0' }, { translate: '0 0' }
+    ], { duration: 420, easing: 'ease-out' });
+    codeTimer = setTimeout(function () {
+      delete codeBox.dataset.state;
+      codeInputs.forEach(function (box) { box.value = ''; });
+      codeInputs[0].focus();
+    }, 650);
+  }
+  function codeFill(start, digits) {
+    digits.split('').forEach(function (digit, offset) { if (codeInputs[start + offset]) codeInputs[start + offset].value = digit; });
+    codeInputs[Math.min(codeInputs.length - 1, start + digits.length)].focus();
+    codeCheck();
+  }
+  codeInputs.forEach(function (box, index) {
+    box.addEventListener('input', function () {
+      var digits = box.value.replace(/\\D/g, '');
+      box.value = '';
+      if (!digits) return;
+      if (codeBox.dataset.state) delete codeBox.dataset.state;
+      codeFill(index, digits.slice(0, codeInputs.length - index));
+    });
+    box.addEventListener('keydown', function (event) {
+      if (event.key === 'Backspace' && !box.value && index > 0) { codeInputs[index - 1].value = ''; codeInputs[index - 1].focus(); event.preventDefault(); }
+      if (event.key === 'ArrowLeft' && index > 0) codeInputs[index - 1].focus();
+      if (event.key === 'ArrowRight' && index < codeInputs.length - 1) codeInputs[index + 1].focus();
+    });
+    box.addEventListener('paste', function (event) {
+      event.preventDefault();
+      codeFill(index, (event.clipboardData ? event.clipboardData.getData('text') : '').replace(/\\D/g, '').slice(0, codeInputs.length - index));
+    });
+  });
+
+  /* Strength Meter (inputs.html) */
+  var secBox = q('.gm-secret');
+  var secInput = q('input', secBox);
+  var secEye = q('.gm-secret-eye', secBox);
+  var secSegs = qa('.gm-secret-meter i', secBox);
+  var secNote = q('.gm-secret-note strong', secBox);
+  var secLevels = [['Too short', '$dim'], ['Weak', '$dim'], ['Fair', '$el'], ['Good', '$el'], ['Strong', '$el']];
+  function secScore(text) {
+    if (text.length < 4) return 0;
+    var points = text.length >= 8 ? 2 : 1;
+    points += [/[a-z]/, /[A-Z]/, /\\d/, /[^\\w]/].filter(function (pattern) { return pattern.test(text); }).length - 1;
+    return clamp(points, 1, 4);
+  }
+  function secPaint() {
+    var level = secScore(secInput.value);
+    var pair = secLevels[level];
+    secBox.style.setProperty('--tone', pair[1]);
+    secSegs.forEach(function (segment, index) { segment.toggleAttribute('data-on', index < level); });
+    secNote.textContent = pair[0];
+  }
+  secInput.addEventListener('input', secPaint);
+  secEye.addEventListener('click', function () {
+    var show = secInput.type === 'password';
+    secInput.type = show ? 'text' : 'password';
+    secEye.setAttribute('aria-pressed', String(show));
+    secEye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    if (GM.motionEnabled()) qa('.gm-secret-lid', secEye).forEach(function (lid) { lid.animate([{ scale: '1 1' }, { scale: '1 .1' }, { scale: '1 1' }], { duration: 260, easing: 'ease-in-out' }); });
+  });
+  secPaint();
+
+  /* Step Track (gestures.html) */
+  var stepTrack = q('.gm-steps-track');
+  var stepDots = qa('i', stepTrack);
+  var stepBtns = qa('.gm-steps-nav button');
+  var stepBack = stepBtns[0], stepNext = stepBtns[1];
+  var stepVal = 2;
+  function stepSet(value) {
+    stepVal = clamp(value, 1, stepDots.length);
+    stepTrack.style.setProperty('--f', ((stepVal - 1) / (stepDots.length - 1)).toFixed(3));
+    stepDots.forEach(function (dot, index) {
+      dot.toggleAttribute('data-on', index < stepVal);
+      dot.toggleAttribute('data-current', index === stepVal - 1);
+    });
+    stepTrack.setAttribute('aria-valuenow', stepVal);
+    stepTrack.setAttribute('aria-valuetext', 'Step ' + stepVal + ' of ' + stepDots.length);
+    stepBack.disabled = stepVal === 1;
+    stepNext.disabled = stepVal === stepDots.length;
+  }
+  stepBack.addEventListener('click', function () { stepSet(stepVal - 1); });
+  stepNext.addEventListener('click', function () { stepSet(stepVal + 1); });
+  stepTrack.addEventListener('keydown', function (event) {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); stepSet(stepVal + 1); }
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); stepSet(stepVal - 1); }
+  });
+  stepSet(stepVal);
+
   /* Bloom Toggle (visual.html) */
   var bloom = q('.gm-bloom');
   Array.from({ length: 6 }, function (_, index) {
@@ -2028,9 +3504,10 @@ def _sig_guanmo_05(tok):
         gm_press=GM_PRESS_EASE, gm_return=GM_RETURN_EASE,
         cells="".join(cells))
     return _sig_gm_wrap(
-        "eight micro-interactions from episode 05",
-        "Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Pull Cord Lamp, Magnet Grid, Hue Orbit, Breath Orb, Hold to Confirm, Flip Coin, Ripple Pad, Bloom Toggle. Two corrections: the repo has no magnetic button - the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation and is dropped, not invented.",
+        "seventeen micro-interactions from episode 05",
+        "Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Pull Cord Lamp, Magnet Grid, Hue Orbit, Breath Orb, Hold to Confirm, Flip Coin, Ripple Pad, Bloom Toggle, Jelly, Chip Input, Pull to Refresh, Copy Button, Plan Picker, Notch Slider, Code Shake, Strength Meter, Step Track. Two corrections: the repo has no magnetic button - the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation and is dropped, not invented.",
         inner, tok)
+
 
 def _sig_character_animations(tok):
     el = tok["element"]
@@ -2040,12 +3517,10 @@ def _sig_character_animations(tok):
     grey = tok["colors"].get("rhythm-grey", "#EBEBEB")
     inner = Template("""<style>
 .sig-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; }
-.sig-poster-card { border-radius: 24px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-poster-card:nth-child(1) { animation-delay: 0.4s; }
-.sig-poster-card:nth-child(2) { animation-delay: 0.55s; }
-.sig-poster-card:nth-child(3) { animation-delay: 0.7s; }
-.sig-poster-card:nth-child(4) { animation-delay: 0.85s; }
-.sig-poster-card:nth-child(5) { animation-delay: 1s; }
+.sig-poster-card { border-radius: 24px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
+.sig-poster-card:nth-child(3n+1) { animation-delay: 0s; }
+.sig-poster-card:nth-child(3n+2) { animation-delay: 0.2s; }
+.sig-poster-card:nth-child(3n) { animation-delay: 0.4s; }
 .sig-codewin { background: #FFFFFF; border-radius: 12px; margin: 16px 16px 0; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.12); text-align: left; }
 .sig-codewin.dark { background: #1A1A1A; }
 .sig-codewin .sig-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
@@ -2064,8 +3539,7 @@ def _sig_character_animations(tok):
 .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
 @keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
 .sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
-.sig-dance span { display: inline-block; animation: sig-jump 0.7s ease-in-out 0s infinite; }
-@keyframes sig-jump { 0%, 20% { translate: 0 0; } 50% { translate: 0 -30%; } 80%, 100% { translate: 0 0; } 0% { scale: 1 1; } 20% { scale: 1.08 0.9; } 50% { scale: 1 1.1; } 80% { scale: 1.08 0.9; } 100% { scale: 1 1; } }
+.sig-dance span { display: inline-block; animation: prim-jump 0.7s ease-in-out 0s infinite; }
 @keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
 .sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: $el; transform-origin: left bottom; animation: sig-gag-in 2.4s cubic-bezier(0, 0.7, 0.6, 1) infinite; }
 /* Ported from the author's own code: yui540/css-animations,
@@ -2084,7 +3558,7 @@ def _sig_character_animations(tok):
 .sig-screech { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-left: 12px; }
 </style>
 <div class="sig-posters">
-  <div class="sig-poster-card" style="background: $yellow;">
+  <div class="sig-poster-card" id="sig-poster-fish" style="background: $yellow;">
     <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>魚ピチピチ.css</span></div><pre>.fish {
   transform-origin: bottom;
   animation: flopping
@@ -2093,7 +3567,7 @@ def _sig_character_animations(tok):
     <div class="sig-creature-stage"><span class="sig-emoji sig-fish">🐟</span></div>
     <div class="sig-poster-cap">Fish flopping — tap to replay the flop</div>
   </div>
-  <div class="sig-poster-card" style="background: $yellow;">
+  <div class="sig-poster-card" id="sig-poster-shrimp" data-io style="background: $yellow;">
     <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>海老ダンス.css</span></div><pre>.wrapper {
   animation: rotate 1.3s
     ease-in-out 0.1s both;
@@ -2105,16 +3579,16 @@ def _sig_character_animations(tok):
     <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🦐</span></span></div>
     <div class="sig-poster-cap">Shrimp dance — jump + rotate, tap to replay</div>
   </div>
-  <div class="sig-poster-card" style="background: $orange;">
-    <div class="sig-codewin dark"><div class="sig-bar"><i></i><i></i><i></i><span>Cycling gag</span></div><pre>.gag {
+  <div class="sig-poster-card" id="sig-poster-gag" data-io style="background: $orange;">
+    <div class="sig-codewin dark"><div class="sig-bar"><i></i><i></i><i></i><span>急ブレーキ.css</span></div><pre>.gag {
   animation: brake 2.4s
     cubic-bezier(0, .7, .6, 1);
 }</pre></div>
     <div class="sig-creature-stage"><span class="sig-gag"></span><span class="sig-screech">キキーッ</span></div>
     <div class="sig-poster-cap light">Cycling gag — slides in, tips over, tap to replay</div>
   </div>
-  <div class="sig-poster-card" style="background: $grey;">
-    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Shrimp rhythm</span></div><pre>.wrapper {
+  <div class="sig-poster-card" id="sig-poster-rhythm" data-io style="background: $grey;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>ヘッドフォン.css</span></div><pre>.wrapper {
   animation: rotate 1.3s
     ease-in-out 0.1s both;
 }
@@ -2125,8 +3599,8 @@ def _sig_character_animations(tok):
     <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🎧</span></span></div>
     <div class="sig-poster-cap">Shrimp rhythm — same dance, headphones</div>
   </div>
-  <div class="sig-poster-card" style="background: $yellow;">
-    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Jellyfish</span></div><pre>/* listed only as described;
+  <div class="sig-poster-card" id="sig-poster-jellyfish" data-io style="background: $yellow;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>クラゲ.css</span></div><pre>/* listed only as described;
    the post's media could not
    be re-fetched — no detail
    is invented for it. */</pre></div>
@@ -2134,7 +3608,7 @@ def _sig_character_animations(tok):
     <div class="sig-poster-cap">Jellyfish floating — tap to replay the float</div>
   </div>
 </div>
-<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a poster to play its creature's move exactly once, then the loop resumes.</p>
+<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a poster to play its creature's move exactly once, then the loop resumes. The creatures are platform emoji (Twemoji art in the originals), so they render differently per device; the motion is the same. The gag title 急ブレーキ.css and the headphones title ヘッドフォン.css are the author's own repo names for those demos; クラゲ.css follows the same file-naming pattern for the jellyfish, whose media could not be re-fetched.</p>
 <script>
 document.querySelectorAll('.sig-poster-card').forEach(function (card) {
   card.addEventListener('pointerdown', function () {
@@ -2144,6 +3618,8 @@ document.querySelectorAll('.sig-poster-card').forEach(function (card) {
       void el.offsetWidth;
       el.style.animation = '';
       el.style.animationIterationCount = '1';
+      var rate = card.__speed || 1;
+      el.getAnimations().forEach(function (a) { a.playbackRate = rate; });
     });
     setTimeout(function () {
       targets.forEach(function (el) { el.style.animationIterationCount = ''; });
@@ -2303,14 +3779,11 @@ def _sig_expressive_ui(tok):
 .sig-exp-pulse { opacity: 0; transform-box: fill-box; transform-origin: center; overflow: visible; }
 .sig-exp-deco { position: absolute; top: 15%; left: 15%; width: 70%; height: 70%; opacity: 0; }
 .sig-exp-deco svg { display: block; width: 100%; }
-.sig-exp.liked .sig-exp-fill { opacity: 1; animation: sig-exp-popup 0.7s ease-in-out 0.15s both; }
+.sig-exp.liked .sig-exp-fill { opacity: 1; animation: prim-popup-b 0.7s ease-in-out 0.15s both; }
 .sig-exp.liked .sig-exp-pulse { animation: sig-exp-scale 1s cubic-bezier(0.71, 0, 0.23, 0.99) 0.2s both; }
-.sig-exp.liked .sig-exp-deco { animation: sig-exp-fly 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d) both; }
-.sig-exp.liked .sig-exp-deco svg { animation: sig-exp-move 0.8s cubic-bezier(0, 0.31, 0.18, 0.99) var(--d) both; }
-@keyframes sig-exp-popup { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+.sig-exp.liked .sig-exp-deco { animation: prim-fly 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d) both; }
+.sig-exp.liked .sig-exp-deco svg { animation: prim-move 0.8s cubic-bezier(0, 0.31, 0.18, 0.99) var(--d) both; }
 @keyframes sig-exp-scale { from, to { opacity: 0; } 50% { opacity: 1; } from { transform: translateY(4%) scale(1); } to { transform: translateY(4%) scale(1.8); } }
-@keyframes sig-exp-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
-@keyframes sig-exp-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
 </style>
 <div style="text-align: center;">
   <div class="sig-exp" id="sig-exp" role="button" aria-label="Like">
@@ -2439,6 +3912,653 @@ def _sig_character_ui(tok):
         inner, tok)
 
 
+def _sig_day_night(tok):
+    # Original page, inspired by the look of yuidot.net (white field,
+    # toy-like world, big MOTION type, clickable character). The site's
+    # source is not public and its footer forbids unauthorised
+    # reproduction, so this is original code written from scratch: no
+    # code, text, image, or asset from that site was copied. Day
+    # palette measured from the site's public built files; the night
+    # palette is our own design. Character "Mochi" is an original CSS
+    # blob. The prepared page was adapted into this builder: page-level
+    # body selectors are scoped to .dn-root, the topbar is dropped
+    # (the vault template provides the nav).
+    inner = """<style>
+  /* Original page. Inspired by the look of yuidot.net (white field, toy-like
+     world, big MOTION type, clickable character). No code, text, image, or
+     asset from that site was copied. Day palette measured from the site's
+     public built files (#F9F9F9 / #F5F5F5 / #E9E9E9, Montserrat); the night
+     palette is our own design, a deliberate inversion in the same spirit. */
+  :root {
+    --ease-out: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+    --ease-float: cubic-bezier(0.64, 0.08, 1, 0.97);
+    --ease-soft: cubic-bezier(0, 0.31, 0.18, 0.99);
+    --page: #FFFFFF;
+    --ink: #111111;
+    --dim: #9A9A9A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .dn-root {
+    font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+    background: var(--page);
+    color: var(--ink);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: background-color .6s var(--ease-out), color .6s var(--ease-out);
+  }
+  .dn-root.night { --page: #101018; --ink: #F5F5F5; --dim: #8A8A9E; }
+
+
+  /* ---------- the scene: one square stage, day and night ---------- */
+  .scene {
+    --bg: #FFFFFF;
+    --panel: #F9F9F9;
+    --panel2: #F5F5F5;
+    --line: #E9E9E9;
+    --sky-ink: #111111;
+    --blob: #F5F5F5;
+    --blob-line: #E9E9E9;
+    --shadow: rgba(17, 17, 17, .08);
+    --accent: #F5C518;
+    position: relative;
+    width: min(560px, calc(100vw - 32px));
+    aspect-ratio: 1;
+    border-radius: 32px;
+    background: var(--bg);
+    overflow: hidden;
+    transition: background-color .6s var(--ease-out);
+    box-shadow: 0 12px 40px var(--shadow);
+  }
+  .scene.night {
+    --bg: #14141F;
+    --panel: #1E1E2E;
+    --panel2: #262638;
+    --line: #2E2E44;
+    --sky-ink: #F5F5F5;
+    --blob: #3A3A52;
+    --blob-line: #4A4A66;
+    --shadow: rgba(0, 0, 0, .45);
+    --accent: #F5E9B8;
+  }
+
+  .word {
+    position: absolute;
+    top: 9%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: 800;
+    font-size: clamp(34px, 11vw, 56px);
+    letter-spacing: .4em;
+    text-indent: .4em;
+    color: var(--sky-ink);
+    transition: color .6s var(--ease-out);
+    user-select: none;
+  }
+  .word small {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .42em;
+    text-indent: .42em;
+    color: var(--dim);
+  }
+
+  /* sun (day) / moon (night): one rises as the other sets */
+  .sun, .moon {
+    position: absolute;
+    top: 24%;
+    right: 12%;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    transition: transform .6s var(--ease-out), opacity .6s var(--ease-out);
+  }
+  .sun { background: #F5C518; box-shadow: 0 0 0 10px rgba(245, 197, 24, .14); }
+  .sun::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    border: 2px dashed rgba(245, 197, 24, .55);
+    animation: spin 14s linear infinite;
+  }
+  .scene.night .sun { transform: translateY(160%) rotate(50deg); opacity: 0; }
+  .moon {
+    background: #F5E9B8;
+    box-shadow: 0 0 24px 6px rgba(245, 233, 184, .28);
+    transform: translateY(-160%);
+    opacity: 0;
+  }
+  .moon::before, .moon::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(180, 168, 120, .5);
+  }
+  .moon::before { width: 12px; height: 12px; top: 16px; left: 14px; }
+  .moon::after { width: 8px; height: 8px; top: 36px; left: 34px; }
+  .scene.night .moon {
+    transform: translateY(0);
+    opacity: 1;
+    animation: moonglow 3s ease-in-out infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes moonglow {
+    0%, 100% { box-shadow: 0 0 24px 6px rgba(245, 233, 184, .28); }
+    50% { box-shadow: 0 0 34px 12px rgba(245, 233, 184, .4); }
+  }
+
+  /* clouds (day) / stars (night) */
+  .cloud {
+    position: absolute;
+    width: 74px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--panel2);
+    transition: opacity .6s var(--ease-out);
+    animation: drift 16s ease-in-out infinite alternate;
+  }
+  .cloud::before, .cloud::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: var(--panel2);
+  }
+  .cloud::before { width: 30px; height: 30px; top: -14px; left: 12px; }
+  .cloud::after { width: 20px; height: 20px; top: -8px; left: 40px; }
+  .cloud.c1 { top: 22%; left: 8%; }
+  .cloud.c2 { top: 33%; left: 52%; width: 56px; animation-duration: 20s; animation-delay: -6s; }
+  .scene.night .cloud { opacity: 0; }
+  @keyframes drift { from { transform: translateX(-8%); } to { transform: translateX(10%); } }
+
+  .star {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    opacity: 0;
+    transition: opacity .6s var(--ease-out);
+  }
+  .scene.night .star { animation: twinkle 2.2s ease-in-out var(--d, 0s) infinite; }
+  @keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  .shoot {
+    position: absolute;
+    top: 12%;
+    right: 18%;
+    width: 56px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #FFFFFF);
+    transform: rotate(28deg);
+    opacity: 0;
+  }
+  .scene.night .shoot { animation: shoot 7s linear infinite; }
+  @keyframes shoot {
+    0%, 78% { opacity: 0; transform: rotate(28deg) translateX(0); }
+    82% { opacity: 1; }
+    92%, 100% { opacity: 0; transform: rotate(28deg) translateX(-180px); }
+  }
+
+  /* ground shadow + the character */
+  .ground {
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    width: 150px;
+    height: 18px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--shadow);
+    transition: background-color .6s var(--ease-out);
+  }
+  .mochi-wrap {
+    position: absolute;
+    bottom: 17%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    margin-left: -60px;
+    transform-origin: bottom center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mochi {
+    width: 100%;
+    height: 100%;
+    border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+    background: var(--blob);
+    border: 2px solid var(--blob-line);
+    position: relative;
+    transition: background-color .6s var(--ease-out), border-color .6s var(--ease-out);
+    animation: breathe 2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  .scene.night .mochi { animation-duration: 3s; }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1, 1); }
+    50% { transform: scale(1.03, .97); }
+  }
+  .eye {
+    position: absolute;
+    top: 42%;
+    width: 10px;
+    height: 14px;
+    border-radius: 50%;
+    background: #111111;
+    transition: opacity .3s ease-out, background-color .6s var(--ease-out);
+  }
+  .eye.l { left: 28%; }
+  .eye.r { right: 28%; }
+  .eye-closed {
+    position: absolute;
+    top: 44%;
+    width: 14px;
+    height: 8px;
+    border-bottom: 3px solid #F5F5F5;
+    border-radius: 0 0 14px 14px;
+    opacity: 0;
+    transition: opacity .3s ease-out;
+  }
+  .eye-closed.l { left: 26%; }
+  .eye-closed.r { right: 26%; }
+  .scene.night .eye { opacity: 0; }
+  .scene.night .eye-closed { opacity: 1; }
+  .mouth {
+    position: absolute;
+    top: 58%;
+    left: 50%;
+    width: 16px;
+    height: 9px;
+    margin-left: -8px;
+    border-bottom: 3px solid #111111;
+    border-radius: 0 0 16px 16px;
+    transition: opacity .3s ease-out;
+  }
+  .scene.night .mouth { opacity: 0; }
+  .mouth-sleep {
+    position: absolute;
+    top: 60%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: #F5F5F5;
+    opacity: 0;
+    transition: opacity .3s ease-out;
+  }
+  .scene.night .mouth-sleep { opacity: .9; }
+  /* sleep cap: slides in at night */
+  .cap {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    width: 74px;
+    height: 40px;
+    margin-left: -37px;
+    transform: translateY(-140%) rotate(-8deg);
+    opacity: 0;
+    transition: transform .6s var(--ease-out), opacity .6s var(--ease-out);
+    z-index: 2;
+  }
+  .cap .cone {
+    width: 74px;
+    height: 40px;
+    background: #7DE3B1;
+    border-radius: 40px 40px 8px 8px;
+    clip-path: polygon(0 100%, 18% 0, 82% 0, 100% 100%);
+  }
+  .cap .pom {
+    position: absolute;
+    top: -8px;
+    right: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2px solid #E9E9E9;
+  }
+  .scene.night .cap { transform: translateY(0) rotate(-8deg); opacity: 1; }
+  /* feet */
+  .foot {
+    position: absolute;
+    bottom: -6px;
+    width: 26px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--blob);
+    border: 2px solid var(--blob-line);
+    transition: background-color .6s var(--ease-out), border-color .6s var(--ease-out);
+  }
+  .foot.l { left: 16px; }
+  .foot.r { right: 16px; }
+
+  /* click: day hop, night sleepy hop — two jobs split wrapper/inner */
+  .mochi-wrap.hop { animation: mochi-hop .6s ease-in-out both; }
+  .mochi-wrap.sleep-hop { animation: mochi-sleep .8s ease-in-out both; }
+  @keyframes mochi-hop {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+    40% { transform: translateY(-26%) rotate(0deg) scale(.98, 1.02); }
+    60% { transform: translateY(0) rotate(0deg) scale(1.12, .9); }
+    80% { transform: translateY(-12%) rotate(-6deg) scale(.98, 1.02); }
+  }
+  @keyframes mochi-sleep {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50% { transform: translateY(-12%) scale(1.02, .98); }
+  }
+  /* deco burst on day click: 5 pieces, staggered 0.4–1.1s, two easings */
+  .deco {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .deco.d1 { background: #F17D83; }
+  .deco.d2 { background: #EFC767; }
+  .deco.d3 { background: #7DE3B1; }
+  .deco.d4 { background: #F17D83; border-radius: 2px; transform: rotate(45deg); }
+  .deco.d5 { background: #EFC767; border-radius: 2px; transform: rotate(45deg); }
+  .burst .deco { animation: fly .8s var(--ease-float) var(--d) both, move .8s var(--ease-soft) var(--d) both; }
+  @keyframes fly {
+    from, to { opacity: 0; }
+    30%, 70% { opacity: 1; }
+    from { transform: translateY(0); }
+    to { transform: translateY(-160%); }
+  }
+  @keyframes move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+  /* Z letters on night click */
+  .zzz {
+    position: absolute;
+    bottom: 34%;
+    left: 62%;
+    font-weight: 800;
+    font-size: 22px;
+    color: #B9B9D6;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sleeping .zzz { animation: zfloat 1.2s var(--ease-out) var(--d) both; }
+  @keyframes zfloat {
+    0% { opacity: 0; transform: translateY(0) scale(.7); }
+    25% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-56px) scale(1.2); }
+  }
+  /* second beat: a small "!" pops above the character after the hop */
+  .cheer {
+    position: absolute;
+    bottom: 40%;
+    left: 50%;
+    margin-left: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 22px;
+    text-align: center;
+    opacity: 0;
+    transform: scale(0);
+    pointer-events: none;
+  }
+  .cheering .cheer { animation: cheer-pop .5s var(--ease-out) .6s both; }
+  @keyframes cheer-pop {
+    0% { opacity: 0; transform: scale(0); }
+    40% { opacity: 1; transform: scale(1.25); }
+    70% { transform: scale(.95); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .scene.night .cheer { background: #F5E9B8; color: #14141F; }
+
+  .hint {
+    position: absolute;
+    bottom: 6%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: .3em;
+    text-indent: .3em;
+    color: var(--dim);
+    user-select: none;
+  }
+
+  /* ---------- the toggle: a toy, not a switch ---------- */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 22px;
+  }
+  .toggle-row .lbl { font-size: 12px; font-weight: 700; letter-spacing: .3em; color: var(--dim); }
+  .toggle-row .lbl.on { color: var(--ink); }
+  .toggle {
+    width: 96px;
+    height: 44px;
+    border-radius: 999px;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    background: linear-gradient(90deg, #F5F5F5, #E9E9E9);
+    box-shadow: inset 0 2px 6px rgba(17, 17, 17, .08);
+    transition: background .6s var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dn-root.night .toggle { background: linear-gradient(90deg, #262638, #1E1E2E); }
+  .toggle:active .knob { transform: scale(.88); }
+  .knob {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #F5C518;
+    box-shadow: 0 2px 8px rgba(17, 17, 17, .18);
+    transition: transform .6s var(--ease-out), background-color .6s var(--ease-out);
+  }
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .55);
+    transition: opacity .3s ease-out;
+  }
+  .dn-root.night .knob {
+    transform: translateX(52px);
+    background: #F5E9B8;
+  }
+  .dn-root.night .knob::before { opacity: 0; }
+  .knob .moon-face {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .3s ease-out;
+  }
+  .knob .moon-face::before, .knob .moon-face::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(180, 168, 120, .55);
+  }
+  .knob .moon-face::before { width: 7px; height: 7px; top: 9px; left: 8px; }
+  .knob .moon-face::after { width: 5px; height: 5px; top: 20px; left: 19px; }
+  .dn-root.night .knob .moon-face { opacity: 1; }
+
+  /* ---------- code window: the keyframes are part of the poster ---------- */
+  .codewin {
+    width: min(560px, calc(100vw - 32px));
+    margin-top: 22px;
+    border-radius: 20px;
+    background: var(--panel, #F9F9F9);
+    border: 1px solid var(--line, #E9E9E9);
+    overflow: hidden;
+    transition: background-color .6s var(--ease-out), border-color .6s var(--ease-out);
+  }
+  .dn-root.night .codewin { --panel: #1E1E2E; --line: #2E2E44; }
+  .codewin .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line, #E9E9E9);
+  }
+  .codewin .bar i { width: 10px; height: 10px; border-radius: 50%; background: #E9E9E9; }
+  .codewin .bar i:nth-child(1) { background: #F17D83; }
+  .codewin .bar i:nth-child(2) { background: #EFC767; }
+  .codewin .bar i:nth-child(3) { background: #7DE3B1; }
+  .codewin .bar span { margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--dim); letter-spacing: .04em; }
+  .codewin pre {
+    padding: 14px 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .codewin pre .c { color: var(--dim); }
+
+  .source {
+    width: min(560px, calc(100vw - 32px));
+    margin: 18px 0 40px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--dim);
+  }
+  .source a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) {
+    .mochi, .sun::before, .cloud, .scene.night .star, .scene.night .shoot, .scene.night .moon {
+      animation: none !important;
+    }
+  }
+</style>
+<div class="dn-root" id="dn-root">
+<div class="scene" id="scene">
+    <div class="word">MOTION<small id="wordSub">DAY &middot; PLAY WITH MOCHI</small></div>
+    <div class="sun"></div>
+    <div class="moon"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <span class="star" style="top:16%;left:14%;--d:.2s"></span>
+    <span class="star" style="top:26%;left:26%;--d:.9s"></span>
+    <span class="star" style="top:12%;left:44%;--d:1.4s"></span>
+    <span class="star" style="top:30%;left:58%;--d:.5s"></span>
+    <span class="star" style="top:18%;left:72%;--d:1.1s"></span>
+    <span class="star" style="top:36%;left:82%;--d:.1s"></span>
+    <span class="star" style="top:42%;left:10%;--d:1.7s"></span>
+    <span class="star" style="top:8%;left:86%;--d:.7s"></span>
+    <span class="shoot"></span>
+    <div class="ground"></div>
+    <div class="mochi-wrap" id="mochiWrap" role="button" tabindex="0" aria-label="Mochi, the blob character. Press to make it jump.">
+      <div class="cap"><div class="cone"></div><div class="pom"></div></div>
+      <div class="mochi">
+        <span class="eye l"></span><span class="eye r"></span>
+        <span class="eye-closed l"></span><span class="eye-closed r"></span>
+        <span class="mouth"></span><span class="mouth-sleep"></span>
+        <span class="foot l"></span><span class="foot r"></span>
+      </div>
+    </div>
+    <span class="deco d1" style="--d:.4s;--x:-90%;--y:40%;--r:-12deg"></span>
+    <span class="deco d2" style="--d:.55s;--x:-130%;--y:55%;--r:-22deg"></span>
+    <span class="deco d3" style="--d:.75s;--x:70%;--y:45%;--r:10deg"></span>
+    <span class="deco d4" style="--d:.9s;--x:110%;--y:60%;--r:18deg"></span>
+    <span class="deco d5" style="--d:1.1s;--x:-40%;--y:80%;--r:-8deg"></span>
+    <span class="zzz" style="--d:0s">Z</span>
+    <span class="zzz" style="--d:.35s;left:68%;bottom:38%;font-size:17px">z</span>
+    <span class="zzz" style="--d:.7s;left:72%;bottom:42%;font-size:13px">z</span>
+    <div class="cheer">!</div>
+    <div class="hint" id="hint">TAP MOCHI &middot; 点一下小年糕</div>
+  </div>
+
+  <div class="toggle-row">
+    <span class="lbl on" id="lblDay">DAY</span>
+    <button class="toggle" id="themeToggle" aria-pressed="false" aria-label="Switch between day and night">
+      <span class="knob"><span class="moon-face"></span></span>
+    </button>
+    <span class="lbl" id="lblNight">NIGHT</span>
+  </div>
+
+  <div class="codewin">
+    <div class="bar"><i></i><i></i><i></i><span>mochi-hop.css</span></div>
+<pre><span class="c">/* one hop: squash, stretch, tip — 0.6s, ease-in-out */</span>
+.mochi-wrap { transform-origin: bottom center; }
+@keyframes mochi-hop {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  40% { transform: translateY(-26%) scale(.98, 1.02); }
+  60% { transform: translateY(0) scale(1.12, .9); }
+  80% { transform: translateY(-12%) rotate(-6deg); }
+}</pre>
+  </div>
+
+  <p class="source">Inspired by the look of <a href="https://yuidot.net">yuidot.net</a> (yui. / @yu1dot): a white field, a toy-like world, big MOTION type, a clickable character. This page is original code written from scratch — no code, text, image, or asset from that site was copied. Day palette measured from the site's public built files (#F9F9F9 / #F5F5F5 / #E9E9E9, Montserrat); the night palette is our own design, a deliberate inversion in the same spirit. Character "Mochi" is an original CSS/SVG blob, not the site's mascot.</p>
+</div>
+<script>
+  (function () {
+    var root = document.getElementById('dn-root');
+    var scene = document.getElementById('scene');
+    var wrap = document.getElementById('mochiWrap');
+    var toggle = document.getElementById('themeToggle');
+    var lblDay = document.getElementById('lblDay');
+    var lblNight = document.getElementById('lblNight');
+    var wordSub = document.getElementById('wordSub');
+    var hint = document.getElementById('hint');
+    var night = false;
+
+    function replay(el, cls) {
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+    function setTheme(isNight) {
+      night = isNight;
+      root.classList.toggle('night', night);
+      scene.classList.toggle('night', night);
+      toggle.setAttribute('aria-pressed', String(night));
+      lblDay.classList.toggle('on', !night);
+      lblNight.classList.toggle('on', night);
+      wordSub.textContent = night ? 'NIGHT · MOCHI IS SLEEPING' : 'DAY · PLAY WITH MOCHI';
+      hint.textContent = night ? 'TAP MOCHI · 点一下，冒个 Z' : 'TAP MOCHI · 点一下小年糕';
+    }
+    toggle.addEventListener('click', function () { setTheme(!night); });
+
+    function poke() {
+      if (night) {
+        replay(wrap, 'sleep-hop');
+        replay(scene, 'sleeping');
+      } else {
+        replay(wrap, 'hop');
+        replay(scene, 'burst');
+        replay(scene, 'cheering');
+      }
+    }
+    wrap.addEventListener('pointerdown', poke);
+    wrap.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); }
+    });
+    /* opening beat: one hop shortly after load, like the author's auto-playing demos */
+    setTimeout(function () { replay(wrap, 'hop'); replay(scene, 'burst'); }, 700);
+  })();
+</script>"""
+    return Template("""  <section>
+    <h2>Signature: $title</h2>
+    <p style="color: $dim; font-size: 14px; margin: 0 0 16px;">$note</p>
+    $inner
+  </section>
+""").substitute(title="day and night, one scene, one character",
+                note="Mochi the blob, on a white field by day and asleep under a cratered moon by night. Tap Mochi to make it hop; flip the sun/moon toggle to change the time of day. Original code, inspired by the look of yuidot.net — nothing copied from that site.",
+                dim=tok["dim"], inner=inner)
+
 SIGNATURES = {
     "yu1dot-like-button": _sig_like_button,
     "yu1dot-press-mechanisms": _sig_press_mechanisms,
@@ -2452,8 +4572,150 @@ SIGNATURES = {
     "yu1dot-expressive-ui": _sig_expressive_ui,
     "yu1dot-moving-ui": _sig_moving_ui,
     "yu1dot-character-ui": _sig_character_ui,
+    "yu1dot-net-day-night": _sig_day_night,
 }
 
+
+
+def _sig_params(controls, tok):
+    """Slim adjustable-params row, copied from Guanmo's loader-editor
+    mechanism (gallery/loaders/editor.mjs): label + output + range
+    input, props mapped to CSS vars, reset button. Placed directly
+    under the 100svh signature stage. Max 3 controls per toy. No
+    params on interaction-driven toys (press/spring/drag), no colour
+    sliders on monochrome cells."""
+    if not controls:
+        return ""
+    rows = []
+    for c in controls:
+        attrs = (f' data-mode="{c["mode"]}" data-target="{c["target"]}"'
+                 + (f' data-var="{c["var"]}"' if "var" in c else "")
+                 + (f' data-toy="{c["toy"]}"' if "toy" in c else "")
+                 + (f' data-unit="{c["unit"]}"' if "unit" in c else ""))
+        rows.append(
+            f'<label>{c["label"]} <output>{c["value"]}{c.get("unit", "")}</output>'
+            f'<input type="range" min="{c["min"]}" max="{c["max"]}" step="{c.get("step", 1)}"'
+            f' value="{c["value"]}"{attrs}></label>')
+    return Template("""  <section class="sig-params">
+    <style>
+    .sig-params { max-width: 480px; margin: 0 auto 32px; }
+    .sig-params h2 { font-size: 14px; margin: 0 0 8px; }
+    .sig-params-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .sig-params label { font-size: 12px; color: $dim; display: flex; flex-direction: column; gap: 4px; }
+    .sig-params output { font-weight: 700; color: $text; }
+    .sig-params input[type="range"] { width: 140px; accent-color: $el; }
+    .sig-params-reset { margin-top: 10px; padding: 6px 14px; border-radius: 9999px; border: 1px solid $faint; background: transparent; color: $text; font-size: 12px; cursor: pointer; }
+    </style>
+    <h2>Adjust</h2>
+    <div class="sig-params-row">$rows</div>
+    <button class="sig-params-reset" type="button" data-reset>Reset</button>
+  </section>
+<script>
+(function () {
+  var root = document.currentScript.parentElement;
+  function apply(input) {
+    var v = parseFloat(input.value);
+    var out = input.parentElement.querySelector('output');
+    if (out) out.textContent = input.value + (input.dataset.unit || '');
+    document.querySelectorAll(input.dataset.target).forEach(function (t) {
+      var mode = input.dataset.mode;
+      if (mode === 'css-var') {
+        t.style.setProperty(input.dataset.var, input.value + (input.dataset.unit || ''));
+      } else if (mode === 'duration') {
+        t.style.animationDuration = input.value + (input.dataset.unit || 's');
+      } else if (mode === 'playback') {
+        t.__speed = v;
+        t.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = v; });
+      } else if (mode === 'hue') {
+        if (window.__gmHueSet) window.__gmHueSet(v);
+      } else if (mode === 'speed') {
+        window.__gmDlSpeed = v;
+      } else if (mode === 'stage-size') {
+        var stage = t.querySelector('.gm-stage');
+        if (stage) stage.style.height = input.value + 'px';
+        var toy = input.dataset.toy ? t.querySelector(input.dataset.toy) : null;
+        if (toy) toy.style.scale = (v / 220);
+      }
+    });
+  }
+  root.querySelectorAll('input[type="range"]').forEach(function (input) {
+    input.addEventListener('input', function () { apply(input); });
+  });
+  var reset = root.querySelector('[data-reset]');
+  if (reset) reset.addEventListener('click', function () {
+    root.querySelectorAll('input[type="range"]').forEach(function (input) {
+      input.value = input.defaultValue;
+      apply(input);
+    });
+  });
+})();
+</script>
+""").substitute(rows="".join(rows), dim=tok["dim"], text=tok["text"],
+                el=tok["element"], faint=tok["faint"])
+
+
+# Per-page params. Repo-collection pages get one speed slider each.
+REPO_SPEED = [{"label": "Speed", "min": 0.5, "max": 2, "step": 0.1,
+               "value": 1, "unit": "×", "mode": "playback",
+               "target": ".rp-stage"}]
+PARAMS = {
+    "guanmo-ui-moments-04": [
+        {"label": "Download Ring speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "speed", "target": "#gm-cell-dl"},
+    ],
+    "guanmo-ui-moments-05": [
+        {"label": "Breath Orb duration", "min": 2, "max": 16, "step": 0.5,
+         "value": 8, "unit": "s", "mode": "css-var", "target": ".gm-orb",
+         "var": "--orb-dur"},
+        {"label": "Breath Orb size", "min": 160, "max": 480, "step": 20,
+         "value": 220, "unit": "px", "mode": "stage-size",
+         "target": "#gm-cell-orb", "toy": ".gm-orb"},
+        {"label": "Hue Orbit hue", "min": 0, "max": 330, "step": 30,
+         "value": 270, "unit": "°", "mode": "hue", "target": ".gm-hue"},
+        {"label": "Hue Orbit size", "min": 160, "max": 480, "step": 20,
+         "value": 220, "unit": "px", "mode": "stage-size",
+         "target": "#gm-cell-hue", "toy": ".gm-hue"},
+    ],
+    "yu1dot-keyframes": [
+        {"label": "Duration", "min": 0.6, "max": 4.8, "step": 0.2,
+         "value": 2.4, "unit": "s", "mode": "duration",
+         "target": ".sig-kf .sig-ball"},
+    ],
+    "yu1dot-ultra-css-animation": [
+        {"label": "Logo duration", "min": 0.3, "max": 2.4, "step": 0.1,
+         "value": 1.2, "unit": "s", "mode": "duration",
+         "target": ".sig-logo"},
+    ],
+    "yu1dot-character-animations": [
+        {"label": "Fish speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "playback",
+         "target": "#sig-poster-fish"},
+        {"label": "Shrimp speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "playback",
+         "target": "#sig-poster-shrimp"},
+        {"label": "Gag speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "playback",
+         "target": "#sig-poster-gag"},
+        {"label": "Rhythm speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "playback",
+         "target": "#sig-poster-rhythm"},
+        {"label": "Jellyfish speed", "min": 0.5, "max": 2, "step": 0.1,
+         "value": 1, "unit": "×", "mode": "playback",
+         "target": "#sig-poster-jellyfish"},
+    ],
+    "yu1dot-repo-2025-02-25": REPO_SPEED,
+    "yu1dot-repo-2025-03-11": REPO_SPEED,
+    "yu1dot-repo-2026-04-17": REPO_SPEED,
+    "yu1dot-repo-2026-04-18": REPO_SPEED,
+    "yu1dot-repo-2026-04-22": REPO_SPEED,
+    "yu1dot-repo-2026-04-25": REPO_SPEED,
+    "yu1dot-repo-2026-04-29": REPO_SPEED,
+    "yu1dot-repo-2026-05-02": REPO_SPEED,
+    "yu1dot-repo-2026-05-14": REPO_SPEED,
+    "yu1dot-repo-2026-06-07": REPO_SPEED,
+    "yu1dot-repo-2026-06-08": REPO_SPEED,
+    "yu1dot-repo-2026-06-09": REPO_SPEED,
+}
 
 def build_page(slug, name, kind, tier, mode, group, mood, fm):
     tok = resolve_tokens(fm)
@@ -2503,7 +4765,11 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
     signature = SIGNATURES.get(slug, lambda t: "")(tok)
     if not signature and slug in REPO_SIGNATURES:
         title, note, inner = REPO_SIGNATURES[slug]
+        inner = inner.replace('<div class="rp-cell">',
+                              '<div class="rp-cell" data-io>')
         signature = _sig_wrap(title, note, inner, tok, grid=True)
+    # Adjustable params, directly under the signature stage.
+    signature = signature + _sig_params(PARAMS.get(slug, []), tok)
     if signature:
         signature = signature.replace("<section>", '<section class="sig-hero">', 1)
         components_heading = '  <h2 style="margin: 8px 0 16px;">Components in this style</h2>\n'
@@ -2511,14 +4777,14 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         components_heading = ""
 
     if kind in ("motion", "collection"):
-        details_start = ('  <details><summary>Details — components, controls '
+        details_start = ('  <details data-io><summary>Details — components, controls '
                          'and tokens in this style</summary>\n')
         details_end = '  </details>\n'
     else:
         details_start = ""
         details_end = ""
 
-    return PAGE_TEMPLATE.format(
+    page = PAGE_TEMPLATE.format(
         name=html.escape(name),
         slug=html.escape(slug),
         kind=html.escape(kind),
@@ -2559,6 +4825,15 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         prompt_json=__import__("json").dumps(
             prompt_text(name, slug, token_values)),
     )
+    # Primitives, injected once per page into the template <style>.
+    page = page.replace("</style>", PRIMS + "\n</style>", 1)
+    # IntersectionObserver replay, injected once per page.
+    page = page.replace("</body>", IO_SCRIPT + "\n</body>")
+    if kind == "collection":
+        page = page.replace("</body>", REPO_REPLAY_SCRIPT + "\n</body>")
+    if kind == "gradient-poster":
+        page = page.replace("</style>", TAMAKEN_DRIFT_CSS + "\n</style>", 1)
+    return page
 
 
 def main():

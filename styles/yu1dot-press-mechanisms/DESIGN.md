@@ -51,10 +51,10 @@ White field, light grey cards, black controls. The signature "yei." sits at the 
 | 05 | View format (表示形式) | toggles between a grid (カラム) and a list (リスト) |
 | 06 | Follow (フォロー) | + フォロー flips to ✓ フォロー中, a black pill |
 | 07 | Toggle switch (トグルスイッチ) | the knob slides, off grey, on dark |
-| 08 | Menu (メニュー) | … opens a small card with 編集 (edit) and 消去 (delete, in red) and an X |
+| 08 | Menu (メニュー) | … opens a small card with 編集 (edit) and 消去 (delete, in red #B20217) and an X |
 | 09 | Select box (セレクトボックス) | a dropdown opens with カテゴリ1, カテゴリ2, カテゴリ3 |
 | 10 | Hover (ホバー) | a link card for https://yui540.com, labelled ポートフォリオ |
-| 11 | Search box (検索ボックス) | a pill input with the placeholder キーワード, a magnifier icon |
+| 11 | Search box (検索ボックス) | a pill input with the placeholder キーワード, no magnifier icon |
 | 12 | D-pad (十字キー) | a cross of four arrows, each direction presses in |
 
 ## 4. Colour Palette and Roles
@@ -64,7 +64,7 @@ White field, light grey cards, black controls. The signature "yei." sits at the 
 - Element #111111: the controls and the labels.
 - Dim #9A9A9A: secondary labels and inactive marks.
 - Faint #D9D9D9: tracks and inactive areas.
-- Red appears once, on 消去 in the menu. It is the only colour in the demo, and it means delete.
+- Red appears once, on 消去 in the menu: #B20217, measured from the video frame (median #AF0218, mean #B20417). It is the only colour in the demo, and it means delete.
 
 ## 5. Components
 
@@ -73,12 +73,12 @@ White field, light grey cards, black controls. The signature "yei." sits at the 
 - Pagination: numbers in a row with a black pill on the current one. The pill slides to the next number.
 - Back and forward: two grey arrow buttons. The pressed one darkens briefly.
 - View toggle: a grid icon and a list icon. Pressing swaps which one is dark.
-- Follow: a pill that reads + フォロー. Pressing flips it to ✓ フォロー中 in black.
+- Follow: a pill that reads + フォロー. Pressing slides a black pill in left to right, revealing ✓ フォロー中 — a wipe, not a fade.
 - Toggle: a small pill switch. The knob slides from one end to the other.
-- Menu: a … button that opens a small white card with two rows, 編集 and 消去, and an X to close. Delete is red; nothing else is.
+- Menu: a … button that opens a small white card with two rows, 編集 and 消去, and an X to close. Delete is red (#B20217); nothing else is.
 - Select: a dropdown labelled with a category. Opening shows three options; picking one closes it.
 - Hover card: a link card with a URL and a label. Hovering lifts it slightly.
-- Search: a pill input with a magnifier. Focus darkens the outline.
+- Search: a pill input with the placeholder キーワード and a thick black outline, centred. No magnifier icon: the video frames show none, correcting the first draft of this file, which said otherwise. Focus darkens the outline.
 - D-pad: four arrows in a cross. Each direction presses in and springs back.
 
 ## 6. Never

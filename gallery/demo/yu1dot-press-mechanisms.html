@@ -70,6 +70,30 @@
   .tokens li { margin-bottom: 4px; }
   footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
   footer a { color: #9A9A9A; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
 </style>
 </head>
 <body>
@@ -83,7 +107,7 @@
 
   <section class="sig-hero">
     <h2>Signature: press, and something happens</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Counter, follow, tab, D-pad, menu, select box, and pagination from the post: one press, one change, squash on press with a spring settle on release.</p>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Counter, follow, tab, D-pad, menu, select box, pagination, back/forward, view format, toggle switch, hover card, and search box from the post: one press, one change, squash on press with a spring settle on release.</p>
     <div class="sig-stage-grid" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
 .sig-press { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
 .sig-press .sig-cell { text-align: center; font-size: 13px; color: #9A9A9A; }
@@ -91,19 +115,19 @@
 .sig-count-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #111111; color: #FFFFFF; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-count-btn:active { transition-duration: .15s; transform: scale(0.85); }
 .sig-count-num { display: inline-block; min-width: 32px; font-size: 20px; font-weight: 700; color: #111111; }
-.sig-follow { padding: 10px 20px; border-radius: 9999px; border: none; background: #111111; color: #FFFFFF; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow { position: relative; overflow: hidden; padding: 10px 20px; border-radius: 9999px; border: none; background: #111111; color: #FFFFFF; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow-wipe { position: absolute; inset: 0; display: grid; place-items: center; background: #111111; color: #FFFFFF; transform: translateX(-101%); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-follow.on .sig-follow-wipe { transform: translateX(0); }
 .sig-follow:active { transition-duration: .15s; transform: scale(0.92); }
 .sig-tab { position: relative; display: inline-flex; background: #D9D9D9; border-radius: 9999px; padding: 4px; }
 .sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: #111111; cursor: pointer; }
 .sig-tab-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 56px; background: #111111; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-press .sig-cell:nth-child(1) { animation-delay: 0.4s; }
-.sig-press .sig-cell:nth-child(2) { animation-delay: 0.5s; }
-.sig-press .sig-cell:nth-child(3) { animation-delay: 0.6s; }
-.sig-press .sig-cell:nth-child(4) { animation-delay: 0.7s; }
-.sig-press .sig-cell:nth-child(5) { animation-delay: 0.8s; }
-.sig-press .sig-cell:nth-child(6) { animation-delay: 0.9s; }
-.sig-press .sig-cell:nth-child(7) { animation-delay: 1s; }
+.sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
+.sig-press .sig-cell:nth-child(3n+1) { animation-delay: 0s; }
+.sig-press .sig-cell:nth-child(3n+2) { animation-delay: 0.2s; }
+.sig-press .sig-cell:nth-child(3n) { animation-delay: 0.4s; }
+.sig-press .sig-cell.sig-group-on { animation: sig-group-pulse .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+@keyframes sig-group-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
 .sig-dpad { position: relative; display: inline-grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 4px; }
 .sig-dpad button { border: none; border-radius: 10px; background: #111111; color: #FFFFFF; font-size: 16px; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-dpad button:active { transition-duration: .15s; transform: scale(0.85); }
@@ -118,12 +142,44 @@
 .sig-pop.open { transform: translateX(-50%) scale(1); opacity: 1; pointer-events: auto; }
 .sig-pop button { display: block; width: 100%; border: none; background: transparent; color: #111111; font-size: 14px; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
 .sig-pop button:hover { background: #D9D9D9; }
-.sig-pop button.sig-del { color: #E5484D; }
+.sig-pop button.sig-del { color: #B20217; }
 .sig-select-btn { padding: 10px 16px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #F3F3F3; color: #111111; font-weight: 700; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-select-btn:active { transition-duration: .15s; transform: scale(0.94); }
 .sig-pages { position: relative; display: inline-flex; background: #D9D9D9; border-radius: 9999px; padding: 4px; }
 .sig-pages button { position: relative; z-index: 1; width: 36px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: #111111; cursor: pointer; }
 .sig-page-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 36px; background: #111111; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+/* Back / Forward: two light-grey rounded rectangles, long black arrows;
+   the pressed side darkens briefly and springs back. */
+.sig-nav { display: inline-flex; background: #D9D9D9; border-radius: 9999px; padding: 4px; gap: 4px; }
+.sig-nav button { border: none; background: #F3F3F3; color: #111111; width: 64px; height: 36px; border-radius: 9999px; font-size: 18px; cursor: pointer; transition: background .2s, transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-nav button.pressed { background: #111111; color: #FFFFFF; transition-duration: .15s; transform: scale(0.94); }
+/* View format: white pill; grid = 2x2 black squares + カラム, list =
+   three thick black bars + リスト; press swaps icon and label together. */
+.sig-view { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 9999px; border: none; background: #F3F3F3; color: #111111; font-weight: 700; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.12); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-view:active { transition-duration: .15s; transform: scale(0.94); }
+.sig-view-grid { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
+.sig-view-grid i { width: 9px; height: 9px; background: #111111; border-radius: 2px; }
+.sig-view-list { display: none; flex-direction: column; gap: 3px; }
+.sig-view-list i { display: block; width: 21px; height: 4px; background: #111111; border-radius: 2px; }
+.sig-view.list .sig-view-grid { display: none; }
+.sig-view.list .sig-view-list { display: flex; }
+/* Toggle switch: two toggles side by side, one OFF, one ON. */
+.sig-toggles { display: inline-flex; gap: 12px; }
+.sig-toggle { position: relative; width: 52px; height: 30px; border: none; border-radius: 9999px; background: #D9D9D9; cursor: pointer; padding: 0; }
+.sig-toggle.on { background: #111111; }
+.sig-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-toggle.on .sig-toggle-knob { transform: translateX(22px); }
+/* Hover card: white pill link on top, grey pill button below; hover lifts. */
+.sig-hover { display: inline-flex; flex-direction: column; gap: 8px; align-items: center; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-hover:hover { transform: translateY(-3px); }
+.sig-hover-url { display: inline-flex; align-items: center; gap: 6px; background: #F3F3F3; color: #111111; padding: 8px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.sig-hover-url svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+.sig-hover-btn { background: #D9D9D9; color: #111111; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
+/* Search box: wide pill, thick black outline, grey placeholder, centred.
+   No magnifier icon: the frames show none. */
+.sig-search { width: 200px; padding: 10px 18px; border-radius: 9999px; border: 2px solid #111111; background: #F3F3F3; color: #111111; font-size: 14px; text-align: center; outline: none; }
+.sig-search::placeholder { color: #9A9A9A; }
+.sig-search:focus { box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
 </style>
 <div class="sig-press">
   <div class="sig-cell">Counter
@@ -134,7 +190,7 @@
     </div>
   </div>
   <div class="sig-cell">Follow
-    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー</button></div>
+    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー<span class="sig-follow-wipe">✓ フォロー中</span></button></div>
   </div>
   <div class="sig-cell">Tab
     <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
@@ -170,8 +226,26 @@
   <div class="sig-cell">Pagination
     <div><span class="sig-pages"><span class="sig-page-pill" id="sig-page-pill"></span><button type="button" data-page="0">1</button><button type="button" data-page="1">2</button><button type="button" data-page="2">3</button><button type="button" data-page="3">4</button></span></div>
   </div>
+  <div class="sig-cell">Back / Forward
+    <div><span class="sig-nav"><button type="button" data-nav="back" aria-label="Back">←</button><button type="button" data-nav="fwd" aria-label="Forward">→</button></span></div>
+  </div>
+  <div class="sig-cell">View format
+    <div><button class="sig-view" type="button" id="sig-view" aria-label="Toggle view format"><span class="sig-view-icon sig-view-grid"><i></i><i></i><i></i><i></i></span><span class="sig-view-icon sig-view-list"><i></i><i></i><i></i></span><span class="sig-view-label">カラム</span></button></div>
+  </div>
+  <div class="sig-cell">Toggle switch
+    <div class="sig-toggles">
+      <button class="sig-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle off"><span class="sig-toggle-knob"></span></button>
+      <button class="sig-toggle on" type="button" role="switch" aria-checked="true" aria-label="Toggle on"><span class="sig-toggle-knob"></span></button>
+    </div>
+  </div>
+  <div class="sig-cell">Hover card
+    <div><a class="sig-hover" href="https://yui540.com" target="_blank" rel="noopener"><span class="sig-hover-url"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 1 0-4.2-4.2l-1 1M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 1 0 4.2 4.2l1-1"/></svg>https://yui540.com</span><span class="sig-hover-btn">ポートフォリオ</span></a></div>
+  </div>
+  <div class="sig-cell">Search box
+    <div><input class="sig-search" type="text" placeholder="キーワード" aria-label="Search"></div>
+  </div>
 </div>
-<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">Seven of the twelve controls from the post. The menu's delete row is the only red in the set; its hex is an approximation — the post gives no hex for it.</p>
+<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">All twelve controls from the post. The menu's delete row is the only red in the set; its hex #B20217 was measured from the video frame (median #AF0218, mean #B20417). The search box has no magnifier icon — the frames show none. The video cycles through groups of four controls, so every 2.4s the next group pulses.</p>
 <script>
 (function () {
   var n = 0;
@@ -183,8 +257,9 @@
   });
   var f = document.getElementById('sig-follow');
   f.addEventListener('pointerdown', function () {
-    var on = f.classList.toggle('on');
-    f.textContent = on ? '✓ フォロー中' : '+ フォロー';
+    // Follow wipe, as read off the frames: a black pill slides in
+    // left to right over the button instead of a fade.
+    f.classList.toggle('on');
   });
   var pill = document.getElementById('sig-tab-pill');
   document.querySelectorAll('[data-tab]').forEach(function (b) {
@@ -227,13 +302,44 @@
       pagePill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-page'), 10) * 36) + 'px)';
     });
   });
+  document.querySelectorAll('[data-nav]').forEach(function (b) {
+    b.addEventListener('pointerdown', function () {
+      b.classList.add('pressed');
+      setTimeout(function () { b.classList.remove('pressed'); }, 350);
+    });
+  });
+  var viewBtn = document.getElementById('sig-view');
+  viewBtn.addEventListener('pointerdown', function () {
+    var list = viewBtn.classList.toggle('list');
+    viewBtn.querySelector('.sig-view-label').textContent = list ? 'リスト' : 'カラム';
+  });
+  document.querySelectorAll('.sig-toggle').forEach(function (t) {
+    t.addEventListener('pointerdown', function () {
+      var on = t.classList.toggle('on');
+      t.setAttribute('aria-checked', String(on));
+    });
+  });
+  // The video cycles through groups of four controls: every 2.4s the
+  // next group pulses once. Paused under reduced motion.
+  var pressCells = Array.from(document.querySelectorAll('.sig-press .sig-cell'));
+  var pressGroup = 0;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(function () {
+      pressCells.forEach(function (c) { c.classList.remove('sig-group-on'); });
+      pressCells.slice(pressGroup * 4, pressGroup * 4 + 4).forEach(function (c) {
+        void c.offsetWidth;
+        c.classList.add('sig-group-on');
+      });
+      pressGroup = (pressGroup + 1) % 3;
+    }, 2400);
+  }
 })();
 </script></div>
   </section>
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
-  <details><summary>Details — components, controls and tokens in this style</summary>
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>yu1dot Press Mechanisms</h1>
     <p>black and white controls, every press does something fun</p>
@@ -298,5 +404,65 @@
     });
   });
 </script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
 </body>
 </html>

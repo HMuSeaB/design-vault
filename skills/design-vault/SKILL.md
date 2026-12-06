@@ -16,6 +16,22 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
 
+## Motion systems (two, never one)
+
+Motion styles in this vault use two different systems. Do not unify them under one easing curve.
+
+- yu1dot — pure CSS timeline. Ease-out family: `cubic-bezier(0.87, 0.05, 0.02, 0.97)` for entrances and slides, `cubic-bezier(0.64, 0.08, 1, 0.97)` for floating and secondary motion, `cubic-bezier(0, 0.31, 0.18, 0.99)` for secondary drift. Durations 0.6–0.8s. Overshoot lives only in multi-stop keyframes (for example a pop running 0 to 1.6 to 1.04 to 1.1 to 1.04), never in the easing function. Transform and opacity only. Toys auto-play on load with staggered delays (0.4–1.1s fan for secondary elements); a click or press replays the motion once.
+- Guanmo — JS spring physics, ported from the author's own repo (guanmo-ai/ui-moments, MIT). Two tokens: spring `cubic-bezier(0.3, 1.45, 0.5, 1)` and ease `cubic-bezier(0.16, 1, 0.3, 1)`. Press is split: 45ms in with `cubic-bezier(0.2, 0.8, 0.2, 1)`, scale 0.95–0.96 plus opacity 0.78; return 130ms with `cubic-bezier(0.2, 0.9, 0.34, 1.16)`. Drag controls use the shared spring integrator (`springValue`: decay exp(-15t), ω=13 rad/s, 0.48s cap, release velocity clamped to ±1100), `rubberBand`, and `bindDrag` with a 7px direction lock. Durations are fast: 0.25–0.55s transitions, 260–760ms flights.
+
+The old single spring (overshoot 1.56) is banned. It overshoots far outside anything either author uses, and made every page feel jittery. Never use any easing whose second control point exceeds 1.45.
+
+## Demo page structure (toy first)
+
+- The signature toy fills the first viewport (`min-height: 100svh`, centred square stage). The generic component set (hero, controls, cards, tokens) goes below, inside a collapsed Details disclosure.
+- Poster rule: rebuild the original's poster or stage, not a widget row. A post that is a yellow code poster with a code window, a red pill, four coloured thumbs, and a mascot is built as that poster. A character animation that lives on a yellow code poster gets the yellow field, the code window, and the filename title.
+- Coverage rule: mark which catalogue cells are live in the demo. Port the author's real code where it exists. A video-frame approximation is allowed only when labelled as such in the page source note. Never invent a control the author's repo has no implementation for. Two controls were invented from video frames and had to be removed: Eclipse (no implementation anywhere in guanmo-ai/ui-moments) and Magnetic Button (the repo's real control is the 40-dot Magnet Grid).
+- Gallery rule: the whole card opens the demo. Motion cards carry a Play badge and a small live animated preview. The card click is for playing, not for picking.
+
 ## Non-negotiable restraint
 
 - Never interrupt routine edits. If the project already has a `DESIGN.md` and the user asks for a small tweak, inherit the existing style silently. Do not launch a style picker unless the user explicitly asks to redesign or switch styles.

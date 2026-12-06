@@ -15,7 +15,8 @@ Give any web page, poster, or screen an intentional, non-AI-slop visual identity
 
 1. Read `styles/index.tsv` to a local file. Columns are `slug`, `tier`, `mode`, `kind`, `mood`, `source`, `group`.
 2. Shortlist 3 contrasting styles for the brief: one light, one dark, one bold. Prefer tier S, then A. Tier B only when the brief asks for a tool or a technique. Never shortlist a `kind` of `archive`. Never return near-clones: at most one style per group in a shortlist, unless the user asked for that group.
-3. Present the shortlist with the gallery link and the top pick first. The gallery is `gallery/index.html` in this repo; when published it is the repo's Pages site. A `?pick=<slug1>,<slug2>,<slug3>` link pre-selects styles in the gallery.
+3. Motion is part of the pick. When the brief involves motion, say which of the two systems the style uses and check it against the tokens in `SKILL.md`: yu1dot styles use the CSS ease-out family (0.6–0.8s, overshoot only in keyframes); Guanmo styles use the JS spring system (spring/ease tokens, 45ms press + 130ms return, spring integrator). Never propose one easing for both authors. A style whose demo is a video-frame approximation (not the author's real code) must be flagged as such in the shortlist.
+4. Present the shortlist with the gallery link and the top pick first. The gallery is `gallery/index.html` in this repo; when published it is the repo's Pages site. A `?pick=<slug1>,<slug2>,<slug3>` link pre-selects styles in the gallery.
 4. Reply with the style names and why each fits. Ask the user to reply with a number or a slug, or `skip` for clean defaults.
 
 ## Step 2 - Lock DESIGN.md
@@ -28,4 +29,6 @@ Give any web page, poster, or screen an intentional, non-AI-slop visual identity
 
 1. Read [craft-floor.md](craft-floor.md) silently before editing UI code.
 2. In Redesign mode: preserve every existing feature, state, control, and data field. Replace the visual layer cleanly rather than stripping the product down into a mock.
-3. If no preview is available: run a quick static check on tokens, contrast, and the card's `Never` list. Do not block or fail because of missing preview tooling.
+3. Apply the motion system of the locked style, exactly as defined in `SKILL.md`: yu1dot = CSS timeline with the ease-out family; Guanmo = JS spring physics with the spring/ease tokens and the press/return split. Never mix the two systems, and never fall back to the banned pre-rebuild spring (overshoot 1.56). Overshoot belongs in multi-stop keyframes, not in the easing. Animate transform and opacity only; never animate `width`, `box-shadow`, or `filter`.
+4. Toy first: the signature interaction is the page. Put it in the first viewport, auto-playing on load with staggered secondary motion, and make a press or click replay it. Generic components go below in a collapsed Details section.
+5. If no preview is available: run a quick static check on tokens, contrast, and the card's `Never` list. Do not block or fail because of missing preview tooling.

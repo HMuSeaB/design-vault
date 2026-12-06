@@ -82,7 +82,7 @@ The author's line: when physics meets minimal aesthetics, every click has life. 
 | 34 | Flip Coin | a coin flipping in the air |
 | 35 | Radial Menu | a menu blooming radially |
 | 36 | Dot Revolve | a dot revolving around a ring |
-Live in the demo (gallery/demo/guanmo-ui-moments-04.html): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch — ported from the author's own repo (guanmo-ai/ui-moments, MIT), except Bookmark, which is a video-frame approximation. Gooey Tab Bar, Card Fan, Worm Dots, and Dot Revolve have no implementation in the author's public repo and are not in the demo.
+Live in the demo (gallery/demo/guanmo-ui-moments-04.html): 24 of the episode's 36 cells — Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch, Bloom Toggle, Merge Drops, Detent Dial, Pebble Rating, Ripple Pad, Leaf Tabs, Bell Toggle, Ink Switch, Scrub Wave, Tide Progress, Magnet Grid, Flip Coin — ported from the author's own repo (guanmo-ai/ui-moments, MIT), except Bookmark, which is a video-frame approximation. Ripple Pad, Magnet Grid, and Flip Coin are also episode-05 cells, reused here. The other 12 cells (Bars Fade, Card Fan, Gooey Tab Bar, Blocks Scale, Stretch Toggle, Depth Stack, Menu Morph, Worm Dots, Squash Play, Rubber Search, Eclipse Half, Dot Revolve) have no implementation in the author's public repo and are video-only; 24/36 is the ceiling.
 
 
 ## 4. Colour Palette and Roles

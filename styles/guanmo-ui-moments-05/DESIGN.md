@@ -82,7 +82,7 @@ Where episode 04 was elastic and physical, episode 05 is gravity and light. The 
 | 34 | Elastic Accordion | an accordion stretching open |
 | 35 | Tada | a star popping with a tada |
 | 36 | Eclipse | a moon eclipsing |
-Live in the demo (gallery/demo/guanmo-ui-moments-05.html): Pull Cord Lamp, Magnet Grid, Hue Orbit, Breath Orb, Hold to Confirm, Flip Coin, Ripple Pad, Bloom Toggle — ported from the author's own repo (guanmo-ai/ui-moments, MIT). Two corrections: the repo has no magnetic button — the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation, is video-only, and is not in the demo.
+Live in the demo (gallery/demo/guanmo-ui-moments-05.html): 13 of the episode's 36 cells — Pull Cord Lamp, Hue Orbit, Breath Orb, Hold to Confirm, Jelly, Chip Input, Pull to Refresh, Copy Button, Plan Picker, Notch Slider, Code Shake (correct code 2468), Strength Meter (default password "moments"), Step Track — ported from the author's own repo (guanmo-ai/ui-moments, MIT). The Magnetic Button has no repo implementation; the 40-dot Magnet Grid is live as its substitute, which makes 14 cells counting the substitute. The page also shows three episode-04 cells (Flip Coin, Ripple Pad, Bloom Toggle), which are not counted as episode-05 coverage. Two corrections: the repo has no magnetic button — the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation, is video-only, and is not in the demo. The other 23 cells have no implementation in the author's public repo and are video-only; 13/36 is the ceiling (14 with the substitute).
 
 
 ## 4. Colour Palette and Roles

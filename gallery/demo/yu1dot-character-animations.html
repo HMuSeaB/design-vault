@@ -70,6 +70,30 @@
   .tokens li { margin-bottom: 4px; }
   footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
   footer a { color: #9A9A9A; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
 </style>
 </head>
 <body>
@@ -86,12 +110,10 @@
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Five posts, five code posters: a bright field, a code window showing the exact CSS, and a Twemoji creature dancing to it. The jellyfish is listed only as described in the collection; no detail is invented for it.</p>
     <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
 .sig-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; }
-.sig-poster-card { border-radius: 24px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-poster-card:nth-child(1) { animation-delay: 0.4s; }
-.sig-poster-card:nth-child(2) { animation-delay: 0.55s; }
-.sig-poster-card:nth-child(3) { animation-delay: 0.7s; }
-.sig-poster-card:nth-child(4) { animation-delay: 0.85s; }
-.sig-poster-card:nth-child(5) { animation-delay: 1s; }
+.sig-poster-card { border-radius: 24px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
+.sig-poster-card:nth-child(3n+1) { animation-delay: 0s; }
+.sig-poster-card:nth-child(3n+2) { animation-delay: 0.2s; }
+.sig-poster-card:nth-child(3n) { animation-delay: 0.4s; }
 .sig-codewin { background: #FFFFFF; border-radius: 12px; margin: 16px 16px 0; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.12); text-align: left; }
 .sig-codewin.dark { background: #1A1A1A; }
 .sig-codewin .sig-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
@@ -110,8 +132,7 @@
 .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
 @keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
 .sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
-.sig-dance span { display: inline-block; animation: sig-jump 0.7s ease-in-out 0s infinite; }
-@keyframes sig-jump { 0%, 20% { translate: 0 0; } 50% { translate: 0 -30%; } 80%, 100% { translate: 0 0; } 0% { scale: 1 1; } 20% { scale: 1.08 0.9; } 50% { scale: 1 1.1; } 80% { scale: 1.08 0.9; } 100% { scale: 1 1; } }
+.sig-dance span { display: inline-block; animation: prim-jump 0.7s ease-in-out 0s infinite; }
 @keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
 .sig-gag { display: inline-block; width: 72px; height: 28px; border-radius: 8px; background: #111111; transform-origin: left bottom; animation: sig-gag-in 2.4s cubic-bezier(0, 0.7, 0.6, 1) infinite; }
 /* Ported from the author's own code: yui540/css-animations,
@@ -130,7 +151,7 @@
 .sig-screech { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-left: 12px; }
 </style>
 <div class="sig-posters">
-  <div class="sig-poster-card" style="background: #F8E50D;">
+  <div class="sig-poster-card" id="sig-poster-fish" style="background: #F8E50D;">
     <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>魚ピチピチ.css</span></div><pre>.fish {
   transform-origin: bottom;
   animation: flopping
@@ -139,7 +160,7 @@
     <div class="sig-creature-stage"><span class="sig-emoji sig-fish">🐟</span></div>
     <div class="sig-poster-cap">Fish flopping — tap to replay the flop</div>
   </div>
-  <div class="sig-poster-card" style="background: #F8E50D;">
+  <div class="sig-poster-card" id="sig-poster-shrimp" data-io style="background: #F8E50D;">
     <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>海老ダンス.css</span></div><pre>.wrapper {
   animation: rotate 1.3s
     ease-in-out 0.1s both;
@@ -151,16 +172,16 @@
     <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🦐</span></span></div>
     <div class="sig-poster-cap">Shrimp dance — jump + rotate, tap to replay</div>
   </div>
-  <div class="sig-poster-card" style="background: #F37B49;">
-    <div class="sig-codewin dark"><div class="sig-bar"><i></i><i></i><i></i><span>Cycling gag</span></div><pre>.gag {
+  <div class="sig-poster-card" id="sig-poster-gag" data-io style="background: #F37B49;">
+    <div class="sig-codewin dark"><div class="sig-bar"><i></i><i></i><i></i><span>急ブレーキ.css</span></div><pre>.gag {
   animation: brake 2.4s
     cubic-bezier(0, .7, .6, 1);
 }</pre></div>
     <div class="sig-creature-stage"><span class="sig-gag"></span><span class="sig-screech">キキーッ</span></div>
     <div class="sig-poster-cap light">Cycling gag — slides in, tips over, tap to replay</div>
   </div>
-  <div class="sig-poster-card" style="background: #EBEBEB;">
-    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Shrimp rhythm</span></div><pre>.wrapper {
+  <div class="sig-poster-card" id="sig-poster-rhythm" data-io style="background: #EBEBEB;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>ヘッドフォン.css</span></div><pre>.wrapper {
   animation: rotate 1.3s
     ease-in-out 0.1s both;
 }
@@ -171,8 +192,8 @@
     <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🎧</span></span></div>
     <div class="sig-poster-cap">Shrimp rhythm — same dance, headphones</div>
   </div>
-  <div class="sig-poster-card" style="background: #F8E50D;">
-    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Jellyfish</span></div><pre>/* listed only as described;
+  <div class="sig-poster-card" id="sig-poster-jellyfish" data-io style="background: #F8E50D;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>クラゲ.css</span></div><pre>/* listed only as described;
    the post's media could not
    be re-fetched — no detail
    is invented for it. */</pre></div>
@@ -180,7 +201,7 @@
     <div class="sig-poster-cap">Jellyfish floating — tap to replay the float</div>
   </div>
 </div>
-<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a poster to play its creature's move exactly once, then the loop resumes.</p>
+<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a poster to play its creature's move exactly once, then the loop resumes. The creatures are platform emoji (Twemoji art in the originals), so they render differently per device; the motion is the same. The gag title 急ブレーキ.css and the headphones title ヘッドフォン.css are the author's own repo names for those demos; クラゲ.css follows the same file-naming pattern for the jellyfish, whose media could not be re-fetched.</p>
 <script>
 document.querySelectorAll('.sig-poster-card').forEach(function (card) {
   card.addEventListener('pointerdown', function () {
@@ -190,6 +211,8 @@ document.querySelectorAll('.sig-poster-card').forEach(function (card) {
       void el.offsetWidth;
       el.style.animation = '';
       el.style.animationIterationCount = '1';
+      var rate = card.__speed || 1;
+      el.getAnimations().forEach(function (a) { a.playbackRate = rate; });
     });
     setTimeout(function () {
       targets.forEach(function (el) { el.style.animationIterationCount = ''; });
@@ -198,10 +221,64 @@ document.querySelectorAll('.sig-poster-card').forEach(function (card) {
 });
 </script></div>
   </section>
+  <section class="sig-params">
+    <style>
+    .sig-params { max-width: 480px; margin: 0 auto 32px; }
+    .sig-params h2 { font-size: 14px; margin: 0 0 8px; }
+    .sig-params-row { display: flex; gap: 16px; flex-wrap: wrap; }
+    .sig-params label { font-size: 12px; color: #9A9A9A; display: flex; flex-direction: column; gap: 4px; }
+    .sig-params output { font-weight: 700; color: #111111; }
+    .sig-params input[type="range"] { width: 140px; accent-color: #111111; }
+    .sig-params-reset { margin-top: 10px; padding: 6px 14px; border-radius: 9999px; border: 1px solid #D9D9D9; background: transparent; color: #111111; font-size: 12px; cursor: pointer; }
+    </style>
+    <h2>Adjust</h2>
+    <div class="sig-params-row"><label>Fish speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="playback" data-target="#sig-poster-fish" data-unit="×"></label><label>Shrimp speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="playback" data-target="#sig-poster-shrimp" data-unit="×"></label><label>Gag speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="playback" data-target="#sig-poster-gag" data-unit="×"></label><label>Rhythm speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="playback" data-target="#sig-poster-rhythm" data-unit="×"></label><label>Jellyfish speed <output>1×</output><input type="range" min="0.5" max="2" step="0.1" value="1" data-mode="playback" data-target="#sig-poster-jellyfish" data-unit="×"></label></div>
+    <button class="sig-params-reset" type="button" data-reset>Reset</button>
+  </section>
+<script>
+(function () {
+  var root = document.currentScript.parentElement;
+  function apply(input) {
+    var v = parseFloat(input.value);
+    var out = input.parentElement.querySelector('output');
+    if (out) out.textContent = input.value + (input.dataset.unit || '');
+    document.querySelectorAll(input.dataset.target).forEach(function (t) {
+      var mode = input.dataset.mode;
+      if (mode === 'css-var') {
+        t.style.setProperty(input.dataset.var, input.value + (input.dataset.unit || ''));
+      } else if (mode === 'duration') {
+        t.style.animationDuration = input.value + (input.dataset.unit || 's');
+      } else if (mode === 'playback') {
+        t.__speed = v;
+        t.getAnimations({ subtree: true }).forEach(function (a) { a.playbackRate = v; });
+      } else if (mode === 'hue') {
+        if (window.__gmHueSet) window.__gmHueSet(v);
+      } else if (mode === 'speed') {
+        window.__gmDlSpeed = v;
+      } else if (mode === 'stage-size') {
+        var stage = t.querySelector('.gm-stage');
+        if (stage) stage.style.height = input.value + 'px';
+        var toy = input.dataset.toy ? t.querySelector(input.dataset.toy) : null;
+        if (toy) toy.style.scale = (v / 220);
+      }
+    });
+  }
+  root.querySelectorAll('input[type="range"]').forEach(function (input) {
+    input.addEventListener('input', function () { apply(input); });
+  });
+  var reset = root.querySelector('[data-reset]');
+  if (reset) reset.addEventListener('click', function () {
+    root.querySelectorAll('input[type="range"]').forEach(function (input) {
+      input.value = input.defaultValue;
+      apply(input);
+    });
+  });
+})();
+</script>
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
-  <details><summary>Details — components, controls and tokens in this style</summary>
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>yu1dot Character Animations</h1>
     <p>bright yellow code posters, Twemoji creatures dancing</p>
@@ -266,5 +343,65 @@ document.querySelectorAll('.sig-poster-card').forEach(function (card) {
     });
   });
 </script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
 </body>
 </html>
