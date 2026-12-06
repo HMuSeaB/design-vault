@@ -77,3 +77,7 @@ White field, warm brown outlines, a chibi girl with grey-brown hair and a round 
 ## 7. Use for
 
 Avatars, progress bars, loading states, stamps, and switches on web or mobile, wherever the interface should feel alive instead of mechanical. Pick one control, put the character inside it, and give every state a face or a word. Pairs with styles/yu1dot-elastic-ui/DESIGN.md for the spring, and with styles/yu1dot-character-animations/DESIGN.md for the same author's creature animations.
+
+## Learned
+
+这套教了我什么：角色不用大，缩进控件里当一个小动作，界面立刻就活了。

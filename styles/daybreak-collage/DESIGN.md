@@ -83,3 +83,7 @@ Page #FFFEFC (dark #121214), control #FFFFFF (dark #1F1F23), ink #131316, second
 ## 6. Source Note
 
 stringers.io, Daybreak Collage: https://stringers.io/styles/cards/daybreak-collage.md. MIT, Copyright (c) 2026 stringers.io. Tier S, mode light, variants light+dark per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter; type, spacing, and the cover-ink table are quoted from the card body. The covers in the demo are drawn for the vault from the card's cover-ink values, not the card's art. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：白房间里贴几张亮色海报就够了，关键是海报要叠着、跑出边缘，留一句话渐变就够了。

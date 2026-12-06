@@ -79,3 +79,7 @@ Candy plastic shells (cyan, magenta, grape, lime, gunmetal) around a near-black 
 ## 6. Source Note
 
 stringers.io, Candy Wheel: https://stringers.io/styles/cards/candy-wheel.md. MIT, Copyright (c) 2026 stringers.io. Tier B, mode dark, variants light+dark per https://stringers.io/styles/index.tsv. Tokens are quoted from the card; the ring tints are quoted from the card body. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：一个转盘就能当全部导航，靠的是每转一格就切一行，确认键永远在正中间。

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>twoclipping UI Morph - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #EDEDE8; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #0A0A0A; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #666666; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 16px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #666666; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #0A0A0A; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; }
+  .controls label { font-size: 15px; color: #666666; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #D0D1CA; background: #EDEDE8; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D0D1CA; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #0A0A0A; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D0D1CA; }
+  .pill.accent { background: #0A0A0A; color: #FFFFFF; border-color: #0A0A0A; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #666666; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D0D1CA; padding-top: 20px; font-size: 13px; color: #666666; }
+  footer a { color: #666666; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>twoclipping UI Morph</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: one shape, eleven states, 120 BPM</h2>
+    <p style="color: #666666; font-size: 14px; margin: 0 0 16px;">Auto-plays on a 0.5s beat grid (28 beats, loops). Click a step to jump to it, pause to freeze, or click the shape to step one beat.</p>
+    <div class="sig-stage" style="background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px;"><style>
+  .tc-wrap { width: 100%; }
+  .tc-stage { position: relative; width: 100%; height: 300px; background: #EDEDE8; border-radius: 16px; overflow: hidden; }
+  .tc-shape { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; overflow: hidden; transition: width .45s cubic-bezier(0.3, 1.3, 0.4, 1), height .45s cubic-bezier(0.3, 1.3, 0.4, 1), border-radius .45s cubic-bezier(0.3, 1.3, 0.4, 1), background-color .3s ease; font-family: Geist, -apple-system, "Segoe UI", system-ui, sans-serif; color: #0A0A0A; }
+  .tc-content { transition: opacity .15s ease, filter .15s ease; display: grid; place-items: center; width: 100%; height: 100%; }
+  .tc-btn { color: #fff; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .tc-spin { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #D0D1CA; border-top-color: #0A0A0A; animation: tc-spin 0.8s linear infinite; }
+  @keyframes tc-spin { to { transform: rotate(1turn); } }
+  .tc-check { width: 40px; height: 40px; }
+  .tc-check path { stroke: #0A0A0A; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; animation: tc-draw .4s ease forwards; }
+  @keyframes tc-draw { to { stroke-dashoffset: 0; } }
+  .tc-island-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: tc-pulse 1s ease-in-out infinite; }
+  @keyframes tc-pulse { 0%, 100% { opacity: .4; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+  .tc-music { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 20px; }
+  .tc-play { width: 34px; height: 34px; border-radius: 50%; background: #0A0A0A; color: #fff; display: grid; place-items: center; font-size: 13px; flex: none; }
+  .tc-track { flex: 1; height: 4px; background: #D0D1CA; border-radius: 9999px; overflow: hidden; }
+  .tc-fill { height: 100%; background: #0A0A0A; border-radius: 9999px; transition: width .45s ease; }
+  .tc-time { font-size: 11px; color: #666; font-variant-numeric: tabular-nums; }
+  .tc-slider { position: relative; width: 100%; padding: 0 22px; }
+  .tc-slider .tc-track { height: 6px; }
+  .tc-thumb { position: absolute; top: 50%; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #0A0A0A; transform: translate(-50%, -50%); transition: left .45s cubic-bezier(0.3, 1.3, 0.4, 1), scale .3s ease; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+  .tc-toggle { width: 96px; height: 56px; border-radius: 9999px; background: #D0D1CA; position: relative; transition: background-color .3s ease; }
+  .tc-toggle .tc-knob { position: absolute; top: 4px; left: 4px; width: 48px; height: 48px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: left .45s cubic-bezier(0.3, 1.3, 0.4, 1); }
+  .tc-toggle.on { background: #0A0A0A; }
+  .tc-toggle.on .tc-knob { left: 44px; }
+  .tc-tabs { display: flex; gap: 4px; padding: 5px; }
+  .tc-tab { position: relative; z-index: 1; padding: 10px 18px; font-size: 14px; font-weight: 600; color: #666; border-radius: 9999px; transition: color .3s ease; white-space: nowrap; }
+  .tc-tab.on { color: #fff; }
+  .tc-tabpill { position: absolute; top: 5px; bottom: 5px; border-radius: 9999px; background: #0A0A0A; transition: left .45s cubic-bezier(0.3, 1.3, 0.4, 1), width .45s cubic-bezier(0.3, 1.3, 0.4, 1); }
+  .tc-chart { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 16px 18px; }
+  .tc-chart-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; }
+  .tc-switch { display: flex; background: #EDEDE8; border-radius: 9999px; padding: 2px; font-size: 11px; }
+  .tc-switch span { padding: 3px 9px; border-radius: 9999px; color: #666; }
+  .tc-switch span.on { background: #0A0A0A; color: #fff; }
+  .tc-bars { display: flex; align-items: flex-end; gap: 8px; height: 74px; }
+  .tc-bar { flex: 1; background: #0A0A0A; border-radius: 4px 4px 0 0; transform-origin: bottom; animation: tc-grow .5s cubic-bezier(0.3, 1.3, 0.4, 1) both; }
+  @keyframes tc-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .tc-tip { position: absolute; top: 8px; right: 12px; background: #0A0A0A; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 6px; }
+  .tc-cmdk { display: flex; flex-direction: column; width: 100%; padding: 12px 16px; gap: 8px; }
+  .tc-query { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 500; }
+  .tc-caret { width: 2px; height: 18px; background: #0A0A0A; animation: tc-blink 1s steps(1) infinite; }
+  @keyframes tc-blink { 50% { opacity: 0; } }
+  .tc-result { display: flex; justify-content: space-between; font-size: 13px; background: #EDEDE8; border-radius: 8px; padding: 8px 10px; }
+  .tc-toast { color: #fff; font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+  .tc-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .tc-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tc-step { font-size: 12px; padding: 5px 10px; border-radius: 9999px; border: 1px solid #D0D1CA; background: #fff; color: #333; cursor: pointer; }
+  .tc-step.on { background: #0A0A0A; color: #fff; border-color: #0A0A0A; }
+  .tc-beats { display: flex; gap: 3px; align-items: center; }
+  .tc-beat { width: 7px; height: 7px; border-radius: 50%; background: #D0D1CA; }
+  .tc-beat.on { background: #0A0A0A; transform: scale(1.3); }
+  .tc-beat-now { background: #0A0A0A; }
+  .tc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #666; }
+  .tc-playbtn { font-size: 12px; padding: 5px 12px; border-radius: 9999px; border: 1px solid #0A0A0A; background: #fff; cursor: pointer; }
+</style>
+<div class="tc-wrap">
+  <div class="tc-stage"><div class="tc-shape" id="tc-shape"><div class="tc-content" id="tc-content"></div></div></div>
+  <div class="tc-controls">
+    <div class="tc-steps" id="tc-steps"></div>
+    <div class="tc-beats" id="tc-beats"></div>
+    <div class="tc-foot"><span id="tc-readout">Beat 1 / 28 · 120 BPM</span><button class="tc-playbtn" id="tc-playbtn">Pause</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var shape = document.getElementById('tc-shape');
+  var content = document.getElementById('tc-content');
+  var stepsEl = document.getElementById('tc-steps');
+  var beatsEl = document.getElementById('tc-beats');
+  var readout = document.getElementById('tc-readout');
+  var playbtn = document.getElementById('tc-playbtn');
+  var TOTAL = 28, beat = 0, timer = null;
+  var BARS = [34, 58, 44, 74, 52, 66, 40];
+  function checkSvg() { return '<svg class="tc-check" viewBox="0 0 40 40"><path d="M8 21 L17 30 L33 11"/></svg>'; }
+  var STATES = [
+    { key: 'button', label: 'Button', start: 0, end: 2, w: 200, h: 56, r: 9999, bg: '#0A0A0A',
+      html: function () { return '<span class="tc-btn">Continue</span>'; } },
+    { key: 'loader', label: 'Loader', start: 2, end: 4, w: 72, h: 72, r: 9999, bg: '#FFFFFF',
+      html: function () { return '<div class="tc-spin"></div>'; } },
+    { key: 'check', label: 'Check', start: 4, end: 5, w: 72, h: 72, r: 9999, bg: '#FFFFFF',
+      html: function () { return checkSvg(); } },
+    { key: 'island', label: 'Dynamic island', start: 5, end: 7, w: 220, h: 40, r: 9999, bg: '#0A0A0A',
+      html: function () { return '<div class="tc-island-dot"></div>'; } },
+    { key: 'music', label: 'Music player', start: 7, end: 11, w: 300, h: 96, r: 20, bg: '#FFFFFF',
+      html: function (sub) {
+        var icon = sub === 0 ? '▶' : '❚❚';
+        var pct = [8, 30, 55, 80][Math.min(sub, 3)];
+        return '<div class="tc-music"><span class="tc-play">' + icon + '</span>'
+          + '<div class="tc-track"><div class="tc-fill" style="width:' + pct + '%"></div></div>'
+          + '<span class="tc-time">0:' + (10 + sub * 5) + '</span></div>';
+      } },
+    { key: 'slider', label: 'Volume slider', start: 11, end: 13, w: 280, h: 56, r: 9999, bg: '#FFFFFF',
+      html: function (sub) {
+        var pct = sub === 0 ? 62 : 100;
+        var left = sub === 0 ? 62 : 108;
+        var stretch = sub === 0 ? '' : ' scale(1.5, 1.2)';
+        return '<div class="tc-slider"><div class="tc-track"><div class="tc-fill" style="width:' + pct + '%"></div></div>'
+          + '<div class="tc-thumb" style="left:' + left + '%; transform: translate(-50%, -50%)' + stretch + '"></div></div>';
+      } },
+    { key: 'toggle', label: 'Toggle', start: 13, end: 15, w: 96, h: 56, r: 9999, bg: 'transparent',
+      html: function (sub) { return '<div class="tc-toggle' + (sub === 0 ? '' : ' on') + '"><div class="tc-knob"></div></div>'; } },
+    { key: 'tabs', label: 'Liquid tabs', start: 15, end: 17, w: 300, h: 56, r: 9999, bg: '#FFFFFF',
+      html: function (sub) {
+        var tabs = ['Home', 'Search', 'Profile'];
+        var lefts = [5, 104, 203], widths = [82, 92, 92];
+        var i = sub === 0 ? 0 : 1;
+        var html = '<div class="tc-tabs" style="position:relative"><div class="tc-tabpill" style="left:' + lefts[i] + 'px;width:' + widths[i] + 'px"></div>';
+        tabs.forEach(function (t, j) { html += '<span class="tc-tab' + (j === i ? ' on' : '') + '">' + t + '</span>'; });
+        return html + '</div>';
+      } },
+    { key: 'chart', label: 'Chart', start: 17, end: 21, w: 300, h: 160, r: 20, bg: '#FFFFFF',
+      html: function (sub) {
+        var bars = BARS.map(function (h, i) {
+          return '<div class="tc-bar" style="height:' + h + 'px; animation-delay:' + (i * 0.06) + 's"></div>';
+        }).join('');
+        var tip = sub >= 2 ? '<div class="tc-tip">Tue · 42</div>' : '';
+        return '<div class="tc-chart"><div class="tc-chart-head"><span>Activity</span>'
+          + '<span class="tc-switch"><span>Day</span><span class="on">Week</span></span></div>'
+          + '<div class="tc-bars">' + bars + '</div>' + tip + '</div>';
+      } },
+    { key: 'cmdk', label: 'Command-K', start: 21, end: 25, w: 320, h: 112, r: 16, bg: '#FFFFFF',
+      html: function (sub) {
+        var typed = ['f', 'fr', 'fra', 'frame'][Math.min(sub, 3)];
+        var res = sub >= 3 ? '<div class="tc-result"><span>Frame</span><span>↵</span></div>' : '';
+        return '<div class="tc-cmdk"><div class="tc-query"><span>⌘K</span><span>' + typed + '</span><span class="tc-caret"></span></div>' + res + '</div>';
+      } },
+    { key: 'toast', label: 'Toast', start: 25, end: 27, w: 240, h: 48, r: 9999, bg: '#0A0A0A',
+      html: function () { return '<span class="tc-toast">✓ Copied to clipboard</span>'; } },
+    { key: 'return', label: 'Back to button', start: 27, end: 28, w: 200, h: 56, r: 9999, bg: '#0A0A0A',
+      html: function () { return '<span class="tc-btn">Continue</span>'; } },
+  ];
+  STATES.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.className = 'tc-step'; b.textContent = s.label;
+    b.addEventListener('click', function () { beat = s.start; render(); });
+    stepsEl.appendChild(b);
+  });
+  for (var i = 0; i < TOTAL; i++) {
+    var d = document.createElement('span');
+    d.className = 'tc-beat'; beatsEl.appendChild(d);
+  }
+  var dots = beatsEl.children, chips = stepsEl.children;
+  function stateAt(b) {
+    for (var i = 0; i < STATES.length; i++) {
+      if (b >= STATES[i].start && b < STATES[i].end) return { s: STATES[i], i: i, sub: b - STATES[i].start };
+    }
+    return { s: STATES[0], i: 0, sub: 0 };
+  }
+  function render() {
+    var cur = stateAt(beat);
+    var s = cur.s;
+    shape.style.width = s.w + 'px';
+    shape.style.height = s.h + 'px';
+    shape.style.borderRadius = (s.r === 9999 ? '9999px' : s.r + 'px');
+    shape.style.backgroundColor = s.bg;
+    content.innerHTML = s.html(cur.sub);
+    for (var i = 0; i < TOTAL; i++) dots[i].className = 'tc-beat' + (i === beat ? ' on' : (i < beat ? ' tc-beat-now' : ''));
+    for (var j = 0; j < STATES.length; j++) chips[j].className = 'tc-step' + (j === cur.i ? ' on' : '');
+    readout.textContent = 'Beat ' + (beat + 1) + ' / ' + TOTAL + ' · 120 BPM · ' + s.label;
+  }
+  function tick() { beat = (beat + 1) % TOTAL; render(); }
+  function play() { if (!timer) timer = setInterval(tick, 500); playbtn.textContent = 'Pause'; }
+  function pause() { clearInterval(timer); timer = null; playbtn.textContent = 'Play'; }
+  playbtn.addEventListener('click', function () { if (timer) pause(); else play(); });
+  shape.addEventListener('click', function () { tick(); });
+  render();
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>twoclipping UI Morph</h1>
+    <p>one shape morphing through eleven UI states on a 120 BPM beat grid</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier S</span>
+        <span class="pill">light</span>
+        <span class="pill">twoclipping</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#D0D1CA">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#EDEDE8</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#0A0A0A</code></li>
+        <li><code>element-dim</code>: <code>#666666</code></li>
+        <li><code>element-faint</code>: <code>#D0D1CA</code></li>
+        <li><code>accent</code>: <code>#0A0A0A</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/twoclipping-ui-morph/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/twoclipping-ui-morph/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://x.com/twoclipping/status/2103273003555402193">https://x.com/twoclipping/status/2103273003555402193</a> &mdash; @twoclipping X post 2026-09-24, https://x.com/twoclipping/status/2103273003555402193 (12,890 likes, 21,334 bookmarks). Rebuild reference: nexu-io/open-design, https://github.com/nexu-io/open-design (Apache License 2.0, repo-wide; the motion-ui-morph example folder has no separate licence)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style twoclipping-ui-morph (twoclipping UI Morph). Colours: #EDEDE8, #FFFFFF, #0A0A0A, #666666, #D0D1CA, #0A0A0A. Read styles/twoclipping-ui-morph/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

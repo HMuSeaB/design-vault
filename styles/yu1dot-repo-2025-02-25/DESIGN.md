@@ -74,3 +74,7 @@ Title from the file: CSS Animations. One page, four transitions over one white s
 ## 7. Use for
 
 Page transitions, section reveals, and title cards where a wipe should carry the eye from one thing to the next. Pick one of the four shapes, keep the two-layer stagger, and keep the 1s timing. Pairs with styles/yu1dot-repo-2026-04-22/DESIGN.md, which does the same wipe idea with shutters, curtains, paint, and thread.
+
+## Learned
+
+这套教了我什么：一块灰色幕布扫过去，黑标题自己就显出来了，遮罩比动画更省事。

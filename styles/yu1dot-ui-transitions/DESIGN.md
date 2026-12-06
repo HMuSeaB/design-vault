@@ -90,3 +90,7 @@ Group 3 repeats the command, menu, message, and indicator morphs; group 4 repeat
 ## 7. Use for
 
 Counters, toggles, layout switchers, menu buttons, typing indicators, and loading dots on web or mobile, wherever a state change should feel smooth instead of abrupt. Pick one control and morph it; do not morph a whole screen at once. Pairs with styles/yu1dot-elastic-ui/DESIGN.md for the spring, and with styles/yu1dot-press-mechanisms/DESIGN.md, which covers the same controls from the press side.
+
+## Learned
+
+这套教了我什么：图标不用换，蓝色的那个直接变形，变化本身就是过渡。

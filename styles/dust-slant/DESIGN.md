@@ -78,3 +78,7 @@ Ink canvas #0A0A0A, panel #171614, bone type #F6F1E7 (never pure white). Display
 ## 6. Source Note
 
 stringers.io, Dust Slant: https://stringers.io/styles/cards/dust-slant.md. MIT, Copyright (c) 2026 stringers.io. Tier A, mode dark, dark only per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter. The runner silhouettes in the demo are simple SVG figures drawn for the vault, not the card's art. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：斜切只要全页一个方向就成立，圆的东西只能留一个，START 圆盘才压得住场。

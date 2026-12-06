@@ -84,3 +84,7 @@ Near-black green canvas #0E1110, surface #191D1C, white ink, mint #5FD49B as the
 ## 6. Source Note
 
 stringers.io, Spearmint Arc: https://stringers.io/styles/cards/spearmint-arc.md. MIT, Copyright (c) 2026 stringers.io. Tier S, mode dark, dark only per https://stringers.io/styles/index.tsv. Tokens are quoted from the card front matter; the CTA gradient end #62D69D, dock fill #1D2221, and week-bars goal-met #2F5B47 are quoted from the card body. No source images are copied into the repo.
+
+## Learned
+
+这套教了我什么：仪表盘要像真的，得先给它一个木头琴头当参照物，薄荷绿的弧线才有了夜里工作台的意思。

@@ -82,3 +82,7 @@ Thread, yarn. Two layers of five vertical threads grow from nothing to full heig
 ## 7. Use for
 
 Scene transitions, reveal wipes, and loading covers where a grey shape should sweep a view open or closed. Pick one of the four, keep its 0.5s timing, and keep the in/out pair. Pairs with styles/yu1dot-repo-2025-02-25/DESIGN.md, which does the same wipe idea with slides, masks, arrows, and strips, and with styles/yu1dot-repo-2026-04-25/DESIGN.md, which keeps the grey mood for a scroll, bricks, a swap, and a ripple.
+
+## Learned
+
+这套教了我什么：揭开一个场面有四种办法，百叶窗、幕布、油漆、细线，遮的东西不同，揭开的情绪就不同。

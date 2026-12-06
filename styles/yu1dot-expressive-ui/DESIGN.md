@@ -80,3 +80,7 @@ White field, light grey cards, black icons. The signature "yei." sits at the top
 ## 7. Use for
 
 Like buttons, delete actions, loading states, picture-in-picture, and expand controls on web or mobile, wherever an icon should show a feeling instead of just a state. Pick one icon, give it one motion, and keep the pink for love only. Pairs with styles/yu1dot-like-button/DESIGN.md, which is the same heart idea as a full poster, and with styles/yu1dot-ui-transitions/DESIGN.md, which covers the same icons from the morph side.
+
+## Learned
+
+这套教了我什么：情绪不用画出来，爱心涨满、垃圾桶开盖、圆点等得不耐烦，动作本身就是表情。

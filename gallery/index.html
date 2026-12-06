@@ -151,6 +151,37 @@
   /* daybreak-collage: tilted matted covers */
   .mini-daybreak::before { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; background: #FFF; border: 1px solid #E6E4D9; transform: rotate(-6deg); box-shadow: 2px 2px 4px rgba(0,0,0,.15); }
   .mini-daybreak::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 16px; height: 16px; background: linear-gradient(135deg, #B5289B, #D3273E, #E8701F, #F0A62E); transform: rotate(6deg); box-shadow: 2px 2px 4px rgba(0,0,0,.15); }
+  /* twoclipping: one black pill morphing through states */
+  .mini-morph::before { content: ""; position: absolute; left: 50%; top: 50%; height: 10px; background: #0A0A0A; border-radius: 9999px; transform: translate(-50%, -50%); animation: mini-morph 2.8s ease-in-out infinite; }
+  @keyframes mini-morph { 0%, 100% { width: 24px; border-radius: 9999px; } 30% { width: 10px; border-radius: 50%; } 55% { width: 26px; border-radius: 4px; } 80% { width: 12px; border-radius: 50%; } }
+  /* chocolatecake text patterns: red/green/blue words swapping */
+  .mini-cc-text::before { content: ""; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #FF0000; animation: mini-cc-text 1.6s ease-in-out infinite; }
+  .mini-cc-text::after { content: ""; position: absolute; right: 4px; bottom: 12px; width: 12px; height: 4px; background: #00AA00; animation: mini-cc-text 1.6s ease-in-out -0.8s infinite; }
+  @keyframes mini-cc-text { 0%, 100% { transform: scaleX(1); opacity: 1; } 50% { transform: scaleX(0.3); opacity: .4; } }
+  /* chocolatecake physics: a ball dropping and bouncing */
+  .mini-cc-phys::before { content: ""; position: absolute; left: 12px; bottom: 4px; width: 11px; height: 11px; background: #EB8F8F; border-radius: 50%; animation: mini-cc-phys 1.2s ease-in infinite; }
+  @keyframes mini-cc-phys { 0% { transform: translateY(-18px); } 45% { transform: translateY(0) scale(1.15, .8); } 70% { transform: translateY(-8px) scale(1); } 100% { transform: translateY(0); } }
+  /* chocolatecake color kit: gradient swatch with a frame */
+  .mini-cc-kit::before { content: ""; position: absolute; inset: 5px; background: linear-gradient(135deg, #6F9BD9, #8FF8DF); }
+  .mini-cc-kit::after { content: ""; position: absolute; inset: 8px; border: 1.5px solid #fff; }
+  /* chocolatecake motion misc: three dots popping in turn */
+  .mini-cc-misc::before { content: ""; position: absolute; left: 5px; top: 13px; width: 7px; height: 7px; background: #AC3664; border-radius: 50%; animation: mini-cc-misc 1.5s ease-in-out infinite; box-shadow: 11px 0 0 #82D5EA, 22px 0 0 #B6BE69; }
+  @keyframes mini-cc-misc { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  /* motions-40: seesaw bar tipping */
+  .mini-mo40::before { content: ""; position: absolute; left: 4px; right: 4px; top: 16px; height: 4px; background: #2B2B33; border-radius: 2px; transform-origin: 50% 50%; animation: mini-mo40 2s ease-in-out infinite; }
+  .mini-mo40::after { content: ""; position: absolute; left: 6px; top: 6px; width: 8px; height: 8px; background: #FE587A; border-radius: 50%; animation: mini-mo40-ball 2s ease-in infinite; }
+  @keyframes mini-mo40 { 0%, 40% { transform: rotate(-14deg); } 60%, 100% { transform: rotate(14deg); } }
+  @keyframes mini-mo40-ball { 0% { transform: translateY(-8px); } 50% { transform: translateY(6px); } 100% { transform: translateY(-8px); } }
+  /* motions-41: a beam sweeping (reuses the star colour) */
+  .mini-mo41::before { content: ""; position: absolute; left: 50%; top: 2px; width: 18px; height: 26px; margin-left: -9px; background: linear-gradient(to bottom, rgba(255, 244, 170, .95), rgba(255, 244, 170, 0)); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: mini-mo41 3s ease-in-out infinite; }
+  @keyframes mini-mo41 { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+  /* motions-32: progress bar filling, then a hard cut */
+  .mini-mo32::before { content: ""; position: absolute; left: 3px; right: 3px; top: 15px; height: 5px; background: #D9D9D9; border-radius: 9999px; }
+  .mini-mo32::after { content: ""; position: absolute; left: 3px; top: 15px; height: 5px; background: #333; border-radius: 9999px; animation: mini-mo32 4.4s linear infinite; }
+  @keyframes mini-mo32 { 0% { width: 0; } 70% { width: 24px; } 88% { width: 28px; } 90%, 100% { width: 28px; } }
+  /* motions-82: a house outline folding flat */
+  .mini-mo82::before { content: ""; position: absolute; left: 9px; bottom: 5px; width: 16px; height: 16px; border: 2px solid #111; border-bottom: none; transform-origin: 50% 100%; animation: mini-mo82 3s ease-in-out infinite; }
+  @keyframes mini-mo82 { 0%, 30% { transform: scaleY(1); } 50%, 65% { transform: scaleY(0.2); } 85%, 100% { transform: scaleY(1); } }
   @media (prefers-reduced-motion: reduce) {
     .mini, .mini::before, .mini::after, .mini i, .mini i::before, .mini i::after { animation: none !important; }
   }
@@ -179,6 +210,8 @@
   <button data-f="yu1dot" class="chip">yu1dot</button>
   <button data-f="sakuga" class="chip">Sakuga</button>
   <button data-f="stringers" class="chip">stringers</button>
+  <button data-f="twoclipping" class="chip">twoclipping</button>
+  <button data-f="chocolatecake" class="chip">ChocolateCake</button>
  </div>
  <div id="groups"></div>
  <h2 style="padding:0 24px">Archive</h2>
@@ -219,6 +252,11 @@ const styles = [
   { slug: "yu1dot-repo-2026-06-07", group: "yu1dot", name: "yu1dot Repo 2026-06-07", mood: "like animations 1-3, pink hearts", stops: ["#FFFFFF", "#FE587A", "#F5CE50"], lightText: true },
   { slug: "yu1dot-repo-2026-06-08", group: "yu1dot", name: "yu1dot Repo 2026-06-08", mood: "bookmark animations 1-3, pink and gold", stops: ["#F9F9F9", "#E6508B", "#E1C039"], lightText: true },
   { slug: "yu1dot-repo-2026-06-09", group: "yu1dot", name: "yu1dot Repo 2026-06-09", mood: "walking cats 1-2, inline SVG", stops: ["#F9F9F9", "#FFFFFF", "#AAAAAA"], lightText: true },
+  { slug: "yu1dot-motions-40", group: "yu1dot", name: "yu1dot Motions 40", mood: "six small toys on a light blue field, each on its own clock", stops: ["#DCEFFB", "#2B2B33", "#FEC429"], lightText: true },
+  { slug: "yu1dot-motions-41", group: "yu1dot", name: "yu1dot Motions 41", mood: "six hanging, swinging, snapping things on a purple field", stops: ["#CDBCF2", "#7B61C9", "#FEC429"], lightText: true },
+  { slug: "yu1dot-motions-32", group: "yu1dot", name: "yu1dot Motions 32", mood: "grey monochrome cats loading screen, one 22-second story loop", stops: ["#E8E8E8", "#333333", "#555555"], lightText: true },
+  { slug: "yu1dot-motions-42", group: "yu1dot", name: "yu1dot Motions 42", mood: "pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern, bottles", stops: ["#FAD9E3", "#FE587A", "#FEC429"], lightText: true },
+  { slug: "yu1dot-motions-82", group: "yu1dot", name: "yu1dot Motions 82", mood: "black-and-white line icons that morph, two variants per cell", stops: ["#FFFFFF", "#111111", "#D9D9D9"], lightText: true },
   { slug: "sakuga-set", group: "sakuga", name: "Sakuga Set", mood: "anime-style UI controls with springs, bursts and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"], lightText: true },
   { slug: "candy-wheel", group: "stringers", name: "Candy Wheel", mood: "candy plastic pocket player, click-wheel and shell colours", stops: ["#08A8E0", "#C01868", "#F5D442"] },
   { slug: "spearmint-arc", group: "stringers", name: "Spearmint Arc", mood: "luthier bench at night, mint tuning needle", stops: ["#0E1110", "#5FD49B", "#F4C152"] },
@@ -228,8 +266,13 @@ const styles = [
   { slug: "mint-clover", group: "stringers", name: "Mint Clover", mood: "dark room, soft green light, mint check-in ring", stops: ["#070809", "#4CE09D", "#FFFFFF"] },
   { slug: "dust-slant", group: "stringers", name: "Dust Slant", mood: "race-day poster over a black timing board", stops: ["#0A0A0A", "#FF4B0A", "#FF2E93"] },
   { slug: "daybreak-collage", group: "stringers", name: "Daybreak Collage", mood: "quiet white room, bright little posters, dawn gradient", stops: ["#FFFEFC", "#D3273E", "#F0A62E"], lightText: true },
+  { slug: "twoclipping-ui-morph", group: "twoclipping", name: "twoclipping UI Morph", mood: "one shape morphing through eleven UI states on a 120 BPM beat grid", stops: ["#EDEDE8", "#0A0A0A", "#FFFFFF"], lightText: true },
+  { slug: "chocolatecake-text-patterns", group: "chocolatecake", name: "ChocolateCake Text Patterns", mood: "text as emotion and weather: 喜怒哀楽, 過去と未来, 雨のち晴れ, 滲ませるような表現", stops: ["#FFFFFF", "#FF0000", "#00FF00"], lightText: true },
+  { slug: "chocolatecake-physics", group: "chocolatecake", name: "ChocolateCake Physics", mood: "falling, bouncing, floating: fall-ball, bound, bubble, particle, circle-wave, circle-bubbles", stops: ["#BAD3E4", "#EB8F8F", "#CFC9EF"], lightText: true },
+  { slug: "chocolatecake-color-kit", group: "chocolatecake", name: "ChocolateCake Color Kit", mood: "a complete colour UI kit: catalog, loading, modal, profile, people, message form, friend request", stops: ["#6F9BD9", "#8FF8DF", "#C45C66"], lightText: true },
+  { slug: "chocolatecake-motion-misc", group: "chocolatecake", name: "ChocolateCake Motion Misc", mood: "nineteen small one-off motions from 2018", stops: ["#AC3664", "#82D5EA", "#B6BE69"], lightText: false },
 ];
-const PLAYABLE = new Set(["guanmo-ui-moments-04", "guanmo-ui-moments-05", "yu1dot-elastic-ui", "yu1dot-like-button", "yu1dot-moving-ui", "yu1dot-ultra-css-animation", "yu1dot-character-ui", "yu1dot-ui-transitions", "yu1dot-expressive-ui", "yu1dot-press-mechanisms", "yu1dot-keyframes", "yu1dot-character-animations", "yu1dot-net-day-night", "yu1dot-repo-2025-02-25", "yu1dot-repo-2025-03-11", "yu1dot-repo-2026-04-17", "yu1dot-repo-2026-04-18", "yu1dot-repo-2026-04-22", "yu1dot-repo-2026-04-25", "yu1dot-repo-2026-04-29", "yu1dot-repo-2026-05-02", "yu1dot-repo-2026-05-14", "yu1dot-repo-2026-06-07", "yu1dot-repo-2026-06-08", "yu1dot-repo-2026-06-09", "sakuga-set", "candy-wheel", "spearmint-arc", "stompbox-gig", "butter-hatch", "ember-ribbon", "mint-clover", "dust-slant", "daybreak-collage"]);
+const PLAYABLE = new Set(["guanmo-ui-moments-04", "guanmo-ui-moments-05", "yu1dot-elastic-ui", "yu1dot-like-button", "yu1dot-moving-ui", "yu1dot-ultra-css-animation", "yu1dot-character-ui", "yu1dot-ui-transitions", "yu1dot-expressive-ui", "yu1dot-press-mechanisms", "yu1dot-keyframes", "yu1dot-character-animations", "yu1dot-net-day-night", "yu1dot-repo-2025-02-25", "yu1dot-repo-2025-03-11", "yu1dot-repo-2026-04-17", "yu1dot-repo-2026-04-18", "yu1dot-repo-2026-04-22", "yu1dot-repo-2026-04-25", "yu1dot-repo-2026-04-29", "yu1dot-repo-2026-05-02", "yu1dot-repo-2026-05-14", "yu1dot-repo-2026-06-07", "yu1dot-repo-2026-06-08", "yu1dot-repo-2026-06-09", "sakuga-set", "candy-wheel", "spearmint-arc", "stompbox-gig", "butter-hatch", "ember-ribbon", "mint-clover", "dust-slant", "daybreak-collage", "twoclipping-ui-morph", "chocolatecake-text-patterns", "chocolatecake-physics", "chocolatecake-color-kit", "chocolatecake-motion-misc", "yu1dot-motions-40", "yu1dot-motions-41", "yu1dot-motions-32", "yu1dot-motions-42", "yu1dot-motions-82"]);
 // Per-card miniature: CSS class, plus optional inner HTML. Tamaken entries get their
 // own gradient as the inner <i> background, built in makeCard from the card's stops.
 const MINI = {
@@ -272,11 +315,21 @@ const MINI = {
   "ember-ribbon": "mini-ember",
   "mint-clover": "mini-mint",
   "dust-slant": "mini-dust",
-  "daybreak-collage": "mini-daybreak"
+  "daybreak-collage": "mini-daybreak",
+  "twoclipping-ui-morph": "mini-morph",
+  "chocolatecake-text-patterns": "mini-cc-text",
+  "chocolatecake-physics": "mini-cc-phys",
+  "chocolatecake-color-kit": "mini-cc-kit",
+  "chocolatecake-motion-misc": "mini-cc-misc",
+  "yu1dot-motions-40": "mini-mo40",
+  "yu1dot-motions-41": "mini-mo41",
+  "yu1dot-motions-32": "mini-mo32",
+  "yu1dot-motions-42": ["mini-heartpink", '<i class="heart"></i>'],
+  "yu1dot-motions-82": "mini-mo82"
 };
 const picked = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
-const GROUP_ORDER = ["Tamaken", "Flexoki", "Guanmo", "yu1dot", "sakuga", "stringers"];
-const GROUP_LABEL = { Tamaken: "Tamaken gradients", Flexoki: "Flexoki", Guanmo: "Guanmo", yu1dot: "yu1dot", sakuga: "Sakuga", stringers: "stringers" };
+const GROUP_ORDER = ["Tamaken", "Flexoki", "Guanmo", "yu1dot", "sakuga", "stringers", "twoclipping", "chocolatecake"];
+const GROUP_LABEL = { Tamaken: "Tamaken gradients", Flexoki: "Flexoki", Guanmo: "Guanmo", yu1dot: "yu1dot", sakuga: "Sakuga", stringers: "stringers", twoclipping: "twoclipping", chocolatecake: "ChocolateCake" };
 let filter = "all";
 function makeCard(s) {
   const card = document.createElement("div");

@@ -73,3 +73,7 @@ Each window shows the same skeleton, @keyframes anime, with different stops. The
 ## 7. Use for
 
 Tuning any CSS animation in this vault: when a motion feels wrong, check the keyframe layout before changing the easing. Start with from and to, add one stop at 50% or 60% or 75%, and feel the difference. Use alongside styles/yu1dot-elastic-ui/DESIGN.md, styles/yu1dot-like-button/DESIGN.md, and styles/yu1dot-character-animations/DESIGN.md, which all quote their keyframes on screen; this entry is the reference for choosing the stops.
+
+## Learned
+
+这套教了我什么：关键帧的落点位置就是设计，0%、50%、100% 放在哪，感觉就落在哪。

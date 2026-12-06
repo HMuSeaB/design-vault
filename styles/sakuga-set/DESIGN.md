@@ -86,3 +86,7 @@ White cards on a white page, ink #1D1A4A, soft lavender #B8B3FF shadows (6px 7px
 ## 6. Source Note
 
 FinkTheArtist / Justin Finkelman (@crtvTeknologist), X post 2026-11-15: https://x.com/crtvTeknologist/status/2122088829565698218. Repo: https://github.com/finktheartist/sakuga-vfx (MIT). Live demo: https://sakuga-vfx.vercel.app/. The 11 control scripts + core are ported verbatim; see scripts/port_sakuga.py and scripts/sakuga_controls.py. The toggle's painted frames are the author's own art, carried inside the file as data.
+
+## Learned
+
+这套教了我什么：动漫感不是加特效，是把按压做成挤压加回弹，再在旁边画一笔拟声词。

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Motions 41 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #CDBCF2; color: #2B2B33; font-size: 16px; line-height: 1.5; }
+  a { color: #7B61C9; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #2B2B33; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #5A4A8A; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #2B2B33; }
+  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #5A4A8A; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #7B61C9; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 15px; color: #5A4A8A; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #B9A6E8; background: #CDBCF2; color: #2B2B33; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #B9A6E8; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #7B61C9; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #B9A6E8; }
+  .pill.accent { background: #7B61C9; color: #FFFFFF; border-color: #7B61C9; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #5A4A8A; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #B9A6E8; padding-top: 20px; font-size: 13px; color: #5A4A8A; }
+  footer a { color: #5A4A8A; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Motions 41</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: six hanging, swinging, snapping things</h2>
+    <p style="color: #5A4A8A; font-size: 14px; margin: 0 0 16px;">Each cell loops on its own clock (~3-6s). Click any cell to replay it.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
+  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+  .mo-cell { text-align: center; }
+  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
+  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
+  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
+  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
+  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
+  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
+  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
+  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
+  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
+  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
+  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
+  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
+  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
+  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
+  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
+  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+
+  .mo41-beam { position: absolute; left: 50%; top: 24px; width: 220px; height: 200px; margin-left: -110px; background: linear-gradient(to bottom, rgba(255, 244, 170, .9), rgba(255, 244, 170, 0)); clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%); transform-origin: 50% 0; animation: mo41-beam 6s ease-in-out infinite; }
+  @keyframes mo41-beam { 0%, 100% { transform: rotate(-28deg) scaleX(1); } 25% { transform: rotate(-8deg) scaleX(1.15); } 50% { transform: rotate(28deg) scaleX(1); } 75% { transform: rotate(8deg) scaleX(1.15); } }
+  .mo41-shadow { position: absolute; right: 0; top: 0; width: 50%; height: 100%; background: rgba(20, 20, 31, .35); animation: mo41-shadow 6s ease-in-out infinite; }
+  @keyframes mo41-shadow { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
+  .mo41-eyes { position: absolute; left: 60px; top: 240px; width: 64px; height: 56px; }
+  .mo41-eyes i { position: absolute; top: 24px; width: 9px; height: 11px; background: #FFF4AA; border-radius: 50%; box-shadow: 0 0 12px 4px rgba(255, 244, 170, .9); animation: mo41-glow 6s ease-in-out infinite; }
+  .mo41-eyes i.l { left: 16px; } .mo41-eyes i.r { right: 16px; }
+  @keyframes mo41-glow { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
+  .mo41-string { position: absolute; left: 50%; top: 0; width: 0; border-left: 2px dotted #fff; transform-origin: top; }
+  .mo41-pend { position: absolute; left: 50%; transform-origin: 50% 0; }
+  .mo41-star { width: 54px; height: 54px; margin-left: -27px; background: #FEC429; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .mo41-heart { width: 54px; height: 48px; margin-left: -27px; background: #FE587A; clip-path: polygon(50% 100%, 0 32%, 18% 0, 50% 22%, 82% 0, 100% 32%); }
+  .mo41-sway-a { animation: mo41-sway 3.5s ease-in-out infinite; }
+  .mo41-sway-b { animation: mo41-sway 3.5s ease-in-out -1.75s infinite; }
+  @keyframes mo41-sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  .mo41-string-a { height: 110px; animation: mo41-str 3.5s ease-in-out infinite; }
+  .mo41-string-b { height: 130px; animation: mo41-str 3.5s ease-in-out -1.75s infinite; }
+  @keyframes mo41-str { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.18); } }
+  .mo41-tag { position: absolute; left: 50%; top: 0; transform-origin: 50% 0; animation: mo41-tag 3.5s ease-in-out infinite; }
+  .mo41-tag-string { width: 0; height: 90px; margin: 0 auto; border-left: 2px solid #fff; }
+  .mo41-tag-body { width: 120px; height: 74px; margin-left: -60px; background: #fff; border-radius: 10px; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: #2B2B33; position: relative; }
+  .mo41-tag-body::before { content: ""; position: absolute; left: 50%; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #CDBCF2; }
+  @keyframes mo41-tag { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(12deg); } }
+  .mo41-mag { position: absolute; top: 130px; width: 64px; height: 84px; border: 15px solid #E5484D; border-bottom: none; border-radius: 34px 34px 0 0; }
+  .mo41-mag.b { border-color: #2F80ED; }
+  .mo41-mag.l { left: 56px; animation: mo41-mag-l 6s ease-in-out infinite; }
+  .mo41-mag.r { right: 56px; animation: mo41-mag-r 6s ease-in-out infinite; }
+  @keyframes mo41-mag-l { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(14px) rotate(160deg); } 30%, 50% { transform: translateX(52px) rotate(90deg); border-radius: 50%; } 65% { transform: translateX(52px) rotate(90deg); } 80% { transform: translateX(0) rotate(200deg); } 100% { transform: translateX(0) rotate(360deg); } }
+  @keyframes mo41-mag-r { 0% { transform: translateX(0) rotate(0deg); } 20% { transform: translateX(-14px) rotate(-160deg); } 30%, 50% { transform: translateX(-52px) rotate(-90deg); border-radius: 50%; } 65% { transform: translateX(-52px) rotate(-90deg); } 80% { transform: translateX(0) rotate(-200deg); } 100% { transform: translateX(0) rotate(-360deg); } }
+  .mo41-window { position: absolute; left: 50%; top: 50px; width: 200px; height: 180px; margin-left: -100px; border: 6px solid #fff; border-radius: 6px; overflow: hidden; }
+  .mo41-pane { position: absolute; inset: 0; background: rgba(255, 255, 255, .35); transform-origin: left; animation: mo41-pane 8s ease-in-out infinite; }
+  @keyframes mo41-pane { 0%, 8% { transform: rotateY(0deg); opacity: 1; } 18%, 72% { transform: rotateY(-72deg); opacity: .4; } 82%, 100% { transform: rotateY(0deg); opacity: 1; } }
+  .mo41-wincat { position: absolute; left: 50%; bottom: -8px; margin-left: -32px; animation: mo41-wincat 8s ease-in-out infinite; }
+  @keyframes mo41-wincat { 0%, 12% { transform: translateY(70px); } 24%, 62% { transform: translateY(0); } 74%, 100% { transform: translateY(70px); } }
+  .mo41-wincat i.y { animation: mo41-close 8s ease-in-out infinite; }
+  @keyframes mo41-close { 0%, 30% { transform: scaleY(1); } 45%, 62% { transform: scaleY(0.08); } 75%, 100% { transform: scaleY(1); } }
+  .mo41-zz { position: absolute; right: 26px; top: 66px; font-size: 18px; font-weight: 700; color: #fff; animation: mo41-zz 8s ease-in-out infinite; }
+  @keyframes mo41-zz { 0%, 30% { opacity: 0; transform: translateY(0); } 45% { opacity: 1; } 60%, 100% { opacity: 0; transform: translateY(-30px); } }
+  .mo41-card { position: absolute; left: 50%; width: 150px; height: 100px; margin-left: -75px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; }
+  .mo41-card.a { top: 60px; background: #fff; color: #2B2B33; animation: mo41-swap-a 6s ease-in-out infinite; }
+  .mo41-card.b { top: 190px; background: #2B2B33; color: #fff; animation: mo41-swap-b 6s ease-in-out infinite; }
+  @keyframes mo41-swap-a { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(130px) rotate(-8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+  @keyframes mo41-swap-b { 0% { transform: translateY(0) rotate(0deg); } 40%, 50% { transform: translateY(-130px) rotate(8deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+</style>
+<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Spotlight</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-beam"></div><div class="mo41-shadow"></div><div class="mo-cat " style="left: 60px; top: 240px;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div><div class="mo41-eyes"><i class="l"></i><i class="r"></i></div><div class="mo-cat " style="right: 40px; top: 240px; opacity: .55;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><p class="mo-cell-note">Beam sweeps left-right; the left cat's eyes light up, the right side darkens.</p></div><div class="mo-cell"><div class="mo-cell-title">Ornaments</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-string mo41-string-a" style="left: 32%;"></div><div class="mo41-pend mo41-sway-a" style="left: 32%; top: 110px;"><div class="mo41-star"></div></div><div class="mo41-string mo41-string-b" style="left: 68%;"></div><div class="mo41-pend mo41-sway-b" style="left: 68%; top: 130px;"><div class="mo41-heart"></div></div></div><p class="mo-cell-note">Star and heart pendants sway out of phase, strings lengthen and shorten.</p></div><div class="mo-cell"><div class="mo-cell-title">Hanging tag</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-tag"><div class="mo41-tag-string"></div><div class="mo41-tag-body">yui.</div></div></div><p class="mo-cell-note">A tag pendulums around its top string, slowing at each turn.</p></div><div class="mo-cell"><div class="mo-cell-title">Magnets</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-mag l"></div><div class="mo41-mag b r"></div></div><p class="mo-cell-note">Two U-magnets flip, snap together into a ring, hold, then spring apart.</p></div><div class="mo-cell"><div class="mo-cell-title">Window</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-window"><div class="mo41-pane"></div><div class="mo-cat mo41-wincat" style=""><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><div class="mo41-zz">Z Z</div></div><p class="mo-cell-note">Window opens, the cat leans out and dozes off, Z Z drifts up, then it all closes.</p></div><div class="mo-cell"><div class="mo-cell-title">Swap</div><div class="mo-stage" style="background:#CDBCF2;"><div class="mo41-card a">A</div><div class="mo41-card b">B</div></div><p class="mo-cell-note">Two cards exchange places — the upper one tilts and slides down over the lower.</p></div></div>
+<script>
+document.querySelectorAll('.mo-stage').forEach(function (stage) {
+  stage.addEventListener('pointerdown', function () {
+    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+  });
+});
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>yu1dot Motions 41</h1>
+    <p>six hanging, swinging, snapping things on a purple field</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#B9A6E8">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#CDBCF2</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#2B2B33</code></li>
+        <li><code>element-dim</code>: <code>#5A4A8A</code></li>
+        <li><code>element-faint</code>: <code>#B9A6E8</code></li>
+        <li><code>accent</code>: <code>#7B61C9</code></li>
+        <li><code>star-yellow</code>: <code>#FEC429</code></li>
+        <li><code>heart-pink</code>: <code>#FE587A</code></li>
+        <li><code>magnet-red</code>: <code>#E5484D</code></li>
+        <li><code>magnet-blue</code>: <code>#2F80ED</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-motions-41/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-41/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #41, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-motions-41 (yu1dot Motions 41). Colours: #CDBCF2, #FFFFFF, #2B2B33, #5A4A8A, #B9A6E8, #7B61C9, #FEC429, #FE587A, #E5484D, #2F80ED. Read styles/yu1dot-motions-41/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

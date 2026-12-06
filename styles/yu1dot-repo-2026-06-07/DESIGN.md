@@ -81,3 +81,7 @@ Like animation 3. The heart pops in while white crosses slide across it in both 
 ## 7. Use for
 
 Like buttons, favourite toggles, and reaction animations where a heart should pop and celebrate. Pick one of the three bursts, keep the shared pop, and keep the pink. Pairs with styles/yu1dot-expressive-ui/DESIGN.md, which holds the tips-2 code as the vault's like-button entry, and with styles/yu1dot-repo-2026-06-08/DESIGN.md, the next day's three pink bookmark animations.
+
+## Learned
+
+这套教了我什么：一个爱心三种点赞法，弹、炸、闪，点赞的不是心，是心炸开的方式。

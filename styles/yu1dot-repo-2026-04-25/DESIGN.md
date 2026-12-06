@@ -82,3 +82,7 @@ Ripple. A single ring expands from the centre and fades out. Keyframes: fade-in-
 ## 7. Use for
 
 Notifications and state changes where a small grey motion should do the talking: a scroll unrolling for a reveal, bricks clattering for a stack landing, a plus becoming a minus for a toggle, a ripple for a tap. Pick one demo and keep its timing. Pairs with styles/yu1dot-repo-2026-04-18/DESIGN.md, the earlier grey toy set, and with styles/yu1dot-repo-2026-04-29/DESIGN.md, which keeps the grey mood for scribbles, flips, folds, and hopping dots.
+
+## Learned
+
+这套教了我什么：纸的动效全在边缘——卷轴的边、砖块的缝、涟漪的圈，边缘动了纸才像纸。

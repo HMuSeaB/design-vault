@@ -76,3 +76,7 @@ Note on assets: the flower and leaves in the original use PNG image assets from 
 ## 7. Use for
 
 Mascots, empty states, and loading moments where a small cat walking in, or sitting down to grow a flower, is better than a spinner. Pick one demo, keep the part-by-part keyframes, and keep the grey. Pairs with styles/yu1dot-repo-2026-06-08/DESIGN.md, the previous day's pink bookmarks, and with styles/yu1dot-character-animations/DESIGN.md, which puts the same kind of creature inside the vault's character dances.
+
+## Learned
+
+这套教了我什么：同一只猫走进来一次、坐下种一朵花，两段动画拼起来就是一个角色。

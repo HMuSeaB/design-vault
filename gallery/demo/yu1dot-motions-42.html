@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Motions 42 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FAD9E3; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #FE587A; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #8A5A6B; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #8A5A6B; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #FE587A; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 15px; color: #8A5A6B; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #F3B7C8; background: #FAD9E3; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #F3B7C8; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #FE587A; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #F3B7C8; }
+  .pill.accent { background: #FE587A; color: #111111; border-color: #FE587A; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #8A5A6B; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #F3B7C8; padding-top: 20px; font-size: 13px; color: #8A5A6B; }
+  footer a { color: #8A5A6B; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Motions 42</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: pink, soft, a little sleepy</h2>
+    <p style="color: #8A5A6B; font-size: 14px; margin: 0 0 16px;">Six cells, ~3-5s each, plus the big dark cat at the bottom centre that slowly rises, falls and blinks. Click any cell to replay it.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px;"><style>
+  .mo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; width: 100%; }
+  .mo-cell { text-align: center; }
+  .mo-cell-title { font-size: 13px; color: #666; margin-bottom: 8px; }
+  .mo-cell-note { font-size: 12px; color: #888; margin: 8px 0 0; }
+  .mo-stage { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1/1; margin: 0 auto; overflow: hidden; border-radius: 12px; cursor: pointer; }
+  .mo-cat { position: absolute; width: 64px; height: 56px; background: var(--cat, #2B2B33); border-radius: 50% 50% 46% 46%; }
+  .mo-cat i.e { position: absolute; top: -11px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 16px solid var(--cat, #2B2B33); }
+  .mo-cat i.e.l { left: 5px; transform: rotate(-14deg); }
+  .mo-cat i.e.r { right: 5px; transform: rotate(14deg); }
+  .mo-cat i.y { position: absolute; top: 24px; width: 7px; height: 9px; background: #fff; border-radius: 50%; }
+  .mo-cat i.y.l { left: 16px; } .mo-cat i.y.r { right: 16px; }
+  .mo-blink i.y { animation: mo-blink 3.2s ease-in-out infinite; }
+  @keyframes mo-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+  .mo-bigcat { position: relative; width: 100%; max-width: 340px; height: 90px; margin: 16px auto 0; overflow: hidden; }
+  .mo-bigcat .mo-cat { width: 120px; height: 100px; left: 50%; margin-left: -60px; top: 26px; animation: mo-rise 6s ease-in-out infinite; }
+  .mo-bigcat .mo-cat i.e { top: -20px; border-left-width: 18px; border-right-width: 18px; border-bottom-width: 28px; }
+  .mo-bigcat .mo-cat i.e.l { left: 10px; } .mo-bigcat .mo-cat i.e.r { right: 10px; }
+  .mo-bigcat .mo-cat i.y { top: 44px; width: 13px; height: 16px; }
+  .mo-bigcat .mo-cat i.y.l { left: 30px; } .mo-bigcat .mo-cat i.y.r { right: 30px; }
+  @keyframes mo-rise { 0%, 100% { transform: translateY(18px); } 50% { transform: translateY(-8px); } }
+
+  .mo42-flag-row { position: absolute; left: 20px; right: 20px; height: 60px; }
+  .mo42-flag-row .string { position: absolute; left: 0; right: 0; top: 0; height: 30px; border-bottom: 2px solid #FE587A; border-radius: 0 0 50% 50%; }
+  .mo42-flag { position: absolute; top: 12px; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #FE587A; animation: mo42-flag 3.5s ease-in-out infinite; }
+  .mo42-flag.w { border-top-color: #fff; }
+  .mo42-flag.y { border-top-color: #FEC429; }
+  @keyframes mo42-flag { 0%, 100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-6px); } }
+  .mo42-locker { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #FE8FB0; padding: 10px; border-radius: 8px; }
+  .mo42-comp { position: relative; background: #FAD9E3; border-radius: 4px; overflow: hidden; }
+  .mo42-door { position: absolute; inset: 0; background: #FE587A; transform-origin: left; border-radius: 4px; animation: mo42-door-tr 9s ease-in-out infinite; }
+  .mo42-door.br { animation-name: mo42-door-br; }
+  .mo42-door.bl { animation-name: mo42-door-bl; }
+  .mo42-door.tl { animation: none; }
+  @keyframes mo42-door-tr { 0%, 4% { transform: scaleX(1); } 12%, 30% { transform: scaleX(0.12); } 36%, 100% { transform: scaleX(1); } }
+  @keyframes mo42-door-br { 0%, 36% { transform: scaleX(1); } 44%, 62% { transform: scaleX(0.12); } 68%, 100% { transform: scaleX(1); } }
+  @keyframes mo42-door-bl { 0%, 68% { transform: scaleX(1); } 76%, 94% { transform: scaleX(0.12); } 100% { transform: scaleX(1); } }
+  .mo42-sleep { position: absolute; left: 50%; top: 50%; width: 44px; height: 38px; margin: -19px 0 0 -22px; background: #2B2B33; border-radius: 50% 50% 46% 46%; }
+  .mo42-sleep i { position: absolute; top: -8px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 11px solid #2B2B33; }
+  .mo42-sleep i.l { left: 4px; transform: rotate(-14deg); }
+  .mo42-sleep i.r { right: 4px; transform: rotate(14deg); }
+  .mo42-zz { position: absolute; right: 8px; top: 6px; font-size: 12px; font-weight: 700; color: #2B2B33; animation: mo42-zz 9s ease-in-out infinite; }
+  @keyframes mo42-zz { 0%, 10% { opacity: 0; } 16%, 30% { opacity: 1; transform: translateY(-4px); } 34%, 100% { opacity: 0; } }
+  .mo42-fish { position: absolute; left: 50%; top: 50%; width: 44px; height: 26px; margin: -13px 0 0 -22px; background: #FF8A65; border-radius: 50%; }
+  .mo42-fish::after { content: ""; position: absolute; right: -14px; top: 0; border-left: 16px solid #FF8A65; border-top: 13px solid transparent; border-bottom: 13px solid transparent; }
+  .mo42-dotheart { position: absolute; top: 50%; left: 50%; width: 110px; height: 110px; margin: -55px 0 0 -55px; }
+  .mo42-dotheart.b { animation: mo42-heart-phase 2.5s ease-in-out -1.25s infinite; }
+  .mo42-dotheart.a { animation: mo42-heart-phase 2.5s ease-in-out infinite; }
+  .mo42-dot { position: absolute; width: 30px; height: 30px; transform: rotate(45deg); animation: mo42-dot 2.5s ease-in-out infinite; }
+  .mo42-dotheart.b .mo42-dot { animation-delay: -1.25s; }
+  @keyframes mo42-dot { 0%, 100% { transform: rotate(45deg) translate(0, 0) scale(1); } 50% { transform: rotate(45deg) translate(var(--dx, 0), var(--dy, 0)) scale(0.5); } }
+  @keyframes mo42-heart-phase { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .mo42-ribbon { position: absolute; left: 50%; top: 30px; width: 56px; margin-left: -28px; transform-origin: 50% 0; perspective: 400px; animation: mo42-ribbon 4.5s ease-in-out infinite; }
+  .mo42-ribbon-top { height: 150px; background: #FE587A; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
+  .mo42-ribbon-fold { height: 60px; background: #E5484D; transform-origin: 50% 0; animation: mo42-fold 4.5s ease-in-out infinite; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 88%, 0 100%); }
+  @keyframes mo42-ribbon { 0% { transform: rotate(-50deg); } 25% { transform: rotate(0deg); } 80%, 100% { transform: rotate(3deg); } }
+  @keyframes mo42-fold { 0%, 25% { transform: rotateX(0deg); } 40%, 55% { transform: rotateX(-165deg); } 70%, 100% { transform: rotateX(0deg); } }
+  .mo42-seal { position: absolute; left: 50%; top: 56px; width: 52px; height: 52px; margin-left: -26px; background: #fff; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; color: #FE587A; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .mo42-lantern { position: absolute; left: 50%; top: 20px; width: 120px; margin-left: -60px; transform-origin: 50% 0; animation: mo42-swing 4s ease-in-out infinite; }
+  .mo42-stand { width: 6px; height: 60px; margin: 0 auto; background: #2B2B33; }
+  .mo42-lamp { position: relative; width: 110px; height: 130px; margin: 0 auto; border: 4px solid #2B2B33; border-radius: 50% 50% 40% 40%; background: rgba(255, 255, 255, .6); display: grid; place-items: center; }
+  .mo42-flame { width: 26px; height: 38px; background: #FEC429; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); animation: mo42-flame 1s ease-in-out infinite; }
+  @keyframes mo42-flame { 0%, 100% { transform: rotate(-45deg) scale(1); opacity: 1; } 50% { transform: rotate(-45deg) scale(1.18); opacity: .8; } }
+  .mo42-halo { position: absolute; inset: -30px; border-radius: 50%; background: radial-gradient(circle, rgba(254, 196, 41, .45), transparent 70%); animation: mo42-halo 1s ease-in-out infinite; z-index: -1; }
+  @keyframes mo42-halo { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+  @keyframes mo42-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  .mo42-bottle { position: absolute; bottom: 20px; width: 74px; height: 150px; background: rgba(255, 255, 255, .75); border: 3px solid #FE587A; border-radius: 12px 12px 16px 16px; overflow: visible; }
+  .mo42-bottle .liquid { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; background: #FE8FB0; border-radius: 0 0 12px 12px; transform-origin: 50% 0; animation: mo42-slosh 4s ease-in-out infinite; }
+  @keyframes mo42-slosh { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .mo42-cap { position: absolute; left: 50%; top: -22px; width: 34px; height: 20px; margin-left: -17px; background: #FE587A; border-radius: 6px 6px 0 0; animation: mo42-cap 4s ease-in-out infinite; }
+  .mo42-cap.c2 { animation-delay: -2s; }
+  @keyframes mo42-cap { 0%, 55% { transform: translateY(0) rotate(0deg); } 65% { transform: translateY(-26px) rotate(-14deg); } 80% { transform: translateY(-26px) rotate(10deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+  .mo42-straw { position: absolute; right: 12px; top: -34px; width: 5px; height: 70px; background: #FEC429; transform: rotate(12deg); border-radius: 3px; }
+  .mo42-hidden-cat { position: absolute; left: 50%; bottom: 0; width: 90px; height: 60px; margin-left: -45px; background: #2B2B33; border-radius: 50% 50% 0 0; }
+</style>
+<div class="mo-grid"><div class="mo-cell"><div class="mo-cell-title">Bunting</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-flag-row" style="top: 40px;"><div class="string"></div><div class="mo42-flag" style="left:8%; animation-delay:0.00s"></div><div class="mo42-flag w" style="left:27%; animation-delay:0.15s"></div><div class="mo42-flag y" style="left:46%; animation-delay:0.30s"></div><div class="mo42-flag" style="left:65%; animation-delay:0.45s"></div><div class="mo42-flag w" style="left:84%; animation-delay:0.60s"></div></div><div class="mo42-flag-row" style="top: 170px;"><div class="string"></div><div class="mo42-flag" style="left:8%; animation-delay:0.20s"></div><div class="mo42-flag y" style="left:27%; animation-delay:0.35s"></div><div class="mo42-flag w" style="left:46%; animation-delay:0.50s"></div><div class="mo42-flag" style="left:65%; animation-delay:0.65s"></div><div class="mo42-flag y" style="left:84%; animation-delay:0.80s"></div></div></div><p class="mo-cell-note">Two rows of flags tilt and rise one after another — the wave travels left to right.</p></div><div class="mo-cell"><div class="mo-cell-title">Locker</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-locker"><div class="mo42-comp"><div class="mo42-door tl"></div></div><div class="mo42-comp"><div class="mo42-sleep"><i class="l"></i><i class="r"></i></div><div class="mo42-zz">Z Z</div><div class="mo42-door"></div></div><div class="mo42-comp"><div class="mo42-sleep"><i class="l"></i><i class="r"></i></div><div class="mo42-door bl"></div></div><div class="mo42-comp"><div class="mo42-fish"></div><div class="mo42-door br"></div></div></div></div><p class="mo-cell-note">Doors open in rotation: sleeping cat, then a fish, then the cat again. (No text label on the original page.)</p></div><div class="mo-cell"><div class="mo-cell-title">Dot hearts</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-dotheart a" style="margin-left:-130px;"><div class="mo42-dot" style="left:10%; top:10%; --dx:-16px; --dy:-16px; background:#FE587A; animation-delay:0.00s"></div><div class="mo42-dot" style="left:60%; top:10%; --dx:16px; --dy:-16px; background:#FEC2D4; animation-delay:0.08s"></div><div class="mo42-dot" style="left:10%; top:60%; --dx:-16px; --dy:16px; background:#FE587A; animation-delay:0.16s"></div><div class="mo42-dot" style="left:60%; top:60%; --dx:16px; --dy:16px; background:#FEC2D4; animation-delay:0.24s"></div></div><div class="mo42-dotheart b" style="margin-left:10px;"><div class="mo42-dot" style="left:10%; top:10%; --dx:-16px; --dy:-16px; background:#FEC2D4; animation-delay:0.00s"></div><div class="mo42-dot" style="left:60%; top:10%; --dx:16px; --dy:-16px; background:#FE587A; animation-delay:0.08s"></div><div class="mo42-dot" style="left:10%; top:60%; --dx:-16px; --dy:16px; background:#FEC2D4; animation-delay:0.16s"></div><div class="mo42-dot" style="left:60%; top:60%; --dx:16px; --dy:16px; background:#FE587A; animation-delay:0.24s"></div></div></div><p class="mo-cell-note">Two hearts of four diamond blocks gather, scatter into dots, regroup — in opposite phase.</p></div><div class="mo-cell"><div class="mo-cell-title">Ribbon</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-ribbon"><div class="mo42-ribbon-top"></div><div class="mo42-ribbon-fold"></div><div class="mo42-seal">yui.</div></div></div><p class="mo-cell-note">The ribbon swings in, folds up once, drops down and unfolds; the forked end sways.</p></div><div class="mo-cell"><div class="mo-cell-title">Lantern</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-lantern"><div class="mo42-stand"></div><div class="mo42-lamp"><div class="mo42-halo"></div><div class="mo42-flame"></div></div></div></div><p class="mo-cell-note">The lantern pendulum-swings; its teardrop flame breathes and the halo brightens with it. (No text label on the original page.)</p></div><div class="mo-cell"><div class="mo-cell-title">Bottles</div><div class="mo-stage" style="background:#FAD9E3;"><div class="mo42-bottle" style="left: 50px;"><div class="liquid"></div><div class="mo42-cap"></div><div class="mo42-straw"></div></div><div class="mo42-bottle" style="right: 50px;"><div class="liquid"></div><div class="mo42-cap c2"></div></div><div class="mo42-bottle" style="left: 50%; margin-left: -37px; opacity: .55;"><div class="liquid"></div></div><div class="mo42-hidden-cat"></div></div><p class="mo-cell-note">Caps pop up, tilt, hover, drop back — staggered. A third bottle hides behind the big cat.</p></div></div>
+<div class="mo-bigcat"><div class="mo-cat mo-blink" style="--cat:#2B2B33;"><i class="e l"></i><i class="e r"></i><i class="y l"></i><i class="y r"></i></div></div><script>
+document.querySelectorAll('.mo-stage').forEach(function (stage) {
+  stage.addEventListener('pointerdown', function () {
+    stage.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); a.play(); });
+  });
+});
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>yu1dot Motions 42</h1>
+    <p>pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern, bottles</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#F3B7C8">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FAD9E3</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#2B2B33</code></li>
+        <li><code>element-dim</code>: <code>#8A5A6B</code></li>
+        <li><code>element-faint</code>: <code>#F3B7C8</code></li>
+        <li><code>accent</code>: <code>#FE587A</code></li>
+        <li><code>pink-dark</code>: <code>#E5484D</code></li>
+        <li><code>gold</code>: <code>#FEC429</code></li>
+        <li><code>fish</code>: <code>#FF8A65</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-motions-42/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-motions-42/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://yui540.com/motions">https://yui540.com/motions</a> &mdash; yui. (@yu1dot), yui540.com/motions #42, https://yui540.com/motions (closed source: React + @emotion/styled, footer forbids reproduction)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-motions-42 (yu1dot Motions 42). Colours: #FAD9E3, #FFFFFF, #2B2B33, #8A5A6B, #F3B7C8, #FE587A, #E5484D, #FEC429, #FF8A65. Read styles/yu1dot-motions-42/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

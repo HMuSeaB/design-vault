@@ -137,3 +137,7 @@ https://x.com/yu1dot/status/2127726925116588406 - jellyfish floating CSS animati
 ## 7. Use for
 
 Loading states, empty states, stickers, and reaction animations on web or mobile, wherever a small creature dancing is better than a spinner. Pick one recipe from section 3, swap in your own character, and keep the loop under 1.5s. Pairs with styles/yu1dot-character-ui/DESIGN.md, which puts the same kind of character inside real controls, and with styles/yu1dot-keyframes/DESIGN.md for choosing the stops.
+
+## Learned
+
+这套教了我什么：把代码窗口本身当海报，生物跟着代码跳，教程感就没了，只剩玩具。

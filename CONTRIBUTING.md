@@ -8,7 +8,7 @@ Paste the X post link and, if it is an image post, the image. Say what you like 
 
 1. Pick a slug: lowercase, hyphenated, for example `tamaken-01-blue-pink-navy`.
 2. Read the source image and extract tokens only: colour hex values, type sizes and weights, spacing, radii, component rules, and a Never list.
-3. Write `styles/<slug>/DESIGN.md` in the same format as the existing ones, with YAML front matter and a source link plus author credit at the top.
+3. Write `styles/<slug>/DESIGN.md` in the same format as the existing ones, with YAML front matter and a source link plus author credit at the top. Every DESIGN.md must end with a `## Learned` section containing exactly one sentence starting with `这套教了我什么：` — the one transferable lesson from this style (a timing, a curve, a composition rule, a failure mode), not a description of what it looks like.
 4. Add one row to `styles/index.tsv`: slug, tier (S for a best starting point, A for a solid style, B for a niche tool or technique), mode (light, dark, or light+dark), kind, mood, source, group (Tamaken, Flexoki, Guanmo, yu1dot, or the new author's name). If the post belongs to an author collection that already exists, do not make a second archive: add the individual set and link it from the collection file.
 5. Add a card to `gallery/index.html` using the same gradient or colours, so it shows up in the picker, in the right group section. The whole card opens the demo. If the style is a motion style, add a Play badge and a small live animated preview to the card.
 6. Do not copy the source image, screenshot, or post into the repo. Link to it instead.
@@ -28,6 +28,7 @@ Paste the X post link and, if it is an image post, the image. Say what you like 
 - Every inline script passes `node --check`.
 - No easing with a second control point above 1.45 appears anywhere (the banned pre-rebuild spring overshoots to 1.56).
 - No file contains full-width square bracket characters. Use plain-text headings.
+- Every DESIGN.md ends with a `## Learned` section holding exactly one sentence starting with `这套教了我什么：`.
 - No `transition: all`, no animated `box-shadow` or `filter`, no `width` animation (use `transform: scaleX` for progress fills).
 - No platform emoji standing in for a fixed glyph (use a vector shape; emoji renders differently per device).
 

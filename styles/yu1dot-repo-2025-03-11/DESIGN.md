@@ -92,3 +92,7 @@ A stroked square frame with a line sliding across it and seven letter glyphs pul
 ## 7. Use for
 
 Loading states, skeleton-adjacent spinners, and anywhere a small mark should say "working" without a progress bar. Pick one icon, keep its loop timing, and keep the grey. Pairs with styles/yu1dot-repo-2025-02-25/DESIGN.md, the other 2025 folder, for the earlier, quieter half of the practice repo.
+
+## Learned
+
+这套教了我什么：加载图标不用转得花哨，六个灰色 SVG 标记各走各的节奏，安静反而显得准。

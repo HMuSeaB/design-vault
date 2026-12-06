@@ -114,3 +114,7 @@ Text on the grid is white for titles and grey for labels, small and quiet, so th
 ## 7. Use for
 
 Micro-interactions on buttons, toggles, confirms, sliders, inputs, and menus on web or mobile. Pick one animation from the catalogue, open its live demo at https://github.com/guanmo-ai/ui-moments, copy its prompt or source, and apply it to one control only. Pairs with any colour style in this vault: the motion is monochrome, so it sits on a Tamaken gradient or a Flexoki paper page without clashing. Episode 04 (styles/guanmo-ui-moments-04/DESIGN.md) is the elastic companion set; episode 05 is the gravity and light companion set.
+
+## Learned
+
+这套教了我什么：重力和光影是一对，东西往下坠的时候影子得先到，变形才有重量。

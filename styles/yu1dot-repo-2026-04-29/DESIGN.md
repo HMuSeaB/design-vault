@@ -82,3 +82,7 @@ Hopping, boinging. Three dots hop across the square in turn, squashing as they l
 ## 7. Use for
 
 Drawing attention to a line, flipping a card, folding a panel, or hopping dots for a loading state. Pick one demo and keep its overshoot. Pairs with styles/yu1dot-repo-2026-04-25/DESIGN.md, the earlier grey paper set, and with styles/yu1dot-repo-2026-05-02/DESIGN.md, which keeps the grey icon mood for expanding, diving, downloading, and spinning.
+
+## Learned
+
+这套教了我什么：线条画画、翻面、折叠、跳点，四件事共用一个道理：灰色方块里藏一个动作就够了。
