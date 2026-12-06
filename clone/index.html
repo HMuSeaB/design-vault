@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clone — home</title>
+<meta name="description" content="A structural clone of yui540.com, built from measured geometry with original artwork.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="curtain" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <div class="bar-in">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <b>CLONE</b>
+      </a>
+      <nav class="nav">
+        <a href="#motion">MOTION</a>
+        <a href="#website">WEB</a>
+        <a href="#oss">OSS</a>
+        <a href="#blog">BLOG</a>
+        <a href="#logo">LOGO</a>
+      </nav>
+      <a class="pill-cta" href="motions.html">SUB</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ---------- profile ---------- -->
+    <section class="profile" id="profile">
+      <div class="stage">
+        <svg class="stage-mark" viewBox="0 0 120 90" style="--len:100" aria-hidden="true">
+          <g class="ghost">
+            <path pathLength="100" style="--at:0.5s" d="M14 72C6 44 26 18 46 26s6 44-6 44 4-32 22-32 16 24 34 24 22-18 24-30"></path>
+          </g>
+          <g class="main">
+            <path pathLength="100" style="--at:0.62s" d="M14 72C6 44 26 18 46 26s6 44-6 44 4-32 22-32 16 24 34 24 22-18 24-30"></path>
+            <path pathLength="100" style="--at:2.1s;stroke-width:3" d="M104 12v8"></path>
+          </g>
+        </svg>
+
+        <div class="mascot" role="button" tabindex="0" aria-label="Say something">
+          <svg viewBox="0 0 60 60" aria-hidden="true">
+            <circle class="ear" cx="15" cy="17" r="8"></circle>
+            <circle class="ear" cx="45" cy="17" r="8"></circle>
+            <circle class="face" cx="30" cy="34" r="21"></circle>
+            <circle class="eye" cx="23" cy="31" r="2.8"></circle>
+            <circle class="eye" cx="37" cy="31" r="2.8"></circle>
+            <path class="mouth" d="M27 40c2 2 4 2 6 0"></path>
+          </svg>
+        </div>
+        <p class="bubble">点我一下试试</p>
+      </div>
+
+      <div class="cols">
+        <div class="who">
+          <div>
+            <h1>Clone</h1>
+            <p class="handle">a study of yui540.com</p>
+          </div>
+          <p class="bio">
+            这不是原站。<br>
+            版式、节奏、动效曲线都是<em>在浏览器里量出来的</em>，<br>
+            图、字、形象全部自己画，没有转载原站任何素材。
+          </p>
+          <div class="socials">
+            <a class="social" href="../gallery/index.html" aria-label="Design Vault gallery">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h7v6H4zM13 12h7v6h-7zM13 6h7M4 16h7"></path>
+              </svg>
+            </a>
+            <a class="social" href="../index.html" aria-label="Repository root">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="6" cy="7" r="2.2"></circle><circle cx="6" cy="17" r="2.2"></circle><circle cx="18" cy="10" r="2.2"></circle>
+                <path d="M6 9.2v5.6M8.2 7h5.6a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <dl class="spec">
+          <div><dt>使用技术</dt><dd><span>CSS 动画</span><span>SVG</span><span>HTML</span><span>JavaScript</span><small>etc...</small></dd></div>
+          <div><dt>量出来的</dt><dd><span>computed style</span><span>getAnimations</span><small>1440 / 390</small></dd></div>
+          <div><dt>页面</dt><dd><span>首页</span><span>MOTION</span><span>TIPS</span><span>ARCHIVE</span><span>BANNER</span></dd></div>
+          <div><dt>断点</dt><dd>767px</dd></div>
+          <div><dt>标题</dt><dd><span>50/300/0.4em</span><span>子页 45/800</span></dd></div>
+          <div><dt>素材</dt><dd>全部自绘<small>※ 未使用原站素材</small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ---------- motion: letter roll, 16:9 cards ---------- -->
+    <section class="sec" id="motion" data-reveal>
+      <div class="sec-head">
+        <div class="stack roll">
+          <h2 id="t-motion"></h2>
+        </div>
+        <p class="sub">动效作品</p>
+      </div>
+      <div class="grid">
+        <a class="card" href="../gallery/demo/yu1dot-elastic-ui.html" style="--a:#FFFFFF;--b:#F3F3F3;--c:#111111">
+          <span class="shot"></span>
+          <div class="meta"><h3>Elastic UI</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-like-button.html" style="--a:#FEDC01;--b:#FFFFFF;--c:#DC2D44">
+          <span class="shot"></span>
+          <div class="meta"><h3>Like Button</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-moving-ui.html" style="--a:#FFFFFF;--b:#F3F3F3;--c:#111111">
+          <span class="shot"></span>
+          <div class="meta"><h3>Moving UI</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-character-ui.html" style="--a:#FFFFFF;--b:#F3F3F3;--c:#9E8567">
+          <span class="shot"></span>
+          <div class="meta"><h3>Character UI</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>图</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-ui-transitions.html" style="--a:#FFFFFF;--b:#2E4EEF;--c:#111111">
+          <span class="shot"></span>
+          <div class="meta"><h3>UI Transitions</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-expressive-ui.html" style="--a:#FFFFFF;--b:#F3F3F3;--c:#F5467D">
+          <span class="shot"></span>
+          <div class="meta"><h3>Expressive UI</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/yu1dot-character-animations.html" style="--a:#F8E50D;--b:#FFFFFF;--c:#F37B49">
+          <span class="shot"></span>
+          <div class="meta"><h3>Character Animations</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/sakuga-set.html" style="--a:#FFFFFF;--b:#8F8DF7;--c:#FF5FA8">
+          <span class="shot"></span>
+          <div class="meta"><h3>Sakuga Set</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/candy-wheel.html" style="--a:#08A8E0;--b:#C01868;--c:#F5D442">
+          <span class="shot"></span>
+          <div class="meta"><h3>Candy Wheel</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/spearmint-arc.html" style="--a:#0E1110;--b:#5FD49B;--c:#F4C152">
+          <span class="shot"></span>
+          <div class="meta"><h3>Spearmint Arc</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/dust-slant.html" style="--a:#0A0A0A;--b:#FF4B0A;--c:#FF2E93">
+          <span class="shot"></span>
+          <div class="meta"><h3>Dust Slant</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card" href="../gallery/demo/daybreak-collage.html" style="--a:#FFFEFC;--b:#D3273E;--c:#F0A62E">
+          <span class="shot"></span>
+          <div class="meta"><h3>Daybreak Collage</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ---------- website: wipe title, 1200:630 cards ---------- -->
+    <section class="sec alt" id="website" data-reveal>
+      <div class="sec-head">
+        <div class="stack"><h2 class="front">WEB SITE</h2><h2 class="back" aria-hidden="true">WEB SITE</h2></div>
+        <p class="sub">网页制作</p>
+      </div>
+      <div class="grid">
+        <a class="card og" href="../gallery/demo/tamaken-03-teal-pink.html" style="--a:#F9D2E4;--b:#67C9B5;--c:#007E79">
+          <span class="shot"></span>
+          <div class="meta"><h3>Tamaken 03</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>色彩</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/demo/flexoki-paper.html" style="--a:#FFFCF0;--b:#BC5215;--c:#100F0F">
+          <span class="shot"></span>
+          <div class="meta"><h3>Flexoki Paper</h3><div class="tags"><p>担当：</p><div class="row"><p>排版</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/demo/stompbox-gig.html" style="--a:#F4F0E4;--b:#FF5A36;--c:#FFD21F">
+          <span class="shot"></span>
+          <div class="meta"><h3>Stompbox Gig</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/demo/butter-hatch.html" style="--a:#F0EAD8;--b:#F8E098;--c:#218871">
+          <span class="shot"></span>
+          <div class="meta"><h3>Butter Hatch</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>图</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/demo/ember-ribbon.html" style="--a:#0C0807;--b:#E0348F;--c:#FFC56B">
+          <span class="shot"></span>
+          <div class="meta"><h3>Ember Ribbon</h3><div class="tags"><p>担当：</p><div class="row"><p>动画</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/demo/mint-clover.html" style="--a:#070809;--b:#4CE09D;--c:#FFFFFF">
+          <span class="shot"></span>
+          <div class="meta"><h3>Mint Clover</h3><div class="tags"><p>担当：</p><div class="row"><p>设计</p><p>动画</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="motions.html" style="--a:#FFFFFF;--b:#F1F1F1;--c:#555555">
+          <span class="shot"></span>
+          <div class="meta"><h3>Motion Index</h3><div class="tags"><p>担当：</p><div class="row"><p>版式</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="tips.html" style="--a:#FFFFFF;--b:#EEEEEE;--c:#666666">
+          <span class="shot"></span>
+          <div class="meta"><h3>Tips Grid</h3><div class="tags"><p>担当：</p><div class="row"><p>版式</p><p>编码</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="banners.html" style="--a:#FAFAFA;--b:#E6E6E6;--c:#555555">
+          <span class="shot"></span>
+          <div class="meta"><h3>Banner Wall</h3><div class="tags"><p>担当：</p><div class="row"><p>版式</p><p>图</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ---------- oss: squash pop, source label ---------- -->
+    <section class="sec" id="oss" data-reveal>
+      <div class="sec-head">
+        <div class="stack pop"><h2 id="t-oss"></h2></div>
+        <p class="sub">开源</p>
+      </div>
+      <div class="grid">
+        <a class="card og" href="https://github.com/HMuSeaB/design-vault" rel="noopener noreferrer" style="--a:#FFFFFF;--b:#EDEDED;--c:#CFCFCF">
+          <span class="shot"></span>
+          <div class="meta"><h3>design-vault</h3><div class="tags"><div class="row"><p>这个仓库本身</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/index.html" style="--a:#F5F5F5;--b:#DCDCDC;--c:#B4B4B4">
+          <span class="shot"></span>
+          <div class="meta"><h3>gallery</h3><div class="tags"><div class="row"><p>51 套风格的挑选页</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../styles/index.tsv" style="--a:#FAFAFA;--b:#E6E6E6;--c:#C9C9C9">
+          <span class="shot"></span>
+          <div class="meta"><h3>index.tsv</h3><div class="tags"><div class="row"><p>风格索引</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ---------- blog: squash pop ---------- -->
+    <section class="sec alt" id="blog" data-reveal>
+      <div class="sec-head">
+        <div class="stack pop"><h2 id="t-blog"></h2></div>
+        <p class="sub">文字</p>
+      </div>
+      <div class="grid">
+        <a class="card og" href="../README.md" style="--a:#FFFFFF;--b:#EDEDED;--c:#D4D4D4">
+          <span class="shot"></span>
+          <div class="meta"><h3>仓库说明</h3><div class="tags"><div class="row"><p>README</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../gallery/README.md" style="--a:#F7F7F7;--b:#E0E0E0;--c:#C6C6C6">
+          <span class="shot"></span>
+          <div class="meta"><h3>版式实测规格</h3><div class="tags"><div class="row"><p>gallery/README</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+        <a class="card og" href="../styles/yu1dot-title-reveals/DESIGN.md" style="--a:#FAFAFA;--b:#E9E9E9;--c:#D8D8D8">
+          <span class="shot"></span>
+          <div class="meta"><h3>四种标题揭示</h3><div class="tags"><div class="row"><p>DESIGN.md</p></div></div></div>
+          <span class="dot">↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ---------- logo: pill wipe title ---------- -->
+    <section class="sec" id="logo" data-reveal>
+      <div class="sec-head">
+        <div class="stack pill">
+          <div class="bar-shape" aria-hidden="true"></div>
+          <h2 id="t-logo"></h2>
+          <div class="ticks" aria-hidden="true"><i></i><i></i></div>
+        </div>
+        <p class="sub">标识</p>
+      </div>
+      <div class="marks">
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="stroke" cx="50" cy="50" r="26"></circle></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="stroke" x="26" y="26" width="48" height="48" rx="8"></rect></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M50 22l26 52H24z"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M50 22v56M22 50h56"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M24 76C24 46 40 24 76 24"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="stroke" cx="38" cy="50" r="14"></circle><circle class="stroke" cx="62" cy="50" r="14"></circle></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M28 34h44M28 50h44M28 66h28"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M50 26l8 16 17 3-12 12 3 17-16-8-16 8 3-17L25 45l17-3z"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M30 70l40-40"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><path class="stroke" d="M26 62c8-20 16-20 24 0s16 20 24 0"></path></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><rect class="stroke" x="26" y="26" width="20" height="20" rx="4"></rect><rect class="stroke" x="54" y="54" width="20" height="20" rx="4"></rect></svg></div>
+        <div class="mark" data-reveal><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="stroke" cx="50" cy="50" r="26" stroke-dasharray="10 12"></circle></svg></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="socials">
+        <a class="social" href="../gallery/index.html" aria-label="Design Vault gallery">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h7v6H4zM13 12h7v6h-7zM13 6h7M4 16h7"></path>
+          </svg>
+        </a>
+        <a class="social" href="../index.html" aria-label="Repository root">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <circle cx="6" cy="7" r="2.2"></circle><circle cx="6" cy="17" r="2.2"></circle><circle cx="18" cy="10" r="2.2"></circle>
+            <path d="M6 9.2v5.6M8.2 7h5.6a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </a>
+        <a class="social" href="motions.html" aria-label="Motion index">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M5 12h4l2-6 3 12 2-6h3"></path>
+          </svg>
+        </a>
+        <a class="social" href="tips.html" aria-label="Tips grid">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 5h16M4 12h10M4 19h16"></path>
+          </svg>
+        </a>
+        <a class="social" href="archives.html" aria-label="Archive list">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <rect x="4" y="4" width="16" height="12" rx="2"></rect><path d="M8 20h8"></path>
+          </svg>
+        </a>
+      </div>
+      <a class="cta" href="../gallery/index.html">进入风格库</a>
+    </div>
+    <div class="colophon">
+      <small>※ 这是一个学习用的结构复刻，不是原站。版式与动效数值实测于 yui540.com，<br>图片、文字与标识全部自行绘制，未转载原站任何素材。</small>
+      © 2026 clone · MIT
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="回到顶部">↑</button>
+</div>
+
+<script src="site.js"></script>
+<script>
+/* the four titles are spelled out here so each letter can be its own cell */
+(function titles() {
+  const roll = document.getElementById("t-motion");
+  if (roll) [..."MOTION"].forEach((c, i) => {
+    const cell = document.createElement("span");
+    cell.className = "lt";
+    cell.style.setProperty("--d", (i * 50) + "ms");
+    const it = document.createElement("i");
+    it.textContent = c;
+    cell.appendChild(it);
+    roll.appendChild(cell);
+  });
+
+  const pop = (id, word) => {
+    const host = document.getElementById(id);
+    if (!host) return;
+    [...word].forEach((c, i) => {
+      const cell = document.createElement("span");
+      cell.className = "lt";
+      cell.style.setProperty("--d", (i * 50) + "ms");
+      const it = document.createElement("i");
+      it.textContent = c;
+      cell.appendChild(it);
+      host.appendChild(cell);
+    });
+  };
+  pop("t-oss", "OSS");
+  pop("t-blog", "BLOG");
+
+  const pill = document.getElementById("t-logo");
+  if (pill) [..."LOGO"].forEach((c) => {
+    const cell = document.createElement("span");
+    cell.className = "lt";
+    const it = document.createElement("i");
+    it.textContent = c;
+    cell.appendChild(it);
+    pill.appendChild(cell);
+  });
+})();
+</script>
+</body>
+</html>

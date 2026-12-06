@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clone — motion</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="curtain" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <div class="bar-in">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <b>CLONE</b>
+      </a>
+      <nav class="nav">
+        <a href="index.html#motion">MOTION</a>
+        <a href="index.html#website">WEB</a>
+        <a href="index.html#oss">OSS</a>
+        <a href="index.html#blog">BLOG</a>
+        <a href="index.html#logo">LOGO</a>
+      </nav>
+      <a class="pill-cta" href="tips.html">NEXT</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <div class="sub-head" data-reveal>
+      <p>自己做的</p>
+      <h1>动效集</h1>
+    </div>
+
+    <div class="frame">
+      <p class="notice">
+        这里的东西都是 CSS 动画在浏览器里跑，没有转成视频。<br>
+        数字量自 <a href="https://yui540.com/motions" rel="noopener noreferrer">yui540.com/motions</a>，图和动效本身是另写的。
+      </p>
+
+      <div class="idx">
+        <div class="idx-cell" data-page="1" style="--a:#FFFFFF;--b:#E6E6E6">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-elastic-ui.html">Elastic UI</a>
+        </div>
+        <div class="idx-cell" data-page="1" style="--a:#FEDC01;--b:#FFE9A8">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-like-button.html">Like Button</a>
+        </div>
+        <div class="idx-cell" data-page="1" style="--a:#FFFFFF;--b:#F1F1F1">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-moving-ui.html">Moving UI</a>
+        </div>
+        <div class="idx-cell" data-page="1" style="--a:#F3F1EE;--b:#D8CDBE">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-character-ui.html">Character UI</a>
+        </div>
+        <div class="idx-cell" data-page="1" style="--a:#EEF2FF;--b:#B9C4FF">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-ui-transitions.html">UI Transitions</a>
+        </div>
+        <div class="idx-cell" data-page="1" style="--a:#FFF1F5;--b:#FFC2D4">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-expressive-ui.html">Expressive UI</a>
+        </div>
+
+        <div class="idx-cell" data-page="2" style="--a:#F8E50D;--b:#FFF6A8">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/yu1dot-character-animations.html">Character Animations</a>
+        </div>
+        <div class="idx-cell" data-page="2" style="--a:#F2F0FF;--b:#C9C6FF">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/sakuga-set.html">Sakuga Set</a>
+        </div>
+        <div class="idx-cell" data-page="2" style="--a:#E6F7FD;--b:#9FD9F0">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/candy-wheel.html">Candy Wheel</a>
+        </div>
+        <div class="idx-cell" data-page="2" style="--a:#0E1110;--b:#2C3A35">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/spearmint-arc.html">Spearmint Arc</a>
+        </div>
+        <div class="idx-cell" data-page="2" style="--a:#0A0A0A;--b:#3A1410">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/dust-slant.html">Dust Slant</a>
+        </div>
+        <div class="idx-cell" data-page="2" style="--a:#FFFEFC;--b:#FFE3D0">
+          <span class="shot"></span>
+          <a class="label" href="../gallery/demo/daybreak-collage.html">Daybreak Collage</a>
+        </div>
+      </div>
+
+      <nav class="pager" aria-label="Pages">
+        <button type="button">1</button>
+        <button type="button">2</button>
+      </nav>
+    </div>
+
+    <section class="sec" style="--ground:#f9f9f9">
+      <h2 style="max-width:820px;margin:0 auto;font-size:45px;font-weight:800;line-height:1.45;color:#666">怎么做成视频的？</h2>
+      <p style="max-width:820px;margin:24px auto 0;font-size:16px;font-weight:400;line-height:1.7;color:#666">
+        没有导出。浏览器里跑的就是最终效果，只是把窗口录了下来。<br>
+        原站也是这么做的——这也是为什么这套站点的动效看起来比“动效视频”更顺。
+      </p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="socials">
+        <a class="social" href="index.html" aria-label="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 11l8-7 8 7v9H4z"></path>
+          </svg>
+        </a>
+        <a class="social" href="../gallery/index.html" aria-label="Design Vault gallery">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h7v6H4zM13 12h7v6h-7z"></path>
+          </svg>
+        </a>
+      </div>
+      <a class="cta" href="tips.html">下一页</a>
+    </div>
+    <div class="colophon">
+      <small>※ 学习用结构复刻，不是原站。数值实测，素材自绘。</small>
+      © 2026 clone · MIT
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="回到顶部">↑</button>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

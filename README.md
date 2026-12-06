@@ -13,6 +13,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
 - `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md` and `references/craft-floor.md`.
+- `clone/` - a five-page structural replica of [yui540.com](https://yui540.com/): the whole site first, then split into the styles below. See `clone/README.md`.
 - `gallery/index.html` - the visual picker and the live demo site. Click a card to open its demo, hover a card for the copy-prompt button, filter with the bar (`?f=<group>`), pre-select with `?pick=<slug1>,<slug2>`.
 
 ## Quickstart
@@ -115,6 +116,12 @@ Whole-page registers, measured off the author's portfolio rather than a single p
 | yu1dot-title-reveals | four section-title reveals measured side by side (technique) |
 
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
+
+## Full clone
+
+`clone/` is the whole site before it was split: `index.html` (profile, MOTION, WEB SITE, OSS, BLOG, LOGO, footer) plus `motions.html`, `tips.html`, `archives.html` and `banners.html`, sharing one `site.css` and `site.js`. Open `clone/index.html`; no build step.
+
+Every number in it was measured from the live site in a browser, and nothing from the site is redistributed - the frames are hatched gradients in the vault's own palettes, the copy is this repo's, and the hero mark, mascot and click marks are drawn here. The clone exists so the registers can be compared in one place; the reusable version of each register is the matching `yu1dot-*` style, and `clone/README.md` maps one to the other.
 
 ## Demo site
 

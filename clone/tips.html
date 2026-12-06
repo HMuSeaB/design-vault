@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clone — tips</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="page">
+
+  <div class="curtain" aria-hidden="true"><i></i></div>
+
+  <header class="bar">
+    <div class="bar-in">
+      <a class="logo" href="index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle>
+        </svg>
+        <b>CLONE</b>
+      </a>
+      <nav class="nav">
+        <a href="index.html#motion">MOTION</a>
+        <a href="index.html#website">WEB</a>
+        <a href="index.html#oss">OSS</a>
+        <a href="index.html#blog">BLOG</a>
+        <a href="index.html#logo">LOGO</a>
+      </nav>
+      <a class="pill-cta" href="archives.html">NEXT</a>
+    </div>
+  </header>
+
+  <main class="subpage">
+    <div class="sub-head" data-reveal>
+      <p>动手学</p>
+      <h1>CSS 动画小抄</h1>
+    </div>
+
+    <div class="frame">
+      <div class="tips">
+        <figure style="--a:#F7F6F3;--b:#D9D5CB">
+          <span class="shot"></span>
+          <figcaption>挤压回弹：只动 transform</figcaption>
+        </figure>
+        <figure style="--a:#0D0D0D;--b:#3A3A3A">
+          <span class="shot"></span>
+          <figcaption>霓虹描边：stroke-dasharray</figcaption>
+        </figure>
+        <figure style="--a:#FFF6EE;--b:#F0D6BC">
+          <span class="shot"></span>
+          <figcaption>急刹车：先快后慢的 ease-out</figcaption>
+        </figure>
+        <figure style="--a:#F2F7FF;--b:#C7D8F0">
+          <span class="shot"></span>
+          <figcaption>滚动：圆要跟着转</figcaption>
+        </figure>
+        <figure style="--a:#FAFAFA;--b:#DCDCDC">
+          <span class="shot"></span>
+          <figcaption>翻页：clip-path 切边</figcaption>
+        </figure>
+        <figure style="--a:#FFF0F3;--b:#F5C9D4">
+          <span class="shot"></span>
+          <figcaption>飞出来：scale 加一点旋转</figcaption>
+        </figure>
+        <figure style="--a:#F1F8F2;--b:#CBE3D0">
+          <span class="shot"></span>
+          <figcaption>怎么看待动：先找参照物</figcaption>
+        </figure>
+        <figure style="--a:#F5F1FF;--b:#D6CBF5">
+          <span class="shot"></span>
+          <figcaption>过度解读：小动作放大</figcaption>
+        </figure>
+      </div>
+
+      <p class="notice" style="max-width:none">
+        32px 间距、方块演示、说明压在下面——这一页的语域和首页完全不同：<br>
+        首页是 100px 留白和 50px 细体标题，这里是 45px 粗体灰标题挤着排。
+      </p>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <div class="socials">
+        <a class="social" href="index.html" aria-label="Home">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 11l8-7 8 7v9H4z"></path>
+          </svg>
+        </a>
+        <a class="social" href="motions.html" aria-label="Motion index">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M5 12h4l2-6 3 12 2-6h3"></path>
+          </svg>
+        </a>
+      </div>
+      <a class="cta" href="banners.html">看横幅墙</a>
+    </div>
+    <div class="colophon">
+      <small>※ 学习用结构复刻，不是原站。数值实测，素材自绘。</small>
+      © 2026 clone · MIT
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="回到顶部">↑</button>
+</div>
+<script src="site.js"></script>
+</body>
+</html>
