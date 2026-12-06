@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Slider - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #E9EDDE; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #566E3F; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #68785C; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 8px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #68785C; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #566E3F; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 8px; padding: 16px; }
+  .controls label { font-size: 13px; color: #68785C; }
+  input[type="text"] { padding: 10px 14px; border-radius: 8px; border: 1px solid #93998C; background: #E9EDDE; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #93998C; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #566E3F; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #93998C; }
+  .pill.accent { background: #566E3F; color: #FFFFFF; border-color: #566E3F; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 8px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #68785C; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 8px; padding: 16px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #93998C; padding-top: 20px; font-size: 13px; color: #68785C; }
+  footer a { color: #68785C; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Rubber Slider</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Rubber Slider — 橡皮筋滑块</h2>
+    <p style="color: #68785C; font-size: 14px; margin: 0 0 16px;">速度决定气泡倾斜，越界距离决定拉伸，数据始终留在有效区间。</p>
+    <div class="sig-stage" style="background: #FFFFFF; color: #111111; border-radius: 8px; padding: 16px;"><style>
+.rs-rubber { width: 100%; min-height: 300px; background: linear-gradient(145deg, #e9edde, #f6f8f0); border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.rs-rubber-wrap { width: min(360px, 90%); padding-top: 40px; }
+.rs-rubber-track { height: 12px; background: #cdd7c0; border-radius: 8px; position: relative; touch-action: pan-y; cursor: ew-resize; outline-offset: 15px; }
+.rs-rubber-track::before { content: ''; position: absolute; inset: -28px -12px; }
+.rs-rubber-fill { position: absolute; inset: 0 auto 0 0; width: 50%; border-radius: 8px; background: #566e3f; }
+.rs-rubber-thumb { position: absolute; left: 50%; top: 50%; margin: -15px 0 0 -15px; width: 30px; height: 30px; background: #263525; border: 5px solid #f8fbf2; box-shadow: 0 2px 8px rgba(38,50,26,.22); border-radius: 50%; pointer-events: none; transform-origin: center; }
+.rs-rubber-bubble { position: absolute; bottom: 39px; left: 50%; margin-left: -25px; width: 50px; padding: 10px 0; background: #263525; color: #f5f8ef; border-radius: 10px; font: 15px/1.3 Consolas, monospace; text-align: center; transform-origin: 50% 100%; box-shadow: 0 5px 12px rgba(38,50,26,.1); }
+.rs-rubber-bubble::after { content: ''; position: absolute; bottom: -5px; left: 20px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.rs-rubber-scale { display: flex; justify-content: space-between; font: 11px Consolas, monospace; color: #68785c; margin-top: 25px; }
+</style>
+<div class="rs-rubber"><div class="rs-rubber-wrap"><div id="rs-rubber-track" class="rs-rubber-track" role="slider" tabindex="0" aria-label="弹性滑块音量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div id="rs-rubber-fill" class="rs-rubber-fill"></div><div id="rs-rubber-thumb" class="rs-rubber-thumb"><span id="rs-rubber-bubble" class="rs-rubber-bubble">50</span></div></div><div class="rs-rubber-scale"><span>0</span><span>50</span><span>100</span></div></div></div></div>
+  </section>
+  <section class="rs-controls">
+    <style>
+    .rs-controls { max-width: 480px; margin: 0 auto 32px; text-align: left; }
+    .rs-controls .rs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 4px; }
+    .rs-controls .rs-row label { color: #68785C; }
+    .rs-controls output { font-size: 12px; color: #566E3F; font-weight: 700; }
+    .rs-controls input[type="range"] { width: 100%; margin-bottom: 12px; accent-color: #263525; }
+    .rs-controls .rs-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+    .rs-controls .rs-btn { font-size: 14px; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; background: #566E3F; color: #FFFFFF; font-weight: 700; }
+    .rs-controls .rs-reset { font-size: 13px; background: transparent; text-decoration: underline; text-underline-offset: 4px; padding: 10px 6px; color: #68785C; border: none; cursor: pointer; }
+    .rs-controls .rs-status { font-size: 13px; color: #68785C; margin: 12px 0 0; }
+    .rs-controls .rs-note { font-size: 12px; color: #68785C; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid #93998C; }
+    </style>
+    <div class="rs-row"><label for="rs-rubber-resistance">边界柔韧度</label><output id="rs-rubber-resistance-value">0.35</output></div>
+    <input id="rs-rubber-resistance" type="range" min="10" max="60" value="35">
+    <div class="rs-row"><label for="rs-rubber-tilt">最大倾角</label><output id="rs-rubber-tilt-value">18°</output></div>
+    <input id="rs-rubber-tilt" type="range" min="0" max="30" value="18">
+    <div class="rs-btns"><button id="rs-rubber-demo" class="rs-btn" type="button">演示越界与回弹</button><button id="rs-rubber-reset" class="rs-reset" type="button">恢复 50%</button></div>
+    <p class="rs-status" id="rs-rubber-status" role="status">当前音量 50%。拖过两端，感受边界阻力。</p>
+    <p class="rs-note">优秀示例：位置、速度和越界量各自控制不同的视觉反馈。</p>
+  </section>
+<script>
+
+function rsReduced() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function rsClamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+function rsSpring(n, render) {
+  var s = { v: [], t: [], u: [], raf: 0, last: 0, live: false };
+  for (var i = 0; i < n; i++) { s.v.push(0); s.t.push(0); s.u.push(0); }
+  function step(now) {
+    s.raf = 0;
+    var dt = Math.min((now - s.last) / 1000 || 1 / 60, 1 / 30);
+    s.last = now;
+    var rest = true;
+    for (var i = 0; i < n; i++) {
+      var a = (s.t[i] - s.v[i]) * 220 - s.u[i] * 24;
+      s.u[i] += a * dt;
+      s.v[i] += s.u[i] * dt;
+      if (Math.abs(s.t[i] - s.v[i]) > 0.01 || Math.abs(s.u[i]) > 0.03) rest = false;
+    }
+    if (rest) {
+      s.v = s.t.slice();
+      s.u = s.u.map(function () { return 0; });
+      s.live = false;
+    }
+    render(s.v);
+    if (s.live) s.raf = requestAnimationFrame(step);
+  }
+  render(s.v);
+  return {
+    set: function (vals, now) {
+      s.t = vals.slice();
+      if (now || rsReduced()) {
+        s.v = vals.slice();
+        s.u = s.u.map(function () { return 0; });
+        s.live = false;
+        if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+        render(s.v);
+        return;
+      }
+      if (!s.live) { s.live = true; s.last = performance.now(); s.raf = requestAnimationFrame(step); }
+    },
+    snap: function () { this.set(s.t, true); }
+  };
+}
+
+(function () {
+  var track = document.getElementById('rs-rubber-track');
+  var fill = document.getElementById('rs-rubber-fill');
+  var thumb = document.getElementById('rs-rubber-thumb');
+  var bubble = document.getElementById('rs-rubber-bubble');
+  var status = document.getElementById('rs-rubber-status');
+  var res = document.getElementById('rs-rubber-resistance');
+  var tiltIn = document.getElementById('rs-rubber-tilt');
+  var demoBtn = document.getElementById('rs-rubber-demo');
+  var resetBtn = document.getElementById('rs-rubber-reset');
+  var value = 50, pointer = null, lastX = 0, lastT = 0, smoothV = 0, restTimer = 0, demoTimers = [];
+  var spring = rsSpring(3, function (v) {
+    thumb.style.transform = 'translateX(' + v[0] + 'px) scale(' + v[2] + ',' + 1 / v[2] + ')';
+    bubble.style.transform = 'rotate(' + v[1] + 'deg)';
+  });
+  function data(v) {
+    value = rsClamp(Math.round(v), 0, 100);
+    track.setAttribute('aria-valuenow', String(value));
+    track.setAttribute('aria-valuetext', value + '%');
+    thumb.style.left = value + '%';
+    fill.style.width = value + '%';
+    bubble.textContent = String(value);
+  }
+  function feedback(raw, width, velocity) {
+    var limited = rsClamp(raw, 0, width);
+    var overflow = raw - limited;
+    var maxTilt = Number(tiltIn.value);
+    var offset = rsClamp(overflow * Number(res.value) / 100, -45, 45);
+    var tilt = rsClamp(velocity * 12, -maxTilt, maxTilt);
+    var stretch = 1 + Math.min(Math.abs(offset) / 120, 0.35);
+    spring.set(rsReduced() ? [0, 0, 1] : [offset, tilt, stretch]);
+    clearTimeout(restTimer);
+    restTimer = setTimeout(function () {
+      if (pointer !== null) spring.set(rsReduced() ? [0, 0, 1] : [offset, 0, stretch]);
+    }, 110);
+  }
+  function move(e) {
+    var r = track.getBoundingClientRect();
+    var raw = e.clientX - r.left;
+    var dt = Math.max(e.timeStamp - lastT, 1);
+    var vel = (e.clientX - lastX) / dt;
+    smoothV = smoothV * 0.55 + vel * 0.45;
+    lastX = e.clientX; lastT = e.timeStamp;
+    data(raw / r.width * 100);
+    feedback(raw, r.width, smoothV);
+  }
+  function release() {
+    clearTimeout(restTimer);
+    var p = pointer; pointer = null; smoothV = 0;
+    if (p !== null && track.hasPointerCapture(p)) track.releasePointerCapture(p);
+    spring.set([0, 0, 1]);
+    status.textContent = '当前音量 ' + value + '%。数值保持在 0 到 100 的有效范围内。';
+  }
+  function cancelDemo() { demoTimers.forEach(clearTimeout); demoTimers = []; }
+  track.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary || e.button !== 0) return;
+    cancelDemo();
+    pointer = e.pointerId; lastX = e.clientX; lastT = e.timeStamp;
+    track.setPointerCapture(e.pointerId); track.focus(); move(e);
+  });
+  track.addEventListener('pointermove', function (e) { if (e.pointerId === pointer) move(e); });
+  track.addEventListener('pointerup', function (e) { if (e.pointerId === pointer) release(); });
+  track.addEventListener('pointercancel', function (e) { if (e.pointerId === pointer) release(); });
+  track.addEventListener('lostpointercapture', function () { if (pointer !== null) release(); });
+  track.addEventListener('keydown', function (e) {
+    var delta = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 10, PageDown: -10 };
+    if (!(e.key in delta) && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault(); cancelDemo();
+    data(e.key === 'Home' ? 0 : e.key === 'End' ? 100 : value + delta[e.key]);
+    release();
+  });
+  res.addEventListener('input', function () {
+    document.getElementById('rs-rubber-resistance-value').textContent = (Number(res.value) / 100).toFixed(2);
+    release();
+  });
+  tiltIn.addEventListener('input', function () {
+    document.getElementById('rs-rubber-tilt-value').textContent = tiltIn.value + '°';
+    release();
+  });
+  resetBtn.addEventListener('click', function () { cancelDemo(); data(50); release(); });
+  demoBtn.addEventListener('click', function () {
+    cancelDemo();
+    if (rsReduced()) { data(50); release(); return; }
+    var w = track.getBoundingClientRect().width;
+    demoTimers = [
+      setTimeout(function () { data(50); spring.set([0, 0, 1], true); }, 0),
+      setTimeout(function () { data(100); feedback(w + 70, w, 2); }, 250),
+      setTimeout(release, 850),
+      setTimeout(function () { data(50); release(); }, 1350)
+    ];
+  });
+  data(50);
+})();
+</script>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>28px / 700 &mdash; Rubber Slider</h1>
+    <p>velocity tilts the bubble, overflow stretches, value stays clamped</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/returnsgd-rubber-slider/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">returnSGD</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 8px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #566E3F</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
+      <div class="card"><h3>Gap 8px</h3><p>Grid gap, 16px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#e9edde</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#263525</code></li>
+        <li><code>element-dim</code>: <code>#68785c</code></li>
+        <li><code>element-faint</code>: <code>#93998c</code></li>
+        <li><code>accent</code>: <code>#566e3f</code></li>
+        <li><code>track</code>: <code>#cdd7c0</code></li>
+        <li><code>bubble</code>: <code>#263525</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/returnsgd-rubber-slider/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/returnsgd-rubber-slider/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://github.com/returnSGD/frontend-design-handbook">https://github.com/returnSGD/frontend-design-handbook</a> &mdash; returnSGD frontend-design-handbook, physics lab 2 橡皮筋滑块 (rubber-band slider), https://github.com/returnSGD/frontend-design-handbook — ideas and described principles only; the implementation here is an original rebuild, not copied code (the handbook has no licence file)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style returnsgd-rubber-slider (Rubber Slider). Colours: #e9edde, #FFFFFF, #263525, #68785c, #93998c, #566e3f, #cdd7c0, #263525. Read styles/returnsgd-rubber-slider/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.textContent = "Copied";
+      setTimeout(function () { topBtn.textContent = "Copy prompt"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

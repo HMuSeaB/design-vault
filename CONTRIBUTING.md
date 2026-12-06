@@ -22,9 +22,20 @@ Paste the X post link and, if it is an image post, the image. Say what you like 
 5. Rebuild the original's poster or stage, not a widget row. If the post is a code poster, the demo is that poster: same field colour, code window, pill, and characters. The signature toy fills the first viewport (`min-height: 100svh`, centred square stage); generic components go below in a collapsed Details disclosure.
 6. Mark coverage in the DESIGN.md: list which catalogue cells are live in the demo and which are missing and why.
 
+## Design decisions, borrowed from the frontend-design-handbook
+
+Three decisions, borrowed (ideas only, re-implemented in our own words and code) from returnSGD's frontend-design-handbook (https://github.com/returnSGD/frontend-design-handbook), whose design-decisions labs work them through on a fictional project. The handbook has no licence, so nothing is copied from it — only the principles. Read the full adaptation in skills/design-vault/references/design-decisions.md before building or reviewing a gallery, demo, clone, or showcase page.
+
+1. First screen: words-first, work-first, or experience-first. Pick by explanation cost, material quality, and action goal. The vault's pages are work-first: the gallery hero mosaic IS the vault, a demo page's first screen IS the signature toy, the clone home's first screen IS the profile stage. Test: cover the project name — title, material, and action must still match the subject.
+2. Decoration restraint: every visual element needs one sentence of justification. Keep only what carries information (real steps keep their numbers; repeated promo eyebrows, non-sequential numbers, stacked frames go). "Fill the space" and "looks premium" are not reasons.
+3. Whole-page motion choreography: focused, not busy. One focus first, feedback follows the action. Auto animation needs a clear opening, focus, and end; keep a burst under ~1.5s; ongoing motion must be stoppable (the gallery minis have a pause toggle) and reduced-motion must keep static content plus text feedback.
+
+Self-assessment before coding or reviewing a page: 内容够具体吗？ 重点够明确吗？ 装饰有理由吗？ 任务能完成吗？ (narrow screen, keyboard, reduced motion). Numbers in copy must match styles/index.tsv — stale counts ("42 styles", "51 套") are factual errors, not decoration.
+
 ## Verification checklist (before pushing)
 
 - Regenerate the demo pages from scratch and confirm all pages rebuild.
+- Read skills/design-vault/references/handbook-checklist.md before building or reviewing a demo page, and run its checks: route, direction from the DESIGN.md, semantic colour roles, vanilla-stack implementation, visual QA.
 - Every inline script passes `node --check`.
 - No easing with a second control point above 1.45 appears anywhere (the banned pre-rebuild spring overshoots to 1.56).
 - No file contains full-width square bracket characters. Use plain-text headings.

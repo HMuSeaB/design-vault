@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titanium Card - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #1C211E; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
+  a { color: #C4DB9D; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #FFFFFF; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #B8C4B3; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #FFFFFF; }
+  .hero { border-radius: 8px; padding: 48px 32px; margin: 8px 0 32px; background: #141819; color: #FFFFFF; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #B8C4B3; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #C4DB9D; color: #111111; }
+  .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #141819; color: #FFFFFF; border-radius: 8px; padding: 16px; }
+  .controls label { font-size: 13px; color: #B8C4B3; }
+  input[type="text"] { padding: 10px 14px; border-radius: 8px; border: 1px solid #6D7771; background: #1C211E; color: #FFFFFF; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #6D7771; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #C4DB9D; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #141819; color: #FFFFFF; border: 1px solid #6D7771; }
+  .pill.accent { background: #C4DB9D; color: #111111; border-color: #C4DB9D; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+  .card { background: #141819; color: #FFFFFF; border-radius: 8px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #B8C4B3; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #141819; color: #FFFFFF; border-radius: 8px; padding: 16px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #6D7771; padding-top: 20px; font-size: 13px; color: #B8C4B3; }
+  footer a { color: #B8C4B3; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Titanium Card</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Titanium Card — 黑钛 3D 反光卡片</h2>
+    <p style="color: #B8C4B3; font-size: 14px; margin: 0 0 16px;">同一指针坐标，驱动卡面倾角、镜面高光与内部的深度层次。</p>
+    <div class="sig-stage" style="background: #141819; color: #FFFFFF; border-radius: 8px; padding: 16px;"><style>
+.rs-titanium { width: 100%; min-height: 300px; background: radial-gradient(ellipse at 50% 28%, #3a403b, #1c211e 75%); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.rs-titanium-perspective { width: min(360px, 90%); aspect-ratio: 1.63; perspective: 900px; touch-action: pan-y; }
+.rs-titanium-card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; border-radius: 17px; background: linear-gradient(140deg, #363b3a, #141819 43%, #252a2a 70%, #101415); border: 1px solid #6d7771; box-shadow: 0 25px 35px rgba(0,0,0,.45), inset 0 1px 1px rgba(210,223,208,.33); overflow: hidden; }
+.rs-titanium-grain { position: absolute; inset: 0; opacity: .21; background: repeating-linear-gradient(105deg, transparent 0 2px, rgba(166,182,164,.15) 2px 3px); pointer-events: none; }
+.rs-titanium-glare { position: absolute; inset: -1px; pointer-events: none; background: radial-gradient(ellipse at var(--rs-light-x, 50%) var(--rs-light-y, 35%), rgba(230,240,224,var(--rs-light-alpha,.32)), transparent 62%); mix-blend-mode: screen; }
+.rs-titanium-content { position: relative; z-index: 1; padding: 23px; height: 100%; display: flex; flex-direction: column; color: #e6eadd; transform: translateZ(18px); pointer-events: none; }
+.rs-card-top { display: flex; justify-content: space-between; gap: 12px; font: 9px/1.4 Consolas, monospace; letter-spacing: .1em; color: #b8c4b3; }
+.rs-titanium-mark { font-size: 57px; line-height: 1; color: #d6dfcb; margin: auto 0; filter: drop-shadow(0 1px 0 rgba(255,255,255,.2)); }
+.rs-card-bottom { display: flex; justify-content: space-between; gap: 15px; align-items: end; }
+.rs-card-bottom small { display: block; font-size: 9px; color: #b0bda7; margin-bottom: 4px; }
+.rs-card-bottom strong { font-size: 20px; font-weight: 450; letter-spacing: -.025em; }
+.rs-card-bottom > span { font-size: 26px; color: #a7b69e; }
+@media (prefers-reduced-motion: reduce) { .rs-titanium-card { transform: none !important; } }
+</style>
+<div class="rs-titanium" id="rs-titanium-area"><div class="rs-titanium-perspective" id="rs-titanium-perspective"><div class="rs-titanium-card" id="rs-titanium-card" tabindex="0" role="img" aria-label="黑钛材质设计通行证，方向键可改变倾角"><div class="rs-titanium-grain" aria-hidden="true"></div><div class="rs-titanium-glare" aria-hidden="true"></div><div class="rs-titanium-content"><div class="rs-card-top"><span>FIELDNOTES®</span><span>DESIGN PASS</span></div><span class="rs-titanium-mark" aria-hidden="true">&#10035;</span><div class="rs-card-bottom"><div><small>材质练习 / 钛黑</small><strong>Crafted to feel.</strong></div><span aria-hidden="true">&#8984;</span></div></div></div></div></div></div>
+  </section>
+  <section class="rs-controls">
+    <style>
+    .rs-controls { max-width: 480px; margin: 0 auto 32px; text-align: left; }
+    .rs-controls .rs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 4px; }
+    .rs-controls .rs-row label { color: #B8C4B3; }
+    .rs-controls output { font-size: 12px; color: #C4DB9D; font-weight: 700; }
+    .rs-controls input[type="range"] { width: 100%; margin-bottom: 12px; accent-color: #E6EADD; }
+    .rs-controls .rs-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
+    .rs-controls .rs-btn { font-size: 14px; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; background: #C4DB9D; color: #111111; font-weight: 700; }
+    .rs-controls .rs-reset { font-size: 13px; background: transparent; text-decoration: underline; text-underline-offset: 4px; padding: 10px 6px; color: #B8C4B3; border: none; cursor: pointer; }
+    .rs-controls .rs-status { font-size: 13px; color: #B8C4B3; margin: 12px 0 0; }
+    .rs-controls .rs-note { font-size: 12px; color: #B8C4B3; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid #6D7771; }
+    </style>
+    <div class="rs-row"><label for="rs-titanium-angle">最大倾角</label><output id="rs-titanium-angle-value">12°</output></div>
+    <input id="rs-titanium-angle" type="range" min="3" max="24" value="12">
+    <div class="rs-row"><label for="rs-titanium-light">高光强度</label><output id="rs-titanium-light-value">0.32</output></div>
+    <input id="rs-titanium-light" type="range" min="10" max="60" value="32">
+    <div class="rs-btns"><button id="rs-titanium-demo" class="rs-btn" type="button">演示光线扫过</button><button id="rs-titanium-reset" class="rs-reset" type="button">回到正面</button></div>
+    <p class="rs-status" id="rs-titanium-status" role="status">局部高光跟随指针；键盘方向键可逐步倾斜。</p>
+    <p class="rs-note">优秀示例：轻倾角、局部高光、稳定字形，共享一个空间模型。</p>
+  </section>
+<script>
+
+function rsReduced() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function rsClamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+function rsSpring(n, render) {
+  var s = { v: [], t: [], u: [], raf: 0, last: 0, live: false };
+  for (var i = 0; i < n; i++) { s.v.push(0); s.t.push(0); s.u.push(0); }
+  function step(now) {
+    s.raf = 0;
+    var dt = Math.min((now - s.last) / 1000 || 1 / 60, 1 / 30);
+    s.last = now;
+    var rest = true;
+    for (var i = 0; i < n; i++) {
+      var a = (s.t[i] - s.v[i]) * 220 - s.u[i] * 24;
+      s.u[i] += a * dt;
+      s.v[i] += s.u[i] * dt;
+      if (Math.abs(s.t[i] - s.v[i]) > 0.01 || Math.abs(s.u[i]) > 0.03) rest = false;
+    }
+    if (rest) {
+      s.v = s.t.slice();
+      s.u = s.u.map(function () { return 0; });
+      s.live = false;
+    }
+    render(s.v);
+    if (s.live) s.raf = requestAnimationFrame(step);
+  }
+  render(s.v);
+  return {
+    set: function (vals, now) {
+      s.t = vals.slice();
+      if (now || rsReduced()) {
+        s.v = vals.slice();
+        s.u = s.u.map(function () { return 0; });
+        s.live = false;
+        if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; }
+        render(s.v);
+        return;
+      }
+      if (!s.live) { s.live = true; s.last = performance.now(); s.raf = requestAnimationFrame(step); }
+    },
+    snap: function () { this.set(s.t, true); }
+  };
+}
+
+(function () {
+  var area = document.getElementById('rs-titanium-area');
+  var box = document.getElementById('rs-titanium-perspective');
+  var card = document.getElementById('rs-titanium-card');
+  var angleIn = document.getElementById('rs-titanium-angle');
+  var lightIn = document.getElementById('rs-titanium-light');
+  var status = document.getElementById('rs-titanium-status');
+  var demoBtn = document.getElementById('rs-titanium-demo');
+  var resetBtn = document.getElementById('rs-titanium-reset');
+  var x = 0, y = 0, demoTimers = [];
+  var spring = rsSpring(2, function (v) {
+    var angle = Number(angleIn.value);
+    card.style.transform = 'rotateX(' + (-v[1] * angle) + 'deg) rotateY(' + (v[0] * angle) + 'deg)';
+    card.style.setProperty('--rs-light-x', (v[0] + 1) * 50 + '%');
+    card.style.setProperty('--rs-light-y', (v[1] + 1) * 50 + '%');
+    card.style.setProperty('--rs-light-alpha', Number(lightIn.value) / 100);
+  });
+  function input(nx, ny) {
+    x = rsClamp(nx, -1, 1); y = rsClamp(ny, -1, 1);
+    spring.set(rsReduced() ? [0, 0] : [x, y]);
+  }
+  function reset() { input(0, 0); }
+  function cancelDemo() { demoTimers.forEach(clearTimeout); demoTimers = []; }
+  area.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    cancelDemo();
+    var b = box.getBoundingClientRect();
+    input((e.clientX - b.left) / b.width * 2 - 1, (e.clientY - b.top) / b.height * 2 - 1);
+  });
+  area.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse') return;
+    cancelDemo();
+    var b = box.getBoundingClientRect();
+    input((e.clientX - b.left) / b.width * 2 - 1, (e.clientY - b.top) / b.height * 2 - 1);
+  });
+  ['pointerleave', 'pointercancel'].forEach(function (t) {
+    area.addEventListener(t, function () { cancelDemo(); reset(); });
+  });
+  card.addEventListener('keydown', function (e) {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].indexOf(e.key) === -1) return;
+    e.preventDefault(); cancelDemo();
+    if (e.key === 'Home') reset();
+    else input(x + (e.key === 'ArrowRight' ? .25 : e.key === 'ArrowLeft' ? -.25 : 0),
+               y + (e.key === 'ArrowDown' ? .25 : e.key === 'ArrowUp' ? -.25 : 0));
+    status.textContent = '当前倾斜坐标：' + x.toFixed(2) + ' / ' + y.toFixed(2) + '。按 Home 回到正面。';
+  });
+  card.addEventListener('blur', reset);
+  angleIn.addEventListener('input', function () {
+    document.getElementById('rs-titanium-angle-value').textContent = angleIn.value + '°';
+    input(x, y);
+  });
+  lightIn.addEventListener('input', function () {
+    document.getElementById('rs-titanium-light-value').textContent = (Number(lightIn.value) / 100).toFixed(2);
+    input(x, y);
+  });
+  resetBtn.addEventListener('click', function () { cancelDemo(); reset(); });
+  demoBtn.addEventListener('click', function () {
+    cancelDemo();
+    if (rsReduced()) { reset(); return; }
+    demoTimers = [
+      setTimeout(function () { input(-.7, -.5); }, 0),
+      setTimeout(function () { input(.7, -.5); }, 400),
+      setTimeout(function () { input(.7, .5); }, 800),
+      setTimeout(function () { input(-.7, .5); }, 1200),
+      setTimeout(reset, 1600)
+    ];
+  });
+})();
+</script>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>28px / 700 &mdash; Titanium Card</h1>
+    <p>one pointer drives tilt, glare, and depth</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/returnsgd-titanium-card/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">dark</span>
+        <span class="pill">returnSGD</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 8px</h3><p>Card fill #141819, text #FFFFFF. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #C4DB9D</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 8px</h3><p>Grid gap, 16px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#1c211e</code></li>
+        <li><code>card</code>: <code>#141819</code></li>
+        <li><code>element</code>: <code>#e6eadd</code></li>
+        <li><code>element-dim</code>: <code>#b8c4b3</code></li>
+        <li><code>element-faint</code>: <code>#6d7771</code></li>
+        <li><code>accent</code>: <code>#c4db9d</code></li>
+        <li><code>card-edge</code>: <code>#6d7771</code></li>
+        <li><code>glare</code>: <code>#e6f0e0</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/returnsgd-titanium-card/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/returnsgd-titanium-card/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://github.com/returnSGD/frontend-design-handbook">https://github.com/returnSGD/frontend-design-handbook</a> &mdash; returnSGD frontend-design-handbook, physics lab 6 黑钛 3D 反光卡片 (black-titanium 3D card), https://github.com/returnSGD/frontend-design-handbook — ideas and described principles only; the implementation here is an original rebuild, not copied code (the handbook has no licence file)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style returnsgd-titanium-card (Titanium Card). Colours: #1c211e, #141819, #e6eadd, #b8c4b3, #6d7771, #c4db9d, #6d7771, #e6f0e0. Read styles/returnsgd-titanium-card/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.textContent = "Copied";
+      setTimeout(function () { topBtn.textContent = "Copy prompt"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

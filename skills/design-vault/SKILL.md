@@ -16,6 +16,8 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
 | Implementing or recreating motion, transitions, title reveals, or ambient loops | [references/motion-primitives.md](references/motion-primitives.md) | Exact DOM skeletons, `transform-origin` pivots, keyframe stops, `cubic-bezier`/`linear()` curves, and `useToggle` periods. |
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
+| Reviewing a page against the three design decisions (first screen, decoration, motion choreography) | [references/design-decisions.md](references/design-decisions.md) | Read before building or reviewing a gallery, demo, clone, or showcase page. |
+| Building or reviewing a demo page — route, direction, colour roles, vanilla implementation, visual QA | [references/handbook-checklist.md](references/handbook-checklist.md) | Read before building or reviewing a demo page. |
 
 ## Motion systems (two, never one)
 
@@ -41,6 +43,29 @@ The old single spring (overshoot 1.56) is banned. It overshoots far outside anyt
 - Poster rule: rebuild the original's poster or stage, not a widget row. A post that is a yellow code poster with a code window, a red pill, four coloured thumbs, and a mascot is built as that poster. A character animation that lives on a yellow code poster gets the yellow field, the code window, and the filename title.
 - Coverage rule: mark which catalogue cells are live in the demo. Port the author's real code where it exists. A video-frame approximation is allowed only when labelled as such in the page source note. Never invent a control the author's repo has no implementation for. Two controls were invented from video frames and had to be removed: Eclipse (no implementation anywhere in guanmo-ai/ui-moments) and Magnetic Button (the repo's real control is the 40-dot Magnet Grid).
 - Gallery rule: the whole card opens the demo. Motion cards carry a Play badge and a small live animated preview. The card click is for playing, not for picking.
+
+## Design decisions (borrowed)
+
+Three decisions from returnSGD's frontend-design-handbook
+([references/design-decisions.md](references/design-decisions.md)):
+first screen (words-first / work-first / experience-first), decoration
+restraint (every element needs one sentence of justification), and
+whole-page motion choreography (focused, not busy; ongoing motion
+stoppable). Run the four-question self-assessment before building or
+reviewing a page: is the content specific, the focus clear, the
+decoration justified, the task completable? Ideas only — the handbook
+has no licence, so nothing is copied from it.
+
+## Before building or reviewing a page
+
+Read [references/handbook-checklist.md](references/handbook-checklist.md)
+first. It is the vault's adaptation of returnSGD's
+excellent-frontend-design workflow: route first (the vault is
+creative-only), direction from the style's `DESIGN.md`, semantic
+colour roles from the style's tokens, implementation in the vanilla
+stack, and visual QA (regenerate, audit, `node --check`, 390 / 768 /
+1440px, keyboard, reduced motion). Ideas only — the handbook has no
+licence, so nothing is copied from it.
 
 ## Non-negotiable restraint
 

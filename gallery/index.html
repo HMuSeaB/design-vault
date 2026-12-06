@@ -162,6 +162,14 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 [data-theme="dark"] .theme-toggle { background-color: var(--skeleton); }
 [data-theme="dark"] .theme-knob { transform: translateX(22px); background-color: #F5E9B8; }
 [data-theme="dark"] .theme-toggle:active .theme-knob { transform: translateX(22px) scale(0.88); }
+
+/* pause toggle for the card minis: ~60 infinite loops, one stop control */
+.motion-toggle {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash);
+  font-size: 11px; font-weight: 700; line-height: 1.1; color: var(--mute); white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.motion-toggle[aria-pressed="true"] { background-color: var(--ink); color: var(--pill-ink); }
 [data-theme="dark"] .theme-knob::before { opacity: 0; }
 [data-theme="dark"] .theme-knob::after { opacity: 1; }
 .mark { display: grid; grid-auto-flow: column; column-gap: 8px; align-items: center; padding: 0; }
@@ -199,6 +207,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
   .nav button { font-size: 10px; padding: 24px 0; }
   .nav button::after { bottom: 20px; width: 8px; }
   .bar-tools { column-gap: 6px; }
+  .motion-toggle { padding: 3px 8px; font-size: 10px; }
   .lang-switch button { padding: 3px 6px; font-size: 10px; }
   .theme-toggle { width: 40px; height: 22px; }
   .theme-knob { width: 16px; height: 16px; }
@@ -218,7 +227,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 }
 @media (max-width: 767px) { .stage { max-width: 420px; border-radius: 12px; } }
 
-/* the vault itself: 42 styles as 42 tiles, 7 × 6 */
+/* the vault itself: 67 styles sampled into 48 tiles, 8 × 6 */
 .mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 6px; padding: 22px; }
 @media (max-width: 767px) { .mosaic { gap: 4px; padding: 12px; } }
 .tile { position: relative; border-radius: 3px; opacity: 0; transform: scale(0.2); }
@@ -628,6 +637,36 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-daybreak::before { left: 7px; top: 8px; background: #fff; border: 1px solid #E6E4D9; transform: rotate(-6deg); }
 .mini-daybreak::after { right: 7px; bottom: 8px; background: linear-gradient(135deg, #B5289B, #D3273E, #E8701F, #F0A62E); transform: rotate(6deg); }
 
+/* returnsgd physics labs: one still from each toy, animated small */
+.mini-liquid::before { content: ""; position: absolute; left: 5px; top: 14px; width: 24px; height: 14px; background: #1e2820; border-radius: 7px; }
+.mini-liquid::after { content: ""; position: absolute; right: 6px; top: 15px; width: 12px; height: 12px; background: #1e2820; border-radius: 50%; animation: mini-liquid 2.4s ease-in-out infinite; }
+@keyframes mini-liquid { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(2px); } }
+
+.mini-rubber::before { content: ""; position: absolute; left: 4px; right: 4px; top: 20px; height: 4px; background: #cdd7c0; border-radius: 2px; }
+.mini-rubber::after { content: ""; position: absolute; left: 14px; top: 13px; width: 12px; height: 12px; background: #263525; border: 2px solid #f8fbf2; border-radius: 50%; animation: mini-rubber 2s ease-in-out infinite; }
+@keyframes mini-rubber { 0%, 100% { transform: translateX(-8px) rotate(0deg); } 50% { transform: translateX(10px) rotate(14deg); } }
+
+.mini-magnet::before { content: ""; position: absolute; inset: 5px; border: 1px dashed #a2b28d; border-radius: 50%; }
+.mini-magnet::after { content: ""; position: absolute; left: 13px; top: 17px; width: 14px; height: 10px; background: #253624; border-radius: 3px; animation: mini-magnet 2.2s ease-in-out infinite; }
+@keyframes mini-magnet { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(4px, -3px); } }
+
+.mini-dock i { position: absolute; top: 15px; width: 7px; height: 7px; border-radius: 2px; animation: mini-dock 2s ease-in-out infinite; }
+.mini-dock i:nth-child(1) { left: 2px; background: #425638; }
+.mini-dock i:nth-child(2) { left: 10px; background: #714527; animation-delay: .15s; }
+.mini-dock i:nth-child(3) { left: 18px; background: #375b7a; animation-delay: .3s; }
+.mini-dock i:nth-child(4) { left: 26px; background: #654374; animation-delay: .15s; }
+.mini-dock i:nth-child(5) { left: 34px; background: #425638; }
+@keyframes mini-dock { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.45); } }
+
+.mini-archive::before { content: ""; position: absolute; left: 5px; right: 5px; top: 8px; height: 12px; background: #fff; border: 1px solid #c7d2bb; border-radius: 2px; animation: mini-archive 1.8s ease-in-out infinite alternate; }
+.mini-archive::after { content: ""; position: absolute; left: 5px; right: 5px; bottom: 8px; height: 12px; background: #fff; border: 1px solid #e1e7d9; border-radius: 2px; }
+@keyframes mini-archive { from { transform: translateX(0); opacity: 1; } to { transform: translateX(12px); opacity: .25; } }
+
+.mini-titanium::before { content: ""; position: absolute; left: 6px; top: 8px; width: 28px; height: 20px; background: linear-gradient(140deg, #363b3a, #141819 43%, #252a2a 70%, #101415); border: 1px solid #6d7771; border-radius: 3px; animation: mini-titanium 2.4s ease-in-out infinite; }
+.mini-titanium::after { content: ""; position: absolute; left: 10px; top: 10px; width: 12px; height: 8px; background: radial-gradient(ellipse at 50% 50%, rgba(230,240,224,.5), transparent 70%); animation: mini-glare 2.4s ease-in-out infinite; }
+@keyframes mini-titanium { 0%, 100% { transform: perspective(120px) rotateY(-10deg); } 50% { transform: perspective(120px) rotateY(10deg); } }
+@keyframes mini-glare { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(6px); } }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   body.js, body.js.is-ready { opacity: 1; animation: none !important; }
@@ -639,6 +678,12 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
   .mini, .mini::before, .mini::after, .mini i, .mini i::before, .mini i::after,
   .tile, .mini .heart, .mini .heart::before, .mini .heart::after { animation: none !important; }
 }
+
+/* pausing the card minis: same selector set as the reduced-motion rule */
+body.minis-paused .mini, body.minis-paused .mini::before, body.minis-paused .mini::after,
+body.minis-paused .mini i, body.minis-paused .mini i::before, body.minis-paused .mini i::after,
+body.minis-paused .mini .heart, body.minis-paused .mini .heart::before,
+body.minis-paused .mini .heart::after { animation-play-state: paused !important; }
 </style>
 </head>
 <body>
@@ -665,6 +710,7 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
         <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="切换昼夜模式">
           <span class="theme-knob" aria-hidden="true"></span>
         </button>
+        <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">暂停动效</button>
         <a class="pill" href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer">GITHUB</a>
       </div>
     </div>
@@ -674,7 +720,7 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble" id="heroBubble">61 套，点一下试试</p>
+        <p class="bubble" id="heroBubble">67 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -709,8 +755,8 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
         </div>
 
         <dl class="spec" id="heroSpec">
-          <div class="spec-row"><dt>收录</dt><dd>61 套风格，9 组</dd></div>
-          <div class="spec-row"><dt>演示页</dt><dd>60 个，同一套组件比对着看</dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>67 套风格，10 组</dd></div>
+          <div class="spec-row"><dt>演示页</dt><dd>66 个，同一套组件比对着看</dd></div>
           <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
           <div class="spec-row"><dt>版式</dt><dd>参考 yui540.com，代码自写<small> · 未转载</small></dd></div>
@@ -822,7 +868,13 @@ const STYLES = [
   { slug: "chocolatecake-physics", group: "chocolatecake", name: "Physics Toys", tier: "A", kind: "collection", mood: "falling, bouncing, floating: fall-ball, bound, bubble, particle", stops: ["#BAD3E4", "#EB8F8F", "#CFC9EF"] },
   { slug: "chocolatecake-color-kit", group: "chocolatecake", name: "Colour Kit", tier: "A", kind: "style", mood: "a complete colour UI kit: catalog, loading, modal, profile, form", stops: ["#6F9BD9", "#8FF8DF", "#C45C66"] },
   { slug: "chocolatecake-motion-misc", group: "chocolatecake", name: "Motion Misc", tier: "A", kind: "collection", mood: "nineteen small one-off motions from 2018", stops: ["#FFFFFF", "#AC3664", "#82D5EA"] },
-  { slug: "daybreak-collage", group: "Style", name: "Daybreak Collage", tier: "S", kind: "ios style", mood: "quiet white room, bright little posters", stops: ["#FFFEFC", "#D3273E", "#F0A62E"] }
+  { slug: "daybreak-collage", group: "Style", name: "Daybreak Collage", tier: "S", kind: "ios style", mood: "quiet white room, bright little posters", stops: ["#FFFEFC", "#D3273E", "#F0A62E"] },
+  { slug: "returnsgd-liquid-fusion", group: "returnsgd", name: "Liquid Fusion", tier: "A", kind: "motion", mood: "goo filter bridge, capsule and state ball", stops: ["#EFF2E9", "#1E2820", "#566E3F"] },
+  { slug: "returnsgd-rubber-slider", group: "returnsgd", name: "Rubber Slider", tier: "A", kind: "motion", mood: "velocity tilts the bubble, overflow stretches", stops: ["#E9EDDE", "#CDD7C0", "#566E3F"] },
+  { slug: "returnsgd-magnetic-button", group: "returnsgd", name: "Magnetic Button", tier: "A", kind: "motion", mood: "gravity only nearby, text moves in parallax", stops: ["#F0F2E9", "#253624", "#C7DE9C"] },
+  { slug: "returnsgd-gaussian-dock", group: "returnsgd", name: "Gaussian Dock", tier: "A", kind: "motion", mood: "gaussian falloff, neighbours share one wave", stops: ["#E5EADC", "#425638", "#D1E4F1"] },
+  { slug: "returnsgd-slide-archive", group: "returnsgd", name: "Slide to Archive", tier: "A", kind: "motion", mood: "drag is preview, release commits, undo restores", stops: ["#E9EEE2", "#607E43", "#41682D"] },
+  { slug: "returnsgd-titanium-card", group: "returnsgd", name: "Titanium Card", tier: "A", kind: "motion", mood: "one pointer drives tilt, glare, and depth", stops: ["#1C211E", "#363B3A", "#C4DB9D"] }
 ];
 
 const GROUPS = [
@@ -830,6 +882,7 @@ const GROUPS = [
   { key: "Paper", en: "PAPER", cn: "纸感色系", ja: "ペーパー配色", enSub: "PAPER PALETTE", variant: "roll" },
   { key: "Elastic", en: "ELASTIC", cn: "弹性微交互", ja: "弾性マイクロUI", enSub: "ELASTIC PHYSICS", variant: "wipe" },
   { key: "Motion", en: "MOTION", cn: "动效与时间线", ja: "モーション集", enSub: "CSS TIMELINES", variant: "roll" },
+  { key: "returnsgd", en: "PHYSICS", cn: "物理实验室", ja: "物理ラボ", enSub: "SIX PHYSICS LABS", variant: "wipe" },
   { key: "Layout", en: "LAYOUT", cn: "版式与页面", ja: "レイアウト", enSub: "PAGE REGISTERS", variant: "wipe" },
   { key: "Anime", en: "ANIME", cn: "动漫控件", ja: "作画UI", enSub: "SAKUGA CONTROLS", variant: "wipe" },
   { key: "twoclipping", en: "MORPH", cn: "单形状变形", ja: "単一シェイプ変形", enSub: "120 BPM MORPH", variant: "roll" },
@@ -842,14 +895,14 @@ const I18N = {
     htmlLang: "zh-CN",
     all: "全部",
     navLabel: "筛选风格",
-    bubble: "61 套，点一下试试",
+    bubble: "67 套，点一下试试",
     bio: "一个设计收藏库。<br>每套风格一份 <em>DESIGN.md</em>，写清色值、字号、间距、圆角与禁区，<br>AI 读完照着做，不用再自己编紫色渐变。",
     scLayout: ["版式 9 套", "整页骨架"],
     scStyle: ["风格 8 套", "iOS 界面"],
     scShowcase: ["交互演示站", "动效实验"],
     specs: [
-      ["收录", "61 套风格，9 组"],
-      ["演示页", "60 个，同一套组件比对着看"],
+      ["收录", "67 套风格，10 组"],
+      ["演示页", "66 个，同一套组件比对着看"],
       ["每套包含", "<span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span>"],
       ["字体", "<span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span>"],
       ["版式", "参考 yui540.com，代码自写<small> · 未转载</small>"],
@@ -863,20 +916,23 @@ const I18N = {
     colophon: "<small>版式参考 yui540.com：只学结构、节奏和动效曲线，数值在浏览器里实测，代码与文案全部自写，未使用原站任何素材。</small>© 2026 Design Vault · MIT",
     themeLabel: "切换昼夜模式",
     toTop: "回到顶部",
-    navMap: { Gradient: "渐变", Paper: "纸感", Elastic: "弹性", Motion: "动效", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" }
+    pauseMotion: "暂停动效",
+    resumeMotion: "继续动效",
+    motionLabel: "暂停或继续卡片动效",
+    navMap: { Gradient: "渐变", Paper: "纸感", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" }
   },
   ja: {
     htmlLang: "ja",
     all: "すべて",
     navLabel: "スタイルを絞り込む",
-    bubble: "61 スタイル・クリックで開く",
+    bubble: "67 スタイル・クリックで開く",
     bio: "個人向けデザイン保管庫。<br>各スタイルに <em>DESIGN.md</em> を用意し、色・文字・余白・角丸・禁止事項を数値化。<br>AI が仕様どおりに組み上げ、安易なグラデを防ぎます。",
     scLayout: ["レイアウト 9種", "ページ骨格"],
     scStyle: ["スタイル 8種", "iOS 画面"],
     scShowcase: ["ショーケース", "モーション実験"],
     specs: [
-      ["収録", "61 スタイル・9 グループ"],
-      ["デモ", "60 ページ・共通構成で比較"],
+      ["収録", "67 スタイル・10 グループ"],
+      ["デモ", "66 ページ・共通構成で比較"],
       ["内容", "<span>DESIGN.md</span><span>配色</span><span>書体</span><span>動き</span><span>禁止</span>"],
       ["書体", "<span>Noto Sans JP</span><span>300 見出し</span><span>800 本文</span>"],
       ["構成", "yui540.com を計測し新規実装<small> · 非転載</small>"],
@@ -890,20 +946,23 @@ const I18N = {
     colophon: "<small>レイアウトは yui540.com の計測値を参考に新規記述。元の画像・文章・資産は一切転載していません。</small>© 2026 Design Vault · MIT",
     themeLabel: "昼夜モード切替",
     toTop: "トップへ戻る",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
+    pauseMotion: "動きを止める",
+    resumeMotion: "動きを再開",
+    motionLabel: "カードの動きを一時停止 / 再開",
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
   },
   en: {
     htmlLang: "en",
     all: "ALL",
     navLabel: "Filter styles",
-    bubble: "61 styles — click any tile",
+    bubble: "67 styles — click any tile",
     bio: "A curated design vault.<br>Each style carries a numerical <em>DESIGN.md</em> — colours, type, spacing, radii &amp; rules —<br>so AI builds to spec instead of inventing purple gradients.",
     scLayout: ["9 Layouts", "Page shells"],
     scStyle: ["8 Styles", "iOS kits"],
     scShowcase: ["Showcase", "Motion lab"],
     specs: [
-      ["Indexed", "61 styles, 9 groups"],
-      ["Demos", "60 live pages on shared chassis"],
+      ["Indexed", "67 styles, 10 groups"],
+      ["Demos", "66 live pages on shared chassis"],
       ["Per spec", "<span>DESIGN.md</span><span>Colours</span><span>Type</span><span>Motion</span><span>Never</span>"],
       ["Type", "<span>Noto Sans JP</span><span>300 headings</span><span>800 body</span>"],
       ["Shell", "Measured from yui540.com<small> · clean-room</small>"],
@@ -917,7 +976,10 @@ const I18N = {
     colophon: "<small>Page geometry and easing measured in browser from yui540.com and rewritten from scratch — zero original assets copied.</small>© 2026 Design Vault · MIT",
     themeLabel: "Toggle day/night theme",
     toTop: "Back to top",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
+    pauseMotion: "Pause motion",
+    resumeMotion: "Resume motion",
+    motionLabel: "Pause or resume card motion",
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
   }
 };
 
@@ -993,7 +1055,13 @@ const MINI = {
   "chocolatecake-text-patterns": "mini-cc-text",
   "chocolatecake-physics": "mini-cc-phys",
   "chocolatecake-color-kit": "mini-cc-kit",
-  "chocolatecake-motion-misc": "mini-cc-misc"
+  "chocolatecake-motion-misc": "mini-cc-misc",
+  "returnsgd-liquid-fusion": "mini-liquid",
+  "returnsgd-rubber-slider": "mini-rubber",
+  "returnsgd-magnetic-button": "mini-magnet",
+  "returnsgd-gaussian-dock": ["mini-dock", "<i></i><i></i><i></i><i></i><i></i>"],
+  "returnsgd-slide-archive": "mini-archive",
+  "returnsgd-titanium-card": "mini-titanium"
 };
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
@@ -1193,6 +1261,7 @@ function applyLang(lang, rerenderGrid) {
   if (colophon) colophon.innerHTML = t.colophon;
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn) themeBtn.setAttribute("aria-label", t.themeLabel);
+  if (window.__dvSyncMotionToggle) window.__dvSyncMotionToggle();
   const topBtn = document.getElementById("toTop");
   if (topBtn) topBtn.setAttribute("aria-label", t.toTop);
 
@@ -1294,6 +1363,26 @@ if (themeBtnEl) {
     applyTheme(next);
   };
 }
+
+/* ---------- pause the card minis ---------- */
+(function motionToggle() {
+  const btn = document.getElementById("motionToggle");
+  if (!btn) return;
+  if (reduce.matches) { btn.style.display = "none"; return; }
+  const sync = () => {
+    const d = I18N[currentLang] || I18N.zh;
+    const paused = document.body.classList.contains("minis-paused");
+    btn.setAttribute("aria-pressed", String(paused));
+    btn.textContent = paused ? d.resumeMotion : d.pauseMotion;
+    btn.setAttribute("aria-label", d.motionLabel);
+  };
+  btn.onclick = () => {
+    document.body.classList.toggle("minis-paused");
+    sync();
+  };
+  window.__dvSyncMotionToggle = sync;
+  sync();
+})();
 document.querySelectorAll("#langSwitch [data-lang]").forEach(btn => {
   btn.onclick = () => applyLang(btn.getAttribute("data-lang"), true);
 });

@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 61 styles in 9 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (29), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), and ChocolateCake (4). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total), and 5 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio.
+- 67 styles in 10 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (29), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), ChocolateCake (4), and returnSGD physics labs (6). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total), and 5 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio. The returnSGD group is 6 physics labs rebuilt from the described principles of returnSGD's frontend-design-handbook (no licence file, so ideas only, original code): liquid fusion, rubber slider, magnetic button, Gaussian Dock, slide to archive, and black-titanium 3D card.
 - Tier means: S is a best starting point, A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -144,6 +144,19 @@ The whole site they were taken from is rebuilt, page by page, in `clone/`.
 | chocolatecake-physics | falling, bouncing, floating: fall-ball, bound, bubble, particle, circle-wave, circle-bubbles |
 | chocolatecake-color-kit | a complete colour UI kit: catalog, loading, modal, profile, people, message form, friend request |
 | chocolatecake-motion-misc | nineteen small one-off motions from 2018 |
+
+### returnSGD physics labs (6)
+
+Six interactive physics labs, rebuilt from the described principles of returnSGD's [frontend-design-handbook](https://github.com/returnSGD/frontend-design-handbook) physics labs. The handbook has no licence file, so its code is not copied: the principles (goo filter, spring constants, Gaussian falloff, thresholds) are documented in each DESIGN.md and every line of demo code is written for this vault.
+
+| Slug | Mood |
+|---|---|
+| returnsgd-liquid-fusion | goo filter bridge, capsule and state ball, spring progress |
+| returnsgd-rubber-slider | velocity tilts the bubble, overflow stretches, value stays clamped |
+| returnsgd-magnetic-button | gravity only nearby, button and text move in parallax |
+| returnsgd-gaussian-dock | gaussian falloff, neighbours share one wave |
+| returnsgd-slide-archive | drag is preview, release commits, undo restores |
+| returnsgd-titanium-card | one pointer drives tilt, glare, and depth |
 
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 

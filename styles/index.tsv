@@ -60,3 +60,9 @@ yu1dot-motions-41	A	light	motion	six hanging, swinging, snapping things on a pur
 yu1dot-motions-32	A	light	motion	grey monochrome cats loading screen, one 22-second story loop	yui. @yu1dot, via yui540.com/motions #32	yu1dot
 yu1dot-motions-42	A	light	motion	pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern, bottles	yui. @yu1dot, via yui540.com/motions #42	yu1dot
 yu1dot-motions-82	A	light	motion	black-and-white line icons that morph, two variants per cell	yui. @yu1dot, via yui540.com/motions #82	yu1dot
+returnsgd-liquid-fusion	A	light	motion	goo filter bridge, capsule and state ball, spring progress	returnSGD frontend-design-handbook	returnSGD
+returnsgd-rubber-slider	A	light	motion	velocity tilts the bubble, overflow stretches, value stays clamped	returnSGD frontend-design-handbook	returnSGD
+returnsgd-magnetic-button	A	light	motion	gravity only nearby, button and text move in parallax	returnSGD frontend-design-handbook	returnSGD
+returnsgd-gaussian-dock	A	light	motion	gaussian falloff, neighbours share one wave	returnSGD frontend-design-handbook	returnSGD
+returnsgd-slide-archive	A	light	motion	drag is preview, release commits, undo restores	returnSGD frontend-design-handbook	returnSGD
+returnsgd-titanium-card	A	dark	motion	one pointer drives tilt, glare, and depth	returnSGD frontend-design-handbook	returnSGD
