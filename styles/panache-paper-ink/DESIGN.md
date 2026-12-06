@@ -12,9 +12,9 @@ colors:
   element: "#2D2928"
   element-dim: "#625D58"
   element-faint: "#D6CFC5"
-  gilt: "#B6A178"
   plum: "#644B65"
   leaf: "#42573C"
+  gilt: "#B6A178"
   line: "#D6CFC5"
   gold: "#C9A227"
 typography:

@@ -7,7 +7,7 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #F8F5EB; color: #111111; font-size: 16px; line-height: 1.5; }
-  a { color: #B6A178; }
+  a { color: #644B65; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
   nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
   nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
@@ -19,7 +19,7 @@
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #625D58; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
-  .btn-primary { background: #B6A178; color: #111111; }
+  .btn-primary { background: #644B65; color: #FFFFFF; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transform: scale(0.97); }
   .btn:hover { transform: translateY(-1px); }
@@ -55,11 +55,11 @@
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #D6CFC5; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s ease; }
-  .switch input:checked + .track { background: #B6A178; }
-  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .switch input:checked + .track { background: #644B65; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
   .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFDF7; color: #111111; border: 1px solid #D6CFC5; }
-  .pill.accent { background: #B6A178; color: #111111; border-color: #B6A178; }
+  .pill.accent { background: #644B65; color: #FFFFFF; border-color: #644B65; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
@@ -101,7 +101,7 @@
 
 </style>
 </head>
-<body data-slug="panache-paper-ink" data-name="Panache Paper and Ink" data-kind="technique" data-tier="A" data-mode="light+dark" data-card-radius="32px" data-card="#FFFDF7" data-text-on-card="#111111" data-accent="#B6A178" data-text-on-accent="#111111" data-gap="16px" data-card-padding="24px" data-label-size="13px">
+<body data-slug="panache-paper-ink" data-name="Panache Paper and Ink" data-kind="technique" data-tier="A" data-mode="light+dark" data-card-radius="32px" data-card="#FFFDF7" data-text-on-card="#111111" data-accent="#644B65" data-text-on-accent="#FFFFFF" data-gap="16px" data-card-padding="24px" data-label-size="13px">
 <div class="wrap">
   <nav>
     <a class="logo" href="../index.html">&larr; Design Vault</a>
@@ -118,21 +118,33 @@
 
   <section class="sig-hero">
     <h2>Signature: Panache Paper and Ink — 纸与墨</h2>
-    <p style="color: #625D58; font-size: 14px; margin: 0 0 16px;">四种纸模板，四组墨参数：纸定节奏，墨跟纸走。</p>
-    <div class="sig-stage" style="background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px;"><style>
-.pn-paper { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-gilt: #B6A178; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
-.pn-paper[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-gilt: #95866C; }
-.pn-paper-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 12px; padding: 28px 24px; max-width: 520px; margin: 0 auto; text-align: left; }
+    <p style="color: #625D58; font-size: 14px; margin: 0 0 16px;">四种纸模板，四组墨参数与三纸对照：纸定节奏，墨跟纸走。</p>
+    <div class="sig-stage pn-stage-free" style="background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px;"><style>
+.sig-stage.pn-stage-free { max-width: 560px; width: 100%; aspect-ratio: auto; overflow: visible; padding: 0 !important; background: transparent !important; border-radius: 0 !important; display: block; }
+.pn-paper { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 20px; padding: 20px; text-align: center; }
+.pn-paper[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-gilt: #95866C; --pn-plum: #D4B9D6; }
+.pn-paper-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 24px; padding: 24px 20px; max-width: 520px; margin: 0 auto; text-align: left; }
 .pn-paper-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .pn-paper-tabs button { font-size: 13px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--pn-line); background: transparent; color: var(--pn-muted); cursor: pointer; font-family: inherit; }
 .pn-paper-tabs button[aria-pressed="true"] { background: var(--pn-sheet); border-color: var(--pn-gilt); color: var(--pn-ink); font-weight: 700; }
-.pn-ink-lines { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 32px; color: var(--pn-ink); padding: 0 4px; }
-.pn-ink-lines.pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--pn-line) 31px, var(--pn-line) 32px); }
-.pn-ink-lines.pn-grid { background-image: linear-gradient(var(--pn-line) 1px, transparent 1px), linear-gradient(90deg, var(--pn-line) 1px, transparent 1px); background-size: 24px 32px; }
-.pn-ink-lines.pn-dots { background-image: radial-gradient(circle, var(--pn-line) 1.2px, transparent 1.4px); background-size: 24px 32px; }
-.pn-ink-lines p { margin: 0; }
+.pn-paper-tabs button:focus-visible, .pn-paper-toggle:focus-visible { outline: 2px solid var(--pn-plum); outline-offset: 2px; }
+.pn-ink-lines, .pn-spec-sample { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 32px; color: var(--pn-ink); padding: 0 4px; }
+.pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--pn-line) 31px, var(--pn-line) 32px); }
+.pn-grid { background-image: linear-gradient(var(--pn-line) 1px, transparent 1px), linear-gradient(90deg, var(--pn-line) 1px, transparent 1px); background-size: 24px 32px; }
+.pn-dots { background-image: radial-gradient(circle, var(--pn-line) 1.2px, transparent 1.4px); background-size: 24px 32px; }
+.pn-ink-lines p, .pn-spec-sample p { margin: 0; }
+.pn-specimen-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--pn-line); }
+.pn-specimen-title { font-size: 12px; color: var(--pn-muted); margin: 0 0 10px; }
+.pn-specimen-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pn-specimen-cell { background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 12px; padding: 8px 10px; }
+.pn-specimen-cell small { display: block; font-size: 11px; color: var(--pn-muted); margin-bottom: 4px; }
+.pn-specimen-cell .pn-spec-sample { font-size: 14px; line-height: 24px; padding: 0; }
+.pn-specimen-cell .pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, var(--pn-line) 23px, var(--pn-line) 24px); }
+.pn-specimen-cell .pn-grid { background-size: 18px 24px; }
+.pn-specimen-cell .pn-dots { background-size: 18px 24px; }
 .pn-paper-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
-.pn-paper-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+.pn-paper-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 520px) { .pn-paper { padding: 14px; } .pn-paper-sheet { padding: 20px 16px; } .pn-specimen-row { grid-template-columns: 1fr; } }
 </style>
 <svg width="0" height="0" style="position: absolute;" aria-hidden="true"><defs><filter id="pn-ink-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="pn-ink-blur-el" stdDeviation="0"/></filter></defs></svg>
 <div class="pn-paper" id="pn-paper" data-dark="false">
@@ -143,9 +155,17 @@
       <button type="button" data-paper="grid" aria-pressed="false">方格</button>
       <button type="button" data-paper="dots" aria-pressed="false">点阵</button>
     </div>
-    <div class="pn-ink-lines pn-ruled" id="pn-ink-lines" style="filter: url(#pn-ink-blur);">
+    <div class="pn-ink-lines pn-ruled" id="pn-ink-lines">
       <p id="pn-line-1"><span style="display: inline-block; transform: rotate(0.5deg);">纸</span><span style="display: inline-block; transform: rotate(-0.5deg);">上</span><span style="display: inline-block; transform: rotate(0.5deg);">有</span><span style="display: inline-block; transform: rotate(-0.5deg);">横</span><span style="display: inline-block; transform: rotate(0.5deg);">线</span><span style="display: inline-block; transform: rotate(-0.5deg);">，</span><span style="display: inline-block; transform: rotate(0.5deg);">字</span><span style="display: inline-block; transform: rotate(-0.5deg);">沿</span><span style="display: inline-block; transform: rotate(0.5deg);">着</span><span style="display: inline-block; transform: rotate(-0.5deg);">线</span><span style="display: inline-block; transform: rotate(0.5deg);">走</span><span style="display: inline-block; transform: rotate(-0.5deg);">。</span></p>
       <p id="pn-line-2"><span style="display: inline-block; transform: rotate(0.5deg);">墨</span><span style="display: inline-block; transform: rotate(-0.5deg);">有</span><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">点</span><span style="display: inline-block; transform: rotate(0.5deg);">抖</span><span style="display: inline-block; transform: rotate(-0.5deg);">，</span><span style="display: inline-block; transform: rotate(0.5deg);">才</span><span style="display: inline-block; transform: rotate(-0.5deg);">像</span><span style="display: inline-block; transform: rotate(0.5deg);">人</span><span style="display: inline-block; transform: rotate(-0.5deg);">写</span><span style="display: inline-block; transform: rotate(0.5deg);">过</span><span style="display: inline-block; transform: rotate(-0.5deg);">。</span></p>
+    </div>
+    <div class="pn-specimen-wrap">
+      <p class="pn-specimen-title">同墨三纸对照（Specimen comparison）</p>
+      <div class="pn-specimen-row" id="pn-specimen-row">
+        <div class="pn-specimen-cell"><small>横线 Ruled</small><div class="pn-spec-sample pn-ruled"><p><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">笔</span><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">画</span><span style="display: inline-block; transform: rotate(0.5deg);">，</span><span style="display: inline-block; transform: rotate(-0.5deg);">纸</span><span style="display: inline-block; transform: rotate(0.5deg);">墨</span><span style="display: inline-block; transform: rotate(-0.5deg);">相</span><span style="display: inline-block; transform: rotate(0.5deg);">映</span><span style="display: inline-block; transform: rotate(-0.5deg);">。</span></p></div></div>
+        <div class="pn-specimen-cell"><small>方格 Grid</small><div class="pn-spec-sample pn-grid"><p><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">笔</span><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">画</span><span style="display: inline-block; transform: rotate(0.5deg);">，</span><span style="display: inline-block; transform: rotate(-0.5deg);">纸</span><span style="display: inline-block; transform: rotate(0.5deg);">墨</span><span style="display: inline-block; transform: rotate(-0.5deg);">相</span><span style="display: inline-block; transform: rotate(0.5deg);">映</span><span style="display: inline-block; transform: rotate(-0.5deg);">。</span></p></div></div>
+        <div class="pn-specimen-cell"><small>点阵 Dots</small><div class="pn-spec-sample pn-dots"><p><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">笔</span><span style="display: inline-block; transform: rotate(0.5deg);">一</span><span style="display: inline-block; transform: rotate(-0.5deg);">画</span><span style="display: inline-block; transform: rotate(0.5deg);">，</span><span style="display: inline-block; transform: rotate(-0.5deg);">纸</span><span style="display: inline-block; transform: rotate(0.5deg);">墨</span><span style="display: inline-block; transform: rotate(-0.5deg);">相</span><span style="display: inline-block; transform: rotate(0.5deg);">映</span><span style="display: inline-block; transform: rotate(-0.5deg);">。</span></p></div></div>
+      </div>
     </div>
   </div>
   <button id="pn-paper-toggle" class="pn-paper-toggle" type="button" aria-pressed="false">切到深色</button>
@@ -157,10 +177,10 @@
     .rs-controls { max-width: 480px; margin: 0 auto 32px; text-align: left; }
     .rs-controls .rs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; margin-bottom: 4px; }
     .rs-controls .rs-row label { color: #625D58; }
-    .rs-controls output { font-size: 12px; color: #B6A178; font-weight: 700; }
+    .rs-controls output { font-size: 12px; color: #644B65; font-weight: 700; }
     .rs-controls input[type="range"] { width: 100%; margin-bottom: 12px; accent-color: #2D2928; }
     .rs-controls .rs-btns { display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
-    .rs-controls .rs-btn { font-size: 14px; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; background: #B6A178; color: #111111; font-weight: 700; }
+    .rs-controls .rs-btn { font-size: 14px; padding: 10px 18px; border-radius: 8px; border: none; cursor: pointer; background: #644B65; color: #FFFFFF; font-weight: 700; }
     .rs-controls .rs-reset { font-size: 13px; background: transparent; text-decoration: underline; text-underline-offset: 4px; padding: 10px 6px; color: #625D58; border: none; cursor: pointer; }
     .rs-controls .rs-status { font-size: 13px; color: #625D58; margin: 12px 0 0; }
     .rs-controls .rs-note { font-size: 12px; color: #625D58; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid #D6CFC5; }
@@ -181,6 +201,7 @@
 (function () {
   var root = document.getElementById('pn-paper');
   var lines = document.getElementById('pn-ink-lines');
+  var specSamples = document.querySelectorAll('.pn-spec-sample');
   var toggle = document.getElementById('pn-paper-toggle');
   var opacity = document.getElementById('pn-ink-opacity');
   var thickness = document.getElementById('pn-ink-thickness');
@@ -205,13 +226,17 @@
     var so = Number(softness.value);
     var va = Number(variation.value);
     var rng = mulberry32(20261206);
-    var chars = lines.querySelectorAll('span');
-    lines.style.opacity = op;
-    lines.style.fontWeight = 400 + th * 50;
+    var filterVal = so > 0 ? 'url(#pn-ink-blur)' : 'none';
     blur.setAttribute('stdDeviation', so);
-    chars.forEach(function (c) {
-      var jitter = 1 + (rng() - 0.5) * 2 * va / 100;
-      c.style.opacity = Math.max(0.35, Math.min(1, jitter)).toFixed(2);
+    var targets = [lines].concat(Array.prototype.slice.call(specSamples));
+    targets.forEach(function (box) {
+      box.style.opacity = op;
+      box.style.fontWeight = 400 + th * 50;
+      box.style.filter = filterVal;
+      box.querySelectorAll('span').forEach(function (c) {
+        var jitter = 1 + (rng() - 0.5) * 2 * va / 100;
+        c.style.opacity = Math.max(0.35, Math.min(1, jitter)).toFixed(2);
+      });
     });
     document.getElementById('pn-ink-opacity-value').textContent = opacity.value;
     document.getElementById('pn-ink-thickness-value').textContent = thickness.value;
@@ -278,7 +303,7 @@
     <h2>Cards</h2>
     <div class="cards">
       <div class="card"><h3>Card radius 32px</h3><p>Card fill #FFFDF7, text #111111. Taken straight from this style's DESIGN.md.</p></div>
-      <div class="card"><h3>Accent #B6A178</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Accent #644B65</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
       <div class="card"><h3>Gap 16px</h3><p>Grid gap, 24px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
     </div>
   </section>
@@ -293,9 +318,9 @@
         <li><code>element</code>: <code>#2D2928</code></li>
         <li><code>element-dim</code>: <code>#625D58</code></li>
         <li><code>element-faint</code>: <code>#D6CFC5</code></li>
-        <li><code>gilt</code>: <code>#B6A178</code></li>
         <li><code>plum</code>: <code>#644B65</code></li>
         <li><code>leaf</code>: <code>#42573C</code></li>
+        <li><code>gilt</code>: <code>#B6A178</code></li>
         <li><code>line</code>: <code>#D6CFC5</code></li>
         <li><code>gold</code>: <code>#C9A227</code></li>
       </ul>
@@ -313,7 +338,7 @@
   </footer>
 </div>
 <script>
-  var promptText = "Use my design vault style panache-paper-ink (Panache Paper and Ink). Colours: #F8F5EB, #FFFDF7, #2D2928, #625D58, #D6CFC5, #B6A178, #644B65, #42573C, #D6CFC5, #C9A227. Read styles/panache-paper-ink/DESIGN.md and apply it exactly, keeping all existing features.";
+  var promptText = "Use my design vault style panache-paper-ink (Panache Paper and Ink). Colours: #F8F5EB, #FFFDF7, #2D2928, #625D58, #D6CFC5, #644B65, #42573C, #B6A178, #D6CFC5, #C9A227. Read styles/panache-paper-ink/DESIGN.md and apply it exactly, keeping all existing features.";
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {
     navigator.clipboard.writeText(promptText).then(function () {

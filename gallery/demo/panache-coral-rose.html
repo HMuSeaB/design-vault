@@ -119,28 +119,31 @@
   <section class="sig-hero">
     <h2>Signature: Panache Coral Rose — 珊瑚玫瑰</h2>
     <p style="color: #625D58; font-size: 14px; margin: 0 0 16px;">Dusty rose seed on the same ivory paper: warm and soft, still one wave and one blossom.</p>
-    <div class="sig-stage" style="background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px;"><style>
-.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: #924E56; --pn-secondary: #597C70; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
-.pn-spec[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-seed: #924E56; --pn-secondary: #597C70; --pn-gilt: #95866C; --pn-plum: #D4B9D6; }
-.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 32px 28px; max-width: 520px; margin: 0 auto; }
+    <div class="sig-stage pn-stage-free" style="background: #FFFDF7; color: #111111; border-radius: 32px; padding: 24px;"><style>
+.sig-stage.pn-stage-free { max-width: 560px; width: 100%; aspect-ratio: auto; overflow: visible; padding: 0 !important; background: transparent !important; border-radius: 0 !important; display: block; }
+.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: #924E56; --pn-secondary: #597C70; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 20px; padding: 20px; text-align: center; }
+.pn-spec[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-seed: color-mix(in srgb, #924E56 35%, #F1ECE3); --pn-secondary: color-mix(in srgb, #597C70 35%, #F1ECE3); --pn-gilt: #95866C; --pn-plum: #D4B9D6; }
+.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 28px 24px; max-width: 520px; margin: 0 auto; }
 .pn-sheet h3 { font-family: "Playfair Display", Georgia, "Songti SC", serif; font-size: 36px; line-height: 1.25; font-weight: 700; color: var(--pn-seed); margin: 0 0 8px; }
 .pn-sheet p { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 1.8; color: var(--pn-ink); margin: 0; }
 .pn-wave { position: relative; height: 20px; margin: 20px auto 4px; max-width: 360px; }
 .pn-wave svg.pn-wave-line { display: block; width: 100%; height: 20px; }
 .pn-wave .pn-blossom { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.pn-swatches { display: flex; gap: 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
+.pn-swatches { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
 .pn-swatches .pn-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--pn-line); }
 .pn-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
-.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+.pn-toggle:focus-visible { outline: 2px solid var(--pn-plum); outline-offset: 2px; }
+.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 480px) { .pn-spec { padding: 14px; } .pn-sheet { padding: 22px 16px; border-radius: 24px; } .pn-sheet h3 { font-size: 30px; } }
 </style>
 <div class="pn-spec" id="pn-spec-coral" data-dark="false">
   <div class="pn-sheet">
     <h3>珊瑚玫瑰</h3>
     <p>落日把花染成蔷薇色。<br>信纸很软，字很轻。</p>
-    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d="M 0 10 C 20 1.355, 40 1.355, 60 10 C 80 18.645, 100 18.645, 120 10 C 140 1.355, 160 1.355, 180 10 C 200 18.645, 220 18.645, 240 10 C 260 1.355, 280 1.355, 300 10 C 320 18.645, 340 18.645, 360 10" fill="none" stroke="#B6A178" stroke-width="1.5"/></svg><svg class="pn-blossom" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><g><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(0)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(72)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(144)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(216)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="#924E56" transform="rotate(288)"/><circle cx="0" cy="0" r="2" fill="#C9A227"/></g></svg></div>
-    <div class="pn-swatches"><span><span class="pn-dot" style="background: #924E56"></span>种子 #924E56</span><span><span class="pn-dot" style="background: #597C70"></span>次要 #597C70</span><span><span class="pn-dot" style="background: #C9A227"></span>金 #C9A227</span></div>
+    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d="M 0 10 C 20 1.355, 40 1.355, 60 10 C 80 18.645, 100 18.645, 120 10 C 140 1.355, 160 1.355, 180 10 C 200 18.645, 220 18.645, 240 10 C 260 1.355, 280 1.355, 300 10 C 320 18.645, 340 18.645, 360 10" fill="none" stroke="var(--pn-gilt)" stroke-width="1.5"/></svg><svg class="pn-blossom" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true"><g><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(0)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(72)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(144)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(216)"/><ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(288)"/><circle cx="0" cy="0" r="2" fill="var(--pn-gold)"/></g></svg></div>
+    <div class="pn-swatches" id="pn-swatches-coral"><span><span class="pn-dot" style="background: var(--pn-seed)"></span><span class="pn-sw-seed">种子 #924E56</span></span><span><span class="pn-dot" style="background: var(--pn-secondary)"></span><span class="pn-sw-sec">次要 #597C70</span></span><span><span class="pn-dot" style="background: var(--pn-gold)"></span>金 #C9A227</span></div>
     <button id="pn-toggle-coral" class="pn-toggle" type="button" aria-pressed="false">切到深色</button>
-    <p class="pn-note">深色主色由种子色推导，仓库里没有固定值，这里保留浅色种子；深色纸面与墨色是 atelier.css 的深色值。</p>
+    <p class="pn-note">深色主色由种子色经 Material 色阶推导，仓库无固定十六进制值；深色演示按深色墨色提亮种子色以保可读性，纸面与墨色取自 atelier.css。</p>
   </div>
 </div></div>
   </section>
@@ -148,11 +151,16 @@
 (function () {
   var spec = document.getElementById('pn-spec-coral');
   var btn = document.getElementById('pn-toggle-coral');
+  var sw = document.getElementById('pn-swatches-coral');
   btn.addEventListener('click', function () {
     var dark = spec.getAttribute('data-dark') !== 'true';
     spec.setAttribute('data-dark', String(dark));
     btn.setAttribute('aria-pressed', String(dark));
     btn.textContent = dark ? '切回浅色' : '切到深色';
+    if (sw && sw.dataset.darkSeed) {
+      sw.querySelector('.pn-sw-seed').textContent = '种子 ' + (dark ? sw.dataset.darkSeed : sw.dataset.lightSeed);
+      sw.querySelector('.pn-sw-sec').textContent = '次要 ' + (dark ? sw.dataset.darkSec : sw.dataset.lightSec);
+    }
   });
 })();
 </script>

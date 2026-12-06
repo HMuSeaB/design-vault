@@ -7736,46 +7736,53 @@ def _panache_wave_d(width=360, height=20):
     return " ".join(parts)
 
 
-def _panache_blossom(seed):
-    """Five-petal blossom: petals in the theme seed, gold centre."""
+def _panache_blossom():
+    """Five-petal blossom: petals follow --pn-seed, gold centre follows --pn-gold."""
     petals = "".join(
-        '<ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="%s" transform="rotate(%d)"/>' % (seed, i * 72)
+        '<ellipse cx="0" cy="-4" rx="2.6" ry="8" fill="var(--pn-seed)" transform="rotate(%d)"/>' % (i * 72)
         for i in range(5)
     )
     return ('<svg class="pn-blossom" viewBox="-12 -12 24 24" width="24" height="24" aria-hidden="true">'
             '<g>' + petals +
-            '<circle cx="0" cy="0" r="2" fill="#C9A227"/></g></svg>')
+            '<circle cx="0" cy="0" r="2" fill="var(--pn-gold)"/></g></svg>')
 
 
 def _panache_specimen(tok, key, seed, secondary, dark_seed, dark_secondary,
                       title, note, heading, line1, line2):
     dark = _PANACHE_DARK
-    d_seed = dark_seed or seed
-    d_secondary = dark_secondary or secondary
+    d_seed = dark_seed or ("color-mix(in srgb, %s 35%%, %s)" % (seed, dark["ink"]))
+    d_secondary = dark_secondary or ("color-mix(in srgb, %s 35%%, %s)" % (secondary, dark["ink"]))
     dark_note = ""
     if not dark_seed:
-        dark_note = ('<p class="pn-note">深色主色由种子色推导，仓库里没有固定值，'
-                     '这里保留浅色种子；深色纸面与墨色是 atelier.css 的深色值。</p>')
+        dark_note = ('<p class="pn-note">深色主色由种子色经 Material 色阶推导，仓库无固定十六进制值；'
+                     '深色演示按深色墨色提亮种子色以保可读性，纸面与墨色取自 atelier.css。</p>')
+    swatch_data_attr = ""
+    if dark_seed:
+        swatch_data_attr = (' data-light-seed="%s" data-light-sec="%s" '
+                            'data-dark-seed="%s" data-dark-sec="%s"') % (seed, secondary, dark_seed, dark_secondary)
     stage = """<style>
-.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: """ + seed + """; --pn-secondary: """ + secondary + """; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
+.sig-stage.pn-stage-free { max-width: 560px; width: 100%; aspect-ratio: auto; overflow: visible; padding: 0 !important; background: transparent !important; border-radius: 0 !important; display: block; }
+.pn-spec { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-seed: """ + seed + """; --pn-secondary: """ + secondary + """; --pn-gold: #C9A227; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 20px; padding: 20px; text-align: center; }
 .pn-spec[data-dark="true"] { --pn-paper: """ + dark["paper"] + """; --pn-sheet: """ + dark["sheet"] + """; --pn-ink: """ + dark["ink"] + """; --pn-muted: """ + dark["muted"] + """; --pn-line: """ + dark["line"] + """; --pn-seed: """ + d_seed + """; --pn-secondary: """ + d_secondary + """; --pn-gilt: """ + dark["gilt"] + """; --pn-plum: """ + dark["plum"] + """; }
-.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 32px 28px; max-width: 520px; margin: 0 auto; }
+.pn-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 32px; padding: 28px 24px; max-width: 520px; margin: 0 auto; }
 .pn-sheet h3 { font-family: "Playfair Display", Georgia, "Songti SC", serif; font-size: 36px; line-height: 1.25; font-weight: 700; color: var(--pn-seed); margin: 0 0 8px; }
 .pn-sheet p { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 1.8; color: var(--pn-ink); margin: 0; }
 .pn-wave { position: relative; height: 20px; margin: 20px auto 4px; max-width: 360px; }
 .pn-wave svg.pn-wave-line { display: block; width: 100%; height: 20px; }
 .pn-wave .pn-blossom { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-.pn-swatches { display: flex; gap: 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
+.pn-swatches { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; margin-top: 18px; font-size: 12px; color: var(--pn-muted); }
 .pn-swatches .pn-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid var(--pn-line); }
 .pn-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
-.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+.pn-toggle:focus-visible { outline: 2px solid var(--pn-plum); outline-offset: 2px; }
+.pn-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 480px) { .pn-spec { padding: 14px; } .pn-sheet { padding: 22px 16px; border-radius: 24px; } .pn-sheet h3 { font-size: 30px; } }
 </style>
 <div class="pn-spec" id="pn-spec-""" + key + """" data-dark="false">
   <div class="pn-sheet">
     <h3>""" + heading + """</h3>
     <p>""" + line1 + """<br>""" + line2 + """</p>
-    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d=\"""" + _panache_wave_d() + """\" fill="none" stroke="#B6A178" stroke-width="1.5"/></svg>""" + _panache_blossom(seed) + """</div>
-    <div class="pn-swatches"><span><span class="pn-dot" style="background: """ + seed + """"></span>种子 """ + seed + """</span><span><span class="pn-dot" style="background: """ + secondary + """"></span>次要 """ + secondary + """</span><span><span class="pn-dot" style="background: #C9A227"></span>金 #C9A227</span></div>
+    <div class="pn-wave"><svg class="pn-wave-line" viewBox="0 0 360 20" aria-hidden="true"><path d=\"""" + _panache_wave_d() + """\" fill="none" stroke="var(--pn-gilt)" stroke-width="1.5"/></svg>""" + _panache_blossom() + """</div>
+    <div class="pn-swatches" id="pn-swatches-""" + key + """\"""" + swatch_data_attr + """><span><span class="pn-dot" style="background: var(--pn-seed)"></span><span class="pn-sw-seed">种子 """ + seed + """</span></span><span><span class="pn-dot" style="background: var(--pn-secondary)"></span><span class="pn-sw-sec">次要 """ + secondary + """</span></span><span><span class="pn-dot" style="background: var(--pn-gold)"></span>金 #C9A227</span></div>
     <button id="pn-toggle-""" + key + """" class="pn-toggle" type="button" aria-pressed="false">切到深色</button>
     """ + dark_note + """
   </div>
@@ -7784,16 +7791,21 @@ def _panache_specimen(tok, key, seed, secondary, dark_seed, dark_secondary,
 (function () {
   var spec = document.getElementById('pn-spec-""" + key + """');
   var btn = document.getElementById('pn-toggle-""" + key + """');
+  var sw = document.getElementById('pn-swatches-""" + key + """');
   btn.addEventListener('click', function () {
     var dark = spec.getAttribute('data-dark') !== 'true';
     spec.setAttribute('data-dark', String(dark));
     btn.setAttribute('aria-pressed', String(dark));
     btn.textContent = dark ? '切回浅色' : '切到深色';
+    if (sw && sw.dataset.darkSeed) {
+      sw.querySelector('.pn-sw-seed').textContent = '种子 ' + (dark ? sw.dataset.darkSeed : sw.dataset.lightSeed);
+      sw.querySelector('.pn-sw-sec').textContent = '次要 ' + (dark ? sw.dataset.darkSec : sw.dataset.lightSec);
+    }
   });
 })();
 </script>
 """
-    return _sig_wrap(title, note, stage, tok) + script
+    return _sig_wrap(title, note, stage, tok).replace('class="sig-stage"', 'class="sig-stage pn-stage-free"', 1) + script
 
 
 def _sig_panache_iris(tok):
@@ -7832,9 +7844,10 @@ def _sig_panache_paper(tok):
     # rotation, never animated.
     words1 = ["纸上有横线，", "字沿着线走。"]
     words2 = ["墨有一点抖，", "才像人写过。"]
-    def wobble(words):
+    specimen = ["一笔一画，纸墨相映。"]
+    def wobble(words, start_idx=0):
         out = []
-        i = 0
+        i = start_idx
         for w in words:
             for ch in w:
                 rot = 0.5 if i % 2 == 0 else -0.5
@@ -7842,19 +7855,31 @@ def _sig_panache_paper(tok):
                 i += 1
         return "".join(out)
     stage = """<style>
-.pn-paper { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-gilt: #B6A178; background: var(--pn-paper); border-radius: 12px; padding: 24px; text-align: center; }
-.pn-paper[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-gilt: #95866C; }
-.pn-paper-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 12px; padding: 28px 24px; max-width: 520px; margin: 0 auto; text-align: left; }
+.sig-stage.pn-stage-free { max-width: 560px; width: 100%; aspect-ratio: auto; overflow: visible; padding: 0 !important; background: transparent !important; border-radius: 0 !important; display: block; }
+.pn-paper { --pn-paper: #F8F5EB; --pn-sheet: #FFFDF7; --pn-ink: #2D2928; --pn-muted: #625D58; --pn-line: #D6CFC5; --pn-gilt: #B6A178; --pn-plum: #644B65; background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 20px; padding: 20px; text-align: center; }
+.pn-paper[data-dark="true"] { --pn-paper: #222223; --pn-sheet: #2B2A2B; --pn-ink: #F1ECE3; --pn-muted: #C0BAB2; --pn-line: #504B4B; --pn-gilt: #95866C; --pn-plum: #D4B9D6; }
+.pn-paper-sheet { background: var(--pn-sheet); border: 1px solid var(--pn-line); border-radius: 24px; padding: 24px 20px; max-width: 520px; margin: 0 auto; text-align: left; }
 .pn-paper-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
 .pn-paper-tabs button { font-size: 13px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--pn-line); background: transparent; color: var(--pn-muted); cursor: pointer; font-family: inherit; }
 .pn-paper-tabs button[aria-pressed="true"] { background: var(--pn-sheet); border-color: var(--pn-gilt); color: var(--pn-ink); font-weight: 700; }
-.pn-ink-lines { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 32px; color: var(--pn-ink); padding: 0 4px; }
-.pn-ink-lines.pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--pn-line) 31px, var(--pn-line) 32px); }
-.pn-ink-lines.pn-grid { background-image: linear-gradient(var(--pn-line) 1px, transparent 1px), linear-gradient(90deg, var(--pn-line) 1px, transparent 1px); background-size: 24px 32px; }
-.pn-ink-lines.pn-dots { background-image: radial-gradient(circle, var(--pn-line) 1.2px, transparent 1.4px); background-size: 24px 32px; }
-.pn-ink-lines p { margin: 0; }
+.pn-paper-tabs button:focus-visible, .pn-paper-toggle:focus-visible { outline: 2px solid var(--pn-plum); outline-offset: 2px; }
+.pn-ink-lines, .pn-spec-sample { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: 17px; line-height: 32px; color: var(--pn-ink); padding: 0 4px; }
+.pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, var(--pn-line) 31px, var(--pn-line) 32px); }
+.pn-grid { background-image: linear-gradient(var(--pn-line) 1px, transparent 1px), linear-gradient(90deg, var(--pn-line) 1px, transparent 1px); background-size: 24px 32px; }
+.pn-dots { background-image: radial-gradient(circle, var(--pn-line) 1.2px, transparent 1.4px); background-size: 24px 32px; }
+.pn-ink-lines p, .pn-spec-sample p { margin: 0; }
+.pn-specimen-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--pn-line); }
+.pn-specimen-title { font-size: 12px; color: var(--pn-muted); margin: 0 0 10px; }
+.pn-specimen-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pn-specimen-cell { background: var(--pn-paper); border: 1px solid var(--pn-line); border-radius: 12px; padding: 8px 10px; }
+.pn-specimen-cell small { display: block; font-size: 11px; color: var(--pn-muted); margin-bottom: 4px; }
+.pn-specimen-cell .pn-spec-sample { font-size: 14px; line-height: 24px; padding: 0; }
+.pn-specimen-cell .pn-ruled { background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 23px, var(--pn-line) 23px, var(--pn-line) 24px); }
+.pn-specimen-cell .pn-grid { background-size: 18px 24px; }
+.pn-specimen-cell .pn-dots { background-size: 18px 24px; }
 .pn-paper-toggle { margin-top: 18px; font-size: 13px; padding: 8px 16px; border-radius: 9999px; border: 1px solid var(--pn-line); background: var(--pn-sheet); color: var(--pn-ink); cursor: pointer; font-family: inherit; }
-.pn-paper-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; }
+.pn-paper-note { font-size: 12px; color: var(--pn-muted); margin-top: 12px; line-height: 1.5; }
+@media (max-width: 520px) { .pn-paper { padding: 14px; } .pn-paper-sheet { padding: 20px 16px; } .pn-specimen-row { grid-template-columns: 1fr; } }
 </style>
 <svg width="0" height="0" style="position: absolute;" aria-hidden="true"><defs><filter id="pn-ink-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="pn-ink-blur-el" stdDeviation="0"/></filter></defs></svg>
 <div class="pn-paper" id="pn-paper" data-dark="false">
@@ -7865,9 +7890,17 @@ def _sig_panache_paper(tok):
       <button type="button" data-paper="grid" aria-pressed="false">方格</button>
       <button type="button" data-paper="dots" aria-pressed="false">点阵</button>
     </div>
-    <div class="pn-ink-lines pn-ruled" id="pn-ink-lines" style="filter: url(#pn-ink-blur);">
+    <div class="pn-ink-lines pn-ruled" id="pn-ink-lines">
       <p id="pn-line-1">""" + wobble(words1) + """</p>
-      <p id="pn-line-2">""" + wobble(words2) + """</p>
+      <p id="pn-line-2">""" + wobble(words2, 12) + """</p>
+    </div>
+    <div class="pn-specimen-wrap">
+      <p class="pn-specimen-title">同墨三纸对照（Specimen comparison）</p>
+      <div class="pn-specimen-row" id="pn-specimen-row">
+        <div class="pn-specimen-cell"><small>横线 Ruled</small><div class="pn-spec-sample pn-ruled"><p>""" + wobble(specimen, 24) + """</p></div></div>
+        <div class="pn-specimen-cell"><small>方格 Grid</small><div class="pn-spec-sample pn-grid"><p>""" + wobble(specimen, 34) + """</p></div></div>
+        <div class="pn-specimen-cell"><small>点阵 Dots</small><div class="pn-spec-sample pn-dots"><p>""" + wobble(specimen, 44) + """</p></div></div>
+      </div>
     </div>
   </div>
   <button id="pn-paper-toggle" class="pn-paper-toggle" type="button" aria-pressed="false">切到深色</button>
@@ -7888,6 +7921,7 @@ def _sig_panache_paper(tok):
 (function () {
   var root = document.getElementById('pn-paper');
   var lines = document.getElementById('pn-ink-lines');
+  var specSamples = document.querySelectorAll('.pn-spec-sample');
   var toggle = document.getElementById('pn-paper-toggle');
   var opacity = document.getElementById('pn-ink-opacity');
   var thickness = document.getElementById('pn-ink-thickness');
@@ -7912,13 +7946,17 @@ def _sig_panache_paper(tok):
     var so = Number(softness.value);
     var va = Number(variation.value);
     var rng = mulberry32(20261206);
-    var chars = lines.querySelectorAll('span');
-    lines.style.opacity = op;
-    lines.style.fontWeight = 400 + th * 50;
+    var filterVal = so > 0 ? 'url(#pn-ink-blur)' : 'none';
     blur.setAttribute('stdDeviation', so);
-    chars.forEach(function (c) {
-      var jitter = 1 + (rng() - 0.5) * 2 * va / 100;
-      c.style.opacity = Math.max(0.35, Math.min(1, jitter)).toFixed(2);
+    var targets = [lines].concat(Array.prototype.slice.call(specSamples));
+    targets.forEach(function (box) {
+      box.style.opacity = op;
+      box.style.fontWeight = 400 + th * 50;
+      box.style.filter = filterVal;
+      box.querySelectorAll('span').forEach(function (c) {
+        var jitter = 1 + (rng() - 0.5) * 2 * va / 100;
+        c.style.opacity = Math.max(0.35, Math.min(1, jitter)).toFixed(2);
+      });
     });
     document.getElementById('pn-ink-opacity-value').textContent = opacity.value;
     document.getElementById('pn-ink-thickness-value').textContent = thickness.value;
@@ -7954,8 +7992,8 @@ def _sig_panache_paper(tok):
 </script>
 """
     return _sig_wrap("Panache Paper and Ink — 纸与墨",
-                     "四种纸模板，四组墨参数：纸定节奏，墨跟纸走。",
-                     stage, tok) + controls + script
+                     "四种纸模板，四组墨参数与三纸对照：纸定节奏，墨跟纸走。",
+                     stage, tok).replace('class="sig-stage"', 'class="sig-stage pn-stage-free"', 1) + controls + script
 
 SIGNATURES = {
     "sakuga-set": _sig_sakuga,

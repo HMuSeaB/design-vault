@@ -829,6 +829,74 @@
         sigTitle: "Signature: Titanium Card",
         sigNote: "A single pointer coordinate drives card tilt, specular glare cap, and layered internal depth."
       }
+    },
+    "panache-iris": {
+      zh: {
+        mood: "紫藤花种子色、暖白纸面与新艺术金波浪分隔线",
+        sigTitle: "招牌展示：Panache Iris — 鸢尾",
+        sigNote: "紫藤色调手写工坊：象牙白纸面、一道金波浪分隔线，种子色克制地只落在小元素上。"
+      },
+      ja: {
+        mood: "藤色シード、象牙色の紙面、アール・ヌーヴォーの波罫線",
+        sigTitle: "代表作：Panache Iris — 菖蒲",
+        sigNote: "藤色の手書き工房。象牙紙と金色の波罫線を備え、シード色は見出しや花など小要素に留めます。"
+      },
+      en: {
+        mood: "Art Nouveau workbench in wisteria, ivory paper, gold wave divider",
+        sigTitle: "Signature: Panache Iris",
+        sigNote: "Art Nouveau workbench in wisteria: ivory paper, one wave divider, seed on small elements only."
+      }
+    },
+    "panache-celadon": {
+      zh: {
+        mood: "深青瓷种子色配暖白纸面，安静沉稳的手写工坊",
+        sigTitle: "招牌展示：Panache Celadon — 青瓷",
+        sigNote: "同款象牙纸面换上深青瓷种子色：色板只改变整体温度，纸面与结构纹丝不动。"
+      },
+      ja: {
+        mood: "深い青磁色シードと暖かな紙面、静穏な手書き工房",
+        sigTitle: "代表作：Panache Celadon — 青磁",
+        sigNote: "同じ象牙紙に青磁シードを適用。配置は動かさず、色相だけで紙面の温度を切り替えます。"
+      },
+      en: {
+        mood: "deep green celadon seed, warm paper, quiet workbench",
+        sigTitle: "Signature: Panache Celadon",
+        sigNote: "Deep green seed on the same ivory paper: the palette changes the temperature, nothing else moves."
+      }
+    },
+    "panache-coral-rose": {
+      zh: {
+        mood: "烟粉玫瑰种子色配暖白纸面，柔和温润的珊瑚工坊",
+        sigTitle: "招牌展示：Panache Coral Rose — 珊瑚玫瑰",
+        sigNote: "同款象牙纸面换上干玫瑰种子色：温润柔和，依然只有一道波浪与一朵五瓣花。"
+      },
+      ja: {
+        mood: "くすみローズのシードと暖かな紙面、柔らかな珊瑚工房",
+        sigTitle: "代表作：Panache Coral Rose — 珊瑚薔薇",
+        sigNote: "同じ象牙紙にコーラルローズを適用。波罫線ひとつと花ひとつだけの節度を保ちます。"
+      },
+      en: {
+        mood: "dusty rose seed, warm paper, soft coral workbench",
+        sigTitle: "Signature: Panache Coral Rose",
+        sigNote: "Dusty rose seed on the same ivory paper: warm and soft, still one wave and one blossom."
+      }
+    },
+    "panache-paper-ink": {
+      zh: {
+        mood: "横线、方格与点阵纸模板，带微抖与浓淡变化的墨迹系统",
+        sigTitle: "招牌展示：Panache Paper and Ink — 纸与墨",
+        sigNote: "四种纸模板、四组墨参数与三模板同句对照：纸定节奏，墨跟纸走。"
+      },
+      ja: {
+        mood: "罫線・方眼・ドット紙テンプレートと揺らぎのあるインク表現",
+        sigTitle: "代表作：Panache Paper and Ink — 紙と墨",
+        sigNote: "4種の用紙と4つのインク数値、3種の並置見本。紙がリズムを決め、墨がそれに従います。"
+      },
+      en: {
+        mood: "ruled, grid or dot paper, ink with wobble and depth",
+        sigTitle: "Signature: Panache Paper and Ink",
+        sigNote: "Four paper templates, four ink parameters, and a three-paper specimen row: paper sets the rhythm."
+      }
     }
   };
 
