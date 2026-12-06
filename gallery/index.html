@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design Vault</title>
-<meta name="description" content="67 design styles, one DESIGN.md spec each, 66 live demo pages.">
+<meta name="description" content="71 design styles, one DESIGN.md spec each, 70 live demo pages.">
 <script>
 (function(){
   try{
@@ -180,7 +180,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 [data-theme="dark"] .theme-knob { transform: translateX(22px); background-color: #F5E9B8; }
 [data-theme="dark"] .theme-toggle:active .theme-knob { transform: translateX(22px) scale(0.88); }
 
-/* pause toggle for the card minis: ~60 infinite loops, one stop control */
+/* pause toggle for the card minis: ~70 infinite loops, one stop control */
 .motion-toggle {
   display: inline-flex; align-items: center; justify-content: center;
   height: 30px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash);
@@ -248,7 +248,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 }
 @media (max-width: 767px) { .stage { max-width: 420px; border-radius: 12px; } }
 
-/* the vault itself: 67 styles sampled into 48 tiles, 8 × 6 */
+/* the vault itself: 71 styles sampled into 48 tiles, 8 × 6 */
 .mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 6px; padding: 22px; }
 @media (max-width: 767px) { .mosaic { gap: 4px; padding: 12px; } }
 .tile { position: relative; border-radius: 3px; opacity: 0; transform: scale(0.2); }
@@ -688,6 +688,17 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 @keyframes mini-titanium { 0%, 100% { transform: perspective(120px) rotateY(-10deg); } 50% { transform: perspective(120px) rotateY(10deg); } }
 @keyframes mini-glare { 0%, 100% { transform: translateX(-3px); } 50% { transform: translateX(6px); } }
 
+/* panache: a manuscript sheet, seed heading bar over ruled lines, gold dot */
+.mini-panache, .mini-panache-paper { background: #fffdf7; border: 1px solid #d6cfc5; border-radius: 6px 3px; overflow: hidden; }
+.mini-panache::before { content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 3px; border-radius: 2px; }
+.mini-panache-iris::before { background: #8b6db5; }
+.mini-panache-celadon::before { background: #27665d; }
+.mini-panache-coral::before { background: #924e56; }
+.mini-panache::after { content: ""; position: absolute; left: 6px; right: 6px; top: 15px; bottom: 8px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, #e3ddd2 5px, #e3ddd2 6px); }
+.mini-panache i { position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2px; background: #c9a227; border-radius: 50%; }
+.mini-panache-paper::before { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; bottom: 8px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, #d6cfc5 5px, #d6cfc5 6px); }
+.mini-panache-paper::after { content: ""; position: absolute; left: 8px; right: 14px; top: 14px; height: 3px; background: #2d2928; border-radius: 2px; transform: rotate(-1deg); }
+
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   body.js, body.js.is-ready { opacity: 1; animation: none !important; }
@@ -742,7 +753,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble" id="heroBubble">67 套，点一下试试</p>
+        <p class="bubble" id="heroBubble">71 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -777,8 +788,8 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
         </div>
 
         <dl class="spec" id="heroSpec">
-          <div class="spec-row"><dt>收录</dt><dd>67 套风格，10 组</dd></div>
-          <div class="spec-row"><dt>演示页</dt><dd>66 个，同一套组件比对着看</dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>71 套风格，11 组</dd></div>
+          <div class="spec-row"><dt>演示页</dt><dd>70 个，同一套组件比对着看</dd></div>
           <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
           <div class="spec-row"><dt>版式</dt><dd>参考 yui540.com，代码自写<small> · 未转载</small></dd></div>
@@ -896,12 +907,17 @@ const STYLES = [
   { slug: "returnsgd-magnetic-button", group: "returnsgd", name: "Magnetic Button", tier: "A", kind: "motion", mood: "gravity only nearby, text moves in parallax", stops: ["#F0F2E9", "#253624", "#C7DE9C"] },
   { slug: "returnsgd-gaussian-dock", group: "returnsgd", name: "Gaussian Dock", tier: "A", kind: "motion", mood: "gaussian falloff, neighbours share one wave", stops: ["#E5EADC", "#425638", "#D1E4F1"] },
   { slug: "returnsgd-slide-archive", group: "returnsgd", name: "Slide to Archive", tier: "A", kind: "motion", mood: "drag is preview, release commits, undo restores", stops: ["#E9EEE2", "#607E43", "#41682D"] },
-  { slug: "returnsgd-titanium-card", group: "returnsgd", name: "Titanium Card", tier: "A", kind: "motion", mood: "one pointer drives tilt, glare, and depth", stops: ["#1C211E", "#363B3A", "#C4DB9D"] }
+  { slug: "returnsgd-titanium-card", group: "returnsgd", name: "Titanium Card", tier: "A", kind: "motion", mood: "one pointer drives tilt, glare, and depth", stops: ["#1C211E", "#363B3A", "#C4DB9D"] },
+  { slug: "panache-iris", group: "panache", name: "Panache Iris", tier: "S", kind: "color-system", mood: "Art Nouveau workbench in wisteria, ivory paper, gold wave", stops: ["#F8F5EB", "#8B6DB5", "#2D5016"] },
+  { slug: "panache-celadon", group: "panache", name: "Panache Celadon", tier: "A", kind: "color-system", mood: "deep green celadon seed, warm paper, quiet workbench", stops: ["#F8F5EB", "#27665D", "#A28247"] },
+  { slug: "panache-coral-rose", group: "panache", name: "Panache Coral Rose", tier: "A", kind: "color-system", mood: "dusty rose seed, warm paper, soft coral workbench", stops: ["#F8F5EB", "#924E56", "#597C70"] },
+  { slug: "panache-paper-ink", group: "panache", name: "Panache Paper and Ink", tier: "A", kind: "technique", mood: "ruled, grid or dot paper, ink with wobble and depth", stops: ["#F8F5EB", "#FFFDF7", "#2D2928"] }
 ];
 
 const GROUPS = [
   { key: "Gradient", en: "GRADIENT", cn: "渐变海报", ja: "グラデーション", enSub: "GRADIENT POSTERS", variant: "wipe" },
   { key: "Paper", en: "PAPER", cn: "纸感色系", ja: "ペーパー配色", enSub: "PAPER PALETTE", variant: "roll" },
+  { key: "panache", en: "PANACHE", cn: "手写工坊", ja: "手書き工房", enSub: "HANDWRITTEN PAGES", variant: "wipe" },
   { key: "Elastic", en: "ELASTIC", cn: "弹性微交互", ja: "弾性マイクロUI", enSub: "ELASTIC PHYSICS", variant: "wipe" },
   { key: "Motion", en: "MOTION", cn: "动效与时间线", ja: "モーション集", enSub: "CSS TIMELINES", variant: "roll" },
   { key: "returnsgd", en: "PHYSICS", cn: "物理实验室", ja: "物理ラボ", enSub: "SIX PHYSICS LABS", variant: "wipe" },
@@ -917,14 +933,14 @@ const I18N = {
     htmlLang: "zh-CN",
     all: "全部",
     navLabel: "筛选风格",
-    bubble: "67 套，点一下试试",
+    bubble: "71 套，点一下试试",
     bio: "一个设计收藏库。<br>每套风格一份 <em>DESIGN.md</em>，写清色值、字号、间距、圆角与禁区，<br>AI 读完照着做，不用再自己编紫色渐变。",
     scLayout: ["版式 9 套", "整页骨架"],
     scStyle: ["风格 8 套", "iOS 界面"],
     scShowcase: ["交互演示站", "动效实验"],
     specs: [
-      ["收录", "67 套风格，10 组"],
-      ["演示页", "66 个，同一套组件比对着看"],
+      ["收录", "71 套风格，11 组"],
+      ["演示页", "70 个，同一套组件比对着看"],
       ["每套包含", "<span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span>"],
       ["字体", "<span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span>"],
       ["版式", "参考 yui540.com，代码自写<small> · 未转载</small>"],
@@ -941,20 +957,20 @@ const I18N = {
     pauseMotion: "暂停动效",
     resumeMotion: "继续动效",
     motionLabel: "暂停或继续卡片动效",
-    navMap: { Gradient: "渐变", Paper: "纸感", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" }
+    navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" }
   },
   ja: {
     htmlLang: "ja",
     all: "すべて",
     navLabel: "スタイルを絞り込む",
-    bubble: "67 スタイル・クリックで開く",
+    bubble: "71 スタイル・クリックで開く",
     bio: "個人向けデザイン保管庫。<br>各スタイルに <em>DESIGN.md</em> を用意し、色・文字・余白・角丸・禁止事項を数値化。<br>AI が仕様どおりに組み上げ、安易なグラデを防ぎます。",
     scLayout: ["レイアウト 9種", "ページ骨格"],
     scStyle: ["スタイル 8種", "iOS 画面"],
     scShowcase: ["ショーケース", "モーション実験"],
     specs: [
-      ["収録", "67 スタイル・10 グループ"],
-      ["デモ", "66 ページ・共通構成で比較"],
+      ["収録", "71 スタイル・11 グループ"],
+      ["デモ", "70 ページ・共通構成で比較"],
       ["内容", "<span>DESIGN.md</span><span>配色</span><span>書体</span><span>動き</span><span>禁止</span>"],
       ["書体", "<span>Noto Sans JP</span><span>300 見出し</span><span>800 本文</span>"],
       ["構成", "yui540.com を計測し新規実装<small> · 非転載</small>"],
@@ -971,20 +987,20 @@ const I18N = {
     pauseMotion: "動きを止める",
     resumeMotion: "動きを再開",
     motionLabel: "カードの動きを一時停止 / 再開",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
   },
   en: {
     htmlLang: "en",
     all: "ALL",
     navLabel: "Filter styles",
-    bubble: "67 styles — click any tile",
+    bubble: "71 styles — click any tile",
     bio: "A curated design vault.<br>Each style carries a numerical <em>DESIGN.md</em> — colours, type, spacing, radii &amp; rules —<br>so AI builds to spec instead of inventing purple gradients.",
     scLayout: ["9 Layouts", "Page shells"],
     scStyle: ["8 Styles", "iOS kits"],
     scShowcase: ["Showcase", "Motion lab"],
     specs: [
-      ["Indexed", "67 styles, 10 groups"],
-      ["Demos", "66 live pages on shared chassis"],
+      ["Indexed", "71 styles, 11 groups"],
+      ["Demos", "70 live pages on shared chassis"],
       ["Per spec", "<span>DESIGN.md</span><span>Colours</span><span>Type</span><span>Motion</span><span>Never</span>"],
       ["Type", "<span>Noto Sans JP</span><span>300 headings</span><span>800 body</span>"],
       ["Shell", "Measured from yui540.com<small> · clean-room</small>"],
@@ -1001,7 +1017,7 @@ const I18N = {
     pauseMotion: "Pause motion",
     resumeMotion: "Resume motion",
     motionLabel: "Pause or resume card motion",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
   }
 };
 
@@ -1083,7 +1099,11 @@ const MINI = {
   "returnsgd-magnetic-button": "mini-magnet",
   "returnsgd-gaussian-dock": ["mini-dock", "<i></i><i></i><i></i><i></i><i></i>"],
   "returnsgd-slide-archive": "mini-archive",
-  "returnsgd-titanium-card": "mini-titanium"
+  "returnsgd-titanium-card": "mini-titanium",
+  "panache-iris": ["mini-panache mini-panache-iris", "<i></i>"],
+  "panache-celadon": ["mini-panache mini-panache-celadon", "<i></i>"],
+  "panache-coral-rose": ["mini-panache mini-panache-coral", "<i></i>"],
+  "panache-paper-ink": "mini-panache-paper"
 };
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);

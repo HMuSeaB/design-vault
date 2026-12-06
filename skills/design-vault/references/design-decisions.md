@@ -21,8 +21,8 @@ Pick the mode by three inputs, not by taste:
 
 The vault's pages are work-first by design:
 
-- Gallery: the hero mosaic IS the vault itself (67 styles sampled into
-  48 tiles), and the bubble names the action ("67 套，点一下试试").
+- Gallery: the hero mosaic IS the vault itself (71 styles sampled into
+  48 tiles), and the bubble names the action ("71 套，点一下试试").
 - Demo pages: the first screen IS the signature toy (`min-height:
   100svh`); the generic component chassis sits below in a collapsed
   Details disclosure. Styles with no signature (Tamaken, Flexoki) are
@@ -60,7 +60,7 @@ Focused means one focus first, feedback follows the action.
 
 - Auto animation needs a clear opening, a focus, and an end. Keep a
   burst under ~1.5s.
-- Ongoing motion must be stoppable. The gallery's ~66 card minis run
+- Ongoing motion must be stoppable. The gallery's ~70 card minis run
   simultaneously, so the gallery has a pause/resume toggle in the bar
   (hidden under reduced motion, where the minis are already static).
   The showcase curtain has replay buttons in the header, playground,
