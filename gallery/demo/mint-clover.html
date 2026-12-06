@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mint Clover - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #070809; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
+  a { color: #4CE09D; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #FFFFFF; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #8D9196; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #FFFFFF; }
+  .hero { border-radius: 28px; padding: 48px 32px; margin: 8px 0 32px; background: #151719; color: #FFFFFF; }
+  .hero h1 { margin: 0 0 12px; font-size: 34px; font-weight: 600; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #8D9196; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #4CE09D; color: #111111; }
+  .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #151719; color: #FFFFFF; border-radius: 28px; padding: 20px; }
+  .controls label { font-size: 15px; color: #8D9196; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #5C6065; background: #070809; color: #FFFFFF; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #5C6065; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #4CE09D; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #151719; color: #FFFFFF; border: 1px solid #5C6065; }
+  .pill.accent { background: #4CE09D; color: #111111; border-color: #4CE09D; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #151719; color: #FFFFFF; border-radius: 28px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #8D9196; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #151719; color: #FFFFFF; border-radius: 28px; padding: 20px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #5C6065; padding-top: 20px; font-size: 13px; color: #8D9196; }
+  footer a { color: #8D9196; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Mint Clover</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Mint progress ring</h2>
+    <p style="color: #8D9196; font-size: 14px; margin: 0 0 16px;">A thick mint progress ring, 30pt stroke, round caps. Drag around the ring to fill it, or press the centre + to check in. Tap a day in the strip to log it — logged days sprout.</p>
+    <div class="sig-stage-grid" style="background: #151719; color: #FFFFFF; border-radius: 28px; padding: 20px;"><style>
+  .mc-wrap { width: min(340px, 100%); margin: 0 auto; text-align: center; }
+  .mc-ring { position: relative; width: 260px; height: 260px; margin: 0 auto; touch-action: none; }
+  .mc-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .mc-centre { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: #FFFFFF; color: #000000; border: none; font-size: 30px; line-height: 1; cursor: pointer; }
+  .mc-centre small { display: block; font-size: 9px; font-weight: 600; }
+  .mc-pct { position: absolute; left: 0; right: 0; top: 196px; font-family: 'New York', Georgia, serif; font-size: 22px; font-weight: 600; color: #F4F1EA; pointer-events: none; }
+  .mc-sprout-emblem { display: flex; gap: 4px; justify-content: center; margin: 18px 0 4px; }
+  .mc-leaf { width: 16px; height: 34px; border-radius: 9999px; background: linear-gradient(180deg, #8EEDB4, #4CE09D 55%, #2EB878); }
+  .mc-leaf.l { transform: rotate(-28deg); transform-origin: 50% 100%; }
+  .mc-leaf.r { transform: rotate(28deg); transform-origin: 50% 100%; }
+  .mc-days { display: flex; gap: 6px; justify-content: center; margin-top: 14px; }
+  .mc-day { background: #1D2024; border: 1.5px solid transparent; border-radius: 12px; width: 40px; height: 52px; cursor: pointer; color: #8D9196; padding: 6px 0 4px; }
+  .mc-day.today { border-color: rgba(76,224,157,.7); }
+  .mc-day .mc-sprout { display: block; width: 14px; height: 14px; margin: 0 auto 4px; border-radius: 50% 50% 0 50%; background: #4CE09D; transform: rotate(45deg) scale(0); transition: transform .3s cubic-bezier(0.3, 1.45, 0.5, 1); }
+  .mc-day.logged .mc-sprout { transform: rotate(45deg) scale(1); }
+  .mc-day .mc-dow { font-size: 11px; }
+  .mc-cta { margin-top: 16px; height: 58px; padding: 0 28px; border-radius: 9999px; border: none; background: #FFFFFF; color: #000000; font-size: 18px; font-weight: 600; cursor: pointer; }
+</style>
+<div class="mc-wrap">  <div class="mc-ring" id="mc-ring" role="slider" aria-label="Weekly progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" tabindex="0">    <svg viewBox="0 0 260 260" aria-hidden="true"><defs>      <linearGradient id="mc-grad" x1="0" y1="0" x2="1" y2="1">        <stop offset="0" stop-color="#8EEDB4"/><stop offset=".55" stop-color="#4CE09D"/><stop offset="1" stop-color="#2EB878"/>      </linearGradient></defs>      <circle cx="130" cy="130" r="108" fill="none" stroke="#26292E" stroke-width="27"/>      <circle id="mc-arc" cx="130" cy="130" r="108" fill="none" stroke="url(#mc-grad)" stroke-width="27" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="441.1"/>    </svg>    <button type="button" class="mc-centre" id="mc-check" aria-label="Check in today">+<small>Check in</small></button>    <div class="mc-pct" id="mc-pct">35%</div>  </div>  <div class="mc-sprout-emblem" aria-hidden="true"><span class="mc-leaf l"></span><span class="mc-leaf"></span><span class="mc-leaf r"></span></div>  <div style="color:#8D9196;font-size:13px">three-leaf sprout emblem</div>  <div class="mc-days"><button type="button" class="mc-day" data-day="0" aria-label="Log Mon"><span class="mc-sprout"></span><span class="mc-dow">Mon</span></button><button type="button" class="mc-day" data-day="1" aria-label="Log Tue"><span class="mc-sprout"></span><span class="mc-dow">Tue</span></button><button type="button" class="mc-day" data-day="2" aria-label="Log Wed"><span class="mc-sprout"></span><span class="mc-dow">Wed</span></button><button type="button" class="mc-day" data-day="3" aria-label="Log Thu"><span class="mc-sprout"></span><span class="mc-dow">Thu</span></button><button type="button" class="mc-day today" data-day="4" aria-label="Log Fri"><span class="mc-sprout"></span><span class="mc-dow">Fri</span></button><button type="button" class="mc-day" data-day="5" aria-label="Log Sat"><span class="mc-sprout"></span><span class="mc-dow">Sat</span></button><button type="button" class="mc-day" data-day="6" aria-label="Log Sun"><span class="mc-sprout"></span><span class="mc-dow">Sun</span></button></div>  <button type="button" class="mc-cta" id="mc-cta">Start check-in</button></div><script>
+(function () {
+  var ring = document.getElementById('mc-ring');
+  var arc = document.getElementById('mc-arc');
+  var pct = document.getElementById('mc-pct');
+  var C = 678.6, progress = 35, dragging = false;
+  function render() {
+    arc.style.strokeDashoffset = String(C * (1 - progress / 100));
+    pct.textContent = Math.round(progress) + '%';
+    ring.setAttribute('aria-valuenow', String(Math.round(progress)));
+  }
+  function fromEvent(e) {
+    var r = ring.getBoundingClientRect();
+    var x = e.clientX - (r.left + r.width / 2);
+    var y = e.clientY - (r.top + r.height / 2);
+    var deg = Math.atan2(y, x) * 180 / Math.PI + 90;
+    if (deg < 0) deg += 360;
+    progress = deg / 360 * 100;
+    render();
+  }
+  ring.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.mc-centre')) return;
+    dragging = true; ring.setPointerCapture(e.pointerId); fromEvent(e);
+  });
+  ring.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
+  ring.addEventListener('pointerup', function () { dragging = false; });
+  ring.addEventListener('pointercancel', function () { dragging = false; });
+  ring.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { progress = Math.min(100, progress + 5); render(); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { progress = Math.max(0, progress - 5); render(); }
+  });
+  function logToday() {
+    var today = document.querySelector('.mc-day.today');
+    if (today) today.classList.add('logged');
+    progress = Math.min(100, progress + 100 / 7);
+    render();
+  }
+  document.getElementById('mc-check').addEventListener('click', logToday);
+  document.getElementById('mc-cta').addEventListener('click', logToday);
+  document.querySelectorAll('.mc-day').forEach(function (d) {
+    d.addEventListener('click', function () { d.classList.toggle('logged'); });
+  });
+  render();
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>Mint Clover</h1>
+    <p>dark room, soft green light, glowing mint progress ring</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">dark</span>
+        <span class="pill">stringers</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#FFFFFF;border-color:#5C6065">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#070809</code></li>
+        <li><code>card</code>: <code>#151719</code></li>
+        <li><code>element</code>: <code>#F4F1EA</code></li>
+        <li><code>element-dim</code>: <code>#8D9196</code></li>
+        <li><code>element-faint</code>: <code>#5C6065</code></li>
+        <li><code>accent</code>: <code>#4CE09D</code></li>
+        <li><code>mint-high</code>: <code>#8EEDB4</code></li>
+        <li><code>mint-low</code>: <code>#2EB878</code></li>
+        <li><code>mint-deep</code>: <code>#0F2A1E</code></li>
+        <li><code>chip</code>: <code>#1D2024</code></li>
+        <li><code>raised</code>: <code>#26292E</code></li>
+        <li><code>hairline</code>: <code>#2A2D31</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/mint-clover/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/mint-clover/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://stringers.io/styles/cards/mint-clover.md">https://stringers.io/styles/cards/mint-clover.md</a> &mdash; stringers.io, Mint Clover card, https://stringers.io/styles/cards/mint-clover.md (MIT, Copyright (c) 2026 stringers.io). Tier A, mode dark, variants light+dark, from https://stringers.io/styles/index.tsv</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style mint-clover (Mint Clover). Colours: #070809, #151719, #F4F1EA, #8D9196, #5C6065, #4CE09D, #8EEDB4, #2EB878, #0F2A1E, #1D2024, #26292E, #2A2D31. Read styles/mint-clover/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

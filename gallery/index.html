@@ -123,6 +123,34 @@
   .mini-cat .cat-head { position: absolute; left: 20px; bottom: 13px; width: 10px; height: 10px; background: #777; border-radius: 50%; }
   .mini-cat .cat-head::after { content: ""; position: absolute; left: 1px; top: -3px; width: 3px; height: 3px; background: #777; transform: rotate(45deg); box-shadow: 5px 0 0 #777; }
   @keyframes mini-walk { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(3px, -2px); } 50% { transform: translate(6px, 0); } 75% { transform: translate(3px, -2px); } }
+  /* sakuga: white square squashing, pink accent */
+  .mini-sakuga::before { content: ""; position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; background: #fff; border: 2px solid #5A4FD8; border-radius: 4px; animation: mini-squash 1.2s ease-in-out infinite; }
+  .mini-sakuga::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 7px; height: 7px; background: #FF5FA8; border-radius: 50%; }
+  /* candy-wheel: click-wheel ring */
+  .mini-candy::before { content: ""; position: absolute; inset: 4px; border: 5px solid #08A8E0; border-radius: 50%; }
+  .mini-candy::after { content: ""; position: absolute; left: 13px; top: 13px; width: 8px; height: 8px; background: #F5D442; border-radius: 50%; }
+  /* spearmint-arc: mint gauge needle */
+  .mini-spear::before { content: ""; position: absolute; left: 8px; top: 8px; width: 18px; height: 18px; border: 3px solid #5FD49B; border-top-color: transparent; border-left-color: transparent; border-radius: 50%; transform: rotate(45deg); }
+  .mini-spear::after { content: ""; position: absolute; left: 17px; top: 9px; width: 2px; height: 12px; background: #FFF; transform-origin: 50% 100%; transform: rotate(-24deg); }
+  /* stompbox-gig: tomato pedal with three black knobs */
+  .mini-stomp::before { content: ""; position: absolute; left: 7px; top: 8px; width: 20px; height: 20px; background: #FF5A36; border-radius: 4px; box-shadow: 2px 2px 0 #111; }
+  .mini-stomp::after { content: ""; position: absolute; left: 11px; top: 12px; width: 4px; height: 4px; background: #111; border-radius: 50%; box-shadow: 6px 0 0 #111, 12px 0 0 #111; }
+  /* butter-hatch: butter paper with squiggle */
+  .mini-butter::before { content: ""; position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; background: #F7F5EC; border: 1px solid #D9D2BD; transform: rotate(-4deg); }
+  .mini-butter::after { content: ""; position: absolute; left: 9px; top: 16px; width: 16px; height: 3px; background: #218871; border-radius: 2px; transform: rotate(-4deg); }
+  /* ember-ribbon: molten bands */
+  .mini-ember::before { content: ""; position: absolute; left: 2px; right: 2px; top: 12px; height: 5px; background: #7A3BFF; border-radius: 3px; animation: mini-ember 2s ease-in-out infinite alternate; }
+  .mini-ember::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 12px; height: 5px; background: #FFC56B; border-radius: 3px; animation: mini-ember 2s ease-in-out infinite alternate-reverse; }
+  @keyframes mini-ember { from { transform: translateY(-2px) skewX(-6deg); } to { transform: translateY(2px) skewX(6deg); } }
+  /* mint-clover: glowing mint ring */
+  .mini-mint::before { content: ""; position: absolute; inset: 5px; border: 4px solid #26292E; border-top-color: #4CE09D; border-right-color: #4CE09D; border-radius: 50%; animation: mini-spin 3s linear infinite; }
+  @keyframes mini-spin { to { transform: rotate(360deg); } }
+  /* dust-slant: orange slanted poster, magenta dot */
+  .mini-dust::before { content: ""; position: absolute; left: 4px; top: 8px; width: 26px; height: 18px; background: #FF4B0A; transform: skewX(-7deg); }
+  .mini-dust::after { content: ""; position: absolute; right: 6px; bottom: 8px; width: 7px; height: 7px; background: #FF2E93; border-radius: 50%; }
+  /* daybreak-collage: tilted matted covers */
+  .mini-daybreak::before { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; background: #FFF; border: 1px solid #E6E4D9; transform: rotate(-6deg); box-shadow: 2px 2px 4px rgba(0,0,0,.15); }
+  .mini-daybreak::after { content: ""; position: absolute; right: 6px; bottom: 6px; width: 16px; height: 16px; background: linear-gradient(135deg, #B5289B, #D3273E, #E8701F, #F0A62E); transform: rotate(6deg); box-shadow: 2px 2px 4px rgba(0,0,0,.15); }
   @media (prefers-reduced-motion: reduce) {
     .mini, .mini::before, .mini::after, .mini i, .mini i::before, .mini i::after { animation: none !important; }
   }
@@ -149,6 +177,8 @@
   <button data-f="Flexoki" class="chip">Flexoki</button>
   <button data-f="Guanmo" class="chip">Guanmo</button>
   <button data-f="yu1dot" class="chip">yu1dot</button>
+  <button data-f="sakuga" class="chip">Sakuga</button>
+  <button data-f="stringers" class="chip">stringers</button>
  </div>
  <div id="groups"></div>
  <h2 style="padding:0 24px">Archive</h2>
@@ -189,8 +219,17 @@ const styles = [
   { slug: "yu1dot-repo-2026-06-07", group: "yu1dot", name: "yu1dot Repo 2026-06-07", mood: "like animations 1-3, pink hearts", stops: ["#FFFFFF", "#FE587A", "#F5CE50"], lightText: true },
   { slug: "yu1dot-repo-2026-06-08", group: "yu1dot", name: "yu1dot Repo 2026-06-08", mood: "bookmark animations 1-3, pink and gold", stops: ["#F9F9F9", "#E6508B", "#E1C039"], lightText: true },
   { slug: "yu1dot-repo-2026-06-09", group: "yu1dot", name: "yu1dot Repo 2026-06-09", mood: "walking cats 1-2, inline SVG", stops: ["#F9F9F9", "#FFFFFF", "#AAAAAA"], lightText: true },
+  { slug: "sakuga-set", group: "sakuga", name: "Sakuga Set", mood: "anime-style UI controls with springs, bursts and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"], lightText: true },
+  { slug: "candy-wheel", group: "stringers", name: "Candy Wheel", mood: "candy plastic pocket player, click-wheel and shell colours", stops: ["#08A8E0", "#C01868", "#F5D442"] },
+  { slug: "spearmint-arc", group: "stringers", name: "Spearmint Arc", mood: "luthier bench at night, mint tuning needle", stops: ["#0E1110", "#5FD49B", "#F4C152"] },
+  { slug: "stompbox-gig", group: "stringers", name: "Stompbox Gig", mood: "gig posters on cream newsprint, effect pedals", stops: ["#F4F0E4", "#FF5A36", "#FFD21F"], lightText: true },
+  { slug: "butter-hatch", group: "stringers", name: "Butter Hatch", mood: "hand-kept journal on butter-cream paper", stops: ["#F0EAD8", "#F8E098", "#218871"], lightText: true },
+  { slug: "ember-ribbon", group: "stringers", name: "Ember Ribbon", mood: "dim room, one glowing thing: molten ribbons", stops: ["#0C0807", "#E0348F", "#FFC56B"] },
+  { slug: "mint-clover", group: "stringers", name: "Mint Clover", mood: "dark room, soft green light, mint check-in ring", stops: ["#070809", "#4CE09D", "#FFFFFF"] },
+  { slug: "dust-slant", group: "stringers", name: "Dust Slant", mood: "race-day poster over a black timing board", stops: ["#0A0A0A", "#FF4B0A", "#FF2E93"] },
+  { slug: "daybreak-collage", group: "stringers", name: "Daybreak Collage", mood: "quiet white room, bright little posters, dawn gradient", stops: ["#FFFEFC", "#D3273E", "#F0A62E"], lightText: true },
 ];
-const PLAYABLE = new Set(["guanmo-ui-moments-04", "guanmo-ui-moments-05", "yu1dot-elastic-ui", "yu1dot-like-button", "yu1dot-moving-ui", "yu1dot-ultra-css-animation", "yu1dot-character-ui", "yu1dot-ui-transitions", "yu1dot-expressive-ui", "yu1dot-press-mechanisms", "yu1dot-keyframes", "yu1dot-character-animations", "yu1dot-net-day-night", "yu1dot-repo-2025-02-25", "yu1dot-repo-2025-03-11", "yu1dot-repo-2026-04-17", "yu1dot-repo-2026-04-18", "yu1dot-repo-2026-04-22", "yu1dot-repo-2026-04-25", "yu1dot-repo-2026-04-29", "yu1dot-repo-2026-05-02", "yu1dot-repo-2026-05-14", "yu1dot-repo-2026-06-07", "yu1dot-repo-2026-06-08", "yu1dot-repo-2026-06-09"]);
+const PLAYABLE = new Set(["guanmo-ui-moments-04", "guanmo-ui-moments-05", "yu1dot-elastic-ui", "yu1dot-like-button", "yu1dot-moving-ui", "yu1dot-ultra-css-animation", "yu1dot-character-ui", "yu1dot-ui-transitions", "yu1dot-expressive-ui", "yu1dot-press-mechanisms", "yu1dot-keyframes", "yu1dot-character-animations", "yu1dot-net-day-night", "yu1dot-repo-2025-02-25", "yu1dot-repo-2025-03-11", "yu1dot-repo-2026-04-17", "yu1dot-repo-2026-04-18", "yu1dot-repo-2026-04-22", "yu1dot-repo-2026-04-25", "yu1dot-repo-2026-04-29", "yu1dot-repo-2026-05-02", "yu1dot-repo-2026-05-14", "yu1dot-repo-2026-06-07", "yu1dot-repo-2026-06-08", "yu1dot-repo-2026-06-09", "sakuga-set", "candy-wheel", "spearmint-arc", "stompbox-gig", "butter-hatch", "ember-ribbon", "mint-clover", "dust-slant", "daybreak-collage"]);
 // Per-card miniature: CSS class, plus optional inner HTML. Tamaken entries get their
 // own gradient as the inner <i> background, built in makeCard from the card's stops.
 const MINI = {
@@ -224,11 +263,20 @@ const MINI = {
   "yu1dot-repo-2026-05-14": "mini-tissue",
   "yu1dot-repo-2026-06-07": ["mini-heartpink", '<i class="heart"></i>'],
   "yu1dot-repo-2026-06-08": "mini-bookmark",
-  "yu1dot-repo-2026-06-09": ["mini-cat", '<i class="cat-head"></i>']
+  "yu1dot-repo-2026-06-09": ["mini-cat", '<i class="cat-head"></i>'],
+  "sakuga-set": "mini-sakuga",
+  "candy-wheel": "mini-candy",
+  "spearmint-arc": "mini-spear",
+  "stompbox-gig": "mini-stomp",
+  "butter-hatch": "mini-butter",
+  "ember-ribbon": "mini-ember",
+  "mint-clover": "mini-mint",
+  "dust-slant": "mini-dust",
+  "daybreak-collage": "mini-daybreak"
 };
 const picked = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
-const GROUP_ORDER = ["Tamaken", "Flexoki", "Guanmo", "yu1dot"];
-const GROUP_LABEL = { Tamaken: "Tamaken gradients", Flexoki: "Flexoki", Guanmo: "Guanmo", yu1dot: "yu1dot" };
+const GROUP_ORDER = ["Tamaken", "Flexoki", "Guanmo", "yu1dot", "sakuga", "stringers"];
+const GROUP_LABEL = { Tamaken: "Tamaken gradients", Flexoki: "Flexoki", Guanmo: "Guanmo", yu1dot: "yu1dot", sakuga: "Sakuga", stringers: "stringers" };
 let filter = "all";
 function makeCard(s) {
   const card = document.createElement("div");

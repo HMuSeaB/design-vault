@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spearmint Arc - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0E1110; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
+  a { color: #5FD49B; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #FFFFFF; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #98A19D; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #FFFFFF; }
+  .hero { border-radius: 22px; padding: 48px 32px; margin: 8px 0 32px; background: #191D1C; color: #FFFFFF; }
+  .hero h1 { margin: 0 0 12px; font-size: 32px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #98A19D; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #5FD49B; color: #111111; }
+  .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #191D1C; color: #FFFFFF; border-radius: 22px; padding: 16px; }
+  .controls label { font-size: 15px; color: #98A19D; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #5E6663; background: #0E1110; color: #FFFFFF; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #5E6663; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #5FD49B; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #191D1C; color: #FFFFFF; border: 1px solid #5E6663; }
+  .pill.accent { background: #5FD49B; color: #111111; border-color: #5FD49B; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: #191D1C; color: #FFFFFF; border-radius: 22px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 15px; color: #98A19D; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #191D1C; color: #FFFFFF; border-radius: 22px; padding: 16px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #5E6663; padding-top: 20px; font-size: 13px; color: #98A19D; }
+  footer a { color: #98A19D; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Spearmint Arc</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Spearmint cents gauge</h2>
+    <p style="color: #98A19D; font-size: 14px; margin: 0 0 16px;">An 80-degree arc of nine grey segments, −20 to +20 cents. Drag the needle — the segment under it turns mint. The Tune button settles it back to zero.</p>
+    <div class="sig-stage-grid" style="background: #191D1C; color: #FFFFFF; border-radius: 22px; padding: 16px;"><style>
+  .sp-wrap { width: min(360px, 100%); margin: 0 auto; text-align: center; }
+  .sp-grid { background-image: linear-gradient(rgba(95,212,155,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(95,212,155,.07) 1px, transparent 1px); background-size: 30px 30px; border-radius: 22px; padding: 12px 0 0; }
+  .sp-gauge { width: 100%; height: auto; display: block; touch-action: none; cursor: grab; }
+  .sp-gauge:active { cursor: grabbing; }
+  .sp-seg.on { stroke: #5FD49B !important; }
+  .sp-figure { font-size: 46px; font-weight: 700; color: #FFFFFF; line-height: 1.1; }
+  .sp-note { color: #98A19D; font-size: 14px; margin-bottom: 12px; }
+  .sp-note b { color: #5FD49B; }
+  .sp-cta { display: inline-block; margin-top: 14px; padding: 0 28px; height: 58px; line-height: 58px; border-radius: 9999px; border: none; cursor: pointer; color: #0B1F15; font-size: 18px; font-weight: 600; background: linear-gradient(90deg, #3BA877, #62D69D); }
+</style>
+<div class="sp-wrap"><div class="sp-grid"><svg class="sp-gauge" id="sp-gauge" viewBox="0 0 320 210" role="slider" aria-label="Tuner cents" aria-valuemin="-20" aria-valuemax="20" aria-valuenow="0" tabindex="0"><path class="sp-seg" data-i="0" d="M 76.4 82.9 A 132 132 0 0 1 90.4 72.8" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="1" d="M 93.2 71.2 A 132 132 0 0 1 108.6 63.4" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="2" d="M 111.6 62.2 A 132 132 0 0 1 128.0 56.9" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="3" d="M 131.1 56.2 A 132 132 0 0 1 148.2 53.5" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="4" d="M 151.4 53.3 A 132 132 0 0 1 168.6 53.3" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="5" d="M 171.8 53.5 A 132 132 0 0 1 188.9 56.2" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="6" d="M 192.0 56.9 A 132 132 0 0 1 208.4 62.2" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="7" d="M 211.4 63.4 A 132 132 0 0 1 226.8 71.2" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><path class="sp-seg" data-i="8" d="M 229.6 72.8 A 132 132 0 0 1 243.6 82.9" stroke="#363C3A" stroke-width="11" fill="none" stroke-linecap="butt"/><text x="62.3" y="72.6" fill="#5E6663" font-size="11" text-anchor="middle">-20</text><text x="84.0" y="57.4" fill="#5E6663" font-size="11" text-anchor="middle">-15</text><text x="108.0" y="46.2" fill="#5E6663" font-size="11" text-anchor="middle">-10</text><text x="133.6" y="39.3" fill="#5E6663" font-size="11" text-anchor="middle">-5</text><text x="160.0" y="37.0" fill="#5E6663" font-size="11" text-anchor="middle">0</text><text x="186.4" y="39.3" fill="#5E6663" font-size="11" text-anchor="middle">5</text><text x="212.0" y="46.2" fill="#5E6663" font-size="11" text-anchor="middle">10</text><text x="236.0" y="57.4" fill="#5E6663" font-size="11" text-anchor="middle">15</text><text x="257.7" y="72.6" fill="#5E6663" font-size="11" text-anchor="middle">20</text><polygon points="160,2 152,16 168,16" fill="#FFFFFF"/><line id="sp-needle" x1="160" y1="185" x2="160" y2="62" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="185" r="7" fill="#FFFFFF"/></svg><div class="sp-figure" id="sp-figure">0¢</div><div class="sp-note" id="sp-note">In tune</div><button type="button" class="sp-cta" id="sp-tune">Tune</button></div></div><script>
+(function () {
+  var gauge = document.getElementById('sp-gauge');
+  var needle = document.getElementById('sp-needle');
+  var figure = document.getElementById('sp-figure');
+  var note = document.getElementById('sp-note');
+  var segs = Array.prototype.slice.call(document.querySelectorAll('.sp-seg'));
+  var cents = 0, dragging = false;
+  function render(animate) {
+    var deg = cents * 2; // -20..+20 cents -> -40..+40 degrees
+    needle.setAttribute('transform', 'rotate(' + deg + ' 160 185)');
+    needle.style.transition = animate ? '' : 'none';
+    var idx = Math.max(0, Math.min(8, Math.floor((cents + 20) / 40 * 9)));
+    segs.forEach(function (s, i) { s.classList.toggle('on', i === idx); });
+    figure.textContent = (cents > 0 ? '+' : '') + cents + '¢';
+    var abs = Math.abs(cents);
+    note.innerHTML = abs <= 5 ? '<b>In tune</b>' : (cents > 0 ? 'Sharp — pull the needle down' : 'Flat — push the needle up');
+    gauge.setAttribute('aria-valuenow', String(cents));
+  }
+  function fromEvent(e) {
+    var r = gauge.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * 320 - 160;
+    var y = (e.clientY - r.top) / r.height * 210 - 185;
+    var deg = Math.atan2(x, -y) * 180 / Math.PI;
+    deg = Math.max(-40, Math.min(40, deg));
+    cents = Math.round(deg / 2);
+    render(false);
+  }
+  gauge.addEventListener('pointerdown', function (e) { dragging = true; gauge.setPointerCapture(e.pointerId); fromEvent(e); });
+  gauge.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
+  gauge.addEventListener('pointerup', function () { dragging = false; });
+  gauge.addEventListener('pointercancel', function () { dragging = false; });
+  gauge.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { cents = Math.max(-20, cents - 1); render(true); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { cents = Math.min(20, cents + 1); render(true); }
+  });
+  document.getElementById('sp-tune').addEventListener('click', function () {
+    var start = cents, t0 = null;
+    function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / 500);
+      cents = Math.round(start * (1 - k));
+      render(false);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  render(false);
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>Spearmint Arc</h1>
+    <p>luthier&#x27;s bench at night, draggable needle gauge, mint arc</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier S</span>
+        <span class="pill">dark</span>
+        <span class="pill">stringers</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#FFFFFF;border-color:#5E6663">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#0E1110</code></li>
+        <li><code>card</code>: <code>#191D1C</code></li>
+        <li><code>element</code>: <code>#FFFFFF</code></li>
+        <li><code>element-dim</code>: <code>#98A19D</code></li>
+        <li><code>element-faint</code>: <code>#5E6663</code></li>
+        <li><code>accent</code>: <code>#5FD49B</code></li>
+        <li><code>mint-deep</code>: <code>#3BA877</code></li>
+        <li><code>mint-wash</code>: <code>#15291F</code></li>
+        <li><code>on-mint</code>: <code>#0B1F15</code></li>
+        <li><code>amber</code>: <code>#F4C152</code></li>
+        <li><code>segment</code>: <code>#363C3A</code></li>
+        <li><code>segment-center</code>: <code>#4A514F</code></li>
+        <li><code>raised</code>: <code>#242928</code></li>
+        <li><code>wood-light</code>: <code>#C9752F</code></li>
+        <li><code>wood-dark</code>: <code>#8E4319</code></li>
+        <li><code>cream</code>: <code>#F2DCB8</code></li>
+        <li><code>steel</code>: <code>#C9CCC6</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/spearmint-arc/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/spearmint-arc/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://stringers.io/styles/cards/spearmint-arc.md">https://stringers.io/styles/cards/spearmint-arc.md</a> &mdash; stringers.io, Spearmint Arc card, https://stringers.io/styles/cards/spearmint-arc.md (MIT, Copyright (c) 2026 stringers.io). Tier S, mode dark, variants dark only, from https://stringers.io/styles/index.tsv</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style spearmint-arc (Spearmint Arc). Colours: #0E1110, #191D1C, #FFFFFF, #98A19D, #5E6663, #5FD49B, #3BA877, #15291F, #0B1F15, #F4C152, #363C3A, #4A514F, #242928, #C9752F, #8E4319, #F2DCB8, #C9CCC6. Read styles/spearmint-arc/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Butter Hatch - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F0EAD8; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #F8E098; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #696457; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 16px; padding: 48px 32px; margin: 8px 0 32px; background: #F7F5EC; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 52px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #696457; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #F8E098; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F7F5EC; color: #111111; border-radius: 16px; padding: 24px; }
+  .controls label { font-size: 10px; color: #696457; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #ABA38C; background: #F0EAD8; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #ABA38C; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #F8E098; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F7F5EC; color: #111111; border: 1px solid #ABA38C; }
+  .pill.accent { background: #F8E098; color: #111111; border-color: #F8E098; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #F7F5EC; color: #111111; border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 10px; color: #696457; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #F7F5EC; color: #111111; border-radius: 16px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #ABA38C; padding-top: 20px; font-size: 13px; color: #696457; }
+  footer a { color: #696457; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Butter Hatch</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Butter journal</h2>
+    <p style="color: #696457; font-size: 14px; margin: 0 0 16px;">A hand-kept journal on butter-cream paper: pen lines, a squiggle underline, crooked stickers, a black cat. The six swatches switch the picture plate's ground — sage, clay, dusk, plum, straw, olive.</p>
+    <div class="sig-stage-grid" style="background: #F7F5EC; color: #111111; border-radius: 16px; padding: 24px;"><style>
+  .bh-wrap { width: min(420px, 100%); margin: 0 auto; }
+  .bh-sheet { background: #F7F5EC; border: 1px solid #D9D2BD; border-radius: 4px; padding: 20px 20px 16px; color: #222322; text-align: left; position: relative; }
+  .bh-sheet h3 { font-family: Georgia, serif; font-size: 31px; font-weight: 700; margin: 0 0 4px; }
+  .bh-aside { font-family: Georgia, serif; font-style: italic; font-size: 14px; color: #696457; }
+  .bh-pen { height: 2px; background: #38332C; border-radius: 2px; margin: 14px 0; }
+  .bh-pen.short { width: 72%; transform: rotate(-.6deg); }
+  .bh-pen.mid { width: 88%; transform: rotate(.4deg); }
+  .bh-squiggle { display: block; margin: 2px 0 10px; }
+  .bh-note { font-family: 'Bradley Hand', cursive; font-size: 18px; color: #38332C; transform: rotate(-1deg); }
+  .bh-sticker { position: absolute; background: #FDFCF7; border-radius: 14px; padding: 8px 12px; font-size: 12px; font-weight: 600; color: #38332C; box-shadow: 0 4px 14px rgba(56,51,44,.18); }
+  .bh-sticker.s1 { top: -12px; right: 14px; transform: rotate(5deg); }
+  .bh-sticker.s2 { bottom: -10px; left: 18px; transform: rotate(-4deg); }
+  .bh-cat { position: absolute; right: 16px; bottom: 8px; width: 54px; height: 54px; }
+  .bh-plate { margin-top: 22px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  .bh-pic { width: 150px; height: 200px; border-radius: 4px; position: relative; overflow: hidden; transition: background .3s; }
+  .bh-pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .bh-butter { position: absolute; width: 46px; height: 30px; background: #F8E098; border-radius: 50%; opacity: .85; left: 66px; top: 30px; }
+  .bh-swatches { display: flex; gap: 8px; margin-top: 10px; justify-content: center; }
+  .bh-sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #FFFFFF; cursor: pointer; padding: 0; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .bh-sw.on { outline: 2px solid #218871; outline-offset: 2px; }
+  .bh-gauge { width: 124px; height: 62px; margin: 4px auto 0; position: relative; }
+  .bh-gauge .bh-num { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-family: Georgia, serif; font-size: 26px; font-weight: 700; color: #222322; }
+</style>
+<div class="bh-wrap">  <div class="bh-sheet">    <span class="bh-sticker s1">Tues · rain</span>    <h3>Field Notes</h3>    <div class="bh-aside">kept by hand, in butter and ink</div>    <svg class="bh-squiggle" width="120" height="8" viewBox="0 0 120 8" aria-hidden="true"><path d="M2 4 Q 12 0 22 4 T 42 4 T 62 4 T 82 4 T 102 4 T 118 4" fill="none" stroke="#38332C" stroke-width="2" stroke-linecap="round"/></svg>    <div class="bh-pen short"></div>    <div class="bh-pen mid"></div>    <div class="bh-note">the cat slept through the whole storm —</div>    <svg class="bh-cat" viewBox="0 0 54 54" aria-label="Black cat silhouette"><path d="M14 50 L14 30 Q14 20 24 20 L26 20 L26 12 L30 16 L34 12 L36 20 Q46 20 46 30 L46 50 Z" fill="#222322"/><path d="M46 44 Q52 40 50 32" fill="none" stroke="#222322" stroke-width="3" stroke-linecap="round"/></svg>    <span class="bh-sticker s2">p. 12</span>  </div>  <div class="bh-plate">    <div class="bh-pic" id="bh-pic" style="background:#97A59A">      <span class="bh-butter"></span>      <svg viewBox="0 0 150 200" aria-hidden="true">        <g fill="none" stroke="#222322" stroke-width="2" stroke-linecap="round">          <path d="M75 170 L75 110"/><path d="M75 130 Q55 120 48 100"/><path d="M75 130 Q95 120 102 100"/>          <circle cx="75" cy="92" r="16"/><circle cx="75" cy="92" r="6" fill="#F8E098" stroke="none"/>          <path d="M40 185 Q75 175 110 185"/>        </g>      </svg>    </div>    <div><div class="bh-gauge"><svg width="124" height="62" viewBox="0 0 124 62" aria-hidden="true">      <path d="M6 56 A 56 56 0 0 1 118 56" fill="none" stroke="#D9D2BD" stroke-width="7" stroke-linecap="round"/>      <path d="M6 56 A 56 56 0 0 1 96 12" fill="none" stroke="#218871" stroke-width="7" stroke-linecap="round"/>    </svg><div class="bh-num">72</div></div>    <div style="text-align:center;font-size:12px;color:#696457">half-circle gauge sticker</div>    <div class="bh-swatches"><button type="button" class="bh-sw on" data-ground="#97A59A" style="background:#97A59A" aria-label="Sage plate ground"></button><button type="button" class="bh-sw" data-ground="#D3A48C" style="background:#D3A48C" aria-label="Clay plate ground"></button><button type="button" class="bh-sw" data-ground="#9DAAB4" style="background:#9DAAB4" aria-label="Dusk plate ground"></button><button type="button" class="bh-sw" data-ground="#B7A0AB" style="background:#B7A0AB" aria-label="Plum plate ground"></button><button type="button" class="bh-sw" data-ground="#E9D08A" style="background:#E9D08A" aria-label="Straw plate ground"></button><button type="button" class="bh-sw" data-ground="#AEAA82" style="background:#AEAA82" aria-label="Olive plate ground"></button></div>    <div style="text-align:center;font-size:12px;color:#696457;margin-top:6px">plate ground: <span id="bh-ground-name">Sage</span></div></div>  </div></div><script>
+(function () {
+  var pic = document.getElementById('bh-pic');
+  var name = document.getElementById('bh-ground-name');
+  document.querySelectorAll('.bh-sw').forEach(function (b) {
+    b.addEventListener('click', function () {
+      pic.style.background = b.dataset.ground;
+      name.textContent = b.getAttribute('aria-label').replace(' plate ground', '');
+      document.querySelectorAll('.bh-sw').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+    });
+  });
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>Butter Hatch</h1>
+    <p>hand-kept journal on butter-cream paper, sticker plates, black cat</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier S</span>
+        <span class="pill">light</span>
+        <span class="pill">stringers</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#ABA38C">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#F0EAD8</code></li>
+        <li><code>card</code>: <code>#F7F5EC</code></li>
+        <li><code>element</code>: <code>#222322</code></li>
+        <li><code>element-dim</code>: <code>#696457</code></li>
+        <li><code>element-faint</code>: <code>#ABA38C</code></li>
+        <li><code>accent</code>: <code>#F8E098</code></li>
+        <li><code>warm-ink</code>: <code>#38332C</code></li>
+        <li><code>hairline</code>: <code>#D9D2BD</code></li>
+        <li><code>green</code>: <code>#218871</code></li>
+        <li><code>sticker</code>: <code>#FDFCF7</code></li>
+        <li><code>plate-sage</code>: <code>#97A59A</code></li>
+        <li><code>plate-clay</code>: <code>#D3A48C</code></li>
+        <li><code>plate-dusk</code>: <code>#9DAAB4</code></li>
+        <li><code>plate-plum</code>: <code>#B7A0AB</code></li>
+        <li><code>plate-straw</code>: <code>#E9D08A</code></li>
+        <li><code>plate-olive</code>: <code>#AEAA82</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/butter-hatch/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/butter-hatch/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://stringers.io/styles/cards/butter-hatch.md">https://stringers.io/styles/cards/butter-hatch.md</a> &mdash; stringers.io, Butter Hatch card, https://stringers.io/styles/cards/butter-hatch.md (MIT, Copyright (c) 2026 stringers.io). Tier S, mode light, light only, from https://stringers.io/styles/index.tsv</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style butter-hatch (Butter Hatch). Colours: #F0EAD8, #F7F5EC, #222322, #696457, #ABA38C, #F8E098, #38332C, #D9D2BD, #218871, #FDFCF7, #97A59A, #D3A48C, #9DAAB4, #B7A0AB, #E9D08A, #AEAA82. Read styles/butter-hatch/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

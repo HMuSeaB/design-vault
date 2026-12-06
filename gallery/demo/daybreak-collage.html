@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daybreak Collage - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFEFC; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #B5289B; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #6C6C73; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 16px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 55px; font-weight: 500; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #6C6C73; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #B5289B; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; }
+  .controls label { font-size: 17px; color: #6C6C73; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #8E8E95; background: #FFFEFC; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #8E8E95; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #B5289B; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #8E8E95; }
+  .pill.accent { background: #B5289B; color: #FFFFFF; border-color: #B5289B; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 17px; color: #6C6C73; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #8E8E95; padding-top: 20px; font-size: 13px; color: #6C6C73; }
+  footer a { color: #6C6C73; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Daybreak Collage</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Daybreak collage</h2>
+    <p style="color: #6C6C73; font-size: 14px; margin: 0 0 16px;">Matted covers that overlap, drift, and run off edges — tilted 2–7°, white mat, soft shadow. One dawn-gradient phrase per screen, text fill only. The toggle inverts the room.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 16px; padding: 24px;"><style>
+  .db-wrap { width: min(460px, 100%); margin: 0 auto; text-align: center; position: relative; }
+  .db-glow { position: absolute; top: -30px; left: 0; right: 0; height: 250px; pointer-events: none; overflow: hidden; }
+  .db-glow i { position: absolute; width: 220px; height: 120px; border-radius: 50%; filter: blur(28px); opacity: .4; }
+  .db-glow i:nth-child(1) { background: #FFEBC8; left: 0; top: 0; }
+  .db-glow i:nth-child(2) { background: #FFD9E6; right: 0; top: 30px; }
+  .db-glow i:nth-child(3) { background: #E6DAFF; left: 30%; top: 80px; }
+  .db-collage { position: relative; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 24px 0 8px; }
+  .db-cover { width: 120px; background: #FFFFFF; border-radius: 20px; padding: 6px 6px 8px; box-shadow: 0 8px 20px rgba(19,19,22,.14); transform: rotate(var(--tilt, 0deg)); animation: db-drift 7s ease-in-out infinite alternate; animation-delay: var(--delay, 0s); }
+  @keyframes db-drift { from { translate: 0 0; } to { translate: 0 -8px; } }
+  .db-art { width: 108px; height: 108px; border-radius: 12px; overflow: hidden; }
+  .db-art svg { width: 100%; height: 100%; display: block; }
+  .db-word { font-weight: 800; font-size: 12px; letter-spacing: .06em; color: #131316; margin-top: 6px; }
+  .db-phrase { font-size: 40px; font-weight: 500; line-height: 1.15; margin: 18px 0 6px; }
+  .db-phrase span { background: linear-gradient(90deg, #B5289B, #D3273E, #E8701F, #F0A62E); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .db-sub { color: #6C6C73; font-size: 14px; margin-bottom: 14px; }
+  .db-toggle { display: inline-flex; align-items: center; gap: 8px; background: #131316; color: #FFFEFC; border: none; border-radius: 9999px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .db-wrap.dark { background: #121214; color: #F5F5F3; border-radius: 16px; padding: 8px; }
+  .db-wrap.dark .db-cover { background: #1F1F23; }
+  .db-wrap.dark .db-word { color: #F5F5F3; }
+  .db-wrap.dark .db-sub { color: #A5A5AC; }
+  .db-wrap.dark .db-glow i { opacity: .2; }
+  .db-wrap.dark .db-toggle { background: #F5F5F3; color: #131316; }
+</style>
+<div class="db-wrap" id="db-wrap">  <div class="db-glow" aria-hidden="true"><i></i><i></i><i></i></div>  <div class="db-collage"><div class="db-cover" style="--tilt:-4deg;--delay:0s"><div class="db-art" style="background:#1B2A6B"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="42" r="22" fill="#F0452F"/><rect x="0" y="78" width="120" height="42" fill="#FFF1D6"/></svg></div><div class="db-word">DAWN</div></div><div class="db-cover" style="--tilt:3deg;--delay:1.2s"><div class="db-art" style="background:#19B5A5"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="88" cy="60" r="26" fill="#D7F171"/><rect x="16" y="86" width="88" height="10" fill="#FFF1D6"/></svg></div><div class="db-word">TIDE</div></div><div class="db-cover" style="--tilt:6deg;--delay:2.4s"><div class="db-art" style="background:#FF6FA5"><svg viewBox="0 0 120 120" aria-hidden="true"><polygon points="60,14 104,96 16,96" fill="#1F6B45"/><circle cx="88" cy="30" r="10" fill="#FFD23F"/></svg></div><div class="db-word">PEAK</div></div><div class="db-cover" style="--tilt:-6deg;--delay:0.6s"><div class="db-art" style="background:#BFE3F2"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="34" cy="66" r="14" fill="#FF7A59"/><circle cx="82" cy="46" r="14" fill="#FF7A59"/><rect x="0" y="100" width="120" height="20" fill="#1B2A6B"/></svg></div><div class="db-word">DRIFT</div></div><div class="db-cover" style="--tilt:2deg;--delay:1.8s"><div class="db-art" style="background:#1F3FFF"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="56" r="30" fill="#FFD23F"/><rect x="18" y="20" width="84" height="8" fill="#FFF1D6"/></svg></div><div class="db-word">GLOW</div></div><div class="db-cover" style="--tilt:-2deg;--delay:3.0s"><div class="db-art" style="background:#E3B866"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="30" width="92" height="52" fill="#D7263D"/><circle cx="60" cy="56" r="14" fill="#FFD23F"/></svg></div><div class="db-word">FIELD</div></div></div>  <div class="db-phrase">First light, <span>loud colours.</span></div>  <div class="db-sub">A quiet white room, bright little posters.</div>  <button type="button" class="db-toggle" id="db-toggle">☾ Dark</button></div><script>
+(function () {
+  var wrap = document.getElementById('db-wrap');
+  var btn = document.getElementById('db-toggle');
+  btn.addEventListener('click', function () {
+    var dark = wrap.classList.toggle('dark');
+    btn.textContent = dark ? '☀ Light' : '☾ Dark';
+  });
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>Daybreak Collage</h1>
+    <p>quiet white room, bright little posters, dawn-gradient phrase</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier S</span>
+        <span class="pill">light</span>
+        <span class="pill">stringers</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#111111;border-color:#8E8E95">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFEFC</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#131316</code></li>
+        <li><code>element-dim</code>: <code>#6C6C73</code></li>
+        <li><code>element-faint</code>: <code>#8E8E95</code></li>
+        <li><code>accent</code>: <code>#B5289B</code></li>
+        <li><code>dawn-1</code>: <code>#B5289B</code></li>
+        <li><code>dawn-2</code>: <code>#D3273E</code></li>
+        <li><code>dawn-3</code>: <code>#E8701F</code></li>
+        <li><code>dawn-4</code>: <code>#F0A62E</code></li>
+        <li><code>glow-cream</code>: <code>#FFEBC8</code></li>
+        <li><code>glow-blush</code>: <code>#FFD9E6</code></li>
+        <li><code>glow-lilac</code>: <code>#E6DAFF</code></li>
+        <li><code>well</code>: <code>#F3F3F5</code></li>
+        <li><code>hairline</code>: <code>#ECECEF</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/daybreak-collage/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/daybreak-collage/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://stringers.io/styles/cards/daybreak-collage.md">https://stringers.io/styles/cards/daybreak-collage.md</a> &mdash; stringers.io, Daybreak Collage card, https://stringers.io/styles/cards/daybreak-collage.md (MIT, Copyright (c) 2026 stringers.io). Tier S, mode light, variants light+dark, from https://stringers.io/styles/index.tsv</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style daybreak-collage (Daybreak Collage). Colours: #FFFEFC, #FFFFFF, #131316, #6C6C73, #8E8E95, #B5289B, #B5289B, #D3273E, #E8701F, #F0A62E, #FFEBC8, #FFD9E6, #E6DAFF, #F3F3F5, #ECECEF. Read styles/daybreak-collage/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

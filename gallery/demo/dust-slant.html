@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust Slant - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0A0A0A; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
+  a { color: #FF4B0A; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #FFFFFF; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #8D8A84; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #FFFFFF; }
+  .hero { border-radius: 22px; padding: 48px 32px; margin: 8px 0 32px; background: #171614; color: #FFFFFF; }
+  .hero h1 { margin: 0 0 12px; font-size: 78px; font-weight: 900; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #8D8A84; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #FF4B0A; color: #111111; }
+  .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #171614; color: #FFFFFF; border-radius: 22px; padding: 14px; }
+  .controls label { font-size: 13px; color: #8D8A84; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #5E5C58; background: #0A0A0A; color: #FFFFFF; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #5E5C58; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #FF4B0A; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #171614; color: #FFFFFF; border: 1px solid #5E5C58; }
+  .pill.accent { background: #FF4B0A; color: #111111; border-color: #FF4B0A; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: #171614; color: #FFFFFF; border-radius: 22px; padding: 14px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #8D8A84; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #171614; color: #FFFFFF; border-radius: 22px; padding: 14px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #5E5C58; padding-top: 20px; font-size: 13px; color: #8D8A84; }
+  footer a { color: #8D8A84; }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Dust Slant</span>
+    <span class="spacer"></span>
+    <a href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Dust Slant poster</h2>
+    <p style="color: #8D8A84; font-size: 14px; margin: 0 0 16px;">A race-day poster over a black timing board: diagonal speed streaks, three magenta runners at 45% / 70% / 100% opacity, condensed black italic capitals, a hard burnt-orange offset shadow. Press the 96pt bone START disc and the runners run.</p>
+    <div class="sig-stage-grid" style="background: #171614; color: #FFFFFF; border-radius: 22px; padding: 14px;"><style>
+  .ds-wrap { width: min(440px, 100%); margin: 0 auto; text-align: left; }
+  .ds-poster { position: relative; background: #FF4B0A; border-radius: 0 0 38px 38px; padding: 22px 22px 26px; overflow: hidden; box-shadow: 8px 8px 0 #B32A00; }
+  .ds-kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #0A0A0A; text-transform: uppercase; }
+  .ds-title { font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: 54px; line-height: .95; color: #0A0A0A; text-transform: uppercase; margin: 4px 0 0; }
+  .ds-figure { font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: 96px; line-height: 1; color: #0A0A0A; }
+  .ds-runners { position: relative; height: 120px; margin-top: 6px; }
+  .ds-runner { position: absolute; bottom: 0; width: 60px; height: 80px; transform: skewX(-7deg); transition: left .8s cubic-bezier(0.16, 1, 0.3, 1); }
+  .ds-runner svg { width: 100%; height: 100%; }
+  .ds-runner.r1 { left: 8%; opacity: .45; } .ds-runner.r2 { left: 34%; opacity: .7; } .ds-runner.r3 { left: 60%; opacity: 1; }
+  .ds-poster.run .ds-runner.r1 { left: 22%; } .ds-poster.run .ds-runner.r2 { left: 48%; } .ds-poster.run .ds-runner.r3 { left: 74%; }
+  .ds-streak { position: absolute; height: 8px; background: #FF6A1F; opacity: .55; transform: skewX(-7deg); }
+  .ds-poster.run .ds-streak { animation: ds-rush .5s linear infinite; }
+  @keyframes ds-rush { from { transform: skewX(-7deg) translateX(0); } to { transform: skewX(-7deg) translateX(-46px); } }
+  .ds-bay { margin-top: 22px; background: #171614; border-radius: 22px; padding: 16px; color: #F6F1E7; }
+  .ds-bay h3 { margin: 0 0 12px; font-size: 15px; }
+  .ds-bar-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #8D8A84; margin-bottom: 8px; }
+  .ds-bar { flex: 1; height: 12px; background: #2B2A28; position: relative; transform: skewX(-7deg); }
+  .ds-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #FF4B0A; display: block; }
+  .ds-bar b { position: absolute; top: -2px; bottom: -2px; width: 4px; background: #FF2E93; }
+  .ds-start-row { display: flex; align-items: center; gap: 16px; margin-top: 18px; justify-content: center; }
+  .ds-start { width: 96px; height: 96px; border-radius: 50%; border: none; background: #F6F1E7; color: #0A0A0A; font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: 20px; cursor: pointer; box-shadow: 0 0 0 9px rgba(246,241,231,.25); }
+  .ds-start:active { transform: scale(.94); }
+  .ds-status { color: #8D8A84; font-size: 13px; }
+</style>
+<div class="ds-wrap">  <div class="ds-poster" id="ds-poster">    <div class="ds-kicker">Race day · Heat 03</div>    <div class="ds-title">Race<br>Day</div>    <div class="ds-figure">09:58</div><span class="ds-streak" style="left:10%;top:8%;width:60px;animation-delay:0.0s"></span><span class="ds-streak" style="left:32%;top:22%;width:54px;animation-delay:0.12s"></span><span class="ds-streak" style="left:54%;top:8%;width:48px;animation-delay:0.24s"></span><span class="ds-streak" style="left:76%;top:22%;width:42px;animation-delay:0.36s"></span>    <div class="ds-runners">      <div class="ds-runner r1"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="none" stroke="#FF2E93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="12" r="7" fill="#FF2E93" stroke="none"/><path d="M30 22 L24 44 L16 66"/><path d="M30 22 L38 42 L52 54"/><path d="M28 30 L12 38"/><path d="M30 28 L46 22"/></g></svg></div>      <div class="ds-runner r2"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="none" stroke="#FF2E93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="12" r="7" fill="#FF2E93" stroke="none"/><path d="M30 22 L24 44 L16 66"/><path d="M30 22 L38 42 L52 54"/><path d="M28 30 L12 38"/><path d="M30 28 L46 22"/></g></svg></div>      <div class="ds-runner r3"><svg viewBox="0 0 60 80" aria-hidden="true"><g fill="none" stroke="#FF2E93" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="12" r="7" fill="#FF2E93" stroke="none"/><path d="M30 22 L24 44 L16 66"/><path d="M30 22 L38 42 L52 54"/><path d="M28 30 L12 38"/><path d="M30 28 L46 22"/></g></svg></div>    </div>  </div>  <div class="ds-bay"><h3>Weekly stats</h3><div class="ds-bar-row"><span>Week 1</span><div class="ds-bar"><i style="width:40%"></i><b style="left:40%"></b></div><span>40%</span></div><div class="ds-bar-row"><span>Week 2</span><div class="ds-bar"><i style="width:56%"></i><b style="left:56%"></b></div><span>56%</span></div><div class="ds-bar-row"><span>Week 3</span><div class="ds-bar"><i style="width:72%"></i><b style="left:72%"></b></div><span>72%</span></div></div>  <div class="ds-start-row"><button type="button" class="ds-start" id="ds-start">START</button>  <span class="ds-status" id="ds-status">Ready on the line.</span></div></div><script>
+(function () {
+  var poster = document.getElementById('ds-poster');
+  var start = document.getElementById('ds-start');
+  var status = document.getElementById('ds-status');
+  var running = false, timer = null;
+  start.addEventListener('click', function () {
+    running = !running;
+    poster.classList.toggle('run', running);
+    start.textContent = running ? 'STOP' : 'START';
+    status.textContent = running ? 'Running — streaks rushing past.' : 'Ready on the line.';
+    if (running) {
+      timer = setTimeout(function () {
+        running = false;
+        poster.classList.remove('run');
+        start.textContent = 'START';
+        status.textContent = 'Finished 09:58 — a new best.';
+      }, 6000);
+    } else if (timer) {
+      clearTimeout(timer);
+    }
+  });
+})();
+</script>
+</div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Details — components, controls and tokens in this style</summary>
+  <header class="hero">
+    <h1>Dust Slant</h1>
+    <p>race-day poster over a black timing board, START disc</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button">Get started</button>
+      <button class="btn btn-secondary" type="button">Learn more</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>Controls</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Your name</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">dark</span>
+        <span class="pill">stringers</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>First card</h3><p>A short piece of content in this style, using the style's own card, text, and radius tokens.</p><button class="btn btn-primary" type="button">Open</button></div>
+      <div class="card"><h3>Second card</h3><p>The same layout in every demo, so styles can be compared side by side.</p><button class="btn btn-secondary" type="button" style="color:#FFFFFF;border-color:#5E5C58">Details</button></div>
+      <div class="card"><h3>Third card</h3><p>Buttons, pills, and the toggle above all use this style's accent and radii.</p><button class="btn btn-primary" type="button">Try it</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#0A0A0A</code></li>
+        <li><code>card</code>: <code>#171614</code></li>
+        <li><code>element</code>: <code>#F6F1E7</code></li>
+        <li><code>element-dim</code>: <code>#8D8A84</code></li>
+        <li><code>element-faint</code>: <code>#5E5C58</code></li>
+        <li><code>accent</code>: <code>#FF4B0A</code></li>
+        <li><code>magenta</code>: <code>#FF2E93</code></li>
+        <li><code>streak</code>: <code>#FF6A1F</code></li>
+        <li><code>burn</code>: <code>#B32A00</code></li>
+        <li><code>track</code>: <code>#2B2A28</code></li>
+        <li><code>hairline</code>: <code>#272624</code></li>
+        <li><code>on-poster-ink</code>: <code>#0A0A0A</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/dust-slant/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/dust-slant/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://stringers.io/styles/cards/dust-slant.md">https://stringers.io/styles/cards/dust-slant.md</a> &mdash; stringers.io, Dust Slant card, https://stringers.io/styles/cards/dust-slant.md (MIT, Copyright (c) 2026 stringers.io). Tier A, mode dark, dark only, from https://stringers.io/styles/index.tsv</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style dust-slant (Dust Slant). Colours: #0A0A0A, #171614, #F6F1E7, #8D8A84, #5E5C58, #FF4B0A, #FF2E93, #FF6A1F, #B32A00, #2B2A28, #272624, #0A0A0A. Read styles/dust-slant/DESIGN.md and apply it exactly, keeping all existing features.";
+  document.getElementById("copyBtn").addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.textContent = "Copied";
+      setTimeout(function () { e.target.textContent = "Copy prompt for AI"; }, 1500);
+    });
+  });
+</script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>

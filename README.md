@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 33 styles in 4 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), and yu1dot (24). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
+- 42 styles in 6 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (24), Sakuga (1), and stringers (8). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
 - Tier means: S is a best starting point (4 of them), A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -79,6 +79,25 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | yu1dot-repo-2026-06-08 | bookmark animations 1-3, pink and gold |
 | yu1dot-repo-2026-06-09 | walking cats 1-2, inline SVG |
 
+### Sakuga (1)
+
+| Slug | Mood |
+|---|---|
+| sakuga-set | anime-style UI controls with springs, bursts and SFX words (11 controls ported verbatim from finktheartist/sakuga-vfx, MIT) |
+
+### stringers (8)
+
+| Slug | Mood |
+|---|---|
+| candy-wheel | candy plastic pocket player, click-wheel and shell colours |
+| spearmint-arc | luthier bench at night, mint tuning needle |
+| stompbox-gig | gig posters on cream newsprint, effect pedals |
+| butter-hatch | hand-kept journal on butter-cream paper |
+| ember-ribbon | dim room, one glowing thing: molten ribbons |
+| mint-clover | dark room, soft green light, mint check-in ring |
+| dust-slant | race-day poster over a black timing board |
+| daybreak-collage | quiet white room, bright little posters, dawn gradient |
+
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
 ## Demo site
@@ -87,7 +106,7 @@ The gallery is the live demo site: https://hmuseab.github.io/design-vault/
 
 Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked from its gallery card. Each demo shows the same component set (nav, hero, buttons, toggle, text input, cards, pills, footer) styled from that style's own `DESIGN.md` tokens, so styles can be compared side by side. Gradient styles use their gradient as the hero; motion styles get an elastic press; the archive (`yu1dot-collection`) has no demo page.
 
-Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
+Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
 
 See `CONTRIBUTING.md`. Short version: paste the X link, extract tokens only (colours, type, spacing, radii, rules), credit the author and link the source, do not copy the source image into the repo, and add one row to `styles/index.tsv` plus one `styles/<slug>/DESIGN.md`.
 
