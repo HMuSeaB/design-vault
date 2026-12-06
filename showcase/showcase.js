@@ -759,7 +759,7 @@
       galleryPill: 'GALLERY',
       themeLabel: 'Toggle day/night theme',
       heroHeadline: 'Quiet Portfolio Shell & Mechanical Toy Motion',
-      heroLead: '<strong>A calm room, one grey object, and seven precision motion primitives.</strong>Near-black ink and 100px breathing rhythm cross a 62px masked bar while 60%/40% keyframe overshoots and a 101-point <code>linear()</code> spring wake on scroll.',
+      heroLead: '<strong>A calm room, one grey object, and seven precision motion primitives.</strong> Near-black ink and 100px breathing rhythm cross a 62px masked bar while 60%/40% keyframe overshoots and a 101-point <code>linear()</code> spring wake on scroll.',
       heroSub: 'Zero-build standalone showcase verifying the measured <code>yu1dot-page-shell</code>, <code>yu1dot-card-grid</code>, and <code>motions/{40,41,82}</code> primitives with clean-room geometric graphics.',
       journalSub: 'MECHANICS & DESIGN NOTES',
       filters: ['All (6)', 'Curtain', 'Spring', 'Depth', 'Perf'],
@@ -870,6 +870,9 @@
     document.title = t.pageTitle;
     try { localStorage.setItem('dv-lang', lang); } catch (_) {}
 
+    const langBox = document.getElementById('lang-switch');
+    const langIdx = ['zh', 'ja', 'en'].indexOf(lang);
+    if (langBox && langIdx >= 0) langBox.style.setProperty('--lang-idx', String(langIdx));
     document.querySelectorAll('#lang-switch [data-lang]').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
     });
@@ -957,7 +960,14 @@
     });
   }
   document.querySelectorAll('#lang-switch [data-lang]').forEach((btn) => {
-    btn.addEventListener('click', () => applyShowcaseLang(btn.getAttribute('data-lang'), true));
+    btn.addEventListener('click', () => {
+      const order = ['zh', 'ja', 'en'];
+      const compact = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+      const next = compact
+        ? order[(order.indexOf(currentLang) + 1) % order.length]
+        : btn.getAttribute('data-lang');
+      applyShowcaseLang(next, true);
+    });
   });
   applyShowcaseLang(currentLang, false);
 })();

@@ -727,6 +727,108 @@
         sigTitle: "代表作：モノクロ 2×2 モーフィング CSS ラインアイコン",
         sigNote: "6px CSS ラインと端キャップ支点 center calc(100% - 3px)、101 点 linear() バネ曲線で変形します。"
       }
+    },
+    "returnsgd-liquid-fusion": {
+      zh: {
+        mood: "SVG 粘连滤镜桥梁、主胶囊与状态球分离及弹簧进度",
+        sigTitle: "招牌展示：Liquid Fusion — 液态融合",
+        sigNote: "主胶囊与次级状态球，从一个整体变成两个关联对象。先拉出细桥，再分离。"
+      },
+      ja: {
+        mood: "Goo フィルターの橋渡し、カプセルと状態球の分離、バネ進捗",
+        sigTitle: "代表作：Liquid Fusion — リキッド融合",
+        sigNote: "メインカプセルと状態球が細い橋を引いて分離・結合する流体インタラクション。"
+      },
+      en: {
+        mood: "goo filter bridge, capsule and state ball, spring progress",
+        sigTitle: "Signature: Liquid Fusion",
+        sigNote: "A primary capsule and state ball separate from one whole into two linked objects via a goo bridge."
+      }
+    },
+    "returnsgd-rubber-slider": {
+      zh: {
+        mood: "速度驱动气泡倾斜、越界橡皮筋拉伸，数值始终钳位",
+        sigTitle: "招牌展示：Rubber Slider — 橡皮筋滑块",
+        sigNote: "速度决定气泡倾斜，越界距离决定拉伸，数据始终留在有效区间。"
+      },
+      ja: {
+        mood: "速度に応じた傾き、境界外の伸縮、値は常にクランプ保持",
+        sigTitle: "代表作：Rubber Slider — ラバースライダー",
+        sigNote: "ドラッグ速度でバブルが傾き、端を超えるとゴムのように伸びつつ値は安全範囲に留まります。"
+      },
+      en: {
+        mood: "velocity tilts the bubble, overflow stretches, value stays clamped",
+        sigTitle: "Signature: Rubber Slider",
+        sigNote: "Drag velocity tilts the bubble while boundary overflow stretches the track with values clamped."
+      }
+    },
+    "returnsgd-magnetic-button": {
+      zh: {
+        mood: "近距引力场驱动按钮与文字视差位移，点击位置始终可预期",
+        sigTitle: "招牌展示：Magnetic Button — 磁吸视差按钮",
+        sigNote: "引力只发生在附近，按钮与文字分层移动，点击位置仍然可预期。"
+      },
+      ja: {
+        mood: "近傍限定の引力、ボタンと文字の視差移動、予測可能なクリック領域",
+        sigTitle: "代表作：Magnetic Button — 磁気パララックスボタン",
+        sigNote: "引力圏内のみでボタン本体とラベルが視差追従し、クリック位置の予測性を損ないません。"
+      },
+      en: {
+        mood: "gravity only nearby, button and text move in parallax",
+        sigTitle: "Signature: Magnetic Button",
+        sigNote: "Nearby attraction shifts the button and label in parallax while keeping the hit target predictable."
+      }
+    },
+    "returnsgd-gaussian-dock": {
+      zh: {
+        mood: "高斯衰减放大曲线，相邻图标协同形成连续波形",
+        sigTitle: "招牌展示：Gaussian Dock — 高斯 Dock",
+        sigNote: "邻近图标一起参与变化，整条工具栏形成一条连续的放大曲线。"
+      },
+      ja: {
+        mood: "ガウス減衰カーブで隣接アイコンが連動する連続拡大ドック",
+        sigTitle: "代表作：Gaussian Dock — ガウシアン Dock",
+        sigNote: "隣り合うアイコンがひとつの波を共有し、滑らかな拡大カーブを描きます。"
+      },
+      en: {
+        mood: "gaussian falloff, neighbours share one wave",
+        sigTitle: "Signature: Gaussian Dock",
+        sigNote: "Neighbouring icons share one continuous Gaussian magnification wave across the toolbar."
+      }
+    },
+    "returnsgd-slide-archive": {
+      zh: {
+        mood: "拖动即预览、越过 40% 阈值松手提交归档、撤回即恢复行高",
+        sigTitle: "招牌展示：Slide to Archive — 滑动张力锁定与折叠",
+        sigNote: "拖动是预览，释放才提交；归档之后，下一行接续原来的空间。"
+      },
+      ja: {
+        mood: "ドラッグでプレビュー、閾値越えで確定し行を折り畳み、Undo で復元",
+        sigTitle: "代表作：Slide to Archive — スライドアーカイブ",
+        sigNote: "ドラッグ中はプレビュー、離すと確定。アーカイブ後は次の行が元の空間を引き継ぎます。"
+      },
+      en: {
+        mood: "drag is preview, release commits, undo restores",
+        sigTitle: "Signature: Slide to Archive",
+        sigNote: "Dragging previews tension, release commits past the 40% threshold, and undo restores collapsed rows."
+      }
+    },
+    "returnsgd-titanium-card": {
+      zh: {
+        mood: "单一指针坐标驱动黑钛卡面 3D 倾角、镜面高光与景深层次",
+        sigTitle: "招牌展示：Titanium Card — 黑钛 3D 反光卡片",
+        sigNote: "同一指针坐标，驱动卡面倾角、镜面高光与内部的深度层次。"
+      },
+      ja: {
+        mood: "単一ポインタ座標が傾き・光沢・内部の奥行きを同時に駆動",
+        sigTitle: "代表作：Titanium Card — チタニウム 3D カード",
+        sigNote: "ひとつのポインタ座標からカード傾き・反射グレア・内部レイヤーの奥行きを算出します。"
+      },
+      en: {
+        mood: "one pointer drives tilt, glare, and depth",
+        sigTitle: "Signature: Titanium Card",
+        sigNote: "A single pointer coordinate drives card tilt, specular glare cap, and layered internal depth."
+      }
     }
   };
 
@@ -769,6 +871,9 @@
     document.title = name + t.titleSuffix;
     try { localStorage.setItem(STORAGE_KEY, lang); } catch (_) {}
 
+    const langBox = document.getElementById("dvLang");
+    const langIdx = SUPPORTED.indexOf(lang);
+    if (langBox && langIdx >= 0) langBox.style.setProperty("--lang-idx", String(langIdx));
     document.querySelectorAll("#dvLang [data-lang]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
     });
@@ -795,7 +900,7 @@
     const heroP = document.querySelector(".hero > p");
     if (heroP) {
       const orig = cacheOrig(heroP, false);
-      heroP.textContent = (lang !== "en" && meta && meta[lang] && meta[lang].mood) ? meta[lang].mood : orig;
+      heroP.textContent = (meta && meta[lang] && meta[lang].mood) ? meta[lang].mood : orig;
     }
 
     const sigHero = document.querySelector(".sig-hero");
@@ -803,12 +908,12 @@
       const sigH2 = sigHero.querySelector(":scope > h2");
       if (sigH2) {
         const orig = cacheOrig(sigH2, false);
-        sigH2.textContent = (lang !== "en" && meta && meta[lang] && meta[lang].sigTitle) ? meta[lang].sigTitle : orig;
+        sigH2.textContent = (meta && meta[lang] && meta[lang].sigTitle) ? meta[lang].sigTitle : orig;
       }
       const sigP = sigHero.querySelector(":scope > p");
       if (sigP) {
         const orig = cacheOrig(sigP, false);
-        sigP.textContent = (lang !== "en" && meta && meta[lang] && meta[lang].sigNote) ? meta[lang].sigNote : orig;
+        sigP.textContent = (meta && meta[lang] && meta[lang].sigNote) ? meta[lang].sigNote : orig;
       }
     }
 

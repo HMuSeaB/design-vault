@@ -106,5 +106,6 @@ The shell's visual tension comes from inverting conventional weights: monumental
 - **Dark Mode Palette** (inherited from `yu1dot-net-day-night`):
   - `--yui-bg`: `#14141F`, `--yui-wash`: `#1E1E2E`, `--yui-skeleton`: `#262638`, `--yui-line`: `#2E2E44`, `--yui-ink`: `#F5F5F5`, `--yui-ink-dim`: `#9A9AB0`, `--yui-ink-faint`: `#7A7A95`, `--yui-curtain`: `#0D0D16`.
   - Toggle is a toy pill (`.yui-theme-toggle`: `48×26px`, `20px` knob sliding `22px` in `0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97)`, press squash `scale(0.88)`, sun `#F5C518` by day → cratered moon `#F5E9B8` by night), persisted via `localStorage("dv-theme")` + early `<head>` bootstrap so first paint never flashes white.
-- **Trilingual Switcher (`zh` / `ja` / `en`)**:
-  - Compact segmented pill (`.yui-lang-switch`: `中 | 日 | EN`) inside the `62px` header, persisted via `localStorage("dv-lang")` and `?lang=zh|ja|en`, updating `<html lang>`, nav labels, hero/section subtitles, card actions, and footer copy in place.
+- **Trilingual Switcher (`zh` / `ja` / `en`) & CJK Font Routing**:
+  - Equal-width 3-slot (`3 × 30px`) segmented pill (`.yui-lang-switch`: `中 | 日 | EN`) driven by a single sliding `.yui-lang-pill` (`0.55s cubic-bezier(0.87, 0.05, 0.02, 0.97)` from `yu1dot-press-mechanisms`, low-noise `#2F2F46` surface in dark mode so it never competes with the primary CTA). Under `max-width: 768px`, collapses to a single `30×28px` cycling button.
+  - Pair `:root:lang(zh)` with `"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC"` ahead of `"Noto Sans JP"` so Simplified Chinese labels never mix JP JIS glyphs with MS YaHei fallbacks.

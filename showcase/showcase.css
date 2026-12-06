@@ -47,7 +47,12 @@
   );
 
   --font-sans: "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root:lang(zh) {
+  --font-sans: var(--font-zh);
 }
 
 [data-theme="dark"] {
@@ -314,32 +319,62 @@ code {
 }
 
 .lang-switch {
+  position: relative;
   display: inline-grid;
-  grid-auto-flow: column;
+  grid-template-columns: repeat(3, 30px);
   align-items: center;
+  height: 30px;
   padding: 2px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--wash);
+  flex-shrink: 0;
+}
+
+.lang-pill {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 30px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transform: translateX(calc(var(--lang-idx, 0) * 100%));
+  transition: transform 0.55s cubic-bezier(0.87, 0.05, 0.02, 0.97), background-color 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+[data-theme="dark"] .lang-pill {
+  background: #2f2f46;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.32);
 }
 
 .lang-switch button {
+  position: relative;
+  z-index: 1;
+  width: 30px;
+  height: 24px;
   border: none;
   background: transparent;
-  padding: 4px 8px;
+  padding: 0;
   border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--ink-dim);
   cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition: color 0.25s ease;
 }
 
 .lang-switch button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--pill-ink);
+  background: transparent;
+  color: var(--ink);
 }
 
 .theme-toggle {
@@ -1111,13 +1146,17 @@ code {
 .btn-replay,
 .btn-copy,
 .btn-trigger-full {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 30px;
   padding: 0 14px;
   border-radius: 999px;
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
+  line-height: 1;
+  letter-spacing: 0.04em;
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
@@ -2038,9 +2077,23 @@ code {
     font-size: 12px;
   }
 
+  .lang-switch {
+    grid-template-columns: 30px;
+    height: 28px;
+  }
+
+  .lang-pill {
+    display: none;
+  }
+
   .lang-switch button {
-    padding: 3px 5px;
+    height: 22px;
+    padding: 0;
     font-size: 10px;
+  }
+
+  .lang-switch button[aria-pressed="false"] {
+    display: none;
   }
 
   .theme-toggle {

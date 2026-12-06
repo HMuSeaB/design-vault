@@ -286,12 +286,23 @@
       return dict[def] ? def : Object.keys(dict)[0];
     }
 
+    if (containerEl && !containerEl.querySelector(".yui-lang-pill")) {
+      const pill = document.createElement("span");
+      pill.className = "yui-lang-pill";
+      pill.setAttribute("aria-hidden", "true");
+      containerEl.insertBefore(pill, containerEl.firstChild);
+    }
+
+    const order = Object.keys(dict);
+
     function apply(lang) {
       const table = dict[lang];
       if (!table) return;
       document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
       try { localStorage.setItem(storageKey, lang); } catch (_) {}
       if (containerEl) {
+        const idx = order.indexOf(lang);
+        if (idx >= 0) containerEl.style.setProperty("--lang-idx", String(idx));
         containerEl.querySelectorAll("[data-lang]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === lang));
         });
@@ -303,13 +314,19 @@
       if (typeof opts.onChange === "function") opts.onChange(lang, table);
     }
 
-    apply(resolveLang());
+    let current = resolveLang();
+    apply(current);
     if (!containerEl) return function noop() {};
 
     const onClick = function (e) {
       const btn = e.target.closest && e.target.closest("[data-lang]");
       if (!btn) return;
-      apply(btn.getAttribute("data-lang"));
+      const compact = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(max-width: 768px)").matches;
+      const next = compact && order.length
+        ? order[(order.indexOf(current) + 1) % order.length]
+        : btn.getAttribute("data-lang");
+      current = next;
+      apply(next);
     };
     containerEl.addEventListener("click", onClick);
     return function destroy() {
