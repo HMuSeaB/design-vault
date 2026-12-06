@@ -47,3 +47,6 @@ yu1dot-motion-index	A	light	layout	square previews in an 820 column, dark pill l
 yu1dot-tips-grid	A	light	layout	tutorial grid, bare square demos, caption underneath in heavy grey	yui. @yu1dot, yui540.com/css-animation-ch (measured)	Layout
 yu1dot-archive-list	B	light	layout	single 720 column, one wide video per entry, date above title	yui. @yu1dot, yui540.com/stream-archives (measured)	Layout
 yu1dot-banner-wall	B	light	layout	wall of clickable 1200x630 banners, tight 16px gutters	yui. @yu1dot, yui540.com/hitokoto-banner (measured)	Layout
+yu1dot-pill-title	A	light	layout	transparent word, a pill sweeping behind it, hairlines drawing in	yui. @yu1dot, yui540.com logo block (measured)	Layout
+yu1dot-link-list	B	light	layout	1200:630 link cards, source label instead of tags, squash-pop title	yui. @yu1dot, yui540.com oss and blog (measured)	Layout
+yu1dot-title-reveals	S	light	technique	four section-title reveals measured side by side	yui. @yu1dot, yui540.com (measured)	Layout

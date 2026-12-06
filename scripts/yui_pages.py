@@ -41,6 +41,7 @@ CSS = """<style>
 /* ---- shared frame -------------------------------------------------- */
 .yui { --ink: __INK__; --wash: __WASH__; --sub: __SUB__; --pill: __PILL__;
   --line: __LINE__; --faint: __FAINT__; --skel: __SKEL__;
+  --ease-out: cubic-bezier(.91, .02, .12, .99);
   color: var(--ink); font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif; }
 .yui *, .yui *::before, .yui *::after { box-sizing: border-box; }
 .yui-frame { max-width: 820px; margin: 0 auto; background: #FFFFFF; }
@@ -59,6 +60,81 @@ CSS = """<style>
     linear-gradient(135deg, var(--a), var(--b));
   background-size: auto, 100% 100%;
 }
+
+/* ---- pill title (the LOGO register) -------------------------------- */
+.yt-pill { position: relative; display: grid; grid-auto-flow: column; justify-content: center;
+  column-gap: .4em; width: fit-content; margin: 0 auto; padding: 0 .2em;
+  font-size: 50px; font-weight: 300; line-height: 1.45; color: transparent; }
+.yt-pill span { display: block; }
+.yt-pill-bar { position: absolute; top: 12%; bottom: 12%; left: 0; right: 0;
+  border-radius: 999px; overflow: hidden; }
+.yt-pill-bar::after { content: ""; position: absolute; inset: 0; background: var(--ink);
+  border-radius: 999px; transform: translateX(-101%); }
+.yui.io-visible .yt-pill-bar::after { animation: yt-sweep .3s cubic-bezier(0, .26, .12, .99) both,
+  yt-exit .4s cubic-bezier(.91, .02, .12, .99) .3s forwards; }
+@keyframes yt-sweep { from { transform: translateX(-101%); } to { transform: translateX(0); } }
+@keyframes yt-exit { from { transform: translateX(0); } to { transform: translateX(101%); } }
+.yui.io-visible .yt-pill span { animation: yt-ink .05s ease-in-out .3s both; }
+@keyframes yt-ink { from { color: transparent; } to { color: var(--ink); } }
+.yt-bars { position: absolute; top: 50%; right: 0; width: 25px; display: grid; row-gap: 20px;
+  transform: translate(150%, -50%); }
+.yt-bars i { display: block; position: relative; height: 5px; border-radius: 999px; overflow: hidden; }
+.yt-bars i:first-child { transform: rotate(-15deg); }
+.yt-bars i:last-child { transform: rotate(15deg); }
+.yt-bars i::after { content: ""; position: absolute; inset: 0; background: var(--ink);
+  transform: translateX(-101%); }
+.yui.io-visible .yt-bars i::after { animation: yt-sweep .4s cubic-bezier(0, .26, .12, .99) .5s both; }
+.yt-sub { display: grid; grid-auto-flow: column; justify-content: center; column-gap: .4em;
+  width: fit-content; margin: 8px auto 0; font-size: 12px; font-weight: 300; letter-spacing: .4em;
+  color: var(--sub); clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+.yui.io-visible .yt-sub { animation: yui-wipe .9s var(--ease-out) .2s both; }
+
+/* ---- squash-pop title (the OSS / BLOG register) -------------------- */
+.ys-pop { display: grid; grid-auto-flow: column; justify-content: center; column-gap: .4em;
+  margin: 0; font-size: 50px; font-weight: 300; line-height: 1.45; }
+.ys-pop span { display: inline-block; transform-origin: bottom center; opacity: 0; }
+.yui.io-visible .ys-pop span { animation: ys-squash .8s ease-in-out both; }
+.yui.io-visible .ys-pop span:nth-child(1) { animation-delay: 0s; }
+.yui.io-visible .ys-pop span:nth-child(2) { animation-delay: .05s; }
+.yui.io-visible .ys-pop span:nth-child(3) { animation-delay: .1s; }
+.yui.io-visible .ys-pop span:nth-child(4) { animation-delay: .15s; }
+@keyframes ys-squash {
+  0% { opacity: 0; transform: scale(1, 1); }
+  40% { opacity: 1; transform: scale(1.5, .7); }
+  50%, to { opacity: 1; }
+  60% { transform: scale(.8, 1.4); }
+  80% { transform: scale(1.3, .7); }
+  100% { transform: scale(1, 1); }
+}
+
+/* ---- the four reveals, side by side -------------------------------- */
+.yr-row { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center;
+  padding: 28px 0; border-top: 1px solid var(--line); }
+.yr-row:last-child { border-bottom: 1px solid var(--line); }
+.yr-name { font-size: 12px; font-weight: 700; letter-spacing: .06em; }
+.yr-note { margin: 4px 0 0; font-size: 11px; font-weight: 400; line-height: 1.6; color: var(--faint);
+  font-family: ui-monospace, monospace; }
+.yr-stage { display: grid; place-items: center; min-height: 92px; overflow: hidden; }
+
+.yw-wipe { position: relative; width: fit-content; }
+.yw-wipe h4 { margin: 0; font-size: 44px; font-weight: 300; letter-spacing: .4em; padding-left: .4em;
+  line-height: 1.45; white-space: nowrap; clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+.yw-wipe h4.front { position: relative; background: var(--ink); color: #FFFFFF; }
+.yw-wipe h4.back { position: absolute; top: -1px; left: 0; background: #FFFFFF; color: var(--ink);
+  padding-top: 1px; padding-bottom: 1px; }
+.yui.io-visible .yw-wipe h4.front { animation: yui-wipe .7s cubic-bezier(1, .02, 0, .97) both,
+  yr-fade .1s ease-out 1.2s forwards; }
+.yui.io-visible .yw-wipe h4.back { animation: yui-wipe .7s cubic-bezier(1, .02, 0, .97) .5s both; }
+@keyframes yr-fade { from { opacity: 1; } to { opacity: 0; } }
+
+.yw-roll { display: grid; grid-auto-flow: column; font-size: 44px; font-weight: 300; line-height: 1.45; }
+.yw-roll span { display: block; overflow: hidden; }
+.yw-roll i { display: block; font-style: normal; transform: translateY(101%); }
+.yui.io-visible .yw-roll i { animation: yr-rise .9s var(--ease-out) var(--d) both; }
+@keyframes yr-rise { from { transform: translateY(101%); } to { transform: translateY(0); } }
+
+.yr-pill-wrap { position: relative; }
+.yr-pill-wrap .yt-pill { font-size: 44px; }
 
 /* ---- shell --------------------------------------------------------- */
 .yp-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center;
@@ -124,12 +200,13 @@ CSS = """<style>
   background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0)); }
 .yc-meta b { font-size: 18px; font-weight: 700; letter-spacing: .02em; line-height: 1.4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yc-meta span { font-size: 12px; font-weight: 400; letter-spacing: .02em; }
+.yc-meta span { display: block; font-size: 12px; font-weight: 400; letter-spacing: .02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .yc-meta i { font-style: normal; font-weight: 700; margin-right: 8px; }
 .yc-dot { position: absolute; right: 8px; bottom: 8px; z-index: 2; display: grid; place-items: center;
   width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .9);
   color: var(--ink); font-size: 12px; }
-.yc-label { margin: 8px 0 0; font-size: 12px; font-weight: 400; color: var(--faint); }
+.yc-label { margin: 8px 0 32px; font-size: 12px; font-weight: 400; color: var(--faint); }
 
 /* ---- index / tips / list / wall ------------------------------------ */
 .yi-notice { max-width: 440px; margin: 0; padding: 20px 24px; background: var(--wash);
@@ -170,7 +247,16 @@ CSS = """<style>
   .yw-wall { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .yui-h2, .yp-title, .yp-bubble { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  /* every reveal must land on its resting state, not on its starting state */
+  .yui-h2, .yp-title, .yp-bubble, .yt-sub { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  .yt-pill, .yt-pill span { color: var(--ink) !important; }
+  .yt-pill span { animation: none !important; }
+  .yt-pill-bar, .yt-bars { display: none; }
+  .ys-pop span { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .yw-wipe h4 { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  .yw-wipe h4.back { display: none; }
+  .yw-roll i { animation: none !important; transform: none !important; }
+  .yc-img { transition: none; }
 }
 </style>"""
 
@@ -336,6 +422,94 @@ def wall(tok):
     return _css(tok) + body
 
 
+def pill(tok):
+    letters = "".join(f"<span>{c}</span>" for c in "LOGO")
+    cards = "".join(
+        f'<a class="yc-card is-og" href="#" style="--a:{DEMO_PAIRS[i][0]};--b:{DEMO_PAIRS[i][1]}">'
+        f'<span class="yc-img"></span>'
+        f'<span class="yc-meta"><b>Mark {i + 1:02d}</b><span>2026</span></span>'
+        f'<span class="yc-dot">&nearr;</span></a>'
+        for i in range(3))
+    body = f"""
+<div class="yui" data-io>
+  <div class="yui-frame">
+    <div class="yt-pill">
+      <div class="yt-pill-bar"></div>
+      {letters}
+      <div class="yt-bars"><i></i><i></i></div>
+    </div>
+    <p class="yt-sub"><span>ロ</span><span>ゴ</span><span>デ</span><span>ザ</span><span>イ</span><span>ン</span></p>
+    <div class="yc-grid">{cards}</div>
+    <p class="yc-label">The word is transparent; a pill sweeps behind it, then the letters turn ink.</p>
+  </div>
+</div>"""
+    return _css(tok) + body
+
+
+def links(tok):
+    rows = [("css-animations", "Code for every clip on this site", 0),
+            ("reanimated-css-animations", "The same set, rebuilt with Reanimated", 1),
+            ("comimi", "A web manga viewer library", 2)]
+    cards = "".join(
+        f'<a class="yc-card is-og" href="#" style="--a:{DEMO_PAIRS[i][0]};--b:{DEMO_PAIRS[i][1]}">'
+        f'<span class="yc-img"></span>'
+        f'<span class="yc-meta"><b>{title}</b><span>{label}</span></span>'
+        f'<span class="yc-dot">&nearr;</span></a>'
+        for title, label, i in rows)
+    body = f"""
+<div class="yui" data-io>
+  <div class="yui-frame">
+    <p class="yui-eyebrow">Open source</p>
+    <h4 class="ys-pop"><span>O</span><span>S</span><span>S</span></h4>
+    <div class="yc-grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">{cards}</div>
+    <p class="yc-label">One ratio, three tags replaced by a source label, one link dot.</p>
+  </div>
+</div>"""
+    return _css(tok) + body
+
+
+def reveals(tok):
+    def wipe():
+        return ('<div class="yw-wipe"><h4 class="front">WEB SITE</h4>'
+                '<h4 class="back" aria-hidden="true">WEB SITE</h4></div>')
+
+    def roll():
+        cells = "".join(f'<span><i style="--d:{(i * 50)}ms">{c}</i></span>' for i, c in enumerate("MOTION"))
+        return f'<div class="yw-roll">{cells}</div>'
+
+    def pop():
+        cells = "".join(f"<span>{c}</span>"
+                        for c in ["L", "O", "G", "O"])
+        return f'<h4 class="ys-pop">{cells}</h4>'
+
+    def pillt():
+        return ('<div class="yr-pill-wrap"><div class="yt-pill">'
+                '<div class="yt-pill-bar"></div>'
+                + "".join(f"<span>{c}</span>" for c in "LOGO")
+                + '<div class="yt-bars"><i></i><i></i></div></div></div>')
+
+    rows = [
+        ("WIPE", "0.7s cb(1,.02,0,.97)<br>layer 2 at +0.5s<br>plate fades at 1.2s", wipe()),
+        ("LETTER ROLL", "0.9s cb(.91,.02,.12,.99)<br>50ms stagger<br>101% → 0", roll()),
+        ("SQUASH POP", "0.8s ease-in-out<br>40/60/80% = 1.5x.7 / .8x1.4 / 1.3x.7<br>per-letter 50ms", pop()),
+        ("PILL WIPE", "0.3s in cb(0,.26,.12,.99)<br>0.4s out cb(.91,.02,.12,.99)<br>letters ink at 0.3s", pillt()),
+    ]
+    body = "".join(
+        f'<div class="yr-row"><div><p class="yr-name">{name}</p>'
+        f'<p class="yr-note">{note}</p></div><div class="yr-stage">{inner}</div></div>'
+        for name, note, inner in rows)
+    out = f"""
+<div class="yui" data-io>
+  <div class="yui-frame">
+    <p class="yui-eyebrow">Section titles</p>
+    <h3 class="yui-h2">Four reveals</h3>
+    {body}
+    <p class="yc-label">Same grey, same weight 300, same 0.4em tracking. Only the entrance differs.</p>
+  </div>
+</div>"""
+    return _css(tok) + out
+
+
 YUI_PAGES = {
     "yu1dot-page-shell": shell,
     "yu1dot-card-grid": cards,
@@ -343,4 +517,7 @@ YUI_PAGES = {
     "yu1dot-tips-grid": grid,
     "yu1dot-archive-list": listing,
     "yu1dot-banner-wall": wall,
+    "yu1dot-pill-title": pill,
+    "yu1dot-link-list": links,
+    "yu1dot-title-reveals": reveals,
 }

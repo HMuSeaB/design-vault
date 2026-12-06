@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 48 styles in 7 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (24), yu1dot page layouts (6), Sakuga (1), and stringers (8). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
+- 51 styles in 7 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (24), yu1dot page layouts (9), Sakuga (1), and stringers (8). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, and 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 42 demos in total); its 24-post author collection is kept as an archive index only, not a pickable style.
 - Tier means: S is a best starting point, A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -98,7 +98,7 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | dust-slant | race-day poster over a black timing board |
 | daybreak-collage | quiet white room, bright little posters, dawn gradient |
 
-### yu1dot page layouts (6)
+### yu1dot page layouts (9)
 
 Whole-page registers, measured off the author's portfolio rather than a single post. These carry a page's structure, not a control set: each one ships a preview of its own geometry instead of the shared component demo.
 
@@ -110,6 +110,9 @@ Whole-page registers, measured off the author's portfolio rather than a single p
 | yu1dot-tips-grid | bare square demos, caption underneath in heavy grey |
 | yu1dot-archive-list | single 720 column, one wide frame per entry |
 | yu1dot-banner-wall | clickable 1200:630 banners, tight 16px gutters |
+| yu1dot-pill-title | transparent word, a pill sweeping behind it, hairlines drawing in |
+| yu1dot-link-list | 1200:630 link cards, source label instead of tags, squash-pop title |
+| yu1dot-title-reveals | four section-title reveals measured side by side (technique) |
 
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
@@ -117,11 +120,11 @@ Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot 
 
 The gallery is the live demo site: https://hmuseab.github.io/design-vault/
 
-Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked from its gallery card. Each demo shows the same component set (nav, hero, buttons, toggle, text input, cards, pills, footer) styled from that style's own `DESIGN.md` tokens, so styles can be compared side by side. The six `layout` styles are the exception: their demo is a preview of their own page geometry - bar, hero, grids, pager, list, wall - because a shared button set says nothing about a page register. Gradient styles use their gradient as the hero; motion styles get an elastic press; the archive (`yu1dot-collection`) has no demo page.
+Every pickable style has a live demo page at `gallery/demo/<slug>.html`, linked from its gallery card. Each demo shows the same component set (nav, hero, buttons, toggle, text input, cards, pills, footer) styled from that style's own `DESIGN.md` tokens, so styles can be compared side by side. The nine `layout` styles are the exception: their demo is a preview of their own page geometry - bar, hero, grids, pager, list, wall - because a shared button set says nothing about a page register. Gradient styles use their gradient as the hero; motion styles get an elastic press; the archive (`yu1dot-collection`) has no demo page.
 
 The shell itself follows one measured design language, written down in `gallery/README.md` so it can be reused or reverted.
 
-Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The six layout previews live in `scripts/yui_pages.py`, written by hand from values measured in a browser, and are picked up automatically by the generator. PyYAML is required (`pip install pyyaml`); on Windows run it as `py -3.12 scripts/generate_demos.py`. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
+Demos are generated, not hand-written: run `python3 scripts/generate_demos.py` after adding or changing a style, then push. The generator reads `styles/index.tsv` plus each `DESIGN.md` front matter and writes self-contained HTML files (inline CSS/JS only, no external assets). The 12 yu1dot-repo-* demo pages port the author's real HTML/CSS from yui540/css-animations (MIT) via `scripts/port_repo_demos.py`, which writes `scripts/repo_demos.py`; re-run the port script if the repo changes. The sakuga-set demo page ports the author's real JS from finktheartist/sakuga-vfx (MIT) via `scripts/port_sakuga.py`, which writes `scripts/sakuga_controls.py`; re-run the port script if the repo changes. The nine layout previews live in `scripts/yui_pages.py`, written by hand from values measured in a browser, and are picked up automatically by the generator. PyYAML is required (`pip install pyyaml`); on Windows run it as `py -3.12 scripts/generate_demos.py`. The walking-cat-2 demo uses emoji for its flower and leaves because the author's PNG assets are not copied into the vault.
 
 See `CONTRIBUTING.md`. Short version: paste the X link, extract tokens only (colours, type, spacing, radii, rules), credit the author and link the source, do not copy the source image into the repo, and add one row to `styles/index.tsv` plus one `styles/<slug>/DESIGN.md`.
 

@@ -5738,7 +5738,8 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         signature = _sig_wrap(title, note, inner, tok, grid=True)
     # Adjustable params, directly under the signature stage.
     signature = signature + _sig_params(PARAMS.get(slug, []), tok)
-    if signature and kind == "layout":
+    standalone = bool(fm.get("standalone")) or kind == "layout"
+    if signature and standalone:
         # a page-register style is its own demo; the generic component set
         # would only bury it.
         components_heading = ""
@@ -5797,7 +5798,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         prompt_json=__import__("json").dumps(
             prompt_text(name, slug, token_values)),
     )
-    if kind == "layout":
+    if standalone:
         # drop the generic hero / controls / cards block, keep the token list
         page = re.sub(r"<!--GEN-START-->.*?<!--GEN-END-->", "", page, flags=re.S)
     # Primitives, injected once per page into the template <style>.

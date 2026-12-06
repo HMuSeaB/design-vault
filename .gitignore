@@ -1,0 +1,13 @@
+# Working notes and agent memory stay local: the reference file contains
+# account details and is not part of the published vault.
+.workbuddy/
+Design-Vault-参考文献.md
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -528,6 +528,17 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-wall::before { content: ""; position: absolute; left: 4px; top: 8px; width: 16px; height: 11px; background: #111;
   box-shadow: 20px 0 0 rgba(17,17,17,.5), 0 15px 0 rgba(17,17,17,.5), 20px 15px 0 #111; }
 
+.mini-pill::before { content: ""; position: absolute; left: 5px; top: 15px; width: 30px; height: 13px; border-radius: 999px; background: #111; }
+.mini-pill::after { content: ""; position: absolute; right: 8px; top: 13px; width: 10px; height: 2px; background: #111;
+  transform: rotate(-15deg); box-shadow: 0 6px 0 #111; }
+
+.mini-links::before { content: ""; position: absolute; left: 4px; right: 4px; top: 13px; height: 16px; border-radius: 3px;
+  background: linear-gradient(160deg, #ededed, #9a9a9a); }
+.mini-links::after { content: ""; position: absolute; right: 8px; bottom: 9px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+
+.mini-titles::before { content: ""; position: absolute; left: 6px; top: 9px; width: 27px; height: 3px; background: #111;
+  box-shadow: 0 7px 0 #666, 0 14px 0 #aaa, 0 21px 0 #ddd; }
+
 .mini-paper::before, .mini-paper::after { content: ""; position: absolute; width: 18px; height: 22px; border-radius: 2px; }
 .mini-paper::before { left: 10px; top: 12px; background: #FBF7EA; border: 1px solid #D9D2BD; transform: rotate(-7deg); }
 .mini-paper::after { left: 15px; top: 10px; background: #FFFDF6; border: 1px solid #D9D2BD; transform: rotate(5deg); }
@@ -575,7 +586,7 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble">48 套，点一下试试</p>
+        <p class="bubble">51 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -603,14 +614,14 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
             </a>
           </div>
           <div class="shortcuts">
-            <a class="shortcut" href="#g-Layout"><b>版式 6 套</b><span>整页骨架</span></a>
+            <a class="shortcut" href="#g-Layout"><b>版式 9 套</b><span>整页骨架</span></a>
             <a class="shortcut" href="#g-Style"><b>风格 8 套</b><span>iOS 界面</span></a>
           </div>
         </div>
 
         <dl class="spec">
-          <div class="spec-row"><dt>收录</dt><dd>48 套风格，7 组</dd></div>
-          <div class="spec-row"><dt>演示页</dt><dd>47 个，同一套组件比对着看</dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>51 套风格，7 组</dd></div>
+          <div class="spec-row"><dt>演示页</dt><dd>50 个，同一套组件比对着看</dd></div>
           <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
           <div class="spec-row"><dt>版式</dt><dd>参考 yui540.com，代码自写<small> · 未转载</small></dd></div>
@@ -700,6 +711,9 @@ const STYLES = [
   { slug: "yu1dot-tips-grid", group: "Layout", name: "Tips Grid", tier: "A", kind: "layout · grid", mood: "bare square demos, caption underneath in heavy grey", stops: ["#FFFFFF", "#EEEEEE", "#666666"] },
   { slug: "yu1dot-archive-list", group: "Layout", name: "Archive List", tier: "B", kind: "layout · list", mood: "single 720 column, one wide frame per entry", stops: ["#FFFFFF", "#F9F9F9", "#666666"] },
   { slug: "yu1dot-banner-wall", group: "Layout", name: "Banner Wall", tier: "B", kind: "layout · wall", mood: "clickable 1200:630 banners, tight 16px gutters", stops: ["#FAFAFA", "#E6E6E6", "#555555"] },
+  { slug: "yu1dot-pill-title", group: "Layout", name: "Pill Title", tier: "A", kind: "layout · title", mood: "transparent word, a pill sweeping behind it", stops: ["#FFFFFF", "#F5F5F5", "#333333"] },
+  { slug: "yu1dot-link-list", group: "Layout", name: "Link List", tier: "B", kind: "layout · links", mood: "1200:630 link cards, a source label instead of tags", stops: ["#F9F9F9", "#EDEDED", "#333333"] },
+  { slug: "yu1dot-title-reveals", group: "Layout", name: "Title Reveals", tier: "S", kind: "technique · 4 titles", mood: "wipe, roll, squash pop and pill wipe side by side", stops: ["#FFFFFF", "#EEEEEE", "#666666"] },
   { slug: "yu1dot-collection", group: "Archive", name: "yu1dot Collection", tier: "C", kind: "archive", mood: "24 posts, 2026-10-30 to 2026-12-05, index only", stops: ["#FFFFFF", "#F3F3F3", "#111111"], archive: true },
   { slug: "sakuga-set", group: "Anime", name: "Sakuga Set", tier: "S", kind: "motion · 11 controls", mood: "squash, splash and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"] },
   { slug: "candy-wheel", group: "Style", name: "Candy Wheel", tier: "B", kind: "ios style", mood: "candy plastic player, click-wheel shell", stops: ["#08A8E0", "#C01868", "#F5D442"] },
@@ -770,7 +784,10 @@ const MINI = {
   "yu1dot-motion-index": "mini-squares",
   "yu1dot-tips-grid": "mini-tips",
   "yu1dot-archive-list": "mini-list",
-  "yu1dot-banner-wall": "mini-wall"
+  "yu1dot-banner-wall": "mini-wall",
+  "yu1dot-pill-title": "mini-pill",
+  "yu1dot-link-list": "mini-links",
+  "yu1dot-title-reveals": "mini-titles"
 };
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
@@ -779,7 +796,10 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 /* ---------- hero mosaic ---------- */
 (function mosaic() {
   const host = document.getElementById("mosaic");
-  STYLES.forEach((s, i) => {
+  const CELLS = 48;
+  const picked2 = [];
+  for (let i = 0; i < CELLS; i++) picked2.push(STYLES[Math.floor(i * STYLES.length / CELLS)]);
+  picked2.forEach((s, i) => {
     const t = document.createElement("a");
     t.className = "tile";
     t.style.setProperty("--i", i);
