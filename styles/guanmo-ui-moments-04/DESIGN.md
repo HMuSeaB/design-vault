@@ -82,6 +82,8 @@ The author's line: when physics meets minimal aesthetics, every click has life. 
 | 34 | Flip Coin | a coin flipping in the air |
 | 35 | Radial Menu | a menu blooming radially |
 | 36 | Dot Revolve | a dot revolving around a ring |
+Live in the demo (gallery/demo/guanmo-ui-moments-04.html): Download Ring, Paper Plane, Swipe Confirm, Bookmark, Checklist, Elastic String, Domino Row, Jelly Cube, Odometer, Radial Menu, Snap Grid, Rocker Switch — ported from the author's own repo (guanmo-ai/ui-moments, MIT), except Bookmark, which is a video-frame approximation. Gooey Tab Bar, Card Fan, Worm Dots, and Dot Revolve have no implementation in the author's public repo and are not in the demo.
+
 
 ## 4. Colour Palette and Roles
 

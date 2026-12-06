@@ -18,15 +18,21 @@
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .btn-primary { background: #9E8567; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
-  .btn:active { transform: scale(0.92); }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
   .sig-hero { text-align: center; }
   .sig-hero h2 { font-size: 28px; }
-  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
   .sig-hero .sig-emoji { font-size: 72px; }
   .sig-hero .sig-creature { width: 160px; font-size: 15px; }
@@ -48,7 +54,7 @@
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
-  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .switch input:checked + .track { background: #9E8567; }
   .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -69,26 +75,24 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="../index.html">Design Vault</a>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>yu1dot Character UI</span>
     <span class="spacer"></span>
     <a href="../index.html">Gallery</a>
-    <a href="../../styles/yu1dot-character-ui/DESIGN.md">DESIGN.md</a>
-    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
   <section class="sig-hero">
     <h2>Signature: the character is the control</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">The cat is the progress knob: it slides along the track and says how far it got. The stamp lands with a squash.</p>
-    <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+    <div class="sig-stage" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
 .sig-progress { position: relative; height: 12px; border-radius: 9999px; background: #D9D9D9; margin: 40px 8px 8px; }
-.sig-progress .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 9999px; background: #9E8567; transition: width .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.sig-progress .sig-cat { position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; line-height: 1; transition: left .35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-progress .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: #9E8567; transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.sig-progress .sig-cat { position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; line-height: 1; transition: left .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-bubble { text-align: center; font-size: 14px; color: #111111; margin: 8px 0 16px; }
 .sig-stamp-btn { display: block; margin: 0 auto; padding: 10px 20px; border-radius: 9999px; border: none; background: #111111; color: #FFFFFF; font-weight: 700; cursor: pointer; }
 .sig-stamp-btn:active { transform: scale(0.92); }
-.sig-stamp { text-align: center; font-size: 44px; margin-top: 12px; opacity: 0; }
-.sig-stamp.show { opacity: 1; animation: sig-stamp-in .3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.sig-stamp { text-align: center; font-size: 44px; margin-top: 12px; opacity: 0; transform-origin: center; }
+.sig-stamp.show { opacity: 1; animation: sig-stamp-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 @keyframes sig-stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .sig-stamp-word { text-align: center; font-size: 13px; color: #9A9A9A; }
 </style>
@@ -108,7 +112,7 @@
   var bubble = document.getElementById('sig-prog-bubble');
   document.getElementById('sig-prog-next').addEventListener('pointerdown', function () {
     p = Math.min(100, p + 25);
-    fill.style.width = p + '%';
+    fill.style.transform = 'scaleX(' + (p / 100) + ')';
     cat.style.left = p + '%';
     bubble.textContent = p >= 100 ? 'できた！' : '読み込み中… ' + p + '%';
   });
@@ -119,12 +123,19 @@
     s.classList.add('show');
     document.getElementById('sig-stamp-word').textContent = 'だら〜ん';
   });
+  // Finding 3: auto-play on load, staggered like his timelines —
+  // the cat walks the track by itself, the stamp lands at 1.1s.
+  [400, 700, 1000, 1100].forEach(function (ms) {
+    setTimeout(function () { document.getElementById('sig-prog-next').dispatchEvent(new Event('pointerdown')); }, ms);
+  });
+  setTimeout(function () { document.getElementById('sig-stamp-btn').dispatchEvent(new Event('pointerdown')); }, 1100);
 })();
 </script></div>
   </section>
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
+  <details><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>yu1dot Character UI</h1>
     <p>warm brown, chibi girl and cat inside the controls</p>
@@ -170,9 +181,11 @@
       <p>Tokens come from <code>styles/yu1dot-character-ui/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
   </section>
+  </details>
 
   <footer>
-    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-character-ui/DESIGN.md">DESIGN.md</a></p>
     <p>Source: <a href="https://x.com/yu1dot/status/2123969712036196696">https://x.com/yu1dot/status/2123969712036196696</a> &mdash; yui. / ゆいどっと (@yu1dot) X post 2026-11-21, https://x.com/yu1dot/status/2123969712036196696 - &#x27;UIにキャラクターを取り入れると生きてる感じ出て好き。&#x27; (I like how putting a character into a UI makes it feel alive), 0:20 video. Portfolio: https://yuidot.net . Practice repo: https://github.com/yui540/css-animations</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>

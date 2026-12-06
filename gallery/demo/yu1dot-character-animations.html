@@ -18,15 +18,21 @@
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .btn-primary { background: #F37B49; color: #111111; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
-  .btn:active { transform: scale(0.92); }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
   .sig-hero { text-align: center; }
   .sig-hero h2 { font-size: 28px; }
-  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
   .sig-hero .sig-emoji { font-size: 72px; }
   .sig-hero .sig-creature { width: 160px; font-size: 15px; }
@@ -48,7 +54,7 @@
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
-  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .switch input:checked + .track { background: #F37B49; }
   .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -69,21 +75,38 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="../index.html">Design Vault</a>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>yu1dot Character Animations</span>
     <span class="spacer"></span>
     <a href="../index.html">Gallery</a>
-    <a href="../../styles/yu1dot-character-animations/DESIGN.md">DESIGN.md</a>
-    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
   <section class="sig-hero">
     <h2>Signature: the creatures, dancing</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Fish, shrimp, headphones, a sliding block, and a jellyfish — each on the keyframes quoted in the post. The jellyfish is listed only as described in the collection; no detail is invented for it.</p>
-    <div style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
-.sig-stage { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
-.sig-creature { width: 120px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px 4px; cursor: pointer; }
-.sig-creature .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Five posts, five code posters: a bright field, a code window showing the exact CSS, and a Twemoji creature dancing to it. The jellyfish is listed only as described in the collection; no detail is invented for it.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-posters { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; }
+.sig-poster-card { border-radius: 24px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; animation: sig-cell-in 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
+.sig-poster-card:nth-child(1) { animation-delay: 0.4s; }
+.sig-poster-card:nth-child(2) { animation-delay: 0.55s; }
+.sig-poster-card:nth-child(3) { animation-delay: 0.7s; }
+.sig-poster-card:nth-child(4) { animation-delay: 0.85s; }
+.sig-poster-card:nth-child(5) { animation-delay: 1s; }
+.sig-codewin { background: #FFFFFF; border-radius: 12px; margin: 16px 16px 0; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.12); text-align: left; }
+.sig-codewin.dark { background: #1A1A1A; }
+.sig-codewin .sig-bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px 6px; }
+.sig-codewin .sig-bar i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.sig-codewin .sig-bar i:nth-child(1) { background: #FF5F57; }
+.sig-codewin .sig-bar i:nth-child(2) { background: #FEBC2E; }
+.sig-codewin .sig-bar i:nth-child(3) { background: #28C840; }
+.sig-codewin .sig-bar span { margin-left: 6px; font-size: 12px; font-weight: 700; color: #111111; }
+.sig-codewin.dark .sig-bar span { color: #FFFFFF; }
+.sig-codewin pre { margin: 0; padding: 2px 14px 12px; font-family: ui-monospace, monospace; font-size: 11px; line-height: 1.55; color: #111111; white-space: pre-wrap; }
+.sig-codewin.dark pre { color: #FFFFFF; }
+.sig-creature-stage { flex: 1; min-height: 110px; display: flex; align-items: center; justify-content: center; }
+.sig-creature-stage .sig-emoji { font-size: 44px; display: inline-block; line-height: 1.2; }
+.sig-poster-cap { font-size: 12px; color: rgba(0,0,0,.55); text-align: center; padding: 0 12px 12px; }
+.sig-poster-cap.light { color: rgba(255,255,255,.75); }
 .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
 @keyframes sig-flop { from, to { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-25px) rotate(0deg) scale(0.98, 1.00); } 60% { transform: translateY(0) rotate(0deg) scale(1.1, 0.95); } 80% { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } }
 .sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
@@ -102,25 +125,75 @@
    the April original tilts only -14deg to -18deg and settles at
    0deg, so the rotation stops below are the post's own. */
 @keyframes sig-gag-in { 0% { translate: 200% 0; rotate: 0deg; } 42% { translate: 0 0; rotate: -140deg; } 58% { translate: 0 0; rotate: -12deg; } 66% { translate: 0 0; rotate: -11deg; } 71%, 100% { translate: 0 0; rotate: -10deg; } }
-.sig-jelly { animation: sig-float 2s ease-in-out infinite; }
+.sig-jelly { animation: sig-float 2s cubic-bezier(0.64, 0.08, 1, 0.97) infinite; }
 @keyframes sig-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.sig-screech { font-size: 15px; font-weight: 700; color: #FFFFFF; margin-left: 12px; }
 </style>
-<div class="sig-stage">
-  <div class="sig-creature"><span class="sig-emoji sig-fish">🐟</span><br>Fish flopping — 0.6s flop</div>
-  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🦐</span></span><br>Shrimp dance — jump + rotate</div>
-  <div class="sig-creature"><span class="sig-emoji sig-dance"><span>🎧</span></span><br>Shrimp rhythm — same dance, headphones</div>
-  <div class="sig-creature"><span class="sig-gag"></span><br>Cycling gag — slides in, tips over, キキーッ</div>
-  <div class="sig-creature"><span class="sig-emoji sig-jelly">🪼</span><br>Jellyfish floating</div>
+<div class="sig-posters">
+  <div class="sig-poster-card" style="background: #F8E50D;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>魚ピチピチ.css</span></div><pre>.fish {
+  transform-origin: bottom;
+  animation: flopping
+    0.6s ease-in-out both;
+}</pre></div>
+    <div class="sig-creature-stage"><span class="sig-emoji sig-fish">🐟</span></div>
+    <div class="sig-poster-cap">Fish flopping — tap to replay the flop</div>
+  </div>
+  <div class="sig-poster-card" style="background: #F8E50D;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>海老ダンス.css</span></div><pre>.wrapper {
+  animation: rotate 1.3s
+    ease-in-out 0.1s both;
+}
+.inner {
+  animation: jump 0.7s
+    ease-in-out both;
+}</pre></div>
+    <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🦐</span></span></div>
+    <div class="sig-poster-cap">Shrimp dance — jump + rotate, tap to replay</div>
+  </div>
+  <div class="sig-poster-card" style="background: #F37B49;">
+    <div class="sig-codewin dark"><div class="sig-bar"><i></i><i></i><i></i><span>Cycling gag</span></div><pre>.gag {
+  animation: brake 2.4s
+    cubic-bezier(0, .7, .6, 1);
+}</pre></div>
+    <div class="sig-creature-stage"><span class="sig-gag"></span><span class="sig-screech">キキーッ</span></div>
+    <div class="sig-poster-cap light">Cycling gag — slides in, tips over, tap to replay</div>
+  </div>
+  <div class="sig-poster-card" style="background: #EBEBEB;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Shrimp rhythm</span></div><pre>.wrapper {
+  animation: rotate 1.3s
+    ease-in-out 0.1s both;
+}
+.inner {
+  animation: jump 0.7s
+    ease-in-out both;
+}</pre></div>
+    <div class="sig-creature-stage"><span class="sig-emoji sig-dance"><span>🎧</span></span></div>
+    <div class="sig-poster-cap">Shrimp rhythm — same dance, headphones</div>
+  </div>
+  <div class="sig-poster-card" style="background: #F8E50D;">
+    <div class="sig-codewin"><div class="sig-bar"><i></i><i></i><i></i><span>Jellyfish</span></div><pre>/* listed only as described;
+   the post's media could not
+   be re-fetched — no detail
+   is invented for it. */</pre></div>
+    <div class="sig-creature-stage"><span class="sig-emoji sig-jelly">🪼</span></div>
+    <div class="sig-poster-cap">Jellyfish floating — tap to replay the float</div>
+  </div>
 </div>
-<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a creature to make it do its move again.</p>
+<p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">One dance recipe, any character: the fish flops on the 0.6s flopping keyframes, the shrimp and the headphones share the 0.7s jump and 1.3s rotate. Loops stay under 1.5s. Tap a poster to play its creature's move exactly once, then the loop resumes.</p>
 <script>
-document.querySelectorAll('.sig-creature').forEach(function (c) {
-  c.addEventListener('pointerdown', function () {
-    c.querySelectorAll('.sig-emoji, .sig-gag, .sig-emoji span').forEach(function (el) {
+document.querySelectorAll('.sig-poster-card').forEach(function (card) {
+  card.addEventListener('pointerdown', function () {
+    var targets = card.querySelectorAll('.sig-emoji, .sig-gag, .sig-emoji span');
+    targets.forEach(function (el) {
       el.style.animation = 'none';
       void el.offsetWidth;
       el.style.animation = '';
+      el.style.animationIterationCount = '1';
     });
+    setTimeout(function () {
+      targets.forEach(function (el) { el.style.animationIterationCount = ''; });
+    }, 2600);
   });
 });
 </script></div>
@@ -128,6 +201,7 @@ document.querySelectorAll('.sig-creature').forEach(function (c) {
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
+  <details><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>yu1dot Character Animations</h1>
     <p>bright yellow code posters, Twemoji creatures dancing</p>
@@ -174,9 +248,11 @@ document.querySelectorAll('.sig-creature').forEach(function (c) {
       <p>Tokens come from <code>styles/yu1dot-character-animations/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
   </section>
+  </details>
 
   <footer>
-    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-character-animations/DESIGN.md">DESIGN.md</a></p>
     <p>Source: <a href="https://x.com/yu1dot/status/2126244407276077408">https://x.com/yu1dot/status/2126244407276077408</a> &mdash; yui. / ゆいどっと (@yu1dot), 5 X posts 2026-11-06 to 2026-12-01. Fish: https://x.com/yu1dot/status/2126244407276077408 . Shrimp dance: https://x.com/yu1dot/status/2124729202083864792 . Cycling gag: https://x.com/yu1dot/status/2120333369976488029 . Shrimp rhythm: https://x.com/yu1dot/status/2118512884162646460 . Jellyfish: https://x.com/yu1dot/status/2127726925116588406 . Portfolio: https://yuidot.net . Practice repo: https://github.com/yui540/css-animations</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>

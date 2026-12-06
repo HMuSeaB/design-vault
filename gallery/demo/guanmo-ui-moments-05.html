@@ -18,15 +18,21 @@
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .btn-primary { background: #FFFFFF; color: #111111; }
   .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
-  .btn:active { transform: scale(0.92); }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
   .sig-hero { text-align: center; }
   .sig-hero h2 { font-size: 28px; }
-  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
   .sig-hero .sig-emoji { font-size: 72px; }
   .sig-hero .sig-creature { width: 160px; font-size: 15px; }
@@ -48,7 +54,7 @@
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #555555; border-radius: 9999px; transition: background .2s; cursor: pointer; }
-  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .switch input:checked + .track { background: #FFFFFF; }
   .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -69,112 +75,536 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="../index.html">Design Vault</a>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>Guanmo UI Moments 05</span>
     <span class="spacer"></span>
     <a href="../index.html">Gallery</a>
-    <a href="../../styles/guanmo-ui-moments-05/DESIGN.md">DESIGN.md</a>
-    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
   <section class="sig-hero">
-    <h2>Signature: six micro-interactions from episode 05</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Pull Cord Lamp, Magnetic Button, Eclipse, Hue Orbit, Breath Orb, and Hold to Confirm — gravity and light, small deformation, quiet surprise.</p>
-    <div style="background: #111111; color: #FFFFFF; border-radius: 8px; padding: 16px;"><style>
-.sig-mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.sig-mcell { text-align: center; font-size: 13px; color: #9A9A9A; padding: 16px 8px; }
-.sig-mcell > div { margin-top: 10px; min-height: 72px; display: flex; align-items: center; justify-content: center; }
-.sig-lamp { cursor: pointer; }
-.sig-lamp .sig-bulb { width: 44px; height: 44px; border-radius: 50%; background: #555555; margin: 0 auto; transition: all .4s; }
-.sig-lamp .sig-cord { width: 2px; height: 26px; background: #FFFFFF; margin: 0 auto; }
-.sig-lamp.on .sig-bulb { background: #FFFFFF; box-shadow: 0 0 24px 8px rgba(255,255,255,.45); }
-.sig-mag { padding: 12px 22px; border-radius: 9999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-weight: 700; cursor: pointer; transition: transform .15s ease-out; }
-.sig-eclipse { position: relative; width: 64px; height: 64px; }
-.sig-eclipse .sig-moon { position: absolute; inset: 0; border-radius: 50%; background: #FFFFFF; }
-.sig-eclipse .sig-shadow { position: absolute; inset: 0; border-radius: 50%; background: #111111; animation: sig-eclipse 4s ease-in-out infinite; }
-@keyframes sig-eclipse { 0%, 100% { transform: translateX(-70px); } 50% { transform: translateX(0); } }
-.sig-orbit { position: relative; width: 72px; height: 72px; margin: 0 auto; }
-.sig-orbit .sig-centre { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #555555; }
-.sig-orbit .sig-ring { position: absolute; inset: 0; animation: sig-spin 3s linear infinite; }
-.sig-orbit .sig-ring i { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
-@keyframes sig-spin { to { transform: rotate(360deg); } }
-.sig-orb { width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; animation: sig-breathe 3s ease-in-out infinite; }
-@keyframes sig-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,.25); } 50% { transform: scale(1.15); box-shadow: 0 0 28px 10px rgba(255,255,255,.3); } }
-.sig-hold { position: relative; width: 150px; height: 44px; border-radius: 9999px; border: 2px solid #FFFFFF; background: transparent; color: #FFFFFF; font-weight: 700; cursor: pointer; overflow: hidden; touch-action: none; }
-.sig-hold .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #FFFFFF; opacity: .25; }
-.sig-hold span { position: relative; }
+    <h2>Signature: eight micro-interactions from episode 05</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Ported from the author's own repo (guanmo-ai/ui-moments, MIT): Pull Cord Lamp, Magnet Grid, Hue Orbit, Breath Orb, Hold to Confirm, Flip Coin, Ripple Pad, Bloom Toggle. Two corrections: the repo has no magnetic button - the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation and is dropped, not invented.</p>
+    <div class="sig-gm-grid">
+<script>
+var GM = (function () {
+  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+  function rubberBand(value, min, max, limit) {
+    limit = limit || 28;
+    var edge = clamp(value, min, max);
+    var excess = (value - edge) * 0.35;
+    return edge + excess / (1 + Math.abs(excess) / limit);
+  }
+  function springValue(initial, paint, motionEnabled) {
+    var value = initial;
+    var frame = 0;
+    function stop() { cancelAnimationFrame(frame); frame = 0; }
+    function set(next) { stop(); value = next; paint(value); }
+    function to(target, velocity) {
+      velocity = velocity || [];
+      stop();
+      if (!motionEnabled()) return set(target);
+      var from = value;
+      var start = performance.now();
+      function tick(now) {
+        var time = Math.max(0, now - start) / 1000;
+        if (!motionEnabled() || time >= 0.48) return set(target);
+        var decay = Math.exp(-15 * time);
+        var cos = Math.cos(13 * time), sin = Math.sin(13 * time);
+        value = target.map(function (end, index) {
+          var distance = from[index] - end;
+          var speed = clamp(velocity[index] || 0, -1100, 1100);
+          return end + decay * (distance * cos + (speed + 15 * distance) / 13 * sin);
+        });
+        paint(value);
+        frame = requestAnimationFrame(tick);
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    return { get value() { return value; }, set: set, to: to, stop: stop };
+  }
+  function vibrateOnTouch(event) {
+    if (event && event.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(10);
+  }
+  function motionEnabled() {
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function bindDrag(handle, opts) {
+    var view = handle.ownerDocument.defaultView;
+    var doc = handle.ownerDocument;
+    var start = opts.start, move = opts.move, end = opts.end;
+    var horizontal = !!opts.horizontal, native = !!opts.native;
+    var active;
+    handle.addEventListener('pointerdown', function (event) {
+      if (active || event.button !== 0 || !event.isPrimary || event.ctrlKey) return;
+      var listeners = new AbortController();
+      var options = { signal: listeners.signal, capture: true };
+      var origin = event;
+      var pendingTouch = horizontal && event.pointerType === 'touch' && !native;
+      var started = false;
+      var samples = [{ x: event.clientX, y: event.clientY, time: event.timeStamp }];
+      active = listeners;
+      function begin() {
+        if (start && start(origin) === false) return false;
+        started = true;
+        handle.dataset.pointerActive = '';
+        if (!native) {
+          handle.focus({ preventScroll: true });
+          handle.setPointerCapture(origin.pointerId);
+        }
+        return true;
+      }
+      function finish(event, released) {
+        if (active !== listeners) return;
+        active = undefined;
+        listeners.abort();
+        if (!started) return;
+        delete handle.dataset.pointerActive;
+        if (!native && handle.hasPointerCapture(origin.pointerId)) handle.releasePointerCapture(origin.pointerId);
+        var last = samples[samples.length - 1], first = samples[0];
+        var age = released ? event.timeStamp - last.time : Infinity;
+        var seconds = Math.max(0.008, (last.time - first.time) / 1000);
+        var weight = Math.max(0, 1 - age / 100);
+        if (end) end(event, {
+          released: released,
+          vx: (last.x - first.x) * weight / seconds,
+          vy: (last.y - first.y) * weight / seconds
+        });
+      }
+      if (!pendingTouch && !begin()) return finish(event);
+      if (!native && event.pointerType === 'mouse') event.preventDefault();
+      view.addEventListener('pointermove', function (event) {
+        if (event.pointerId !== origin.pointerId) return;
+        if (event.pointerType === 'mouse' && !(event.buttons & 1)) return finish(event);
+        if (!started) {
+          var x = Math.abs(event.clientX - origin.clientX);
+          var y = Math.abs(event.clientY - origin.clientY);
+          if (y >= 7 && y >= x) return finish(event);
+          if (x < 7 || x <= y) return;
+          if (!begin()) return finish(event);
+        }
+        var point = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+        samples.push(point);
+        while (samples.length > 2 && point.time - samples[1].time >= 100) samples.shift();
+        if (move) move(event);
+      }, options);
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (type) {
+        view.addEventListener(type, function (event) {
+          if (event.pointerId !== origin.pointerId) return;
+          if (type === 'lostpointercapture' && event.composedPath()[0] !== handle) return;
+          finish(event, type === 'pointerup');
+        }, options);
+      });
+      ['contextmenu', 'blur', 'pagehide'].forEach(function (type) {
+        view.addEventListener(type, function (event) { finish(event); }, { signal: listeners.signal, capture: type === 'contextmenu' });
+      });
+      doc.addEventListener('visibilitychange', function (event) { finish(event); }, options);
+    });
+  }
+  return { clamp: clamp, rubberBand: rubberBand, springValue: springValue,
+           bindDrag: bindDrag, vibrateOnTouch: vibrateOnTouch,
+           motionEnabled: motionEnabled };
+})();
+</script>
+
+<style>
+.sig-gm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; width: 100%; max-width: 720px; margin: 0 auto; }
+.gm-cell { background: #111111; border-radius: 22px; overflow: hidden; animation: sig-cell-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.gm-stage { position: relative; display: grid; place-items: center; height: 220px; overflow: hidden; }
+.gm-cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px 14px 14px; }
+.gm-cap h3 { margin: 0; font-size: 14px; font-weight: 650; color: #FFFFFF; }
+.gm-cap p { margin: 0; font-size: 12px; color: #9A9A9A; text-align: right; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Pull Cord Lamp (color.html) */
+.gm-lamp { position: relative; width: 120px; height: 150px; }
+.gm-lamp-shade { position: absolute; top: 6px; left: 50%; width: 64px; height: 34px; margin-left: -32px; border-radius: 32px 32px 8px 8px; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); }
+.gm-lamp-bulb { position: absolute; top: 34px; left: 50%; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: #555555; transition: background .3s, box-shadow .4s; }
+.gm-lamp-light { position: absolute; top: 40px; left: 50%; width: 150px; height: 120px; margin-left: -75px; background: radial-gradient(ellipse 50% 70% at 50% 0, rgba(242,179,61,.45), transparent 70%); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); opacity: 0; transition: opacity .35s; pointer-events: none; }
+.gm-lamp[data-on] .gm-lamp-bulb { background: #f2b33d; box-shadow: 0 0 18px 6px rgba(242,179,61,.6); }
+.gm-lamp[data-on] .gm-lamp-light { opacity: 1; }
+.gm-lamp-cord { position: absolute; top: 30px; left: calc(50% + 24px); width: 2px; height: 100px; background: #9A9A9A; transform: scaleY(var(--cord, .52)); transform-origin: top; }
+.gm-lamp-bead { position: absolute; top: 78px; translate: 0 var(--pull, 0px); left: calc(50% + 25px); width: 16px; height: 20px; margin-left: -8px; padding: 0; border: 0; border-radius: 8px; background: #9A9A9A; cursor: grab; touch-action: pan-x; transition: background .2s; }
+.gm-lamp-bead:hover { background: #FFFFFF; }
+.gm-lamp-bead[data-pointer-active] { scale: .96; }
+/* Magnet Grid (visual.html) */
+.gm-magnet { display: grid; grid-template-columns: repeat(8, 1fr); place-items: center; width: 210px; height: 140px; padding: 14px; border-radius: 18px; cursor: crosshair; }
+.gm-magnet i { width: 7px; height: 7px; border-radius: 50%; background: #FFFFFF; opacity: calc(.28 + var(--p, 0) * .72); transform: translate(var(--x, 0), var(--y, 0)) scale(calc(1 + var(--p, 0) * 1.5)); transition: transform .45s cubic-bezier(0.3, 1.45, 0.5, 1), opacity .3s; }
+/* Hue Orbit (color.html) */
+.gm-hue { position: relative; width: 150px; height: 150px; border-radius: 50%; cursor: grab; touch-action: pan-y; }
+.gm-hue[data-pointer-active] .gm-hue-core { scale: .96; }
+.gm-hue i { position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: oklch(.72 .15 var(--h)); transform: rotate(var(--h)) translateY(-62px) scale(var(--s, 1)); transition: transform .35s cubic-bezier(0.3, 1.45, 0.5, 1), box-shadow .3s; }
+.gm-hue i[data-on] { --s: 1.45; box-shadow: 0 0 0 3px #111111, 0 0 0 4.5px oklch(.72 .15 var(--h)); }
+.gm-hue-core { position: absolute; inset: 40px; border-radius: 50%; background: oklch(.72 .15 var(--hue)); box-shadow: 0 10px 28px -6px oklch(.6 .17 var(--hue) / .7); transition: background .25s, box-shadow .25s; }
+/* Breath Orb (gestures.html) */
+.gm-orb { position: relative; display: grid; place-items: center; width: 130px; height: 130px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gm-orb span { position: absolute; inset: 0; border-radius: 50%; animation: gm-orb-breathe 8s ease-in-out infinite; }
+.gm-orb .gm-core { inset: 24%; background: #FFFFFF; }
+.gm-orb .gm-ring { border: 1.5px solid rgba(255,255,255,.35); animation-delay: -.25s; }
+.gm-orb .gm-ring-2 { inset: -6%; border-color: rgba(255,255,255,.15); animation-delay: -.5s; }
+.gm-orb[aria-pressed="true"] span { animation-play-state: paused; }
+@keyframes gm-orb-breathe { 0%, 100% { scale: .62; } 50% { scale: 1; } }
+/* Hold to Confirm (index.html) */
+.gm-hold-wrap { position: relative; }
+.gm-hold { position: relative; display: grid; place-items: center; width: 168px; height: 50px; padding: 0; border: 1px solid rgba(255,255,255,.32); border-radius: 25px; background: #111111; color: #FFFFFF; font-size: 14px; font-weight: 620; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; cursor: pointer; transition: width .55s cubic-bezier(0.3, 1.45, 0.5, 1), scale .25s cubic-bezier(0.3, 1.45, 0.5, 1), background .3s, color .3s; }
+.gm-hold[data-holding] { scale: .965; }
+.gm-hold-fill { position: absolute; inset: 0; background: rgba(255,255,255,.1); transform-origin: left center; scale: 0 1; }
+.gm-hold-label { position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: opacity .2s, filter .2s; }
+.gm-hold-label svg { width: 16px; height: 16px; flex: none; }
+.gm-hold-check { position: absolute; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .4s cubic-bezier(0.16, 1, 0.3, 1) .2s; }
+.gm-hold[data-done] { width: 50px; background: #FFFFFF; color: #000000; cursor: default; }
+.gm-hold[data-done] .gm-hold-label { opacity: 0; filter: blur(3px); }
+.gm-hold[data-done] .gm-hold-fill { opacity: 0; }
+.gm-hold[data-done] .gm-hold-check { stroke-dashoffset: 0; }
+.gm-hold-hint { position: absolute; top: calc(100% + 10px); left: 50%; translate: -50% 0; margin: 0; white-space: nowrap; font-size: 12px; color: #9A9A9A; opacity: 0; transition: opacity .25s; }
+.gm-hold-hint[data-show] { opacity: 1; }
+/* Flip Coin (color.html) */
+.gm-coin-wrap { position: relative; display: grid; place-items: center; width: 120px; height: 150px; perspective: 500px; }
+.gm-coin { position: relative; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: none; transform-style: preserve-3d; cursor: pointer; }
+.gm-coin-face { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; backface-visibility: hidden; box-shadow: inset 0 0 0 4px rgba(0,0,0,.08), inset 0 -5px 10px rgba(0,0,0,.12); }
+.gm-coin-sun { background: #e09a2b; }
+.gm-coin-moon { background: #6b74c9; transform: rotateY(180deg); }
+.gm-coin-sun::before { width: 26px; height: 26px; content: ''; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 0 5px rgba(255,255,255,.25); }
+.gm-coin-moon::before { width: 28px; height: 28px; content: ''; border-radius: 50%; box-shadow: inset -8px 4px 0 0 #fff; opacity: .9; rotate: -20deg; }
+.gm-coin-shadow { position: absolute; bottom: 14px; width: 54px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.18); filter: blur(2px); }
+/* Ripple Pad (visual.html) */
+.gm-ripples { position: relative; width: 210px; height: 140px; border-radius: 18px; overflow: hidden; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px #555555; cursor: pointer; touch-action: pan-y; }
+.gm-ripples b { position: absolute; width: var(--d); height: var(--d); margin: calc(var(--d) / -2); border: 2px solid #FFFFFF; border-radius: 50%; pointer-events: none; }
+.gm-ripples .gm-seed { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #FFFFFF; pointer-events: none; scale: var(--grow, 1); transition: scale .1s linear; }
+/* Bloom Toggle (visual.html) */
+.gm-bloom { position: relative; width: 110px; height: 110px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.gm-bloom i { position: absolute; top: 50%; left: 50%; width: 30px; height: 46px; margin: -46px 0 0 -15px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: rgba(255,255,255,.7); transform-origin: 50% 100%; transform: rotate(var(--r)) scale(.3, .2); opacity: .5; transition: transform .55s cubic-bezier(0.3, 1.45, 0.5, 1) calc(var(--n) * 35ms), opacity .3s, background .3s; }
+.gm-bloom[aria-checked="true"] i { transform: rotate(var(--r)) scale(1); opacity: 1; background: #FFFFFF; }
+.gm-bloom::after { position: absolute; inset: 41px; content: ''; border-radius: 50%; background: #111111; box-shadow: 0 1px 2px rgba(0,0,0,.1), 0 6px 18px rgba(0,0,0,.07); transition: scale .45s cubic-bezier(0.3, 1.45, 0.5, 1), background .3s; }
+.gm-bloom[aria-checked="true"]::after { background: #000000; scale: .8; }
+.gm-bloom:hover::after { scale: 1.08; }
 </style>
-<div class="sig-mgrid">
-  <div class="sig-mcell">Pull Cord Lamp — pull the cord
-    <div><div class="sig-lamp" id="sig-lamp"><div class="sig-bulb"></div><div class="sig-cord"></div><div style="font-size:12px;">pull</div></div></div>
-  </div>
-  <div class="sig-mcell">Magnetic Button — move your cursor near
-    <div><button class="sig-mag" type="button" id="sig-mag">Follow me</button></div>
-  </div>
-  <div class="sig-mcell">Eclipse — the moon, covered and uncovered
-    <div><div class="sig-eclipse"><div class="sig-moon"></div><div class="sig-shadow"></div></div></div>
-  </div>
-  <div class="sig-mcell">Hue Orbit — the one colour exception
-    <div><div class="sig-orbit"><div class="sig-centre"></div><div class="sig-ring"><i style="background: red;"></i></div><div class="sig-ring" style="animation-duration: 4.5s;"><i style="background: gold;"></i></div><div class="sig-ring" style="animation-duration: 6s;"><i style="background: dodgerblue;"></i></div></div></div>
-  </div>
-  <div class="sig-mcell">Breath Orb — glowing as it breathes
-    <div><div class="sig-orb"></div></div>
-  </div>
-  <div class="sig-mcell">Hold to Confirm — hold to delete
-    <div><button class="sig-hold" type="button" id="sig-hold"><div class="sig-fill" id="sig-hold-fill"></div><span id="sig-hold-label">Hold to delete</span></button></div>
-  </div>
-</div>
+<div class="sig-gm-grid"><div class="gm-cell" style="animation-delay: 0.4s"><div class="gm-stage"><div class="gm-lamp">
+      <span class="gm-lamp-light" aria-hidden="true"></span><span class="gm-lamp-shade" aria-hidden="true"></span><span class="gm-lamp-bulb" aria-hidden="true"></span><span class="gm-lamp-cord" aria-hidden="true"></span>
+      <button class="gm-lamp-bead" type="button" role="switch" aria-checked="false" aria-label="Pull cord lamp"></button>
+    </div></div><div class="gm-cap"><h3>Pull Cord Lamp</h3><p>Pull down</p></div></div><div class="gm-cell" style="animation-delay: 0.48s"><div class="gm-stage"><div class="gm-magnet" tabindex="0" role="img" aria-label="Magnet grid: move the pointer or use the arrow keys and the dots gather toward it"></div></div><div class="gm-cap"><h3>Magnet Grid</h3><p>Move the pointer</p></div></div><div class="gm-cell" style="animation-delay: 0.56s"><div class="gm-stage"><div class="gm-hue" role="slider" tabindex="0" aria-label="Hue orbit" aria-valuemin="0" aria-valuemax="330" aria-valuenow="270" style="--hue:270"><span class="gm-hue-core"></span></div></div><div class="gm-cap"><h3>Hue Orbit</h3><p>Circle to pick</p></div></div><div class="gm-cell" style="animation-delay: 0.64s"><div class="gm-stage"><button class="gm-orb" type="button" aria-pressed="false" aria-label="Pause breathing"><span class="gm-ring gm-ring-2"></span><span class="gm-ring"></span><span class="gm-core"></span></button></div><div class="gm-cap"><h3>Breath Orb</h3><p>Breathe along</p></div></div><div class="gm-cell" style="animation-delay: 0.72s"><div class="gm-stage"><div class="gm-hold-wrap">
+      <button class="gm-hold" type="button" aria-describedby="gm-hold-status">
+        <span class="gm-hold-fill" aria-hidden="true"></span>
+        <span class="gm-hold-label"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2m-6.5 0 .7 10h7.6l.7-10M8.5 9v4.5m3-4.5v4.5"/></svg><span>Hold to delete</span></span>
+        <svg class="gm-hold-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </button>
+      <p class="gm-hold-hint" id="gm-hold-status" aria-live="polite"></p>
+    </div></div><div class="gm-cap"><h3>Hold to Confirm</h3><p>Hold to delete</p></div></div><div class="gm-cell" style="animation-delay: 0.8s"><div class="gm-stage"><div class="gm-coin-wrap">
+      <span class="gm-coin-shadow" aria-hidden="true"></span>
+      <button class="gm-coin" type="button" aria-label="Flip coin, showing sun"><span class="gm-coin-face gm-coin-sun"></span><span class="gm-coin-face gm-coin-moon"></span></button>
+    </div></div><div class="gm-cap"><h3>Flip Coin</h3><p>Tap to flip</p></div></div><div class="gm-cell" style="animation-delay: 0.88s"><div class="gm-stage"><div class="gm-ripples" tabindex="0" role="button" aria-label="Ripple pad: tap to make ripples; hold longer for bigger ones"></div></div><div class="gm-cap"><h3>Ripple Pad</h3><p>Tap or hold</p></div></div><div class="gm-cell" style="animation-delay: 0.96s"><div class="gm-stage"><button class="gm-bloom" type="button" role="switch" aria-checked="false" aria-label="Bloom toggle"></button></div><div class="gm-cap"><h3>Bloom Toggle</h3><p>Tap to bloom</p></div></div></div>
 <script>
 (function () {
-  var lamp = document.getElementById('sig-lamp');
-  var bulb = lamp.querySelector('.sig-bulb');
-  var cord = lamp.querySelector('.sig-cord');
-  var pulling = false, startY = 0, pull = 0;
-  lamp.addEventListener('pointerdown', function (e) { pulling = true; startY = e.clientY; lamp.setPointerCapture(e.pointerId); });
-  lamp.addEventListener('pointermove', function (e) {
-    if (!pulling) { return; }
-    pull = Math.max(0, Math.min(36, e.clientY - startY));
-    cord.style.height = (26 + pull) + 'px';
-    bulb.style.boxShadow = pull > 0 ? '0 0 ' + (8 + pull) + 'px ' + (2 + pull / 4) + 'px rgba(255,255,255,.45)' : '';
+  var q = function (s, sc) { return (sc || document).querySelector(s); };
+  var qa = function (s, sc) { return Array.from((sc || document).querySelectorAll(s)); };
+  var clamp = GM.clamp;
+
+  /* Pull Cord Lamp (color.html) */
+  var lamp = q('.gm-lamp');
+  var lampBead = q('.gm-lamp-bead', lamp);
+  var lampOrigin, lampScale, lampPressedAt;
+  function lampToggle() {
+    var on = lampBead.getAttribute('aria-checked') !== 'true';
+    lampBead.setAttribute('aria-checked', String(on));
+    lamp.toggleAttribute('data-on', on);
+  }
+  var lampPos = GM.springValue([0], function (v) {
+    lamp.style.setProperty('--pull', v[0] + 'px');
+    lamp.style.setProperty('--cord', (52 + v[0]) / 100);
+  }, GM.motionEnabled);
+  GM.bindDrag(lampBead, {
+    start: function (event) {
+      lampPos.stop();
+      lampScale = lamp.getBoundingClientRect().width / lamp.offsetWidth || 1;
+      lampPressedAt = event.clientY / lampScale;
+      lampOrigin = lampPressedAt - lampPos.value[0];
+    },
+    move: function (event) {
+      lampPos.set([GM.rubberBand(event.clientY / lampScale - lampOrigin, 0, 40, 16)]);
+    },
+    end: function (event, v) {
+      var moved = event.clientY / lampScale - lampPressedAt;
+      if (v.released && (lampPos.value[0] > 18 || (moved > 8 && v.vy / lampScale > 300) || Math.abs(moved) < 3)) {
+        lampToggle();
+        GM.vibrateOnTouch(event);
+      }
+      lampPos.to([0], [v.vy / lampScale * .3]);
+    }
   });
-  lamp.addEventListener('pointerup', function () {
-    if (!pulling) { return; }
-    pulling = false;
-    cord.style.height = '26px';
-    bulb.style.boxShadow = '';
-    if (pull >= 20) { lamp.classList.toggle('on'); }
-    pull = 0;
+  lampBead.addEventListener('click', function (event) {
+    if (event.detail !== 0) return;
+    lampToggle();
+    if (GM.motionEnabled()) { lampPos.set([22]); lampPos.to([0]); }
   });
-  var mag = document.getElementById('sig-mag');
-  var cell = mag.parentElement;
-  cell.addEventListener('pointermove', function (e) {
-    var r = mag.getBoundingClientRect();
-    var dx = (e.clientX - (r.left + r.width / 2)) * 0.3;
-    var dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
-    mag.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-  });
-  cell.addEventListener('pointerleave', function () { mag.style.transform = 'translate(0,0)'; });
-  mag.addEventListener('pointerdown', function () { mag.style.scale = '0.9'; });
-  mag.addEventListener('pointerup', function () { mag.style.scale = '1'; });
-  var hold = document.getElementById('sig-hold');
-  var fill = document.getElementById('sig-hold-fill');
-  var hlabel = document.getElementById('sig-hold-label');
-  var p = 0, timer = null, done = false;
-  hold.addEventListener('pointerdown', function () {
-    if (done) { return; }
-    timer = setInterval(function () {
-      p += 2;
-      fill.style.width = p + '%';
-      if (p >= 100) { clearInterval(timer); done = true; hlabel.textContent = '✓ Deleted'; }
-    }, 20);
-  });
-  ['pointerup', 'pointerleave'].forEach(function (ev) {
-    hold.addEventListener(ev, function () {
-      if (done) { return; }
-      clearInterval(timer);
-      p = 0;
-      fill.style.width = '0%';
+
+  /* Magnet Grid (visual.html) */
+  var magnet = q('.gm-magnet');
+  var dots = Array.from({ length: 40 }, function () { return magnet.appendChild(document.createElement('i')); });
+  var magCursor, magCenters, magWidth, magHeight, magFrame = 0, magPoint;
+  function magAttract(x, y) {
+    if (magnet.offsetWidth !== magWidth || magnet.offsetHeight !== magHeight) {
+      magWidth = magnet.offsetWidth;
+      magHeight = magnet.offsetHeight;
+      magCenters = dots.map(function (dot) { return [dot.offsetLeft + dot.offsetWidth / 2, dot.offsetTop + dot.offsetHeight / 2]; });
+    }
+    dots.forEach(function (dot, index) {
+      var c = magCenters[index];
+      var dx = x - c[0], dy = y - c[1];
+      var distance = Math.hypot(dx, dy);
+      var pull = Math.max(0, 1 - distance / 80);
+      dot.style.setProperty('--x', (dx / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--y', (dy / (distance || 1)) * pull * 11 + 'px');
+      dot.style.setProperty('--p', pull.toFixed(3));
     });
+  }
+  function magRelease() {
+    cancelAnimationFrame(magFrame);
+    magFrame = 0;
+    magCursor = null;
+    dots.forEach(function (dot) {
+      dot.style.setProperty('--x', '0px');
+      dot.style.setProperty('--y', '0px');
+      dot.style.setProperty('--p', 0);
+    });
+  }
+  function magFollow(event) {
+    var box = magnet.getBoundingClientRect();
+    var scale = box.width / magnet.offsetWidth || 1;
+    magCursor = { x: (event.clientX - box.left) / scale, y: (event.clientY - box.top) / scale };
+    magAttract(magCursor.x, magCursor.y);
+  }
+  magnet.addEventListener('pointermove', function (event) {
+    magPoint = event;
+    if (!magFrame) magFrame = requestAnimationFrame(function () { magFrame = 0; magFollow(magPoint); });
+  }, { passive: true });
+  magnet.addEventListener('pointerdown', function (event) {
+    if (event.isPrimary && event.button === 0) magFollow(event);
+  });
+  magnet.addEventListener('pointerleave', magRelease);
+  magnet.addEventListener('blur', magRelease);
+  magnet.addEventListener('keydown', function (event) {
+    var move = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    magCursor = magCursor || { x: magnet.offsetWidth / 2, y: magnet.offsetHeight / 2 };
+    magCursor.x = clamp(magCursor.x + move[0], 0, magnet.offsetWidth);
+    magCursor.y = clamp(magCursor.y + move[1], 0, magnet.offsetHeight);
+    magAttract(magCursor.x, magCursor.y);
+  });
+
+  /* Hue Orbit (color.html) */
+  var hue = q('.gm-hue');
+  var hueCore = q('.gm-hue-core', hue);
+  var hueSwatches = Array.from({ length: 12 }, function (_, index) {
+    var swatch = document.createElement('i');
+    swatch.style.setProperty('--h', index * 30 + 'deg');
+    return hue.appendChild(swatch);
+  });
+  var hueValue = 270;
+  function hueSet(next, pulse) {
+    if (pulse === undefined) pulse = true;
+    next = ((Math.round(next / 30) * 30) % 360 + 360) % 360;
+    var changed = next !== hueValue;
+    hueValue = next;
+    hue.style.setProperty('--hue', hueValue);
+    hue.setAttribute('aria-valuenow', hueValue);
+    hue.setAttribute('aria-valuetext', 'Hue ' + hueValue + ' degrees');
+    hueSwatches.forEach(function (swatch, index) {
+      swatch.toggleAttribute('data-on', index * 30 === hueValue);
+    });
+    if (changed && pulse && GM.motionEnabled()) hueCore.animate(
+      [{ scale: '1' }, { scale: '1.12' }, { scale: '1' }],
+      { duration: 320, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+  }
+  function hueFromPointer(event) {
+    var box = hue.getBoundingClientRect();
+    hueSet(Math.atan2(event.clientX - (box.left + box.width / 2), -(event.clientY - (box.top + box.height / 2))) * 180 / Math.PI);
+  }
+  GM.bindDrag(hue, {
+    horizontal: true,
+    start: hueFromPointer,
+    move: hueFromPointer
+  });
+  hue.addEventListener('keydown', function (event) {
+    var delta = { ArrowRight: 30, ArrowUp: 30, ArrowLeft: -30, ArrowDown: -30 }[event.key];
+    if (delta === undefined) return;
+    event.preventDefault();
+    hueSet(hueValue + delta);
+  });
+  hueSet(hueValue, false);
+
+  /* Breath Orb (gestures.html) */
+  var orb = q('.gm-orb');
+  orb.addEventListener('click', function () {
+    var paused = orb.getAttribute('aria-pressed') !== 'true';
+    orb.setAttribute('aria-pressed', String(paused));
+    orb.setAttribute('aria-label', paused ? 'Resume breathing' : 'Pause breathing');
+  });
+
+  /* Hold to Confirm (index.html) */
+  var holdBtn = q('.gm-hold');
+  var holdFill = q('.gm-hold-fill', holdBtn);
+  var holdLabel = q('.gm-hold-label', holdBtn);
+  var holdHint = q('#gm-hold-status');
+  var holdDuration = 1100;
+  var holdProgress, holdTremble, holdStarted, holdHintTimer, holdResetTimer, holdTimer, holdPointer;
+  var holdFillLevel = GM.springValue([0], function (v) {
+    holdFill.style.scale = clamp(v[0], 0, 1) + ' 1';
+  }, GM.motionEnabled);
+  function holdSay(text) {
+    clearTimeout(holdHintTimer);
+    holdHint.textContent = text;
+    holdHint.toggleAttribute('data-show', Boolean(text));
+    if (text) holdHintTimer = setTimeout(function () { holdHint.removeAttribute('data-show'); }, 1400);
+  }
+  function holdStart() {
+    if (holdBtn.hasAttribute('data-done') || holdBtn.hasAttribute('data-holding')) return false;
+    holdStarted = performance.now();
+    holdBtn.dataset.holding = '';
+    holdFillLevel.stop();
+    if (GM.motionEnabled()) {
+      holdProgress = holdFill.animate(
+        [{ scale: holdFill.style.scale || '0 1' }, { scale: '1 1' }],
+        { duration: holdDuration, easing: 'cubic-bezier(.45,0,.6,1)', fill: 'forwards' });
+      holdTremble = holdLabel.animate([
+        { translate: '0 0' }, { translate: '-.6px 0' }, { translate: '.6px 0' }, { translate: '0 0' }
+      ], { duration: 110, iterations: Infinity, delay: holdDuration * .55 });
+    } else {
+      holdFillLevel.set([1]);
+    }
+    holdTimer = setTimeout(holdFinished, holdDuration);
+    return true;
+  }
+  function holdRelease() {
+    if (!holdBtn.hasAttribute('data-holding')) return;
+    delete holdBtn.dataset.holding;
+    clearTimeout(holdTimer);
+    var amount = parseFloat(getComputedStyle(holdFill).scale) || 0;
+    if (holdProgress) holdProgress.cancel();
+    if (holdTremble) holdTremble.cancel();
+    holdFillLevel.set([amount]);
+    holdFillLevel.to([0]);
+    if (performance.now() - holdStarted < 240) holdSay('Keep holding to delete');
+  }
+  function holdFinished() {
+    if (!holdBtn.hasAttribute('data-holding')) return;
+    if (holdProgress) holdProgress.cancel();
+    if (holdTremble) holdTremble.cancel();
+    holdFillLevel.set([1]);
+    delete holdBtn.dataset.holding;
+    holdBtn.dataset.done = '';
+    holdBtn.setAttribute('aria-label', 'Deleted');
+    holdSay('Deleted');
+    GM.vibrateOnTouch(holdPointer);
+    clearTimeout(holdResetTimer);
+    holdResetTimer = setTimeout(function () {
+      delete holdBtn.dataset.done;
+      holdBtn.removeAttribute('aria-label');
+      holdFillLevel.to([0]);
+    }, 1800);
+  }
+  GM.bindDrag(holdBtn, {
+    start: function (event) {
+      holdPointer = event;
+      if (!holdStart()) return false;
+    },
+    end: function () { holdRelease(); }
+  });
+  holdBtn.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    if (holdBtn.hasAttribute('data-holding')) holdRelease();
+    else holdStart();
+  });
+
+  /* Flip Coin (color.html) */
+  var coin = q('.gm-coin');
+  var coinShadow = q('.gm-coin-shadow');
+  var coinSide = 0, coinBusy = false;
+  coin.addEventListener('click', function () {
+    if (coinBusy) return;
+    var next = Math.random() < .5 ? 0 : 1;
+    var turns = 4 + next - coinSide + (Math.random() < .5 ? 2 : 0);
+    var from = coinSide * 180, to = from + turns * 180;
+    coinSide = next;
+    coin.setAttribute('aria-label', 'Flip coin, showing ' + (coinSide ? 'moon' : 'sun'));
+    if (!GM.motionEnabled()) { coin.style.transform = 'rotateY(' + to + 'deg)'; return; }
+    coinBusy = true;
+    var toss = coin.animate([
+      { transform: 'translateY(0) rotateY(' + from + 'deg)' },
+      { transform: 'translateY(-58px) rotateY(' + ((from + to) / 2) + 'deg)', easing: 'cubic-bezier(.2,.6,.4,1)' },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)', easing: 'cubic-bezier(.6,0,.8,.4)' },
+      { transform: 'translateY(-6px) rotateY(' + to + 'deg)', offset: .9 },
+      { transform: 'translateY(0) rotateY(' + to + 'deg)' }
+    ], { duration: 900, fill: 'forwards' });
+    coinShadow.animate(
+      [{ scale: '1', opacity: 1 }, { scale: '.5', opacity: .4 }, { scale: '1', opacity: 1 }],
+      { duration: 820 });
+    toss.onfinish = function () {
+      coin.style.transform = 'rotateY(' + (to % 360) + 'deg)';
+      toss.cancel();
+      coinBusy = false;
+    };
+  });
+
+  /* Ripple Pad (visual.html) */
+  var ripples = q('.gm-ripples');
+  var rippleHold = null;
+  function rippleDrop(x, y, strength) {
+    if (!GM.motionEnabled()) return;
+    for (var ring = 0; ring < 3; ring++) {
+      (function (ring) {
+        var wave = document.createElement('b');
+        var size = 40 + strength * 150;
+        wave.style.cssText = 'left:' + x + 'px;top:' + y + 'px;--d:' + size + 'px';
+        ripples.appendChild(wave);
+        wave.animate(
+          [{ scale: .05, opacity: .9 }, { scale: 1, opacity: 0 }],
+          { duration: 900 + strength * 600, delay: ring * 140, easing: 'cubic-bezier(.2,.6,.35,1)', fill: 'backwards' }
+        ).onfinish = function () { wave.remove(); };
+      })(ring);
+    }
+  }
+  function rippleLocal(event) {
+    var box = ripples.getBoundingClientRect();
+    var scale = box.width / ripples.offsetWidth || 1;
+    return [(event.clientX - box.left) / scale, (event.clientY - box.top) / scale];
+  }
+  GM.bindDrag(ripples, {
+    start: function (event) {
+      var xy = rippleLocal(event);
+      var seed = document.createElement('span');
+      seed.className = 'gm-seed';
+      seed.style.cssText = 'left:' + xy[0] + 'px;top:' + xy[1] + 'px';
+      ripples.appendChild(seed);
+      rippleHold = { x: xy[0], y: xy[1], start: performance.now(), seed: seed, frame: 0 };
+      (function grow() {
+        if (!GM.motionEnabled()) return;
+        seed.style.setProperty('--grow', 1 + Math.min(1, (performance.now() - rippleHold.start) / 1200) * 2.4);
+        rippleHold.frame = requestAnimationFrame(grow);
+      })();
+    },
+    end: function (_event, v) {
+      cancelAnimationFrame(rippleHold.frame);
+      rippleHold.seed.remove();
+      if (v.released) rippleDrop(rippleHold.x, rippleHold.y, Math.min(1, (performance.now() - rippleHold.start) / 1200));
+      rippleHold = null;
+    }
+  });
+  ripples.addEventListener('keydown', function (event) {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    rippleDrop(ripples.offsetWidth / 2, ripples.offsetHeight / 2, event.repeat ? 0 : .5);
+  });
+
+  /* Bloom Toggle (visual.html) */
+  var bloom = q('.gm-bloom');
+  Array.from({ length: 6 }, function (_, index) {
+    var petal = document.createElement('i');
+    petal.style.cssText = '--r:' + (index * 60) + 'deg;--n:' + index;
+    bloom.appendChild(petal);
+  });
+  bloom.addEventListener('click', function () {
+    var open = bloom.getAttribute('aria-checked') !== 'true';
+    bloom.setAttribute('aria-checked', String(open));
   });
 })();
 </script></div>
@@ -182,6 +612,7 @@
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
+  <details><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>Guanmo UI Moments 05</h1>
     <p>monochrome black, gravity, light and shadow, subtle deformation</p>
@@ -228,9 +659,11 @@
       <p>Tokens come from <code>styles/guanmo-ui-moments-05/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
   </section>
+  </details>
 
   <footer>
-    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/guanmo-ui-moments-05/DESIGN.md">DESIGN.md</a></p>
     <p>Source: <a href="https://x.com/guanmo_ai/status/2125078202989048229">https://x.com/guanmo_ai/status/2125078202989048229</a> &mdash; 观默 (@guanmo_ai) X post 2026-11-24, https://x.com/guanmo_ai/status/2125078202989048229 - UI micro-interactions collection ep. 05, 12s video, 36 animations in a 6x6 grid. Live gallery and source: https://github.com/guanmo-ai/ui-moments (MIT)</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>

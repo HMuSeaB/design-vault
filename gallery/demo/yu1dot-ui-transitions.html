@@ -18,15 +18,21 @@
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .btn-primary { background: #2E4EEF; color: #FFFFFF; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
-  .btn:active { transform: scale(0.92); }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
   section { margin-bottom: 32px; }
   .sig-hero { text-align: center; }
   .sig-hero h2 { font-size: 28px; }
-  .sig-hero > div { padding: 48px 32px !important; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
   .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
   .sig-hero .sig-emoji { font-size: 72px; }
   .sig-hero .sig-creature { width: 160px; font-size: 15px; }
@@ -48,7 +54,7 @@
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
-  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
   .switch input:checked + .track { background: #2E4EEF; }
   .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -69,19 +75,17 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="logo" href="../index.html">Design Vault</a>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
     <span>yu1dot UI Transitions</span>
     <span class="spacer"></span>
     <a href="../index.html">Gallery</a>
-    <a href="../../styles/yu1dot-ui-transitions/DESIGN.md">DESIGN.md</a>
-    <button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button>
   </nav>
 
   <section class="sig-hero">
     <h2>Signature: one icon morphing into another</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Morph, do not swap: the old state and the new state are the same shape, mid-change.</p>
-    <div style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
-.sig-morph { width: 64px; height: 64px; border-radius: 50%; border: none; background: #2E4EEF; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer; transition: transform .3s ease; }
+    <div class="sig-stage" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-morph { width: 64px; height: 64px; border-radius: 50%; border: none; background: #2E4EEF; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .sig-morph:active { transform: scale(0.9); }
 </style>
 <div style="text-align: center;">
@@ -92,16 +96,22 @@
 (function () {
   var states = ['•', '✕', '•••'];
   var i = 0;
-  document.getElementById('sig-morph').addEventListener('pointerdown', function () {
+  var morphBtn = document.getElementById('sig-morph');
+  morphBtn.addEventListener('pointerdown', function () {
     i = (i + 1) % states.length;
     this.textContent = states[i];
   });
+  // Finding 3: auto-play the morph cycle on load, staggered like his
+  // timelines; pressing replays it from the current state.
+  setTimeout(function () { i = 1; morphBtn.textContent = states[1]; }, 400);
+  setTimeout(function () { i = 2; morphBtn.textContent = states[2]; }, 1100);
 })();
 </script></div>
   </section>
 
   <h2 style="margin: 8px 0 16px;">Components in this style</h2>
 
+  <details><summary>Details — components, controls and tokens in this style</summary>
   <header class="hero">
     <h1>yu1dot UI Transitions</h1>
     <p>blue monochrome, one icon morphing into another</p>
@@ -147,9 +157,11 @@
       <p>Tokens come from <code>styles/yu1dot-ui-transitions/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
   </section>
+  </details>
 
   <footer>
-    <p><a href="../index.html">&larr; Back to the gallery</a></p>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-ui-transitions/DESIGN.md">DESIGN.md</a></p>
     <p>Source: <a href="https://x.com/yu1dot/status/2122910386404073726">https://x.com/yu1dot/status/2122910386404073726</a> &mdash; yui. / ゆいどっと (@yu1dot) X post 2026-11-18, https://x.com/yu1dot/status/2122910386404073726 - &#x27;UIが気持ちよく変化するのを見るの好き。&#x27; (I like watching UI change pleasantly), 0:17 video. Portfolio: https://yuidot.net . Practice repo: https://github.com/yui540/css-animations</p>
     <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
   </footer>

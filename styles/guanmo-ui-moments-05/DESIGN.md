@@ -82,6 +82,8 @@ Where episode 04 was elastic and physical, episode 05 is gravity and light. The 
 | 34 | Elastic Accordion | an accordion stretching open |
 | 35 | Tada | a star popping with a tada |
 | 36 | Eclipse | a moon eclipsing |
+Live in the demo (gallery/demo/guanmo-ui-moments-05.html): Pull Cord Lamp, Magnet Grid, Hue Orbit, Breath Orb, Hold to Confirm, Flip Coin, Ripple Pad, Bloom Toggle — ported from the author's own repo (guanmo-ai/ui-moments, MIT). Two corrections: the repo has no magnetic button — the real control is the 40-dot Magnet Grid; Eclipse has no repo implementation, is video-only, and is not in the demo.
+
 
 ## 4. Colour Palette and Roles
 
