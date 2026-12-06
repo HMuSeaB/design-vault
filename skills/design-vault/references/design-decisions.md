@@ -60,7 +60,7 @@ Focused means one focus first, feedback follows the action.
 
 - Auto animation needs a clear opening, a focus, and an end. Keep a
   burst under ~1.5s.
-- Ongoing motion must be stoppable. The gallery's ~60 card minis run
+- Ongoing motion must be stoppable. The gallery's ~66 card minis run
   simultaneously, so the gallery has a pause/resume toggle in the bar
   (hidden under reduced motion, where the minis are already static).
   The showcase curtain has replay buttons in the header, playground,

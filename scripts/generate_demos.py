@@ -573,6 +573,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .dv-lang-pill {{ position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: {text_on_card}; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }}
   .dv-lang button {{ position: relative; z-index: 1; border: 0; background: transparent; color: {dim}; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }}
   .dv-lang button[aria-pressed="true"] {{ background: transparent; color: {card}; }}
+  @media (max-width: 600px) {{ .hero {{ padding: 32px 20px; }} .hero h1 {{ font-size: clamp(28px, 11vw, {title_size}); overflow-wrap: anywhere; }} .sig-stage, .sig-stage-grid {{ width: 100%; max-width: 100%; padding: 20px 16px !important; }} }}
 </style>
 </head>
 <body data-slug="{slug}" data-name="{name}" data-kind="{kind}" data-tier="{tier}" data-mode="{mode}" data-card-radius="{card_radius}" data-card="{card}" data-text-on-card="{text_on_card}" data-accent="{accent}" data-text-on-accent="{text_on_accent}" data-gap="{gap}" data-card-padding="{card_padding}" data-label-size="{label_size}">
@@ -5434,7 +5435,7 @@ def _sig_dust_slant(tok):
         "  .ds-poster { position: relative; background: #FF4B0A; border-radius: 0 0 38px 38px; padding: 22px 22px 26px; overflow: hidden; box-shadow: 8px 8px 0 #B32A00; }\n"
         "  .ds-kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #0A0A0A; text-transform: uppercase; }\n"
         "  .ds-title { font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: 54px; line-height: .95; color: #0A0A0A; text-transform: uppercase; margin: 4px 0 0; }\n"
-        "  .ds-figure { font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: 96px; line-height: 1; color: #0A0A0A; }\n"
+        "  .ds-figure { font-family: 'SF Pro Compressed', 'Arial Narrow', sans-serif; font-style: italic; font-weight: 900; font-size: clamp(56px, 20vw, 96px); line-height: 1; color: #0A0A0A; }\n"
         "  .ds-runners { position: relative; height: 120px; margin-top: 6px; }\n"
         "  .ds-runner { position: absolute; bottom: 0; width: 60px; height: 80px; transform: skewX(-7deg); transition: left .8s cubic-bezier(0.16, 1, 0.3, 1); }\n"
         "  .ds-runner svg { width: 100%; height: 100%; }\n"
