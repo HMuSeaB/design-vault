@@ -11,8 +11,11 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 
 ## Routing (load ONLY the track you need)
 
+> 本机设计库绝对路径：`d:\4rchive\Code\design-vault`（全局调用时请从此根目录读取 `styles/` 与 `references/`）。
+
 | User intent | Load | Notes |
 |---|---|---|
+| Quickly picking a colour palette / skin tokens (`:root` CSS vars) by scenario | [styles/THEME-TOKENS-INDEX.md](../../styles/THEME-TOKENS-INDEX.md) | Scene-grouped tokens (`flexoki`, `panache`, `tamaken`, `mint-clover`, `stompbox`, etc.) with copy-ready CSS variables. |
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
 | Implementing or recreating motion, transitions, title reveals, or ambient loops | [references/motion-primitives.md](references/motion-primitives.md) | Exact DOM skeletons, `transform-origin` pivots, keyframe stops, `cubic-bezier`/`linear()` curves, and `useToggle` periods. |
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
