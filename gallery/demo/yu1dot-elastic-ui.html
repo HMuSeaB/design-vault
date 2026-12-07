@@ -119,165 +119,782 @@
 
   <section class="sig-hero">
     <h2>Signature: the 8 elastic components</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Simplified, working versions of the 8 components from the post: download/upload, analog stick, indicator, buttons, signal buttons, tabs, date picker, radios. Labels sit under each component, small and quiet.</p>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Rebuilt from the frame-by-frame measurement of the 20s video (all times are ffprobe PTS): white buttons never deform, only the icon strokes do; the well stretches while the ball never squashes; E/A/B/C with a gooey bridge; unsynchronised minus/plus; Squircle signals in fixed yellow-green-red order; real browser tabs with the active tab always rightmost; the black date disc stretches into a capsule; radio fills, then switches with an overshoot. The video alternates two pages of four on a 617ms slide; the demo lays all eight out so each can be inspected.</p>
     <div class="sig-stage-grid" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
-.sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; width: 100%; }
-.sig-mini { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px; }
-.sig-mini:nth-child(3n+1) { animation-delay: 0s; }
-.sig-mini:nth-child(3n+2) { animation-delay: 0.2s; }
-.sig-mini:nth-child(3n) { animation-delay: 0.4s; }
-.sig-mini > div { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.sig-mini-label { font-size: 13px; color: #9A9A9A; }
-.sig-sq { width: 48px; height: 48px; border-radius: 12px; border: none; background: #F3F3F3; color: #111111; font-size: 22px; cursor: pointer; transform-origin: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-.sig-sq:active { transform: scale(1.1, 0.85); }
-.sig-dl-btn { animation: sig-arrow-down 1.4s ease-in-out infinite; }
-.sig-up-btn { animation: sig-arrow-up 1.4s ease-in-out infinite; }
-@keyframes sig-arrow-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-@keyframes sig-arrow-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.sig-well { position: relative; width: 96px; height: 96px; border-radius: 50%; background: #D9D9D9; margin: 0 auto; touch-action: none; }
-.sig-ball { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #111111; cursor: grab; }
-.sig-ball.spring { transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-ind { position: relative; display: inline-block; width: 120px; height: 32px; }
-.sig-ind-dot { position: absolute; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: #D9D9D9; }
-.sig-ind-big { position: absolute; top: 0; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: #111111; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); animation: sig-ind-breathe 2s ease-in-out infinite; }
-@keyframes sig-ind-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
-.sig-ind-btn { position: absolute; top: 0; width: 40px; height: 32px; border: none; background: transparent; cursor: pointer; padding: 0; }
-.sig-pill-btn { border: none; background: #111111; color: #FFFFFF; width: 40px; height: 40px; border-radius: 9999px; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-pill-btn:active { transition-duration: .15s; transform: scale(0.85, 1.1); }
-.sig-num { display: inline-block; min-width: 28px; font-size: 20px; font-weight: 700; color: #111111; }
-.sig-signal { width: 44px; height: 44px; border-radius: 12px; border: none; font-size: 20px; font-weight: 700; color: #111111; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-signal:active { transition-duration: .15s; transform: scale(0.85); }
-.sig-signal.on { outline: 3px solid #111111; outline-offset: 2px; }
-.sig-slide { position: relative; display: inline-flex; background: #D9D9D9; border-radius: 9999px; padding: 4px; }
-.sig-slide button { position: relative; z-index: 1; border: none; background: transparent; padding: 8px 14px; border-radius: 9999px; font-weight: 700; color: #111111; cursor: pointer; white-space: nowrap; }
-.sig-slide .sig-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 60px; background: #111111; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97), width .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-slide button.on { color: #FFFFFF; }
-.sig-radio { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; font-size: 14px; color: #111111; cursor: pointer; }
-.sig-radio .sig-rdot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #111111; display: inline-block; position: relative; }
-.sig-radio.on .sig-rdot:after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #111111; }
+.eu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; width: 100%; }
+.eu-mini { animation: eu-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; color: #9A9A9A; padding: 12px; }
+.eu-mini:nth-child(3n+1) { animation-delay: 0s; }
+.eu-mini:nth-child(3n+2) { animation-delay: 0.2s; }
+.eu-mini:nth-child(3n) { animation-delay: 0.4s; }
+@keyframes eu-cell-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.eu-stage { min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.eu-label { font-size: 13px; color: #9A9A9A; }
+/* 1. Download / Upload: white buttons never deform (doc f0-1091). All
+   squash is in the icon strokes: tray bottom bends into a deep bowl,
+   upload bar arches like a rainbow. Press cycle 717ms (f18-57). */
+.eu-dl-btn { width: 62px; height: 70px; border: none; border-radius: 14px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); padding: 0; cursor: pointer; }
+.eu-dl-btn svg { display: block; width: 100%; height: 100%; }
+.eu-dl-btn svg path { fill: none; stroke: #111111; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.eu-dl-tray { animation: eu-tray 0.717s linear infinite; }
+@keyframes eu-tray {
+  0% { d: path("M30 62 V74 Q50 86 70 74 V62"); }
+  37% { d: path("M30 62 V74 Q50 108 70 74 V62"); }
+  44% { d: path("M30 62 V74 Q50 108 70 74 V62"); }
+  60% { d: path("M30 62 V74 Q50 80 70 74 V62"); }
+  100% { d: path("M30 62 V74 Q50 86 70 74 V62"); }
+}
+.eu-dl-arrow { animation: eu-dl-arrow 0.717s linear infinite; }
+@keyframes eu-dl-arrow {
+  0% { transform: translateY(0); }
+  37% { transform: translateY(18px); }
+  44% { transform: translateY(18px); }
+  60% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+.eu-up-bar { animation: eu-bar 0.717s linear infinite; }
+@keyframes eu-bar {
+  0% { d: path("M28 78 Q50 78 72 78"); }
+  37% { d: path("M28 78 Q50 56 72 78"); }
+  44% { d: path("M28 78 Q50 56 72 78"); }
+  60% { d: path("M28 78 Q50 86 72 78"); }
+  100% { d: path("M28 78 Q50 78 72 78"); }
+}
+.eu-up-arrow { animation: eu-up-arrow 0.717s linear infinite; }
+@keyframes eu-up-arrow {
+  0% { transform: translateY(0); }
+  37% { transform: translateY(-24px); }
+  44% { transform: translateY(-24px); }
+  60% { transform: translateY(3px); }
+  100% { transform: translateY(0); }
+}
+/* 2. Analog Stick: ball never squashes (always a perfect circle), the
+   well stretches toward the drag direction (+46..56px on a 315px well).
+   Ball travel +-50px. Full circuit 3167ms (doc f0-180). */
+.eu-well { position: relative; width: 96px; height: 96px; touch-action: none; cursor: grab; }
+.eu-well-bg { position: absolute; inset: 0; border-radius: 50%; background: #D9D9D9; }
+.eu-ball { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: #111111; }
+.eu-ball.spring, .eu-well-bg.spring { transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+/* 3. Indicator: E/A/B/C, three visible at once, window slides. The big
+   circle bridges to the arriving side with a gooey merge (f72), max
+   swell f73, dip f84-85, overshoot f90-92 (+9%), settled f105-111.
+   Switch takes 883ms. The filter below is static (values never change);
+   only the circles' transforms animate. */
+.eu-ind { position: relative; width: 204px; height: 68px; overflow: hidden; }
+.eu-ind-row { position: absolute; left: 0; top: 0; display: flex; filter: url(#eu-goo); transition: transform 0.883s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.eu-ind-c { flex: 0 0 68px; width: 68px; height: 68px; border-radius: 50%; background: #111111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; border: none; padding: 0; cursor: pointer; transform: scale(0.53); }
+.eu-ind-c.big { transform: scale(1); }
+.eu-ind-grow { animation: eu-ind-grow 0.883s linear both; }
+@keyframes eu-ind-grow {
+  0% { transform: scale(0.53); }
+  28% { transform: scale(0.53); }
+  29% { transform: scale(0.70); }
+  40% { transform: scale(0.60); }
+  55% { transform: scale(1.09); }
+  70% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+.eu-ind-shrink { animation: eu-ind-shrink 0.883s linear both; }
+@keyframes eu-ind-shrink {
+  0% { transform: scale(1); }
+  28% { transform: scale(0.85); }
+  40% { transform: scale(0.60); }
+  55% { transform: scale(0.53); }
+  100% { transform: scale(0.53); }
+}
+.eu-ind-symp { animation: eu-ind-symp 0.883s linear both; }
+@keyframes eu-ind-symp {
+  0% { transform: scale(0.53); }
+  55% { transform: scale(0.58); }
+  100% { transform: scale(0.53); }
+}
+/* 4. Buttons: superellipse black buttons with a darker base slab, no
+   number between them. Horizontal squash. Minus squashes continuously
+   (max 250x226 at f60-63); plus flips width 184 to 290px in ONE frame
+   (f50-51) and back in one frame (f76-77). Not synchronised. Cycle
+   2050ms. */
+.eu-btns { display: flex; gap: 14px; align-items: flex-end; }
+.eu-mbtn { position: relative; border: none; background: #111111; cursor: pointer; padding: 0; }
+.eu-mbtn.minus { width: 54px; height: 74px; border-radius: 16px; animation: eu-minus 2.05s linear infinite; }
+.eu-mbtn.plus { width: 46px; height: 72px; border-radius: 16px; animation: eu-plus 2.05s linear infinite; }
+.eu-mbtn .eu-slab { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(0,0,0,.45); border-radius: 0 0 16px 16px; }
+.eu-mbtn svg { position: absolute; inset: 0; margin: auto; width: 26px; height: 26px; }
+.eu-mbtn svg path { stroke: #fff; stroke-width: 5; stroke-linecap: round; fill: none; }
+@keyframes eu-minus {
+  0% { transform: scale(1, 1); }
+  44% { transform: scale(1.08, 0.81); }
+  52% { transform: scale(1.17, 0.77); }
+  55% { transform: scale(1.17, 0.77); }
+  66% { transform: scale(1.08, 0.81); }
+  88% { transform: scale(1.08, 0.81); }
+  97% { transform: scale(1, 1); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes eu-plus {
+  0% { transform: scale(1, 1); }
+  43.9% { transform: scale(1, 0.83); }
+  44.4% { transform: scale(1.58, 0.83); }
+  66.5% { transform: scale(1.58, 0.83); }
+  67% { transform: scale(1, 0.83); }
+  88% { transform: scale(1, 0.83); }
+  97% { transform: scale(1, 1); }
+  100% { transform: scale(1, 1); }
+}
+/* 5. Signal Buttons: fixed order yellow, green, red; each round is
+   grow, hold, shrink back, undershoot (134px vs 140 rest), settle.
+   Peak shapes differ: yellow square 200x198, green tall-thin 136x204,
+   red 184x204. Circle to Squircle. Loop 4.2s. */
+.eu-signal { width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer; padding: 0; position: relative; }
+.eu-signal svg { position: absolute; inset: 0; margin: auto; width: 24px; height: 24px; }
+.eu-signal svg path { stroke: #fff; stroke-width: 4; stroke-linecap: round; fill: none; }
+.eu-signal svg path.fill { fill: #fff; stroke: none; }
+.eu-signal.y { background: #EFC767; animation: eu-sig-y 4.2s linear infinite; }
+.eu-signal.g { background: #7DE3B1; animation: eu-sig-g 4.2s linear infinite; }
+.eu-signal.r { background: #F17D83; animation: eu-sig-r 4.2s linear infinite; }
+@keyframes eu-sig-y {
+  0% { transform: scale(1); border-radius: 50%; }
+  7% { transform: scale(1.43, 1.41); border-radius: 28%; }
+  8% { transform: scale(1.43, 1.41); border-radius: 28%; }
+  18% { transform: scale(1.12, 1.12); border-radius: 40%; }
+  23% { transform: scale(1, 1); border-radius: 50%; }
+  24% { transform: scale(0.96, 0.96); border-radius: 50%; }
+  26% { transform: scale(1, 1); border-radius: 50%; }
+  100% { transform: scale(1, 1); border-radius: 50%; }
+}
+@keyframes eu-sig-g {
+  0% { transform: scale(1, 1); border-radius: 50%; }
+  29.4% { transform: scale(1, 1); border-radius: 50%; }
+  34.5% { transform: scale(0.97, 1.46); border-radius: 28%; }
+  35% { transform: scale(0.97, 1.46); border-radius: 28%; }
+  56% { transform: scale(1.02, 1.08); border-radius: 40%; }
+  60% { transform: scale(1, 1); border-radius: 50%; }
+  61% { transform: scale(0.96, 0.96); border-radius: 50%; }
+  64.3% { transform: scale(1, 1); border-radius: 50%; }
+  100% { transform: scale(1, 1); border-radius: 50%; }
+}
+@keyframes eu-sig-r {
+  0% { transform: scale(1, 1); border-radius: 50%; }
+  64.3% { transform: scale(1, 1); border-radius: 50%; }
+  68.3% { transform: scale(1.31, 1.46); border-radius: 28%; }
+  69% { transform: scale(1.31, 1.46); border-radius: 28%; }
+  92% { transform: scale(1.08, 1.12); border-radius: 40%; }
+  95.6% { transform: scale(0.96, 0.96); border-radius: 50%; }
+  98% { transform: scale(1, 1); border-radius: 50%; }
+  100% { transform: scale(1, 1); border-radius: 50%; }
+}
+/* 6. Tabs: a real browser tab bar over a content panel. The active tab
+   is always the rightmost. Tabs are absolutely positioned in slots;
+   the active tab sits on top (z-index). Close: the active block slides
+   left one tab width (417ms first close, 317ms second) and covers the
+   left tab, which does not move at all (f275: its text is half covered,
+   not slid out); the + follows left by the same amount; then the left
+   node is removed and the active tab settles into slot 1. Add: the new
+   tab pops up from behind the grey panel line, scaling as a whole from
+   its bottom-left origin (scale 0 to 1.09 to 0.985 to 1, ~220ms, first
+   full width ~120ms), width and height together, text emerging from
+   the panel line; the + jumps right with the same bounce. The is-new
+   class must be removed when the pop animation ends, or its forwards
+   fill blocks later translateX transitions. */
+.eu-tabs { width: 200px; }
+.eu-tabbar { position: relative; overflow: hidden; height: 34px; }
+.eu-tab { position: absolute; top: 0; width: 88px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; border: none; padding: 0; cursor: pointer; background: #E9E9E9; color: #9A9A9A; border-radius: 8px 8px 0 0; transform-origin: left bottom; z-index: 1; }
+.eu-tab.on { background: #C9C9C9; color: #111111; font-weight: 700; z-index: 3; }
+.eu-tab .eu-x { font-size: 12px; line-height: 1; }
+.eu-tab-add { position: absolute; top: 0; width: 24px; height: 34px; border: none; background: transparent; color: #111111; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; }
+.eu-tabpanel { height: 56px; background: #E3E3E3; border-radius: 0 0 12px 12px; }
+.eu-tab.is-new { animation: eu-tab-pop 0.22s linear both; }
+@keyframes eu-tab-pop {
+  0% { transform: scale(0); }
+  55% { transform: scale(1.09); }
+  80% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+.eu-plus-jump { animation: eu-plus-jump 0.22s linear both; }
+@keyframes eu-plus-jump {
+  0% { transform: translateX(0); }
+  55% { transform: translateX(96px); }
+  80% { transform: translateX(86.6px); }
+  100% { transform: translateX(88px); }
+}
+/* 7. Date Picker: no track. Three date slots; the current date is one
+   big black circle (265x278) with a white number that stays centred
+   while the date strip slides under it. On a slide the circle stretches
+   into a capsule (max 309x230, area conserved within +-2%) covering
+   both dates, then settles with a small wobble. 25 to 24 is 467ms,
+   24 to 23 is 250ms. */
+.eu-date { position: relative; width: 186px; height: 78px; overflow: hidden; }
+.eu-date-strip { position: absolute; left: 0; top: 0; display: flex; }
+.eu-date-cell { flex: 0 0 62px; width: 62px; height: 78px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #9A9A9A; border: none; background: transparent; padding: 0; cursor: pointer; }
+.eu-date-cell small { font-size: 13px; font-weight: 400; margin: 10px 0 0 1px; }
+.eu-date-disc { position: absolute; left: 50%; top: 50%; width: 66px; height: 70px; margin: -35px 0 0 -33px; border-radius: 50%; background: #111111; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; z-index: 2; pointer-events: none; }
+.eu-date-disc small { font-size: 13px; font-weight: 400; margin: 10px 0 0 1px; }
+.eu-disc-slide { animation: eu-disc-slide 0.467s linear both; }
+.eu-disc-slide.fast { animation-duration: 0.25s; }
+@keyframes eu-disc-slide {
+  0% { transform: scale(1, 1); }
+  43% { transform: scale(1.17, 0.83); }
+  54% { transform: scale(1, 1); }
+  65% { transform: scale(0.98, 1.02); }
+  80% { transform: scale(1.01, 0.99); }
+  100% { transform: scale(1, 1); }
+}
+/* 8. Radio Buttons: two steps, never a direct swap. First the selected
+   item's white hole fills to a solid disc (567ms); then the switch
+   (750ms): the new ring grows out with an overshoot (peak f263, +27%
+   area), the old disc collapses to a thin grey ring, and a light-grey
+   highlight pill slides behind the newly selected item. Steady selected
+   state is a thick black ring, white hole, and a tiny black centre dot. */
+.eu-radio-row { position: relative; display: flex; gap: 28px; }
+.eu-radio { position: relative; display: flex; align-items: center; gap: 8px; border: none; background: transparent; cursor: pointer; padding: 6px 10px; font-size: 14px; color: #111111; }
+.eu-ring { position: relative; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #D9D9D9; flex: 0 0 28px; z-index: 1; transition: border-color 0.2s ease, border-width 0.2s ease; }
+.eu-ring.sel { border: 3px solid #111111; }
+.eu-dot { position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #111111; transform: scale(0); transition: transform 0.2s ease; }
+.eu-centre { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #111111; opacity: 0; }
+.eu-radio span.eu-rlab { position: relative; z-index: 1; }
+.eu-dot-fill { animation: eu-dot-fill 0.567s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
+@keyframes eu-dot-fill {
+  0% { transform: scale(0); }
+  100% { transform: scale(2.6); }
+}
+.eu-ring-grow { animation: eu-ring-grow 0.75s linear both; }
+@keyframes eu-ring-grow {
+  0% { transform: scale(0.85); }
+  65% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.eu-dot-pop { animation: eu-dot-pop 0.75s linear both; }
+@keyframes eu-dot-pop {
+  0% { transform: scale(0); }
+  20% { transform: scale(0.96); }
+  65% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+.eu-radio-hl { position: absolute; top: 2px; height: 40px; border-radius: 9999px; background: #E7E7E7; opacity: 0; transition: left 0.2s cubic-bezier(0.87, 0.05, 0.02, 0.97), opacity 0.3s ease; z-index: 0; pointer-events: none; }
 </style>
-<div class="sig-grid">
-  <div class="sig-mini">
-    <div><button class="sig-sq sig-dl-btn" type="button" aria-label="Download">↓</button><button class="sig-sq sig-up-btn" type="button" aria-label="Upload">↑</button></div>
-    <span class="sig-mini-label">Download / Upload</span>
-  </div>
-  <div class="sig-mini">
-    <div><div class="sig-well" id="sig-well"><div class="sig-ball spring" id="sig-ball"></div></div></div>
-    <span class="sig-mini-label">Analog Stick — drag it, it springs back</span>
-  </div>
-  <div class="sig-mini">
-    <div><span class="sig-ind"><i class="sig-ind-dot" style="left: 12px;"></i><i class="sig-ind-dot" style="left: 52px;"></i><i class="sig-ind-dot" style="left: 92px;"></i><span class="sig-ind-big" id="sig-ind-big"></span><button class="sig-ind-btn" type="button" data-ind="0" style="left: 0;" aria-label="A"></button><button class="sig-ind-btn" type="button" data-ind="1" style="left: 40px;" aria-label="B"></button><button class="sig-ind-btn" type="button" data-ind="2" style="left: 80px;" aria-label="C"></button></span></div>
-    <span class="sig-mini-label">Indicator A / B / C — the big circle slides</span>
-  </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-pill-btn" type="button" data-d="-1">−</button>
-      <span class="sig-num" id="sig-num">1</span>
-      <button class="sig-pill-btn" type="button" data-d="1">+</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="eu-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></defs></svg>
+<div class="eu-grid">
+  <div class="eu-mini">
+    <div class="eu-stage">
+      <button class="eu-dl-btn" type="button" aria-label="Download"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="eu-dl-arrow"><path d="M50 26 V52"/><path d="M40 43 L50 53 L60 43"/></g><path class="eu-dl-tray" d="M30 62 V74 Q50 86 70 74 V62"/></svg></button>
+      <button class="eu-dl-btn" type="button" aria-label="Upload"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="eu-up-arrow"><path d="M50 74 V48"/><path d="M40 57 L50 47 L60 57"/></g><path class="eu-up-bar" d="M28 78 Q50 78 72 78"/></svg></button>
     </div>
-    <span class="sig-mini-label">Buttons</span>
+    <span class="eu-label">ダウン・アップロード</span>
   </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-signal" type="button" style="background: #F17D83;">✕</button>
-      <button class="sig-signal" type="button" style="background: #EFC767;">−</button>
-      <button class="sig-signal" type="button" style="background: #7DE3B1;">▶</button>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-well" id="eu-well"><div class="eu-well-bg" id="eu-well-bg"></div><div class="eu-ball" id="eu-ball"></div></div></div>
+    <span class="eu-label">アナログスティック</span>
+  </div>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-ind"><div class="eu-ind-row" id="eu-ind-row"><button class="eu-ind-c" type="button" data-ind="0">E</button><button class="eu-ind-c big" type="button" data-ind="1">A</button><button class="eu-ind-c" type="button" data-ind="2">B</button><button class="eu-ind-c" type="button" data-ind="3">C</button></div></div></div>
+    <span class="eu-label">インジケーター</span>
+  </div>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-btns"><button class="eu-mbtn minus" type="button" aria-label="Minus"><span class="eu-slab"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 H19"/></svg></button><button class="eu-mbtn plus" type="button" aria-label="Plus"><span class="eu-slab"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5 V19 M5 12 H19"/></svg></button></div></div>
+    <span class="eu-label">ボタン</span>
+  </div>
+  <div class="eu-mini">
+    <div class="eu-stage">
+      <button class="eu-signal r" type="button" data-sig="2" aria-label="Red"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7 L17 17 M17 7 L7 17"/></svg></button>
+      <button class="eu-signal y" type="button" data-sig="0" aria-label="Yellow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H18"/></svg></button>
+      <button class="eu-signal g" type="button" data-sig="1" aria-label="Green"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6 5 H13 L6 12 Z"/><path class="fill" d="M18 19 H11 L18 12 Z"/></svg></button>
     </div>
-    <span class="sig-mini-label">Signal Buttons</span>
+    <span class="eu-label">信号機ボタン</span>
   </div>
-  <div class="sig-mini">
-    <div><span class="sig-slide" id="sig-tabs"><span class="sig-pill"></span><button type="button" class="on">Tab 1</button><button type="button">Tab 2</button><button type="button" id="sig-add-tab">+</button></span></div>
-    <span class="sig-mini-label">Tabs — + adds one</span>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-tabs"><div class="eu-tabbar" id="eu-tabbar"><button class="eu-tab" type="button" style="left: 0;"><span>タイトル</span><span class="eu-x">✕</span></button><button class="eu-tab on" type="button" style="left: 88px;"><span>タイトル</span><span class="eu-x">✕</span></button><button class="eu-tab-add" type="button" id="eu-tab-add" aria-label="Add tab" style="left: 182px;">+</button></div><div class="eu-tabpanel"></div></div></div>
+    <span class="eu-label">タブ</span>
   </div>
-  <div class="sig-mini">
-    <div><span class="sig-slide" id="sig-dates"><span class="sig-pill"></span><button type="button">23日</button><button type="button" class="on">24日</button><button type="button">25日</button></span></div>
-    <span class="sig-mini-label">Date Picker</span>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-date" id="eu-date"><div class="eu-date-strip" id="eu-date-strip" style="transform: translateX(-124px);"><button class="eu-date-cell" type="button" data-day="22">22<small>日</small></button><button class="eu-date-cell" type="button" data-day="23">23<small>日</small></button><button class="eu-date-cell" type="button" data-day="24">24<small>日</small></button><button class="eu-date-cell" type="button" data-day="25">25<small>日</small></button><button class="eu-date-cell" type="button" data-day="26">26<small>日</small></button><button class="eu-date-cell" type="button" data-day="27">27<small>日</small></button></div><div class="eu-date-disc" id="eu-date-disc"><span id="eu-date-num">25</span><small>日</small></div></div></div>
+    <span class="eu-label">現在位置</span>
   </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-radio on" type="button"><span class="sig-rdot"></span>ラベル A</button>
-      <button class="sig-radio" type="button"><span class="sig-rdot"></span>ラベル B</button>
-    </div>
-    <span class="sig-mini-label">Radio Buttons</span>
+  <div class="eu-mini">
+    <div class="eu-stage"><div class="eu-radio-row" id="eu-radio-row"><div class="eu-radio-hl" id="eu-radio-hl"></div><button class="eu-radio" type="button" data-radio="0"><span class="eu-ring"><span class="eu-dot"></span><span class="eu-centre"></span></span><span class="eu-rlab">ラベル</span></button><button class="eu-radio" type="button" data-radio="1"><span class="eu-ring"><span class="eu-dot"></span><span class="eu-centre"></span></span><span class="eu-rlab">ラベル</span></button></div></div>
+    <span class="eu-label">ラジオボタン</span>
   </div>
 </div>
 <script>
 (function () {
-  function bindSlide(group) {
-    var pill = group.querySelector('.sig-pill');
-    var btns = group.querySelectorAll('button:not(#sig-add-tab)');
-    function move(btn) {
-      pill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
-      pill.style.width = btn.offsetWidth + 'px';
-      btns.forEach(function (x) { x.classList.remove('on'); });
-      btn.classList.add('on');
-    }
-    btns.forEach(function (b) { b.addEventListener('pointerdown', function () { move(b); }); });
-    var active = group.querySelector('button.on') || btns[0];
-    if (active) { move(active); }
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(0.87, 0.05, 0.02, 0.97)';
+  function byId(id) { return document.getElementById(id); }
+  function restartAnim(el) {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
   }
-  bindSlide(document.getElementById('sig-tabs'));
-  bindSlide(document.getElementById('sig-dates'));
-  document.getElementById('sig-add-tab').addEventListener('pointerdown', function () {
-    var g = document.getElementById('sig-tabs');
-    var n = g.querySelectorAll('button').length;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Tab ' + n;
-    g.insertBefore(b, document.getElementById('sig-add-tab'));
-    bindSlide(g);
-    b.click();
-  });
-  var big = document.getElementById('sig-ind-big');
-  document.querySelectorAll('.sig-ind-btn').forEach(function (d) {
-    d.addEventListener('pointerdown', function () {
-      big.style.transform = 'translateX(' + (parseInt(d.getAttribute('data-ind'), 10) * 44) + 'px)';
-    });
-  });
-  var num = 1;
-  document.querySelectorAll('.sig-pill-btn').forEach(function (b) {
+
+  /* 1. Download / Upload: click replays the 717ms press cycle. */
+  document.querySelectorAll('.eu-dl-btn').forEach(function (b) {
     b.addEventListener('pointerdown', function () {
-      num = Math.max(0, num + parseInt(b.getAttribute('data-d'), 10));
-      document.getElementById('sig-num').textContent = num;
+      b.querySelectorAll('path, g').forEach(function (n) { restartAnim(n); });
     });
   });
-  document.querySelectorAll('.sig-signal').forEach(function (b) {
-    b.addEventListener('pointerdown', function () { b.classList.toggle('on'); });
-  });
-  document.querySelectorAll('.sig-radio').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      document.querySelectorAll('.sig-radio').forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on');
-    });
-  });
-  var well = document.getElementById('sig-well');
-  var ball = document.getElementById('sig-ball');
+
+  /* 2. Analog Stick: auto-play circuit from the doc (f0-180, 3167ms).
+     Ball never squashes; the well stretches toward the drag direction. */
+  var well = byId('eu-well');
+  var wellBg = byId('eu-well-bg');
+  var ball = byId('eu-ball');
+  var STOPS = [
+    [0, 15, 0], [250, 0, 0], [517, 0, 0], [767, 6, -14], [833, 6, -14],
+    [1017, 15, 2], [1067, 15, 2], [1183, 0, 15], [1267, 0, 15],
+    [1367, -15, 0], [1483, -15, 0], [1683, -1.5, -15], [1733, -1.5, -15],
+    [2050, 0, 0], [2467, 0, 0], [2667, -15, 0], [2983, 0, 0], [3167, 0, 0]
+  ];
+  var stickRaf = null;
+  var stickStart = null;
   var dragging = false;
-  function moveBall(e) {
+  var stickResume = null;
+  function applyStick(x, y) {
+    ball.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    var nx = x / 15;
+    var ny = y / 15;
+    wellBg.style.transform = 'translate(' + (nx * 3) + 'px,' + (ny * 3) + 'px) scale(' + (1 + 0.16 * Math.abs(nx)) + ',' + (1 + 0.16 * Math.abs(ny)) + ')';
+  }
+  function stickTick(now) {
+    if (dragging) { return; }
+    if (stickStart === null) { stickStart = now; }
+    var t = (now - stickStart) % 3167;
+    var i = 0;
+    while (i < STOPS.length - 2 && STOPS[i + 1][0] <= t) { i++; }
+    var a = STOPS[i];
+    var b = STOPS[i + 1];
+    var f = (t - a[0]) / Math.max(1, b[0] - a[0]);
+    if (f < 0) { f = 0; }
+    if (f > 1) { f = 1; }
+    applyStick(a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
+    stickRaf = requestAnimationFrame(stickTick);
+  }
+  function startStick() {
+    if (reduce || stickRaf !== null) { return; }
+    stickStart = null;
+    ball.classList.remove('spring');
+    wellBg.classList.remove('spring');
+    stickRaf = requestAnimationFrame(stickTick);
+  }
+  function stopStick() {
+    if (stickRaf !== null) { cancelAnimationFrame(stickRaf); stickRaf = null; }
+  }
+  function stickPoint(e) {
     var r = well.getBoundingClientRect();
     var dx = e.clientX - (r.left + r.width / 2);
     var dy = e.clientY - (r.top + r.height / 2);
     var len = Math.sqrt(dx * dx + dy * dy);
-    var max = 42;
-    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
-    ball.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    if (len > 15) { dx = dx / len * 15; dy = dy / len * 15; }
+    return [dx, dy];
   }
-  well.addEventListener('pointerdown', function (e) { dragging = true; ball.classList.remove('spring'); moveBall(e); });
-  window.addEventListener('pointermove', function (e) { if (dragging) { moveBall(e); } });
-  window.addEventListener('pointerup', function () {
+  well.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    stopStick();
+    if (stickResume !== null) { clearTimeout(stickResume); stickResume = null; }
+    ball.classList.remove('spring');
+    wellBg.classList.remove('spring');
+    var p = stickPoint(e);
+    applyStick(p[0], p[1]);
+    if (well.setPointerCapture) { try { well.setPointerCapture(e.pointerId); } catch (err) {} }
+  });
+  well.addEventListener('pointermove', function (e) {
+    if (!dragging) { return; }
+    var p = stickPoint(e);
+    applyStick(p[0], p[1]);
+  });
+  well.addEventListener('pointerup', function () {
     if (!dragging) { return; }
     dragging = false;
     ball.classList.add('spring');
-    ball.style.transform = 'translate(0,0)';
+    wellBg.classList.add('spring');
+    applyStick(0, 0);
+    stickResume = setTimeout(startStick, 1200);
   });
-  // Opening beat: the stick nudges itself once so the spring is
-  // visible before the user touches it, then settles at centre.
-  setTimeout(function () {
-    ball.style.transform = 'translate(24px, 0)';
-  }, 900);
-  setTimeout(function () {
-    ball.style.transform = 'translate(0, 0)';
-  }, 1500);
+  startStick();
+
+  /* 3. Indicator: E/A/B/C, window slides, gooey bridge, swell-dip-
+     overshoot-settle over 883ms. Auto-play replays A to B and back. */
+  var indRow = byId('eu-ind-row');
+  var indBtns = indRow.querySelectorAll('.eu-ind-c');
+  var indCurrent = 1;
+  var indBusy = false;
+  var indQueued = -1;
+  var indTimer = null;
+  function indGo(target, fromUser) {
+    if (target < 0 || target > 3 || target === indCurrent) { return; }
+    if (indBusy) {
+      if (fromUser) { indQueued = target; }
+      return;
+    }
+    indBusy = true;
+    var step = target > indCurrent ? indCurrent + 1 : indCurrent - 1;
+    var from = indBtns[indCurrent];
+    var to = indBtns[step];
+    var base = Math.max(0, Math.min(1, step - 1));
+    var symp = step > indCurrent ? step + 1 : step - 1;
+    from.classList.remove('eu-ind-shrink');
+    to.classList.remove('eu-ind-grow');
+    void to.offsetWidth;
+    from.classList.add('eu-ind-shrink');
+    to.classList.add('eu-ind-grow');
+    if (symp >= 0 && symp <= 3 && indBtns[symp] !== from && indBtns[symp] !== to) {
+      indBtns[symp].classList.remove('eu-ind-symp');
+      void indBtns[symp].offsetWidth;
+      indBtns[symp].classList.add('eu-ind-symp');
+    }
+    indRow.style.transform = 'translateX(' + (-base * 68) + 'px)';
+    setTimeout(function () {
+      from.classList.remove('eu-ind-shrink', 'big');
+      to.classList.remove('eu-ind-grow');
+      to.classList.add('big');
+      if (symp >= 0 && symp <= 3) { indBtns[symp].classList.remove('eu-ind-symp'); }
+      indCurrent = step;
+      indBusy = false;
+      if (indQueued >= 0) {
+        var q = indQueued;
+        indQueued = -1;
+        indGo(q, true);
+      } else if (step !== target) {
+        indGo(target, true);
+      }
+    }, 883);
+  }
+  function indSchedule() {
+    if (reduce) { return; }
+    indTimer = setTimeout(function () {
+      indGo(indCurrent === 1 ? 2 : 1, false);
+      indTimer = setTimeout(indSchedule, 883 + 900);
+    }, 900);
+  }
+  indBtns.forEach(function (b) {
+    b.addEventListener('pointerdown', function () {
+      if (indTimer !== null) { clearTimeout(indTimer); indTimer = null; }
+      indGo(parseInt(b.getAttribute('data-ind'), 10), true);
+      indTimer = setTimeout(indSchedule, 3000);
+    });
+  });
+  indSchedule();
+
+  /* 4. Buttons: click replays the 2.05s squash cycle. */
+  document.querySelectorAll('.eu-mbtn').forEach(function (b) {
+    b.addEventListener('pointerdown', function () { restartAnim(b); });
+  });
+
+  /* 5. Signal Buttons: click jumps the 4.2s loop to that colour's round
+     (yellow 0ms, green -1233ms, red -2700ms). */
+  var sigBtns = document.querySelectorAll('.eu-signal');
+  var SIG_OFF = [0, -1233, -2700];
+  sigBtns.forEach(function (b) {
+    b.addEventListener('pointerdown', function () {
+      var off = SIG_OFF[parseInt(b.getAttribute('data-sig'), 10)];
+      sigBtns.forEach(function (x) {
+        x.style.animationDelay = off + 'ms';
+        x.style.animation = 'none';
+        void x.offsetWidth;
+        x.style.animation = '';
+      });
+    });
+  });
+
+  /* 6. Tabs: absolute slots, active on top. Close: the active block
+     slides left one tab width (417ms / 317ms) and covers the left tab,
+     which does not move; the + follows left. Then the left node is
+     removed and the active tab settles into slot 1. Add: the new tab
+     pops up from behind the panel line (scale from left-bottom origin,
+     0 to 1.09 to 0.985 to 1, ~220ms) and the + jumps right with the
+     same bounce. The is-new class is removed when the pop ends, or its
+     forwards fill blocks later translateX transitions. */
+  var tabbar = byId('eu-tabbar');
+  var tabAdd = byId('eu-tab-add');
+  var TAB_W = 88;
+  var tabsBusy = false;
+  var tabsTimer = null;
+  function tabList() {
+    return Array.prototype.slice.call(tabbar.querySelectorAll('.eu-tab'));
+  }
+  function tabClose(ms) {
+    var tabs = tabList();
+    if (tabsBusy || tabs.length < 2) { return; }
+    tabsBusy = true;
+    var left = tabs[0];
+    var active = tabs[tabs.length - 1];
+    active.style.transition = 'transform ' + ms + 'ms ' + EASE;
+    tabAdd.style.transition = 'transform ' + ms + 'ms ' + EASE;
+    active.style.transform = 'translateX(-' + TAB_W + 'px)';
+    tabAdd.style.transform = 'translateX(-' + TAB_W + 'px)';
+    setTimeout(function () {
+      left.remove();
+      active.style.transition = 'none';
+      active.style.transform = 'none';
+      active.style.left = '0px';
+      tabAdd.style.transition = 'none';
+      tabAdd.style.transform = 'none';
+      tabAdd.style.left = (TAB_W + 6) + 'px';
+      void active.offsetWidth;
+      active.style.transition = '';
+      tabAdd.style.transition = '';
+      tabsBusy = false;
+    }, ms);
+  }
+  function bindTab(tab) {
+    tab.addEventListener('pointerdown', function (e) {
+      var x = e.target && e.target.closest ? e.target.closest('.eu-x') : null;
+      if (!x) { return; }
+      var tabs = tabList();
+      if (tabs.indexOf(tab) === tabs.length - 1) { return; }
+      tabsResetTimer();
+      tabClose(417);
+    });
+  }
+  function tabAddNew() {
+    var tabs = tabList();
+    if (tabsBusy || tabs.length >= 2) { return; }
+    tabsBusy = true;
+    var oldActive = tabs[tabs.length - 1];
+    oldActive.classList.remove('on');
+    var nt = document.createElement('button');
+    nt.type = 'button';
+    nt.className = 'eu-tab on is-new';
+    nt.style.left = (tabs.length * TAB_W) + 'px';
+    nt.innerHTML = '<span>タイトル</span><span class="eu-x">✕</span>';
+    tabbar.insertBefore(nt, tabAdd);
+    tabAdd.classList.add('eu-plus-jump');
+    bindTab(nt);
+    setTimeout(function () {
+      nt.classList.remove('is-new');
+      tabAdd.classList.remove('eu-plus-jump');
+      tabAdd.style.left = ((tabs.length + 1) * TAB_W + 6) + 'px';
+      tabsBusy = false;
+    }, 230);
+  }
+  function tabsResetTimer() {
+    if (tabsTimer !== null) { clearTimeout(tabsTimer); tabsTimer = null; }
+    if (!reduce) { tabsTimer = setTimeout(tabsLoop, 3000); }
+  }
+  function tabsLoop() {
+    if (reduce) { return; }
+    tabClose(417);
+    tabsTimer = setTimeout(function () {
+      tabAddNew();
+      tabsTimer = setTimeout(function () {
+        tabClose(317);
+        tabsTimer = setTimeout(function () {
+          tabAddNew();
+          tabsTimer = setTimeout(tabsLoop, 800);
+        }, 800);
+      }, 800);
+    }, 800);
+  }
+  tabList().forEach(bindTab);
+  tabAdd.addEventListener('pointerdown', function () {
+    tabsResetTimer();
+    tabAddNew();
+  });
+  tabsLoop();
+
+  /* 7. Date Picker: the strip slides (467ms for 25 to 24, 250ms for
+     24 to 23) while the black disc stays centred and stretches into a
+     capsule covering both dates, then settles with a small wobble. */
+  var dateStrip = byId('eu-date-strip');
+  var dateDisc = byId('eu-date-disc');
+  var dateNum = byId('eu-date-num');
+  var dateCells = dateStrip.querySelectorAll('.eu-date-cell');
+  var dateDays = [22, 23, 24, 25, 26, 27];
+  var dateCurrent = 25;
+  var dateBusy = false;
+  var dateTimer = null;
+  function dateX(day) {
+    return 93 - (dateDays.indexOf(day) * 62 + 31);
+  }
+  function dateSlideTo(day, ms) {
+    if (dateBusy || day === dateCurrent || dateDays.indexOf(day) < 0) { return; }
+    dateBusy = true;
+    var fast = ms <= 250;
+    dateStrip.style.transition = 'transform ' + ms + 'ms ' + EASE;
+    dateStrip.style.transform = 'translateX(' + dateX(day) + 'px)';
+    dateDisc.classList.remove('eu-disc-slide', 'fast');
+    void dateDisc.offsetWidth;
+    if (fast) { dateDisc.classList.add('fast'); }
+    dateDisc.classList.add('eu-disc-slide');
+    setTimeout(function () {
+      dateNum.textContent = String(day);
+    }, Math.round(ms * 0.38));
+    setTimeout(function () {
+      dateDisc.classList.remove('eu-disc-slide', 'fast');
+      dateCurrent = day;
+      dateBusy = false;
+    }, ms + 30);
+  }
+  function dateStepToward(day) {
+    var cur = dateDays.indexOf(dateCurrent);
+    var idx = dateDays.indexOf(day);
+    if (idx < 0 || idx === cur) { return; }
+    var dir = idx > cur ? 1 : -1;
+    dateSlideTo(dateDays[cur + dir], 467);
+    if (Math.abs(idx - cur) > 1) {
+      setTimeout(function () { dateStepToward(day); }, 467 + 150);
+    }
+  }
+  function dateReset() {
+    var box = byId('eu-date');
+    box.style.transition = 'opacity 0.2s ease';
+    box.style.opacity = '0';
+    setTimeout(function () {
+      dateStrip.style.transition = 'none';
+      dateStrip.style.transform = 'translateX(' + dateX(25) + 'px)';
+      dateNum.textContent = '25';
+      dateCurrent = 25;
+      void box.offsetWidth;
+      box.style.opacity = '1';
+      dateStrip.style.transition = '';
+    }, 220);
+  }
+  function dateResetTimer() {
+    if (dateTimer !== null) { clearTimeout(dateTimer); dateTimer = null; }
+    if (!reduce) { dateTimer = setTimeout(dateLoop, 3000); }
+  }
+  function dateLoop() {
+    if (reduce) { return; }
+    dateSlideTo(24, 467);
+    dateTimer = setTimeout(function () {
+      dateSlideTo(23, 250);
+      dateTimer = setTimeout(function () {
+        dateReset();
+        dateTimer = setTimeout(dateLoop, 900);
+      }, 900);
+    }, 900);
+  }
+  dateCells.forEach(function (c) {
+    c.addEventListener('pointerdown', function () {
+      dateResetTimer();
+      dateStepToward(parseInt(c.getAttribute('data-day'), 10));
+    });
+  });
+  dateLoop();
+
+  /* 8. Radio Buttons: fill first (567ms), then switch (750ms) with an
+     overshoot and a highlight pill sliding behind the new selection. */
+  var radioRow = byId('eu-radio-row');
+  var radioHl = byId('eu-radio-hl');
+  var radios = radioRow.querySelectorAll('.eu-radio');
+  var radioSel = -1;
+  var radioBusy = false;
+  var radioTimer = null;
+  function radioParts(btn) {
+    return {
+      ring: btn.querySelector('.eu-ring'),
+      dot: btn.querySelector('.eu-dot'),
+      centre: btn.querySelector('.eu-centre')
+    };
+  }
+  function radioSettle(btn, selected) {
+    var p = radioParts(btn);
+    p.dot.classList.remove('eu-dot-fill');
+    p.dot.style.transform = 'scale(0)';
+    p.ring.classList.remove('eu-ring-grow');
+    p.centre.classList.remove('eu-dot-pop');
+    if (selected) {
+      p.ring.classList.add('sel');
+      p.centre.style.opacity = '1';
+    } else {
+      p.ring.classList.remove('sel');
+      p.centre.style.opacity = '0';
+    }
+  }
+  function radioFill(i, done) {
+    var btn = radios[i];
+    var p = radioParts(btn);
+    p.dot.classList.remove('eu-dot-fill');
+    void p.dot.offsetWidth;
+    p.dot.classList.add('eu-dot-fill');
+    setTimeout(function () {
+      p.dot.style.transform = 'scale(2.6)';
+      p.dot.classList.remove('eu-dot-fill');
+      if (done) { done(); }
+    }, 567);
+  }
+  function radioSwitch(from, to, done) {
+    var fromBtn = radios[from];
+    var toBtn = radios[to];
+    var fp = radioParts(fromBtn);
+    var tp = radioParts(toBtn);
+    radioHl.style.transition = 'none';
+    radioHl.style.left = (fromBtn.offsetLeft - 8) + 'px';
+    radioHl.style.width = (fromBtn.offsetWidth + 16) + 'px';
+    radioHl.style.opacity = '1';
+    void radioHl.offsetWidth;
+    radioHl.style.transition = '';
+    radioHl.style.left = (toBtn.offsetLeft - 8) + 'px';
+    radioHl.style.width = (toBtn.offsetWidth + 16) + 'px';
+    tp.ring.classList.add('sel');
+    tp.ring.classList.remove('eu-ring-grow');
+    void tp.ring.offsetWidth;
+    tp.ring.classList.add('eu-ring-grow');
+    tp.centre.classList.remove('eu-dot-pop');
+    void tp.centre.offsetWidth;
+    tp.centre.classList.add('eu-dot-pop');
+    tp.centre.style.opacity = '1';
+    setTimeout(function () {
+      fp.dot.style.transform = 'scale(0)';
+      fp.ring.classList.remove('sel');
+      fp.centre.style.opacity = '0';
+    }, 150);
+    setTimeout(function () {
+      radioHl.style.opacity = '0';
+      tp.ring.classList.remove('eu-ring-grow');
+      tp.centre.classList.remove('eu-dot-pop');
+      tp.centre.style.opacity = '1';
+      radioSel = to;
+      if (done) { done(); }
+    }, 750);
+  }
+  function radioGoTo(i) {
+    if (radioBusy || i === radioSel || i < 0 || i > 1) { return; }
+    radioBusy = true;
+    if (radioSel === -1) {
+      radioFill(i, function () {
+        var p = radioParts(radios[i]);
+        p.ring.classList.add('sel');
+        p.centre.style.opacity = '1';
+        p.dot.style.transform = 'scale(0)';
+        radioSel = i;
+        radioBusy = false;
+      });
+    } else {
+      var from = radioSel;
+      radioSwitch(from, i, function () { radioBusy = false; });
+    }
+  }
+  function radioReset() {
+    radioRow.style.transition = 'opacity 0.2s ease';
+    radioRow.style.opacity = '0';
+    setTimeout(function () {
+      radios.forEach(function (b) { radioSettle(b, false); });
+      radioSel = -1;
+      radioHl.style.opacity = '0';
+      void radioRow.offsetWidth;
+      radioRow.style.opacity = '1';
+      radioRow.style.transition = '';
+    }, 220);
+  }
+  function radioResetTimer() {
+    if (radioTimer !== null) { clearTimeout(radioTimer); radioTimer = null; }
+    if (!reduce) { radioTimer = setTimeout(radioLoop, 3000); }
+  }
+  function radioLoop() {
+    if (reduce) { return; }
+    radioGoTo(0);
+    radioTimer = setTimeout(function () {
+      radioGoTo(1);
+      radioTimer = setTimeout(function () {
+        radioReset();
+        radioTimer = setTimeout(radioLoop, 900);
+      }, 900);
+    }, 900);
+  }
+  radios.forEach(function (b, i) {
+    b.addEventListener('pointerdown', function () {
+      radioResetTimer();
+      radioGoTo(i);
+    });
+  });
+  radioLoop();
 })();
 </script></div>
   </section>
