@@ -32,6 +32,8 @@ rounded:
 
 Source: yui. / ゆいどっと (@yu1dot), 2026-11-12. One sentence, one video: "I personally like UI with just the right amount of elasticity." Only the motion principles and the component catalogue were extracted. The video itself is not redistributed here. The author's practice repo is https://github.com/yui540/css-animations; the author's own word for the style is a toy-like cute worldview, built with CSS animation, SVG, HTML, TypeScript, JavaScript, React, and Next.js.
 
+> **生产落地规约（一页速查）**：欲将本动效体系套用到实际业务界面，请直接查阅 [MOTION-SPEC.md](./MOTION-SPEC.md)（含 3 条硬原则、8 组件实测参数与依赖对照、能用/不能用红线及可直接复制的 CSS 模板）。
+
 Note on the name: the post is by @yu1dot. @yui540 is the author's test account, whose bio points to @yu1dot as the main account. The series signature in the video is "yuidot".
 
 ## 1. Visual Theme
