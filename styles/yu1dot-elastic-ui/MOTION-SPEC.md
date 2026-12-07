@@ -6,9 +6,9 @@
 
 ## 一、3 条硬原则
 
-1. **缓动不超调，超调写分段关键帧**：所有常规过渡使用只进不退的 `cubic-bezier(.22, 1, .36, 1)`；弹性过冲只写在多段 `@keyframes` 落点里，最多 **1 次过冲（或下冲）后直接停稳**，绝不二次回弹。
-2. **体积守恒取决于控件形态**：面积维持在 `±2%` 以内的横向压扁仅适用于无文字或近方形的独立玩具/图标钮；带边框、含长文本或位于紧凑网格里的业务按钮禁止横向拉伸，保持克制等比微按压或仅动内部 `<svg>`。
-3. **生产环境只动合成层，降级权重须大于等于启用规则**：只动画 `transform` 和 `opacity`，禁止在关键帧中修改 `width`、`height` 或 `border-radius`；启用类建议使用 `:where(...)` 降低权重，并在 `@media (prefers-reduced-motion: reduce)` 中显式镜像所有选择器，确保系统减弱动态效果时 100% 关闭。
+1. **单段物理曲线优先，缓动不折线**：生产环境常规交互与滑块过渡优先使用 **单段 GPU `transition`** 配合 **`cubic-bezier(0.87, 0.05, 0.02, 0.97)`**（来自 `gallery/demo/yu1dot-elastic-ui.html` 的 `.dv-lang-pill` / `.btn`）或 `cubic-bezier(.22, 1, .36, 1)`，实现零折线卡顿的快起丝滑刹停；远离用 3–4 段 `linear` `@keyframes` 硬凑的原地弹跳（拐点折线会呈掉帧感）。确实需要弹性过冲时，最多 **1 次过冲（或下冲）后直接停稳**，绝不二次回弹。
+2. **空间连贯优先（Sliding Pill）+ 形态决定按压**：排他切换器（侧栏、主题药丸、时间窗口、预设组）优先使用底层实体滑块（`translate3d` 滑动追随），比原地微缩放大更连贯；按钮按压采用“快压慢弹”（`90ms` 下沉、`360–420ms` 弹回），宽文本与紧凑网格按钮用等比缩（`scale(0.96)` / 药丸 `scale(0.94)`），绝不横向拉宽撞边。
+3. **只动合成层 + 分级无障碍策略**：只动画 `transform` 和 `opacity`，禁止关键帧修改 `width`、`height` 或 `border-radius`；`@media (prefers-reduced-motion: reduce)` 仅关闭大面板入场与装饰循环动画，保留高频操作按压反馈与滑块定位过渡（防止关闭 OS 窗口动画时界面手感一刀切归零），另提供 `[data-motion="off"]` 显式应用内静音钩子。
 
 ---
 
@@ -46,88 +46,75 @@
 
 ---
 
-## 四、拿走就能用的最小 CSS 模板
+## 四、拿走就能用的最小生产模板（Sliding Pill + 快压慢弹）
+
+> 经真机实测与对照 `gallery/demo/yu1dot-elastic-ui.html`（`.dv-lang-pill` / `.btn`）、`yu1dot-press-mechanisms.html`（`.pm-tab-pill`）与 `yu1dot-ui-transitions.html` 后收口：相比多段 `linear` 关键帧原地抖动，**实体滑块 + 单段 `cubic-bezier(0.87, 0.05, 0.02, 0.97)` + 快压慢弹** 更丝滑连贯且完全不依赖 `@keyframes` 折线插值。
 
 ```css
 :root {
-  --yu1dot-ease: cubic-bezier(.22, 1, .36, 1);
-  --yu1dot-press-dur: 150ms;
-  --yu1dot-pop-dur: 200ms;
-  --yu1dot-swell-dur: 420ms;
+  --motion-snap-ease: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+  --motion-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 1. 常规/宽按钮：等比克制按压 */
+/* 1. 快压慢弹按钮：90ms 压实，420ms 丝滑回弹 */
 .ui-btn {
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
-              transform var(--yu1dot-press-dur) var(--yu1dot-ease);
+              transform 420ms var(--motion-snap-ease);
 }
 .ui-btn:active:not(:disabled):not(.is-loading) {
-  transform: scale(0.985);
+  transition-duration: 90ms;
+  transform: scale(0.96);
 }
 
-/* 2. 紧凑分段药丸：显式收敛 transition + 居中微幅过冲 */
+/* 2. 紧凑药丸 + 实体滑动指示器（Sliding Pill） */
+.ui-seg.has-sliding-pill { position: relative; }
+.ui-seg.has-sliding-pill > button { position: relative; z-index: 1; }
+.ui-seg.has-sliding-pill .ui-pill.is-active {
+  background: transparent; border-color: transparent; box-shadow: none;
+}
 .ui-pill {
   transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease,
-              transform var(--yu1dot-press-dur) var(--yu1dot-ease);
+              transform 380ms var(--motion-snap-ease);
 }
 .ui-pill:active {
-  transform: scale(1.02, 0.98);
+  transition-duration: 90ms;
+  transform: scale(0.94);
 }
-@keyframes yu1dot-pill-pop {
-  0%   { transform: scale(0.98); }
-  55%  { transform: scale(1.025); }
-  78%  { transform: scale(0.995); }
-  100% { transform: scale(1); }
+.sliding-pill {
+  position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; opacity: 0;
+  will-change: transform, width, height;
+  transition:
+    transform 380ms var(--motion-snap-ease),
+    width 320ms var(--motion-snap-ease),
+    height 320ms var(--motion-snap-ease),
+    opacity 160ms ease;
 }
-.ui-pill.is-active {
-  animation: yu1dot-pill-pop var(--yu1dot-pop-dur) linear;
-  transform-origin: center;
-}
+.sliding-pill.is-instant { transition: none !important; }
 
 /* 3. 大面板入场：仅 opacity + translateY */
 @keyframes yu1dot-panel-in {
-  0%   { opacity: 0; transform: translateY(6px); }
+  0%   { opacity: 0; transform: translateY(5px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 .ui-panel.is-active {
-  animation: yu1dot-panel-in var(--yu1dot-pop-dur) var(--yu1dot-ease);
+  animation: yu1dot-panel-in 220ms var(--motion-out-ease);
 }
 
-/* 4. 状态点脉动：纯 scale（无 border-radius 变形），:where() 降权并排除轮询重建区 */
-@keyframes yu1dot-dot-swell {
-  0%   { transform: scale(1); }
-  20%  { transform: scale(1.32); }
-  64%  { transform: scale(1.12); }
-  84%  { transform: scale(1); }
-  91%  { transform: scale(0.957); }
-  100% { transform: scale(1); }
+/* 4. 分级无障碍与显式静音钩子 */
+[data-motion="off"] .sliding-pill,
+[data-motion="off"] .ui-btn,
+[data-motion="off"] .ui-pill {
+  transition: none !important;
 }
-:where(.ui-dot.is-ok, .ui-dot.is-warn, .ui-dot.is-err) {
-  animation: yu1dot-dot-swell var(--yu1dot-swell-dur) linear;
+[data-motion="off"] .ui-btn:active:not(:disabled):not(.is-loading),
+[data-motion="off"] .ui-pill:active {
+  transform: none !important;
 }
-.polled-container .ui-dot,
-.ui-btn .ui-dot {
-  animation: none;
+[data-motion="off"] .ui-panel.is-active {
+  animation: none !important;
 }
-
-/* 5. 无障碍降级：镜像同等或更高特异性 */
 @media (prefers-reduced-motion: reduce) {
-  .ui-btn,
-  .ui-pill {
-    transition: none;
-  }
-  .ui-btn:active:not(:disabled):not(.is-loading),
-  .ui-pill:active {
-    transform: none;
-  }
-  .ui-pill.is-active,
-  .ui-panel.is-active,
-  .ui-dot,
-  .ui-dot.is-ok,
-  .ui-dot.is-warn,
-  .ui-dot.is-err {
-    animation: none;
-  }
+  .ui-panel.is-active { animation: none; }
 }
 ```
 
@@ -137,6 +124,6 @@
 
 | 目标应用 | 推荐落地范围 | 明确不加项 |
 | :--- | :--- | :--- |
-| **AGY Control Center** | 常规 `.btn` 等比微按压；`theme-pill` / `bento-*-btn` / `safety-win-btn` 居中微弹；`tab-panel` 位移淡入；仅非轮询 `#updaterStatusDot` 纯 `scale` 脉动 | 全宽按钮横向压扁；`1040px` 面板缩放；轮询重建 `.status-dot` 膨胀；`border-radius` 动画 |
+| **AGY Control Center** | 4 组滑块（侧栏/主题/时间窗/预设）`Sliding Pill` + 常规/药丸快压慢弹（`90ms` / `360–420ms`）+ `tab-panel` 位移淡入 | 全宽按钮横向压扁；`1040px` 面板缩放；轮询重建 `.status-dot` 膨胀；4 段 `linear` 折线 `@keyframes` |
 | **Dashboard（监控/账单）** | 复制/发送按钮克制按压；额度进度条灌满时保留 1 次微过冲 | 表格行、高频刷新数字与重渲染卡片动画 |
 | **Antigravity 客户端主题** | 仅替换现有状态灯脉冲为纯 `scale` 单次过冲，必须保留减弱动效开关 | 拖拽摇杆、液态桥或侵入主输入框布局的玩具控件 |
