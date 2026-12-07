@@ -120,262 +120,298 @@
 
   <section class="sig-hero">
     <h2>Signature: two groups, eight morphs, one blue</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Two groups of four controls, sliding left to swap. Every morph runs on the video's own timing — no hard cuts, no swaps.</p>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Two groups of four controls, sliding left to swap. Smooth state transitions you can click directly or play in sequence.</p>
     <div class="sig-stage" style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.sig-stage { aspect-ratio: auto; max-width: 520px; }
 .ut-stage { width: 100%; }
 .ut-yei { font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", cursive; font-size: 26px; line-height: 1; color: #2E4CE2; text-align: center; margin-bottom: 6px; }
 .ut-mascot { text-align: center; color: #2E4CE2; letter-spacing: .35em; font-size: 13px; font-weight: 700; margin-top: 8px; text-indent: .35em; }
 .ut-viewport { overflow: hidden; width: 100%; }
 .ut-track { display: flex; width: 200%; }
-.ut-track.sliding { transition: transform .7s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.ut-track.sliding { transition: transform .55s cubic-bezier(0.4, 0, 0.2, 1); }
 .ut-group { flex: 0 0 50%; min-width: 0; }
 .ut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ut-card { position: relative; background: #FFFFFF; border: 6px solid #2E4CE2; border-radius: 24px; height: 148px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.ut-gap { position: absolute; background: #FFFFFF; z-index: 2; }
-.ut-label { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-size: 11px; color: #2E4CE2; z-index: 2; }
+.ut-card { position: relative; background: #FFFFFF; border: 6px solid #2E4CE2; border-radius: 24px; height: 148px; display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; transition: background-color .2s ease; }
+.ut-card:hover { background: #FAFBFD; }
+.ut-gap { position: absolute; background: #FFFFFF; z-index: 2; pointer-events: none; }
+.ut-label { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; font-size: 11px; color: #2E4CE2; z-index: 2; pointer-events: none; }
 .ut-unit { display: flex; align-items: center; justify-content: center; }
-/* 01 Counter: digit shatters 2 to 1 in 34ms, pill wobbles, collapses
-   to a circle with only + in 134ms, re-expands in 134ms. */
+
+/* 01 Counter: 2 <-> 1 <-> 0 (collapse to circle with +) */
 .ut-cnt-pill { position: relative; display: flex; align-items: center; justify-content: space-between; width: 150px; height: 56px; padding: 0 18px; color: #FFFFFF; font-size: 26px; font-weight: 700; }
-.ut-cnt-bg { position: absolute; inset: 0; background: #2E4CE2; border-radius: 9999px; transform-origin: right center; }
-.ut-cnt-minus, .ut-cnt-plus { position: relative; z-index: 1; width: 20px; text-align: center; }
+.ut-cnt-bg { position: absolute; inset: 0; background: #2E4CE2; border-radius: 9999px; transform-origin: right center; transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-cnt-minus, .ut-cnt-plus { position: relative; z-index: 1; width: 24px; height: 32px; line-height: 30px; text-align: center; cursor: pointer; transition: opacity .22s ease, transform .24s cubic-bezier(0.4, 0, 0.2, 1); }
 .ut-cnt-digit { position: relative; z-index: 1; width: 30px; height: 30px; line-height: 30px; text-align: center; }
-.ut-cnt-d2, .ut-cnt-d1 { position: absolute; inset: 0; }
-.ut-cnt-frag { position: absolute; width: 5px; height: 5px; background: #FFFFFF; opacity: 0; }
+.ut-cnt-d2, .ut-cnt-d1 { position: absolute; inset: 0; transition: opacity .22s ease, transform .26s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-cnt-d1 { opacity: 0; transform: translateY(6px) scale(.75); }
+.ut-cnt-frag { position: absolute; width: 5px; height: 5px; background: #FFFFFF; opacity: 0; pointer-events: none; }
 .ut-cnt-frag.f1 { left: 2px; top: 2px; }
 .ut-cnt-frag.f2 { right: 3px; top: 9px; }
 .ut-cnt-frag.f3 { left: 9px; bottom: 2px; }
-.ut-counter.run .ut-cnt-pill { animation: ut-cnt-wob 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-counter.run .ut-cnt-bg { animation: ut-cnt-bg 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-counter.run .ut-cnt-d2 { animation: ut-cnt-d2 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-counter.run .ut-cnt-d1 { animation: ut-cnt-d1 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-counter.run .ut-cnt-minus { animation: ut-cnt-minus 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-counter.run .ut-cnt-frag { animation: ut-cnt-frag 2.95s linear both; }
-@keyframes ut-cnt-wob { 0%, 12.5%, 19.3%, 100% { transform: scale(1, 1); } 14% { transform: scale(1.03, 0.97); } 16% { transform: scale(0.99, 1.02); } }
-@keyframes ut-cnt-bg { 0%, 50.8% { transform: scaleX(1); } 55.4%, 84.2% { transform: scaleX(0.37); } 88.7%, 100% { transform: scaleX(1); } }
-@keyframes ut-cnt-d2 { 0%, 16.4% { opacity: 1; transform: translate(0, 0) scale(1); } 17%, 100% { opacity: 0; transform: translate(2px, -3px) scale(1.15); } }
-@keyframes ut-cnt-d1 { 0%, 17.5% { opacity: 0; transform: scaleX(0.2); } 17.6%, 50.8% { opacity: 1; transform: scaleX(1); } 52%, 87.5% { opacity: 0; transform: scaleX(0.2); } 88.7%, 100% { opacity: 1; transform: scaleX(1); } }
-@keyframes ut-cnt-minus { 0%, 50.8% { opacity: 1; transform: scale(1); } 54.2%, 84.2% { opacity: 0; transform: scale(0.2); } 86.4%, 100% { opacity: 1; transform: scale(1); } }
-@keyframes ut-cnt-frag { 0%, 16.3% { opacity: 0; } 16.5%, 17.5% { opacity: 1; } 17.7%, 100% { opacity: 0; } }
-/* 02 Toggle: off to on in 367ms in three phases (drain, knob slide,
-   blue sweep); on to off in 333ms reversed. The slider's left segment
-   changes colour in sync; its knob never moves. */
+.ut-counter.shatter .ut-cnt-frag { animation: ut-cnt-shatter .24s ease-out; }
+@keyframes ut-cnt-shatter { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translate(3px, -5px) scale(0.4); } }
+.ut-counter[data-state="1"] .ut-cnt-d2 { opacity: 0; transform: translateY(-6px) scale(.75); }
+.ut-counter[data-state="1"] .ut-cnt-d1 { opacity: 1; transform: translateY(0) scale(1); }
+.ut-counter[data-state="0"] .ut-cnt-bg { transform: scaleX(0.373); }
+.ut-counter[data-state="0"] .ut-cnt-minus { opacity: 0; transform: scale(0.3); pointer-events: none; }
+.ut-counter[data-state="0"] .ut-cnt-d2,
+.ut-counter[data-state="0"] .ut-cnt-d1 { opacity: 0; transform: scaleX(0.3); }
+
+/* 02 Toggle + synced slider */
 .ut-toggle { gap: 18px; }
 .ut-tog { position: relative; width: 64px; height: 34px; border: 2px solid #2E4CE2; border-radius: 9999px; background: #FFFFFF; overflow: hidden; }
-.ut-tog-fill-pale { position: absolute; inset: 0; background: #C2CDF7; border-radius: 9999px; transform-origin: right center; }
-.ut-tog-fill-blue { position: absolute; inset: 0; background: #2E4CE2; border-radius: 9999px; transform-origin: left center; }
-.ut-tog-knob { position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E3E9FC; }
+.ut-tog-fill-pale { position: absolute; inset: 0; background: #C2CDF7; border-radius: 9999px; transform-origin: right center; transform: scaleX(1); transition: transform .16s ease-out .16s; }
+.ut-tog-fill-blue { position: absolute; inset: 0; background: #2E4CE2; border-radius: 9999px; transform-origin: left center; transform: scaleX(0); transition: transform .16s ease-out 0s; }
+.ut-tog-knob { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E3E9FC; transform: translateX(0); transition: transform .24s cubic-bezier(0.4, 0, 0.2, 1) .06s; }
 .ut-sld { position: relative; width: 64px; height: 10px; border-radius: 9999px; background: #EDF0FD; }
-.ut-sld-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 9999px; background: #C2CDF7; }
-.ut-sld-knob { position: absolute; left: 60%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #FFFFFF; border: 2px solid #C2CDF7; }
-.ut-toggle.run .ut-tog-fill-pale { animation: ut-tog-pale 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-toggle.run .ut-tog-fill-blue { animation: ut-tog-blue 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-toggle.run .ut-tog-knob { animation: ut-tog-knob 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-toggle.run .ut-sld-fill { animation: ut-sld-fill 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-tog-pale { 0%, 30% { transform: scaleX(1); } 33.4%, 75.7% { transform: scaleX(0); } 79.1%, 100% { transform: scaleX(1); } }
-@keyframes ut-tog-blue { 0%, 37.9% { transform: scaleX(0); } 42.4%, 67.8% { transform: scaleX(1); } 71.2%, 100% { transform: scaleX(0); } }
-@keyframes ut-tog-knob { 0%, 33.4% { transform: translateX(0); } 37.9%, 71.2% { transform: translateX(30px); } 75.7%, 100% { transform: translateX(0); } }
-@keyframes ut-sld-fill { 0%, 30% { background-color: #C2CDF7; } 42.4%, 67.8% { background-color: #2E4CE2; } 79.1%, 100% { background-color: #C2CDF7; } }
-/* 03 Devices: never swap places. Left rotates about 90 degrees and
-   flips aspect; right flips aspect through a square in about 100ms. */
+.ut-sld-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 9999px; background: #C2CDF7; transition: background-color .3s ease; }
+.ut-sld-knob { position: absolute; left: 60%; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #FFFFFF; border: 2px solid #C2CDF7; transition: border-color .3s ease; }
+.ut-toggle[data-on="1"] .ut-tog-fill-pale { transform: scaleX(0); transition-delay: 0s; }
+.ut-toggle[data-on="1"] .ut-tog-knob { transform: translateX(30px); }
+.ut-toggle[data-on="1"] .ut-tog-fill-blue { transform: scaleX(1); transition-delay: .16s; }
+.ut-toggle[data-on="1"] .ut-sld-fill { background: #2E4CE2; }
+.ut-toggle[data-on="1"] .ut-sld-knob { border-color: #2E4CE2; }
+
+/* 03 Devices: Monitor <-> Phone */
 .ut-devices { gap: 26px; }
 .ut-dev { position: relative; width: 64px; height: 78px; }
-.ut-dev-body { position: absolute; left: 6px; top: 8px; width: 52px; height: 52px; border: 4px solid #2E4CE2; border-radius: 6px; background: #FFFFFF; }
-.ut-dev-bar { position: absolute; left: 50%; top: 24px; width: 26px; height: 5px; margin-left: -13px; background: #2E4CE2; border-radius: 3px; }
 .ut-dev-l { transform-origin: 50% 32px; }
-.ut-devices.run .ut-dev-l { animation: ut-dev-l-rot 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-devices.run .ut-dev-l .ut-dev-body { animation: ut-dev-l-body 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-devices.run .ut-dev-l .ut-dev-bar { animation: ut-dev-l-bar 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-devices.run .ut-dev-r .ut-dev-body { animation: ut-dev-r-body 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-devices.run .ut-dev-r .ut-dev-bar { animation: ut-dev-r-bar 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-dev-l-rot { 0%, 41.8% { transform: rotate(0deg); } 46.3% { transform: rotate(15deg); } 47.5% { transform: rotate(55deg); } 50.8% { transform: rotate(-30deg); } 54.2%, 82.5% { transform: rotate(0deg); } 87% { transform: rotate(-15deg); } 91.6%, 100% { transform: rotate(0deg); } }
-@keyframes ut-dev-l-body { 0%, 41.8% { transform: scale(1.08, 0.69); } 49% { transform: scale(0.85, 0.85); } 56.5%, 82.5% { transform: scale(0.69, 1.08); } 87% { transform: scale(0.85, 0.85); } 91.6%, 100% { transform: scale(1.08, 0.69); } }
-@keyframes ut-dev-l-bar { 0%, 41.8% { transform: translateY(22px) scaleX(1); opacity: 1; } 49% { transform: translateY(0) scaleX(0.85); opacity: 0; } 56.5%, 82.5% { transform: translateY(-12px) scaleX(0.7); opacity: 1; } 87% { transform: translateY(0) scaleX(0.85); opacity: 0; } 91.6%, 100% { transform: translateY(22px) scaleX(1); opacity: 1; } }
-@keyframes ut-dev-r-body { 0%, 48.6% { transform: scale(1.08, 0.69); } 50.3% { transform: scale(0.85, 0.85); } 52%, 82.5% { transform: scale(0.69, 1.08); } 87% { transform: scale(0.85, 0.85); } 91.6%, 100% { transform: scale(1.08, 0.69); } }
-@keyframes ut-dev-r-bar { 0%, 48.6% { transform: translateY(22px) scaleX(1); opacity: 1; } 50.3% { transform: translateY(0) scaleX(0.85); opacity: 0; } 50.8%, 82.5% { transform: translateY(-12px) scaleX(0.7); opacity: 1; } 87% { transform: translateY(0) scaleX(0.85); opacity: 0; } 91.6%, 100% { transform: translateY(22px) scaleX(1); opacity: 1; } }
-/* 04 Layout: four states only, no grid. Seams open slow and staged,
-   close fast. */
-.ut-lay-block { position: relative; width: 120px; height: 84px; background: #2E4CE2; border-radius: 8px; overflow: hidden; }
-.ut-lay-seam { position: absolute; background: #FFFFFF; }
-.ut-lay-v { left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; }
-.ut-lay-hr { right: 0; top: 50%; width: 50%; height: 6px; margin-top: -3px; }
-.ut-lay-h1 { left: 0; right: 0; top: 33.3%; height: 6px; margin-top: -3px; }
-.ut-lay-h2 { left: 0; right: 0; top: 66.6%; height: 6px; margin-top: -3px; }
-.ut-layout.run .ut-lay-block { animation: ut-lay-rad 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-layout.run .ut-lay-hr { animation: ut-lay-hr 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-layout.run .ut-lay-v { animation: ut-lay-v 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-layout.run .ut-lay-h1 { animation: ut-lay-h1 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-layout.run .ut-lay-h2 { animation: ut-lay-h2 2.95s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-lay-rad { 0%, 31.1% { border-radius: 8px; } 42.4%, 63.3% { border-radius: 20px; } 66.1%, 100% { border-radius: 8px; } }
-@keyframes ut-lay-hr { 0% { opacity: 1; } 6.8%, 100% { opacity: 0; } }
-@keyframes ut-lay-v { 0%, 16.4% { transform: scaleX(1); opacity: 1; } 20.4%, 89.3% { transform: scaleX(0); opacity: 0; } 93.8%, 100% { transform: scaleX(1); opacity: 1; } }
-@keyframes ut-lay-h1 { 0%, 31.1% { transform: scaleY(0); opacity: 0; } 36.8%, 63.3% { transform: scaleY(1); opacity: 1; } 66.1%, 100% { transform: scaleY(0); opacity: 0; } }
-@keyframes ut-lay-h2 { 0%, 36.8% { transform: scaleY(0); opacity: 0; } 42.4%, 63.3% { transform: scaleY(1); opacity: 1; } 66.1%, 100% { transform: scaleY(0); opacity: 0; } }
-/* 05 Command: four loops grow clockwise from top-left, about 150ms
-   each, then shrink away in reverse order. Square wobbles within
-   about 10 degrees throughout. */
+.ut-dev-body { position: absolute; left: 6px; top: 8px; width: 52px; height: 52px; border: 4px solid #2E4CE2; border-radius: 6px; background: #FFFFFF; transform: scale(1.08, 0.69); transition: transform .34s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-dev-bar { position: absolute; left: 50%; top: 24px; width: 26px; height: 5px; margin-left: -13px; background: #2E4CE2; border-radius: 3px; transform: translateY(22px) scaleX(1); transition: transform .34s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-devices[data-phone="1"] .ut-dev-body { transform: scale(0.69, 1.08); }
+.ut-devices[data-phone="1"] .ut-dev-bar { transform: translateY(-12px) scaleX(0.7); }
+.ut-devices.flipping .ut-dev-l { animation: ut-dev-swing .42s cubic-bezier(0.4, 0, 0.2, 1); }
+@keyframes ut-dev-swing { 0% { transform: rotate(0deg); } 45% { transform: rotate(45deg); } 75% { transform: rotate(-18deg); } 100% { transform: rotate(0deg); } }
+
+/* 04 Layout: 3 blocks -> 2 cols -> whole -> 3 bars */
+.ut-lay-block { position: relative; width: 120px; height: 84px; background: #2E4CE2; border-radius: 8px; overflow: hidden; transition: border-radius .28s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-lay-seam { position: absolute; background: #FFFFFF; transition: transform .26s cubic-bezier(0.4, 0, 0.2, 1), opacity .22s ease; }
+.ut-lay-v { left: 50%; top: 0; bottom: 0; width: 6px; margin-left: -3px; transform: scaleX(1); opacity: 1; }
+.ut-lay-hr { right: 0; top: 50%; width: 50%; height: 6px; margin-top: -3px; transform: scaleY(1); opacity: 1; }
+.ut-lay-h1 { left: 0; right: 0; top: 33.3%; height: 6px; margin-top: -3px; transform: scaleY(0); opacity: 0; }
+.ut-lay-h2 { left: 0; right: 0; top: 66.6%; height: 6px; margin-top: -3px; transform: scaleY(0); opacity: 0; }
+.ut-layout[data-lay="1"] .ut-lay-hr { transform: scaleY(0); opacity: 0; }
+.ut-layout[data-lay="2"] .ut-lay-hr,
+.ut-layout[data-lay="2"] .ut-lay-v { transform: scaleX(0); opacity: 0; }
+.ut-layout[data-lay="3"] .ut-lay-block { border-radius: 20px; }
+.ut-layout[data-lay="3"] .ut-lay-hr,
+.ut-layout[data-lay="3"] .ut-lay-v { transform: scaleX(0); opacity: 0; }
+.ut-layout[data-lay="3"] .ut-lay-h1 { transform: scaleY(1); opacity: 1; }
+.ut-layout[data-lay="3"] .ut-lay-h2 { transform: scaleY(1); opacity: 1; transition-delay: .07s; }
+
+/* 05 Command: square <-> ⌘ */
 .ut-command { position: relative; width: 84px; height: 84px; }
-.ut-cmd-spin { position: absolute; inset: 0; }
+.ut-cmd-spin { position: absolute; inset: 0; transition: transform .42s cubic-bezier(0.4, 0, 0.2, 1); }
 .ut-cmd-sq { position: absolute; left: 6px; top: 6px; width: 72px; height: 72px; border: 5px solid #2E4CE2; border-radius: 12px; background: #FFFFFF; }
-.ut-cmd-loop { position: absolute; width: 24px; height: 24px; border: 4px solid #2E4CE2; border-radius: 50%; background: #FFFFFF; }
-.ut-cmd-tl { left: -6px; top: -6px; }
-.ut-cmd-tr { right: -6px; top: -6px; }
-.ut-cmd-br { right: -6px; bottom: -6px; }
-.ut-cmd-bl { left: -6px; bottom: -6px; }
-.ut-command.run .ut-cmd-spin { animation: ut-cmd-wob 3.27s ease-in-out both; }
-.ut-command.run .ut-cmd-tl { animation: ut-cmd-tl 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-command.run .ut-cmd-tr { animation: ut-cmd-tr 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-command.run .ut-cmd-br { animation: ut-cmd-br 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-command.run .ut-cmd-bl { animation: ut-cmd-bl 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-cmd-wob { 0% { transform: rotate(0deg); } 25% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } 75% { transform: rotate(6deg); } 100% { transform: rotate(0deg); } }
-@keyframes ut-cmd-tl { 0%, 9.7% { transform: scale(0); opacity: 0; border-color: #B9C4F7; } 15.8%, 69.3% { transform: scale(1); opacity: 1; border-color: #2E4CE2; } 80%, 100% { transform: scale(0.15); opacity: 0; border-color: #2E4CE2; } }
-@keyframes ut-cmd-tr { 0%, 14.3% { transform: scale(0); opacity: 0; border-color: #B9C4F7; } 21.9%, 64.7% { transform: scale(1); opacity: 1; border-color: #2E4CE2; } 70.9%, 100% { transform: scale(0.15); opacity: 0; border-color: #2E4CE2; } }
-@keyframes ut-cmd-br { 0%, 21.9% { transform: scale(0); opacity: 0; border-color: #B9C4F7; } 29.6%, 60.2% { transform: scale(1); opacity: 1; border-color: #2E4CE2; } 66.3%, 100% { transform: scale(0.15); opacity: 0; border-color: #2E4CE2; } }
-@keyframes ut-cmd-bl { 0%, 26.5% { transform: scale(0); opacity: 0; border-color: #B9C4F7; } 37.2%, 57.1% { transform: scale(1); opacity: 1; border-color: #2E4CE2; } 61.7%, 100% { transform: scale(0.15); opacity: 0; border-color: #2E4CE2; } }
-/* 06 Menu: four continuous morphs, no text, no hard cut. X is two
-   slashes in different blues; the three dots differ in size and
-   colour; the left dot's exact blue was never sampled. */
+.ut-cmd-loop { position: absolute; width: 24px; height: 24px; border: 4px solid #2E4CE2; border-radius: 50%; background: #FFFFFF; transform: scale(0); opacity: 0; border-color: #B9C4F7; transition: transform .22s cubic-bezier(0.4, 0, 0.2, 1), opacity .2s ease, border-color .22s ease; }
+.ut-cmd-tl { left: -6px; top: -6px; transition-delay: .21s; }
+.ut-cmd-tr { right: -6px; top: -6px; transition-delay: .14s; }
+.ut-cmd-br { right: -6px; bottom: -6px; transition-delay: .07s; }
+.ut-cmd-bl { left: -6px; bottom: -6px; transition-delay: 0s; }
+.ut-command[data-cmd="1"] .ut-cmd-spin { transform: rotate(8deg); }
+.ut-command[data-cmd="1"] .ut-cmd-loop { transform: scale(1); opacity: 1; border-color: #2E4CE2; }
+.ut-command[data-cmd="1"] .ut-cmd-tl { transition-delay: 0s; }
+.ut-command[data-cmd="1"] .ut-cmd-tr { transition-delay: .08s; }
+.ut-command[data-cmd="1"] .ut-cmd-br { transition-delay: .16s; }
+.ut-command[data-cmd="1"] .ut-cmd-bl { transition-delay: .24s; }
+
+/* 06 Menu: X -> dot -> 3 dots -> X */
 .ut-menu { position: relative; width: 76px; height: 76px; }
-.ut-menu-slash { position: absolute; left: 15px; top: 34px; width: 46px; height: 8px; border-radius: 9999px; }
-.ut-menu-s1 { background: #2E4CE2; }
-.ut-menu-s2 { background: #5C75EE; }
-.ut-menu-dot { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.ut-menu-slash { position: absolute; left: 15px; top: 34px; width: 46px; height: 8px; border-radius: 9999px; transition: transform .26s cubic-bezier(0.4, 0, 0.2, 1), opacity .22s ease; }
+.ut-menu-s1 { background: #2E4CE2; transform: rotate(45deg) scale(1); }
+.ut-menu-s2 { background: #5C75EE; transform: rotate(-45deg) scale(1); }
+.ut-menu-dot { position: absolute; left: 50%; top: 50%; border-radius: 50%; opacity: 0; transform: scale(0); transition: transform .26s cubic-bezier(0.4, 0, 0.2, 1), opacity .22s ease; }
 .ut-menu-dmid { width: 16px; height: 16px; margin: -8px 0 0 -8px; background: #2E4CE2; }
 .ut-menu-dleft { width: 11px; height: 11px; margin: -5px 0 0 -5px; background: #AAB8F5; }
 .ut-menu-dright { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #637CEA; }
-.ut-menu.run .ut-menu-s1 { animation: ut-menu-s1 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-menu.run .ut-menu-s2 { animation: ut-menu-s2 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-menu.run .ut-menu-dmid { animation: ut-menu-dmid 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-menu.run .ut-menu-dleft { animation: ut-menu-dleft 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-menu.run .ut-menu-dright { animation: ut-menu-dright 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-menu-s1 { 0%, 13.3% { transform: rotate(45deg) scale(1); opacity: 1; } 14.3%, 70.3% { transform: rotate(45deg) scale(0); opacity: 0; } 74.4%, 100% { transform: rotate(45deg) scale(1); opacity: 1; } }
-@keyframes ut-menu-s2 { 0%, 13.3% { transform: rotate(-45deg) scale(1); opacity: 1; } 14.3%, 70.3% { transform: rotate(-45deg) scale(0); opacity: 0; } 74.4%, 100% { transform: rotate(-45deg) scale(1); opacity: 1; } }
-@keyframes ut-menu-dmid { 0%, 13.3% { transform: scale(0); opacity: 0; } 14.3%, 70.3% { transform: scale(1); opacity: 1; } 74.4%, 100% { transform: scale(0); opacity: 0; } }
-@keyframes ut-menu-dleft { 0%, 21.4% { transform: translateX(0) scale(0); opacity: 0; } 28.6%, 57.1% { transform: translateX(-22px) scale(1); opacity: 1; } 61.2%, 100% { transform: translateX(0) scale(0); opacity: 0; } }
-@keyframes ut-menu-dright { 0%, 21.4% { transform: translateX(0) scale(0); opacity: 0; } 28.6%, 57.1% { transform: translateX(22px) scale(1); opacity: 1; } 61.2%, 100% { transform: translateX(0) scale(0); opacity: 0; } }
-/* 07 Message: LOAD plus three white squares, never the ellipsis
-   character. Letters delete right to left in 233ms, then type back
-   stroke by stroke; the bubble narrows in sync, tail fixed. */
+.ut-menu[data-menu="dot"] .ut-menu-s1 { transform: rotate(45deg) scale(0); opacity: 0; }
+.ut-menu[data-menu="dot"] .ut-menu-s2 { transform: rotate(-45deg) scale(0); opacity: 0; }
+.ut-menu[data-menu="dot"] .ut-menu-dmid { opacity: 1; transform: scale(1); }
+.ut-menu[data-menu="dots"] .ut-menu-s1 { transform: rotate(45deg) scale(0); opacity: 0; }
+.ut-menu[data-menu="dots"] .ut-menu-s2 { transform: rotate(-45deg) scale(0); opacity: 0; }
+.ut-menu[data-menu="dots"] .ut-menu-dmid { opacity: 1; transform: scale(1); }
+.ut-menu[data-menu="dots"] .ut-menu-dleft { opacity: 1; transform: translateX(-22px) scale(1); }
+.ut-menu[data-menu="dots"] .ut-menu-dright { opacity: 1; transform: translateX(22px) scale(1); }
+
+/* 07 Message: LOAD + 3 squares <-> 3 squares */
 .ut-msg { display: flex; flex-direction: column; align-items: center; }
-.ut-msg-bubble { display: inline-flex; align-items: center; gap: 3px; background: #2E4CE2; color: #FFFFFF; font-size: 20px; font-weight: 700; border-radius: 16px; padding: 10px 14px; transform-origin: center; }
-.ut-msg-sq { width: 8px; height: 8px; background: #FFFFFF; border-radius: 1px; }
+.ut-msg-bubble { display: inline-flex; align-items: center; gap: 3px; background: #2E4CE2; color: #FFFFFF; font-size: 20px; font-weight: 700; border-radius: 16px; padding: 10px 14px; transform-origin: center; transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-msg-bubble > span[class^="ut-msg-l"] { display: inline-block; transition: opacity .16s ease, transform .2s cubic-bezier(0.4, 0, 0.2, 1), width .24s cubic-bezier(0.4, 0, 0.2, 1); overflow: hidden; }
+.ut-msg-lL { width: 12px; transition-delay: 0s; }
+.ut-msg-lO { width: 15px; transition-delay: .05s; }
+.ut-msg-lA { width: 14px; transition-delay: .1s; }
+.ut-msg-lD { width: 15px; transition-delay: .15s; }
+.ut-msg-sq { width: 8px; height: 8px; background: #FFFFFF; border-radius: 1px; flex: none; }
 .ut-msg-tail { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 9px solid #2E4CE2; margin-top: -1px; }
-.ut-message.run .ut-msg-bubble { animation: ut-msg-bub 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-message.run .ut-msg-lL { animation: ut-msg-lL 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-message.run .ut-msg-lO { animation: ut-msg-lO 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-message.run .ut-msg-lA { animation: ut-msg-lA 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-message.run .ut-msg-lD { animation: ut-msg-lD 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-msg-bub { 0%, 37.7% { transform: scaleX(1); } 44.9%, 67.3% { transform: scaleX(0.45); } 69.3% { transform: scaleX(0.58); } 81.6% { transform: scaleX(0.72); } 93.8% { transform: scaleX(0.86); } 98.4%, 100% { transform: scaleX(1); } }
-@keyframes ut-msg-lL { 0%, 43.9% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } 44.9%, 67.3% { opacity: 0; transform: scale(0.5) translateY(4px); clip-path: inset(0 100% 0 0); } 69.3%, 100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-@keyframes ut-msg-lO { 0%, 41.8% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } 43.9%, 78.5% { opacity: 0; transform: scale(0.5) translateY(4px); clip-path: inset(0 100% 0 0); } 81.6%, 100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-@keyframes ut-msg-lA { 0%, 39.6% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } 41.8%, 91.7% { opacity: 0; transform: scale(0.5) translateY(4px); clip-path: inset(0 100% 0 0); } 93.8%, 100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-@keyframes ut-msg-lD { 0%, 37.7% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } 39.6%, 95.3% { opacity: 0; transform: scale(0.5) translateY(4px); clip-path: inset(0 100% 0 0); } 98.4%, 100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
-/* 08 Indicator: pale pill breathing with the dot count; dots drop in
-   from above at the left and jump out upward at the right, a queue.
-   The pill scales from its left edge while the dots counter-scale so
-   they stay round and keep their spacing. */
-.ut-ind-pill { position: relative; width: 96px; height: 32px; background: #D0D8F8; border-radius: 9999px; transform-origin: left center; }
-.ut-ind-dots { position: absolute; inset: 0; transform-origin: left center; }
-.ut-ind-dot { position: absolute; top: 9px; width: 14px; height: 14px; border-radius: 50%; background: #2E4CE2; }
-.ut-ind-a { left: 22px; }
+.ut-message[data-msg="dots"] .ut-msg-bubble { gap: 4px; }
+.ut-message[data-msg="dots"] .ut-msg-bubble > span[class^="ut-msg-l"] { opacity: 0; width: 0; transform: scale(0.4) translateY(3px); }
+.ut-message[data-msg="dots"] .ut-msg-lD { transition-delay: 0s; }
+.ut-message[data-msg="dots"] .ut-msg-lA { transition-delay: .05s; }
+.ut-message[data-msg="dots"] .ut-msg-lO { transition-delay: .1s; }
+.ut-message[data-msg="dots"] .ut-msg-lL { transition-delay: .15s; }
+
+/* 08 Indicator: 2 dots <-> 3 dots queue */
+.ut-ind-pill { position: relative; width: 96px; height: 32px; background: #D0D8F8; border-radius: 9999px; transform-origin: left center; transform: scaleX(0.78); transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-ind-dots { position: absolute; inset: 0; transform-origin: left center; transform: scaleX(1.28); transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1); }
+.ut-ind-dot { position: absolute; top: 9px; width: 14px; height: 14px; border-radius: 50%; background: #2E4CE2; transition: transform .3s cubic-bezier(0.4, 0, 0.2, 1), opacity .24s ease; }
+.ut-ind-a { left: 22px; opacity: 1; }
 .ut-ind-b { left: 50px; }
-.ut-ind-c { left: 78px; }
-.ut-ind-in { left: 22px; }
-.ut-indicator.run .ut-ind-pill { animation: ut-ind-pill 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-indicator.run .ut-ind-dots { animation: ut-ind-dots 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-indicator.run .ut-ind-in { animation: ut-ind-in 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-indicator.run .ut-ind-a { animation: ut-ind-a 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.ut-indicator.run .ut-ind-c { animation: ut-ind-c 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-@keyframes ut-ind-pill { 0%, 8.2% { transform: scaleX(0.78); } 12.8%, 32.6% { transform: scaleX(1); } 37.2%, 67.8% { transform: scaleX(0.78); } 72.4%, 87.7% { transform: scaleX(1); } 92.3%, 100% { transform: scaleX(0.78); } }
-@keyframes ut-ind-dots { 0%, 8.2% { transform: scaleX(1.28); } 12.8%, 32.6% { transform: scaleX(1); } 37.2%, 67.8% { transform: scaleX(1.28); } 72.4%, 87.7% { transform: scaleX(1); } 92.3%, 100% { transform: scaleX(1.28); } }
-@keyframes ut-ind-in { 0%, 8.2% { opacity: 0; transform: translateY(-20px); } 12.8%, 32.6% { opacity: 1; transform: translateY(0); } 37.2%, 67.8% { opacity: 0; transform: translateY(-20px); } 72.4%, 87.7% { opacity: 1; transform: translateY(0); } 92.3%, 100% { opacity: 0; transform: translateY(-20px); } }
-@keyframes ut-ind-a { 0%, 8.2% { opacity: 1; } 12.8%, 32.6% { opacity: 0; } 37.2%, 67.8% { opacity: 1; } 72.4%, 87.7% { opacity: 0; } 92.3%, 100% { opacity: 1; } }
-@keyframes ut-ind-c { 0%, 12.8% { opacity: 0; transform: translateY(0) scale(0.6); } 12.9%, 32.6% { opacity: 1; transform: translateY(0) scale(1); } 37.2%, 67.8% { opacity: 0; transform: translateY(-18px) scale(0.8); } 72.4%, 87.7% { opacity: 1; transform: translateY(0) scale(1); } 92.3%, 100% { opacity: 0; transform: translateY(-18px) scale(0.8); } }
-.ut-nav { display: none; justify-content: center; gap: 8px; margin-top: 10px; }
-.ut-nav button { border: 1px solid #2E4CE2; background: #FFFFFF; color: #2E4CE2; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ut-ind-c { left: 78px; opacity: 0; transform: translateY(-16px) scale(0.7); }
+.ut-ind-in { left: 22px; opacity: 0; transform: translateY(-18px); }
+.ut-indicator[data-ind="3"] .ut-ind-pill { transform: scaleX(1); }
+.ut-indicator[data-ind="3"] .ut-ind-dots { transform: scaleX(1); }
+.ut-indicator[data-ind="3"] .ut-ind-a { opacity: 0; }
+.ut-indicator[data-ind="3"] .ut-ind-in { opacity: 1; transform: translateY(0); }
+.ut-indicator[data-ind="3"] .ut-ind-c { opacity: 1; transform: translateY(0) scale(1); }
+
+/* Controls */
+.ut-nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ut-nav button { border: 1px solid #2E4CE2; background: #FFFFFF; color: #2E4CE2; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
 .ut-nav button[aria-pressed="true"] { background: #2E4CE2; color: #FFFFFF; }
-@media (prefers-reduced-motion: reduce) { .ut-track.sliding { transition: none; } .ut-nav { display: flex; } }
+#ut-play[aria-pressed="true"] .ut-lbl-play { display: none; }
+#ut-play[aria-pressed="false"] .ut-lbl-pause { display: none; }
+@media (prefers-reduced-motion: reduce) { .ut-track.sliding { transition: none; } }
 </style>
 <div class="ut-stage" id="ut-stage">
   <div class="ut-yei">yei.</div>
   <div class="ut-viewport"><div class="ut-track" id="ut-track">
-    <div class="ut-group" data-group="A" data-dur="2950"><div class="ut-grid">
-      <div class="ut-card"><span class="ut-gap" style="top: -6px; right: 18px; width: 20px; height: 12px;"></span><span class="ut-gap" style="right: -6px; top: 60px; width: 12px; height: 20px;"></span>
-        <div class="ut-unit ut-counter" data-unit="counter"><div class="ut-cnt-pill"><div class="ut-cnt-bg"></div><span class="ut-cnt-minus">&minus;</span><span class="ut-cnt-digit"><span class="ut-cnt-d2">2</span><span class="ut-cnt-d1">1</span><span class="ut-cnt-frag f1"></span><span class="ut-cnt-frag f2"></span><span class="ut-cnt-frag f3"></span></span><span class="ut-cnt-plus">+</span></div></div>
+    <div class="ut-group" data-group="A"><div class="ut-grid">
+      <div class="ut-card" data-ctrl="counter"><span class="ut-gap" style="top: -6px; right: 18px; width: 20px; height: 12px;"></span><span class="ut-gap" style="right: -6px; top: 60px; width: 12px; height: 20px;"></span>
+        <div class="ut-unit ut-counter" data-state="2"><div class="ut-cnt-pill"><div class="ut-cnt-bg"></div><span class="ut-cnt-minus" role="button" aria-label="Decrease">&minus;</span><span class="ut-cnt-digit"><span class="ut-cnt-d2">2</span><span class="ut-cnt-d1">1</span><span class="ut-cnt-frag f1"></span><span class="ut-cnt-frag f2"></span><span class="ut-cnt-frag f3"></span></span><span class="ut-cnt-plus" role="button" aria-label="Increase">+</span></div></div>
         <span class="ut-label">カウンター</span></div>
-      <div class="ut-card"><span class="ut-gap" style="bottom: -6px; right: 24px; width: 20px; height: 12px;"></span>
-        <div class="ut-unit ut-toggle" data-unit="toggle"><div class="ut-tog"><div class="ut-tog-fill-pale"></div><div class="ut-tog-fill-blue"></div><div class="ut-tog-knob"></div></div><div class="ut-sld"><div class="ut-sld-fill"></div><div class="ut-sld-knob"></div></div></div>
+      <div class="ut-card" data-ctrl="toggle"><span class="ut-gap" style="bottom: -6px; right: 24px; width: 20px; height: 12px;"></span>
+        <div class="ut-unit ut-toggle" data-on="0"><div class="ut-tog"><div class="ut-tog-fill-pale"></div><div class="ut-tog-fill-blue"></div><div class="ut-tog-knob"></div></div><div class="ut-sld"><div class="ut-sld-fill"></div><div class="ut-sld-knob"></div></div></div>
         <span class="ut-label">トグルスイッチ</span></div>
-      <div class="ut-card"><span class="ut-gap" style="bottom: -6px; left: 50%; width: 20px; height: 12px; margin-left: -10px;"></span>
-        <div class="ut-unit ut-devices" data-unit="devices"><div class="ut-dev ut-dev-l"><div class="ut-dev-body"></div><div class="ut-dev-bar"></div></div><div class="ut-dev ut-dev-r"><div class="ut-dev-body"></div><div class="ut-dev-bar"></div></div></div>
+      <div class="ut-card" data-ctrl="devices"><span class="ut-gap" style="bottom: -6px; left: 50%; width: 20px; height: 12px; margin-left: -10px;"></span>
+        <div class="ut-unit ut-devices" data-phone="0"><div class="ut-dev ut-dev-l"><div class="ut-dev-body"></div><div class="ut-dev-bar"></div></div><div class="ut-dev ut-dev-r"><div class="ut-dev-body"></div><div class="ut-dev-bar"></div></div></div>
         <span class="ut-label">PC・スマホ</span></div>
-      <div class="ut-card"><span class="ut-gap" style="left: -6px; top: 60px; width: 12px; height: 20px;"></span>
-        <div class="ut-unit ut-layout" data-unit="layout"><div class="ut-lay-block"><div class="ut-lay-seam ut-lay-v"></div><div class="ut-lay-seam ut-lay-hr"></div><div class="ut-lay-seam ut-lay-h1"></div><div class="ut-lay-seam ut-lay-h2"></div></div></div>
+      <div class="ut-card" data-ctrl="layout"><span class="ut-gap" style="left: -6px; top: 60px; width: 12px; height: 20px;"></span>
+        <div class="ut-unit ut-layout" data-lay="0"><div class="ut-lay-block"><div class="ut-lay-seam ut-lay-v"></div><div class="ut-lay-seam ut-lay-hr"></div><div class="ut-lay-seam ut-lay-h1"></div><div class="ut-lay-seam ut-lay-h2"></div></div></div>
         <span class="ut-label">レイアウト</span></div>
     </div></div>
-    <div class="ut-group" data-group="B" data-dur="3270"><div class="ut-grid">
-      <div class="ut-card"><span class="ut-gap" style="top: -6px; right: 18px; width: 20px; height: 12px;"></span><span class="ut-gap" style="right: -6px; top: 60px; width: 12px; height: 20px;"></span>
-        <div class="ut-unit ut-command" data-unit="command"><div class="ut-cmd-spin"><div class="ut-cmd-sq"></div><div class="ut-cmd-loop ut-cmd-tl"></div><div class="ut-cmd-loop ut-cmd-tr"></div><div class="ut-cmd-loop ut-cmd-br"></div><div class="ut-cmd-loop ut-cmd-bl"></div></div></div>
+    <div class="ut-group" data-group="B"><div class="ut-grid">
+      <div class="ut-card" data-ctrl="command"><span class="ut-gap" style="top: -6px; right: 18px; width: 20px; height: 12px;"></span><span class="ut-gap" style="right: -6px; top: 60px; width: 12px; height: 20px;"></span>
+        <div class="ut-unit ut-command" data-cmd="0"><div class="ut-cmd-spin"><div class="ut-cmd-sq"></div><div class="ut-cmd-loop ut-cmd-tl"></div><div class="ut-cmd-loop ut-cmd-tr"></div><div class="ut-cmd-loop ut-cmd-br"></div><div class="ut-cmd-loop ut-cmd-bl"></div></div></div>
         <span class="ut-label">command</span></div>
-      <div class="ut-card"><span class="ut-gap" style="bottom: -6px; right: 24px; width: 20px; height: 12px;"></span>
-        <div class="ut-unit ut-menu" data-unit="menu"><div class="ut-menu-slash ut-menu-s1"></div><div class="ut-menu-slash ut-menu-s2"></div><div class="ut-menu-dot ut-menu-dmid"></div><div class="ut-menu-dot ut-menu-dleft"></div><div class="ut-menu-dot ut-menu-dright"></div></div>
+      <div class="ut-card" data-ctrl="menu"><span class="ut-gap" style="bottom: -6px; right: 24px; width: 20px; height: 12px;"></span>
+        <div class="ut-unit ut-menu" data-menu="x"><div class="ut-menu-slash ut-menu-s1"></div><div class="ut-menu-slash ut-menu-s2"></div><div class="ut-menu-dot ut-menu-dmid"></div><div class="ut-menu-dot ut-menu-dleft"></div><div class="ut-menu-dot ut-menu-dright"></div></div>
         <span class="ut-label">メニューボタン</span></div>
-      <div class="ut-card"><span class="ut-gap" style="bottom: -6px; left: 50%; width: 20px; height: 12px; margin-left: -10px;"></span>
-        <div class="ut-unit ut-message" data-unit="message"><div class="ut-msg"><div class="ut-msg-bubble"><span class="ut-msg-lL">L</span><span class="ut-msg-lO">O</span><span class="ut-msg-lA">A</span><span class="ut-msg-lD">D</span><span class="ut-msg-sq"></span><span class="ut-msg-sq"></span><span class="ut-msg-sq"></span></div><div class="ut-msg-tail"></div></div></div>
+      <div class="ut-card" data-ctrl="message"><span class="ut-gap" style="bottom: -6px; left: 50%; width: 20px; height: 12px; margin-left: -10px;"></span>
+        <div class="ut-unit ut-message" data-msg="full"><div class="ut-msg"><div class="ut-msg-bubble"><span class="ut-msg-lL">L</span><span class="ut-msg-lO">O</span><span class="ut-msg-lA">A</span><span class="ut-msg-lD">D</span><span class="ut-msg-sq"></span><span class="ut-msg-sq"></span><span class="ut-msg-sq"></span></div><div class="ut-msg-tail"></div></div></div>
         <span class="ut-label">メッセージ</span></div>
-      <div class="ut-card"><span class="ut-gap" style="left: -6px; top: 60px; width: 12px; height: 20px;"></span>
-        <div class="ut-unit ut-indicator" data-unit="indicator"><div class="ut-ind-pill"><div class="ut-ind-dots"><span class="ut-ind-dot ut-ind-a"></span><span class="ut-ind-dot ut-ind-b"></span><span class="ut-ind-dot ut-ind-c"></span><span class="ut-ind-dot ut-ind-in"></span></div></div></div>
+      <div class="ut-card" data-ctrl="indicator"><span class="ut-gap" style="left: -6px; top: 60px; width: 12px; height: 20px;"></span>
+        <div class="ut-unit ut-indicator" data-ind="2"><div class="ut-ind-pill"><div class="ut-ind-dots"><span class="ut-ind-dot ut-ind-a"></span><span class="ut-ind-dot ut-ind-b"></span><span class="ut-ind-dot ut-ind-c"></span><span class="ut-ind-dot ut-ind-in"></span></div></div></div>
         <span class="ut-label">インジケーター</span></div>
     </div></div>
   </div></div>
   <div class="ut-mascot">yuidot</div>
-  <p style="font-size: 13px; color: #9A9A9A; margin: 10px 0 0; text-align: center;">Click a control to replay it; click the stage to replay the group. Groups slide left, A then B, on the video's own timings.</p>
-  <div class="ut-nav" role="group" aria-label="Group"><button type="button" data-group="A" aria-pressed="true">Group A</button><button type="button" data-group="B" aria-pressed="false">Group B</button></div>
+  <p style="font-size: 13px; color: #9A9A9A; margin: 10px 0 0; text-align: center;" data-i18n-zh="点击任意控件手动切换状态（自动演示会立即停下让位）；也可随时切组或开关自动演示。" data-i18n-ja="各部品をクリックすると手動で状態切替（自動再生は停止します）。グループ切替・再生切替もいつでも可能。" data-i18n-en="Click any control to toggle its state directly (auto-demo yields immediately), or switch groups anytime.">Click any control to toggle its state directly (auto-demo yields immediately), or switch groups anytime.</p>
+  <div class="ut-nav" role="group" aria-label="Playback and groups">
+    <button type="button" id="ut-play" aria-pressed="false"><span class="ut-lbl-play" data-i18n-zh="自动演示" data-i18n-ja="自動再生" data-i18n-en="Auto play">Auto play</span><span class="ut-lbl-pause" data-i18n-zh="暂停" data-i18n-ja="一時停止" data-i18n-en="Pause">Pause</span></button>
+    <button type="button" data-group="A" aria-pressed="true" data-i18n-zh="A 组" data-i18n-ja="グループ A" data-i18n-en="Group A">Group A</button>
+    <button type="button" data-group="B" aria-pressed="false" data-i18n-zh="B 组" data-i18n-ja="グループ B" data-i18n-en="Group B">Group B</button>
+  </div>
 </div>
 <script>
 (function () {
   var stage = document.getElementById('ut-stage');
   var track = document.getElementById('ut-track');
+  var playBtn = document.getElementById('ut-play');
+  var navBtns = document.querySelectorAll('.ut-nav button[data-group]');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var auto = !reduced;
   var timers = [];
+
   function clearTimers() {
     for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
     timers = [];
   }
-  function restartUnit(el) {
-    el.classList.remove('run');
-    void el.offsetWidth;
-    el.classList.add('run');
+  function later(fn, ms) {
+    timers.push(setTimeout(fn, ms));
   }
-  function restartGroup(group) {
-    var units = group.querySelectorAll('.ut-unit');
-    for (var i = 0; i < units.length; i++) restartUnit(units[i]);
+
+  function stepCounter(unit, dir) {
+    var cur = Number(unit.getAttribute('data-state') || '2');
+    var next;
+    if (dir === -1) next = cur > 0 ? cur - 1 : 0;
+    else if (dir === 1) next = cur < 2 ? cur + 1 : 2;
+    else next = cur === 2 ? 1 : cur === 1 ? 0 : 2;
+    if (cur === 2 && next === 1) {
+      unit.classList.remove('shatter');
+      void unit.offsetWidth;
+      unit.classList.add('shatter');
+    }
+    unit.setAttribute('data-state', String(next));
   }
-  function stopGroup(group) {
-    var units = group.querySelectorAll('.ut-unit');
-    for (var i = 0; i < units.length; i++) units[i].classList.remove('run');
+
+  function stepUnit(ctrl, target) {
+    var card = stage.querySelector('.ut-card[data-ctrl="' + ctrl + '"]');
+    if (!card) return;
+    var unit = card.querySelector('.ut-unit');
+    if (!unit) return;
+    if (ctrl === 'counter') {
+      var dir = 0;
+      if (target && target.closest) {
+        if (target.closest('.ut-cnt-minus')) dir = -1;
+        else if (target.closest('.ut-cnt-plus')) dir = 1;
+      }
+      stepCounter(unit, dir);
+    } else if (ctrl === 'toggle') {
+      unit.setAttribute('data-on', unit.getAttribute('data-on') === '1' ? '0' : '1');
+    } else if (ctrl === 'devices') {
+      unit.setAttribute('data-phone', unit.getAttribute('data-phone') === '1' ? '0' : '1');
+      unit.classList.remove('flipping');
+      void unit.offsetWidth;
+      unit.classList.add('flipping');
+    } else if (ctrl === 'layout') {
+      var lay = (Number(unit.getAttribute('data-lay') || '0') + 1) % 4;
+      unit.setAttribute('data-lay', String(lay));
+    } else if (ctrl === 'command') {
+      unit.setAttribute('data-cmd', unit.getAttribute('data-cmd') === '1' ? '0' : '1');
+    } else if (ctrl === 'menu') {
+      var m = unit.getAttribute('data-menu') || 'x';
+      unit.setAttribute('data-menu', m === 'x' ? 'dot' : m === 'dot' ? 'dots' : 'x');
+    } else if (ctrl === 'message') {
+      unit.setAttribute('data-msg', unit.getAttribute('data-msg') === 'full' ? 'dots' : 'full');
+    } else if (ctrl === 'indicator') {
+      unit.setAttribute('data-ind', unit.getAttribute('data-ind') === '2' ? '3' : '2');
+    }
   }
+
   function visibleGroup() { return track.children[0]; }
-  function scheduleNext() {
-    if (reduced) return;
-    var dur = parseInt(visibleGroup().getAttribute('data-dur'), 10) || 3000;
-    timers.push(setTimeout(advance, dur));
+
+  function markNav(name) {
+    for (var n = 0; n < navBtns.length; n++) {
+      navBtns[n].setAttribute('aria-pressed', String(navBtns[n].getAttribute('data-group') === name));
+    }
   }
-  function advance() {
+
+  function setAuto(on) {
+    auto = on;
+    if (playBtn) playBtn.setAttribute('aria-pressed', String(on));
     clearTimers();
+    if (on) runSequence();
+  }
+
+  function swapGroups(onDone) {
+    var incomingName = track.children[1].getAttribute('data-group');
+    markNav(incomingName);
+    if (reduced) {
+      track.appendChild(track.children[0]);
+      track.classList.remove('sliding');
+      track.style.transform = '';
+      if (onDone) onDone();
+      return;
+    }
     var done = false;
     function finish() {
       if (done) return;
       done = true;
-      clearTimers();
       track.removeEventListener('transitionend', onEnd);
-      var outgoing = track.children[0];
-      stopGroup(outgoing);
-      track.appendChild(outgoing);
+      track.appendChild(track.children[0]);
       track.classList.remove('sliding');
       track.style.transform = '';
-      restartGroup(visibleGroup());
-      scheduleNext();
+      if (onDone) onDone();
     }
     function onEnd(e) {
       if (e.propertyName === 'transform') finish();
@@ -383,33 +419,63 @@
     track.addEventListener('transitionend', onEnd);
     track.classList.add('sliding');
     track.style.transform = 'translateX(-50%)';
-    timers.push(setTimeout(finish, 800));
+    later(finish, 650);
   }
-  stage.addEventListener('click', function (e) {
-    var unit = e.target.closest ? e.target.closest('.ut-unit') : null;
-    if (unit) { restartUnit(unit); return; }
-    restartGroup(visibleGroup());
-  });
-  var navBtns = document.querySelectorAll('.ut-nav button');
-  function markNav(name) {
-    for (var n = 0; n < navBtns.length; n++) {
-      navBtns[n].setAttribute('aria-pressed', String(navBtns[n].getAttribute('data-group') === name));
+
+  function runSequence() {
+    if (!auto) return;
+    clearTimers();
+    var g = visibleGroup().getAttribute('data-group');
+    if (g === 'A') {
+      later(function () { if (auto) stepUnit('counter'); }, 450);
+      later(function () { if (auto) stepUnit('toggle'); }, 950);
+      later(function () { if (auto) stepUnit('devices'); }, 1450);
+      later(function () { if (auto) stepUnit('layout'); }, 1950);
+      later(function () { if (auto) stepUnit('counter'); }, 2450);
+      later(function () {
+        if (!auto) return;
+        swapGroups(function () { if (auto) runSequence(); });
+      }, 3100);
+    } else {
+      later(function () { if (auto) stepUnit('command'); }, 450);
+      later(function () { if (auto) stepUnit('menu'); }, 950);
+      later(function () { if (auto) stepUnit('message'); }, 1450);
+      later(function () { if (auto) stepUnit('indicator'); }, 1950);
+      later(function () { if (auto) stepUnit('menu'); }, 2450);
+      later(function () {
+        if (!auto) return;
+        swapGroups(function () { if (auto) runSequence(); });
+      }, 3100);
     }
   }
-  function showGroup(name) {
-    if (track.classList.contains('sliding')) return;
-    markNav(name);
-    if (visibleGroup().getAttribute('data-group') === name) { restartGroup(visibleGroup()); return; }
-    advance();
+
+  stage.addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.ut-card[data-ctrl]') : null;
+    if (!card) return;
+    setAuto(false);
+    stepUnit(card.getAttribute('data-ctrl'), e.target);
+  });
+
+  if (playBtn) {
+    playBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setAuto(!auto);
+    });
   }
+
   for (var n = 0; n < navBtns.length; n++) {
     navBtns[n].addEventListener('click', function (e) {
       e.stopPropagation();
-      showGroup(this.getAttribute('data-group'));
+      var target = this.getAttribute('data-group');
+      setAuto(false);
+      if (track.classList.contains('sliding')) return;
+      if (visibleGroup().getAttribute('data-group') === target) return;
+      swapGroups();
     });
   }
-  restartGroup(visibleGroup());
-  scheduleNext();
+
+  markNav(visibleGroup().getAttribute('data-group'));
+  setAuto(auto);
 })();
 </script></div>
   </section>

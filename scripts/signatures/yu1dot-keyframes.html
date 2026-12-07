@@ -1,0 +1,126 @@
+<!-- title: four keyframe layouts, felt -->
+<!-- note: The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels. Press a track to replay its ball. -->
+<!-- grid: false -->
+<style>
+.sig-stage { max-width: 540px; aspect-ratio: auto; }
+.kf-wrap { width: 100%; }
+.sig-kf { width: 100%; margin-bottom: 16px; text-align: left; }
+.sig-kf .sig-kf-label { font-size: 13px; color: {{dim}}; margin-bottom: 6px; }
+.sig-kf .sig-track { position: relative; width: 100%; height: 36px; border-radius: 9999px; background: {{faint}}; overflow: hidden; cursor: pointer; container-type: inline-size; }
+.sig-kf .sig-tick { position: absolute; top: 6px; bottom: 6px; width: 1.5px; background: rgba(17, 17, 17, 0.18); pointer-events: none; }
+.sig-hero .sig-kf .sig-ball { position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; margin: 0; border-radius: 50%; background: {{element}}; will-change: transform, opacity; }
+.kf-wrap.kf-live .sig-kf1 .sig-ball { animation: sig-kf1 2.4s ease-in-out infinite; }
+.kf-wrap.kf-live .sig-kf2 .sig-ball { animation: sig-kf2 2.4s ease-in-out infinite; }
+.kf-wrap.kf-live .sig-kf3 .sig-ball { animation: sig-kf3 2.4s ease-in-out infinite; }
+.kf-wrap.kf-live .sig-kf4 .sig-ball { animation: sig-kf4 2.4s ease-in-out infinite; }
+.kf-wrap.kf-paused .sig-ball { animation-play-state: paused !important; }
+.kf-wrap .sig-kf1.kf-once .sig-ball { animation: sig-kf1 2.4s ease-in-out 1 both; }
+.kf-wrap .sig-kf2.kf-once .sig-ball { animation: sig-kf2 2.4s ease-in-out 1 both; }
+.kf-wrap .sig-kf3.kf-once .sig-ball { animation: sig-kf3 2.4s ease-in-out 1 both; }
+.kf-wrap .sig-kf4.kf-once .sig-ball { animation: sig-kf4 2.4s ease-in-out 1 both; }
+@keyframes sig-kf1 {
+  0% { transform: translateX(0); opacity: 1; }
+  25% { transform: translateX(calc((100cqi - 36px) * 0.62)); opacity: 1; }
+  59% { transform: translateX(calc((100cqi - 36px) * 0.62)); opacity: 1; }
+  84%, 92% { transform: translateX(calc(100cqi - 36px)); opacity: 1; }
+  96% { transform: translateX(calc(100cqi - 36px)); opacity: 0; }
+  97% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes sig-kf2 {
+  0% { transform: translateX(0); opacity: 1; }
+  50% { transform: translateX(calc((100cqi - 36px) * 0.86)); opacity: 1; }
+  84%, 92% { transform: translateX(calc(100cqi - 36px)); opacity: 1; }
+  96% { transform: translateX(calc(100cqi - 36px)); opacity: 0; }
+  97% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes sig-kf3 {
+  0% { transform: translateX(0); opacity: 1; }
+  42% { transform: translateX(calc((100cqi - 36px) * 0.42)); opacity: 1; }
+  63% { transform: translateX(calc((100cqi - 36px) * 0.78)); opacity: 1; }
+  84%, 92% { transform: translateX(calc(100cqi - 36px)); opacity: 1; }
+  96% { transform: translateX(calc(100cqi - 36px)); opacity: 0; }
+  97% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+@keyframes sig-kf4 {
+  0% { transform: translateX(0); opacity: 1; }
+  42% { transform: translateX(calc((100cqi - 36px) * 0.45)); opacity: 1; }
+  63% { transform: translateX(calc((100cqi - 36px) * 0.72)); opacity: 1; }
+  84%, 92% { transform: translateX(calc(100cqi - 36px)); opacity: 1; }
+  96% { transform: translateX(calc(100cqi - 36px)); opacity: 0; }
+  97% { transform: translateX(0); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+.kf-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.kf-controls button { border: 1px solid {{element}}; background: transparent; color: {{element}}; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.kf-controls button[aria-pressed="true"] { background: {{element}}; color: {{bg}}; }
+#kf-play[aria-pressed="true"] .kf-lbl-play { display: none; }
+#kf-play[aria-pressed="false"] .kf-lbl-pause { display: none; }
+</style>
+<div class="kf-wrap" id="kf-wrap">
+  <div class="sig-kf sig-kf1"><div class="sig-kf-label" data-i18n-zh="01 · from, 30%, 70%, to — 先快进、中间长停、再收尾" data-i18n-ja="01 · from, 30%, 70%, to — 素早く動き・長く溜め・滑らかに着地" data-i18n-en="01 · from, 30%, 70%, to — quick move, long hold, quick settle">01 · from, 30%, 70%, to — quick move, long hold, quick settle</div><div class="sig-track"><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.62);"></span><div class="sig-ball"></div></div></div>
+  <div class="sig-kf sig-kf2"><div class="sig-kf-label" data-i18n-zh="02 · from, 60%, to — 前半段走完大半路程，后半段慢慢收口" data-i18n-ja="02 · from, 60%, to — 前半で大きく進み、後半はゆっくり余韻" data-i18n-en="02 · from, 60%, to — most of the change early, then a slow finish">02 · from, 60%, to — most of the change early, then a slow finish</div><div class="sig-track"><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.86);"></span><div class="sig-ball"></div></div></div>
+  <div class="sig-kf sig-kf3"><div class="sig-kf-label" data-i18n-zh="03 · from, to, 50%, 75% — 先定头尾，再补两处晚停点（CSS 读百分比不读行序）" data-i18n-ja="03 · from, to, 50%, 75% — 始終点を先に書き、後半の 2 点を調整" data-i18n-en="03 · from, to, 50%, 75% — endpoints first, two late stops">03 · from, to, 50%, 75% — endpoints first, two late stops</div><div class="sig-track"><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.42);"></span><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.78);"></span><div class="sig-ball"></div></div></div>
+  <div class="sig-kf sig-kf4"><div class="sig-kf-label" data-i18n-zh="04 · from, 50%, 75%, to — 后半段均匀分拍，有明显的分步顿挫感" data-i18n-ja="04 · from, 50%, 75%, to — 後半を等間隔で刻む段階的なリズム" data-i18n-en="04 · from, 50%, 75%, to — stepped, deliberate feel">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.45);"></span><span class="sig-tick" style="left: calc(18px + (100% - 36px) * 0.72);"></span><div class="sig-ball"></div></div></div>
+  <div class="kf-controls">
+    <button type="button" id="kf-play" aria-pressed="false"><span class="kf-lbl-play" data-i18n-zh="播放" data-i18n-ja="再生" data-i18n-en="Play">Play</span><span class="kf-lbl-pause" data-i18n-zh="暂停" data-i18n-ja="一時停止" data-i18n-en="Pause">Pause</span></button>
+    <button type="button" id="kf-replay" data-i18n-zh="同步重播" data-i18n-ja="一斉再生" data-i18n-en="Replay all">Replay all</button>
+  </div>
+</div>
+<script>
+(function () {
+  var wrap = document.getElementById('kf-wrap');
+  var playBtn = document.getElementById('kf-play');
+  var replayBtn = document.getElementById('kf-replay');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing = !reduced;
+
+  function syncPlayUI() {
+    wrap.classList.toggle('kf-live', playing);
+    wrap.classList.toggle('kf-paused', !playing);
+    if (playBtn) playBtn.setAttribute('aria-pressed', String(playing));
+  }
+
+  function replayAll() {
+    wrap.querySelectorAll('.sig-kf').forEach(function (k) { k.classList.remove('kf-once'); });
+    wrap.classList.remove('kf-live', 'kf-paused');
+    void wrap.offsetWidth;
+    playing = true;
+    syncPlayUI();
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', function () {
+      playing = !playing;
+      syncPlayUI();
+    });
+  }
+  if (replayBtn) {
+    replayBtn.addEventListener('click', replayAll);
+  }
+
+  wrap.querySelectorAll('.sig-kf .sig-track').forEach(function (t) {
+    var row = t.closest('.sig-kf');
+    var ball = t.querySelector('.sig-ball');
+    ball.addEventListener('animationend', function () {
+      if (row) row.classList.remove('kf-once');
+    });
+    t.addEventListener('pointerdown', function () {
+      if (playing) {
+        ball.style.animation = 'none';
+        void ball.offsetWidth;
+        ball.style.animation = '';
+        return;
+      }
+      if (!row) return;
+      row.classList.remove('kf-once');
+      void row.offsetWidth;
+      row.classList.add('kf-once');
+    });
+  });
+
+  syncPlayUI();
+})();
+</script>

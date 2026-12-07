@@ -7,10 +7,11 @@
 .cu-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; }
 .cu-foot span { font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #9D8770; }
 .cu-viewport { overflow: hidden; width: 100%; }
-.cu-pages { display: none; justify-content: center; gap: 8px; margin-top: 10px; }
+.cu-pages { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
 .cu-pages button { border: 1px solid #9D8770; background: #fff; color: #9D8770; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .cu-pages button[aria-pressed="true"] { background: #9D8770; color: #fff; }
-@media (prefers-reduced-motion: reduce) { .cu-pages { display: flex; } }
+#cu-play[aria-pressed="true"] .cu-lbl-play { display: none; }
+#cu-play[aria-pressed="false"] .cu-lbl-pause { display: none; }
 .cu-strip { display: flex; width: 300%; }
 .cu-page { flex: 0 0 33.333%; min-width: 0; }
 .cu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -235,7 +236,7 @@
 <div class="cu-ring"><div class="cu-stamp-word">だら〜ん</div><div class="cu-half-cat"><svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24,30 L32,8 L44,26 Z" fill="#9D8770"/><path d="M56,26 L68,8 L76,30 Z" fill="#9D8770"/><ellipse cx="50" cy="48" rx="42" ry="28" fill="#9D8770"/><path d="M29,26 L33,14 L39,25 Z" fill="#EDEDE5"/><path d="M61,25 L67,14 L71,26 Z" fill="#EDEDE5"/><path d="M32,46 L44,46 M56,46 L68,46" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42,58 Q46,63 50,58 Q54,63 58,58" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div>
 </div><span class="cu-label">スタンプ</span></div>
 </div></div></div></div>
-  <div class="cu-pages" role="group" aria-label="Page"><button type="button" id="cu-play" aria-pressed="false">播放</button><button type="button" data-page="0" aria-pressed="true">Page 1</button><button type="button" data-page="1" aria-pressed="false">Page 2</button></div>
+  <div class="cu-pages" role="group" aria-label="Playback and pages"><button type="button" id="cu-play" aria-pressed="false"><span class="cu-lbl-play" data-i18n-zh="播放" data-i18n-ja="再生" data-i18n-en="Play">Play</span><span class="cu-lbl-pause" data-i18n-zh="暂停" data-i18n-ja="一時停止" data-i18n-en="Pause">Pause</span></button><button type="button" data-page="0" aria-pressed="true" data-i18n-zh="第 1 页" data-i18n-ja="ページ 1" data-i18n-en="Page 1">Page 1</button><button type="button" data-page="1" aria-pressed="false" data-i18n-zh="第 2 页" data-i18n-ja="ページ 2" data-i18n-en="Page 2">Page 2</button></div>
   <div class="cu-foot"><svg viewBox="0 0 60 34" width="46" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <path d="M50,32 Q59,30 57,20" stroke="#9D8770" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 <path d="M12,30 L16,8 L26,22 Z M34,22 L44,8 L48,30 Z" fill="#fff" stroke="#9D8770" stroke-width="2.5" stroke-linejoin="round"/>
@@ -253,18 +254,15 @@
     void strip.offsetWidth;
     strip.classList.add('cu-live');
   }
-  stage.addEventListener('click', function () { if (!reduced) restart(); });
+  stage.addEventListener('click', function () {
+    if (strip.classList.contains('cu-live')) restart();
+  });
   var pageBtns = document.querySelectorAll('.cu-pages button[data-page]');
   var playBtn = document.getElementById('cu-play');
-  /* Under reduced motion there is no auto-play, so the Play button starts
-     the 9s loop on demand; picking a page pauses the loop again so the
-     manual slide is not overridden by the running animation. */
   function setPlaying(on) {
+    if (on) strip.style.transform = '';
     strip.classList.toggle('cu-live', on);
-    if (playBtn) {
-      playBtn.textContent = on ? '暂停' : '播放';
-      playBtn.setAttribute('aria-pressed', String(on));
-    }
+    if (playBtn) playBtn.setAttribute('aria-pressed', String(on));
   }
   function showPage(n) {
     setPlaying(false);
@@ -285,6 +283,6 @@
       showPage(Number(this.getAttribute('data-page')));
     });
   }
-  if (!reduced) strip.classList.add('cu-live');
+  setPlaying(!reduced);
 })();
 </script>

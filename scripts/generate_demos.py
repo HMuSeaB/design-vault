@@ -3262,43 +3262,6 @@ document.querySelectorAll('.sig-poster-card').forEach(function (card) {
         "Five posts, five code posters: a bright field, a code window showing the exact CSS, and a Twemoji creature dancing to it. The jellyfish is listed only as described in the collection; no detail is invented for it.",
         inner, tok, grid=True)
 
-def _sig_keyframes(tok):
-    el = tok["element"]
-    dim = tok["dim"]
-    inner = Template("""<style>
-.sig-kf { margin-bottom: 16px; }
-.sig-kf .sig-kf-label { font-size: 13px; color: $dim; margin-bottom: 6px; }
-.sig-kf .sig-track { position: relative; height: 28px; border-radius: 9999px; background: $faint; overflow: hidden; }
-.sig-kf .sig-ball { position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 50%; background: $el; }
-.sig-kf1 .sig-ball { animation: sig-kf1 2.4s ease-in-out infinite; }
-@keyframes sig-kf1 { 0% { left: 0; } 30% { left: 60%; } 70% { left: 60%; } 100% { left: calc(100% - 20px); } }
-.sig-kf2 .sig-ball { animation: sig-kf2 2.4s ease-in-out infinite; }
-@keyframes sig-kf2 { 0% { left: 0; } 60% { left: 85%; } 100% { left: calc(100% - 20px); } }
-.sig-kf3 .sig-ball { animation: sig-kf3 2.4s ease-in-out infinite; }
-@keyframes sig-kf3 { 0% { left: 0; } 50% { left: 40%; } 75% { left: 75%; } 100% { left: calc(100% - 20px); } }
-.sig-kf4 .sig-ball { animation: sig-kf4 2.4s ease-in-out infinite; }
-@keyframes sig-kf4 { 0% { left: 0; } 50% { left: 45%; } 75% { left: 70%; } 100% { left: calc(100% - 20px); } }
-</style>
-<div class="sig-kf sig-kf1"><div class="sig-kf-label">01 · from, 30%, 70%, to — quick move, long hold, quick settle</div><div class="sig-track"><div class="sig-ball"></div></div></div>
-<div class="sig-kf sig-kf2"><div class="sig-kf-label">02 · from, 60%, to — most of the change early, then a slow finish</div><div class="sig-track"><div class="sig-ball"></div></div></div>
-<div class="sig-kf sig-kf3"><div class="sig-kf-label">03 · from, to, 50%, 75% — endpoints first, two late stops</div><div class="sig-track"><div class="sig-ball"></div></div></div>
-<div class="sig-kf sig-kf4"><div class="sig-kf-label">04 · from, 50%, 75%, to — stepped, deliberate feel</div><div class="sig-track"><div class="sig-ball"></div></div></div>
-<script>
-document.querySelectorAll('.sig-kf .sig-track').forEach(function (t) {
-  t.style.cursor = 'pointer';
-  t.addEventListener('pointerdown', function () {
-    var b = t.querySelector('.sig-ball');
-    b.style.animation = 'none';
-    void b.offsetWidth;
-    b.style.animation = '';
-  });
-});
-</script>""").substitute(el=el, dim=dim, faint=tok["faint"])
-    return _sig_wrap(
-        "four keyframe layouts, felt",
-        "The same ball, the same distance, four stop layouts from the post. Where the stops sit changes how the animation feels. Press a track to replay its ball.",
-        inner, tok)
-
 
 def _sig_expressive_ui(tok):
     # Ported from the author's own code: yui540/css-animations,
@@ -8244,7 +8207,6 @@ SIGNATURES = {
     "guanmo-ui-moments-04": _sig_guanmo_04,
     "guanmo-ui-moments-05": _sig_guanmo_05,
     "yu1dot-character-animations": _sig_character_animations,
-    "yu1dot-keyframes": _sig_keyframes,
     "yu1dot-expressive-ui": _sig_expressive_ui,
     "yu1dot-net-day-night": _sig_day_night,
     "twoclipping-ui-morph": _sig_twoclipping_ui_morph,
