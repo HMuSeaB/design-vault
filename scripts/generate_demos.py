@@ -7212,6 +7212,1813 @@ function rsSpring(n, render) {
 """
 
 
+
+
+def _sig_motions_48(tok):
+    css = MO_GRID_CSS + """
+  .mo48-stage { background-color: #FFFFFF; }
+  .mo48-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo48-label { color: #666666; }
+  .mo48-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo48-list { display: flex; flex-direction: column; gap: 12px; }
+  .mo48-list .row { display: flex; align-items: center; gap: 12px; width: 170px; height: 44px; padding: 0 16px; background-color: #FFFFFF; border-radius: 12px; animation: mo48-row-slide 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo48-list .row i { width: 12px; height: 12px; background-color: #808080; border-radius: 50%; flex: none; }
+  .mo48-list .row b { width: 84px; height: 8px; background-color: #9E9E9E; border-radius: 4px; }
+  @keyframes mo48-row-slide { 0% { transform: translateX(-24px); opacity: 0; } 12%, 68% { transform: translateX(0); opacity: 1; } 88%, 100% { transform: translateX(24px); opacity: 0; } }
+  .mo48-select { position: relative; width: 180px; height: 52px; background-color: #FFFFFF; border-radius: 12px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; color: #555555; overflow: hidden; }
+  .mo48-select .opt { position: absolute; left: 18px; top: 0; line-height: 52px; animation: mo48-cat 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  .mo48-select .chev { position: absolute; right: 16px; top: 0; line-height: 52px; font-size: 14px; color: #808080; }
+  @keyframes mo48-cat { 0% { transform: translateY(12px); opacity: 0; } 10%, 30% { transform: translateY(0); opacity: 1; } 40%, 100% { transform: translateY(-12px); opacity: 0; } }
+  .mo48-prog { position: relative; width: 200px; height: 64px; }
+  .mo48-prog .track { position: absolute; left: 18px; right: 18px; top: 29px; height: 6px; background-color: #E0E0E0; border-radius: 3px; }
+  .mo48-prog .fill { position: absolute; left: 18px; right: 18px; top: 29px; height: 6px; background-color: #555555; border-radius: 3px; transform-origin: left center; animation: mo48-prog-fill 2.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo48-prog-fill { 0% { transform: scaleX(0); } 25%, 50% { transform: scaleX(0.5); } 78%, 100% { transform: scaleX(1); } }
+  .mo48-prog .dot { position: absolute; top: 14px; width: 36px; height: 36px; background-color: #FFFFFF; border: 2px solid #9E9E9E; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 15px; font-weight: 900; color: #555555; animation: mo48-dot-pop 0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  .mo48-prog .dot:nth-child(3) { left: 0; }
+  .mo48-prog .dot:nth-child(4) { left: 82px; }
+  .mo48-prog .dot:nth-child(5) { right: 0; }
+  @keyframes mo48-dot-pop { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .mo48-follow { position: relative; width: 180px; height: 52px; }
+  .mo48-follow .pill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 17px; font-weight: 700; border-radius: 9999px; }
+  .mo48-follow .off { background-color: #555555; color: #FFFFFF; animation: mo48-follow-a 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo48-follow .on { background-color: #FFFFFF; color: #555555; animation: mo48-follow-b 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo48-follow-a { 0%, 42% { transform: scale(1); opacity: 1; } 55%, 100% { transform: scale(0.92); opacity: 0; } }
+  @keyframes mo48-follow-b { 0%, 42% { transform: scale(0.92); opacity: 0; } 55%, 100% { transform: scale(1); opacity: 1; } }
+  .mo48-link { position: relative; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 20px; font-weight: 900; color: #555555; }
+  .mo48-link .arrow { display: inline-block; animation: mo48-link-arrow 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo48-link-arrow { 0%, 20% { transform: translateX(0); } 55%, 100% { transform: translateX(6px); } }
+  .mo48-link .line { position: absolute; left: 0; right: 0; bottom: -8px; height: 3px; background-color: #555555; border-radius: 2px; animation: mo48-link-line 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo48-link-line { 0% { transform: scaleX(0); transform-origin: left center; } 35%, 65% { transform: scaleX(1); transform-origin: left center; } 70% { transform: scaleX(1); transform-origin: right center; } 100% { transform: scaleX(0); transform-origin: right center; } }
+  .mo48-swap { display: flex; gap: 54px; }
+  .mo48-swap .btn { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; font-family: system-ui, sans-serif; font-size: 26px; font-weight: 900; border-radius: 50%; }
+  .mo48-swap .plus { background-color: #555555; color: #FFFFFF; animation: mo48-swap-r 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo48-swap .minus { background-color: #FFFFFF; color: #555555; animation: mo48-swap-l 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo48-swap-r { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(102px) scale(1.08); } }
+  @keyframes mo48-swap-l { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-102px) scale(1.08); } }
+"""
+    cells = [
+        '<div class="mo-cell mo48-cell" data-period="3000"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-list"><span class="row" style="--d:0s"><i></i><b></b></span><span class="row" style="--d:0.15s"><i></i><b></b></span><span class="row" style="--d:0.3s"><i></i><b></b></span></div>'
+        '</div></div><div class="mo-label mo48-label">リスト</div></div>',
+
+        '<div class="mo-cell mo48-cell" data-period="3000"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-select"><span class="opt" style="--d:0s">カテゴリ1</span><span class="opt" style="--d:0.8s">カテゴリ2</span><span class="opt" style="--d:1.6s">カテゴリ3</span><span class="chev">▾</span></div>'
+        '</div></div><div class="mo-label mo48-label">カテゴリ</div></div>',
+
+        '<div class="mo-cell mo48-cell" data-period="3500"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-prog"><i class="track"></i><i class="fill"></i><span class="dot" style="--d:0.2s">1</span><span class="dot" style="--d:1.1s">2</span><span class="dot" style="--d:2.0s">3</span></div>'
+        '</div></div><div class="mo-label mo48-label">プログレス</div></div>',
+
+        '<div class="mo-cell mo48-cell" data-period="2500"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-follow"><span class="pill off">フォロー</span><span class="pill on">✓ フォロー中</span></div>'
+        '</div></div><div class="mo-label mo48-label">フォロー</div></div>',
+
+        '<div class="mo-cell mo48-cell" data-period="2500"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-link">詳しく見る <span class="arrow">→</span><i class="line"></i></div>'
+        '</div></div><div class="mo-label mo48-label">リンク</div></div>',
+
+        '<div class="mo-cell mo48-cell" data-period="2500"><div class="mo-mount"><div class="mo48-center">'
+        '<div class="mo48-swap"><span class="btn plus">+</span><span class="btn minus">−</span></div>'
+        '</div></div><div class="mo-label mo48-label">入れ替え</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo48-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("48", "Clocks: 3000 / 3000 / 3500 / 2500 / 2500 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with list slide, select box, progress &amp; follow toggle",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Six grey UI basics — list slide, select box, 3-step progress, follow toggle, hover link, plus/minus swap.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_45(tok):
+    css = MO_GRID_CSS + """
+  .mo45-stage { background-color: #FFFFFF; }
+  .mo45-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo45-label { color: #666666; }
+  .mo45-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo45-pager { position: relative; width: 150px; height: 48px; display: flex; align-items: center; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; }
+  .mo45-pager .hl { position: absolute; top: 4px; left: 5px; width: 40px; height: 40px; background-color: #555555; border-radius: 50%; animation: mo45-pager-move 3.2s ease-in-out 0s both; }
+  @keyframes mo45-pager-move { 0%, 28% { transform: translateX(0); } 36%, 64% { transform: translateX(50px); } 72%, 96% { transform: translateX(100px); } 100% { transform: translateX(0); } }
+  .mo45-pager span { position: relative; z-index: 1; width: 50px; text-align: center; }
+  .mo45-pager .p1 { animation: mo45-pnum-1 3.2s ease-in-out 0s both; }
+  .mo45-pager .p2 { animation: mo45-pnum-2 3.2s ease-in-out 0s both; }
+  .mo45-pager .p3 { animation: mo45-pnum-3 3.2s ease-in-out 0s both; }
+  @keyframes mo45-pnum-1 { 0%, 28% { color: #FFFFFF; } 36%, 100% { color: #808080; } }
+  @keyframes mo45-pnum-2 { 0%, 28% { color: #808080; } 36%, 64% { color: #FFFFFF; } 72%, 100% { color: #808080; } }
+  @keyframes mo45-pnum-3 { 0%, 64% { color: #808080; } 72%, 96% { color: #FFFFFF; } 100% { color: #808080; } }
+  .mo45-arrows { display: flex; gap: 36px; align-items: center; font-family: system-ui, sans-serif; font-size: 44px; font-weight: 900; color: #555555; }
+  .mo45-arrows span { display: inline-block; animation: mo45-arrow-pop 1.6s ease-in-out var(--d, 0s) both; }
+  @keyframes mo45-arrow-pop { 0% { transform: scale(0.7); opacity: 0.3; } 30% { transform: scale(1.15); opacity: 1; } 50%, 100% { transform: scale(1); opacity: 1; } }
+  .mo45-toggles { display: flex; flex-direction: column; gap: 18px; }
+  .mo45-toggle { position: relative; width: 72px; height: 36px; background-color: #9E9E9E; border-radius: 9999px; }
+  .mo45-toggle .fill { position: absolute; inset: 0; background-color: #555555; border-radius: 9999px; animation: mo45-fill-a 2.2s ease-in-out 0s both; }
+  .mo45-toggle.t2 .fill { animation-name: mo45-fill-b; }
+  @keyframes mo45-fill-a { 0%, 40% { opacity: 1; } 60%, 100% { opacity: 0; } }
+  @keyframes mo45-fill-b { 0%, 40% { opacity: 0; } 60%, 100% { opacity: 1; } }
+  .mo45-toggle .knob { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; background-color: #FFFFFF; border-radius: 50%; animation: mo45-knob-a 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo45-toggle.t2 .knob { animation-name: mo45-knob-b; }
+  @keyframes mo45-knob-a { 0%, 40% { transform: translateX(32px); } 60%, 100% { transform: translateX(0); } }
+  @keyframes mo45-knob-b { 0%, 40% { transform: translateX(0); } 60%, 100% { transform: translateX(32px); } }
+  .mo45-search { display: flex; align-items: center; gap: 10px; width: 210px; height: 52px; padding: 0 18px; background-color: #FFFFFF; border: 2px solid #9E9E9E; border-radius: 9999px; }
+  .mo45-search .mag { flex: none; width: 26px; height: 26px; animation: mo45-mag-pop 0.5s ease-out 0.1s both; }
+  @keyframes mo45-mag-pop { 0% { transform: scale(0.7); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .mo45-search .txt { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 900; color: #9E9E9E; animation: mo45-search-text 2.6s ease-in-out 0.4s both; }
+  @keyframes mo45-search-text { 0% { opacity: 0; transform: translateX(-6px); } 20%, 100% { opacity: 1; transform: translateX(0); } }
+  .mo45-search .caret { width: 3px; height: 22px; background-color: #555555; animation: mo45-caret 1s linear 1s infinite; }
+  @keyframes mo45-caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+  .mo45-radios { position: relative; display: flex; gap: 20px; }
+  .mo45-radios .r { width: 28px; height: 28px; border: 3px solid #808080; border-radius: 50%; }
+  .mo45-radios .dot { position: absolute; top: 7px; left: 7px; width: 14px; height: 14px; background-color: #555555; border-radius: 50%; animation: mo45-dot-move 2.8s ease-in-out 0s both; }
+  @keyframes mo45-dot-move { 0%, 28% { transform: translateX(0); } 36%, 64% { transform: translateX(48px); } 72%, 96% { transform: translateX(96px); } 100% { transform: translateX(0); } }
+  .mo45-menu { position: relative; width: 180px; height: 128px; }
+  .mo45-menu .dots { position: absolute; top: 0; right: 0; display: flex; flex-direction: column; gap: 6px; align-items: center; padding: 8px; }
+  .mo45-menu .dots i { display: block; width: 8px; height: 8px; background-color: #555555; border-radius: 50%; }
+  .mo45-menu .list { position: absolute; top: 42px; right: 0; width: 140px; background-color: #FFFFFF; border: 2px solid #E0E0E0; border-radius: 12px; padding: 6px 0; transform-origin: top right; animation: mo45-menu-open 3.2s ease-in-out 0.2s both; }
+  @keyframes mo45-menu-open { 0%, 15% { transform: scale(0.85); opacity: 0; } 30% { transform: scale(1.05); opacity: 1; } 40%, 100% { transform: scale(1); opacity: 1; } }
+  .mo45-menu .list div { padding: 8px 16px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 700; color: #555555; animation: mo45-menu-item 3.2s ease-in-out var(--d, 0.5s) both; }
+  .mo45-menu .list .del { color: #E53935; }
+  @keyframes mo45-menu-item { 0%, 30% { opacity: 0; transform: translateY(-4px); } 45%, 100% { opacity: 1; transform: translateY(0); } }
+"""
+    mag_svg = (
+        '<svg class="mag" viewBox="0 0 26 26">'
+        '<circle cx="11" cy="11" r="7" fill="none" stroke="#808080" stroke-width="3"/>'
+        '<line x1="16.5" y1="16.5" x2="22" y2="22" stroke="#808080" stroke-width="3" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo45-cell" data-period="3500"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-pager"><i class="hl"></i><span class="p1">1</span><span class="p2">2</span><span class="p3">3</span></div>'
+        '</div></div><div class="mo-label mo45-label">ページネーション</div></div>',
+
+        '<div class="mo-cell mo45-cell" data-period="2000"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-arrows"><span style="--d:0s">←</span><span style="--d:0.8s">→</span></div>'
+        '</div></div><div class="mo-label mo45-label">矢印</div></div>',
+
+        '<div class="mo-cell mo45-cell" data-period="2500"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-toggles"><div class="mo45-toggle"><i class="fill"></i><i class="knob"></i></div><div class="mo45-toggle t2"><i class="fill"></i><i class="knob"></i></div></div>'
+        '</div></div><div class="mo-label mo45-label">トグル</div></div>',
+
+        '<div class="mo-cell mo45-cell" data-period="3000"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-search">' + mag_svg + '<span class="txt">検索</span><i class="caret"></i></div>'
+        '</div></div><div class="mo-label mo45-label">検索</div></div>',
+
+        '<div class="mo-cell mo45-cell" data-period="3000"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-radios"><i class="dot"></i><span class="r"></span><span class="r"></span><span class="r"></span></div>'
+        '</div></div><div class="mo-label mo45-label">ラジオ</div></div>',
+
+        '<div class="mo-cell mo45-cell" data-period="3500"><div class="mo-mount"><div class="mo45-center">'
+        '<div class="mo45-menu"><span class="dots"><i></i><i></i><i></i></span><div class="list"><div style="--d:0.5s">編集</div><div style="--d:0.65s">共有</div><div class="del" style="--d:0.8s">削除</div></div></div>'
+        '</div></div><div class="mo-label mo45-label">メニュー</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo45-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("45", "Clocks: 3500 / 2000 / 2500 / 3000 / 3000 / 3500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with pagination, toggles, search &amp; 3-dot menu",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey UI basics with one red delete item in the menu.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_44(tok):
+    css = MO_GRID_CSS + """
+  .mo44-stage { background-color: #FFFFFF; }
+  .mo44-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo44-label { color: #666666; }
+  .mo44-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo44-cradle { position: relative; width: 160px; height: 104px; }
+  .mo44-cradle .bar { position: absolute; left: 0; top: 0; width: 160px; height: 8px; background-color: #E0E0E0; border-radius: 4px; }
+  .mo44-cradle .pend { position: absolute; top: 8px; width: 2px; height: 62px; background-color: #808080; transform-origin: top center; }
+  .mo44-cradle .pend i { position: absolute; bottom: -13px; left: -12px; width: 26px; height: 26px; background-color: #808080; border-radius: 50%; }
+  .mo44-cradle .p1 { left: 26px; animation: mo44-swing-l 2.4s ease-in-out 0.2s both; }
+  .mo44-cradle .p2 { left: 53px; }
+  .mo44-cradle .p3 { left: 80px; }
+  .mo44-cradle .p4 { left: 107px; }
+  .mo44-cradle .p5 { left: 134px; animation: mo44-swing-r 2.4s ease-in-out 0.2s both; }
+  @keyframes mo44-swing-l { 0% { transform: rotate(0deg); } 12% { transform: rotate(-30deg); } 24%, 100% { transform: rotate(0deg); } }
+  @keyframes mo44-swing-r { 0%, 50% { transform: rotate(0deg); } 62% { transform: rotate(30deg); } 74%, 100% { transform: rotate(0deg); } }
+  .mo44-phones { position: relative; width: 150px; height: 110px; }
+  .mo44-phones .note { position: absolute; width: 26px; height: 26px; animation: mo44-note-up 1.6s ease-in-out var(--d, 0s) both; }
+  @keyframes mo44-note-up { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+  .mo44-ring { position: relative; width: 96px; height: 96px; animation: mo44-ring-turn 1.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo44-ring-turn { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .mo44-ring i { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background-color: #808080; border-radius: 3px; transform: rotate(var(--a)) translateY(-40px); }
+  .mo44-track { position: relative; width: 130px; height: 24px; }
+  .mo44-track i { position: absolute; left: 50%; top: 3px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; }
+  .mo44-track .a { background-color: #808080; animation: mo44-dot-a 2.2s ease-in-out 0.2s both; }
+  .mo44-track .b { background-color: #9E9E9E; animation: mo44-dot-b 2.2s ease-in-out 0.2s both; }
+  @keyframes mo44-dot-a { 0%, 100% { transform: translateX(-44px); } 50% { transform: translateX(44px); } }
+  @keyframes mo44-dot-b { 0%, 100% { transform: translateX(44px); } 50% { transform: translateX(-44px); } }
+  .mo44-msg { display: flex; gap: 12px; align-items: center; }
+  .mo44-msg i { width: 16px; height: 16px; background-color: #808080; border-radius: 50%; animation: mo44-msg-bounce 1.2s ease-in-out var(--d, 0s) infinite; }
+  @keyframes mo44-msg-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+  .mo44-load { font-family: system-ui, sans-serif; font-size: 34px; font-weight: 900; letter-spacing: 0.14em; color: #555555; animation: mo44-load-out 2.8s ease-in-out 0s both; }
+  .mo44-load span { display: inline-block; opacity: 0; animation: mo44-load-in 0.6s ease-in-out var(--d, 0s) both; }
+  @keyframes mo44-load-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes mo44-load-out { 0%, 78% { opacity: 1; } 95%, 100% { opacity: 0; } }
+"""
+    phones_svg = (
+        '<svg viewBox="0 0 120 92" width="120" height="92">'
+        '<path d="M22 74 V52 a38 38 0 0 1 76 0 V74" fill="none" stroke="#555555" stroke-width="6" stroke-linecap="round"/>'
+        '<rect x="12" y="62" width="22" height="30" rx="10" fill="#808080"/>'
+        '<rect x="86" y="62" width="22" height="30" rx="10" fill="#808080"/>'
+        '</svg>'
+    )
+    note_svg = (
+        '<svg viewBox="0 0 24 24" width="26" height="26">'
+        '<path d="M9 18V5l11-2v13" fill="none" stroke="FILL" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<circle cx="6.5" cy="18" r="3" fill="FILL"/>'
+        '<circle cx="17.5" cy="16" r="3" fill="FILL"/>'
+        '</svg>'
+    )
+    ring_squares = "".join(
+        '<i style="--a:%ddeg"></i>' % a for a in (0, 45, 90, 135, 180, 225, 270, 315)
+    )
+    cells = [
+        '<div class="mo-cell mo44-cell" data-period="2800"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-cradle"><i class="bar"></i><span class="pend p1"><i></i></span><span class="pend p2"><i></i></span><span class="pend p3"><i></i></span><span class="pend p4"><i></i></span><span class="pend p5"><i></i></span></div>'
+        '</div></div><div class="mo-label mo44-label">ニュートン</div></div>',
+
+        '<div class="mo-cell mo44-cell" data-period="3000"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-phones">' + phones_svg
+        + '<span class="note" style="--d:0.2s; left: 108px; top: 8px;">' + note_svg.replace("FILL", "#808080") + '</span>'
+        + '<span class="note" style="--d:0.6s; left: 6px; top: 2px;">' + note_svg.replace("FILL", "#9E9E9E") + '</span></div>'
+        '</div></div><div class="mo-label mo44-label">ヘッドホン</div></div>',
+
+        '<div class="mo-cell mo44-cell" data-period="2400"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-ring">' + ring_squares + '</div>'
+        '</div></div><div class="mo-label mo44-label">回転</div></div>',
+
+        '<div class="mo-cell mo44-cell" data-period="2600"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-track"><i class="a"></i><i class="b"></i></div>'
+        '</div></div><div class="mo-label mo44-label">ドット</div></div>',
+
+        '<div class="mo-cell mo44-cell" data-period="1800"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-msg"><i style="--d:0s"></i><i style="--d:0.15s"></i><i style="--d:0.3s"></i></div>'
+        '</div></div><div class="mo-label mo44-label">メッセージ</div></div>',
+
+        '<div class="mo-cell mo44-cell" data-period="3200"><div class="mo-mount"><div class="mo44-center">'
+        '<div class="mo44-load"><span style="--d:0.2s">L</span><span style="--d:0.45s">O</span><span style="--d:0.7s">A</span><span style="--d:0.95s">D</span></div>'
+        '</div></div><div class="mo-label mo44-label">LOAD</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo44-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("44", "Clocks: 2800 / 3000 / 2400 / 2600 / 1800 / 3200 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with newton cradle, headphones, rotating squares, dots &amp; LOAD",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Six small grey ambient motions in a 2x3 grid.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_52(tok):
+    css = MO_GRID_CSS + """
+  .mo52-stage { background-color: #FFFFFF; }
+  .mo52-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo52-label { color: #666666; }
+  .mo52-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo52-like { display: flex; align-items: center; gap: 22px; padding: 12px 26px; background-color: #FFFFFF; border-radius: 9999px; }
+  .mo52-like svg { width: 40px; height: 40px; display: block; }
+  .mo52-like .up { animation: mo52-thumb-up 1.6s ease-in-out 0.1s both; }
+  .mo52-like .down { animation: mo52-thumb-down 1.6s ease-in-out 0.1s both; }
+  @keyframes mo52-thumb-up { 0% { transform: scale(1); opacity: 1; } 15% { transform: scale(1.18); opacity: 1; } 30%, 55% { transform: scale(1.12); opacity: 1; } 70%, 100% { transform: scale(1); opacity: 0.45; } }
+  @keyframes mo52-thumb-down { 0%, 45% { transform: scale(1); opacity: 0.45; } 60% { transform: scale(1.18); opacity: 1; } 75%, 90% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); opacity: 0.45; } }
+  .mo52-tip { position: relative; width: 120px; height: 110px; }
+  .mo52-tip .dot { position: absolute; left: 50%; bottom: 0; width: 36px; height: 36px; margin-left: -18px; background-color: #808080; border-radius: 50%; }
+  .mo52-tip .bubble { position: absolute; left: 50%; top: 0; width: 110px; margin-left: -55px; padding: 10px 0; background-color: #555555; color: #FFFFFF; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 14px; font-weight: 700; text-align: center; border-radius: 9999px; animation: mo52-tip-pop 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo52-tip .bubble i { position: absolute; left: 50%; bottom: -5px; width: 12px; height: 12px; margin-left: -6px; background-color: #555555; transform: rotate(45deg); }
+  @keyframes mo52-tip-pop { 0% { transform: translateY(10px) scale(0.85); opacity: 0; } 25% { transform: translateY(0) scale(1.06); opacity: 1; } 35% { transform: translateY(0) scale(1); opacity: 1; } 75% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(8px) scale(0.9); opacity: 0; } }
+  .mo52-title-mask { width: 200px; overflow: hidden; }
+  .mo52-title-mask span { display: block; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 30px; font-weight: 900; color: #555555; white-space: nowrap; animation: mo52-title-slide 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo52-title-slide { 0% { transform: translateX(-105%); opacity: 0; } 30% { transform: translateX(0); opacity: 1; } 70% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(105%); opacity: 0; } }
+  .mo52-slider { position: relative; width: 170px; height: 48px; }
+  .mo52-slider .track { position: absolute; left: 0; top: 20px; width: 170px; height: 8px; background-color: #E0E0E0; border-radius: 9999px; }
+  .mo52-slider .fill { position: absolute; left: 0; top: 20px; width: 170px; height: 8px; background-color: #555555; border-radius: 9999px; transform-origin: left center; animation: mo52-fill 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  .mo52-slider .knob { position: absolute; left: -6px; top: 10px; width: 28px; height: 28px; background-color: #555555; border-radius: 50%; animation: mo52-knob 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo52-fill { 0%, 100% { transform: scaleX(0); } 45%, 65% { transform: scaleX(1); } }
+  @keyframes mo52-knob { 0%, 100% { transform: translateX(0); } 45%, 65% { transform: translateX(148px); } }
+  .mo52-morph { position: relative; width: 72px; height: 72px; }
+  .mo52-morph .mini { position: absolute; inset: 12px 4px; }
+  .mo52-morph .mini .track { position: absolute; left: 0; top: 20px; width: 64px; height: 8px; background-color: #E0E0E0; border-radius: 9999px; }
+  .mo52-morph .mini .knob { position: absolute; left: 30px; top: 12px; width: 24px; height: 24px; background-color: #555555; border-radius: 50%; }
+  .mo52-morph .mini { animation: mo52-mini-out 2.2s ease-in-out 0.1s both; }
+  .mo52-morph .sun { position: absolute; inset: 0; animation: mo52-sun-in 2.2s ease-in-out 0.1s both; }
+  .mo52-morph .sun i { position: absolute; left: 50%; top: 50%; background-color: #555555; border-radius: 9999px; }
+  .mo52-morph .sun .core { width: 30px; height: 30px; margin: -15px 0 0 -15px; }
+  .mo52-morph .sun .r1 { width: 4px; height: 12px; margin: -34px 0 0 -2px; }
+  .mo52-morph .sun .r2 { width: 4px; height: 12px; margin: 22px 0 0 -2px; }
+  .mo52-morph .sun .r3 { width: 12px; height: 4px; margin: -2px 0 0 -34px; }
+  .mo52-morph .sun .r4 { width: 12px; height: 4px; margin: -2px 0 0 22px; }
+  @keyframes mo52-mini-out { 0%, 35% { opacity: 1; transform: scale(1); } 55%, 100% { opacity: 0; transform: scale(0.7); } }
+  @keyframes mo52-sun-in { 0%, 40% { opacity: 0; transform: scale(0.7) rotate(-30deg); } 60% { opacity: 1; transform: scale(1.08) rotate(0deg); } 75%, 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+  .mo52-switch { position: relative; width: 140px; height: 48px; background-color: #E0E0E0; border-radius: 9999px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 20px; font-weight: 900; }
+  .mo52-switch .hl { position: absolute; left: 4px; top: 4px; width: 64px; height: 40px; background-color: #555555; border-radius: 9999px; animation: mo52-switch-slide 1.6s ease-in-out 0.2s both; }
+  @keyframes mo52-switch-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(68px); } }
+  .mo52-switch span { position: absolute; top: 0; width: 68px; height: 48px; line-height: 48px; text-align: center; }
+  .mo52-switch span.a { left: 2px; animation: mo52-switch-a 1.6s ease-in-out 0.2s both; }
+  .mo52-switch span.k { right: 2px; animation: mo52-switch-k 1.6s ease-in-out 0.2s both; }
+  @keyframes mo52-switch-a { 0%, 100% { color: #FFFFFF; } 50% { color: #555555; } }
+  @keyframes mo52-switch-k { 0%, 100% { color: #555555; } 50% { color: #FFFFFF; } }
+"""
+    thumb_up = (
+        '<svg class="up" viewBox="0 0 40 40">'
+        '<path d="M12 20v14a3 3 0 0 0 3 3h13a3 3 0 0 0 2.6-1.5l4-7a3 3 0 0 0-2.6-4.5H27l1.5-6.5A3 3 0 0 0 25 14h-2l-4 6H12z" fill="#555555"/>'
+        '<rect x="7" y="20" width="4" height="17" rx="2" fill="#555555"/>'
+        '</svg>'
+    )
+    thumb_down = (
+        '<svg class="down" viewBox="0 0 40 40">'
+        '<path d="M12 20V6a3 3 0 0 1 3-3h13a3 3 0 0 1 2.6 1.5l4 7a3 3 0 0 1-2.6 4.5H27l1.5 6.5A3 3 0 0 1 25 26h-2l-4-6H12z" fill="#9E9E9E"/>'
+        '<rect x="7" y="3" width="4" height="17" rx="2" fill="#9E9E9E"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo52-cell" data-period="2500"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-like">' + thumb_up + thumb_down + '</div>'
+        '</div></div><div class="mo-label mo52-label">いいね</div></div>',
+
+        '<div class="mo-cell mo52-cell" data-period="2500"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-tip"><span class="bubble">ヒント<i></i></span><span class="dot"></span></div>'
+        '</div></div><div class="mo-label mo52-label">ツールチップ</div></div>',
+
+        '<div class="mo-cell mo52-cell" data-period="3000"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-title-mask"><span>タイトルです</span></div>'
+        '</div></div><div class="mo-label mo52-label">タイトル</div></div>',
+
+        '<div class="mo-cell mo52-cell" data-period="3000"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-slider"><span class="track"></span><span class="fill"></span><span class="knob"></span></div>'
+        '</div></div><div class="mo-label mo52-label">スライダー</div></div>',
+
+        '<div class="mo-cell mo52-cell" data-period="3000"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-morph"><span class="mini"><span class="track"></span><span class="knob"></span></span><span class="sun"><i class="core"></i><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="r4"></i></span></div>'
+        '</div></div><div class="mo-label mo52-label">アイコン</div></div>',
+
+        '<div class="mo-cell mo52-cell" data-period="2500"><div class="mo-mount"><div class="mo52-center">'
+        '<div class="mo52-switch"><i class="hl"></i><span class="a">A</span><span class="k">あ</span></div>'
+        '</div></div><div class="mo-label mo52-label">入力切替</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo52-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("52", "Clocks: 2500 / 2500 / 3000 / 3000 / 3000 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with like/dislike capsule, tooltip, title scroll &amp; slider",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey UI basics as a motions card: like/dislike, tooltip, title scroll, slider, sun icon, A/kana switch.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_62(tok):
+    css = MO_GRID_CSS + """
+  .mo62-stage { background-color: #FFFFFF; }
+  .mo62-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo62-label { color: #666666; }
+  .mo62-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo62-roller-wrap { position: relative; width: 180px; height: 92px; }
+  .mo62-stripe { position: absolute; left: 0; bottom: 0; width: 180px; height: 16px; background-color: #808080; border-radius: 8px; transform-origin: left center; animation: mo62-stripe 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-stripe { 0% { transform: scaleX(0); } 55%, 100% { transform: scaleX(1); } }
+  .mo62-roller { position: absolute; left: 0; top: 8px; width: 64px; animation: mo62-roller-move 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-roller-move { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(116px); } }
+  .mo62-roller .cyl { width: 64px; height: 26px; background-color: #9E9E9E; border-radius: 13px; }
+  .mo62-roller .arm { position: absolute; right: 6px; top: 26px; width: 6px; height: 22px; background-color: #555555; }
+  .mo62-roller .grip { position: absolute; right: 0; top: 44px; width: 34px; height: 10px; background-color: #555555; border-radius: 5px; }
+  .mo62-arrows { position: relative; width: 170px; height: 60px; }
+  .mo62-bar { position: absolute; left: 25px; top: 27px; width: 120px; height: 6px; background-color: #808080; border-radius: 3px; transform-origin: center; animation: mo62-bar-stretch 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-bar-stretch { 0%, 100% { transform: scaleX(0.25); } 50% { transform: scaleX(1); } }
+  .mo62-arr { position: absolute; top: 15px; width: 22px; height: 30px; background-color: #555555; }
+  .mo62-arr-l { left: 0; clip-path: polygon(0 50%, 100% 0, 100% 100%); animation: mo62-arr-l 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-arr-l { 0%, 100% { transform: translateX(62px); } 50% { transform: translateX(0); } }
+  .mo62-arr-r { right: 0; clip-path: polygon(100% 50%, 0 0, 0 100%); animation: mo62-arr-r 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-arr-r { 0%, 100% { transform: translateX(-62px); } 50% { transform: translateX(0); } }
+  .mo62-box { position: relative; width: 110px; height: 110px; }
+  .mo62-box .core { position: absolute; left: 37px; top: 37px; width: 36px; height: 36px; background-color: #808080; }
+  .mo62-box .flap { position: absolute; width: 36px; height: 36px; background-color: #9E9E9E; animation: mo62-flap 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo62-flap { 0% { transform: scale(0); } 30% { transform: scale(1.08); } 45%, 75% { transform: scale(1); } 100% { transform: scale(0); } }
+  .mo62-box .f-t { left: 37px; top: 1px; transform-origin: center bottom; }
+  .mo62-box .f-b { left: 37px; bottom: 1px; transform-origin: center top; }
+  .mo62-box .f-l { left: 1px; top: 37px; transform-origin: right center; }
+  .mo62-box .f-r { right: 1px; top: 37px; transform-origin: left center; }
+  .mo62-search { position: relative; width: 180px; height: 48px; }
+  .mo62-search .fill { position: absolute; left: 0; top: 0; width: 180px; height: 48px; background-color: #FFFFFF; border-radius: 9999px; transform-origin: left center; animation: mo62-search-fill 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo62-search-fill { 0% { transform: scaleX(0.27); } 35%, 75% { transform: scaleX(1); } 100% { transform: scaleX(0.27); } }
+  .mo62-search .ring { position: absolute; inset: 0; box-sizing: border-box; border: 3px solid #555555; border-radius: 9999px; animation: mo62-search-ring 2.2s ease-in-out 0.2s both; }
+  @keyframes mo62-search-ring { 0%, 25% { opacity: 0; } 40%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  .mo62-search .mag { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; }
+  .mo62-search .ph { position: absolute; left: 48px; top: 20px; width: 96px; height: 8px; background-color: #9E9E9E; border-radius: 4px; animation: mo62-search-ph 2.2s ease-in-out 0.2s both; }
+  @keyframes mo62-search-ph { 0%, 35% { opacity: 0; } 50%, 75% { opacity: 1; } 100% { opacity: 0; } }
+  .mo62-phones { width: 120px; transform-origin: 50% 0; animation: mo62-wobble 1.8s ease-in-out 0.2s both; }
+  @keyframes mo62-wobble { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-7deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-4deg); } }
+  .mo62-lock { position: relative; width: 90px; height: 110px; }
+  .mo62-shackle { position: absolute; left: 23px; top: 0; width: 44px; height: 44px; border: 6px solid #555555; border-bottom: none; border-radius: 22px 22px 0 0; transform-origin: 6px 44px; animation: mo62-shackle 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo62-shackle { 0%, 30% { transform: rotate(0deg); } 55%, 75% { transform: rotate(-24deg); } 100% { transform: rotate(0deg); } }
+  .mo62-lockbody { position: absolute; left: 13px; top: 38px; width: 64px; height: 56px; background-color: #808080; border-radius: 10px; animation: mo62-lock-press 2.4s ease-in-out 0.2s both; }
+  @keyframes mo62-lock-press { 0%, 85% { transform: scale(1); } 92% { transform: scale(0.95); } 100% { transform: scale(1); } }
+  .mo62-lockbody .hole { position: absolute; left: 26px; top: 14px; width: 12px; height: 12px; background-color: #FFFFFF; border-radius: 50%; }
+  .mo62-lockbody .stem { position: absolute; left: 29px; top: 24px; width: 6px; height: 14px; background-color: #FFFFFF; border-radius: 3px; }
+"""
+    phones_svg = (
+        '<svg class="mo62-phones" viewBox="0 0 120 100">'
+        '<path d="M22 78 Q22 8 60 8 Q98 8 98 78" fill="none" stroke="#555555" stroke-width="6" stroke-linecap="round"/>'
+        '<rect x="10" y="66" width="24" height="32" rx="12" fill="#808080"/>'
+        '<rect x="86" y="66" width="24" height="32" rx="12" fill="#808080"/>'
+        '<rect x="16" y="74" width="12" height="16" rx="6" fill="#555555"/>'
+        '<rect x="92" y="74" width="12" height="16" rx="6" fill="#555555"/>'
+        '</svg>'
+    )
+    mag_svg = (
+        '<svg class="mag" viewBox="0 0 24 24">'
+        '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#555555" stroke-width="2.5"/>'
+        '<line x1="15.5" y1="15.5" x2="21" y2="21" stroke="#555555" stroke-width="2.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo62-cell" data-period="3000"><div class="mo-mount"><div class="mo62-center">'
+        '<div class="mo62-roller-wrap"><div class="mo62-stripe"></div><div class="mo62-roller"><div class="cyl"></div><div class="arm"></div><div class="grip"></div></div></div>'
+        '</div></div><div class="mo-label mo62-label">ローラー</div></div>',
+
+        '<div class="mo-cell mo62-cell" data-period="2500"><div class="mo-mount"><div class="mo62-center">'
+        '<div class="mo62-arrows"><div class="mo62-bar"></div><div class="mo62-arr mo62-arr-l"></div><div class="mo62-arr mo62-arr-r"></div></div>'
+        '</div></div><div class="mo-label mo62-label">矢印</div></div>',
+
+        '<div class="mo-cell mo62-cell" data-period="3000"><div class="mo-mount"><div class="mo62-center">'
+        '<div class="mo62-box"><div class="core"></div><div class="flap f-t" style="--d:0s"></div><div class="flap f-r" style="--d:0.15s"></div><div class="flap f-b" style="--d:0.3s"></div><div class="flap f-l" style="--d:0.45s"></div></div>'
+        '</div></div><div class="mo-label mo62-label">ボックス</div></div>',
+
+        '<div class="mo-cell mo62-cell" data-period="3000"><div class="mo-mount"><div class="mo62-center">'
+        '<div class="mo62-search"><div class="fill"></div><div class="ring"></div>' + mag_svg + '<div class="ph"></div></div>'
+        '</div></div><div class="mo-label mo62-label">検索</div></div>',
+
+        '<div class="mo-cell mo62-cell" data-period="2500"><div class="mo-mount"><div class="mo62-center">'
+        + phones_svg +
+        '</div></div><div class="mo-label mo62-label">ヘッドホン</div></div>',
+
+        '<div class="mo-cell mo62-cell" data-period="3000"><div class="mo-mount"><div class="mo62-center">'
+        '<div class="mo62-lock"><div class="mo62-shackle"></div><div class="mo62-lockbody"><div class="hole"></div><div class="stem"></div></div></div>'
+        '</div></div><div class="mo-label mo62-label">鍵</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo62-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("62", "Clocks: 3000 / 2500 / 3000 / 3000 / 2500 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with paint roller, stretch arrows, cross box, search, headphones &amp; padlock",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey monochrome UI and object motions; the roller paints a darker grey stripe, not a colour.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_63(tok):
+    css = MO_GRID_CSS + """
+  .mo63-stage { background-color: #FFFFFF; }
+  .mo63-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo63-label { color: #666666; }
+  .mo63-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo63-book { position: relative; width: 140px; height: 96px; perspective: 500px; }
+  .mo63-book .cover { position: absolute; inset: 0; background-color: #555555; border-radius: 8px; }
+  .mo63-book .page-l { position: absolute; left: 6px; top: 6px; width: 62px; height: 84px; background-color: #E0E0E0; border-radius: 4px 0 0 4px; }
+  .mo63-book .page-l i { display: block; width: 44px; height: 5px; margin: 13px 0 0 9px; background-color: #9E9E9E; border-radius: 3px; }
+  .mo63-book .page-r { position: absolute; right: 6px; top: 6px; width: 62px; height: 84px; background-color: #FFFFFF; border-radius: 0 4px 4px 0; transform-origin: left center; animation: mo63-flip 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.4s both; }
+  .mo63-book .page-r i { display: block; width: 44px; height: 5px; margin: 13px 0 0 9px; background-color: #9E9E9E; border-radius: 3px; }
+  @keyframes mo63-flip { 0% { transform: rotateY(0deg); } 55%, 100% { transform: rotateY(-180deg); } }
+  .mo63-pager { position: relative; width: 190px; height: 48px; display: flex; align-items: center; justify-content: space-around; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; color: #9E9E9E; }
+  .mo63-pager .ring { position: absolute; top: 4px; left: 4px; width: 40px; height: 40px; border: 3px solid #555555; border-radius: 50%; animation: mo63-ring-move 3.0s ease-in-out 0s both; }
+  @keyframes mo63-ring-move { 0%, 22% { transform: translateX(0); } 28%, 47% { transform: translateX(47px); } 53%, 72% { transform: translateX(95px); } 78%, 97% { transform: translateX(142px); } 100% { transform: translateX(0); } }
+  .mo63-switch { position: relative; width: 116px; height: 52px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 900; color: #FFFFFF; }
+  .mo63-switch .track-off { position: absolute; inset: 0; background-color: #9E9E9E; border-radius: 9999px; }
+  .mo63-switch .track-on { position: absolute; inset: 0; background-color: #555555; border-radius: 9999px; opacity: 0; animation: mo63-sw-on 1.6s ease-in-out 0s both; }
+  @keyframes mo63-sw-on { 0%, 35% { opacity: 0; } 60%, 80% { opacity: 1; } 100% { opacity: 0; } }
+  .mo63-switch .knob { position: absolute; left: 5px; top: 5px; width: 42px; height: 42px; background-color: #FFFFFF; border-radius: 50%; animation: mo63-knob 1.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo63-knob { 0%, 35% { transform: translateX(0); } 60%, 80% { transform: translateX(64px); } 100% { transform: translateX(0); } }
+  .mo63-switch .on { position: absolute; left: 16px; top: 0; line-height: 52px; opacity: 0; animation: mo63-sw-on 1.6s ease-in-out 0s both; }
+  .mo63-switch .off { position: absolute; right: 14px; top: 0; line-height: 52px; animation: mo63-sw-off 1.6s ease-in-out 0s both; }
+  @keyframes mo63-sw-off { 0%, 35% { opacity: 1; } 60%, 80% { opacity: 0; } 100% { opacity: 1; } }
+  .mo63-acc { width: 190px; }
+  .mo63-acc .head { display: flex; align-items: center; justify-content: space-between; height: 46px; padding: 0 16px; background-color: #555555; color: #FFFFFF; border-radius: 10px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 700; }
+  .mo63-acc .chev { width: 10px; height: 10px; border-right: 3px solid #FFFFFF; border-bottom: 3px solid #FFFFFF; transform: rotate(45deg); animation: mo63-chev 2.4s ease-in-out 0s both; }
+  @keyframes mo63-chev { 0%, 15% { transform: rotate(45deg); } 45%, 75% { transform: rotate(225deg); } 100% { transform: rotate(45deg); } }
+  .mo63-acc .panel { margin-top: 8px; padding: 14px; background-color: #E0E0E0; border-radius: 10px; transform-origin: top; animation: mo63-acc-panel 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo63-acc .panel i { display: block; height: 6px; background-color: #9E9E9E; border-radius: 3px; }
+  .mo63-acc .panel i:nth-child(1) { width: 100%; }
+  .mo63-acc .panel i:nth-child(2) { width: 70%; margin-top: 8px; }
+  @keyframes mo63-acc-panel { 0%, 15% { transform: scaleY(0); opacity: 0; } 45%, 75% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(0); opacity: 0; } }
+  .mo63-flip { position: relative; width: 76px; height: 88px; perspective: 300px; }
+  .mo63-flip span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background-color: #555555; color: #FFFFFF; border-radius: 10px; font-family: system-ui, sans-serif; font-size: 44px; font-weight: 900; }
+  .mo63-flip .n1 { animation: mo63-flip-out 0.6s ease-in-out 0.9s both; }
+  .mo63-flip .n2 { transform: rotateX(90deg); animation: mo63-flip-in 0.6s ease-in-out 0.9s both; }
+  @keyframes mo63-flip-out { from { transform: rotateX(0deg); opacity: 1; } to { transform: rotateX(-90deg); opacity: 0; } }
+  @keyframes mo63-flip-in { from { transform: rotateX(90deg); opacity: 0; } to { transform: rotateX(0deg); opacity: 1; } }
+  .mo63-flip .bar { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background-color: #9E9E9E; }
+  .mo63-dock { display: flex; align-items: flex-end; gap: 10px; }
+  .mo63-dock .blk { width: 36px; height: 36px; background-color: #808080; border-radius: 9px; transform-origin: bottom center; animation: mo63-dock 0.7s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo63-dock .blk:nth-child(2) { background-color: #9E9E9E; }
+  .mo63-dock .blk:nth-child(3) { background-color: #555555; }
+  .mo63-dock .blk:nth-child(4) { background-color: #9E9E9E; }
+  @keyframes mo63-dock { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.45) translateY(-12px); } }
+"""
+    cells = [
+        '<div class="mo-cell mo63-cell" data-period="3600"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-book"><i class="cover"></i><span class="page-l"><i></i><i></i><i></i></span><span class="page-r"><i></i><i></i><i></i></span></div>'
+        '</div></div><div class="mo-label mo63-label">カルーセル</div></div>',
+
+        '<div class="mo-cell mo63-cell" data-period="3500"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-pager"><i class="ring"></i><span>1</span><span>2</span><span>3</span><span>4</span></div>'
+        '</div></div><div class="mo-label mo63-label">ページネーション</div></div>',
+
+        '<div class="mo-cell mo63-cell" data-period="2200"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-switch"><i class="track-off"></i><i class="track-on"></i><span class="on">ON</span><span class="off">OFF</span><i class="knob"></i></div>'
+        '</div></div><div class="mo-label mo63-label">スイッチ</div></div>',
+
+        '<div class="mo-cell mo63-cell" data-period="3000"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-acc"><div class="head"><span>セクション</span><i class="chev"></i></div><div class="panel"><i></i><i></i></div></div>'
+        '</div></div><div class="mo-label mo63-label">アコーディオン</div></div>',
+
+        '<div class="mo-cell mo63-cell" data-period="2500"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-flip"><span class="n1">1</span><span class="n2">2</span><i class="bar"></i></div>'
+        '</div></div><div class="mo-label mo63-label">カウンター</div></div>',
+
+        '<div class="mo-cell mo63-cell" data-period="3200"><div class="mo-mount"><div class="mo63-center">'
+        '<div class="mo63-dock"><i class="blk" style="--d:0s"></i><i class="blk" style="--d:0.25s"></i><i class="blk" style="--d:0.5s"></i><i class="blk" style="--d:0.75s"></i><i class="blk" style="--d:1s"></i></div>'
+        '</div></div><div class="mo-label mo63-label">ドック</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo63-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("63", "Clocks: 3600 / 3500 / 2200 / 3000 / 2500 / 3200 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with book carousel, switch, accordion, counter flip &amp; dock blocks",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey UI components as a motions card — book carousel, pagination, switch, accordion, counter flip, dock blocks.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_64(tok):
+    css = MO_GRID_CSS + """
+  .mo64-stage { background-color: #FFFFFF; }
+  .mo64-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo64-label { color: #666666; }
+  .mo64-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo64-door-scene { perspective: 500px; }
+  .mo64-door-frame { position: relative; width: 110px; height: 150px; border: 6px solid #9E9E9E; border-radius: 4px; }
+  .mo64-door { position: absolute; left: 0; top: 0; width: 98px; height: 138px; background-color: #808080; border-radius: 2px; transform-origin: left center; animation: mo64-door 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo64-door i { position: absolute; right: 12px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background-color: #FFFFFF; border-radius: 50%; }
+  @keyframes mo64-door { 0% { transform: rotateY(0deg); } 45% { transform: rotateY(-88deg); } 60% { transform: rotateY(-88deg); } 100% { transform: rotateY(0deg); } }
+  .mo64-cubes { display: flex; gap: 34px; align-items: center; perspective: 400px; }
+  .mo64-cube { position: relative; width: 64px; height: 64px; transform-style: preserve-3d; animation: mo64-cube-spin 2s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  .mo64-cube i { position: absolute; inset: 0; }
+  .mo64-cube i:nth-child(1) { background-color: #808080; transform: translateZ(32px); }
+  .mo64-cube i:nth-child(2) { background-color: #9E9E9E; transform: rotateX(90deg) translateZ(32px); }
+  .mo64-cube i:nth-child(3) { background-color: #666666; transform: rotateY(90deg) translateZ(32px); }
+  @keyframes mo64-cube-spin { from { transform: rotateX(-18deg) rotateY(0deg); } to { transform: rotateX(-18deg) rotateY(360deg); } }
+  .mo64-panel { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .mo64-trap { width: 150px; height: 90px; background-color: #808080; clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); animation: mo64-trap-pop 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo64-trap-pop { 0% { transform: scale(0.75); opacity: 0; } 40% { transform: scale(1.12); opacity: 1; } 60% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.75); opacity: 0; } }
+  .mo64-ground { width: 170px; height: 8px; background-color: #E0E0E0; border-radius: 4px; }
+  .mo64-pillar-wrap { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 150px; }
+  .mo64-pillar { width: 40px; height: 130px; background-color: #808080; border-radius: 6px 6px 0 0; transform-origin: center bottom; animation: mo64-pillar 2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo64-pillar { 0% { transform: scaleY(0.35); } 45% { transform: scaleY(1.05); } 60% { transform: scaleY(1); } 100% { transform: scaleY(0.35); } }
+  .mo64-base { width: 96px; height: 10px; background-color: #9E9E9E; border-radius: 5px; }
+  .mo64-cards { display: flex; gap: 20px; perspective: 500px; }
+  .mo64-card { display: flex; align-items: center; justify-content: center; width: 64px; height: 88px; background-color: #808080; color: #FFFFFF; font-family: system-ui, sans-serif; font-size: 28px; font-weight: 900; border-radius: 12px; animation: mo64-flip 0.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo64-flip { from { transform: rotateX(0deg); } to { transform: rotateX(360deg); } }
+  .mo64-xfade { position: relative; width: 120px; height: 120px; }
+  .mo64-xfade .st { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 44px; font-weight: 900; color: #FFFFFF; border-radius: 20px; }
+  .mo64-xfade .st-a { background-color: #808080; animation: mo64-x-a 2.2s ease-in-out 0s both; }
+  .mo64-xfade .st-b { background-color: #9E9E9E; animation: mo64-x-b 2.2s ease-in-out 0s both; }
+  @keyframes mo64-x-a { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+  @keyframes mo64-x-b { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
+"""
+    cells = [
+        '<div class="mo-cell mo64-cell" data-period="3000"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-door-scene"><div class="mo64-door-frame"><div class="mo64-door"><i></i></div></div></div>'
+        '</div></div><div class="mo-label mo64-label">ドア</div></div>',
+
+        '<div class="mo-cell mo64-cell" data-period="2800"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-cubes"><div class="mo64-cube" style="--d:0s"><i></i><i></i><i></i></div>'
+        '<div class="mo64-cube" style="--d:0.5s"><i></i><i></i><i></i></div></div>'
+        '</div></div><div class="mo-label mo64-label">キューブ</div></div>',
+
+        '<div class="mo-cell mo64-cell" data-period="2600"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-panel"><div class="mo64-trap"></div><div class="mo64-ground"></div></div>'
+        '</div></div><div class="mo-label mo64-label">パネル</div></div>',
+
+        '<div class="mo-cell mo64-cell" data-period="2800"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-pillar-wrap"><div class="mo64-pillar"></div><div class="mo64-base"></div></div>'
+        '</div></div><div class="mo-label mo64-label">柱</div></div>',
+
+        '<div class="mo-cell mo64-cell" data-period="3200"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-cards"><div class="mo64-card" style="--d:0.2s">A</div><div class="mo64-card" style="--d:0.9s">B</div></div>'
+        '</div></div><div class="mo-label mo64-label">カード</div></div>',
+
+        '<div class="mo-cell mo64-cell" data-period="2800"><div class="mo-mount"><div class="mo64-center">'
+        '<div class="mo64-xfade"><div class="st st-a">A</div><div class="st st-b">B</div></div>'
+        '</div></div><div class="mo-label mo64-label">クロスフェード</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo64-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("64", "Clocks: 3000 / 2800 / 2600 / 2800 / 3200 / 2800 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with door rotate, cubes, trapezoid panel, pillar, flip cards &amp; crossfade",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey 3D and transition motions — door, cubes, trapezoid, pillar, flip cards, crossfade.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_65(tok):
+    css = MO_GRID_CSS + """
+  .mo65-stage { background-color: #FFFFFF; }
+  .mo65-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo65-label { color: #666666; }
+  .mo65-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo65-tabs { position: relative; width: 184px; height: 48px; background-color: #E8E8E8; border-radius: 9999px; font-family: system-ui, sans-serif; font-size: 20px; font-weight: 900; }
+  .mo65-tabs .hl { position: absolute; left: 4px; top: 4px; width: 56px; height: 40px; background-color: #555555; border-radius: 9999px; animation: mo65-tab-slide 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo65-tab-slide { 0%, 18% { transform: translateX(0); } 26%, 44% { transform: translateX(60px); } 52%, 70% { transform: translateX(120px); } 78%, 100% { transform: translateX(0); } }
+  .mo65-tabs span { position: absolute; top: 0; width: 60px; height: 48px; line-height: 48px; text-align: center; }
+  .mo65-tabs span.a { left: 2px; animation: mo65-tab-a 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  .mo65-tabs span.b { left: 62px; animation: mo65-tab-b 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  .mo65-tabs span.c { left: 122px; animation: mo65-tab-c 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo65-tab-a { 0%, 18% { color: #FFFFFF; } 26%, 100% { color: #555555; } }
+  @keyframes mo65-tab-b { 0%, 18% { color: #555555; } 26%, 44% { color: #FFFFFF; } 52%, 100% { color: #555555; } }
+  @keyframes mo65-tab-c { 0%, 44% { color: #555555; } 52%, 70% { color: #FFFFFF; } 78%, 100% { color: #555555; } }
+  .mo65-capsule { position: relative; width: 140px; height: 56px; }
+  .mo65-capsule .half { position: absolute; top: 0; width: 70px; height: 56px; background-color: #555555; }
+  .mo65-capsule .hl { left: 0; border-radius: 28px 0 0 28px; animation: mo65-cap-l 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo65-capsule .hr { right: 0; border-radius: 0 28px 28px 0; animation: mo65-cap-r 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo65-cap-l { 0%, 15% { transform: translateX(0) rotate(0deg); } 35%, 55% { transform: translateX(-28px) rotate(-4deg); } 75% { transform: translateX(6px) rotate(1deg); } 100% { transform: translateX(0) rotate(0deg); } }
+  @keyframes mo65-cap-r { 0%, 15% { transform: translateX(0) rotate(0deg); } 35%, 55% { transform: translateX(28px) rotate(4deg); } 75% { transform: translateX(-6px) rotate(-1deg); } 100% { transform: translateX(0) rotate(0deg); } }
+  .mo65-sticker { position: relative; width: 96px; height: 96px; animation: mo65-sticker-lift 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo65-sticker-lift { 0%, 20% { transform: translateY(0) rotate(0deg); } 45%, 65% { transform: translateY(-6px) rotate(-4deg); } 100% { transform: translateY(0) rotate(0deg); } }
+  .mo65-sticker .body { position: absolute; inset: 0; background-color: #808080; border-radius: 12px; }
+  .mo65-sticker .under { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; background-color: #E0E0E0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .mo65-sticker .flap { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; background-color: #9E9E9E; clip-path: polygon(100% 0, 100% 100%, 0 100%); transform-origin: 100% 100%; animation: mo65-peel 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo65-peel { 0%, 20% { transform: rotate(0deg); } 45%, 65% { transform: rotate(-105deg); } 100% { transform: rotate(0deg); } }
+  .mo65-rods { position: relative; width: 150px; height: 120px; }
+  .mo65-rods .rod { position: absolute; top: 5px; width: 8px; height: 110px; background-color: #808080; border-radius: 4px; }
+  .mo65-rods .rod.l { left: 22px; }
+  .mo65-rods .rod.r { right: 22px; }
+  .mo65-rods .ball { position: absolute; left: 50%; top: 46px; width: 28px; height: 28px; margin-left: -14px; background-color: #555555; border-radius: 50%; animation: mo65-ball 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo65-ball { 0% { transform: translateX(-34px) translateY(0); } 25% { transform: translateX(0) translateY(-6px); } 50% { transform: translateX(34px) translateY(0); } 75% { transform: translateX(0) translateY(-6px); } 100% { transform: translateX(-34px) translateY(0); } }
+  .mo65-tail { position: relative; width: 130px; height: 110px; }
+  .mo65-tail .body { position: absolute; left: 50%; bottom: 0; width: 92px; height: 72px; margin-left: -46px; background-color: #808080; border-radius: 36px; }
+  .mo65-tail .body i { position: absolute; top: 26px; width: 8px; height: 8px; background-color: #EEEEEE; border-radius: 50%; }
+  .mo65-tail .body i:nth-child(1) { left: 28px; }
+  .mo65-tail .body i:nth-child(2) { right: 28px; }
+  .mo65-tail .tail { position: absolute; left: calc(50% + 32px); bottom: 16px; width: 10px; height: 46px; background-color: #808080; border-radius: 5px; transform-origin: 50% 100%; animation: mo65-wag 1.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo65-wag { 0%, 100% { transform: rotate(-28deg); } 25% { transform: rotate(28deg); } 50% { transform: rotate(-28deg); } 75% { transform: rotate(28deg); } }
+  .mo65-draw rect { stroke-dasharray: 456; stroke-dashoffset: 456; animation: mo65-draw 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo65-draw { 0% { stroke-dashoffset: 456; } 35%, 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 456; } }
+"""
+    draw_svg = (
+        '<svg class="mo65-draw" viewBox="0 0 130 130" width="130" height="130">'
+        '<text x="65" y="88" text-anchor="middle" font-size="64" font-weight="900" fill="#555555" font-family="system-ui, sans-serif">A</text>'
+        '<rect x="8" y="8" width="114" height="114" rx="10" fill="none" stroke="#555555" stroke-width="4"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo65-cell" data-period="2600"><div class="mo-mount"><div class="mo65-center">'
+        '<div class="mo65-tabs"><i class="hl"></i><span class="a">A</span><span class="b">B</span><span class="c">C</span></div>'
+        '</div></div><div class="mo-label mo65-label">タブ</div></div>',
+
+        '<div class="mo-cell mo65-cell" data-period="2400"><div class="mo-mount"><div class="mo65-center">'
+        '<div class="mo65-capsule"><i class="half hl"></i><i class="half hr"></i></div>'
+        '</div></div><div class="mo-label mo65-label">カプセル</div></div>',
+
+        '<div class="mo-cell mo65-cell" data-period="3000"><div class="mo-mount"><div class="mo65-center">'
+        '<div class="mo65-sticker"><i class="body"></i><i class="under"></i><i class="flap"></i></div>'
+        '</div></div><div class="mo-label mo65-label">シール</div></div>',
+
+        '<div class="mo-cell mo65-cell" data-period="2800"><div class="mo-mount"><div class="mo65-center">'
+        '<div class="mo65-rods"><i class="rod l"></i><i class="rod r"></i><i class="ball"></i></div>'
+        '</div></div><div class="mo-label mo65-label">ボール</div></div>',
+
+        '<div class="mo-cell mo65-cell" data-period="2200"><div class="mo-mount"><div class="mo65-center">'
+        '<div class="mo65-tail"><i class="tail"></i><span class="body"><i></i><i></i></span></div>'
+        '</div></div><div class="mo-label mo65-label">しっぽ</div></div>',
+
+        '<div class="mo-cell mo65-cell" data-period="3000"><div class="mo-mount"><div class="mo65-center">'
+        + draw_svg +
+        '</div></div><div class="mo-label mo65-label">囲み</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo65-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("65", "Clocks: 2600 / 2400 / 3000 / 2800 / 2200 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with tab slide, capsule snap, sticker peel, ball and rods, tail wag &amp; drawn rectangle",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. Grey physical-feel motions — tab slide, capsule snap, sticker peel, ball between rods, tail wag, rectangle drawn around A.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_67(tok):
+    css = MO_GRID_CSS + """
+  .mo67-stage { background-color: #FFFFFF; }
+  .mo67-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo67-label { color: #666666; }
+  .mo67-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo67-bld { width: 110px; height: 130px; background-color: #808080; border-radius: 6px 6px 0 0; display: grid; grid-template-columns: repeat(3, 18px); grid-auto-rows: 18px; gap: 10px; justify-content: center; align-content: center; }
+  .mo67-bld i { background-color: #FFFFFF; border-radius: 2px; animation: mo67-win 0.5s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo67-win { from { opacity: 0.2; } to { opacity: 1; } }
+  .mo67-mail { position: relative; width: 140px; height: 100px; perspective: 300px; }
+  .mo67-mail .back { position: absolute; left: 0; top: 34px; width: 140px; height: 66px; background-color: #808080; border-radius: 8px; }
+  .mo67-mail .letter { position: absolute; left: 16px; top: 8px; width: 108px; height: 58px; background-color: #E0E0E0; border-radius: 6px; z-index: 1; animation: mo67-letter 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo67-letter { 0%, 20% { transform: translateY(24px); opacity: 0; } 45%, 65% { transform: translateY(-6px); opacity: 1; } 90%, 100% { transform: translateY(24px); opacity: 0; } }
+  .mo67-mail .flap { position: absolute; left: 0; top: 34px; width: 140px; height: 50px; background-color: #9E9E9E; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; z-index: 3; animation: mo67-flap 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo67-flap { 0%, 15% { transform: rotateX(0deg); } 40%, 65% { transform: rotateX(180deg); } 90%, 100% { transform: rotateX(0deg); } }
+  .mo67-mail .front { position: absolute; left: 0; bottom: 0; width: 140px; height: 66px; background-color: #808080; clip-path: polygon(0 0, 50% 70%, 100% 0, 100% 100%, 0 100%); border-radius: 0 0 8px 8px; z-index: 2; }
+  .mo67-flip { position: relative; width: 110px; height: 88px; background-color: #555555; border-radius: 12px; overflow: hidden; font-family: system-ui, sans-serif; font-size: 44px; font-weight: 900; color: #FFFFFF; }
+  .mo67-flip .d { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .mo67-flip .d1 { animation: mo67-fd1 2.4s ease-in-out 0s both; }
+  .mo67-flip .d2 { animation: mo67-fd2 2.4s ease-in-out 0s both; }
+  @keyframes mo67-fd1 { 0%, 42% { opacity: 1; } 58%, 100% { opacity: 0; } }
+  @keyframes mo67-fd2 { 0%, 42% { opacity: 0; } 58%, 100% { opacity: 1; } }
+  .mo67-flip .mid { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background-color: #EEEEEE; opacity: 0.5; }
+  .mo67-flip .topflap { position: absolute; left: 0; right: 0; top: 0; height: 50%; background-color: #808080; transform-origin: bottom center; animation: mo67-topflap 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo67-topflap { 0%, 30% { transform: rotateX(0deg); } 55%, 75% { transform: rotateX(-180deg); } 95%, 100% { transform: rotateX(0deg); } }
+  .mo67-car { position: absolute; left: 50%; top: 50%; width: 120px; height: 60px; margin: -30px 0 0 -60px; animation: mo67-car 10s linear 0s both; }
+  @keyframes mo67-car { 0%, 78% { transform: translateX(-200px); opacity: 0; } 80% { opacity: 1; } 96% { transform: translateX(200px); opacity: 1; } 97%, 100% { transform: translateX(200px); opacity: 0; } }
+  .mo67-shadowwrap { position: relative; width: 180px; height: 110px; }
+  .mo67-block { position: absolute; left: 62px; top: 8px; width: 56px; height: 56px; background-color: #808080; border-radius: 10px; animation: mo67-block 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo67-block { 0%, 15% { transform: translateX(-50px); } 55%, 75% { transform: translateX(50px); } 90%, 100% { transform: translateX(-50px); } }
+  .mo67-shadow { position: absolute; left: 62px; top: 88px; width: 56px; height: 12px; background-color: #E0E0E0; border-radius: 50%; animation: mo67-sh 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo67-sh { 0%, 30% { transform: translateX(-50px) scaleX(1); } 65%, 80% { transform: translateX(50px) scaleX(0.8); } 95%, 100% { transform: translateX(-50px) scaleX(1); } }
+  .mo67-sky { position: relative; width: 120px; height: 120px; }
+  .mo67-sky svg { position: absolute; inset: 0; }
+  .mo67-sun { animation: mo67-sun 3.2s ease-in-out 0s both; }
+  .mo67-moon { animation: mo67-moon 3.2s ease-in-out 0s both; }
+  @keyframes mo67-sun { 0%, 40% { opacity: 1; transform: scale(1); } 60%, 100% { opacity: 0; transform: scale(0.6); } }
+  @keyframes mo67-moon { 0%, 40% { opacity: 0; transform: scale(0.6); } 60%, 100% { opacity: 1; transform: scale(1); } }
+"""
+    car_svg = (
+        '<svg viewBox="0 0 120 60" width="120" height="60">'
+        '<rect x="32" y="8" width="42" height="22" rx="7" fill="#555555"/>'
+        '<rect x="8" y="26" width="104" height="18" rx="9" fill="#555555"/>'
+        '<circle cx="32" cy="46" r="9" fill="#555555"/><circle cx="32" cy="46" r="3.5" fill="#EEEEEE"/>'
+        '<circle cx="88" cy="46" r="9" fill="#555555"/><circle cx="88" cy="46" r="3.5" fill="#EEEEEE"/>'
+        '</svg>'
+    )
+    sun_svg = (
+        '<svg class="mo67-sun" viewBox="0 0 120 120" width="120" height="120">'
+        '<g stroke="#555555" stroke-width="5" stroke-linecap="round">'
+        '<line x1="60" y1="8" x2="60" y2="22"/><line x1="60" y1="98" x2="60" y2="112"/>'
+        '<line x1="8" y1="60" x2="22" y2="60"/><line x1="98" y1="60" x2="112" y2="60"/>'
+        '<line x1="23" y1="23" x2="33" y2="33"/><line x1="87" y1="87" x2="97" y2="97"/>'
+        '<line x1="97" y1="23" x2="87" y2="33"/><line x1="33" y1="87" x2="23" y2="97"/>'
+        '</g><circle cx="60" cy="60" r="20" fill="#555555"/>'
+        '</svg>'
+    )
+    moon_svg = (
+        '<svg class="mo67-moon" viewBox="0 0 120 120" width="120" height="120">'
+        '<circle cx="60" cy="60" r="26" fill="#555555"/>'
+        '<circle cx="72" cy="52" r="22" fill="#EEEEEE"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo67-cell" data-period="4000"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-bld"><i style="--d:0s"></i><i style="--d:0.3s"></i><i style="--d:0.6s"></i><i style="--d:0.9s"></i><i style="--d:1.2s"></i><i style="--d:1.5s"></i><i style="--d:1.8s"></i><i style="--d:2.1s"></i><i style="--d:2.4s"></i></div>'
+        '</div></div><div class="mo-label mo67-label">ビル</div></div>',
+
+        '<div class="mo-cell mo67-cell" data-period="3000"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-mail"><i class="back"></i><i class="letter"></i><i class="flap"></i><i class="front"></i></div>'
+        '</div></div><div class="mo-label mo67-label">メール</div></div>',
+
+        '<div class="mo-cell mo67-cell" data-period="3000"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-flip"><span class="d d1">1</span><span class="d d2">2</span><i class="mid"></i><i class="topflap"></i></div>'
+        '</div></div><div class="mo-label mo67-label">フリップ</div></div>',
+
+        '<div class="mo-cell mo67-cell" data-period="10000"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-car">' + car_svg + '</div>'
+        '</div></div><div class="mo-label mo67-label">車</div></div>',
+
+        '<div class="mo-cell mo67-cell" data-period="3500"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-shadowwrap"><i class="mo67-shadow"></i><i class="mo67-block"></i></div>'
+        '</div></div><div class="mo-label mo67-label">影</div></div>',
+
+        '<div class="mo-cell mo67-cell" data-period="4000"><div class="mo-mount"><div class="mo67-center">'
+        '<div class="mo67-sky">' + sun_svg + moon_svg + '</div>'
+        '</div></div><div class="mo-label mo67-label">月と太陽</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo67-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("67", "Clocks: 4000 / 3000 / 3000 / 10000 / 3500 / 4000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with building windows, mail, flip board, car, shadow and moon and sun",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. The car cell waits empty for most of its ~10s cycle before crossing — that wait is part of the original.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_68(tok):
+    css = MO_GRID_CSS + """
+  .mo68-stage { background-color: #FFFFFF; }
+  .mo68-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo68-label { color: #666666; }
+  .mo68-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo68-lights { display: flex; gap: 18px; align-items: center; }
+  .mo68-light { position: relative; width: 58px; height: 58px; border-radius: 50%; background-color: #E0E0E0; display: flex; align-items: center; justify-content: center; animation: mo68-press 0.6s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo68-press { 0%, 100% { transform: scale(1); } 40% { transform: scale(0.92); } 65% { transform: scale(1.06); } }
+  .mo68-light .disc { position: absolute; inset: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 26px; font-weight: 900; line-height: 1; color: #FFFFFF; animation: mo68-lit 0.6s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo68-lit { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .mo68-light.red .disc { background-color: #FF6B6B; }
+  .mo68-light.yellow .disc { background-color: #FFC94D; }
+  .mo68-light.green .disc { background-color: #4ADE80; }
+  .mo68-count { position: relative; width: 80px; height: 72px; overflow: hidden; font-family: system-ui, sans-serif; font-size: 64px; font-weight: 900; line-height: 72px; text-align: center; color: #555555; }
+  .mo68-count span { position: absolute; left: 0; width: 80px; animation: mo68-roll 0.7s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo68-roll { 0% { transform: translateY(-44px); opacity: 0; } 30%, 65% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(44px); opacity: 0; } }
+  .mo68-pages { position: relative; width: 150px; height: 104px; }
+  .mo68-pages .pg { position: absolute; inset: 0; background-color: #FFFFFF; border: 2px solid #9E9E9E; border-radius: 12px; animation: mo68-page-in 0.6s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo68-pages .pg i { position: absolute; left: 16px; right: 16px; height: 8px; background-color: #E0E0E0; border-radius: 4px; }
+  .mo68-pages .pg i:nth-child(1) { top: 20px; }
+  .mo68-pages .pg i:nth-child(2) { top: 40px; right: 44px; }
+  .mo68-pages .pg i:nth-child(3) { top: 60px; right: 70px; }
+  @keyframes mo68-page-in { 0% { transform: translateX(70px) rotate(6deg); opacity: 0; } 60% { transform: translateX(-4px) rotate(-1deg); opacity: 1; } 100% { transform: translateX(0) rotate(0deg); opacity: 1; } }
+  .mo68-friends { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .mo68-avatars { display: flex; align-items: center; gap: 10px; }
+  .mo68-av { animation: mo68-slide-in 0.7s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo68-slide-in { 0% { transform: translateX(var(--from, 0px)); opacity: 0; } 60% { transform: translateX(calc(var(--from, 0px) * -0.08)); opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+  .mo68-caption { font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 900; color: #666666; animation: mo68-cap-in 0.5s ease-out 1s both; }
+  @keyframes mo68-cap-in { from { opacity: 0; } to { opacity: 1; } }
+  .mo68-sheet-wrap { position: relative; width: 170px; height: 120px; overflow: hidden; }
+  .mo68-sheet { position: absolute; left: 0; bottom: 0; width: 170px; height: 92px; background-color: #FFFFFF; border-radius: 16px 16px 0 0; animation: mo68-sheet-up 2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo68-sheet-up { 0% { transform: translateY(110%); } 30% { transform: translateY(-4%); } 40%, 72% { transform: translateY(0); } 100% { transform: translateY(110%); } }
+  .mo68-sheet .grab { position: absolute; left: 50%; top: 10px; width: 40px; height: 5px; margin-left: -20px; background-color: #E0E0E0; border-radius: 3px; }
+  .mo68-sheet i { position: absolute; left: 18px; right: 18px; height: 9px; background-color: #E0E0E0; border-radius: 5px; }
+  .mo68-sheet i:nth-child(2) { top: 32px; }
+  .mo68-sheet i:nth-child(3) { top: 52px; right: 52px; }
+  .mo68-progress { position: relative; width: 180px; height: 12px; }
+  .mo68-progress .track { position: absolute; inset: 0; background-color: #D9D9D9; border-radius: 9999px; }
+  .mo68-progress .fill { position: absolute; inset: 0; background-color: #555555; border-radius: 9999px; transform-origin: left; animation: mo68-fill 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo68-fill { 0% { transform: scaleX(0); } 85%, 100% { transform: scaleX(1); } }
+  .mo68-progress .knob { position: absolute; top: 50%; left: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; background-color: #555555; border-radius: 50%; animation: mo68-knob 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo68-knob { 0% { transform: translateX(0); } 85%, 100% { transform: translateX(180px); } }
+"""
+    girl_svg = (
+        '<svg width="64" height="64" viewBox="0 0 64 64">'
+        '<circle cx="32" cy="34" r="24" fill="#F5CBA7"/>'
+        '<path d="M8 34a24 24 0 0 1 48 0v-4a24 24 0 0 0-48 0z" fill="#555555"/>'
+        '<circle cx="23" cy="36" r="3" fill="#555555"/>'
+        '<circle cx="41" cy="36" r="3" fill="#555555"/>'
+        '<path d="M27 46q5 4 10 0" fill="none" stroke="#555555" stroke-width="2.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cat_svg = (
+        '<svg width="64" height="64" viewBox="0 0 64 64">'
+        '<polygon points="14,24 20,6 30,20" fill="#333333"/>'
+        '<polygon points="50,24 44,6 34,20" fill="#333333"/>'
+        '<circle cx="32" cy="36" r="24" fill="#333333"/>'
+        '<circle cx="23" cy="36" r="3" fill="#FFFFFF"/>'
+        '<circle cx="41" cy="36" r="3" fill="#FFFFFF"/>'
+        '<path d="M27 46q5 4 10 0" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo68-cell" data-period="3000"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-lights">'
+        '<span class="mo68-light red" style="--d:0s"><span class="disc">×</span></span>'
+        '<span class="mo68-light yellow" style="--d:0.7s"><span class="disc">−</span></span>'
+        '<span class="mo68-light green" style="--d:1.4s"><span class="disc">/</span></span>'
+        '</div>'
+        '</div></div><div class="mo-label mo68-label">信号</div></div>',
+
+        '<div class="mo-cell mo68-cell" data-period="3000"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-count"><span style="--d:0s">3</span><span style="--d:0.8s">2</span><span style="--d:1.6s">1</span></div>'
+        '</div></div><div class="mo-label mo68-label">カウントダウン</div></div>',
+
+        '<div class="mo-cell mo68-cell" data-period="3200"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-pages">'
+        '<span class="pg" style="--d:0s"><i></i><i></i><i></i></span>'
+        '<span class="pg" style="--d:0.7s"><i></i><i></i><i></i></span>'
+        '<span class="pg" style="--d:1.4s"><i></i><i></i><i></i></span>'
+        '</div>'
+        '</div></div><div class="mo-label mo68-label">ページ</div></div>',
+
+        '<div class="mo-cell mo68-cell" data-period="3500"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-friends"><div class="mo68-avatars">'
+        '<span class="mo68-av" style="--d:0.2s; --from:-40px">' + girl_svg + '</span>'
+        '<span class="mo68-av" style="--d:0.2s; --from:40px">' + cat_svg + '</span>'
+        '</div><span class="mo68-caption">友達になりました</span></div>'
+        '</div></div><div class="mo-label mo68-label">友達</div></div>',
+
+        '<div class="mo-cell mo68-cell" data-period="2500"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-sheet-wrap"><div class="mo68-sheet"><span class="grab"></span><i></i><i></i></div></div>'
+        '</div></div><div class="mo-label mo68-label">シート</div></div>',
+
+        '<div class="mo-cell mo68-cell" data-period="3000"><div class="mo-mount"><div class="mo68-center">'
+        '<div class="mo68-progress"><span class="track"></span><span class="fill"></span><span class="knob"></span></div>'
+        '</div></div><div class="mo-label mo68-label">プログレス</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo68-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("68", "Clocks: 3000 / 3000 / 3200 / 3500 / 2500 / 3000 ms")
+    )
+    return _sig_section(
+        "colourful 640×640 stage with traffic-light buttons, countdown and follow avatars",
+        "Interpretation from watching the live page-3 card: timings are eye estimates, not the author's code. The only colourful work on page 3.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_69(tok):
+    css = MO_GRID_CSS + """
+  .mo69-stage { background-color: #FFFFFF; }
+  .mo69-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo69-label { color: #666666; }
+  .mo69-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo69-scan { position: relative; width: 200px; height: 96px; }
+  .mo69-scan .guide { position: absolute; left: 0; right: 0; height: 2px; background-color: #E0E0E0; border-radius: 1px; }
+  .mo69-scan .guide:nth-child(1) { top: 22px; }
+  .mo69-scan .guide:nth-child(2) { top: 47px; }
+  .mo69-scan .guide:nth-child(3) { top: 72px; }
+  .mo69-scan .field { position: absolute; left: 0; right: 0; top: 0; height: 96px; background-color: #E0E0E0; transform-origin: top center; animation: mo69-scan-field 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo69-scan-field { 0% { transform: scaleY(0); } 45%, 55% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+  .mo69-scan .bar { position: absolute; left: 0; right: 0; top: 0; height: 12px; background-color: #808080; border-radius: 6px; animation: mo69-scan-bar 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo69-scan-bar { 0% { transform: translateY(0); } 45%, 55% { transform: translateY(84px); } 100% { transform: translateY(0); } }
+  .mo69-pill { position: relative; width: 200px; height: 44px; background-color: #FFFFFF; border-radius: 9999px; overflow: hidden; }
+  .mo69-pill .fill { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 6px; background-color: #555555; border-radius: 9999px; transform-origin: left center; animation: mo69-pill-fill 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo69-pill-fill { 0% { transform: scaleX(0); } 60%, 75% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  .mo69-slot { position: relative; width: 220px; height: 64px; }
+  .mo69-slot .frame { position: absolute; right: 0; top: 0; width: 120px; height: 64px; background-color: #FFFFFF; border: 3px solid #808080; border-radius: 12px; }
+  .mo69-slot .block { position: absolute; left: 0; top: 6px; width: 52px; height: 52px; background-color: #555555; border-radius: 10px; animation: mo69-slot-block 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo69-slot-block { 0% { transform: translateX(0); } 35% { transform: translateX(138px); } 45%, 60% { transform: translateX(134px); } 100% { transform: translateX(0); } }
+  .mo69-sweep { display: flex; gap: 14px; }
+  .mo69-sweep .shape { width: 40px; height: 40px; background-color: #808080; animation: mo69-sweep-out 2.2s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo69-sweep .shape:nth-child(1) { border-radius: 8px; background-color: #555555; }
+  .mo69-sweep .shape:nth-child(2) { border-radius: 50%; background-color: #808080; }
+  .mo69-sweep .shape:nth-child(3) { border-radius: 8px; background-color: #BFBFBF; }
+  @keyframes mo69-sweep-out { 0%, 25% { transform: translateX(0); opacity: 1; } 55%, 100% { transform: translateX(64px); opacity: 0; } }
+  .mo69-capsule { position: relative; width: 190px; height: 64px; }
+  .mo69-capsule .shell { position: absolute; inset: 0; background-color: #FFFFFF; border: 4px solid #808080; border-radius: 9999px; overflow: hidden; animation: mo69-caps-tilt 2.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo69-caps-tilt { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(18deg); } 60% { transform: rotate(-18deg); } }
+  .mo69-capsule .ball { position: absolute; left: 20px; top: 50%; width: 28px; height: 28px; margin-top: -14px; background-color: #555555; border-radius: 50%; animation: mo69-caps-ball 2.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo69-caps-ball { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(118px); } 60% { transform: translateX(0); } }
+  .mo69-gather { position: relative; width: 180px; height: 120px; }
+  .mo69-gather .piece { position: absolute; width: 20px; height: 20px; border-radius: 4px; animation: mo69-gather-in 2.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo69-gather .piece:nth-child(1) { left: 0; top: 0; background-color: #555555; }
+  .mo69-gather .piece:nth-child(2) { left: 140px; top: 8px; background-color: #808080; }
+  .mo69-gather .piece:nth-child(3) { left: 16px; top: 88px; background-color: #BFBFBF; }
+  .mo69-gather .piece:nth-child(4) { left: 144px; top: 80px; background-color: #8C8C8C; }
+  .mo69-gather .piece:nth-child(5) { left: 76px; top: 44px; background-color: #C8C8C8; }
+  @keyframes mo69-gather-in { 0%, 100% { transform: translate(0, 0); } 45%, 65% { transform: translate(var(--tx), var(--ty)); } }
+"""
+    cells = [
+        '<div class="mo-cell mo69-cell" data-period="3000"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-scan"><i class="guide"></i><i class="guide"></i><i class="guide"></i><i class="field"></i><i class="bar"></i></div>'
+        '</div></div><div class="mo-label mo69-label">スキャン</div></div>',
+
+        '<div class="mo-cell mo69-cell" data-period="3000"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-pill"><i class="fill"></i></div>'
+        '</div></div><div class="mo-label mo69-label">インジケーター</div></div>',
+
+        '<div class="mo-cell mo69-cell" data-period="3000"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-slot"><i class="frame"></i><i class="block"></i></div>'
+        '</div></div><div class="mo-label mo69-label">スロット</div></div>',
+
+        '<div class="mo-cell mo69-cell" data-period="3000"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-sweep"><i class="shape" style="--d:0s"></i><i class="shape" style="--d:0.15s"></i><i class="shape" style="--d:0.3s"></i></div>'
+        '</div></div><div class="mo-label mo69-label">はらう</div></div>',
+
+        '<div class="mo-cell mo69-cell" data-period="3200"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-capsule"><div class="shell"><i class="ball"></i></div></div>'
+        '</div></div><div class="mo-label mo69-label">カプセル</div></div>',
+
+        '<div class="mo-cell mo69-cell" data-period="3500"><div class="mo-mount"><div class="mo69-center">'
+        '<div class="mo69-gather"><i class="piece" style="--tx:80px; --ty:0px"></i><i class="piece" style="--tx:-60px; --ty:16px"></i><i class="piece" style="--tx:64px; --ty:-40px"></i><i class="piece" style="--tx:-64px; --ty:-8px"></i><i class="piece" style="--tx:4px; --ty:52px"></i></div>'
+        '</div></div><div class="mo-label mo69-label">あつまる</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo69-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("69", "Clocks: 3000 / 3000 / 3000 / 3000 / 3200 / 3500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with scan bar, pill fill, slot fit, sweep, capsule ball &amp; gather column",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey motion basics — scan bar, pill indicator, block fitting a slot, shapes swept away, tilting capsule with a rolling ball, pieces gathering into a column.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_76(tok):
+    css = MO_GRID_CSS + """
+  .mo76-stage { background-color: #FFFFFF; }
+  .mo76-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo76-label { color: #666666; }
+  .mo76-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo76-sign { position: absolute; top: 26px; right: 34px; font-family: "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive; font-size: 30px; font-weight: 700; color: #9A9A9A; transform: rotate(-4deg); pointer-events: none; }
+  .mo76-cat { position: absolute; left: 50%; bottom: 0; width: 110px; height: 72px; margin-left: -55px; pointer-events: none; animation: mo76-cat-peek 6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s infinite; }
+  @keyframes mo76-cat-peek { 0%, 55% { transform: translateY(72px); } 68%, 82% { transform: translateY(14px); } 92%, 100% { transform: translateY(72px); } }
+  .mo76-follow { position: relative; width: 180px; height: 52px; }
+  .mo76-follow .pill { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 17px; font-weight: 700; border-radius: 9999px; }
+  .mo76-follow .off { background-color: #555555; color: #FFFFFF; animation: mo76-follow-a 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo76-follow .on { background-color: #FFFFFF; color: #555555; animation: mo76-follow-b 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo76-follow-a { 0%, 42% { transform: scale(1); opacity: 1; } 55%, 100% { transform: scale(0.92); opacity: 0; } }
+  @keyframes mo76-follow-b { 0%, 42% { transform: scale(0.92); opacity: 0; } 55%, 100% { transform: scale(1); opacity: 1; } }
+  .mo76-sort { position: relative; width: 200px; height: 52px; background-color: #FFFFFF; border-radius: 12px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 17px; font-weight: 700; color: #555555; overflow: hidden; }
+  .mo76-sort .opt { position: absolute; left: 18px; top: 0; line-height: 52px; white-space: nowrap; animation: mo76-sort-opt 3.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  .mo76-sort .bars { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; }
+  .mo76-sort .bars i { display: block; height: 3px; background-color: #808080; border-radius: 2px; }
+  .mo76-sort .bars i:nth-child(1) { width: 16px; }
+  .mo76-sort .bars i:nth-child(2) { width: 11px; }
+  .mo76-sort .bars i:nth-child(3) { width: 6px; }
+  @keyframes mo76-sort-opt { 0% { transform: translateY(14px); opacity: 0; } 10%, 30% { transform: translateY(0); opacity: 1; } 42%, 100% { transform: translateY(-14px); opacity: 0; } }
+  .mo76-acc { width: 200px; }
+  .mo76-acc-head { display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 16px; background-color: #FFFFFF; border-radius: 12px; }
+  .mo76-acc-head b { width: 84px; height: 10px; background-color: #9E9E9E; border-radius: 5px; }
+  .mo76-acc-head .chev { font-size: 14px; color: #808080; animation: mo76-acc-chev 3.2s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo76-acc-chev { 0%, 12% { transform: rotate(0deg); } 32%, 62% { transform: rotate(180deg); } 82%, 100% { transform: rotate(0deg); } }
+  .mo76-acc-body { margin-top: 8px; height: 72px; padding: 14px 16px; background-color: #FFFFFF; border-radius: 12px; transform-origin: top center; animation: mo76-acc-body 3.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo76-acc-body i { display: block; height: 8px; background-color: #C8C8C8; border-radius: 4px; margin-bottom: 10px; }
+  .mo76-acc-body i:nth-child(1) { width: 100%; }
+  .mo76-acc-body i:nth-child(2) { width: 82%; }
+  .mo76-acc-body i:nth-child(3) { width: 64%; margin-bottom: 0; }
+  @keyframes mo76-acc-body { 0%, 12% { transform: scaleY(0); opacity: 0; } 32% { transform: scaleY(1.06); opacity: 1; } 40%, 62% { transform: scaleY(1); opacity: 1; } 82%, 100% { transform: scaleY(0); opacity: 0; } }
+  .mo76-play { position: relative; width: 72px; height: 72px; background-color: #555555; border-radius: 50%; animation: mo76-play-pop 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo76-play-pop { 0%, 42% { transform: scale(1); } 50% { transform: scale(1.08); } 58%, 100% { transform: scale(1); } }
+  .mo76-play .tri { position: absolute; left: 50%; top: 50%; width: 24px; height: 28px; margin: -14px 0 0 -9px; background-color: #FFFFFF; clip-path: polygon(0 0, 0 100%, 100% 50%); animation: mo76-play-a 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo76-play .bars { position: absolute; left: 50%; top: 50%; display: flex; gap: 8px; margin: -14px 0 0 -13px; animation: mo76-play-b 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo76-play .bars i { display: block; width: 9px; height: 28px; background-color: #FFFFFF; border-radius: 2px; }
+  @keyframes mo76-play-a { 0%, 42% { transform: scale(1); opacity: 1; } 55%, 100% { transform: scale(0.85); opacity: 0; } }
+  @keyframes mo76-play-b { 0%, 42% { transform: scale(0.85); opacity: 0; } 55%, 100% { transform: scale(1); opacity: 1; } }
+"""
+    cells = [
+        '<div class="mo-cell mo76-cell" data-period="2500"><div class="mo-mount"><div class="mo76-center">'
+        '<div class="mo76-follow"><span class="pill off">フォロー</span><span class="pill on">✓ フォロー中</span></div>'
+        '</div></div><div class="mo-label mo76-label">フォロー</div></div>',
+
+        '<div class="mo-cell mo76-cell" data-period="3600"><div class="mo-mount"><div class="mo76-center">'
+        '<div class="mo76-sort"><span class="opt" style="--d:0s">おすすめ順</span><span class="opt" style="--d:1.2s">新しい順</span><span class="opt" style="--d:2.4s">古い順</span><span class="bars"><i></i><i></i><i></i></span></div>'
+        '</div></div><div class="mo-label mo76-label">ソート</div></div>',
+
+        '<div class="mo-cell mo76-cell" data-period="4000"><div class="mo-mount"><div class="mo76-center">'
+        '<div class="mo76-acc"><div class="mo76-acc-head"><b></b><span class="chev">▾</span></div><div class="mo76-acc-body"><i></i><i></i><i></i></div></div>'
+        '</div></div><div class="mo-label mo76-label">アコーディオン</div></div>',
+
+        '<div class="mo-cell mo76-cell" data-period="2500"><div class="mo-mount"><div class="mo76-center">'
+        '<div class="mo76-play"><span class="tri"></span><span class="bars"><i></i><i></i></span></div>'
+        '</div></div><div class="mo-label mo76-label">再生/停止</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo76-stage">'
+        '<div class="mo76-sign">yui.</div>'
+        '<div class="mo-grid-2x2">' + "".join(cells) + '</div>'
+        '<div class="mo76-cat"><svg viewBox="0 0 110 72" width="110" height="72" style="display:block;"><polygon points="20,28 28,6 42,24" fill="#BFBFBF"/><polygon points="90,28 82,6 68,24" fill="#BFBFBF"/><rect x="12" y="18" width="86" height="54" rx="27" fill="#BFBFBF"/><circle cx="40" cy="44" r="4" fill="#808080"/><circle cx="70" cy="44" r="4" fill="#808080"/><polygon points="55,52 50,58 60,58" fill="#8C8C8C"/><line x1="16" y1="48" x2="4" y2="44" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="54" x2="5" y2="56" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/><line x1="94" y1="48" x2="106" y2="44" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/><line x1="94" y1="54" x2="105" y2="56" stroke="#8C8C8C" stroke-width="2" stroke-linecap="round"/></svg></div>'
+        '</div></div>'
+        + _mo_stage_footer("76", "Clocks: 2500 / 3600 / 4000 / 2500 ms &middot; cat peek 6 s")
+    )
+    return _sig_section(
+        "grey 640×640 stage with follow toggle, sort, accordion &amp; play/pause",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Four grey UI basics — follow toggle, sort order, accordion, play/pause morph — plus a yui. signature and a peeking cat on the stage.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_60(tok):
+    css = MO_GRID_CSS + """
+  .mo60-stage { background-color: #FFFFFF; }
+  .mo60-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo60-label { color: #666666; }
+  .mo60-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo60-zip { position: relative; width: 200px; height: 56px; }
+  .mo60-zip .rail { position: absolute; left: 0; width: 200px; height: 10px; background-color: #8C8C8C; border-radius: 5px; }
+  .mo60-zip .rail.top { top: 14px; }
+  .mo60-zip .rail.bot { top: 32px; }
+  .mo60-zip .seam { position: absolute; left: 0; top: 25px; width: 200px; height: 6px; background-color: #E0E0E0; animation: mo60-zip-seam 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo60-zip-seam { 0% { transform: scaleX(0); transform-origin: left center; } 40%, 55% { transform: scaleX(1); transform-origin: left center; } 60% { transform: scaleX(1); transform-origin: right center; } 95%, 100% { transform: scaleX(0); transform-origin: right center; } }
+  .mo60-zip .slider { position: absolute; left: 0; top: 8px; width: 16px; height: 40px; background-color: #555555; border-radius: 6px; animation: mo60-zip-slider 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo60-zip-slider { 0% { transform: translateX(0); } 40%, 55% { transform: translateX(184px); } 95%, 100% { transform: translateX(0); } }
+  .mo60-zip .tab { position: absolute; left: 50%; top: 40px; width: 6px; height: 12px; margin-left: -3px; background-color: #555555; border-radius: 3px; }
+  .mo60-fold { position: relative; width: 200px; height: 36px; }
+  .mo60-fold .base { position: absolute; inset: 0; background-color: #BFBFBF; border-radius: 8px; }
+  .mo60-fold .flap { position: absolute; left: 100px; top: 0; width: 100px; height: 36px; background-color: #808080; border-radius: 0 8px 8px 0; transform-origin: left center; animation: mo60-fold 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo60-fold { 0%, 15% { transform: scaleX(1); } 45%, 60% { transform: scaleX(-1); } 90%, 100% { transform: scaleX(1); } }
+  .mo60-cake { position: relative; width: 140px; height: 140px; }
+  .mo60-cake .body { position: absolute; inset: 0; background-color: #808080; border-radius: 50%; }
+  .mo60-cake .slice { position: absolute; inset: 0; background-color: #555555; border-radius: 50%; clip-path: polygon(50% 50%, 100% 50%, 85% 8%); animation: mo60-cake 2.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo60-cake { 0%, 15% { transform: translate(0, 0) rotate(0deg); } 50%, 65% { transform: translate(24px, -14px) rotate(18deg); } 90%, 100% { transform: translate(0, 0) rotate(0deg); } }
+  .mo60-pill { position: relative; width: 190px; height: 56px; background-color: #FFFFFF; border-radius: 9999px; }
+  .mo60-pill .dot { position: absolute; top: 14px; width: 28px; height: 28px; border-radius: 50%; animation: 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo60-pill .d1 { left: 20px; background-color: #555555; animation-name: mo60-dot1; }
+  .mo60-pill .d2 { left: 81px; background-color: #808080; animation-name: mo60-dot2; }
+  .mo60-pill .d3 { left: 142px; background-color: #BFBFBF; animation-name: mo60-dot3; }
+  @keyframes mo60-dot1 { 0%, 12% { transform: translateX(0); } 25%, 38% { transform: translateX(61px); } 50%, 63% { transform: translateX(122px); } 88%, 100% { transform: translateX(0); } }
+  @keyframes mo60-dot2 { 0%, 12% { transform: translateX(0); } 25%, 38% { transform: translateX(61px); } 50%, 63% { transform: translateX(-61px); } 88%, 100% { transform: translateX(0); } }
+  @keyframes mo60-dot3 { 0%, 12% { transform: translateX(0); } 25%, 38% { transform: translateX(-122px); } 50%, 63% { transform: translateX(-61px); } 88%, 100% { transform: translateX(0); } }
+  .mo60-tissue { position: relative; width: 160px; height: 150px; }
+  .mo60-tissue .sheet { position: absolute; left: 35px; bottom: 0; width: 90px; height: 90px; background-color: #FFFFFF; border-radius: 36px 36px 0 0; z-index: 1; animation: mo60-tissue 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo60-tissue { 0%, 15% { transform: translateY(0) rotate(0deg); } 50%, 65% { transform: translateY(-55px) rotate(3deg); } 90%, 100% { transform: translateY(0) rotate(0deg); } }
+  .mo60-tissue .box { position: absolute; left: 5px; bottom: 0; width: 150px; height: 70px; background-color: #808080; border-radius: 14px; z-index: 2; }
+  .mo60-tissue .slot { position: absolute; left: 35px; bottom: 67px; width: 90px; height: 6px; background-color: #555555; border-radius: 3px; z-index: 3; }
+  .mo60-steps { position: relative; width: 200px; height: 150px; }
+  .mo60-steps .step { position: absolute; bottom: 0; width: 50px; background-color: #808080; border-top: 6px solid #C8C8C8; box-sizing: border-box; }
+  .mo60-steps .s1 { left: 0; height: 104px; }
+  .mo60-steps .s2 { left: 50px; height: 78px; }
+  .mo60-steps .s3 { left: 100px; height: 52px; }
+  .mo60-steps .s4 { left: 150px; height: 26px; }
+  .mo60-steps .ball { position: absolute; left: 0; top: 0; width: 26px; height: 26px; background-color: #555555; border-radius: 50%; animation: mo60-ball-steps 3.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo60-ball-steps { 0%, 12% { transform: translate(12px, 20px) scale(1, 1); opacity: 1; } 18% { transform: translate(62px, 46px) scale(1.15, 0.85); opacity: 1; } 22%, 34% { transform: translate(62px, 46px) scale(1, 1); opacity: 1; } 40% { transform: translate(112px, 72px) scale(1.15, 0.85); opacity: 1; } 44%, 56% { transform: translate(112px, 72px) scale(1, 1); opacity: 1; } 62% { transform: translate(162px, 98px) scale(1.15, 0.85); opacity: 1; } 66%, 82% { transform: translate(162px, 98px) scale(1, 1); opacity: 1; } 88%, 100% { transform: translate(162px, 98px) scale(1, 1); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo60-cell" data-period="3000"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-zip"><i class="seam"></i><span class="rail top"></span><span class="rail bot"></span><span class="slider"><i class="tab"></i></span></div>'
+        '</div></div><div class="mo-label mo60-label">チャック</div></div>',
+
+        '<div class="mo-cell mo60-cell" data-period="3000"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-fold"><span class="base"></span><span class="flap"></span></div>'
+        '</div></div><div class="mo-label mo60-label">折りたたみ</div></div>',
+
+        '<div class="mo-cell mo60-cell" data-period="3500"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-cake"><span class="body"></span><span class="slice"></span></div>'
+        '</div></div><div class="mo-label mo60-label">ケーキ</div></div>',
+
+        '<div class="mo-cell mo60-cell" data-period="3000"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-pill"><span class="dot d1"></span><span class="dot d2"></span><span class="dot d3"></span></div>'
+        '</div></div><div class="mo-label mo60-label">ドット</div></div>',
+
+        '<div class="mo-cell mo60-cell" data-period="3000"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-tissue"><span class="sheet"></span><span class="box"></span><span class="slot"></span></div>'
+        '</div></div><div class="mo-label mo60-label">ティッシュ</div></div>',
+
+        '<div class="mo-cell mo60-cell" data-period="4000"><div class="mo-mount"><div class="mo60-center">'
+        '<div class="mo60-steps"><span class="step s1"></span><span class="step s2"></span><span class="step s3"></span><span class="step s4"></span><span class="ball"></span></div>'
+        '</div></div><div class="mo-label mo60-label">階段</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo60-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("60", "Clocks: 3000 / 3000 / 3500 / 3000 / 3000 / 4000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with zipper, folding strip, cake slice, dots in a pill, tissue box &amp; ball down steps",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey everyday objects — zipper, folding strip, cake slice, dots in a pill, tissue box, ball down steps.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_59(tok):
+    css = MO_GRID_CSS + """
+  .mo59-stage { background-color: #FFFFFF; }
+  .mo59-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo59-label { color: #666666; }
+  .mo59-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo59-milk { position: relative; width: 170px; height: 150px; }
+  .mo59-milk .carton { position: absolute; left: 8px; top: 0; width: 62px; height: 82px; background-color: #FFFFFF; border: 2px solid #808080; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #555555; transform-origin: 85% 100%; animation: mo59-tilt 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo59-tilt { 0%, 12% { transform: rotate(0deg); } 38%, 68% { transform: rotate(22deg); } 92%, 100% { transform: rotate(0deg); } }
+  .mo59-milk .stream { position: absolute; left: 66px; top: 78px; width: 5px; height: 34px; background-color: #C8C8C8; border-radius: 3px; transform-origin: top center; animation: mo59-stream 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo59-stream { 0%, 28% { transform: scaleY(0); opacity: 0; } 42%, 62% { transform: scaleY(1); opacity: 1; } 78%, 100% { transform: scaleY(0); opacity: 0; } }
+  .mo59-milk .glass { position: absolute; right: 12px; bottom: 0; width: 54px; height: 64px; background-color: #FFFFFF; border: 2px solid #808080; border-radius: 4px 4px 10px 10px; overflow: hidden; }
+  .mo59-milk .glass i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background-color: #C8C8C8; transform-origin: bottom center; animation: mo59-glass-fill 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo59-glass-fill { 0%, 30% { transform: scaleY(0); } 72%, 100% { transform: scaleY(0.75); } }
+  .mo59-blocks { display: flex; gap: 36px; }
+  .mo59-blocks .blk { width: 56px; height: 56px; border-radius: 10px; }
+  .mo59-blocks .dark { background-color: #555555; animation: mo59-flip-r 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo59-blocks .mid { background-color: #808080; animation: mo59-flip-l 1.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo59-flip-r { 0%, 100% { transform: translateX(0) rotate(0deg) scale(1); } 50% { transform: translateX(92px) rotate(180deg) scale(1.08); } }
+  @keyframes mo59-flip-l { 0%, 100% { transform: translateX(0) rotate(0deg) scale(1); } 50% { transform: translateX(-92px) rotate(180deg) scale(1.08); } }
+  .mo59-fan { position: relative; width: 170px; height: 130px; }
+  .mo59-fan .card { position: absolute; left: 58px; bottom: 0; width: 54px; height: 78px; background-color: #FFFFFF; border: 2px solid #9E9E9E; border-radius: 6px; transform-origin: 50% 100%; animation: mo59-fan 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo59-fan .card:nth-child(1) { z-index: 1; }
+  .mo59-fan .card:nth-child(2) { z-index: 2; }
+  .mo59-fan .card:nth-child(3) { z-index: 3; }
+  @keyframes mo59-fan { 0%, 15% { transform: rotate(0deg); } 45%, 75% { transform: rotate(var(--r, 0deg)); } 95%, 100% { transform: rotate(0deg); } }
+  .mo59-fold { position: relative; width: 150px; height: 110px; background-color: #FFFFFF; border: 2px solid #9E9E9E; border-radius: 4px; overflow: hidden; }
+  .mo59-fold .crease { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background-color: #9E9E9E; }
+  .mo59-fold .flap { position: absolute; right: 0; top: 0; width: 50%; height: 100%; background-color: #FFFFFF; transform-origin: left center; animation: mo59-flap 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo59-flap { 0%, 20% { transform: scaleX(1); } 55%, 75% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+  .mo59-fold .layer { position: absolute; left: 0; top: 0; width: 50%; height: 100%; background-color: #E0E0E0; transform-origin: right center; animation: mo59-layer 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo59-layer { 0%, 20% { transform: scaleX(0); } 55%, 75% { transform: scaleX(1); } 95%, 100% { transform: scaleX(0); } }
+  .mo59-charge { position: relative; width: 210px; height: 90px; display: flex; align-items: center; gap: 18px; }
+  .mo59-charge .plug { display: flex; align-items: center; flex: none; animation: mo59-plug 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  .mo59-charge .plug .prong { width: 12px; height: 5px; background-color: #808080; border-radius: 2px; }
+  .mo59-charge .plug .prongs { display: flex; flex-direction: column; gap: 8px; }
+  .mo59-charge .plug .body { width: 32px; height: 30px; margin-left: 4px; background-color: #808080; border-radius: 6px; }
+  @keyframes mo59-plug { 0% { transform: translateX(-28px); opacity: 0; } 15%, 75% { transform: translateX(0); opacity: 1; } 90%, 100% { transform: translateX(-28px); opacity: 0; } }
+  .mo59-charge .batt { position: relative; width: 112px; height: 52px; background-color: #FFFFFF; border: 3px solid #555555; border-radius: 8px; flex: none; }
+  .mo59-charge .batt::after { content: ""; position: absolute; right: -11px; top: 14px; width: 8px; height: 18px; background-color: #555555; border-radius: 0 3px 3px 0; }
+  .mo59-charge .batt i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background-color: #555555; border-radius: 4px; transform-origin: left center; animation: mo59-batt-fill 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo59-batt-fill { 0%, 20% { transform: scaleX(0); } 40% { transform: scaleX(0.33); } 60% { transform: scaleX(0.66); } 82%, 100% { transform: scaleX(1); } }
+  .mo59-mic { position: relative; width: 150px; height: 140px; }
+  .mo59-mic .wave { position: absolute; left: 50%; top: 34px; width: 92px; height: 92px; margin: -46px 0 0 -46px; border: 3px solid #9E9E9E; border-radius: 50%; animation: mo59-wave 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  @keyframes mo59-wave { 0% { transform: scale(0.45); opacity: 0.9; } 100% { transform: scale(1.15); opacity: 0; } }
+  .mo59-mic .capsule { position: absolute; left: 53px; top: 2px; width: 44px; height: 64px; background-color: #555555; border-radius: 22px; overflow: hidden; }
+  .mo59-mic .capsule i { position: absolute; left: 8px; right: 8px; height: 3px; background-color: #EEEEEE; border-radius: 2px; }
+  .mo59-mic .capsule i:nth-child(1) { top: 16px; }
+  .mo59-mic .capsule i:nth-child(2) { top: 28px; }
+  .mo59-mic .capsule i:nth-child(3) { top: 40px; }
+  .mo59-mic .stem { position: absolute; left: 72px; top: 66px; width: 6px; height: 26px; margin-left: -3px; background-color: #808080; }
+  .mo59-mic .base { position: absolute; left: 55px; top: 92px; width: 40px; height: 8px; background-color: #808080; border-radius: 4px; }
+"""
+    cells = [
+        '<div class="mo-cell mo59-cell" data-period="3000"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-milk"><span class="carton">MILK</span><i class="stream"></i><span class="glass"><i></i></span></div>'
+        '</div></div><div class="mo-label mo59-label">ミルク</div></div>',
+
+        '<div class="mo-cell mo59-cell" data-period="2500"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-blocks"><span class="blk dark"></span><span class="blk mid"></span></div>'
+        '</div></div><div class="mo-label mo59-label">ブロック</div></div>',
+
+        '<div class="mo-cell mo59-cell" data-period="3000"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-fan"><span class="card" style="--d:0s; --r:-26deg"></span><span class="card" style="--d:0.1s; --r:26deg"></span><span class="card" style="--d:0.2s; --r:0deg"></span></div>'
+        '</div></div><div class="mo-label mo59-label">カード</div></div>',
+
+        '<div class="mo-cell mo59-cell" data-period="2500"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-fold"><i class="crease"></i><span class="flap"></span><span class="layer"></span></div>'
+        '</div></div><div class="mo-label mo59-label">折り紙</div></div>',
+
+        '<div class="mo-cell mo59-cell" data-period="3000"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-charge"><span class="plug"><span class="prongs"><i class="prong"></i><i class="prong"></i></span><span class="body"></span></span><span class="batt"><i></i></span></div>'
+        '</div></div><div class="mo-label mo59-label">充電</div></div>',
+
+        '<div class="mo-cell mo59-cell" data-period="2500"><div class="mo-mount"><div class="mo59-center">'
+        '<div class="mo59-mic"><i class="wave" style="--d:0s"></i><i class="wave" style="--d:0.4s"></i><i class="wave" style="--d:0.8s"></i><span class="capsule"><i></i><i></i><i></i></span><span class="stem"></span><span class="base"></span></div>'
+        '</div></div><div class="mo-label mo59-label">マイク</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo59-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("59", "Clocks: 3000 / 2500 / 3000 / 2500 / 3000 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with milk pour, flipping blocks, card fan, paper fold, charging &amp; mic waves",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey object motions — milk carton pouring into a glass, blocks flipping and swapping, a fan of cards, paper folding in half, plug charging a battery, microphone with sound waves.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_58(tok):
+    css = MO_GRID_CSS + """
+  .mo58-stage { background-color: #FFFFFF; }
+  .mo58-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo58-label { color: #666666; }
+  .mo58-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo58-curtain { position: relative; width: 180px; height: 150px; }
+  .mo58-curtain .rod { position: absolute; left: 0; right: 0; top: 0; height: 6px; background-color: #8C8C8C; border-radius: 3px; }
+  .mo58-curtain .cat { position: absolute; left: 50%; top: 34px; width: 84px; height: 92px; margin-left: -42px; animation: mo58-cat-in 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.3s both; }
+  .mo58-curtain .panel { position: absolute; top: 6px; width: 92px; height: 144px; background: repeating-linear-gradient(90deg, #C8C8C8 0 8px, #BFBFBF 8px 16px); }
+  .mo58-curtain .panel-l { left: 0; animation: mo58-curtain-l 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.3s both; }
+  .mo58-curtain .panel-r { right: 0; animation: mo58-curtain-r 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.3s both; }
+  @keyframes mo58-curtain-l { 0%, 12% { transform: translateX(0); } 45%, 62% { transform: translateX(-52px); } 85%, 100% { transform: translateX(0); } }
+  @keyframes mo58-curtain-r { 0%, 12% { transform: translateX(0); } 45%, 62% { transform: translateX(52px); } 85%, 100% { transform: translateX(0); } }
+  @keyframes mo58-cat-in { 0%, 20% { transform: scale(0.92); opacity: 0; } 45%, 62% { transform: scale(1); opacity: 1; } 85%, 100% { transform: scale(0.92); opacity: 0; } }
+  .mo58-pot { position: relative; width: 180px; height: 130px; }
+  .mo58-pot .body { position: absolute; left: 15px; bottom: 0; width: 150px; height: 64px; background-color: #808080; border-radius: 10px 10px 22px 22px; }
+  .mo58-pot .handle { position: absolute; bottom: 34px; width: 14px; height: 10px; background-color: #8C8C8C; border-radius: 5px; }
+  .mo58-pot .handle-l { left: 3px; }
+  .mo58-pot .handle-r { right: 3px; }
+  .mo58-pot .lid { position: absolute; left: 10px; bottom: 60px; width: 160px; height: 16px; background-color: #BFBFBF; border-radius: 8px; animation: mo58-lid-rattle 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  .mo58-pot .lid i { position: absolute; left: 50%; top: -10px; width: 22px; height: 10px; margin-left: -11px; background-color: #8C8C8C; border-radius: 5px; }
+  .mo58-pot .steam { position: absolute; bottom: 84px; width: 12px; height: 12px; background-color: #FFFFFF; border-radius: 50%; animation: mo58-steam 1.6s ease-in-out var(--d, 0s) both; }
+  @keyframes mo58-lid-rattle { 0%, 18% { transform: translateY(0) rotate(0deg); } 24% { transform: translateY(-10px) rotate(-2deg); } 30% { transform: translateY(0) rotate(0deg); } 40% { transform: translateY(-7px) rotate(2deg); } 46% { transform: translateY(0) rotate(0deg); } 56% { transform: translateY(-9px) rotate(-1.5deg); } 62%, 100% { transform: translateY(0) rotate(0deg); } }
+  @keyframes mo58-steam { 0% { transform: translateY(0) scale(0.6); opacity: 0; } 30% { opacity: 0.9; } 100% { transform: translateY(-30px) scale(1.1); opacity: 0; } }
+  .mo58-faucet { position: relative; width: 150px; height: 150px; }
+  .mo58-faucet .pipe { position: absolute; left: 0; top: 0; width: 96px; height: 16px; background-color: #808080; border-radius: 8px; }
+  .mo58-faucet .spout { position: absolute; left: 80px; top: 10px; width: 16px; height: 44px; background-color: #808080; border-radius: 0 0 8px 8px; }
+  .mo58-faucet .stream { position: absolute; left: 83px; top: 54px; width: 10px; height: 80px; background-color: #FFFFFF; border-radius: 5px; transform-origin: top center; animation: mo58-stream 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0.3s both; }
+  .mo58-faucet .basin { position: absolute; left: 15px; bottom: 0; width: 120px; height: 16px; background-color: #C8C8C8; border-radius: 8px; }
+  @keyframes mo58-stream { 0% { transform: scaleY(0); opacity: 0; } 12%, 68% { transform: scaleY(1); opacity: 1; } 85%, 100% { transform: scaleY(0); opacity: 0; } }
+  .mo58-sticker-wrap { position: relative; width: 130px; height: 130px; }
+  .mo58-sticker { position: absolute; inset: 10px; background-color: #FFFFFF; border: 2px solid #BFBFBF; border-radius: 16px; display: flex; align-items: center; justify-content: center; transform-origin: left bottom; animation: mo58-peel 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.3s both; }
+  .mo58-sticker .star { width: 44px; height: 44px; background-color: #808080; clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .mo58-sticker .curl { position: absolute; top: 0; right: 0; width: 30px; height: 30px; background-color: #E0E0E0; clip-path: polygon(100% 0, 100% 100%, 0 0); transform-origin: 0% 100%; animation: mo58-curl 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.3s both; }
+  @keyframes mo58-peel { 0%, 15% { transform: rotate(0deg) translateY(0); } 55%, 70% { transform: rotate(-14deg) translateY(-10px); } 90%, 100% { transform: rotate(0deg) translateY(0); } }
+  @keyframes mo58-curl { 0%, 15% { transform: rotate(0deg); opacity: 0; } 40%, 70% { transform: rotate(-60deg); opacity: 1; } 90%, 100% { transform: rotate(0deg); opacity: 0; } }
+  .mo58-flash { position: relative; width: 220px; height: 120px; }
+  .mo58-flash .body { position: absolute; left: 0; top: 43px; width: 64px; height: 26px; background-color: #808080; border-radius: 13px; }
+  .mo58-flash .head { position: absolute; left: 58px; top: 38px; width: 26px; height: 36px; background-color: #8C8C8C; border-radius: 8px; }
+  .mo58-flash .lens { position: absolute; left: 78px; top: 51px; width: 10px; height: 10px; background-color: #FFFFFF; border-radius: 50%; }
+  .mo58-flash .beam { position: absolute; left: 84px; top: 24px; width: 140px; height: 64px; background-color: #FFFFFF; opacity: 0.45; clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%); transform-origin: left center; animation: mo58-beam 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.3s both; }
+  @keyframes mo58-beam { 0% { transform: rotate(-24deg); } 48% { transform: rotate(26deg); } 60% { transform: rotate(21deg); } 100% { transform: rotate(-24deg); } }
+  .mo58-door { position: relative; width: 176px; height: 150px; }
+  .mo58-door .room { position: absolute; inset: 0; background-color: #FFFFFF; border-radius: 12px; }
+  .mo58-door .sleepcat { position: absolute; left: 34px; bottom: 14px; width: 110px; height: 80px; }
+  .mo58-door .zz { position: absolute; font-family: system-ui, sans-serif; font-weight: 900; color: #9A9A9A; animation: mo58-zz 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo58-door .zz-s { left: 78px; top: 32px; font-size: 16px; }
+  .mo58-door .zz-l { left: 96px; top: 14px; font-size: 24px; }
+  .mo58-door .panel { position: absolute; inset: 0; background-color: #BFBFBF; border-radius: 12px; animation: mo58-door-slide 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  .mo58-door .panel i { position: absolute; left: 50%; top: 0; width: 4px; height: 100%; margin-left: -2px; background-color: #9A9A9A; }
+  .mo58-door .panel b { position: absolute; right: 18px; top: 50%; width: 8px; height: 28px; margin-top: -14px; background-color: #8C8C8C; border-radius: 4px; }
+  @keyframes mo58-door-slide { 0%, 12% { transform: translateX(0); } 40%, 60% { transform: translateX(-178px); } 88%, 100% { transform: translateX(0); } }
+  @keyframes mo58-zz { 0%, 30% { transform: translateY(4px); opacity: 0; } 50%, 65% { transform: translateY(-6px); opacity: 1; } 85%, 100% { transform: translateY(-12px); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo58-cell" data-period="3000"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-curtain"><i class="rod"></i>'
+        '<div class="cat"><svg viewBox="0 0 100 110" width="84" height="92" style="display:block"><path d="M78 96 Q94 90 90 72" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/><polygon points="28,30 34,8 48,24" fill="#808080"/><polygon points="72,30 66,8 52,24" fill="#808080"/><rect x="22" y="58" width="56" height="46" rx="22" fill="#808080"/><circle cx="50" cy="38" r="24" fill="#808080"/><circle cx="41" cy="38" r="3" fill="#FFFFFF"/><circle cx="59" cy="38" r="3" fill="#FFFFFF"/></svg></div>'
+        '<i class="panel panel-l"></i><i class="panel panel-r"></i></div>'
+        '</div></div><div class="mo-label mo58-label">カーテン</div></div>',
+
+        '<div class="mo-cell mo58-cell" data-period="2500"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-pot"><i class="steam" style="--d:0s; left: 66px;"></i><i class="steam" style="--d:0.5s; left: 100px;"></i><i class="body"></i><i class="handle handle-l"></i><i class="handle handle-r"></i><i class="lid"><i></i></i></div>'
+        '</div></div><div class="mo-label mo58-label">鍋</div></div>',
+
+        '<div class="mo-cell mo58-cell" data-period="3000"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-faucet"><i class="pipe"></i><i class="spout"></i><i class="stream"></i><i class="basin"></i></div>'
+        '</div></div><div class="mo-label mo58-label">蛇口</div></div>',
+
+        '<div class="mo-cell mo58-cell" data-period="3000"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-sticker-wrap"><div class="mo58-sticker"><i class="star"></i><i class="curl"></i></div></div>'
+        '</div></div><div class="mo-label mo58-label">シール</div></div>',
+
+        '<div class="mo-cell mo58-cell" data-period="3500"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-flash"><i class="body"></i><i class="head"></i><i class="lens"></i><i class="beam"></i></div>'
+        '</div></div><div class="mo-label mo58-label">懐中電灯</div></div>',
+
+        '<div class="mo-cell mo58-cell" data-period="3500"><div class="mo-mount"><div class="mo58-center">'
+        '<div class="mo58-door"><i class="room"></i>'
+        '<div class="sleepcat"><svg viewBox="0 0 110 80" width="110" height="80" style="display:block"><path d="M88 62 Q104 58 100 44" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/><ellipse cx="62" cy="60" rx="34" ry="17" fill="#808080"/><polygon points="22,44 26,26 38,40" fill="#808080"/><polygon points="44,40 48,26 54,42" fill="#808080"/><circle cx="38" cy="52" r="17" fill="#808080"/><rect x="28" y="50" width="9" height="2.5" rx="1.25" fill="#FFFFFF"/><rect x="42" y="50" width="9" height="2.5" rx="1.25" fill="#FFFFFF"/></svg></div>'
+        '<span class="zz zz-s" style="--d:0s">z</span><span class="zz zz-l" style="--d:0.2s">Z</span>'
+        '<i class="panel"><i></i><b></b></i></div>'
+        '</div></div><div class="mo-label mo58-label">引き戸</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo58-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("58", "Clocks: 3000 / 2500 / 3000 / 3000 / 3500 / 3500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with curtain cat, rattling pot lid, faucet &amp; sliding-door cat",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey everyday moments — pleated curtain parting to reveal a cat, a rattling pot lid, a running faucet, a peeling sticker, a sweeping flashlight beam, a sliding door revealing a sleeping cat.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_57(tok):
+    css = MO_GRID_CSS + """
+  .mo57-stage { background-color: #FFFFFF; }
+  .mo57-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo57-label { color: #666666; }
+  .mo57-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo57-book { position: relative; width: 180px; height: 130px; perspective: 600px; }
+  .mo57-book .base { position: absolute; inset: 0; background-color: #FFFFFF; border-radius: 6px; }
+  .mo57-book .spine { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background-color: #BFBFBF; transform: translateX(-50%); }
+  .mo57-book .page { position: absolute; top: 6px; bottom: 6px; left: 50%; width: 50%; border-radius: 0 6px 6px 0; transform-origin: left center; animation: mo57-page-flip 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo57-book .page-a { background-color: #555555; }
+  .mo57-book .page-b { background-color: #8C8C8C; }
+  @keyframes mo57-page-flip { 0% { transform: rotateY(0deg); } 40%, 100% { transform: rotateY(-180deg); } }
+  .mo57-box { position: relative; width: 170px; height: 120px; }
+  .mo57-box .body { position: absolute; left: 0; right: 0; bottom: 0; height: 88px; background-color: #808080; border-radius: 8px; }
+  .mo57-box .inner { position: absolute; left: 14px; right: 14px; top: 26px; height: 14px; background-color: #FFFFFF; border-radius: 4px; }
+  .mo57-box .lid { position: absolute; left: -6px; right: -6px; top: 0; height: 34px; background-color: #555555; border-radius: 8px; animation: mo57-lid 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo57-lid { 0%, 15% { transform: translate(0, 0); } 45%, 70% { transform: translate(56px, -18px); } 90%, 100% { transform: translate(0, 0); } }
+  .mo57-cursors { position: relative; width: 190px; height: 150px; }
+  .mo57-cursors .target { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; background-color: #BFBFBF; border-radius: 50%; animation: mo57-target 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.6s both; }
+  @keyframes mo57-target { 0%, 30% { transform: scale(0); } 45%, 100% { transform: scale(1); } }
+  .mo57-cursors .cur { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; background-color: #555555; clip-path: polygon(0 0, 0 100%, 30% 76%, 46% 100%, 60% 92%, 46% 68%, 70% 68%); animation: mo57-cur-in 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo57-cur-in { 0% { transform: translate(var(--fx), var(--fy)) scale(0.6); opacity: 0; } 25% { opacity: 1; } 45%, 70% { transform: translate(var(--tx), var(--ty)) scale(1.1); opacity: 1; } 90%, 100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; } }
+  .mo57-orbit { position: relative; width: 150px; height: 150px; }
+  .mo57-orbit .core { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; background-color: #BFBFBF; border-radius: 50%; }
+  .mo57-orbit .spinner { position: absolute; inset: 0; animation: mo57-spin 3s linear both; }
+  .mo57-orbit .ball { position: absolute; left: 58px; width: 34px; height: 34px; border-radius: 50%; }
+  .mo57-orbit .ball-a { top: 0; background-color: #555555; }
+  .mo57-orbit .ball-b { bottom: 0; background-color: #8C8C8C; }
+  @keyframes mo57-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .mo57-dive { position: relative; width: 150px; height: 170px; }
+  .mo57-dive .ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 10px solid #808080; border-radius: 50%; }
+  .mo57-dive .bar { position: absolute; left: 50%; top: 0; width: 22px; height: 84px; margin-left: -11px; background-color: #555555; border-radius: 6px; animation: mo57-dive 2.0s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo57-dive { 0% { transform: translateY(-70px); opacity: 0; } 15% { opacity: 1; } 55%, 70% { transform: translateY(40px); opacity: 1; } 90%, 100% { transform: translateY(110px); opacity: 0; } }
+  .mo57-snap { position: relative; width: 150px; height: 150px; }
+  .mo57-snap .slot { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border: 4px dashed #9A9A9A; border-radius: 12px; }
+  .mo57-snap .block { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; background-color: #555555; border-radius: 12px; animation: mo57-snap 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo57-snap { 0% { transform: translateY(-90px) scale(0.9); opacity: 0; } 20% { opacity: 1; } 45% { transform: translateY(0) scale(1.12); opacity: 1; } 60%, 80% { transform: translateY(0) scale(1); opacity: 1; } 95%, 100% { transform: translateY(-30px) scale(0.96); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo57-cell" data-period="3000"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-book"><i class="base"></i><i class="spine"></i><span class="page page-a" style="--d:0s"></span><span class="page page-b" style="--d:0.8s"></span></div>'
+        '</div></div><div class="mo-label mo57-label">本</div></div>',
+
+        '<div class="mo-cell mo57-cell" data-period="2500"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-box"><i class="inner"></i><i class="body"></i><span class="lid"></span></div>'
+        '</div></div><div class="mo-label mo57-label">箱</div></div>',
+
+        '<div class="mo-cell mo57-cell" data-period="3000"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-cursors"><i class="target"></i><span class="cur" style="--d:0s; --fx:-70px; --fy:-55px; --tx:-14px; --ty:-10px"></span><span class="cur" style="--d:0.15s; --fx:70px; --fy:-55px; --tx:12px; --ty:-8px"></span><span class="cur" style="--d:0.3s; --fx:-70px; --fy:55px; --tx:-10px; --ty:12px"></span><span class="cur" style="--d:0.45s; --fx:70px; --fy:55px; --tx:14px; --ty:10px"></span></div>'
+        '</div></div><div class="mo-label mo57-label">カーソル</div></div>',
+
+        '<div class="mo-cell mo57-cell" data-period="3000"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-orbit"><i class="core"></i><div class="spinner"><span class="ball ball-a"></span><span class="ball ball-b"></span></div></div>'
+        '</div></div><div class="mo-label mo57-label">公転</div></div>',
+
+        '<div class="mo-cell mo57-cell" data-period="2500"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-dive"><i class="ring"></i><span class="bar"></span></div>'
+        '</div></div><div class="mo-label mo57-label">リング</div></div>',
+
+        '<div class="mo-cell mo57-cell" data-period="2500"><div class="mo-mount"><div class="mo57-center">'
+        '<div class="mo57-snap"><i class="slot"></i><span class="block"></span></div>'
+        '</div></div><div class="mo-label mo57-label">スナップ</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo57-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("57", "Clocks: 3000 / 2500 / 3000 / 3000 / 2500 / 2500 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with book flip, box lid, cursor gather &amp; orbiting circles",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey object motions — book flipping, box lid sliding open, cursors gathering, two circles orbiting, bar diving into a ring, block snapping onto an outline.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_55(tok):
+    css = MO_GRID_CSS + """
+  .mo55-stage { background-color: #FFFFFF; }
+  .mo55-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo55-label { color: #666666; }
+  .mo55-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo55-glass { width: 84px; height: 140px; animation: mo55-toast-a 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo55-toast-a { 0%, 30% { transform: scale(1); opacity: 1; } 42%, 100% { transform: scale(0.85); opacity: 0; } }
+  .mo55-pair { position: absolute; display: flex; gap: 22px; align-items: flex-end; animation: mo55-toast-b 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo55-pair .g { width: 52px; height: 86px; }
+  .mo55-pair .g-l { transform-origin: right bottom; animation: mo55-clink-l 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo55-pair .g-r { transform-origin: left bottom; animation: mo55-clink-r 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-toast-b { 0%, 36% { transform: scale(0.8); opacity: 0; } 50% { transform: scale(1.06); opacity: 1; } 58%, 84% { transform: scale(1); opacity: 1; } 94%, 100% { transform: scale(0.9); opacity: 0; } }
+  @keyframes mo55-clink-l { 0%, 44% { transform: translateX(-14px) rotate(-10deg); } 54% { transform: translateX(0) rotate(0deg); } 62%, 70% { transform: translateX(0) rotate(-8deg); } 78%, 100% { transform: translateX(0) rotate(0deg); } }
+  @keyframes mo55-clink-r { 0%, 44% { transform: translateX(14px) rotate(10deg); } 54% { transform: translateX(0) rotate(0deg); } 62%, 70% { transform: translateX(0) rotate(8deg); } 78%, 100% { transform: translateX(0) rotate(0deg); } }
+  .mo55-dl { position: relative; width: 140px; height: 150px; }
+  .mo55-dl .arrow { position: absolute; left: 50%; top: 0; margin-left: -30px; width: 60px; height: 84px; animation: mo55-dl-drop 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-dl-drop { 0% { transform: translateY(-56px); opacity: 0; } 18% { transform: translateY(0); opacity: 1; } 46%, 52% { transform: translateY(6px); opacity: 1; } 62%, 100% { transform: translateY(6px); opacity: 0; } }
+  .mo55-dl .tray { position: absolute; left: 10px; bottom: 0; width: 120px; height: 44px; border: 8px solid #808080; border-top: none; border-radius: 0 0 12px 12px; animation: mo55-dl-pop 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-dl-pop { 0%, 50% { transform: scale(1); opacity: 1; } 60% { transform: scale(1.08); opacity: 1; } 70%, 84% { transform: scale(1); opacity: 1; } 94%, 100% { transform: scale(1); opacity: 0; } }
+  .mo55-pip { position: relative; width: 150px; height: 96px; }
+  .mo55-pip .solid { position: absolute; inset: 0; background-color: #808080; border-radius: 10px; animation: mo55-pip-a 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo55-pip-a { 0%, 32% { transform: scale(1); opacity: 1; } 44%, 100% { transform: scale(0.9); opacity: 0; } }
+  .mo55-pip .hollow { position: absolute; inset: 0; border: 6px solid #555555; border-radius: 14px; animation: mo55-pip-b 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-pip-b { 0%, 38% { transform: scale(0.9); opacity: 0; } 52% { transform: scale(1.06); opacity: 1; } 60%, 84% { transform: scale(1); opacity: 1; } 94%, 100% { transform: scale(0.94); opacity: 0; } }
+  .mo55-pip .mini { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 28px; background-color: #808080; border-radius: 5px; animation: mo55-pip-c 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-pip-c { 0%, 48% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 68%, 84% { transform: scale(1); opacity: 1; } 94%, 100% { transform: scale(0.8); opacity: 0; } }
+  .mo55-expand { position: relative; width: 160px; height: 160px; font-family: system-ui, sans-serif; font-size: 34px; font-weight: 900; color: #555555; animation: mo55-expand-rot 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo55-expand span { position: absolute; line-height: 1; }
+  .mo55-expand .a1 { left: 0; top: 0; }
+  .mo55-expand .a2 { right: 0; top: 0; }
+  .mo55-expand .a3 { left: 0; bottom: 0; }
+  .mo55-expand .a4 { right: 0; bottom: 0; }
+  @keyframes mo55-expand-rot { 0%, 28% { transform: rotate(0deg) scale(1); } 44% { transform: rotate(186deg) scale(1.1); } 52%, 74% { transform: rotate(180deg) scale(1); } 88% { transform: rotate(366deg) scale(1.1); } 96%, 100% { transform: rotate(360deg) scale(1); } }
+  .mo55-close { position: relative; width: 80px; height: 80px; }
+  .mo55-close i { position: absolute; left: 35px; top: 4px; width: 10px; height: 72px; background-color: #808080; border-radius: 5px; }
+  .mo55-close .bar-a { transform: rotate(45deg); }
+  .mo55-close .bar-b { transform: rotate(-45deg); animation: mo55-close-b 1.9s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-close-b { 0%, 30% { transform: rotate(-45deg) scale(0.6); opacity: 0; } 46% { transform: rotate(-45deg) scale(1.12); opacity: 1; } 54%, 72% { transform: rotate(-45deg) scale(1); opacity: 1; } 86%, 100% { transform: rotate(-45deg) scale(0.6); opacity: 0; } }
+  .mo55-puzzle { position: relative; width: 146px; height: 146px; }
+  .mo55-puzzle .tile { position: absolute; width: 68px; height: 68px; background-color: #BFBFBF; border-radius: 10px; }
+  .mo55-puzzle .t1 { left: 0; top: 0; }
+  .mo55-puzzle .t2 { left: 0; bottom: 0; }
+  .mo55-puzzle .t3 { right: 0; bottom: 0; }
+  .mo55-puzzle .hole { position: absolute; right: 0; top: 0; width: 68px; height: 68px; background-color: #C8C8C8; border-radius: 10px; animation: mo55-hole 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo55-hole { 0%, 36% { opacity: 0; } 48%, 74% { opacity: 1; } 88%, 100% { opacity: 0; } }
+  .mo55-puzzle .piece { position: absolute; right: 0; top: 0; width: 68px; height: 68px; animation: mo55-lift 2.4s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo55-lift { 0%, 30% { transform: translateY(0) rotate(0deg) scale(1); } 48% { transform: translateY(-22px) rotate(-5deg) scale(1.07); } 56%, 72% { transform: translateY(-20px) rotate(-4deg) scale(1.05); } 88%, 100% { transform: translateY(0) rotate(0deg) scale(1); } }
+"""
+    cells = [
+        '<div class="mo-cell mo55-cell" data-period="3000"><div class="mo-mount"><div class="mo55-center">'
+        '<svg class="mo55-glass" viewBox="0 0 60 100" fill="#808080"><path d="M14 8 H46 L43 34 Q42 46 30 46 Q18 46 17 34 Z"/><rect x="27" y="46" width="6" height="28"/><rect x="14" y="74" width="32" height="6" rx="3"/></svg>'
+        '<span class="mo55-pair"><svg class="g g-l" viewBox="0 0 60 100" fill="#808080"><path d="M14 8 H46 L43 34 Q42 46 30 46 Q18 46 17 34 Z"/><rect x="27" y="46" width="6" height="28"/><rect x="14" y="74" width="32" height="6" rx="3"/></svg><svg class="g g-r" viewBox="0 0 60 100" fill="#808080"><path d="M14 8 H46 L43 34 Q42 46 30 46 Q18 46 17 34 Z"/><rect x="27" y="46" width="6" height="28"/><rect x="14" y="74" width="32" height="6" rx="3"/></svg></span>'
+        '</div></div><div class="mo-label mo55-label">乾杯</div></div>',
+
+        '<div class="mo-cell mo55-cell" data-period="2800"><div class="mo-mount"><div class="mo55-center">'
+        '<div class="mo55-dl"><svg class="arrow" viewBox="0 0 60 84" fill="none" stroke="#555555" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M30 6 V58 M12 40 L30 58 L48 40"/></svg><i class="tray"></i></div>'
+        '</div></div><div class="mo-label mo55-label">ダウンロード</div></div>',
+
+        '<div class="mo-cell mo55-cell" data-period="3000"><div class="mo-mount"><div class="mo55-center">'
+        '<div class="mo55-pip"><i class="solid"></i><i class="hollow"></i><i class="mini"></i></div>'
+        '</div></div><div class="mo-label mo55-label">ピクチャーインピクチャー</div></div>',
+
+        '<div class="mo-cell mo55-cell" data-period="2600"><div class="mo-mount"><div class="mo55-center">'
+        '<div class="mo55-expand"><span class="a1">↖</span><span class="a2">↗</span><span class="a3">↙</span><span class="a4">↘</span></div>'
+        '</div></div><div class="mo-label mo55-label">拡大縮小</div></div>',
+
+        '<div class="mo-cell mo55-cell" data-period="2400"><div class="mo-mount"><div class="mo55-center">'
+        '<div class="mo55-close"><i class="bar-a"></i><i class="bar-b"></i></div>'
+        '</div></div><div class="mo-label mo55-label">閉じる</div></div>',
+
+        '<div class="mo-cell mo55-cell" data-period="3000"><div class="mo-mount"><div class="mo55-center">'
+        '<div class="mo55-puzzle"><i class="tile t1"></i><i class="tile t2"></i><i class="tile t3"></i><i class="hole"></i><svg class="piece" viewBox="0 0 68 68" fill="#808080"><circle cx="34" cy="8" r="10"/><rect x="4" y="12" width="60" height="52" rx="10"/></svg></div>'
+        '</div></div><div class="mo-label mo55-label">パズル</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo55-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("55", "Clocks: 3000 / 2800 / 3000 / 2600 / 2400 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with icon morphs: toast, download, PiP, expand/shrink, close, puzzle lift",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey icon morphs — wine glass to clinking glasses, download into tray, solid to hollow PiP rectangle, expand/shrink arrows, slash to close, puzzle piece lift.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_53(tok):
+    css = MO_GRID_CSS + """
+  .mo53-stage { background-color: #FFFFFF; }
+  .mo53-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo53-label { color: #666666; }
+  .mo53-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo53-bar { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 10px; background-color: #FFFFFF; border-radius: 12px; transform-origin: left center; animation: mo53-bar-open 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo53-bar-open { 0% { transform: scaleX(0); } 25%, 80% { transform: scaleX(1); } 95%, 100% { transform: scaleX(0); } }
+  .mo53-bar .tb { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background-color: #EEEEEE; border-radius: 9px; font-family: system-ui, sans-serif; font-size: 19px; font-weight: 900; color: #555555; animation: mo53-tb-pop 0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo53-tb-pop { 0% { transform: scale(0); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .mo53-dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 6px; }
+  .mo53-dpad .dir { position: relative; display: flex; align-items: center; justify-content: center; background-color: #FFFFFF; border-radius: 10px; font-size: 15px; color: #808080; }
+  .mo53-dpad .dir .lit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background-color: #555555; border-radius: 10px; color: #FFFFFF; opacity: 0; animation: mo53-lit 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo53-dpad .core { background-color: #E0E0E0; border-radius: 50%; }
+  @keyframes mo53-lit { 0% { opacity: 0; } 8%, 25% { opacity: 1; } 33%, 100% { opacity: 0; } }
+  .mo53-share { position: relative; width: 220px; }
+  .mo53-share .srow { display: flex; align-items: center; gap: 12px; width: 220px; height: 52px; padding: 0 14px; background-color: #FFFFFF; border-radius: 12px; }
+  .mo53-share .srow + .srow { margin-top: 10px; }
+  .mo53-share .mark { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; background-color: #EEEEEE; border-radius: 8px; font-family: system-ui, sans-serif; font-size: 16px; font-weight: 900; color: #555555; flex: none; }
+  .mo53-share .bar { width: 64px; height: 8px; background-color: #E0E0E0; border-radius: 4px; }
+  .mo53-share .pill { position: absolute; right: 10px; top: 6px; display: flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; background-color: #555555; border-radius: 9999px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 14px; font-weight: 700; color: #FFFFFF; animation: mo53-share-slide 2.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0.2s both; }
+  @keyframes mo53-share-slide { 0%, 30% { transform: translateY(0); } 55%, 75% { transform: translateY(62px); } 100% { transform: translateY(0); } }
+  .mo53-hover { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; background-color: #555555; border-radius: 9999px; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 18px; font-weight: 700; color: #FFFFFF; }
+  .mo53-hover .arrow { display: inline-block; animation: mo53-hover-arrow 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0.2s both; }
+  @keyframes mo53-hover-arrow { 0%, 20% { transform: translateX(0); } 55%, 100% { transform: translateX(8px); } }
+  .mo53-reload { display: flex; gap: 40px; }
+  .mo53-reload .rr { display: inline-block; font-family: system-ui, sans-serif; font-size: 56px; font-weight: 900; line-height: 1; color: #555555; animation: mo53-spin 1.8s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo53-reload .rr.dim { color: #9E9E9E; }
+  @keyframes mo53-spin { 0% { transform: rotate(0deg); } 55%, 100% { transform: rotate(360deg); } }
+  .mo53-keys { display: flex; gap: 14px; }
+  .mo53-keys .key { position: relative; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; background-color: #FFFFFF; border-radius: 14px; font-family: system-ui, sans-serif; font-size: 24px; font-weight: 900; color: #808080; }
+  .mo53-keys .key .lit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background-color: #555555; border-radius: 14px; color: #FFFFFF; opacity: 0; animation: mo53-lit 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+"""
+    cells = [
+        '<div class="mo-cell mo53-cell" data-period="3000"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-bar"><span class="tb" style="--d:0.3s">×</span><span class="tb" style="--d:0.45s">T</span><span class="tb" style="--d:0.6s">B</span><span class="tb" style="--d:0.75s">I</span></div>'
+        '</div></div><div class="mo-label mo53-label">ツールバー</div></div>',
+
+        '<div class="mo-cell mo53-cell" data-period="3000"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-dpad"><span></span><span class="dir">▲<i class="lit" style="--d:0s">▲</i></span><span></span><span class="dir">◀<i class="lit" style="--d:1.8s">◀</i></span><span class="core"></span><span class="dir">▶<i class="lit" style="--d:0.6s">▶</i></span><span></span><span class="dir">▼<i class="lit" style="--d:1.2s">▼</i></span><span></span></div>'
+        '</div></div><div class="mo-label mo53-label">十字キー</div></div>',
+
+        '<div class="mo-cell mo53-cell" data-period="3500"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-share"><div class="srow"><span class="mark">X</span><i class="bar"></i></div><div class="srow"><span class="mark">▶</span><i class="bar"></i></div><span class="pill">共有する</span></div>'
+        '</div></div><div class="mo-label mo53-label">シェア</div></div>',
+
+        '<div class="mo-cell mo53-cell" data-period="2500"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-hover">もっと見る <span class="arrow">→</span></div>'
+        '</div></div><div class="mo-label mo53-label">ホバー</div></div>',
+
+        '<div class="mo-cell mo53-cell" data-period="2500"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-reload"><span class="rr" style="--d:0s">↻</span><span class="rr dim" style="--d:0.3s">↻</span></div>'
+        '</div></div><div class="mo-label mo53-label">リロード</div></div>',
+
+        '<div class="mo-cell mo53-cell" data-period="3000"><div class="mo-mount"><div class="mo53-center">'
+        '<div class="mo53-keys"><span class="key">1<i class="lit" style="--d:0s">1</i></span><span class="key">2<i class="lit" style="--d:0.8s">2</i></span><span class="key">3<i class="lit" style="--d:1.6s">3</i></span></div>'
+        '</div></div><div class="mo-label mo53-label">テンキー</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo53-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("53", "Clocks: 3000 / 3000 / 3500 / 2500 / 2500 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with expanding toolbar, D-pad sequence, share slide &amp; keypad lights",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six simulated UI interactions — expanding toolbar, D-pad lighting in sequence, sliding share button, hovered button arrow, rotating reload arrows, keypad 1/2/3 lighting up.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_56(tok):
+    css = MO_GRID_CSS + """
+  .mo56-stage { background-color: #FFFFFF; }
+  .mo56-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo56-label { color: #666666; }
+  .mo56-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo56-launch { position: relative; width: 170px; height: 150px; }
+  .mo56-launch .icon { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; background-color: #555555; border-radius: 18px; display: flex; align-items: center; justify-content: center; animation: mo56-icon 2.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo56-launch .icon i { width: 28px; height: 28px; background-color: #FFFFFF; border-radius: 50%; }
+  @keyframes mo56-icon { 0% { transform: scale(0.7); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 25%, 55% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(0.85); opacity: 0; } }
+  .mo56-launch .sheet { position: absolute; left: 50%; top: 50%; width: 150px; height: 110px; margin: -55px 0 0 -75px; background-color: #FFFFFF; border-radius: 16px; animation: mo56-sheet 2.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo56-sheet { 0%, 25% { transform: scale(0); opacity: 0; } 40% { transform: scale(1.06); opacity: 1; } 50%, 68% { transform: scale(1); opacity: 1; } 85%, 100% { transform: scale(0); opacity: 0; } }
+  /* Cell 2 (layout switch): inner layout was NOT observed — plain white card, aspect morph only. */
+  .mo56-layout { width: 170px; height: 110px; background-color: #FFFFFF; border-radius: 16px; animation: mo56-layout 2.6s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo56-layout { 0%, 30% { transform: scale(1.22, 0.78); } 45%, 75% { transform: scale(0.78, 1.22); } 90%, 100% { transform: scale(1.22, 0.78); } }
+  .mo56-blinds { position: relative; width: 170px; height: 150px; background-color: #FFFFFF; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .mo56-blinds .slat { width: 150px; height: 22px; border-radius: 6px; flex: none; animation: mo56-blind 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) var(--d, 0s) both; }
+  .mo56-blinds .slat:nth-child(odd) { background-color: #8C8C8C; }
+  .mo56-blinds .slat:nth-child(even) { background-color: #BFBFBF; }
+  @keyframes mo56-blind { 0% { transform: translateY(-160px); opacity: 0; } 12%, 65% { transform: translateY(0); opacity: 1; } 85%, 100% { transform: translateY(-160px); opacity: 0; } }
+  .mo56-fan { position: relative; width: 200px; height: 140px; }
+  .mo56-fan .card { position: absolute; left: 50%; bottom: 0; width: 84px; height: 120px; margin-left: -42px; background-color: #FFFFFF; border: 2px solid #C8C8C8; border-radius: 12px; transform-origin: center bottom; }
+  .mo56-fan .card b { display: block; width: 40px; height: 6px; margin: 14px auto 0; background-color: #9E9E9E; border-radius: 3px; }
+  .mo56-fan .card.l { animation: mo56-fan-l 2.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo56-fan .card.m { animation: mo56-fan-m 2.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  .mo56-fan .card.r { animation: mo56-fan-r 2.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo56-fan-l { 0%, 25% { transform: rotate(0deg) translate(0, 0); } 45%, 70% { transform: rotate(-20deg) translate(-46px, -6px); } 90%, 100% { transform: rotate(0deg) translate(0, 0); } }
+  @keyframes mo56-fan-m { 0%, 25% { transform: translateY(0); } 45%, 70% { transform: translateY(-10px); } 90%, 100% { transform: translateY(0); } }
+  @keyframes mo56-fan-r { 0%, 25% { transform: rotate(0deg) translate(0, 0); } 45%, 70% { transform: rotate(20deg) translate(46px, -6px); } 90%, 100% { transform: rotate(0deg) translate(0, 0); } }
+  .mo56-cap { width: 110px; height: 44px; background-color: #808080; border-radius: 9999px; transform-origin: center bottom; animation: mo56-cap 2.0s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo56-cap { 0% { transform: translateY(0) scale(1, 1) rotate(0deg); } 18% { transform: translateY(-34px) scale(0.94, 1.08) rotate(-3deg); } 30% { transform: translateY(0) scale(1.18, 0.82) rotate(2deg); } 45% { transform: translateY(-26px) scale(0.94, 1.08) rotate(3deg); } 58% { transform: translateY(0) scale(1.15, 0.85) rotate(-2deg); } 75% { transform: translateY(-14px) scale(0.96, 1.05) rotate(2deg); } 88%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); } }
+  .mo56-focus { position: relative; width: 220px; height: 64px; }
+  .mo56-focus .letters { display: flex; justify-content: space-between; align-items: center; height: 64px; padding: 0 16px; font-family: system-ui, sans-serif; font-size: 34px; font-weight: 900; color: #555555; }
+  .mo56-focus .frame { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border: 3px solid #555555; border-radius: 10px; animation: mo56-focus 2.8s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo56-focus { 0% { transform: translateX(-64px) scale(1); opacity: 1; } 5% { transform: translateX(-64px) scale(1.12); } 10%, 24% { transform: translateX(-64px) scale(1); opacity: 1; } 29% { transform: translateX(-32px) scale(1.06); } 34%, 58% { transform: translateX(0) scale(1); opacity: 1; } 63% { transform: translateX(32px) scale(1.06); } 68%, 92% { transform: translateX(64px) scale(1); opacity: 1; } 96%, 100% { transform: translateX(-64px) scale(1); opacity: 0; } }
+"""
+    cells = [
+        '<div class="mo-cell mo56-cell" data-period="3000"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-launch"><span class="icon"><i></i></span><span class="sheet"></span></div>'
+        '</div></div><div class="mo-label mo56-label">起動</div></div>',
+
+        '<div class="mo-cell mo56-cell" data-period="3000"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-layout"></div>'
+        '</div></div><div class="mo-label mo56-label">レイアウト</div></div>',
+
+        '<div class="mo-cell mo56-cell" data-period="3000"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-blinds"><span class="slat" style="--d:0s"></span><span class="slat" style="--d:0.12s"></span><span class="slat" style="--d:0.24s"></span><span class="slat" style="--d:0.36s"></span><span class="slat" style="--d:0.48s"></span></div>'
+        '</div></div><div class="mo-label mo56-label">ブラインド</div></div>',
+
+        '<div class="mo-cell mo56-cell" data-period="3000"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-fan"><span class="card l"><b></b></span><span class="card m"><b></b></span><span class="card r"><b></b></span></div>'
+        '</div></div><div class="mo-label mo56-label">カード</div></div>',
+
+        '<div class="mo-cell mo56-cell" data-period="2500"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-cap"></div>'
+        '</div></div><div class="mo-label mo56-label">カプセル</div></div>',
+
+        '<div class="mo-cell mo56-cell" data-period="3000"><div class="mo-mount"><div class="mo56-center">'
+        '<div class="mo56-focus"><div class="letters"><span>A</span><span>B</span><span>C</span></div><span class="frame"></span></div>'
+        '</div></div><div class="mo-label mo56-label">フォーカス</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo56-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("56", "Clocks: 3000 / 3000 / 3000 / 3000 / 2500 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with app launch, layout switch, blinds, card fan &amp; focus frame",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Six grey motions — app icon launch, layout switch, shutter blinds, three-card fan, bouncing capsule, focus frame across A, B, C. Note: the layout-switch cell's inner details were not captured, so it is kept as a plain white card changing aspect.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
+def _sig_motions_28(tok):
+    css = MO_GRID_CSS + """
+  .mo28-stage { background-color: #FFFFFF; }
+  .mo28-cell { background-color: #EEEEEE; border-radius: 25px; }
+  .mo28-label { color: #666666; }
+  .mo28-center { position: absolute; inset: 0 0 28px 0; display: flex; align-items: center; justify-content: center; }
+  .mo28-cat { display: block; }
+  .mo28-bounce { transform-origin: 50% 100%; animation: mo28-bounce 2.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) 0s both; }
+  @keyframes mo28-bounce { 0%, 100% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-28px) scale(0.98, 1.04); } 48% { transform: translateY(0) scale(1.07, 0.9); } 62% { transform: translateY(-12px) scale(0.99, 1.02); } 78% { transform: translateY(0) scale(1, 1); } }
+  .mo28-flop { transform-origin: 50% 100%; animation: mo28-flop 2.8s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo28-flop { 0%, 100% { transform: rotate(0deg) scale(1, 1); } 25% { transform: rotate(-2deg) scale(1.04, 0.96); } 55%, 85% { transform: rotate(0deg) scale(1.02, 0.99); } }
+  .mo28-tail { transform-box: fill-box; transform-origin: top center; animation: mo28-tail 1.4s ease-in-out 0s infinite; }
+  @keyframes mo28-tail { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } }
+  .mo28-star { transform-box: fill-box; transform-origin: center; animation: mo28-twinkle 1.2s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo28-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: 0.85; } }
+  .mo28-starwrap { position: relative; width: 150px; height: 150px; }
+  .mo28-spark { position: absolute; width: 18px; height: 18px; animation: mo28-spark-pop 0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo28-spark-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .mo28-droop { transform-origin: 50% 100%; animation: mo28-droop 2.4s cubic-bezier(0.64, 0.08, 1, 0.97) 0s both; }
+  @keyframes mo28-droop { 0%, 100% { transform: translateY(0) rotate(0deg); } 40%, 70% { transform: translateY(6px) rotate(1.5deg); } }
+  .mo28-paws { display: flex; flex-direction: column; gap: 18px; }
+  .mo28-pawrow { display: flex; gap: 26px; }
+  .mo28-paw { width: 34px; height: 30px; animation: mo28-paw-pop 0.6s cubic-bezier(0.87, 0.05, 0.02, 0.97) var(--d, 0s) both; }
+  @keyframes mo28-paw-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+"""
+    cat_happy = (
+        '<svg class="mo28-cat" viewBox="0 0 120 120" width="150" height="150" style="display:block;overflow:visible;">'
+        '<path d="M92 104 Q112 100 108 78" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/>'
+        '<polygon points="24,44 32,18 48,40" fill="#808080"/>'
+        '<polygon points="96,44 88,18 72,40" fill="#808080"/>'
+        '<polygon points="30,38 34,26 42,36" fill="#E0E0E0"/>'
+        '<polygon points="90,38 86,26 78,36" fill="#E0E0E0"/>'
+        '<path d="M30 116 Q26 80 60 76 Q94 80 90 116 Z" fill="#8C8C8C"/>'
+        '<circle cx="60" cy="50" r="30" fill="#8C8C8C"/>'
+        '<path d="M42 50 Q48 42 54 50" fill="none" stroke="#555555" stroke-width="3" stroke-linecap="round"/>'
+        '<path d="M66 50 Q72 42 78 50" fill="none" stroke="#555555" stroke-width="3" stroke-linecap="round"/>'
+        '<polygon points="56,60 64,60 60,65" fill="#555555"/>'
+        '<path d="M60 65 Q55 70 50 66 M60 65 Q65 70 70 66" fill="none" stroke="#555555" stroke-width="2" stroke-linecap="round"/>'
+        '<path d="M28 56 L12 52 M28 62 L13 64 M92 56 L108 52 M92 62 L107 64" fill="none" stroke="#BFBFBF" stroke-width="1.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cat_flop = (
+        '<svg class="mo28-cat" viewBox="0 0 160 100" width="190" height="120" style="display:block;overflow:visible;">'
+        '<g class="mo28-tail"><path d="M132 78 Q152 76 150 58" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/></g>'
+        '<ellipse cx="84" cy="72" rx="52" ry="18" fill="#8C8C8C"/>'
+        '<polygon points="20,48 26,28 38,44" fill="#808080"/>'
+        '<polygon points="52,48 46,28 34,44" fill="#808080"/>'
+        '<circle cx="36" cy="62" r="22" fill="#8C8C8C"/>'
+        '<path d="M22 60 Q27 64 32 60" fill="none" stroke="#555555" stroke-width="2.5" stroke-linecap="round"/>'
+        '<path d="M40 60 Q45 64 50 60" fill="none" stroke="#555555" stroke-width="2.5" stroke-linecap="round"/>'
+        '<polygon points="33,68 39,68 36,72" fill="#555555"/>'
+        '<ellipse cx="70" cy="88" rx="10" ry="5" fill="#808080"/>'
+        '<ellipse cx="96" cy="88" rx="10" ry="5" fill="#808080"/>'
+        '<path d="M60 84 Q84 88 108 84" fill="none" stroke="#BFBFBF" stroke-width="2" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cat_star = (
+        '<svg class="mo28-cat" viewBox="0 0 120 120" width="150" height="150" style="display:block;overflow:visible;">'
+        '<path d="M92 104 Q112 100 108 78" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/>'
+        '<polygon points="24,44 32,18 48,40" fill="#808080"/>'
+        '<polygon points="96,44 88,18 72,40" fill="#808080"/>'
+        '<polygon points="30,38 34,26 42,36" fill="#E0E0E0"/>'
+        '<polygon points="90,38 86,26 78,36" fill="#E0E0E0"/>'
+        '<path d="M30 116 Q26 80 60 76 Q94 80 90 116 Z" fill="#8C8C8C"/>'
+        '<circle cx="60" cy="50" r="30" fill="#8C8C8C"/>'
+        '<polygon class="mo28-star" style="--d:0s" points="48,38 50.5,45.5 58,48 50.5,50.5 48,58 45.5,50.5 38,48 45.5,45.5" fill="#FFFFFF"/>'
+        '<polygon class="mo28-star" style="--d:0.2s" points="72,38 74.5,45.5 82,48 74.5,50.5 72,58 69.5,50.5 62,48 69.5,45.5" fill="#FFFFFF"/>'
+        '<polygon points="56,60 64,60 60,65" fill="#555555"/>'
+        '<path d="M60 65 Q55 70 50 66 M60 65 Q65 70 70 66" fill="none" stroke="#555555" stroke-width="2" stroke-linecap="round"/>'
+        '<path d="M28 56 L12 52 M28 62 L13 64 M92 56 L108 52 M92 62 L107 64" fill="none" stroke="#BFBFBF" stroke-width="1.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    cat_x = (
+        '<svg class="mo28-cat" viewBox="0 0 120 120" width="150" height="150" style="display:block;overflow:visible;">'
+        '<path d="M92 104 Q112 100 108 78" fill="none" stroke="#808080" stroke-width="7" stroke-linecap="round"/>'
+        '<polygon points="24,44 32,18 48,40" fill="#808080"/>'
+        '<polygon points="96,44 88,18 72,40" fill="#808080"/>'
+        '<polygon points="30,38 34,26 42,36" fill="#E0E0E0"/>'
+        '<polygon points="90,38 86,26 78,36" fill="#E0E0E0"/>'
+        '<path d="M30 116 Q26 80 60 76 Q94 80 90 116 Z" fill="#8C8C8C"/>'
+        '<circle cx="60" cy="50" r="30" fill="#8C8C8C"/>'
+        '<path d="M42 42 L54 54 M54 42 L42 54" fill="none" stroke="#555555" stroke-width="3.5" stroke-linecap="round"/>'
+        '<path d="M66 42 L78 54 M78 42 L66 54" fill="none" stroke="#555555" stroke-width="3.5" stroke-linecap="round"/>'
+        '<polygon points="56,60 64,60 60,65" fill="#555555"/>'
+        '<path d="M60 65 Q55 70 50 66 M60 65 Q65 70 70 66" fill="none" stroke="#555555" stroke-width="2" stroke-linecap="round"/>'
+        '<path d="M28 56 L12 52 M28 62 L13 64 M92 56 L108 52 M92 62 L107 64" fill="none" stroke="#BFBFBF" stroke-width="1.5" stroke-linecap="round"/>'
+        '</svg>'
+    )
+    paw = (
+        '<svg viewBox="-14 -14 28 26" width="34" height="30" style="display:block;">'
+        '<ellipse cx="0" cy="5" rx="9" ry="7" fill="#808080"/>'
+        '<circle cx="-8" cy="-5" r="3.5" fill="#808080"/>'
+        '<circle cx="0" cy="-8" r="3.5" fill="#808080"/>'
+        '<circle cx="8" cy="-5" r="3.5" fill="#808080"/>'
+        '</svg>'
+    )
+    spark = (
+        '<svg viewBox="0 0 18 18" width="18" height="18" style="display:block;">'
+        '<polygon points="9,0 11,7 18,9 11,11 9,18 7,11 0,9 7,7" fill="#808080"/>'
+        '</svg>'
+    )
+    cells = [
+        '<div class="mo-cell mo28-cell" data-period="2600"><div class="mo-mount"><div class="mo28-center">'
+        '<div class="mo28-bounce">' + cat_happy + '</div>'
+        '</div></div><div class="mo-label mo28-label">ピョンピョン</div></div>',
+
+        '<div class="mo-cell mo28-cell" data-period="3200"><div class="mo-mount"><div class="mo28-center">'
+        '<div class="mo28-flop">' + cat_flop + '</div>'
+        '</div></div><div class="mo-label mo28-label">だらん</div></div>',
+
+        '<div class="mo-cell mo28-cell" data-period="2800"><div class="mo-mount"><div class="mo28-center">'
+        '<div class="mo28-starwrap">' + cat_star
+        + '<span class="mo28-spark" style="left:2px; top:8px; --d:0.4s">' + spark + '</span>'
+        + '<span class="mo28-spark" style="right:2px; top:26px; --d:0.7s">' + spark + '</span></div>'
+        '</div></div><div class="mo-label mo28-label">キラキラ</div></div>',
+
+        '<div class="mo-cell mo28-cell" data-period="2800"><div class="mo-mount"><div class="mo28-center">'
+        '<div class="mo28-droop">' + cat_x + '</div>'
+        '</div></div><div class="mo-label mo28-label">がっかり</div></div>',
+
+        '<div class="mo-cell mo28-cell" data-period="3000"><div class="mo-mount"><div class="mo28-center">'
+        '<div class="mo28-paws">'
+        '<div class="mo28-pawrow"><span class="mo28-paw" style="--d:0s">' + paw + '</span><span class="mo28-paw" style="--d:0.25s">' + paw + '</span><span class="mo28-paw" style="--d:0.5s">' + paw + '</span></div>'
+        '<div class="mo28-pawrow"><span class="mo28-paw" style="--d:0.9s">' + paw + '</span><span class="mo28-paw" style="--d:1.15s">' + paw + '</span><span class="mo28-paw" style="--d:1.4s">' + paw + '</span></div>'
+        '</div>'
+        '</div></div><div class="mo-label mo28-label">足跡</div></div>',
+    ]
+    stage = (
+        '<div class="mo-viewport"><div class="mo-stage-640 mo28-stage">'
+        '<div class="mo-grid-2x3">' + "".join(cells) + '</div>'
+        '</div></div>'
+        + _mo_stage_footer("28", "Clocks: 2600 / 3200 / 2800 / 2800 / 3000 ms")
+    )
+    return _sig_section(
+        "grey 640×640 stage with five hand-drawn cats — bounce, flop, star eyes, × eyes, paw prints",
+        "Interpretation from watching the live page-4 card: timings are eye estimates, not the author's code. Five grey hand-drawn cats — happy bounce, relaxed flop, sparkling star eyes, disappointed × eyes, paw prints appearing in two rows.",
+        "<style>" + css + "</style>\n" + stage + "\n" + MO_REPLAY_SCRIPT,
+        tok, grid=True)
+
+
 def _rs_controls(tok, inner):
     """Controls column under a returnsgd physics toy: parameter rows,
     action buttons, status line, and the teaching note. Styled from the
@@ -8226,6 +10033,26 @@ SIGNATURES = {
     "yu1dot-motions-25": _sig_motions_25,
     "yu1dot-motions-43": _sig_motions_43,
     "yu1dot-motions-47": _sig_motions_47,
+    "yu1dot-motions-48": _sig_motions_48,
+    "yu1dot-motions-45": _sig_motions_45,
+    "yu1dot-motions-44": _sig_motions_44,
+    "yu1dot-motions-52": _sig_motions_52,
+    "yu1dot-motions-62": _sig_motions_62,
+    "yu1dot-motions-63": _sig_motions_63,
+    "yu1dot-motions-64": _sig_motions_64,
+    "yu1dot-motions-65": _sig_motions_65,
+    "yu1dot-motions-67": _sig_motions_67,
+    "yu1dot-motions-68": _sig_motions_68,
+    "yu1dot-motions-69": _sig_motions_69,
+    "yu1dot-motions-76": _sig_motions_76,
+    "yu1dot-motions-60": _sig_motions_60,
+    "yu1dot-motions-59": _sig_motions_59,
+    "yu1dot-motions-58": _sig_motions_58,
+    "yu1dot-motions-57": _sig_motions_57,
+    "yu1dot-motions-55": _sig_motions_55,
+    "yu1dot-motions-53": _sig_motions_53,
+    "yu1dot-motions-56": _sig_motions_56,
+    "yu1dot-motions-28": _sig_motions_28,
     "returnsgd-liquid-fusion": _sig_returnsgd_liquid,
     "returnsgd-rubber-slider": _sig_returnsgd_rubber,
     "returnsgd-magnetic-button": _sig_returnsgd_magnetic,
