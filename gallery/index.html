@@ -510,10 +510,10 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 @keyframes mini-squash { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.12, .72); } 70% { transform: scale(.96, 1.06); } }
 
 .mini-catchar { transform-origin: 50% 100%; animation: mini-squash 1.7s ease-in-out infinite; }
-.mini-catchar::before { content: ""; position: absolute; left: 6px; top: 8px; width: 22px; height: 20px; background: #9E8567; border-radius: 8px 8px 10px 10px; }
-.mini-catchar::after { content: ""; position: absolute; left: 10px; top: 5px; width: 5px; height: 5px; background: #9E8567; transform: rotate(45deg); box-shadow: 9px 0 0 #9E8567; }
+.mini-catchar::before { content: ""; position: absolute; left: 6px; top: 8px; width: 22px; height: 20px; background: #9D8770; border-radius: 8px 8px 10px 10px; }
+.mini-catchar::after { content: ""; position: absolute; left: 10px; top: 5px; width: 5px; height: 5px; background: #9D8770; transform: rotate(45deg); box-shadow: 9px 0 0 #9D8770; }
 
-.mini-trans::before, .mini-trans::after { content: ""; position: absolute; inset: 5px; background: #2E4EEF; }
+.mini-trans::before, .mini-trans::after { content: ""; position: absolute; inset: 5px; background: #2E4CE2; }
 .mini-trans::before { border-radius: 3px; animation: mini-fadeout 2.2s ease-in-out infinite alternate; }
 .mini-trans::after { border-radius: 50%; animation: mini-fadein 2.2s ease-in-out infinite alternate; }
 @keyframes mini-fadeout { from { opacity: 1; } to { opacity: 0; } }
@@ -852,10 +852,10 @@ const STYLES = [
   { slug: "guanmo-ui-moments-05", group: "Elastic", name: "UI Moments 05", tier: "A", kind: "motion · 36 cells", mood: "monochrome black, gravity and light", stops: ["#000000", "#555555", "#FFFFFF"] },
   { slug: "yu1dot-elastic-ui", group: "Motion", name: "Elastic UI", tier: "S", kind: "motion · 8 parts", mood: "white and black, toy-like elastic controls", stops: ["#FFFFFF", "#F3F3F3", "#111111"] },
   { slug: "yu1dot-like-button", group: "Motion", name: "Like Button", tier: "A", kind: "motion", mood: "bright yellow, six thumbs-up buttons", stops: ["#FEDC01", "#FFFFFF", "#DC2D44"] },
-  { slug: "yu1dot-moving-ui", group: "Motion", name: "Moving UI", tier: "A", kind: "motion", mood: "grey settings panel, gentle motion", stops: ["#FFFFFF", "#F3F3F3", "#111111"] },
-  { slug: "yu1dot-ultra-css-animation", group: "Motion", name: "Ultra CSS Animation", tier: "B", kind: "tool", mood: "code left, live preview, timeline", stops: ["#FFFFFF", "#F3F3F3", "#111111"] },
-  { slug: "yu1dot-character-ui", group: "Motion", name: "Character UI", tier: "A", kind: "motion", mood: "warm brown, chibi girl and cat in the controls", stops: ["#FFFFFF", "#F3F3F3", "#9E8567"] },
-  { slug: "yu1dot-ui-transitions", group: "Motion", name: "UI Transitions", tier: "A", kind: "motion", mood: "blue monochrome, one icon morphing", stops: ["#FFFFFF", "#2E4EEF", "#111111"] },
+  { slug: "yu1dot-moving-ui", group: "Motion", name: "Moving UI", tier: "A", kind: "motion", mood: "grey deck reader, gentle motion", stops: ["#FFFFFF", "#C5C5C5", "#5B5B5B"] },
+  { slug: "yu1dot-ultra-css-animation", group: "Motion", name: "Ultra CSS Animation", tier: "B", kind: "tool", mood: "layer tree left, live preview, timeline", stops: ["#FFFFFF", "#F3F3F3", "#111111"] },
+  { slug: "yu1dot-character-ui", group: "Motion", name: "Character UI", tier: "A", kind: "motion", mood: "warm brown, chibi girl and cat in the controls", stops: ["#FFFFFF", "#F3F3F3", "#9D8770"] },
+  { slug: "yu1dot-ui-transitions", group: "Motion", name: "UI Transitions", tier: "A", kind: "motion", mood: "blue monochrome, one icon morphing", stops: ["#FFFFFF", "#2E4CE2", "#111111"] },
   { slug: "yu1dot-expressive-ui", group: "Motion", name: "Expressive UI", tier: "A", kind: "motion", mood: "black and white icons, one pink heart", stops: ["#FFFFFF", "#F3F3F3", "#F5467D"] },
   { slug: "yu1dot-press-mechanisms", group: "Motion", name: "Press Mechanisms", tier: "A", kind: "motion", mood: "every press does something fun", stops: ["#FFFFFF", "#F3F3F3", "#111111"] },
   { slug: "yu1dot-keyframes", group: "Motion", name: "Keyframes", tier: "B", kind: "technique", mood: "light grey, four keyframe timing layouts", stops: ["#EEEEEE", "#FAFAFA", "#111111"] },

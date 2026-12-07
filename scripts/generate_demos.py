@@ -560,7 +560,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .pill {{ padding: 6px 14px; border-radius: {pill_radius}; font-size: 13px; font-weight: 600; background: {card}; color: {text_on_card}; border: 1px solid {faint}; }}
   .pill.accent {{ background: {accent}; color: {text_on_accent}; border-color: {accent}; }}
   .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: {gap}; }}
-  .card {{ background: {card}; color: {text_on_card}; border-radius: {card_radius}; padding: {card_padding}; }}
+  .card {{ background: {card}; color: {text_on_card}; border-radius: {card_radius}; padding: {card_padding}; }}{chassis_boundary}
   .card h3 {{ margin: 0 0 8px; font-size: 17px; }}
   .card p {{ margin: 0 0 16px; font-size: {label_size}; color: {dim}; }}
   .card .btn {{ padding: 8px 16px; font-size: 14px; }}
@@ -846,272 +846,6 @@ def _sig_like_button(tok):
 """).substitute(title="the like button, as a poster",
                 note="The post is a poster: yellow field, code window, six coloured thumbs, mascot. Press a thumb to like it.",
                 dim=tok["dim"], inner=inner)
-
-def _sig_press_mechanisms(tok):
-    # All twelve controls from the post (DESIGN.md section 3): counter,
-    # follow, tab, D-pad, Menu, Select box, Pagination, Back/Forward,
-    # View Format, Toggle Switch, Hover Card, Search Box. Every press
-    # has a spring settle on release. The menu's delete row is the one
-    # red in the whole set; #B20217 was measured from the video frame
-    # (median #AF0218, mean #B20417). The search box has no magnifier
-    # icon in the frames, despite the first draft of the DESIGN.md
-    # saying otherwise. The video cycles through groups of four
-    # controls, so every 2.4s the next group pulses once.
-    el = tok["element"]
-    bg = tok["bg"]
-    faint = tok["faint"]
-    dim = tok["dim"]
-    red = "#B20217"  # measured from the video frame (median #AF0218)
-    inner = Template("""<style>
-.sig-press { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
-.sig-press .sig-cell { text-align: center; font-size: 13px; color: $dim; }
-.sig-press .sig-cell > div { margin-top: 8px; }
-.sig-count-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: $el; color: $bg; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-count-btn:active { transition-duration: .15s; transform: scale(0.85); }
-.sig-count-num { display: inline-block; min-width: 32px; font-size: 20px; font-weight: 700; color: $el; }
-.sig-follow { position: relative; overflow: hidden; padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-follow-wipe { position: absolute; inset: 0; display: grid; place-items: center; background: $el; color: $bg; transform: translateX(-101%); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-follow.on .sig-follow-wipe { transform: translateX(0); }
-.sig-follow:active { transition-duration: .15s; transform: scale(0.92); }
-.sig-tab { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
-.sig-tab button { position: relative; z-index: 1; width: 56px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; transition: color .25s ease-out; }
-.sig-tab button.is-active { color: $bg; }
-.sig-tab-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 56px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-press .sig-cell { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; }
-.sig-press .sig-cell:nth-child(3n+1) { animation-delay: 0s; }
-.sig-press .sig-cell:nth-child(3n+2) { animation-delay: 0.2s; }
-.sig-press .sig-cell:nth-child(3n) { animation-delay: 0.4s; }
-.sig-press .sig-cell.sig-group-on { animation: sig-group-pulse .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-@keyframes sig-group-pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
-.sig-dpad { position: relative; display: inline-grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: 4px; }
-.sig-dpad button { border: none; border-radius: 10px; background: $el; color: $bg; font-size: 16px; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-dpad button:active { transition-duration: .15s; transform: scale(0.85); }
-.sig-dpad [data-dir="up"] { grid-area: 1 / 2; }
-.sig-dpad [data-dir="left"] { grid-area: 2 / 1; }
-.sig-dpad [data-dir="down"] { grid-area: 3 / 2; }
-.sig-dpad [data-dir="right"] { grid-area: 2 / 3; }
-.sig-pop-wrap { position: relative; display: inline-block; }
-.sig-menu-btn { width: 44px; height: 44px; border-radius: 50%; border: none; background: $el; color: $bg; font-size: 20px; font-weight: 700; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-menu-btn:active { transition-duration: .15s; transform: scale(0.88); }
-.sig-pop { position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%) scale(0.9); transform-origin: top center; min-width: 128px; background: $card; border-radius: 12px; box-shadow: 0 4px 18px rgba(0,0,0,.18); padding: 6px; opacity: 0; pointer-events: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97), opacity .2s; z-index: 5; text-align: left; }
-.sig-pop.open { transform: translateX(-50%) scale(1); opacity: 1; pointer-events: auto; }
-.sig-pop button { display: block; width: 100%; border: none; background: transparent; color: $el; font-size: 14px; text-align: left; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
-.sig-pop button:hover { background: $faint; }
-.sig-pop button.sig-del { color: $red; }
-.sig-select-btn { padding: 10px 16px; border-radius: 9999px; border: 1px solid $faint; background: $card; color: $el; font-weight: 700; cursor: pointer; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-select-btn:active { transition-duration: .15s; transform: scale(0.94); }
-.sig-pages { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
-.sig-pages button { position: relative; z-index: 1; width: 36px; border: none; background: transparent; padding: 8px 0; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; transition: color .25s ease-out; }
-.sig-pages button.is-active { color: $bg; }
-.sig-page-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 36px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-/* Back / Forward: two light-grey rounded rectangles, long black arrows;
-   the pressed side darkens briefly and springs back. */
-.sig-nav { display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; gap: 4px; }
-.sig-nav button { border: none; background: $card; color: $el; width: 64px; height: 36px; border-radius: 9999px; font-size: 18px; cursor: pointer; transition: background .2s, transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-nav button.pressed { background: $el; color: $bg; transition-duration: .15s; transform: scale(0.94); }
-/* View format: white pill; grid = 2x2 black squares + カラム, list =
-   three thick black bars + リスト; press swaps icon and label together. */
-.sig-view { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 9999px; border: none; background: $card; color: $el; font-weight: 700; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.12); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-view:active { transition-duration: .15s; transform: scale(0.94); }
-.sig-view-grid { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
-.sig-view-grid i { width: 9px; height: 9px; background: $el; border-radius: 2px; }
-.sig-view-list { display: none; flex-direction: column; gap: 3px; }
-.sig-view-list i { display: block; width: 21px; height: 4px; background: $el; border-radius: 2px; }
-.sig-view.list .sig-view-grid { display: none; }
-.sig-view.list .sig-view-list { display: flex; }
-/* Toggle switch: two toggles side by side, one OFF, one ON, with clear state labels. */
-.sig-toggles { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
-.sig-toggle-pair { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.sig-toggle-state { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: $dim; line-height: 1; }
-.sig-toggle { position: relative; width: 52px; height: 30px; border: none; border-radius: 9999px; background: $faint; cursor: pointer; padding: 0; }
-.sig-toggle.on { background: $el; }
-.sig-toggle-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-toggle.on .sig-toggle-knob { transform: translateX(22px); }
-/* Hover card: white pill link on top, grey pill button below; hover lifts. */
-.sig-hover { display: inline-flex; flex-direction: column; gap: 8px; align-items: center; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-hover:hover { transform: translateY(-3px); }
-.sig-hover-url { display: inline-flex; align-items: center; gap: 6px; background: $card; color: $el; padding: 8px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
-.sig-hover-url svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
-.sig-hover-btn { background: $faint; color: $el; padding: 8px 16px; border-radius: 9999px; font-size: 13px; font-weight: 700; }
-/* Search box: wide pill, thick black outline, grey placeholder, centred.
-   No magnifier icon: the frames show none. */
-.sig-search { width: 200px; padding: 10px 18px; border-radius: 9999px; border: 2px solid $el; background: $card; color: $el; font-size: 14px; text-align: center; outline: none; }
-.sig-search::placeholder { color: $dim; }
-.sig-search:focus { box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
-</style>
-<div class="sig-press">
-  <div class="sig-cell">Counter
-    <div>
-      <button class="sig-count-btn" type="button" data-d="-1">−</button>
-      <span class="sig-count-num" id="sig-count">0</span>
-      <button class="sig-count-btn" type="button" data-d="1">+</button>
-    </div>
-  </div>
-  <div class="sig-cell">Follow
-    <div><button class="sig-follow" type="button" id="sig-follow">+ フォロー<span class="sig-follow-wipe">✓ フォロー中</span></button></div>
-  </div>
-  <div class="sig-cell">Tab
-    <div><span class="sig-tab"><span class="sig-tab-pill" id="sig-tab-pill"></span><button class="is-active" type="button" data-tab="0">A</button><button type="button" data-tab="1">B</button></span></div>
-  </div>
-  <div class="sig-cell">D-pad
-    <div><span class="sig-dpad">
-      <button type="button" data-dir="up" aria-label="Up">↑</button>
-      <button type="button" data-dir="left" aria-label="Left">←</button>
-      <button type="button" data-dir="down" aria-label="Down">↓</button>
-      <button type="button" data-dir="right" aria-label="Right">→</button>
-    </span></div>
-  </div>
-  <div class="sig-cell">Menu
-    <div><span class="sig-pop-wrap">
-      <button class="sig-menu-btn" type="button" id="sig-menu-btn" aria-label="Menu" aria-expanded="false">…</button>
-      <span class="sig-pop" id="sig-menu-pop">
-        <button type="button" data-menu="edit">編集</button>
-        <button type="button" data-menu="delete" class="sig-del">消去</button>
-        <button type="button" data-menu="close" aria-label="Close">✕</button>
-      </span>
-    </span></div>
-  </div>
-  <div class="sig-cell">Select box
-    <div><span class="sig-pop-wrap">
-      <button class="sig-select-btn" type="button" id="sig-select-btn">カテゴリ1 ▾</button>
-      <span class="sig-pop" id="sig-select-pop">
-        <button type="button" data-cat="カテゴリ1">カテゴリ1</button>
-        <button type="button" data-cat="カテゴリ2">カテゴリ2</button>
-        <button type="button" data-cat="カテゴリ3">カテゴリ3</button>
-      </span>
-    </span></div>
-  </div>
-  <div class="sig-cell">Pagination
-    <div><span class="sig-pages"><span class="sig-page-pill" id="sig-page-pill"></span><button class="is-active" type="button" data-page="0">1</button><button type="button" data-page="1">2</button><button type="button" data-page="2">3</button><button type="button" data-page="3">4</button></span></div>
-  </div>
-  <div class="sig-cell">Back / Forward
-    <div><span class="sig-nav"><button type="button" data-nav="back" aria-label="Back">←</button><button type="button" data-nav="fwd" aria-label="Forward">→</button></span></div>
-  </div>
-  <div class="sig-cell">View format
-    <div><button class="sig-view" type="button" id="sig-view" aria-label="Toggle view format"><span class="sig-view-icon sig-view-grid"><i></i><i></i><i></i><i></i></span><span class="sig-view-icon sig-view-list"><i></i><i></i><i></i></span><span class="sig-view-label">カラム</span></button></div>
-  </div>
-  <div class="sig-cell">Toggle switch
-    <div>
-      <div class="sig-toggles">
-        <div class="sig-toggle-pair">
-          <button class="sig-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle off"><span class="sig-toggle-knob"></span></button>
-          <span class="sig-toggle-state">OFF</span>
-        </div>
-        <div class="sig-toggle-pair">
-          <button class="sig-toggle on" type="button" role="switch" aria-checked="true" aria-label="Toggle on"><span class="sig-toggle-knob"></span></button>
-          <span class="sig-toggle-state">ON</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="sig-cell">Hover card
-    <div><a class="sig-hover" href="https://yui540.com" target="_blank" rel="noopener"><span class="sig-hover-url"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 1 0-4.2-4.2l-1 1M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 1 0 4.2 4.2l1-1"/></svg>https://yui540.com</span><span class="sig-hover-btn">ポートフォリオ</span></a></div>
-  </div>
-  <div class="sig-cell">Search box
-    <div><input class="sig-search" type="text" placeholder="キーワード" aria-label="Search"></div>
-  </div>
-</div>
-<p style="font-size: 13px; color: $dim; margin: 16px 0 0;">All twelve controls from the post. The menu's delete row is the only red in the set; its hex #B20217 was measured from the video frame (median #AF0218, mean #B20417). The search box has no magnifier icon — the frames show none. The video cycles through groups of four controls, so every 2.4s the next group pulses.</p>
-<script>
-(function () {
-  var n = 0;
-  document.querySelectorAll('.sig-count-btn').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      n = Math.max(0, Math.min(2, n + parseInt(b.getAttribute('data-d'), 10)));
-      document.getElementById('sig-count').textContent = n;
-    });
-  });
-  var f = document.getElementById('sig-follow');
-  f.addEventListener('pointerdown', function () {
-    // Follow wipe, as read off the frames: a black pill slides in
-    // left to right over the button instead of a fade.
-    f.classList.toggle('on');
-  });
-  var pill = document.getElementById('sig-tab-pill');
-  var tabBtns = document.querySelectorAll('[data-tab]');
-  tabBtns.forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      pill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-tab'), 10) * 56) + 'px)';
-      tabBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
-    });
-  });
-  var menuBtn = document.getElementById('sig-menu-btn');
-  var menuPop = document.getElementById('sig-menu-pop');
-  menuBtn.addEventListener('pointerdown', function (e) {
-    e.stopPropagation();
-    var open = menuPop.classList.toggle('open');
-    menuBtn.setAttribute('aria-expanded', String(open));
-  });
-  menuPop.querySelectorAll('[data-menu]').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      menuPop.classList.remove('open');
-      menuBtn.setAttribute('aria-expanded', 'false');
-    });
-  });
-  var selBtn = document.getElementById('sig-select-btn');
-  var selPop = document.getElementById('sig-select-pop');
-  selBtn.addEventListener('pointerdown', function (e) {
-    e.stopPropagation();
-    selPop.classList.toggle('open');
-  });
-  selPop.querySelectorAll('[data-cat]').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      selBtn.textContent = b.getAttribute('data-cat') + ' ▾';
-      selPop.classList.remove('open');
-    });
-  });
-  document.addEventListener('pointerdown', function () {
-    menuPop.classList.remove('open');
-    selPop.classList.remove('open');
-  });
-  var pagePill = document.getElementById('sig-page-pill');
-  var pageBtns = document.querySelectorAll('[data-page]');
-  pageBtns.forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      pagePill.style.transform = 'translateX(' + (parseInt(b.getAttribute('data-page'), 10) * 36) + 'px)';
-      pageBtns.forEach(function (x) { x.classList.toggle('is-active', x === b); });
-    });
-  });
-  document.querySelectorAll('[data-nav]').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      b.classList.add('pressed');
-      setTimeout(function () { b.classList.remove('pressed'); }, 350);
-    });
-  });
-  var viewBtn = document.getElementById('sig-view');
-  viewBtn.addEventListener('pointerdown', function () {
-    var list = viewBtn.classList.toggle('list');
-    viewBtn.querySelector('.sig-view-label').textContent = list ? 'リスト' : 'カラム';
-  });
-  document.querySelectorAll('.sig-toggle').forEach(function (t) {
-    t.addEventListener('pointerdown', function () {
-      var on = t.classList.toggle('on');
-      t.setAttribute('aria-checked', String(on));
-      var pair = t.closest('.sig-toggle-pair');
-      var lbl = pair && pair.querySelector('.sig-toggle-state');
-      if (lbl) lbl.textContent = on ? 'ON' : 'OFF';
-    });
-  });
-  // The video cycles through groups of four controls: every 2.4s the
-  // next group pulses once. Paused under reduced motion.
-  var pressCells = Array.from(document.querySelectorAll('.sig-press .sig-cell'));
-  var pressGroup = 0;
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    setInterval(function () {
-      pressCells.forEach(function (c) { c.classList.remove('sig-group-on'); });
-      pressCells.slice(pressGroup * 4, pressGroup * 4 + 4).forEach(function (c) {
-        void c.offsetWidth;
-        c.classList.add('sig-group-on');
-      });
-      pressGroup = (pressGroup + 1) % 3;
-    }, 2400);
-  }
-})();
-</script>""").substitute(el=el, bg=bg, faint=faint, dim=dim, red=red, card=tok["card"])
-    return _sig_wrap(
-        "press, and something happens",
-        "Counter, follow, tab, D-pad, menu, select box, pagination, back/forward, view format, toggle switch, hover card, and search box from the post: one press, one change, squash on press with a spring settle on release.",
-        inner, tok, grid=True)
 
 def _sig_gm_wrap(title, note, inner, tok):
     """Guanmo signature section: a grid of 220px stages with captions."""
@@ -3566,83 +3300,6 @@ document.querySelectorAll('.sig-kf .sig-track').forEach(function (t) {
         inner, tok)
 
 
-def _sig_ultra(tok):
-    el = tok["element"]
-    faint = tok["faint"]
-    dim = tok["dim"]
-    card = tok["card"]
-    inner = Template("""<style>
-.sig-editor { display: flex; border: 1px solid $faint; border-radius: 12px; overflow: hidden; }
-.sig-code { flex: 1; background: $card; color: $el; font-family: ui-monospace, monospace; font-size: 13px; padding: 16px; margin: 0; white-space: pre-wrap; }
-.sig-stage { flex: 1; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 180px; cursor: pointer; }
-.sig-logo { font-size: 56px; font-weight: 900; color: $el; line-height: 1; transform-origin: bottom center; animation: sig-squash 1.2s ease-in-out infinite; }
-.sig-logo-sub { font-size: 14px; color: $dim; margin-top: 6px; }
-@keyframes sig-squash { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.15, 0.85); } 55% { transform: scale(0.95, 1.1); } 75% { transform: scale(1.05, 0.95); } }
-.sig-timeline { position: relative; height: 32px; background: $card; border: 1px solid $faint; border-top: none; border-radius: 0 0 12px 12px; overflow: hidden; }
-.sig-timeline .sig-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: $el; animation: sig-play 2.4s linear infinite; }
-@keyframes sig-play { from { left: 0; } to { left: 100%; } }
-.sig-timeline .sig-mark { position: absolute; top: 4px; font-size: 11px; color: $dim; }
-</style>
-<div class="sig-editor">
-  <pre class="sig-code">.logo {
-  animation: bounce
-    1.2s ease-in-out infinite;
-}
-@keyframes bounce {
-  30% { transform: scale(1.15, 0.85); }
-  55% { transform: scale(0.95, 1.1); }
-}</pre>
-  <div class="sig-stage"><div class="sig-logo">m</div><div class="sig-logo-sub">comimi</div></div>
-</div>
-<div class="sig-timeline"><span class="sig-mark" style="left: 8px;">0%</span><span class="sig-mark" style="left: 50%;">50%</span><span class="sig-mark" style="right: 8px;">100%</span><div class="sig-playhead"></div></div>
-<p style="font-size: 13px; color: $dim; margin: 12px 0 0;">The tool's layout: code on the left, one bare white preview stage in the centre, a timeline at the bottom. The bunny logo squashes, springs up, and settles with one small overshoot. Press the stage to squash it again.</p>
-<script>
-document.querySelector('.sig-stage').addEventListener('pointerdown', function () {
-  var logo = document.querySelector('.sig-logo');
-  logo.style.animation = 'none';
-  void logo.offsetWidth;
-  logo.style.animation = '';
-});
-</script>""").substitute(el=el, faint=faint, dim=dim, card=card)
-    return _sig_wrap(
-        "the Ultra CSS Animation editor, in miniature",
-        "Code pane left, live preview centre with the bouncing comimi logo, timeline at the bottom — the layout of the author's tool.",
-        inner, tok)
-
-
-def _sig_ui_transitions(tok):
-    blue = tok["colors"].get("accent-blue", tok["accent"])
-    el = tok["element"]
-    dim = tok["dim"]
-    inner = Template("""<style>
-.sig-morph { width: 64px; height: 64px; border-radius: 50%; border: none; background: $blue; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-morph:active { transform: scale(0.9); }
-</style>
-<div style="text-align: center;">
-  <button class="sig-morph" type="button" id="sig-morph" aria-label="Menu button">•</button>
-  <p style="font-size: 13px; color: $dim;">Menu button: one dot becomes an X, then three dots. Click to morph — the shape changes, it never swaps.</p>
-</div>
-<script>
-(function () {
-  var states = ['•', '✕', '•••'];
-  var i = 0;
-  var morphBtn = document.getElementById('sig-morph');
-  morphBtn.addEventListener('pointerdown', function () {
-    i = (i + 1) % states.length;
-    this.textContent = states[i];
-  });
-  // Finding 3: auto-play the morph cycle on load, staggered like his
-  // timelines; pressing replays it from the current state.
-  setTimeout(function () { i = 1; morphBtn.textContent = states[1]; }, 400);
-  setTimeout(function () { i = 2; morphBtn.textContent = states[2]; }, 1100);
-})();
-</script>""").substitute(blue=blue, dim=dim)
-    return _sig_wrap(
-        "one icon morphing into another",
-        "Morph, do not swap: the old state and the new state are the same shape, mid-change.",
-        inner, tok)
-
-
 def _sig_expressive_ui(tok):
     # Ported from the author's own code: yui540/css-animations,
     # 2026-06-07/tips-2.html (いいねアニメーション2, MIT). Same motion
@@ -3705,106 +3362,6 @@ def _sig_expressive_ui(tok):
     return _sig_wrap(
         "feelings as motion",
         "Love is a heart filling and small hearts floating up — one motion per feeling, pink for love only.",
-        inner, tok)
-
-
-def _sig_moving_ui(tok):
-    el = tok["element"]
-    faint = tok["faint"]
-    dim = tok["dim"]
-    inner = Template("""<style>
-.sig-panel { max-width: 420px; margin: 0 auto; text-align: left; }
-.sig-panel .sig-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid $faint; animation: sig-row-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-panel .sig-row:nth-child(3) { animation-delay: .6s; }
-.sig-panel .sig-row:nth-child(4) { animation-delay: .8s; }
-.sig-panel .sig-row:nth-child(5) { animation-delay: 1s; }
-@keyframes sig-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.sig-panel .sig-title { font-weight: 700; color: $el; padding: 4px 4px 12px; animation: sig-row-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; animation-delay: .4s; }
-.sig-panel .sig-bunny { font-size: 13px; color: $dim; padding: 0 4px 8px; animation: sig-load 2.4s ease-out both; }
-@keyframes sig-load { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
-.sig-panel select { border: 1px solid $faint; border-radius: 8px; padding: 6px 8px; background: transparent; color: $el; font: inherit; }
-.sig-panel input[type="range"] { width: 140px; accent-color: $el; }
-.sig-panel .sig-action { display: block; margin: 16px auto 0; padding: 12px 28px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; }
-.sig-panel .sig-action:active { transform: scale(0.95); }
-</style>
-<div class="sig-panel">
-  <div class="sig-bunny">🐰 読み込み中…</div>
-  <div class="sig-title">モノクロ世界にようこそ</div>
-  <div class="sig-row"><span>言語</span><select><option>日本語</option><option>English</option></select></div>
-  <div class="sig-row"><span>表示あり</span><span>ON</span></div>
-  <div class="sig-row"><span>自動再生の秒数</span><span><input type="range" min="1" max="30" value="10"> 10秒</span></div>
-  <button class="sig-action" type="button">自動再生を開始</button>
-</div>
-<script>
-document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown', function () {
-  document.querySelectorAll('.sig-panel .sig-row, .sig-panel .sig-title, .sig-panel .sig-bunny').forEach(function (el) {
-    el.style.animation = 'none';
-    void el.offsetWidth;
-    el.style.animation = '';
-  });
-});
-</script>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"])
-    return _sig_wrap(
-        "a settings panel that moves just the right amount",
-        "Rows slide in one by one, the bunny handles loading, and exactly one black pill sits at the bottom.",
-        inner, tok)
-
-
-def _sig_character_ui(tok):
-    brown = tok["colors"].get("character-brown", tok["accent"])
-    el = tok["element"]
-    faint = tok["faint"]
-    dim = tok["dim"]
-    inner = Template("""<style>
-.sig-progress { position: relative; height: 12px; border-radius: 9999px; background: $faint; margin: 40px 8px 8px; }
-.sig-progress .sig-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: $brown; transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-progress .sig-cat { position: absolute; left: 0%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; line-height: 1; transition: left .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-bubble { text-align: center; font-size: 14px; color: $el; margin: 8px 0 16px; }
-.sig-stamp-btn { display: block; margin: 0 auto; padding: 10px 20px; border-radius: 9999px; border: none; background: $el; color: $bg; font-weight: 700; cursor: pointer; }
-.sig-stamp-btn:active { transform: scale(0.92); }
-.sig-stamp { text-align: center; font-size: 44px; margin-top: 12px; opacity: 0; transform-origin: center; }
-.sig-stamp.show { opacity: 1; animation: sig-stamp-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-@keyframes sig-stamp-in { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.sig-stamp-word { text-align: center; font-size: 13px; color: $dim; }
-</style>
-<div>
-  <div class="sig-progress"><div class="sig-fill" id="sig-prog-fill"></div><span class="sig-cat" id="sig-prog-cat">🐱</span></div>
-  <div class="sig-bubble" id="sig-prog-bubble">読み込み中…</div>
-  <div style="text-align: center;"><button class="sig-stamp-btn" type="button" id="sig-prog-next">進む</button></div>
-  <div style="text-align: center; margin-top: 20px;"><button class="sig-stamp-btn" type="button" id="sig-stamp-btn">スタンプ</button></div>
-  <div class="sig-stamp" id="sig-stamp">🐱</div>
-  <div class="sig-stamp-word" id="sig-stamp-word"></div>
-</div>
-<script>
-(function () {
-  var p = 0;
-  var fill = document.getElementById('sig-prog-fill');
-  var cat = document.getElementById('sig-prog-cat');
-  var bubble = document.getElementById('sig-prog-bubble');
-  document.getElementById('sig-prog-next').addEventListener('pointerdown', function () {
-    p = Math.min(100, p + 25);
-    fill.style.transform = 'scaleX(' + (p / 100) + ')';
-    cat.style.left = p + '%';
-    bubble.textContent = p >= 100 ? 'できた！' : '読み込み中… ' + p + '%';
-  });
-  document.getElementById('sig-stamp-btn').addEventListener('pointerdown', function () {
-    var s = document.getElementById('sig-stamp');
-    s.classList.remove('show');
-    void s.offsetWidth;
-    s.classList.add('show');
-    document.getElementById('sig-stamp-word').textContent = 'だら〜ん';
-  });
-  // Finding 3: auto-play on load, staggered like his timelines —
-  // the cat walks the track by itself, the stamp lands at 1.1s.
-  [400, 700, 1000, 1100].forEach(function (ms) {
-    setTimeout(function () { document.getElementById('sig-prog-next').dispatchEvent(new Event('pointerdown')); }, ms);
-  });
-  setTimeout(function () { document.getElementById('sig-stamp-btn').dispatchEvent(new Event('pointerdown')); }, 1100);
-})();
-</script>""").substitute(brown=brown, el=el, faint=faint, dim=dim, bg=tok["bg"])
-    return _sig_wrap(
-        "the character is the control",
-        "The cat is the progress knob: it slides along the track and says how far it got. The stamp lands with a squash.",
         inner, tok)
 
 
@@ -4577,7 +4134,6 @@ def _sig_sakuga(tok):
         "Sakuga controls",
         "Twelve ordinary controls that react like anime: squash and overshoot on springs, drawn effects (smoke, impact bursts, splashes, slashes) with manga sound-effect lettering. The code is the author's own, ported verbatim from finktheartist/sakuga-vfx (MIT).",
         inner, tok, grid=True)
-
 
 
 def _sig_candy_wheel(tok):
@@ -8685,16 +8241,11 @@ SIGNATURES = {
     "dust-slant": _sig_dust_slant,
     "daybreak-collage": _sig_daybreak_collage,
     "yu1dot-like-button": _sig_like_button,
-    "yu1dot-press-mechanisms": _sig_press_mechanisms,
     "guanmo-ui-moments-04": _sig_guanmo_04,
     "guanmo-ui-moments-05": _sig_guanmo_05,
     "yu1dot-character-animations": _sig_character_animations,
     "yu1dot-keyframes": _sig_keyframes,
-    "yu1dot-ultra-css-animation": _sig_ultra,
-    "yu1dot-ui-transitions": _sig_ui_transitions,
     "yu1dot-expressive-ui": _sig_expressive_ui,
-    "yu1dot-moving-ui": _sig_moving_ui,
-    "yu1dot-character-ui": _sig_character_ui,
     "yu1dot-net-day-night": _sig_day_night,
     "twoclipping-ui-morph": _sig_twoclipping_ui_morph,
     "chocolatecake-color-kit": _sig_cc_color_kit,
@@ -8724,7 +8275,6 @@ SIGNATURES = {
     "panache-coral-rose": _sig_panache_coral,
     "panache-paper-ink": _sig_panache_paper,
 }
-
 
 
 def _sig_params(controls, tok):
@@ -8831,11 +8381,6 @@ PARAMS = {
          "value": 2.4, "unit": "s", "mode": "duration",
          "target": ".sig-kf .sig-ball"},
     ],
-    "yu1dot-ultra-css-animation": [
-        {"label": "Logo duration", "min": 0.3, "max": 2.4, "step": 0.1,
-         "value": 1.2, "unit": "s", "mode": "duration",
-         "target": ".sig-logo"},
-    ],
     "yu1dot-character-animations": [
         {"label": "Fish speed", "min": 0.5, "max": 2, "step": 0.1,
          "value": 1, "unit": "×", "mode": "playback",
@@ -8912,6 +8457,13 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         for k, v in tok["colors"].items()
     )
     token_values = list(tok["colors"].values())
+    # When a style's card is the same colour as the page background, the
+    # shared-chassis cards lose their boundary entirely (white on white).
+    # Give them a faint border from the style's own faint token instead.
+    if tok["card"].lower() == tok["bg"].lower():
+        chassis_boundary = (f'\n  .card {{ border: 1px solid {tok["faint"]}; }}')
+    else:
+        chassis_boundary = ""
     signature = _load_signature_file(slug, tok)
     if not signature:
         signature = SIGNATURES.get(slug, lambda t: "")(tok)
@@ -8984,6 +8536,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         hero_text_color=hero_text_color,
         hero_btn_secondary=hero_btn_secondary,
         signature=signature,
+        chassis_boundary=chassis_boundary,
         components_heading=components_heading,
         details_start=details_start,
         details_end=details_end,
