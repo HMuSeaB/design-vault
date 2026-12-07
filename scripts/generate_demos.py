@@ -53,6 +53,7 @@ except ImportError:  # yui_pages.py is the hand-written page-register module
 ROOT = Path(__file__).resolve().parent.parent
 STYLES_DIR = ROOT / "styles"
 DEMO_DIR = ROOT / "gallery" / "demo"
+SIGNATURES_DIR = Path(__file__).resolve().parent / "signatures"
 
 # Shared neutral fallbacks. These are not style tokens.
 NEUTRAL_TEXT = "#111111"
@@ -1110,180 +1111,6 @@ def _sig_press_mechanisms(tok):
     return _sig_wrap(
         "press, and something happens",
         "Counter, follow, tab, D-pad, menu, select box, pagination, back/forward, view format, toggle switch, hover card, and search box from the post: one press, one change, squash on press with a spring settle on release.",
-        inner, tok, grid=True)
-
-def _sig_elastic_ui(tok):
-    c = tok["colors"]
-    red = c.get("signal-red", tok["accent"])
-    yellow = c.get("signal-yellow", tok["accent"])
-    green = c.get("signal-green", tok["accent"])
-    el = tok["element"]
-    faint = tok["faint"]
-    dim = tok["dim"]
-    inner = Template("""<style>
-.sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; width: 100%; }
-.sig-mini { animation: sig-cell-in 0.7s cubic-bezier(0.97, 0.01, 0, 0.97) both; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 13px; color: $dim; padding: 12px; }
-.sig-mini:nth-child(3n+1) { animation-delay: 0s; }
-.sig-mini:nth-child(3n+2) { animation-delay: 0.2s; }
-.sig-mini:nth-child(3n) { animation-delay: 0.4s; }
-.sig-mini > div { min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-.sig-mini-label { font-size: 13px; color: $dim; }
-.sig-sq { width: 48px; height: 48px; border-radius: 12px; border: none; background: $card; color: $el; font-size: 22px; cursor: pointer; transform-origin: center; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
-.sig-sq:active { transform: scale(1.1, 0.85); }
-.sig-dl-btn { animation: sig-arrow-down 1.4s ease-in-out infinite; }
-.sig-up-btn { animation: sig-arrow-up 1.4s ease-in-out infinite; }
-@keyframes sig-arrow-down { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-@keyframes sig-arrow-up { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.sig-well { position: relative; width: 96px; height: 96px; border-radius: 50%; background: $faint; margin: 0 auto; touch-action: none; }
-.sig-ball { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: $el; cursor: grab; }
-.sig-ball.spring { transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-ind { position: relative; display: inline-block; width: 120px; height: 32px; }
-.sig-ind-dot { position: absolute; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: $faint; }
-.sig-ind-big { position: absolute; top: 0; left: 4px; width: 32px; height: 32px; border-radius: 50%; background: $el; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); animation: sig-ind-breathe 2s ease-in-out infinite; }
-@keyframes sig-ind-breathe { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
-.sig-ind-btn { position: absolute; top: 0; width: 40px; height: 32px; border: none; background: transparent; cursor: pointer; padding: 0; }
-.sig-pill-btn { border: none; background: $el; color: $bg; width: 40px; height: 40px; border-radius: 9999px; font-size: 20px; font-weight: 700; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-pill-btn:active { transition-duration: .15s; transform: scale(0.85, 1.1); }
-.sig-num { display: inline-block; min-width: 28px; font-size: 20px; font-weight: 700; color: $el; }
-.sig-signal { width: 44px; height: 44px; border-radius: 12px; border: none; font-size: 20px; font-weight: 700; color: $el; cursor: pointer; transform-origin: center; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-signal:active { transition-duration: .15s; transform: scale(0.85); }
-.sig-signal.on { outline: 3px solid $el; outline-offset: 2px; }
-.sig-slide { position: relative; display: inline-flex; background: $faint; border-radius: 9999px; padding: 4px; }
-.sig-slide button { position: relative; z-index: 1; border: none; background: transparent; padding: 8px 14px; border-radius: 9999px; font-weight: 700; color: $el; cursor: pointer; white-space: nowrap; }
-.sig-slide .sig-pill { position: absolute; top: 4px; left: 4px; height: calc(100% - 8px); width: 60px; background: $el; border-radius: 9999px; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97), width .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-.sig-slide button.on { color: $bg; }
-.sig-radio { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; font-size: 14px; color: $el; cursor: pointer; }
-.sig-radio .sig-rdot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid $el; display: inline-block; position: relative; }
-.sig-radio.on .sig-rdot:after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: $el; }
-</style>
-<div class="sig-grid">
-  <div class="sig-mini">
-    <div><button class="sig-sq sig-dl-btn" type="button" aria-label="Download">↓</button><button class="sig-sq sig-up-btn" type="button" aria-label="Upload">↑</button></div>
-    <span class="sig-mini-label">Download / Upload</span>
-  </div>
-  <div class="sig-mini">
-    <div><div class="sig-well" id="sig-well"><div class="sig-ball spring" id="sig-ball"></div></div></div>
-    <span class="sig-mini-label">Analog Stick — drag it, it springs back</span>
-  </div>
-  <div class="sig-mini">
-    <div><span class="sig-ind"><i class="sig-ind-dot" style="left: 12px;"></i><i class="sig-ind-dot" style="left: 52px;"></i><i class="sig-ind-dot" style="left: 92px;"></i><span class="sig-ind-big" id="sig-ind-big"></span><button class="sig-ind-btn" type="button" data-ind="0" style="left: 0;" aria-label="A"></button><button class="sig-ind-btn" type="button" data-ind="1" style="left: 40px;" aria-label="B"></button><button class="sig-ind-btn" type="button" data-ind="2" style="left: 80px;" aria-label="C"></button></span></div>
-    <span class="sig-mini-label">Indicator A / B / C — the big circle slides</span>
-  </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-pill-btn" type="button" data-d="-1">−</button>
-      <span class="sig-num" id="sig-num">1</span>
-      <button class="sig-pill-btn" type="button" data-d="1">+</button>
-    </div>
-    <span class="sig-mini-label">Buttons</span>
-  </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-signal" type="button" style="background: $red;">✕</button>
-      <button class="sig-signal" type="button" style="background: $yellow;">−</button>
-      <button class="sig-signal" type="button" style="background: $green;">▶</button>
-    </div>
-    <span class="sig-mini-label">Signal Buttons</span>
-  </div>
-  <div class="sig-mini">
-    <div><span class="sig-slide" id="sig-tabs"><span class="sig-pill"></span><button type="button" class="on">Tab 1</button><button type="button">Tab 2</button><button type="button" id="sig-add-tab">+</button></span></div>
-    <span class="sig-mini-label">Tabs — + adds one</span>
-  </div>
-  <div class="sig-mini">
-    <div><span class="sig-slide" id="sig-dates"><span class="sig-pill"></span><button type="button">23日</button><button type="button" class="on">24日</button><button type="button">25日</button></span></div>
-    <span class="sig-mini-label">Date Picker</span>
-  </div>
-  <div class="sig-mini">
-    <div>
-      <button class="sig-radio on" type="button"><span class="sig-rdot"></span>ラベル A</button>
-      <button class="sig-radio" type="button"><span class="sig-rdot"></span>ラベル B</button>
-    </div>
-    <span class="sig-mini-label">Radio Buttons</span>
-  </div>
-</div>
-<script>
-(function () {
-  function bindSlide(group) {
-    var pill = group.querySelector('.sig-pill');
-    var btns = group.querySelectorAll('button:not(#sig-add-tab)');
-    function move(btn) {
-      pill.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
-      pill.style.width = btn.offsetWidth + 'px';
-      btns.forEach(function (x) { x.classList.remove('on'); });
-      btn.classList.add('on');
-    }
-    btns.forEach(function (b) { b.addEventListener('pointerdown', function () { move(b); }); });
-    var active = group.querySelector('button.on') || btns[0];
-    if (active) { move(active); }
-  }
-  bindSlide(document.getElementById('sig-tabs'));
-  bindSlide(document.getElementById('sig-dates'));
-  document.getElementById('sig-add-tab').addEventListener('pointerdown', function () {
-    var g = document.getElementById('sig-tabs');
-    var n = g.querySelectorAll('button').length;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = 'Tab ' + n;
-    g.insertBefore(b, document.getElementById('sig-add-tab'));
-    bindSlide(g);
-    b.click();
-  });
-  var big = document.getElementById('sig-ind-big');
-  document.querySelectorAll('.sig-ind-btn').forEach(function (d) {
-    d.addEventListener('pointerdown', function () {
-      big.style.transform = 'translateX(' + (parseInt(d.getAttribute('data-ind'), 10) * 44) + 'px)';
-    });
-  });
-  var num = 1;
-  document.querySelectorAll('.sig-pill-btn').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      num = Math.max(0, num + parseInt(b.getAttribute('data-d'), 10));
-      document.getElementById('sig-num').textContent = num;
-    });
-  });
-  document.querySelectorAll('.sig-signal').forEach(function (b) {
-    b.addEventListener('pointerdown', function () { b.classList.toggle('on'); });
-  });
-  document.querySelectorAll('.sig-radio').forEach(function (b) {
-    b.addEventListener('pointerdown', function () {
-      document.querySelectorAll('.sig-radio').forEach(function (x) { x.classList.remove('on'); });
-      b.classList.add('on');
-    });
-  });
-  var well = document.getElementById('sig-well');
-  var ball = document.getElementById('sig-ball');
-  var dragging = false;
-  function moveBall(e) {
-    var r = well.getBoundingClientRect();
-    var dx = e.clientX - (r.left + r.width / 2);
-    var dy = e.clientY - (r.top + r.height / 2);
-    var len = Math.sqrt(dx * dx + dy * dy);
-    var max = 42;
-    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
-    ball.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-  }
-  well.addEventListener('pointerdown', function (e) { dragging = true; ball.classList.remove('spring'); moveBall(e); });
-  window.addEventListener('pointermove', function (e) { if (dragging) { moveBall(e); } });
-  window.addEventListener('pointerup', function () {
-    if (!dragging) { return; }
-    dragging = false;
-    ball.classList.add('spring');
-    ball.style.transform = 'translate(0,0)';
-  });
-  // Opening beat: the stick nudges itself once so the spring is
-  // visible before the user touches it, then settles at centre.
-  setTimeout(function () {
-    ball.style.transform = 'translate(24px, 0)';
-  }, 900);
-  setTimeout(function () {
-    ball.style.transform = 'translate(0, 0)';
-  }, 1500);
-})();
-</script>""").substitute(el=el, faint=faint, dim=dim, bg=tok["bg"], card=tok["card"],
-                         red=red, yellow=yellow, green=green)
-    return _sig_wrap(
-        "the 8 elastic components",
-        "Simplified, working versions of the 8 components from the post: download/upload, analog stick, indicator, buttons, signal buttons, tabs, date picker, radios. Labels sit under each component, small and quiet.",
         inner, tok, grid=True)
 
 def _sig_gm_wrap(title, note, inner, tok):
@@ -7996,6 +7823,29 @@ def _sig_panache_paper(tok):
                      "四种纸模板，四组墨参数与三纸对照：纸定节奏，墨跟纸走。",
                      stage, tok).replace('class="sig-stage"', 'class="sig-stage pn-stage-free"', 1) + controls + script
 
+def _load_signature_file(slug, tok):
+    """Load a standalone HTML/CSS/JS signature fragment from scripts/signatures/<slug>.html."""
+    path = SIGNATURES_DIR / f"{slug}.html"
+    if not path.exists():
+        return ""
+    raw = path.read_text(encoding="utf-8")
+    meta = {"title": slug, "note": "", "grid": False}
+    lines = raw.splitlines()
+    body_start = 0
+    for i, line in enumerate(lines):
+        m = re.match(r"^\s*<!--\s*(title|note|grid)\s*:\s*(.*?)\s*-->\s*$", line)
+        if m:
+            key, val = m.group(1), m.group(2)
+            meta[key] = (val.lower() == "true") if key == "grid" else val
+            body_start = i + 1
+        elif line.strip():
+            break
+    body = "\n".join(lines[body_start:])
+    for key in ("bg", "card", "element", "dim", "faint", "accent"):
+        body = body.replace("{{" + key + "}}", tok[key])
+    return _sig_wrap(meta["title"], meta["note"], body, tok, grid=meta["grid"])
+
+
 SIGNATURES = {
     "sakuga-set": _sig_sakuga,
     "candy-wheel": _sig_candy_wheel,
@@ -8008,7 +7858,6 @@ SIGNATURES = {
     "daybreak-collage": _sig_daybreak_collage,
     "yu1dot-like-button": _sig_like_button,
     "yu1dot-press-mechanisms": _sig_press_mechanisms,
-    "yu1dot-elastic-ui": _sig_elastic_ui,
     "guanmo-ui-moments-04": _sig_guanmo_04,
     "guanmo-ui-moments-05": _sig_guanmo_05,
     "yu1dot-character-animations": _sig_character_animations,
@@ -8225,7 +8074,9 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         for k, v in tok["colors"].items()
     )
     token_values = list(tok["colors"].values())
-    signature = SIGNATURES.get(slug, lambda t: "")(tok)
+    signature = _load_signature_file(slug, tok)
+    if not signature:
+        signature = SIGNATURES.get(slug, lambda t: "")(tok)
     if not signature and slug in YUI_PAGES:
         signature = YUI_PAGES[slug](tok)
     if not signature and slug in REPO_SIGNATURES:
@@ -8322,6 +8173,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
 
 
 def main():
+    only = set(sys.argv[1:])
     rows = list(csv.DictReader((STYLES_DIR / "index.tsv").read_text(encoding="utf-8").splitlines(),
                                delimiter="\t"))
     DEMO_DIR.mkdir(parents=True, exist_ok=True)
@@ -8330,6 +8182,8 @@ def main():
         if row["kind"] == "archive":
             continue
         slug = row["slug"]
+        if only and slug not in only:
+            continue
         fm = parse_front_matter(STYLES_DIR / slug / "DESIGN.md")
         page = build_page(
             slug=slug,
@@ -8341,7 +8195,7 @@ def main():
             mood=row["mood"],
             fm=fm,
         )
-        (DEMO_DIR / f"{slug}.html").write_text(page, encoding="utf-8")
+        (DEMO_DIR / f"{slug}.html").write_text(page, encoding="utf-8", newline="\n")
         built.append(slug)
     print(f"Built {len(built)} demo pages in {DEMO_DIR}:")
     for slug in built:

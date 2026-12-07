@@ -6,6 +6,7 @@ Design-Vault-参考文献.md
 
 # Local source-unpack cache (never commit)
 .local-unpack/
+yu1dot-视频逐帧细节/
 
 # Node & local study-remake probe/unpack artifacts
 node_modules/

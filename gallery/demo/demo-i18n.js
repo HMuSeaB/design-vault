@@ -192,12 +192,12 @@
       zh: {
         mood: "黑白双色、适度弹性与玩具感微交互",
         sigTitle: "招牌展示：8 组弹性控件",
-        sigNote: "按原帖精简复现的 8 组可交互控件：下载/上传、摇杆、指示器、按钮、信号按钮、标签页、日期选择、单选框。标签静静置于每枚控件下方。"
+        sigNote: "按原帖 20 秒视频逐帧复现的 8 组弹性控件（下载/上传、摇杆、液态指示器、双态按钮、信号灯、浏览器标签页、当前位置日期、两步单选框）。支持 A/B 双页视差滑动或全览，直接点击或拖拽体验体积守恒挤压与单次过冲回弹。"
       },
       ja: {
         mood: "白黒ベース・心地よい弾力・玩具のような UI",
         sigTitle: "代表作：8 つの弾性コンポーネント",
-        sigNote: "投稿内の 8 コンポーネントを軽量・動作版として再現。ラベルは各パーツの下に静かに配置。"
+        sigNote: "投稿動画の 8 コンポーネントをフレーム計測に基づき再現（DL/UL、スティック、液状インジケーター、ボタン、信号機ボタン、タブ、現在位置、ラジオボタン）。A/B ページ切替・全表示に対応し、クリックやドラッグで程よい弾力を体感できます。"
       }
     },
     "yu1dot-like-button": {
@@ -1122,6 +1122,13 @@
           firstText.textContent = lang === "en" ? lbl.dataset.dvOrigLbl : (mapped ? mapped + " " : lbl.dataset.dvOrigLbl);
         }
       });
+    });
+
+    // Component-level inline i18n attributes (data-i18n-zh / data-i18n-ja / data-i18n-en)
+    document.querySelectorAll("[data-i18n-zh], [data-i18n-ja], [data-i18n-en]").forEach((el) => {
+      const orig = cacheOrig(el, false);
+      const val = el.getAttribute("data-i18n-" + lang);
+      el.textContent = val != null ? val : orig;
     });
 
     // Footer paragraphs

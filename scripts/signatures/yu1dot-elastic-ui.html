@@ -1,0 +1,1081 @@
+<!-- title: the 8 elastic components -->
+<!-- note: Frame-accurate rebuild of the 8 components from the post: download/upload (strokes only), jelly-well analog stick, gooey E/A/B/C indicator, horizontal-squash buttons, circle-to-squircle signal buttons, browser tabs, capsule-stretching date picker, and two-step radios. -->
+<!-- grid: true -->
+<style>
+.sig-stage-grid { max-width: 740px !important; width: 100%; background: transparent !important; padding: 4px 0 8px !important; border-radius: 0 !important; }
+.eu-wrap { width: 100%; display: flex; flex-direction: column; gap: 16px; }
+.eu-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.eu-seg { display: inline-flex; background: #F3F3F3; padding: 4px; border-radius: 9999px; gap: 4px; }
+.eu-seg button, .eu-auto-btn { border: none; background: transparent; color: {{dim}}; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 9999px; cursor: pointer; transition: background .25s ease, color .25s ease, transform .15s ease; }
+.eu-seg button.is-on { background: #2C2C2C; color: #FFFFFF; }
+.eu-auto-btn { background: #F3F3F3; color: {{dim}}; display: inline-flex; align-items: center; gap: 6px; }
+.eu-auto-btn.is-on { background: #2C2C2C; color: #FFFFFF; }
+.eu-auto-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.eu-viewport { width: 100%; overflow: hidden; display: flex; flex-direction: column; gap: 18px; }
+.eu-row { width: 100%; overflow: hidden; }
+.eu-track { display: flex; width: 200%; transition: transform 617ms cubic-bezier(.22, 1, .36, 1); will-change: transform; }
+.eu-row-bot .eu-track { transition-delay: 150ms; }
+.eu-viewport.is-b .eu-track { transform: translateX(-50%); }
+.eu-half { width: 50%; flex: 0 0 50%; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 1px; box-sizing: border-box; }
+.eu-viewport.is-all .eu-track { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; transform: none !important; transition: none; }
+.eu-viewport.is-all .eu-half { display: contents; }
+.eu-card { background: {{card}}; border-radius: 26px; padding: 24px 18px 18px; min-height: 256px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-sizing: border-box; overflow: visible; }
+.eu-stage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 162px; overflow: visible; }
+.eu-label { font-size: 13px; font-weight: 500; color: #555555; margin-top: 10px; text-align: center; }
+
+/* 01 Download / Upload */
+.eu-du-row { display: flex; align-items: center; justify-content: center; gap: 15px; overflow: visible; }
+.eu-du-btn { width: 104px; height: 104px; border-radius: 26px; border: none; background: #FFFFFF; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; overflow: visible; }
+.eu-du-btn svg { width: 68px; height: 68px; overflow: visible; pointer-events: none; }
+
+/* 02 Analog Stick */
+.eu-stick-svg { width: 160px; height: 160px; touch-action: none; cursor: grab; user-select: none; overflow: visible; }
+.eu-stick-svg:active { cursor: grabbing; }
+
+/* 03 Indicator */
+.eu-ind-wrap { position: relative; width: 264px; height: 104px; user-select: none; }
+.eu-ind-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.eu-ind-masks { position: absolute; inset: 0; pointer-events: none; }
+.eu-ind-mask { position: absolute; top: 52px; left: 0; border-radius: 50%; overflow: hidden; transform: translate(-50%, -50%); }
+.eu-ind-ch { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 900; line-height: 1; will-change: transform; }
+.eu-ind-hit { position: absolute; top: 10px; bottom: 10px; width: 76px; border: none; background: transparent; cursor: pointer; padding: 0; }
+
+/* 04 Buttons */
+.eu-btns-row { display: flex; align-items: flex-end; justify-content: center; gap: 22px; height: 118px; }
+.eu-mbtn { position: relative; border: none; background: transparent; padding: 0; cursor: pointer; display: inline-flex; align-items: flex-end; justify-content: center; height: 112px; }
+.eu-mbtn-face { position: relative; width: 78px; height: 96px; margin-bottom: 11px; border-radius: 28px; background: #2C2C2C; display: flex; align-items: center; justify-content: center; box-shadow: 0 11px 0 #171717; will-change: width, height, border-radius, margin-bottom, box-shadow; }
+.eu-mbtn[data-m="plus"] .eu-mbtn-face { width: 74px; height: 94px; }
+.eu-mbtn-face svg { width: 34px; height: 34px; pointer-events: none; flex-shrink: 0; }
+
+/* 05 Signal Buttons */
+.eu-sig-row { display: flex; align-items: center; justify-content: center; gap: 18px; height: 92px; }
+.eu-sig-btn { width: 54px; height: 54px; border-radius: 27px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; flex-shrink: 0; will-change: width, height, border-radius; }
+.eu-sig-btn svg { width: 22px; height: 22px; pointer-events: none; transition: transform 180ms ease; }
+.eu-sig-btn.is-y { animation: eu-sig-y 1240ms linear; }
+.eu-sig-btn.is-g { animation: eu-sig-g 1450ms linear; }
+.eu-sig-btn.is-r { animation: eu-sig-r 1400ms linear; }
+.eu-sig-btn.is-y svg, .eu-sig-btn.is-g svg, .eu-sig-btn.is-r svg { transform: scale(1.06); }
+@keyframes eu-sig-y {
+  0% { width: 54px; height: 54px; border-radius: 27px; }
+  20% { width: 82px; height: 80px; border-radius: 22px; }
+  64% { width: 78px; height: 76px; border-radius: 22px; }
+  84% { width: 54px; height: 54px; border-radius: 27px; }
+  91% { width: 49px; height: 49px; border-radius: 25px; }
+  100% { width: 54px; height: 54px; border-radius: 27px; }
+}
+@keyframes eu-sig-g {
+  0% { width: 54px; height: 54px; border-radius: 27px; }
+  16% { width: 58px; height: 84px; border-radius: 19px; }
+  74% { width: 57px; height: 80px; border-radius: 19px; }
+  88% { width: 54px; height: 54px; border-radius: 27px; }
+  94% { width: 49px; height: 49px; border-radius: 25px; }
+  100% { width: 54px; height: 54px; border-radius: 27px; }
+}
+@keyframes eu-sig-r {
+  0% { width: 54px; height: 54px; border-radius: 27px; }
+  14% { width: 76px; height: 82px; border-radius: 22px; }
+  78% { width: 73px; height: 79px; border-radius: 22px; }
+  90% { width: 54px; height: 54px; border-radius: 27px; }
+  95% { width: 49px; height: 49px; border-radius: 25px; }
+  100% { width: 54px; height: 54px; border-radius: 27px; }
+}
+
+/* 06 Tabs (Full-width bottom #DBDBDB panel, slide-cover close, left-bottom scale pop add) */
+.eu-card-tabs { padding: 0; overflow: hidden; justify-content: flex-end; }
+.eu-tab-top { flex: 1; width: 100%; display: flex; align-items: flex-end; padding: 0 18px; box-sizing: border-box; overflow: hidden; }
+.eu-tab-bar { position: relative; width: 100%; height: 48px; overflow: hidden; }
+.eu-tab { position: absolute; top: 4px; width: 42%; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 13px; border-radius: 15px 15px 0 0; font-size: 12px; font-weight: 600; color: #8E8E8E; background: transparent; cursor: pointer; overflow: hidden; white-space: nowrap; box-sizing: border-box; transition: transform 417ms cubic-bezier(.22, 1, .36, 1), background 220ms ease, color 220ms ease, opacity 240ms ease; }
+.eu-tab.is-active { background: #DBDBDB; color: #2C2C2C; z-index: 2; }
+.eu-tab.is-closing { opacity: 0; }
+.eu-tab.is-new { animation: eu-tab-pop 220ms linear forwards; transform-origin: left bottom; }
+@keyframes eu-tab-pop {
+  0% { transform: scale(0); }
+  55% { transform: scale(1.09); }
+  78% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+.eu-tab-x { border: none; background: transparent; color: inherit; font-size: 14px; font-weight: 700; line-height: 1; padding: 3px 4px; cursor: pointer; opacity: .75; }
+.eu-tab-x:hover { opacity: 1; }
+.eu-tab-add { position: absolute; top: 4px; width: 30px; height: 44px; border: none; background: transparent; color: #2C2C2C; font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 417ms cubic-bezier(.22, 1, .36, 1); }
+.eu-tab-add.is-pop { animation: eu-plus-pop 220ms linear forwards; }
+@keyframes eu-plus-pop {
+  0% { transform: translateX(calc(var(--tabw) * -1)); }
+  55% { transform: translateX(calc(var(--tabw) * 0.09)); }
+  78% { transform: translateX(calc(var(--tabw) * -0.015)); }
+  100% { transform: translateX(0); }
+}
+.eu-tab-panel { width: 100%; height: 106px; background: #DBDBDB; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; box-sizing: border-box; }
+.eu-tab-panel .eu-label { margin-top: 0; color: #2C2C2C; }
+
+/* 07 Date Picker / Current Position */
+.eu-date-wrap { position: relative; width: 258px; height: 106px; overflow: hidden; user-select: none; }
+.eu-date-track { position: absolute; top: 0; left: 0; height: 106px; display: flex; align-items: center; will-change: transform; }
+.eu-date-item { width: 86px; height: 106px; flex: 0 0 86px; display: flex; align-items: baseline; justify-content: center; padding-top: 34px; box-sizing: border-box; gap: 2px; color: #C0C0C0; cursor: pointer; }
+.eu-date-num { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+.eu-date-unit { font-size: 13px; font-weight: 400; line-height: 1; }
+.eu-date-lens { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92px; height: 92px; border-radius: 46px; background: #2C2C2C; overflow: hidden; pointer-events: none; will-change: width, height, border-radius, transform; }
+.eu-date-lens .eu-date-item { color: #FFFFFF; }
+
+/* 08 Radio Buttons */
+.eu-rad-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.eu-rad { position: relative; display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; color: #2C2C2C; cursor: pointer; }
+.eu-rad-hl { position: absolute; inset: 0; border-radius: 10px; background: rgba(0,0,0,0.06); opacity: 0; pointer-events: none; transform: scale(.94); transition: opacity 220ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1); }
+.eu-rad.is-flash .eu-rad-hl { opacity: 1; transform: scale(1); }
+.eu-rad-ico { position: relative; z-index: 1; width: 34px; height: 34px; display: block; overflow: visible; }
+.eu-rad span:last-child { position: relative; z-index: 1; }
+
+@media (max-width: 640px) {
+  .eu-half { grid-template-columns: 1fr; }
+  .eu-viewport.is-all .eu-track { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="eu-wrap" id="eu-root">
+  <div class="eu-bar">
+    <div class="eu-seg" role="tablist" aria-label="Elastic UI pages">
+      <button type="button" class="is-on" data-eu-view="a" data-i18n-en="Page A (01–04)" data-i18n-zh="第 A 页 (01–04)" data-i18n-ja="Aページ (01–04)">Page A (01–04)</button>
+      <button type="button" data-eu-view="b" data-i18n-en="Page B (05–08)" data-i18n-zh="第 B 页 (05–08)" data-i18n-ja="Bページ (05–08)">Page B (05–08)</button>
+      <button type="button" data-eu-view="all" data-i18n-en="All 8" data-i18n-zh="全部 8 组" data-i18n-ja="すべて (8)">All 8</button>
+    </div>
+    <button type="button" class="eu-auto-btn is-on" id="eu-auto-btn" aria-pressed="true">
+      <span class="eu-auto-dot"></span>
+      <span data-i18n-en="Auto" data-i18n-zh="自动演示" data-i18n-ja="自動再生">Auto</span>
+    </button>
+  </div>
+
+  <div class="eu-viewport" id="eu-viewport">
+    <div class="eu-row eu-row-top">
+      <div class="eu-track">
+        <div class="eu-half">
+          <!-- 01 Download / Upload -->
+          <div class="eu-card" data-eu-card="0">
+            <div class="eu-stage">
+              <div class="eu-du-row">
+                <button class="eu-du-btn" id="eu-dl-btn" type="button" aria-label="Download">
+                  <svg viewBox="0 0 80 80">
+                    <g id="eu-dl-arrow" stroke="#2C2C2C" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                      <path d="M40 16 L40 44"/>
+                      <path d="M27 32 L40 45 L53 32"/>
+                    </g>
+                    <path id="eu-dl-tray" d="M 16 44 L 16 51 Q 16 57 24 57 Q 40 57 56 57 Q 64 57 64 51 L 64 44" stroke="#2C2C2C" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  </svg>
+                </button>
+                <button class="eu-du-btn" id="eu-ul-btn" type="button" aria-label="Upload">
+                  <svg viewBox="0 0 80 80">
+                    <g id="eu-ul-arrow" stroke="#2C2C2C" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                      <path d="M40 47 L40 19"/>
+                      <path d="M27 31 L40 18 L53 31"/>
+                    </g>
+                    <path id="eu-ul-bar" d="M 17 59 Q 40 59 63 59" stroke="#2C2C2C" stroke-width="7.2" stroke-linecap="round" fill="none"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Download / Upload" data-i18n-zh="下载 / 上传（仅线条形变）" data-i18n-ja="ダウン・アップロード">Download / Upload</span>
+          </div>
+
+          <!-- 02 Analog Stick -->
+          <div class="eu-card" data-eu-card="1">
+            <div class="eu-stage">
+              <svg class="eu-stick-svg" id="eu-stick-svg" viewBox="-84 -84 168 168" role="slider" aria-label="Analog stick" aria-valuetext="center">
+                <defs>
+                  <filter id="eu-stick-goo" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/>
+                    <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
+                  </filter>
+                </defs>
+                <g filter="url(#eu-stick-goo)">
+                  <circle cx="0" cy="0" r="53" fill="#DCDCDC"/>
+                  <circle id="eu-stick-wrap" cx="0" cy="0" r="45" fill="#DCDCDC"/>
+                </g>
+                <g id="eu-stick-ball">
+                  <circle cx="0" cy="0" r="35" fill="#1A1A1A"/>
+                  <circle cx="0" cy="0" r="28.5" fill="#303030"/>
+                </g>
+              </svg>
+            </div>
+            <span class="eu-label" data-i18n-en="Analog Stick — drag to stretch well" data-i18n-zh="摇杆 — 拖拽底座双圆融合形变" data-i18n-ja="アナログスティック">Analog Stick — drag to stretch well</span>
+          </div>
+        </div>
+
+        <div class="eu-half">
+          <!-- 05 Signal Buttons -->
+          <div class="eu-card" data-eu-card="4">
+            <div class="eu-stage">
+              <div class="eu-sig-row" id="eu-sig-row">
+                <button class="eu-sig-btn" type="button" data-sig="r" style="background: #EE7678;" aria-label="Close">
+                  <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round"/></svg>
+                </button>
+                <button class="eu-sig-btn" type="button" data-sig="y" style="background: #E9C463;" aria-label="Minimize">
+                  <svg viewBox="0 0 24 24"><path d="M6 12h12" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/></svg>
+                </button>
+                <button class="eu-sig-btn" type="button" data-sig="g" style="background: #72D69A;" aria-label="Expand">
+                  <svg viewBox="0 0 24 24"><path d="M6.5 6.5h9L6.5 15.5V6.5zm11 11h-9l9-9v9z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Signal Buttons — circle to squircle" data-i18n-zh="信号灯 — 正圆膨大为 Squircle" data-i18n-ja="信号機ボタン">Signal Buttons — circle to squircle</span>
+          </div>
+
+          <!-- 06 Tabs -->
+          <div class="eu-card eu-card-tabs" data-eu-card="5">
+            <div class="eu-tab-top">
+              <div class="eu-tab-bar" id="eu-tab-bar"></div>
+            </div>
+            <div class="eu-tab-panel">
+              <span class="eu-label" data-i18n-en="Tabs — slide-cover close / corner-scale pop" data-i18n-zh="标签页 — 激活块左滑覆盖 / 左下角缩放弹出" data-i18n-ja="タブ">Tabs — slide-cover close / corner-scale pop</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eu-row eu-row-bot">
+      <div class="eu-track">
+        <div class="eu-half">
+          <!-- 03 Indicator -->
+          <div class="eu-card" data-eu-card="2">
+            <div class="eu-stage">
+              <div class="eu-ind-wrap" id="eu-ind-wrap">
+                <svg class="eu-ind-svg" viewBox="0 0 264 104">
+                  <defs>
+                    <filter id="eu-goo" x="-20%" y="-30%" width="140%" height="160%">
+                      <feGaussianBlur in="SourceGraphic" stdDeviation="8.5" result="blur"/>
+                      <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -10"/>
+                    </filter>
+                  </defs>
+                  <g id="eu-ind-goo" filter="url(#eu-goo)"></g>
+                </svg>
+                <div class="eu-ind-masks" id="eu-ind-masks"></div>
+                <button class="eu-ind-hit" type="button" data-dir="-1" style="left: 8px;" aria-label="Previous indicator"></button>
+                <button class="eu-ind-hit" type="button" data-dir="1" style="right: 8px;" aria-label="Next indicator"></button>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Indicator — E/A/B/C liquid bridge" data-i18n-zh="指示器 — E/A/B/C 液态桥与遮罩横滑" data-i18n-ja="インジケーター">Indicator — E/A/B/C liquid bridge</span>
+          </div>
+
+          <!-- 04 Buttons -->
+          <div class="eu-card" data-eu-card="3">
+            <div class="eu-stage">
+              <div class="eu-btns-row">
+                <button class="eu-mbtn" type="button" data-m="minus" aria-label="Minus">
+                  <span class="eu-mbtn-face" id="eu-face-minus">
+                    <svg viewBox="0 0 32 32"><path d="M7 16h18" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round"/></svg>
+                  </span>
+                </button>
+                <button class="eu-mbtn" type="button" data-m="plus" aria-label="Plus">
+                  <span class="eu-mbtn-face" id="eu-face-plus">
+                    <svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round"/></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Buttons — horizontal squash" data-i18n-zh="双态按钮 — 横向摊宽与单帧翻展" data-i18n-ja="ボタン">Buttons — horizontal squash</span>
+          </div>
+        </div>
+
+        <div class="eu-half">
+          <!-- 07 Date Picker -->
+          <div class="eu-card" data-eu-card="6">
+            <div class="eu-stage">
+              <div class="eu-date-wrap" id="eu-date-wrap">
+                <div class="eu-date-track" id="eu-date-dim"></div>
+                <div class="eu-date-lens" id="eu-date-lens">
+                  <div class="eu-date-track" id="eu-date-inv"></div>
+                </div>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Current Position — dual-axis jelly" data-i18n-zh="当前位置 — 横拉胶囊与竖高过冲" data-i18n-ja="現在位置">Current Position — dual-axis jelly</span>
+          </div>
+
+          <!-- 08 Radio Buttons -->
+          <div class="eu-card" data-eu-card="7">
+            <div class="eu-stage">
+              <div class="eu-rad-row" id="eu-rad-row">
+                <button class="eu-rad" type="button" data-rad="0">
+                  <span class="eu-rad-hl"></span>
+                  <svg class="eu-rad-ico" viewBox="-18 -18 36 36">
+                    <circle class="eu-r-ring" cx="0" cy="0" r="13.5" fill="none" stroke="#2C2C2C" stroke-width="4.2"/>
+                    <circle class="eu-r-dot" cx="0" cy="0" r="8.2" fill="#2C2C2C"/>
+                  </svg>
+                  <span data-i18n-en="Label" data-i18n-zh="选项" data-i18n-ja="ラベル">ラベル</span>
+                </button>
+                <button class="eu-rad" type="button" data-rad="1">
+                  <span class="eu-rad-hl"></span>
+                  <svg class="eu-rad-ico" viewBox="-18 -18 36 36">
+                    <circle class="eu-r-ring" cx="0" cy="0" r="13.5" fill="none" stroke="#C4C4C4" stroke-width="3.6"/>
+                    <circle class="eu-r-dot" cx="0" cy="0" r="0" fill="#2C2C2C"/>
+                  </svg>
+                  <span data-i18n-en="Label" data-i18n-zh="选项" data-i18n-ja="ラベル">ラベル</span>
+                </button>
+              </div>
+            </div>
+            <span class="eu-label" data-i18n-en="Radio — bullseye fill &amp; overshoot" data-i18n-zh="单选框 — 靶心坍缩与过冲绽放" data-i18n-ja="ラジオボタン">Radio — bullseye fill &amp; overshoot</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var root = document.getElementById('eu-root');
+  if (!root) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var elCol = '#2C2C2C';
+  var autoOn = true;
+  var currentView = 'a';
+  var interactCooldown = [0, 0, 0, 0, 0, 0, 0, 0];
+
+  function markInteracted(idx) {
+    interactCooldown[idx] = performance.now() + 4000;
+  }
+  function canAuto(idx) {
+    if (!autoOn) return false;
+    if (performance.now() < interactCooldown[idx]) return false;
+    if (currentView === 'a' && idx > 3) return false;
+    if (currentView === 'b' && idx < 4) return false;
+    return true;
+  }
+  function getLang() {
+    var b = document.querySelector('#dvLang [aria-pressed="true"]');
+    return b ? b.getAttribute('data-lang') : 'en';
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - clamp01(t), 3); }
+  function easeInOutQuad(t) {
+    t = clamp01(t);
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  /* View & Auto switcher */
+  var vp = document.getElementById('eu-viewport');
+  var viewBtns = root.querySelectorAll('[data-eu-view]');
+  var autoBtn = document.getElementById('eu-auto-btn');
+  viewBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      currentView = btn.getAttribute('data-eu-view');
+      viewBtns.forEach(function (b) { b.classList.toggle('is-on', b === btn); });
+      vp.classList.toggle('is-b', currentView === 'b');
+      vp.classList.toggle('is-all', currentView === 'all');
+      var now = performance.now();
+      if (currentView === 'b' || currentView === 'all') {
+        nextSig = Math.min(nextSig, now + 220);
+        nextTab = Math.min(nextTab, now + 520);
+        nextDate = Math.min(nextDate, now + 420);
+        nextRad = Math.min(nextRad, now + 680);
+      }
+      if (currentView === 'a' || currentView === 'all') {
+        nextDU = Math.min(nextDU, now + 220);
+        nextInd = Math.min(nextInd, now + 380);
+        nextBtns = Math.min(nextBtns, now + 300);
+      }
+    });
+  });
+  autoBtn.addEventListener('click', function () {
+    autoOn = !autoOn;
+    autoBtn.classList.toggle('is-on', autoOn);
+    autoBtn.setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+    if (autoOn) {
+      var now = performance.now();
+      nextDU = now + 150;
+      nextInd = now + 280;
+      nextBtns = now + 220;
+      nextSig = now + 180;
+      nextTab = now + 380;
+      nextDate = now + 320;
+      nextRad = now + 450;
+    }
+  });
+
+  /* ---- 01 Download / Upload ---- */
+  var dlArrow = document.getElementById('eu-dl-arrow');
+  var dlTray = document.getElementById('eu-dl-tray');
+  var ulArrow = document.getElementById('eu-ul-arrow');
+  var ulBar = document.getElementById('eu-ul-bar');
+  var dlT = -1, ulT = -1;
+
+  function duCurve(ms) {
+    if (ms < 260) return easeOutCubic(ms / 260);
+    if (ms < 320) return 1;
+    if (ms < 580) {
+      var u = (ms - 320) / 260;
+      return lerp(1, -0.36, easeInOutQuad(u));
+    }
+    return lerp(-0.36, 0, easeOutCubic((ms - 580) / 150));
+  }
+  function renderDL(p) {
+    var ay = p > 0 ? p * 14 : p * 24;
+    var lx = 16 - p * 6;
+    var rx = 64 + p * 6;
+    var midY = 57 + p * 23;
+    var topY = 44 + p * 4;
+    dlArrow.setAttribute('transform', 'translate(0,' + ay.toFixed(2) + ')');
+    dlTray.setAttribute('d', 'M ' + lx.toFixed(2) + ' ' + topY.toFixed(2) + ' L ' + lx.toFixed(2) + ' 51 Q ' + lx.toFixed(2) + ' 57 ' + (lx + 8).toFixed(2) + ' 57 Q 40 ' + midY.toFixed(2) + ' ' + (rx - 8).toFixed(2) + ' 57 Q ' + rx.toFixed(2) + ' 57 ' + rx.toFixed(2) + ' 51 L ' + rx.toFixed(2) + ' ' + topY.toFixed(2));
+  }
+  function renderUL(p) {
+    var ay = p > 0 ? -p * 22 : -p * 14;
+    var lx = 17 + p * 4;
+    var rx = 63 - p * 4;
+    var midY = 59 - p * 39;
+    ulArrow.setAttribute('transform', 'translate(0,' + ay.toFixed(2) + ')');
+    ulBar.setAttribute('d', 'M ' + lx.toFixed(2) + ' 59 Q 40 ' + midY.toFixed(2) + ' ' + rx.toFixed(2) + ' 59');
+  }
+  document.getElementById('eu-dl-btn').addEventListener('pointerdown', function () {
+    markInteracted(0);
+    dlT = performance.now();
+  });
+  document.getElementById('eu-ul-btn').addEventListener('pointerdown', function () {
+    markInteracted(0);
+    ulT = performance.now();
+  });
+
+  /* ---- 02 Analog Stick ---- */
+  var stickSvg = document.getElementById('eu-stick-svg');
+  var stickWrap = document.getElementById('eu-stick-wrap');
+  var stickBall = document.getElementById('eu-stick-ball');
+  var sx = 0, sy = 0, svx = 0, svy = 0, stx = 0, sty = 0, sDragging = false;
+  var stickAutoPhase = 0;
+
+  function renderStick(dx, dy) {
+    stickBall.setAttribute('transform', 'translate(' + dx.toFixed(2) + ',' + dy.toFixed(2) + ')');
+    stickWrap.setAttribute('cx', (dx * 1.12).toFixed(2));
+    stickWrap.setAttribute('cy', (dy * 1.12).toFixed(2));
+  }
+  function updateStickPtr(e) {
+    var rect = stickSvg.getBoundingClientRect();
+    var px = ((e.clientX - rect.left) / rect.width) * 168 - 84;
+    var py = ((e.clientY - rect.top) / rect.height) * 168 - 84;
+    var len = Math.hypot(px, py);
+    var max = 25;
+    if (len > max) { px = px / len * max; py = py / len * max; }
+    sx = stx = px; sy = sty = py; svx = svy = 0;
+    renderStick(sx, sy);
+  }
+  stickSvg.addEventListener('pointerdown', function (e) {
+    markInteracted(1);
+    sDragging = true;
+    stickSvg.setPointerCapture && stickSvg.setPointerCapture(e.pointerId);
+    updateStickPtr(e);
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (sDragging) updateStickPtr(e);
+  });
+  window.addEventListener('pointerup', function () {
+    if (!sDragging) return;
+    sDragging = false;
+    stx = 0; sty = 0;
+  });
+
+  /* ---- 03 Indicator ---- */
+  var indItems = ['E', 'A', 'B', 'C'];
+  var indIdx = 1;
+  var indGoo = document.getElementById('eu-ind-goo');
+  var indMasks = document.getElementById('eu-ind-masks');
+  var indAnim = null;
+
+  function buildIndNodes() {
+    indGoo.innerHTML = '';
+    indMasks.innerHTML = '';
+    var circles = [];
+    var slotsDOM = [];
+    for (var i = 0; i < 3; i++) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cy', '52');
+      c.setAttribute('fill', elCol);
+      indGoo.appendChild(c);
+      circles.push(c);
+
+      var m = document.createElement('div');
+      m.className = 'eu-ind-mask';
+      var outCh = document.createElement('span');
+      outCh.className = 'eu-ind-ch';
+      var inCh = document.createElement('span');
+      inCh.className = 'eu-ind-ch';
+      m.appendChild(outCh);
+      m.appendChild(inCh);
+      indMasks.appendChild(m);
+      slotsDOM.push({ mask: m, outCh: outCh, inCh: inCh });
+    }
+    var bridge = document.createElementNS(NS, 'circle');
+    bridge.setAttribute('cy', '52');
+    bridge.setAttribute('fill', elCol);
+    indGoo.appendChild(bridge);
+    return { circles: circles, bridge: bridge, slots: slotsDOM };
+  }
+  var indDOM = buildIndNodes();
+
+  function renderIndRest() {
+    var xs = [48, 132, 216];
+    var rs = [22, 42, 22];
+    for (var i = 0; i < 3; i++) {
+      var item = indItems[(indIdx + (i - 1) + 4) % 4];
+      var r = rs[i];
+      indDOM.circles[i].setAttribute('cx', xs[i]);
+      indDOM.circles[i].setAttribute('r', r);
+      var s = indDOM.slots[i];
+      s.mask.style.left = xs[i] + 'px';
+      s.mask.style.width = (r * 2) + 'px';
+      s.mask.style.height = (r * 2) + 'px';
+      s.outCh.textContent = item;
+      s.outCh.style.fontSize = Math.round(r * 0.78) + 'px';
+      s.outCh.style.transform = 'translateX(0)';
+      s.inCh.textContent = '';
+    }
+    indDOM.bridge.setAttribute('r', '0');
+  }
+  renderIndRest();
+
+  function triggerInd(dir) {
+    if (indAnim) return;
+    indAnim = { dir: dir, start: performance.now() };
+  }
+  root.querySelectorAll('.eu-ind-hit').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      markInteracted(2);
+      triggerInd(parseInt(btn.getAttribute('data-dir'), 10));
+    });
+  });
+
+  function stepInd(now) {
+    if (!indAnim) return;
+    var elapsed = now - indAnim.start;
+    var dur = 883;
+    if (elapsed >= dur) {
+      indIdx = (indIdx + indAnim.dir + 4) % 4;
+      indAnim = null;
+      renderIndRest();
+      return;
+    }
+    var t = elapsed / dur;
+    var dir = indAnim.dir;
+    var cxCenter = 132 + dir * Math.sin(clamp01(t / 0.55) * Math.PI) * 10;
+    var rCenter = 42;
+    if (t < 0.35) rCenter = lerp(42, 44, Math.sin((t / 0.35) * Math.PI * 0.5));
+    else if (t < 0.64) rCenter = lerp(44, 37, easeInOutQuad((t - 0.35) / 0.29));
+    else if (t < 0.80) rCenter = lerp(37, 47, easeOutCubic((t - 0.64) / 0.16));
+    else rCenter = lerp(47, 42, easeOutCubic((t - 0.80) / 0.20));
+
+    var sideSw = t < 0.34 ? easeOutCubic(t / 0.34) : 1 - easeInOutQuad(clamp01((t - 0.34) / 0.34));
+    var rLeft = dir < 0 ? lerp(22, 33, sideSw) : 22;
+    var rRight = dir > 0 ? lerp(22, 33, sideSw) : 22;
+
+    var xs = [48, cxCenter, 216];
+    var rs = [rLeft, rCenter, rRight];
+    var slideP = t < 0.30 ? 0 : t > 0.78 ? 1 : easeInOutQuad((t - 0.30) / 0.48);
+
+    for (var i = 0; i < 3; i++) {
+      var oldChar = indItems[(indIdx + (i - 1) + 4) % 4];
+      var newChar = indItems[(indIdx + dir + (i - 1) + 8) % 4];
+      var r = rs[i];
+      indDOM.circles[i].setAttribute('cx', xs[i].toFixed(2));
+      indDOM.circles[i].setAttribute('r', r.toFixed(2));
+      var s = indDOM.slots[i];
+      s.mask.style.left = xs[i].toFixed(2) + 'px';
+      s.mask.style.width = (r * 2).toFixed(1) + 'px';
+      s.mask.style.height = (r * 2).toFixed(1) + 'px';
+      var fsz = Math.round(r * 0.78) + 'px';
+      s.outCh.textContent = oldChar;
+      s.outCh.style.fontSize = fsz;
+      s.outCh.style.transform = 'translateX(' + (-dir * slideP * r * 2.1).toFixed(1) + 'px)';
+      s.inCh.textContent = newChar;
+      s.inCh.style.fontSize = fsz;
+      s.inCh.style.transform = 'translateX(' + (dir * (1 - slideP) * r * 2.1).toFixed(1) + 'px)';
+    }
+
+    var br = 0;
+    if (t > 0.08 && t < 0.56) {
+      br = Math.sin(((t - 0.08) / 0.48) * Math.PI) * 24;
+    }
+    indDOM.bridge.setAttribute('cx', (132 + dir * 46).toFixed(2));
+    indDOM.bridge.setAttribute('r', br.toFixed(2));
+  }
+
+  /* ---- 04 Buttons ---- */
+  var faceM = document.getElementById('eu-face-minus');
+  var faceP = document.getElementById('eu-face-plus');
+  var mT = -1, pT = -1;
+
+  function applyBtnGeo(elNode, w, h, slabH, insetAmt) {
+    elNode.style.width = w.toFixed(1) + 'px';
+    elNode.style.height = h.toFixed(1) + 'px';
+    elNode.style.borderRadius = Math.min(34, Math.max(24, w * 0.34)).toFixed(1) + 'px';
+    elNode.style.marginBottom = slabH.toFixed(1) + 'px';
+    var sh = [];
+    if (slabH > 0.4) sh.push('0 ' + slabH.toFixed(1) + 'px 0 #171717');
+    if (insetAmt > 0.02) sh.push('inset 0 ' + (6 * insetAmt).toFixed(1) + 'px ' + (10 * insetAmt).toFixed(1) + 'px rgba(0,0,0,' + (0.48 * insetAmt).toFixed(2) + ')');
+    elNode.style.boxShadow = sh.length ? sh.join(',') : 'none';
+  }
+
+  function stepMinus(now) {
+    if (mT < 0) return;
+    var el = now - mT;
+    if (el > 1080) {
+      mT = -1;
+      faceM.removeAttribute('style');
+      return;
+    }
+    var w = 78, h = 96, slab = 11, inset = 0;
+    if (el < 440) {
+      var u = easeOutCubic(el / 440);
+      w = lerp(78, 108, u);
+      h = lerp(96, 68, u);
+      slab = lerp(11, 0, u);
+      inset = u;
+    } else if (el < 740) {
+      w = 108; h = 68; slab = 0; inset = 1;
+    } else if (el < 920) {
+      var u2 = easeOutCubic((el - 740) / 180);
+      w = lerp(108, 74, u2);
+      h = lerp(68, 102, u2);
+      slab = lerp(0, 13, u2);
+      inset = 1 - u2;
+    } else {
+      var u3 = easeOutCubic((el - 920) / 160);
+      w = lerp(74, 78, u3);
+      h = lerp(102, 96, u3);
+      slab = lerp(13, 11, u3);
+    }
+    applyBtnGeo(faceM, w, h, slab, inset);
+  }
+
+  function stepPlus(now) {
+    if (pT < 0) return;
+    var el = now - pT;
+    if (el > 1160) {
+      pT = -1;
+      faceP.removeAttribute('style');
+      return;
+    }
+    var w = 74, h = 94, slab = 11, inset = 0;
+    if (el < 360) {
+      var u = easeOutCubic(el / 360);
+      h = lerp(94, 72, u);
+      slab = lerp(11, 0, u);
+      inset = u;
+    } else if (el < 760) {
+      w = 106;
+      h = 68;
+      slab = 0;
+      inset = 1;
+    } else if (el < 960) {
+      var u2 = easeOutCubic((el - 760) / 200);
+      w = 74;
+      h = lerp(68, 100, u2);
+      slab = lerp(0, 13, u2);
+      inset = 1 - u2;
+    } else {
+      var u3 = easeOutCubic((el - 960) / 200);
+      h = lerp(100, 94, u3);
+      slab = lerp(13, 11, u3);
+    }
+    applyBtnGeo(faceP, w, h, slab, inset);
+  }
+  root.querySelector('[data-m="minus"]').addEventListener('pointerdown', function () {
+    markInteracted(3);
+    mT = performance.now();
+  });
+  root.querySelector('[data-m="plus"]').addEventListener('pointerdown', function () {
+    markInteracted(3);
+    pT = performance.now();
+  });
+
+  /* ---- 05 Signal Buttons ---- */
+  var sigBtns = root.querySelectorAll('.eu-sig-btn');
+  function playSignal(btn) {
+    var k = btn.getAttribute('data-sig');
+    var cls = 'is-' + k;
+    btn.classList.remove('is-y', 'is-g', 'is-r');
+    void btn.offsetWidth;
+    btn.classList.add(cls);
+  }
+  sigBtns.forEach(function (btn) {
+    btn.addEventListener('animationend', function () {
+      btn.classList.remove('is-y', 'is-g', 'is-r');
+    });
+    btn.addEventListener('click', function () {
+      markInteracted(4);
+      playSignal(btn);
+    });
+  });
+
+  /* ---- 06 Tabs (Left tab stationary; active tab slides left to cover; new tab scales from left-bottom) ---- */
+  var tabBar = document.getElementById('eu-tab-bar');
+  var tabList = [{ id: 1 }, { id: 2 }];
+  var nextTabId = 3;
+  var tabBusy = false;
+  var tabCloseAlt = false; // false -> 417ms, true -> 317ms (matches video B1)
+  var tabPlusEl = null;
+
+  function tabTitleText() {
+    var l = getLang();
+    return l === 'zh' ? '标签页' : l === 'ja' ? 'タイトル' : 'Title';
+  }
+  function tabWidth() {
+    var first = tabBar.querySelector('.eu-tab');
+    return (first && first.offsetWidth) || Math.round(tabBar.clientWidth * 0.42);
+  }
+  function renderTabs(newId) {
+    tabBar.innerHTML = '';
+    tabList.forEach(function (item, idx) {
+      var isActive = idx === tabList.length - 1;
+      var el = document.createElement('div');
+      el.className = 'eu-tab' + (isActive ? ' is-active' : '') + (item.id === newId ? ' is-new' : '');
+      el.style.left = (idx * 42) + '%';
+      var title = document.createElement('span');
+      title.setAttribute('data-i18n-en', 'Title');
+      title.setAttribute('data-i18n-zh', '标签页');
+      title.setAttribute('data-i18n-ja', 'タイトル');
+      title.textContent = tabTitleText();
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'eu-tab-x';
+      close.setAttribute('aria-label', 'Close tab');
+      close.textContent = '×';
+      close.addEventListener('click', function (e) {
+        e.stopPropagation();
+        markInteracted(5);
+        closeTab(item.id, el);
+      });
+      el.appendChild(title);
+      el.appendChild(close);
+      tabBar.appendChild(el);
+    });
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'eu-tab-add';
+    add.setAttribute('aria-label', 'Add tab');
+    add.textContent = '+';
+    add.style.left = 'calc(' + (tabList.length * 42) + '% + 4px)';
+    add.addEventListener('click', function () {
+      markInteracted(5);
+      addTab();
+    });
+    tabBar.appendChild(add);
+    tabPlusEl = add;
+    return add;
+  }
+  function closeTab(id, el) {
+    if (tabList.length <= 1 || tabBusy) return 0;
+    tabBusy = true;
+    if (el && el.classList.contains('is-active')) {
+      el.classList.add('is-closing');
+      setTimeout(function () {
+        tabList = tabList.filter(function (x) { return x.id !== id; });
+        tabBusy = false;
+        renderTabs(null);
+      }, 240);
+      return 240;
+    }
+    var dur = tabCloseAlt ? 317 : 417;
+    tabCloseAlt = !tabCloseAlt;
+    var w = tabWidth();
+    var activeEl = tabBar.querySelector('.eu-tab.is-active');
+    if (activeEl) {
+      activeEl.style.transitionDuration = dur + 'ms';
+      activeEl.style.transform = 'translateX(-100%)';
+    }
+    if (tabPlusEl) {
+      tabPlusEl.style.transitionDuration = dur + 'ms';
+      tabPlusEl.style.transform = 'translateX(' + (-w) + 'px)';
+    }
+    setTimeout(function () {
+      tabList = tabList.filter(function (x) { return x.id !== id; });
+      tabBusy = false;
+      renderTabs(null);
+    }, dur);
+    return dur;
+  }
+  function addTab() {
+    if (tabBusy) return;
+    if (tabList.length >= 2) {
+      var firstEl = tabBar.querySelector('.eu-tab');
+      if (firstEl) {
+        var dur = closeTab(tabList[0].id, firstEl);
+        setTimeout(addTab, dur + 35);
+      }
+      return;
+    }
+    tabBusy = true;
+    var id = nextTabId++;
+    tabList.push({ id: id });
+    var add = renderTabs(id);
+    var w = tabWidth();
+    var newTab = tabBar.querySelector('.eu-tab.is-new');
+    if (newTab) {
+      newTab.addEventListener('animationend', function () {
+        newTab.classList.remove('is-new');
+      }, { once: true });
+    }
+    add.style.setProperty('--tabw', w + 'px');
+    add.classList.add('is-pop');
+    var done = false;
+    function finishAdd() {
+      if (done) return;
+      done = true;
+      add.classList.remove('is-pop');
+      tabBusy = false;
+    }
+    add.addEventListener('animationend', finishAdd, { once: true });
+    setTimeout(finishAdd, 260);
+  }
+  renderTabs(null);
+
+  /* ---- 07 Date Picker / Current Position ---- */
+  var dateDim = document.getElementById('eu-date-dim');
+  var dateInv = document.getElementById('eu-date-inv');
+  var dateLens = document.getElementById('eu-date-lens');
+  var dates = [21, 22, 23, 24, 25, 26, 27];
+  var dateIdx = 3;
+  var dateAnim = null;
+
+  function buildDates(container, clickable) {
+    dates.forEach(function (d, i) {
+      var cell = document.createElement('div');
+      cell.className = 'eu-date-item';
+      cell.innerHTML = '<span class="eu-date-num">' + d + '</span><span class="eu-date-unit">日</span>';
+      if (clickable) {
+        cell.addEventListener('click', function () {
+          markInteracted(6);
+          if (i !== dateIdx) goDate(i);
+        });
+      }
+      container.appendChild(cell);
+    });
+  }
+  buildDates(dateDim, true);
+  buildDates(dateInv, false);
+
+  function renderDatePos(curIdx, lensW, lensH) {
+    var trackX = 86 * (1 - curIdx);
+    dateDim.style.transform = 'translateX(' + trackX.toFixed(2) + 'px)';
+    dateLens.style.width = lensW.toFixed(2) + 'px';
+    dateLens.style.height = lensH.toFixed(2) + 'px';
+    dateLens.style.borderRadius = (Math.min(lensW, lensH) / 2).toFixed(2) + 'px';
+    var invX = trackX - (129 - lensW / 2);
+    var invY = -(106 - lensH) / 2;
+    dateInv.style.transform = 'translate(' + invX.toFixed(2) + 'px,' + invY.toFixed(2) + 'px)';
+  }
+  renderDatePos(dateIdx, 92, 92);
+
+  function goDate(targetIdx) {
+    targetIdx = Math.max(1, Math.min(dates.length - 2, targetIdx));
+    if (targetIdx === dateIdx) return;
+    dateAnim = { from: dateIdx, to: targetIdx, start: performance.now() };
+  }
+  function stepDate(now) {
+    if (!dateAnim) return;
+    var dur = 490;
+    var el = now - dateAnim.start;
+    if (el >= dur) {
+      dateIdx = dateAnim.to;
+      dateAnim = null;
+      renderDatePos(dateIdx, 92, 92);
+      return;
+    }
+    var t = el / dur;
+    var slide = t < 0.72
+      ? easeInOutQuad(t / 0.72) * 1.05
+      : lerp(1.05, 1, easeOutCubic((t - 0.72) / 0.28));
+    var cur = lerp(dateAnim.from, dateAnim.to, slide);
+    var lw = 92, lh = 92;
+    if (t < 0.54) {
+      var s = Math.sin((t / 0.54) * Math.PI);
+      lw = lerp(92, 120, s);
+      lh = lerp(92, 74, s);
+    } else if (t < 0.80) {
+      var u = (t - 0.54) / 0.26;
+      lw = lerp(92, 82, easeOutCubic(u));
+      lh = lerp(92, 102, easeOutCubic(u));
+    } else {
+      var u2 = (t - 0.80) / 0.20;
+      lw = lerp(82, 92, easeOutCubic(u2));
+      lh = lerp(102, 92, easeOutCubic(u2));
+    }
+    renderDatePos(cur, lw, lh);
+  }
+
+  /* ---- 08 Radio Buttons ---- */
+  var radBtns = root.querySelectorAll('.eu-rad');
+  var radIdx = 0;
+  var radAnim = null;
+
+  function setRadStatic(idx) {
+    radBtns.forEach(function (b, i) {
+      var ring = b.querySelector('.eu-r-ring');
+      var dot = b.querySelector('.eu-r-dot');
+      var on = i === idx;
+      ring.setAttribute('r', '13.5');
+      ring.setAttribute('stroke', on ? elCol : '#C4C4C4');
+      ring.setAttribute('stroke-width', on ? '4.2' : '3.6');
+      ring.setAttribute('transform', 'scale(1)');
+      dot.setAttribute('r', on ? '8.2' : '0');
+    });
+  }
+  function triggerRad(targetIdx) {
+    if (targetIdx === radIdx || radAnim) return;
+    radAnim = { from: radIdx, to: targetIdx, start: performance.now(), flashed: false };
+  }
+  radBtns.forEach(function (b, i) {
+    b.addEventListener('click', function () {
+      markInteracted(7);
+      triggerRad(i);
+    });
+  });
+
+  function stepRad(now) {
+    if (!radAnim) return;
+    var el = now - radAnim.start;
+    var dur = 840;
+    if (el >= dur) {
+      radIdx = radAnim.to;
+      radBtns[radIdx].classList.remove('is-flash');
+      radAnim = null;
+      setRadStatic(radIdx);
+      return;
+    }
+    var oldBtn = radBtns[radAnim.from];
+    var newBtn = radBtns[radAnim.to];
+    var oRing = oldBtn.querySelector('.eu-r-ring');
+    var oDot = oldBtn.querySelector('.eu-r-dot');
+    var nRing = newBtn.querySelector('.eu-r-ring');
+    var nDot = newBtn.querySelector('.eu-r-dot');
+
+    if (el < 360) {
+      var u = easeOutCubic(el / 360);
+      oDot.setAttribute('r', lerp(8.2, 15.5, u).toFixed(2));
+      oRing.setAttribute('stroke', elCol);
+      oRing.setAttribute('stroke-width', '4.2');
+    } else {
+      var v = (el - 360) / 480;
+      if (!radAnim.flashed) {
+        radAnim.flashed = true;
+        newBtn.classList.add('is-flash');
+      }
+      if (v > 0.62) newBtn.classList.remove('is-flash');
+
+      var hollow = easeOutCubic(clamp01(v / 0.45));
+      oDot.setAttribute('r', lerp(15.5, 0, hollow).toFixed(2));
+      oRing.setAttribute('stroke', hollow > 0.25 ? '#C4C4C4' : elCol);
+      oRing.setAttribute('stroke-width', lerp(4.2, 3.6, hollow).toFixed(2));
+
+      nRing.setAttribute('stroke', elCol);
+      nRing.setAttribute('stroke-width', lerp(3.6, 4.2, clamp01(v / 0.35)).toFixed(2));
+      var pop = v < 0.46
+        ? easeOutCubic(v / 0.46) * 11.0
+        : lerp(11.0, 8.2, easeOutCubic((v - 0.46) / 0.54));
+      nDot.setAttribute('r', pop.toFixed(2));
+      var ringPop = v < 0.46
+        ? 1 + easeOutCubic(v / 0.46) * 0.08
+        : lerp(1.08, 1, easeOutCubic((v - 0.46) / 0.54));
+      nRing.setAttribute('transform', 'scale(' + ringPop.toFixed(3) + ')');
+    }
+  }
+
+  /* ---- Master rAF loop ---- */
+  var lastTime = performance.now();
+  var nextDU = lastTime + 180, duFlip = 0;
+  var nextInd = lastTime + 350, indStep = 0;
+  var nextBtns = lastTime + 240, btnFlip = 0;
+  var nextSig = lastTime + 200, sigSeq = [1, 2, 0], sigPos = 0;
+  var nextTab = lastTime + 420;
+  var nextDate = lastTime + 320, dateSeq = [2, 1, 2, 3], datePos = 0;
+  var nextRad = lastTime + 500;
+
+  function tick(now) {
+    var dt = Math.min(0.032, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (dlT >= 0) {
+      var el1 = now - dlT;
+      if (el1 >= 730) { dlT = -1; renderDL(0); }
+      else renderDL(duCurve(el1));
+    }
+    if (ulT >= 0) {
+      var el2 = now - ulT;
+      if (el2 >= 730) { ulT = -1; renderUL(0); }
+      else renderUL(duCurve(el2));
+    }
+    if (canAuto(0) && now >= nextDU) {
+      if (duFlip % 2 === 0) dlT = now; else ulT = now;
+      duFlip++;
+      nextDU = now + 980;
+    }
+
+    if (!sDragging) {
+      if (canAuto(1)) {
+        stickAutoPhase += dt * 2.15;
+        var ph = stickAutoPhase % 7.2;
+        if (ph < 5.6) {
+          var ang = ph * 1.35;
+          stx = Math.cos(ang) * 21;
+          sty = Math.sin(ang) * 21;
+        } else {
+          stx = 0; sty = 0;
+        }
+      } else {
+        stx = 0; sty = 0;
+      }
+      var k = 270, d = 19;
+      var ax = k * (stx - sx) - d * svx;
+      var ay = k * (sty - sy) - d * svy;
+      svx += ax * dt; svy += ay * dt;
+      sx += svx * dt; sy += svy * dt;
+      if (Math.abs(sx) > 0.02 || Math.abs(sy) > 0.02 || Math.abs(svx) > 0.05 || Math.abs(svy) > 0.05) {
+        renderStick(sx, sy);
+      }
+    }
+
+    stepInd(now);
+    if (canAuto(2) && !indAnim && now >= nextInd) {
+      var seq = [1, 1, -1, -1];
+      triggerInd(seq[indStep % seq.length]);
+      indStep++;
+      nextInd = now + 1500;
+    }
+
+    stepMinus(now);
+    stepPlus(now);
+    if (canAuto(3) && mT < 0 && pT < 0 && now >= nextBtns) {
+      if (btnFlip % 2 === 0) { mT = now; pT = now + 100; }
+      else { pT = now; }
+      btnFlip++;
+      nextBtns = now + 1700;
+    }
+
+    if (canAuto(4) && now >= nextSig) {
+      playSignal(sigBtns[sigSeq[sigPos % 3]]);
+      sigPos++;
+      nextSig = now + 1450;
+    }
+
+    if (canAuto(5) && !tabBusy && now >= nextTab) {
+      if (tabList.length > 1) {
+        var first = tabBar.querySelector('.eu-tab');
+        if (first) closeTab(tabList[0].id, first);
+      } else {
+        addTab();
+      }
+      nextTab = now + 1350;
+    }
+
+    stepDate(now);
+    if (canAuto(6) && !dateAnim && now >= nextDate) {
+      goDate(dateSeq[datePos % dateSeq.length]);
+      datePos++;
+      nextDate = now + 1450;
+    }
+
+    stepRad(now);
+    if (canAuto(7) && !radAnim && now >= nextRad) {
+      triggerRad(radIdx === 0 ? 1 : 0);
+      nextRad = now + 1900;
+    }
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>

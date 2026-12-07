@@ -42,26 +42,26 @@ Where Guanmo's UI Moments are black and monochrome, this is the light companion:
 
 ## 2. Motion Principles
 
-- Moderately elastic, not bouncy. The author's phrase is 程良く弾力がある: elasticity in just the right amount. Press squashes a control, release springs it back with a small overshoot, then it settles. Never a hard jump, never a wobble that will not stop.
-- Squash and stretch on press. Buttons flatten a little when pressed and spring back when released. The shape deforms while it moves, the way a real soft object would.
-- Slides, not jumps. The indicator, the date pill, and the tab all slide from one position to the next on a spring, instead of teleporting.
-- The control stays in place. Motion changes the shape, the fill, or the position of the control itself; it does not fly a new panel in from off screen.
+- Moderately elastic, not bouncy. The author's phrase is 程良く弾力がある: elasticity in just the right amount. Deformation is volume-preserving (area stays within ~±2%), settles with at most one clean overshoot, and never wobbles twice.
+- Volume-preserving squash and stretch. On Download/Upload, the white buttons stay completely rigid while only the black SVG icon strokes bend and bounce vertically; on Buttons (`-` / `+`), pressing squashes horizontally (wider and shorter) with `-` compressing smoothly and `+` snapping wide in one frame; on Analog Stick, the black ball stays circular while the grey well stretches like jelly along the drag vector and springs back with it.
+- Slides and morphs, not jumps. Indicator connects `E / A / B / C` across a sliding 3-slot window with a liquid gooey bridge, Date Picker translates the date strip while stretching the black circle into a capsule spanning both dates, Tabs slide left on close and grow right on add, and Signal Buttons swell from circles into squircles (square yellow, taller red, slim tall green) with one slight undershoot on return.
+- The control stays in place. Motion changes the shape, the fill, or the position inside the card itself; the card grid flips between Page A (01–04) and Page B (05–08) with the top row leading the bottom row by ~150ms.
 - Colour is a signal only. The only colour in the whole demo is the three signal buttons: soft red, warm yellow, and mint green, each meaning a state. Everything else is black, white, and grey.
 
 ## 3. The 8 Components
 
 | # | Name (Japanese) | What moves |
 |---|---|---|
-| 01 | Download / Upload (ダウン・アップロード) | two white square buttons, black down and up arrows, squash on press |
-| 02 | Analog Stick (アナログスティック) | a black ball in a grey well, drags with the finger, springs back to centre |
-| 03 | Indicator (インジケーター) | A / B / C, the current one a large black circle, the others small, slides between them |
-| 04 | Buttons (ボタン) | black pill - and + buttons, squash vertically on press |
-| 05 | Signal Buttons (信号機ボタン) | red X, yellow -, green play, rounded squares, soft colours, press to change state |
-| 06 | Tabs (タブ) | a grey tab bar, the active tab slides across, + adds a tab |
-| 07 | Date Picker / Current Position (現在位置) | 23日 / 24日 / 25日, a black pill sits on the current date and slides day to day |
-| 08 | Radio Buttons (ラジオボタン) | ラベル with a dot that fills and slides between options |
+| 01 | Download / Upload (ダウン・アップロード) | two rigid white rounded buttons; black thick-stroke SVG down/up icons deform vertically (tray bottom bulges down, upload bar arches up) and settle with one overshoot |
+| 02 | Analog Stick (アナログスティック) | a black circular ball inside a light grey well; dragging stretches the grey well like jelly along the drag vector while the ball stays round, both spring back together |
+| 03 | Indicator (インジケーター) | 4-item sliding window (`E / A / B / C`, 3 visible) of black circles with white letters inside; switching pulls a liquid gooey bridge to the target circle, dips, and overshoots once |
+| 04 | Buttons (ボタン) | two standalone black super-ellipse buttons (`-` / `+`) with a dark 3D bottom slab and no counter number between them; horizontal squash (`-` smooth, `+` single-frame width snap) |
+| 05 | Signal Buttons (信号機ボタン) | soft red `✕`, warm yellow `−`, mint green diagonal dual-triangle fullscreen icon; each swells in turn from a circle into a squircle (square yellow, taller red, slim tall green) and undershoots slightly back to a circle |
+| 06 | Tabs (タブ) | a real browser tab strip over a grey content panel, active tab always rightmost; closing the left tab leaves it stationary while the active tab and `+` slide left over it (417/317ms); `+` pops a new tab up from the panel line with left-bottom scale (`0 → 1.09 → 0.985 → 1`, 220ms) while `+` jumps right |
+| 07 | Date Picker / Current Position (現在位置) | bare `23日 / 24日 / 25日` layout with no grey pill track; bold number + smaller bottom-aligned `日`, a standalone black circle sits on the active date and stretches into a capsule during transitions |
+| 08 | Radio Buttons (ラジオボタン) | two-step transition: the active ring's white hole fills into a solid black disc first, then collapses to a thin grey ring while the new ring pops in with a radial overshoot and a passing highlight pill |
 
-A clickable replica of all 8 already exists as the user's space "yuidot 弾性 UI 复刻" (built 2026-11-13). Use it to feel the spring before coding a new control.
+A frame-by-frame reference breakdown is stored locally during rebuilds; keep the single-overshoot volume-preserving feel when applying any control.
 
 ## 4. Colour Palette and Roles
 
@@ -76,12 +76,14 @@ Text is black on white or black on light grey, in Japanese or English, small and
 
 ## 5. Components
 
-- Button: a black pill or a white square with a black glyph. Press squashes it, release springs it back. One press, one squash, no extra effects.
-- Stick: a ball in a well. Drag moves it, release springs it back to centre. The well never moves.
-- Indicator: one large black circle for the current item, small circles for the rest. The large circle slides, it does not fade out and in.
-- Tab: the active tab is a light pill that slides across the bar. Adding a tab slides the others along.
-- Date: a black pill on the current date. Moving a day slides the pill, the numbers stay put.
-- Radio: a dot that fills and slides between options. The label never moves.
+- Download / Upload: two rigid white rounded buttons (`border-radius: 24px`); only the black rounded-cap SVG icon strokes deform vertically on press (tray bottom bulges down; upload bar arches up) and rebound with one overshoot.
+- Stick: a black circular ball inside a light grey well. Drag moves the ball while stretching the grey well asymmetrically in the drag direction; release springs both back to centre together.
+- Indicator: a 3-circle sliding window over `E / A / B / C` with white letters inside the black circles. Switching pulls a liquid gooey bridge from the large circle to the target small circle before settling.
+- Buttons: two standalone black super-ellipse controls (`-` and `+`) with a dark bottom slab and no number between them. They squash horizontally (wider and shorter): `-` compresses smoothly, `+` flips width in one frame while keeping area constant.
+- Signal Buttons: red `✕`, yellow `−`, and mint green diagonal dual-triangle fullscreen button; active state morphs from a circle into a squircle (`yellow` ~square, `red` slightly tall, `green` narrow & tall) and undershoots briefly on return.
+- Tab: real browser tabs over a grey content pane (`active` always rightmost). Closing a left tab keeps it stationary while the active tab and `+` slide left to cover it (417/317ms); clicking `+` pops a new tab up from behind the pane line via left-bottom origin scaling (`0 → 1.09 → 0.985 → 1`, 220ms) as `+` jumps right.
+- Date: standalone bold digits with smaller `日` and no grey track; the active black circle stays centered while the date strip slides and the circle stretches horizontally into a capsule covering both transitioning dates.
+- Radio: two-step switch — the current white-center ring fills into a solid black disc, then collapses to a thin grey ring as the target ring expands with a single radial overshoot and a passing light-grey highlight pill.
 
 ## 6. Never
 
