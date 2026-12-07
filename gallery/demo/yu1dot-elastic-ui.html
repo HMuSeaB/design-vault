@@ -236,10 +236,9 @@
 .eu-date-lens .eu-date-item { color: #FFFFFF; }
 
 /* 08 Radio Buttons */
-.eu-rad-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.eu-rad-row { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 18px; }
 .eu-rad { position: relative; display: inline-flex; align-items: center; gap: 8px; border: none; background: transparent; padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 700; color: #2C2C2C; cursor: pointer; }
-.eu-rad-hl { position: absolute; inset: 0; border-radius: 10px; background: rgba(0,0,0,0.06); opacity: 0; pointer-events: none; transform: scale(.94); transition: opacity 220ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1); }
-.eu-rad.is-flash .eu-rad-hl { opacity: 1; transform: scale(1); }
+.eu-rad-hl { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: 10px; background: rgba(0,0,0,0.06); opacity: 0; pointer-events: none; transition: left 240ms cubic-bezier(.22, 1, .36, 1), width 240ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease; }
 .eu-rad-ico { position: relative; z-index: 1; width: 34px; height: 34px; display: block; overflow: visible; }
 .eu-rad span:last-child { position: relative; z-index: 1; }
 
@@ -411,8 +410,8 @@
           <div class="eu-card" data-eu-card="7">
             <div class="eu-stage">
               <div class="eu-rad-row" id="eu-rad-row">
+                <span class="eu-rad-hl" id="eu-rad-hl"></span>
                 <button class="eu-rad" type="button" data-rad="0">
-                  <span class="eu-rad-hl"></span>
                   <svg class="eu-rad-ico" viewBox="-18 -18 36 36">
                     <circle class="eu-r-ring" cx="0" cy="0" r="13.5" fill="none" stroke="#2C2C2C" stroke-width="4.2"/>
                     <circle class="eu-r-dot" cx="0" cy="0" r="8.2" fill="#2C2C2C"/>
@@ -420,7 +419,6 @@
                   <span data-i18n-en="Label" data-i18n-zh="选项" data-i18n-ja="ラベル">ラベル</span>
                 </button>
                 <button class="eu-rad" type="button" data-rad="1">
-                  <span class="eu-rad-hl"></span>
                   <svg class="eu-rad-ico" viewBox="-18 -18 36 36">
                     <circle class="eu-r-ring" cx="0" cy="0" r="13.5" fill="none" stroke="#C4C4C4" stroke-width="3.6"/>
                     <circle class="eu-r-dot" cx="0" cy="0" r="0" fill="#2C2C2C"/>
@@ -556,7 +554,13 @@
   var stickWrap = document.getElementById('eu-stick-wrap');
   var stickBall = document.getElementById('eu-stick-ball');
   var sx = 0, sy = 0, svx = 0, svy = 0, stx = 0, sty = 0, sDragging = false;
-  var stickAutoPhase = 0;
+  var stickAutoMs = 0;
+  var STICK_STOPS = [
+    [0, 22, 0], [250, 0, 0], [517, 0, 0], [767, 9, -20], [833, 9, -20],
+    [1017, 22, 3], [1067, 22, 3], [1183, 0, 22], [1267, 0, 22],
+    [1367, -22, 0], [1483, -22, 0], [1683, -2, -22], [1733, -2, -22],
+    [2050, 0, 0], [2467, 0, 0], [2667, -22, 0], [2983, 0, 0], [3167, 0, 0]
+  ];
 
   function renderStick(dx, dy) {
     stickBall.setAttribute('transform', 'translate(' + dx.toFixed(2) + ',' + dy.toFixed(2) + ')');
@@ -1018,6 +1022,7 @@
 
   /* ---- 08 Radio Buttons ---- */
   var radBtns = root.querySelectorAll('.eu-rad');
+  var radHl = document.getElementById('eu-rad-hl');
   var radIdx = 0;
   var radAnim = null;
 
@@ -1050,7 +1055,7 @@
     var dur = 840;
     if (el >= dur) {
       radIdx = radAnim.to;
-      radBtns[radIdx].classList.remove('is-flash');
+      if (radHl) radHl.style.opacity = '0';
       radAnim = null;
       setRadStatic(radIdx);
       return;
@@ -1071,9 +1076,18 @@
       var v = (el - 360) / 480;
       if (!radAnim.flashed) {
         radAnim.flashed = true;
-        newBtn.classList.add('is-flash');
+        if (radHl) {
+          radHl.style.transition = 'none';
+          radHl.style.left = oldBtn.offsetLeft + 'px';
+          radHl.style.width = oldBtn.offsetWidth + 'px';
+          radHl.style.opacity = '1';
+          void radHl.offsetWidth;
+          radHl.style.transition = '';
+          radHl.style.left = newBtn.offsetLeft + 'px';
+          radHl.style.width = newBtn.offsetWidth + 'px';
+        }
       }
-      if (v > 0.62) newBtn.classList.remove('is-flash');
+      if (v > 0.62 && radHl) radHl.style.opacity = '0';
 
       var hollow = easeOutCubic(clamp01(v / 0.45));
       oDot.setAttribute('r', lerp(15.5, 0, hollow).toFixed(2));
@@ -1125,15 +1139,14 @@
 
     if (!sDragging) {
       if (canAuto(1)) {
-        stickAutoPhase += dt * 2.15;
-        var ph = stickAutoPhase % 7.2;
-        if (ph < 5.6) {
-          var ang = ph * 1.35;
-          stx = Math.cos(ang) * 21;
-          sty = Math.sin(ang) * 21;
-        } else {
-          stx = 0; sty = 0;
-        }
+        stickAutoMs = (stickAutoMs + dt * 1000) % 3167;
+        var si = 0;
+        while (si < STICK_STOPS.length - 2 && STICK_STOPS[si + 1][0] <= stickAutoMs) si++;
+        var sa = STICK_STOPS[si];
+        var sb = STICK_STOPS[si + 1];
+        var sf = clamp01((stickAutoMs - sa[0]) / Math.max(1, sb[0] - sa[0]));
+        stx = lerp(sa[1], sb[1], sf);
+        sty = lerp(sa[2], sb[2], sf);
       } else {
         stx = 0; sty = 0;
       }

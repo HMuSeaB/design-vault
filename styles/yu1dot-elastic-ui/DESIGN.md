@@ -90,6 +90,12 @@ Text is black on white or black on light grey, in Japanese or English, small and
 - Never make it too bouncy. One overshoot, then settle. If it wobbles twice, the spring is too loose.
 - Never use a hard jump between states. Slide, squash, or spring, or the toy feeling is gone.
 - Never add colour outside the signal buttons. Black, white, and grey carry the whole interface.
+- Never deform the white download/upload buttons. Only the icon strokes bend.
+- Never squash the stick ball. It stays a perfect circle; the grey well does the stretching.
+- Never draw the green signal as a play triangle. It is a diagonal double-triangle.
+- Never put a number between the minus and plus buttons, and never squash them vertically.
+- Never slide the indicator's big circle across as a bare disc. It bridges with a gooey merge, dips, and overshoots once.
+- Never let the Tabs pop animation's forwards fill linger: remove the `is-new` class when it ends, or it blocks later `translateX` transitions.
 - Never copy the video frames as stills and call it the design. The design is the motion; use the clickable replica or the author's practice repo to see it move.
 
 ## 7. Use for
