@@ -62,6 +62,7 @@
   .pill.accent { background: #5B5B5B; color: #FFFFFF; border-color: #5B5B5B; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card { border: 1px solid #D9D9D9; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
@@ -250,7 +251,7 @@
       </div>
     </div>
   </div>
-  <div class="mv-scene mv-settings" data-scene="settings">
+  <div class="mv-scene mv-settings mv-scene-settings" data-scene="settings">
     <div class="mv-set-page"></div>
     <div class="mv-panel" id="mv-panel">
       <div class="mv-set-row"><label>言語</label><div class="mv-dd"><span>日本語</span><span class="mv-dd-chev"></span></div></div>
@@ -302,11 +303,11 @@
   }
   function setSliderText(v) { sldVal.textContent = v + '秒'; }
   function replaySlider() {
-    setSliderPos(6, 100); setSliderText(6);
+    setSliderPos(6, 0); setSliderText(6);
     var steps = [[100, 7], [200, 11], [300, 13], [400, 16], [500, 17], [600, 19], [700, 20]];
     setSliderPos(20, 600);
     steps.forEach(function (s) {
-      timers.push(setTimeout(function () { setSliderText(s[1]); }, 500 + s[0]));
+      timers.push(setTimeout(function () { setSliderText(s[1]); }, s[0]));
     });
   }
   function run() {
@@ -359,7 +360,7 @@
 <!--GEN-START-->
   <header class="hero">
     <h1>28px / 700 &mdash; yu1dot Moving UI</h1>
-    <p>monochrome grey settings panel, gentle motion</p>
+    <p>monochrome grey, quiet deck reader, gentle motion</p>
     <div class="btn-row">
       <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
       <a class="btn btn-secondary" href="../../styles/yu1dot-moving-ui/DESIGN.md">DESIGN.md</a>

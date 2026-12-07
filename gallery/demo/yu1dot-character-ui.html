@@ -62,6 +62,7 @@
   .pill.accent { background: #9D8770; color: #111111; border-color: #9D8770; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 28px; padding: 24px; }
+  .card { border: 1px solid #D9D9D9; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
@@ -126,6 +127,10 @@
 .cu-foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; }
 .cu-foot span { font-size: 13px; font-weight: 700; letter-spacing: .3em; color: #9D8770; }
 .cu-viewport { overflow: hidden; width: 100%; }
+.cu-pages { display: none; justify-content: center; gap: 8px; margin-top: 10px; }
+.cu-pages button { border: 1px solid #9D8770; background: #fff; color: #9D8770; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.cu-pages button[aria-pressed="true"] { background: #9D8770; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .cu-pages { display: flex; } }
 .cu-strip { display: flex; width: 300%; }
 .cu-page { flex: 0 0 33.333%; min-width: 0; }
 .cu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -139,9 +144,9 @@
 .cu-follow-cat { width: 96px; }
 .cu-follow-cat svg { width: 100%; display: block; }
 .cu-cursor { position: absolute; left: 0; top: 0; width: 14px; height: 20px; transform: translate(30px, 80px); z-index: 2; }
-.cu-prog-track { position: relative; width: 165px; height: 28px; border-radius: 9999px; background: #E5E0DA; }
+.cu-prog-track { position: relative; width: 100%; max-width: 165px; height: 28px; border-radius: 9999px; background: #E5E0DA; }
 .cu-prog-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: #C5B5A6; transform: scaleX(0.263); transform-origin: left center; }
-.cu-prog-slider { position: absolute; left: 0; top: 0; width: 77px; height: 28px; border-radius: 50%; background: #9D8770; transform: translateX(43.4px) scaleX(0.838); transform-origin: left center; }
+.cu-prog-slider { position: absolute; left: 26.3%; top: 0; width: 77px; height: 28px; border-radius: 50%; background: #9D8770; transform: scaleX(0.838); transform-origin: left center; }
 .cu-prog-eyes { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; gap: 5px; }
 .cu-prog-eyes i { width: 7px; height: 7px; border-radius: 50%; background: #fff; display: block; }
 .cu-stamp-relaxed, .cu-stamp-fail { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
@@ -167,7 +172,7 @@
 .cu-load-t3 { opacity: 1; }
 .cu-load-track { position: absolute; top: 58px; left: 50%; width: 64px; height: 9px; margin-left: -32px; border-radius: 9999px; background: #E5E0DA; overflow: hidden; }
 .cu-load-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: #9D8770; transform: scaleX(0.52); transform-origin: left center; }
-.cu-load-cat { position: absolute; left: 0; top: 0; width: 52px; transform: translate(8px, 122px) rotate(0deg); z-index: 2; }
+.cu-load-cat { position: absolute; left: 3.9%; top: 84.1%; width: 52px; transform: rotate(0deg); z-index: 2; }
 .cu-load-cat svg { width: 100%; display: block; }
 .cu-win { position: relative; width: 150px; height: 86px; border: 4px solid #9D8770; border-radius: 8px; background: #EDEDE5; perspective: 320px; }
 .cu-win-interior { position: absolute; inset: 0; }
@@ -232,7 +237,7 @@
 @keyframes cu-av-closed { 0%, 1.1% { opacity: 0; } 2.2% { opacity: 1; } 3.3%, 25.6% { opacity: 0; } 26.7% { opacity: 1; } 28.9%, 100% { opacity: 0; } }
 @keyframes cu-cursor { 0% { transform: translate(30px, 80px); } 6.7% { transform: translate(50px, 30px); } 11.1%, 20% { transform: translate(100px, 18px); } 26.7% { transform: translate(40px, 100px); } 33.3%, 100% { transform: translate(30px, 80px); } }
 @keyframes cu-lean { 0% { transform: translate(0, 0) scale(1); } 13.3% { transform: translate(-1px, -3px) scale(1.02); } 20% { transform: translate(-2px, -5px) scale(1.03); } 26.7% { transform: translate(-1px, -2px) scale(1.01); } 33.3%, 100% { transform: translate(0, 0) scale(1); } }
-@keyframes cu-prog-slide { 0% { transform: translateX(43.4px) scaleX(0.838); } 2.2% { transform: translateX(43.9px) scaleX(1); } 6.7% { transform: translateX(80.3px) scaleX(0.548); } 11.1% { transform: translateX(83.5px) scaleX(0.507); } 15.6% { transform: translateX(86.2px) scaleX(0.99); } 20% { transform: translateX(122.1px) scaleX(0.538); } 24.4% { transform: translateX(125.3px) scaleX(0.497); } 25% { transform: translateX(1.6px) scaleX(0.497); } 33.3% { transform: translateX(13.8px) scaleX(0.848); } 38.9% { transform: translateX(83.5px) scaleX(0.507); } 44.4% { transform: translateX(125.3px) scaleX(0.497); } 50% { transform: translateX(1.6px) scaleX(0.497); } 55.6% { transform: translateX(13.8px) scaleX(0.848); } 61.1% { transform: translateX(83.5px) scaleX(0.507); } 66.7% { transform: translateX(125.3px) scaleX(0.497); } 75% { transform: translateX(1.6px) scaleX(0.497); } 80.6% { transform: translateX(13.8px) scaleX(0.848); } 88.9% { transform: translateX(26.6px) scaleX(0.897); } 100% { transform: translateX(43.4px) scaleX(0.838); } }
+@keyframes cu-prog-slide { 0% { left: 26.3%; transform: scaleX(0.838); } 2.2% { left: 26.6%; transform: scaleX(1); } 6.7% { left: 48.7%; transform: scaleX(0.548); } 11.1% { left: 50.6%; transform: scaleX(0.507); } 15.6% { left: 52.2%; transform: scaleX(0.99); } 20% { left: 74.0%; transform: scaleX(0.538); } 24.4% { left: 75.9%; transform: scaleX(0.497); } 25% { left: 1.0%; transform: scaleX(0.497); } 33.3% { left: 8.4%; transform: scaleX(0.848); } 38.9% { left: 50.6%; transform: scaleX(0.507); } 44.4% { left: 75.9%; transform: scaleX(0.497); } 50% { left: 1.0%; transform: scaleX(0.497); } 55.6% { left: 8.4%; transform: scaleX(0.848); } 61.1% { left: 50.6%; transform: scaleX(0.507); } 66.7% { left: 75.9%; transform: scaleX(0.497); } 75% { left: 1.0%; transform: scaleX(0.497); } 80.6% { left: 8.4%; transform: scaleX(0.848); } 88.9% { left: 16.1%; transform: scaleX(0.897); } 100% { left: 26.3%; transform: scaleX(0.838); } }
 @keyframes cu-prog-fill { 0% { transform: scaleX(0.263); } 11.1% { transform: scaleX(0.506); } 24.4% { transform: scaleX(0.76); } 25% { transform: scaleX(0.01); } 33.3% { transform: scaleX(0.084); } 38.9% { transform: scaleX(0.506); } 44.4% { transform: scaleX(0.76); } 50% { transform: scaleX(0.01); } 55.6% { transform: scaleX(0.084); } 61.1% { transform: scaleX(0.506); } 66.7% { transform: scaleX(0.76); } 75% { transform: scaleX(0.01); } 80.6% { transform: scaleX(0.084); } 88.9% { transform: scaleX(0.161); } 100% { transform: scaleX(0.263); } }
 @keyframes cu-stamp-relaxed { 0%, 7.8% { opacity: 1; transform: scale(1); } 8.9%, 12.2% { opacity: 0; transform: scale(1); } 13.3% { opacity: 1; transform: scale(0.05); } 14.4% { opacity: 1; transform: scale(1); } 15.6% { opacity: 1; transform: scale(1.1); } 17.8%, 100% { opacity: 1; transform: scale(1); } }
 @keyframes cu-stamp-bar { 0%, 15.6% { opacity: 0; } 16.7% { opacity: 1; } 17.8%, 100% { opacity: 0; } }
@@ -249,7 +254,7 @@
 @keyframes cu-load-t1 { 0%, 47.8% { opacity: 0; } 48.9%, 56.7% { opacity: 1; } 60%, 100% { opacity: 0; } }
 @keyframes cu-load-t2 { 0%, 60% { opacity: 0; } 61%, 77.8% { opacity: 1; } 82.2%, 100% { opacity: 0; } }
 @keyframes cu-load-t3 { 0%, 47.8% { opacity: 1; } 48.9%, 82.2% { opacity: 0; } 83.3%, 100% { opacity: 1; } }
-@keyframes cu-load-cat { 0%, 47.8% { opacity: 1; transform: translate(8px, 122px) rotate(0deg); } 48.9%, 56.7% { opacity: 1; transform: translate(146px, 108px) rotate(-18deg); } 60% { opacity: 0; transform: translate(146px, 108px) rotate(-18deg); } 64.4% { opacity: 0; transform: translate(10px, -18px) rotate(180deg); } 66%, 77.8% { opacity: 1; transform: translate(26px, -18px) rotate(180deg); } 82.2% { opacity: 0; transform: translate(26px, -18px) rotate(180deg); } 83% { opacity: 0; transform: translate(8px, 122px) rotate(0deg); } 83.3%, 100% { opacity: 1; transform: translate(8px, 122px) rotate(0deg); } }
+@keyframes cu-load-cat { 0%, 47.8% { opacity: 1; left: 3.9%; top: 84.1%; transform: rotate(0deg); } 48.9%, 56.7% { opacity: 1; left: 71.9%; top: 74.5%; transform: rotate(-18deg); } 60% { opacity: 0; left: 71.9%; top: 74.5%; transform: rotate(-18deg); } 64.4% { opacity: 0; left: 4.9%; top: -12.4%; transform: rotate(180deg); } 66%, 77.8% { opacity: 1; left: 12.8%; top: -12.4%; transform: rotate(180deg); } 82.2% { opacity: 0; left: 12.8%; top: -12.4%; transform: rotate(180deg); } 83% { opacity: 0; left: 3.9%; top: 84.1%; transform: rotate(0deg); } 83.3%, 100% { opacity: 1; left: 3.9%; top: 84.1%; transform: rotate(0deg); } }
 @keyframes cu-shut-l { 0%, 61.1% { transform: rotateY(-155deg); } 64.4%, 76.7% { transform: rotateY(0deg); } 80%, 100% { transform: rotateY(-155deg); } }
 @keyframes cu-shut-r { 0%, 61.1% { transform: rotateY(155deg); } 64.4%, 76.7% { transform: rotateY(0deg); } 80%, 100% { transform: rotateY(155deg); } }
 @keyframes cu-win-sleep { 0%, 47.8% { opacity: 0; } 48.9%, 61.1% { opacity: 1; } 64.4%, 100% { opacity: 0; } }
@@ -350,6 +355,7 @@
 <div class="cu-ring"><div class="cu-stamp-word">だら〜ん</div><div class="cu-half-cat"><svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24,30 L32,8 L44,26 Z" fill="#9D8770"/><path d="M56,26 L68,8 L76,30 Z" fill="#9D8770"/><ellipse cx="50" cy="48" rx="42" ry="28" fill="#9D8770"/><path d="M29,26 L33,14 L39,25 Z" fill="#EDEDE5"/><path d="M61,25 L67,14 L71,26 Z" fill="#EDEDE5"/><path d="M32,46 L44,46 M56,46 L68,46" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42,58 Q46,63 50,58 Q54,63 58,58" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div>
 </div><span class="cu-label">スタンプ</span></div>
 </div></div></div></div>
+  <div class="cu-pages" role="group" aria-label="Page"><button type="button" data-page="0" aria-pressed="true">Page 1</button><button type="button" data-page="1" aria-pressed="false">Page 2</button></div>
   <div class="cu-foot"><svg viewBox="0 0 60 34" width="46" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <path d="M50,32 Q59,30 57,20" stroke="#9D8770" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 <path d="M12,30 L16,8 L26,22 Z M34,22 L44,8 L48,30 Z" fill="#fff" stroke="#9D8770" stroke-width="2.5" stroke-linejoin="round"/>
@@ -368,6 +374,19 @@
     strip.classList.add('cu-live');
   }
   stage.addEventListener('click', function () { if (!reduced) restart(); });
+  var pageBtns = document.querySelectorAll('.cu-pages button');
+  function showPage(n) {
+    strip.style.transform = n === 0 ? 'translateX(0)' : 'translateX(-33.333%)';
+    for (var i = 0; i < pageBtns.length; i++) {
+      pageBtns[i].setAttribute('aria-pressed', String(Number(pageBtns[i].getAttribute('data-page')) === n));
+    }
+  }
+  for (var i = 0; i < pageBtns.length; i++) {
+    pageBtns[i].addEventListener('click', function (e) {
+      e.stopPropagation();
+      showPage(Number(this.getAttribute('data-page')));
+    });
+  }
   if (!reduced) strip.classList.add('cu-live');
 })();
 </script></div>

@@ -62,6 +62,7 @@
   .pill.accent { background: #2E4CE2; color: #FFFFFF; border-color: #2E4CE2; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
+  .card { border: 1px solid #D9D9D9; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
@@ -213,7 +214,7 @@
 /* 05 Command: four loops grow clockwise from top-left, about 150ms
    each, then shrink away in reverse order. Square wobbles within
    about 10 degrees throughout. */
-.ut-command { width: 84px; height: 84px; }
+.ut-command { position: relative; width: 84px; height: 84px; }
 .ut-cmd-spin { position: absolute; inset: 0; }
 .ut-cmd-sq { position: absolute; left: 6px; top: 6px; width: 72px; height: 72px; border: 5px solid #2E4CE2; border-radius: 12px; background: #FFFFFF; }
 .ut-cmd-loop { position: absolute; width: 24px; height: 24px; border: 4px solid #2E4CE2; border-radius: 50%; background: #FFFFFF; }
@@ -283,12 +284,17 @@
 .ut-indicator.run .ut-ind-pill { animation: ut-ind-pill 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
 .ut-indicator.run .ut-ind-dots { animation: ut-ind-dots 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
 .ut-indicator.run .ut-ind-in { animation: ut-ind-in 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
+.ut-indicator.run .ut-ind-a { animation: ut-ind-a 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
 .ut-indicator.run .ut-ind-c { animation: ut-ind-c 3.27s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
 @keyframes ut-ind-pill { 0%, 8.2% { transform: scaleX(0.78); } 12.8%, 32.6% { transform: scaleX(1); } 37.2%, 67.8% { transform: scaleX(0.78); } 72.4%, 87.7% { transform: scaleX(1); } 92.3%, 100% { transform: scaleX(0.78); } }
 @keyframes ut-ind-dots { 0%, 8.2% { transform: scaleX(1.28); } 12.8%, 32.6% { transform: scaleX(1); } 37.2%, 67.8% { transform: scaleX(1.28); } 72.4%, 87.7% { transform: scaleX(1); } 92.3%, 100% { transform: scaleX(1.28); } }
 @keyframes ut-ind-in { 0%, 8.2% { opacity: 0; transform: translateY(-20px); } 12.8%, 32.6% { opacity: 1; transform: translateY(0); } 37.2%, 67.8% { opacity: 0; transform: translateY(-20px); } 72.4%, 87.7% { opacity: 1; transform: translateY(0); } 92.3%, 100% { opacity: 0; transform: translateY(-20px); } }
+@keyframes ut-ind-a { 0%, 8.2% { opacity: 1; } 12.8%, 32.6% { opacity: 0; } 37.2%, 67.8% { opacity: 1; } 72.4%, 87.7% { opacity: 0; } 92.3%, 100% { opacity: 1; } }
 @keyframes ut-ind-c { 0%, 12.8% { opacity: 0; transform: translateY(0) scale(0.6); } 12.9%, 32.6% { opacity: 1; transform: translateY(0) scale(1); } 37.2%, 67.8% { opacity: 0; transform: translateY(-18px) scale(0.8); } 72.4%, 87.7% { opacity: 1; transform: translateY(0) scale(1); } 92.3%, 100% { opacity: 0; transform: translateY(-18px) scale(0.8); } }
-@media (prefers-reduced-motion: reduce) { .ut-track.sliding { transition: none; } }
+.ut-nav { display: none; justify-content: center; gap: 8px; margin-top: 10px; }
+.ut-nav button { border: 1px solid #2E4CE2; background: #FFFFFF; color: #2E4CE2; border-radius: 9999px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.ut-nav button[aria-pressed="true"] { background: #2E4CE2; color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .ut-track.sliding { transition: none; } .ut-nav { display: flex; } }
 </style>
 <div class="ut-stage" id="ut-stage">
   <div class="ut-yei">yei.</div>
@@ -324,6 +330,7 @@
   </div></div>
   <div class="ut-mascot">yuidot</div>
   <p style="font-size: 13px; color: #9A9A9A; margin: 10px 0 0; text-align: center;">Click a control to replay it; click the stage to replay the group. Groups slide left, A then B, on the video's own timings.</p>
+  <div class="ut-nav" role="group" aria-label="Group"><button type="button" data-group="A" aria-pressed="true">Group A</button><button type="button" data-group="B" aria-pressed="false">Group B</button></div>
 </div>
 <script>
 (function () {
@@ -331,6 +338,10 @@
   var track = document.getElementById('ut-track');
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var timers = [];
+  function clearTimers() {
+    for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+    timers = [];
+  }
   function restartUnit(el) {
     el.classList.remove('run');
     void el.offsetWidth;
@@ -351,10 +362,12 @@
     timers.push(setTimeout(advance, dur));
   }
   function advance() {
+    clearTimers();
     var done = false;
     function finish() {
       if (done) return;
       done = true;
+      clearTimers();
       track.removeEventListener('transitionend', onEnd);
       var outgoing = track.children[0];
       stopGroup(outgoing);
@@ -377,6 +390,24 @@
     if (unit) { restartUnit(unit); return; }
     restartGroup(visibleGroup());
   });
+  var navBtns = document.querySelectorAll('.ut-nav button');
+  function markNav(name) {
+    for (var n = 0; n < navBtns.length; n++) {
+      navBtns[n].setAttribute('aria-pressed', String(navBtns[n].getAttribute('data-group') === name));
+    }
+  }
+  function showGroup(name) {
+    if (track.classList.contains('sliding')) return;
+    markNav(name);
+    if (visibleGroup().getAttribute('data-group') === name) { restartGroup(visibleGroup()); return; }
+    advance();
+  }
+  for (var n = 0; n < navBtns.length; n++) {
+    navBtns[n].addEventListener('click', function (e) {
+      e.stopPropagation();
+      showGroup(this.getAttribute('data-group'));
+    });
+  }
   restartGroup(visibleGroup());
   scheduleNext();
 })();

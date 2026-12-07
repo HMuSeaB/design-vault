@@ -1,0 +1,486 @@
+<!-- title: the Ultra CSS Animation editor, in miniature -->
+<!-- note: Studio in miniature: layer tree on the left, the comimi logo entering in stages on a 4.9s loop, inspector and two-mode timeline. Click the stage to replay; click a layer row to inspect it. -->
+<!-- grid: false -->
+<style>
+/* Stage is wider than the shared 480px: the top bar needs about 480px
+   (79% and the export button were clipped at the shared 416px inner
+   width), so this signature takes 560px. */
+.sig-stage { max-width: 560px; }
+.ul-editor * { box-sizing: border-box; }
+.ul-editor { width: 100%; border: 1px solid {{faint}}; border-radius: 10px; overflow: hidden; background: #fff; position: relative; font-size: 12px; color: {{element}}; text-align: left; }
+.ul-topbar { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 6px; border-bottom: 1px solid {{faint}}; background: #fff; }
+.ul-mark { width: 14px; height: 14px; border-radius: 4px; background: #000; flex: none; }
+.ul-brand { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.ul-tools { display: flex; align-items: center; gap: 3px; margin-left: 2px; }
+.ul-tools svg { width: 12px; height: 12px; display: block; }
+.ul-ic-t { font-size: 11px; font-weight: 800; line-height: 1; }
+.ul-ic-c { font-size: 8px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
+.ul-proj { font-size: 11px; font-weight: 700; margin: 0 auto; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ul-meta { font-size: 9px; color: {{dim}}; white-space: nowrap; }
+.ul-ak { width: 20px; height: 11px; border-radius: 9999px; background: #000; position: relative; flex: none; }
+.ul-ak i { position: absolute; right: 1.5px; top: 1.5px; width: 8px; height: 8px; border-radius: 50%; background: #fff; display: block; }
+.ul-undo { width: 12px; height: 12px; flex: none; }
+.ul-undo svg { width: 100%; height: 100%; display: block; }
+.ul-zoom { font-size: 9px; color: {{dim}}; white-space: nowrap; }
+.ul-export { background: #000; color: #fff; border: none; border-radius: 9999px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: default; flex: none; }
+.ul-main { display: flex; height: 292px; }
+.ul-left { flex: 0 1 118px; width: 118px; border-right: 1px solid {{faint}}; background: #fff; display: flex; flex-direction: column; min-width: 0; }
+.ul-tabs { display: flex; border-bottom: 1px solid {{faint}}; flex: none; }
+.ul-tab { flex: 1; text-align: center; padding: 4px 0; font-size: 11px; cursor: pointer; color: {{dim}}; background: #fff; border: none; }
+.ul-tab.on { background: #000; color: #fff; font-weight: 700; }
+.ul-tree { flex: 1; overflow-y: auto; padding: 3px 0; }
+.ul-row { padding: 2.5px 4px; font-size: 11px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+.ul-row:hover { background: {{card}}; }
+.ul-row.on { background: #000; color: #fff; }
+.ul-d0 { padding-left: 4px; } .ul-d1 { padding-left: 14px; } .ul-d2 { padding-left: 24px; } .ul-d3 { padding-left: 34px; } .ul-d4 { padding-left: 44px; }
+.ul-codewrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ul-subtabs { display: flex; border-bottom: 1px solid {{faint}}; flex: none; }
+.ul-subtab { flex: 1; text-align: center; padding: 3px 0; font-size: 10px; cursor: pointer; color: {{dim}}; background: #fff; border: none; }
+.ul-subtab.on { background: #000; color: #fff; font-weight: 700; }
+.ul-codenote { font-size: 8px; color: {{dim}}; padding: 3px 6px; border-bottom: 1px solid {{faint}}; flex: none; line-height: 1.4; }
+.ul-code { flex: 1; overflow: auto; padding: 6px; font-family: ui-monospace, monospace; font-size: 10px; line-height: 1.5; white-space: pre; margin: 0; color: {{element}}; }
+.ul-stage-col { flex: 1; background: {{card}}; display: flex; align-items: center; justify-content: center; padding: 6px; position: relative; min-width: 0; }
+.ul-square { position: relative; width: min(174px, 100%); height: auto; aspect-ratio: 1; background: #fff; overflow: hidden; flex: none; cursor: pointer; }
+.ul-square-label { position: absolute; top: 4px; left: 6px; font-size: 9px; color: {{dim}}; z-index: 2; }
+.ul-logo { position: absolute; left: 50%; top: 50%; width: 124px; height: 40px; transform: translate(-50%, -50%); display: flex; align-items: center; }
+.ul-bunny { width: 44px; height: 40px; flex: none; transform: scale(1, 1); }
+.ul-bunny path, .ul-bunny circle { fill: none; stroke: #000; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.ul-bunny .ul-eye-dot { fill: #000; stroke: none; }
+.ul-group { transform: translateY(0); }
+.ul-ear-l, .ul-ear-r { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(1) rotate(0deg); }
+.ul-eyes { transform-box: fill-box; transform-origin: center; transform: translateX(0) scale(1); }
+.ul-typo { font-size: 15px; font-weight: 800; color: #000; letter-spacing: 0.5px; display: flex; white-space: nowrap; margin-left: 4px; transform: translateX(0) translateY(0); }
+.ul-ch { display: inline-block; transform: rotate(0deg); }
+.ul-ch-i { position: relative; }
+.ul-idot { position: absolute; left: 50%; top: -2px; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: #000; opacity: 0; }
+.ul-iheart { position: absolute; left: 50%; top: -4px; width: 7px; height: 6px; margin-left: -3.5px; opacity: 1; }
+.ul-iheart svg { width: 100%; height: 100%; display: block; }
+.ul-sel { position: absolute; border: 1.5px dashed #000; display: none; z-index: 5; pointer-events: none; }
+.ul-sel.on { display: block; }
+.ul-sel.hover { display: block; border: 1px solid #000; }
+.ul-sel.hover .ul-sel-tag, .ul-sel.hover .ul-sel-size, .ul-sel.hover .ul-handle { display: none; }
+.ul-handle { position: absolute; width: 6px; height: 6px; background: #fff; border: 1.5px solid #000; }
+.ul-h-tl { left: -4px; top: -4px; } .ul-h-tr { right: -4px; top: -4px; } .ul-h-bl { left: -4px; bottom: -4px; } .ul-h-br { right: -4px; bottom: -4px; }
+.ul-sel-tag { position: absolute; left: -1px; top: -16px; background: #000; color: #fff; font-size: 9px; padding: 1px 4px; white-space: nowrap; line-height: 1.4; }
+.ul-sel-size { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; background: #000; color: #fff; font-size: 9px; padding: 1px 5px; white-space: nowrap; line-height: 1.4; }
+.ul-right { flex: 0 1 110px; width: 110px; border-left: 1px solid {{faint}}; background: #fff; overflow-y: auto; padding: 6px; font-size: 10px; }
+.ul-sec { margin-bottom: 8px; }
+.ul-sec-t { font-size: 9px; font-weight: 800; color: {{dim}}; margin-bottom: 3px; }
+.ul-frame-row { display: flex; gap: 4px; margin-bottom: 3px; }
+.ul-frame-box { border: 1px solid {{faint}}; border-radius: 3px; padding: 1px 4px; font-size: 9px; }
+.ul-chip { display: inline-block; border: 1px solid {{faint}}; border-radius: 3px; padding: 1px 3px; font-size: 8px; margin: 0 1px 2px 0; color: {{element}}; }
+.ul-ops { font-size: 9px; line-height: 1.5; color: {{element}}; }
+.ul-shortcut { width: 100%; border: 1px solid {{faint}}; background: #fff; border-radius: 4px; padding: 3px 0; font-size: 9px; cursor: default; color: {{element}}; }
+.ul-insp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+.ul-insp-name { font-size: 12px; font-weight: 800; }
+.ul-x { border: none; background: none; font-size: 12px; line-height: 1; cursor: pointer; color: {{element}}; padding: 0; }
+.ul-insp-path { font-size: 9px; color: {{dim}}; margin: 1px 0 6px; word-break: break-all; }
+.ul-field { display: flex; justify-content: space-between; align-items: center; font-size: 9px; padding: 2px 0; border-bottom: 1px solid {{faint}}; }
+.ul-field b { font-weight: 700; }
+.ul-dia { width: 6px; height: 6px; background: #000; transform: rotate(45deg); display: inline-block; margin-left: 4px; vertical-align: middle; }
+.ul-kf { border: 1px solid {{faint}}; border-radius: 4px; padding: 4px; margin-top: 5px; }
+.ul-kf-name { font-size: 10px; font-weight: 800; margin-bottom: 2px; }
+.ul-kf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; font-size: 8px; color: {{dim}}; }
+.ul-kf-grid b { color: {{element}}; font-weight: 700; }
+.ul-note { font-size: 9px; color: {{dim}}; line-height: 1.5; margin-top: 5px; }
+.ul-timeline { border-top: 1px solid {{faint}}; background: #fff; height: 72px; display: flex; flex-direction: column; flex: none; }
+.ul-tl-head { display: flex; align-items: center; height: 14px; border-bottom: 1px solid {{faint}}; flex: none; }
+.ul-tl-gutter { width: 64px; flex: none; }
+.ul-tl-ruler { flex: 1; position: relative; height: 100%; }
+.ul-tl-ruler span { position: absolute; top: 1px; font-size: 8px; color: {{dim}}; transform: translateX(-50%); }
+.ul-tl-ruler span:first-child { transform: none; }
+.ul-tl-all { font-size: 8px; color: {{dim}}; padding: 0 4px; white-space: nowrap; }
+.ul-tl-plus { border: none; background: none; font-size: 11px; cursor: default; color: {{element}}; padding: 0 4px; }
+.ul-tl-body { flex: 1; position: relative; overflow: hidden; }
+.ul-tracks { margin-left: 64px; position: relative; height: 100%; }
+.ul-track { display: flex; align-items: center; height: 9px; margin: 1px 0; }
+.ul-track-name { width: 64px; margin-left: -64px; font-size: 8px; color: {{dim}}; white-space: nowrap; overflow: hidden; flex: none; }
+.ul-track-lane { flex: 1; position: relative; height: 100%; }
+.ul-clipbar { position: absolute; top: 1px; height: 7px; background: #9A9A9A; border-radius: 2px; }
+.ul-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #000; z-index: 3; left: 0; }
+.ul-kf-blocks { position: relative; height: 16px; margin: 2px 0 0 64px; }
+.ul-kf-block { position: absolute; top: 2px; height: 12px; background: #9A9A9A; border-radius: 2px; font-size: 8px; color: #fff; line-height: 12px; padding: 0 3px; overflow: hidden; white-space: nowrap; }
+.ul-kf-row { display: flex; align-items: center; gap: 4px; font-size: 9px; padding: 2px 0 2px 64px; color: {{element}}; }
+.ul-kf-row .ul-dia { margin: 0 1px; }
+.ul-tl-transport { display: flex; align-items: center; gap: 4px; height: 20px; border-top: 1px solid {{faint}}; padding: 0 6px; flex: none; }
+.ul-tbtn { border: none; background: none; width: 14px; height: 14px; padding: 0; cursor: pointer; }
+.ul-tbtn svg { width: 100%; height: 100%; display: block; }
+.ul-tc { font-family: ui-monospace, monospace; font-size: 10px; margin-left: 2px; }
+.ul-dotbtn { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid #000; background: #fff; padding: 0; cursor: default; }
+.ul-title { position: absolute; inset: 0; z-index: 20; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 900; letter-spacing: .04em; color: #000; visibility: hidden; cursor: pointer; }
+.ul-paused * { animation-play-state: paused !important; }
+.ul-live .ul-title { animation: ul-title 6.27s linear infinite; }
+.ul-live .ul-group { animation: ul-group 6.27s ease-in-out infinite; }
+.ul-live .ul-ear-l { animation: ul-ear-l 6.27s ease-in-out infinite; }
+.ul-live .ul-ear-r { animation: ul-ear-r 6.27s ease-in-out infinite; }
+.ul-live .ul-eyes { animation: ul-eyes 6.27s ease-in-out infinite; }
+.ul-live .ul-bunny { animation: ul-squash 6.27s ease-in-out infinite; }
+.ul-live .ul-typo { animation: ul-typo 6.27s ease-in-out infinite; }
+.ul-live .ul-ch-a { animation: ul-tilt-a 6.27s ease-in-out infinite; }
+.ul-live .ul-ch-b { animation: ul-tilt-b 6.27s ease-in-out infinite; }
+.ul-live .ul-ch-c { animation: ul-tilt-c 6.27s ease-in-out infinite; }
+.ul-live .ul-idot { animation: ul-idot 6.27s linear infinite; }
+.ul-live .ul-iheart { animation: ul-iheart 6.27s linear infinite; }
+@keyframes ul-title { 0%, 21.8% { visibility: visible; } 21.9%, 100% { visibility: hidden; } }
+@keyframes ul-group { 0%, 25% { transform: translateY(100px); } 29.8% { transform: translateY(40px); } 33%, 44.2% { transform: translateY(47px); } 48.5%, 100% { transform: translateY(0px); } }
+@keyframes ul-ear-l { 0%, 44.2% { transform: scaleY(0) rotate(0deg); } 46.9% { transform: scaleY(0.25) rotate(0deg); } 48.5%, 87.2% { transform: scaleY(1) rotate(0deg); } 90.7% { transform: scaleY(1) rotate(20deg); } 94.2% { transform: scaleY(1) rotate(0deg); } 97.7% { transform: scaleY(1) rotate(20deg); } 100% { transform: scaleY(1) rotate(0deg); } }
+@keyframes ul-ear-r { 0%, 44.2% { transform: scaleY(0) rotate(0deg); } 46.9% { transform: scaleY(0.25) rotate(0deg); } 48.5%, 87.2% { transform: scaleY(1) rotate(0deg); } 90.7% { transform: scaleY(1) rotate(-20deg); } 94.2% { transform: scaleY(1) rotate(0deg); } 97.7% { transform: scaleY(1) rotate(-20deg); } 100% { transform: scaleY(1) rotate(0deg); } }
+@keyframes ul-eyes { 0%, 46.9% { transform: translateX(0) scale(0.5); } 48.5%, 53.7% { transform: translateX(0) scale(1); } 60.1%, 100% { transform: translateX(-7px) scale(1); } }
+@keyframes ul-squash { 0%, 44.2% { transform: scale(1, 1); } 48.5% { transform: scale(1.013, 1.013); } 52.9%, 58.5% { transform: scale(1, 1); } 60.9% { transform: scale(1.01, 0.99); } 63.3%, 64.9% { transform: scale(1, 1); } 67.3% { transform: scale(1.01, 0.99); } 69.7%, 71.3% { transform: scale(1, 1); } 73.7% { transform: scale(1.01, 0.99); } 76.1%, 100% { transform: scale(1, 1); } }
+@keyframes ul-typo { 0%, 55.3% { transform: translateX(120%) translateY(0); } 57.7% { transform: translateX(100%) translateY(-15px); } 60.1% { transform: translateX(80%) translateY(0); } 64.1% { transform: translateX(60%) translateY(-12px); } 66.5% { transform: translateX(40%) translateY(0); } 70.5% { transform: translateX(20%) translateY(-10px); } 72.9%, 100% { transform: translateX(0) translateY(0); } }
+@keyframes ul-tilt-a { 0%, 55.3% { transform: rotate(0deg); } 60% { transform: rotate(-12deg); } 66% { transform: rotate(8deg); } 72% { transform: rotate(-4deg); } 78.1%, 100% { transform: rotate(0deg); } }
+@keyframes ul-tilt-b { 0%, 55.3% { transform: rotate(0deg); } 60% { transform: rotate(12deg); } 66% { transform: rotate(-8deg); } 72% { transform: rotate(4deg); } 78.1%, 100% { transform: rotate(0deg); } }
+@keyframes ul-tilt-c { 0%, 55.3% { transform: rotate(0deg); } 60% { transform: rotate(-8deg); } 66% { transform: rotate(6deg); } 72% { transform: rotate(-3deg); } 78.1%, 100% { transform: rotate(0deg); } }
+@keyframes ul-idot { 0%, 84.1% { opacity: 1; } 87.7%, 100% { opacity: 0; } }
+@keyframes ul-iheart { 0%, 84.1% { opacity: 0; } 87.7%, 100% { opacity: 1; } }
+/* Narrow stage: side panels shrink instead of being cut off, the square
+   scales down with them, and the top bar drops its least-needed chrome
+   (frame size and zoom) so the export button stays visible. */
+@media (max-width: 600px) { .ul-left { flex-basis: 88px; } .ul-right { flex-basis: 84px; } .ul-logo { transform: translate(-50%, -50%) scale(0.75); } .ul-meta, .ul-zoom { display: none; } .ul-tools { gap: 2px; } }
+</style>
+<div class="ul-editor" id="ul-editor">
+  <div class="ul-topbar">
+    <span class="ul-mark"></span><span class="ul-brand">Studio</span>
+    <span class="ul-tools">
+      <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#000"/><path d="M5.5,4.5 L10,7 L5.5,9.5 Z" fill="#fff"/></svg>
+      <svg viewBox="0 0 14 14"><path d="M3,1 L3,10 L5,8 L6.5,11 L8,10.2 L6.5,7 L9.5,7 Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <svg viewBox="0 0 14 14"><rect x="2.5" y="3.5" width="9" height="7" fill="none" stroke="#000" stroke-width="1.2"/></svg>
+      <svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#000" stroke-width="1.2"/></svg>
+      <svg viewBox="0 0 14 14"><line x1="3" y1="11" x2="11" y2="3" stroke="#000" stroke-width="1.2"/></svg>
+      <svg viewBox="0 0 14 14"><path d="M9.5,2.5 L11.5,4.5 L5,11 L2.5,11.5 L3,9 Z" fill="none" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      <span class="ul-ic-t">T</span><span class="ul-ic-c">&lt;/&gt;</span>
+    </span>
+    <span class="ul-proj">comimi</span>
+    <span class="ul-meta">648x648 · 29 要素</span>
+    <span class="ul-ak"><i></i></span>
+    <span class="ul-undo"><svg viewBox="0 0 14 14"><path d="M11,7 A4.5,4.5 0 1,1 7,2.5" fill="none" stroke="#000" stroke-width="1.2"/><path d="M7,0.5 L7,4.5 L3.5,2.5 Z" fill="#000"/></svg></span>
+    <span class="ul-undo"><svg viewBox="0 0 14 14"><path d="M3,7 A4.5,4.5 0 1,0 7,2.5" fill="none" stroke="#000" stroke-width="1.2"/><path d="M7,0.5 L7,4.5 L10.5,2.5 Z" fill="#000"/></svg></span>
+    <span class="ul-zoom">79%</span>
+    <button class="ul-export" type="button">書き出し</button>
+  </div>
+  <div class="ul-main">
+    <div class="ul-left">
+      <div class="ul-tabs">
+        <button class="ul-tab on" type="button" id="ul-tab-layer">レイヤー</button>
+        <button class="ul-tab" type="button" id="ul-tab-code">コード</button>
+      </div>
+      <div class="ul-tree" id="ul-tree">
+        <div class="ul-row ul-d0" data-layer="div.logo">div.logo</div>
+        <div class="ul-row ul-d1" data-layer="div.symbol">div.symbol</div>
+        <div class="ul-row ul-d2" data-layer="svg">svg</div>
+        <div class="ul-row ul-d3" data-layer="g.group">g.group</div>
+        <div class="ul-row ul-d4" data-layer="path.line">path.line</div>
+        <div class="ul-row ul-d4" data-layer="path.line.2">path.line</div>
+        <div class="ul-row ul-d4" data-layer="path.mimi.left">path.mimi.left</div>
+        <div class="ul-row ul-d4" data-layer="path.mimi.right">path.mimi.right</div>
+        <div class="ul-row ul-d4" data-layer="path">path</div>
+        <div class="ul-row ul-d3" data-layer="g.eyes">g.eyes</div>
+        <div class="ul-row ul-d1" data-layer="div.typo">div.typo</div>
+      </div>
+      <div class="ul-codewrap" id="ul-codewrap" style="display: none;">
+        <div class="ul-subtabs">
+          <button class="ul-subtab on" type="button" id="ul-sub-css">CSS</button>
+          <button class="ul-subtab" type="button" id="ul-sub-html">HTML</button>
+        </div>
+        <div class="ul-codenote">VS Code と同じキー操作・Shift+Cmd+F 整形</div>
+        <pre class="ul-code" id="ul-code-css"> 1  .logo {
+ 2    position: absolute;
+ 3    top: 50%;
+ 4    left: 50%;
+ 5    width: 360px;
+ 6    aspect-ratio: 360 / 99;
+ 7    transform: translate(-50%, -50%) scale(1.4);
+ 8  }
+ 9
+10  /* Symbol（うさぎ） */
+11
+12  @keyframes move1 {
+13    from {
+14      top: 0;
+15      transform: translateX(120%);
+16    }
+17    50% {
+18      top: -15px;
+19    }
+20    to {
+21      top: 0;
+22      transform: translateX(80%);
+23    }
+24  }</pre>
+        <pre class="ul-code" id="ul-code-html" style="display: none;">&lt;!-- HTML はこの録画では読み取れませんでした --&gt;</pre>
+      </div>
+    </div>
+    <div class="ul-stage-col">
+      <div class="ul-square" id="ul-square">
+        <span class="ul-square-label">comimi 640 x 640</span>
+        <div class="ul-logo">
+          <svg class="ul-bunny" viewBox="0 0 113 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g class="ul-group"><path class="ul-line" d="M12,88 C12,52 22,34 36,34 C46,34 50,46 50,56 C50,46 54,34 64,34 C78,34 88,52 88,88"/><path class="ul-ear-l" d="M36,36 C30,14 34,4 42,4 C50,4 50,20 48,36"/><path class="ul-ear-r" d="M64,36 C70,14 66,4 58,4 C50,4 50,20 52,36"/><g class="ul-eyes"><circle class="ul-eye-dot" cx="40" cy="60" r="4.5"/><circle class="ul-eye-dot" cx="60" cy="60" r="4.5"/></g></g></svg>
+          <div class="ul-typo"><span class="ul-ch ul-ch-a">c</span><span class="ul-ch ul-ch-b">o</span><span class="ul-ch ul-ch-c">m</span><span class="ul-ch ul-ch-i ul-ch-a">ı<span class="ul-idot"></span><span class="ul-iheart"><svg viewBox="0 0 10 9" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5,9 C2,6 0,4 0,2.5 C0,1 1.5,0 3,0 C4,0 4.6,0.6 5,1.2 C5.4,0.6 6,0 7,0 C8.5,0 10,1 10,2.5 C10,4 8,6 5,9 Z" fill="#000"/></svg></span></span><span class="ul-ch ul-ch-b">m</span><span class="ul-ch ul-ch-i ul-ch-c">ı<span class="ul-idot"></span><span class="ul-iheart"><svg viewBox="0 0 10 9" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M5,9 C2,6 0,4 0,2.5 C0,1 1.5,0 3,0 C4,0 4.6,0.6 5,1.2 C5.4,0.6 6,0 7,0 C8.5,0 10,1 10,2.5 C10,4 8,6 5,9 Z" fill="#000"/></svg></span></span></div>
+        </div>
+        <div class="ul-sel" id="ul-sel"><span class="ul-handle ul-h-tl"></span><span class="ul-handle ul-h-tr"></span><span class="ul-handle ul-h-bl"></span><span class="ul-handle ul-h-br"></span><span class="ul-sel-tag" id="ul-sel-tag"></span><span class="ul-sel-size" id="ul-sel-size"></span></div>
+      </div>
+    </div>
+    <div class="ul-right" id="ul-right">
+      <div id="ul-frame">
+        <div class="ul-sec"><div class="ul-sec-t">フレーム</div>
+          <div class="ul-frame-row"><span class="ul-frame-box">W 648</span><span class="ul-frame-box">H 648</span></div>
+          <div><span class="ul-chip">1920x1080</span><span class="ul-chip">1280x720</span><span class="ul-chip">1080x1080</span><span class="ul-chip">1080x1920</span><span class="ul-chip">800x600</span><span class="ul-chip">480x360</span></div>
+        </div>
+        <div class="ul-sec"><div class="ul-sec-t">背景</div>
+          <div class="ul-frame-row"><span class="ul-frame-box">#ffffff</span><label style="font-size: 9px;"><input type="checkbox" style="vertical-align: middle;"> 透明</label></div>
+          <div style="font-size: 8px; color: {{dim}};">書き出しでアルファを保つ</div>
+        </div>
+        <div class="ul-sec"><div class="ul-sec-t">再生</div><div style="font-size: 9px;">fps 60</div></div>
+        <div class="ul-sec"><div class="ul-sec-t">操作</div>
+          <div class="ul-ops">キャンバスで要素をクリックして選択。ダブルクリックで中の要素、半クリックで最深部、Escで親へ。ドラッグで移動、角で拡縮、角の外側で回転。値を変えると再生ヘッドの位置にキーフレームが打たれます（自動キー）。</div>
+        </div>
+        <button class="ul-shortcut" type="button">ショートカット一覧</button>
+      </div>
+      <div id="ul-inspector" style="display: none;"></div>
+    </div>
+  </div>
+  <div class="ul-timeline">
+    <div class="ul-tl-head">
+      <div class="ul-tl-gutter"></div>
+      <div class="ul-tl-ruler"><span style="left: 0%;">0s</span><span style="left: 10.2%;">0.5s</span><span style="left: 20.4%;">1s</span><span style="left: 30.6%;">1.5s</span><span style="left: 40.8%;">2s</span><span style="left: 51%;">2.5s</span><span style="left: 61.2%;">3s</span><span style="left: 71.4%;">3.5s</span><span style="left: 81.6%;">4s</span><span style="left: 91.8%;">4.5s</span></div>
+      <span class="ul-tl-all">全体表示</span><button class="ul-tl-plus" type="button">+</button>
+    </div>
+    <div class="ul-tl-body" id="ul-tl-body">
+      <div class="ul-tracks" id="ul-tracks">
+        <div class="ul-track"><span class="ul-track-name">div.symbol</span><div class="ul-track-lane"><span class="ul-clipbar" style="left: 42.9%; width: 22.4%;"></span></div></div>
+        <div class="ul-track"><span class="ul-track-name">svg</span><div class="ul-track-lane"><span class="ul-clipbar" style="left: 28.6%; width: 40.8%;"></span></div></div>
+        <div class="ul-track"><span class="ul-track-name">g.group</span><div class="ul-track-lane"><span class="ul-clipbar" style="left: 4.1%; width: 30.6%;"></span></div></div>
+        <div class="ul-track"><span class="ul-track-name">path.mimi.left</span><div class="ul-track-lane"><span class="ul-clipbar" style="left: 12.2%; width: 16.3%;"></span><span class="ul-clipbar" style="left: 83.7%; width: 16.3%;"></span></div></div>
+        <div class="ul-track"><span class="ul-track-name">g.eyes</span><div class="ul-track-lane"><span class="ul-clipbar" style="left: 40.8%; width: 8.2%;"></span></div></div>
+        <div class="ul-track"><span class="ul-track-name">div.typo</span><div class="ul-track-lane"></div></div>
+        <div class="ul-playhead" id="ul-playhead"></div>
+      </div>
+      <div class="ul-tracks" id="ul-kf" style="display: none; overflow-y: auto;">
+        <div class="ul-playhead" id="ul-playhead-kf"></div>
+      </div>
+    </div>
+    <div class="ul-tl-transport">
+      <button class="ul-tbtn" type="button" id="ul-t-start" title="jump to start"><svg viewBox="0 0 14 14"><rect x="2" y="3" width="2" height="8" fill="#000"/><path d="M12,3 L5,7 L12,11 Z" fill="#000"/></svg></button>
+      <button class="ul-tbtn" type="button" id="ul-t-prev" title="previous keyframe"><svg viewBox="0 0 14 14"><path d="M9,3 L3,7 L9,11 Z" fill="#000"/><rect x="11" y="3" width="1.6" height="8" fill="#000"/></svg></button>
+      <button class="ul-tbtn" type="button" id="ul-t-play" title="play / pause"><svg viewBox="0 0 14 14" id="ul-play-ic"><rect x="3" y="2.5" width="3" height="9" fill="#000"/><rect x="8" y="2.5" width="3" height="9" fill="#000"/></svg></button>
+      <button class="ul-tbtn" type="button" id="ul-t-next" title="next keyframe"><svg viewBox="0 0 14 14"><path d="M5,3 L11,7 L5,11 Z" fill="#000"/><rect x="1.4" y="3" width="1.6" height="8" fill="#000"/></svg></button>
+      <span class="ul-tc" id="ul-tc">0:00.000</span>
+      <button class="ul-dotbtn" type="button"></button>
+    </div>
+  </div>
+  <div class="ul-title" id="ul-title">ULTRA CSS ANIMATION</div>
+</div>
+<script>
+(function () {
+  var T = 6270, TITLE = 1370, LOOP = 4900;
+  var editor = document.getElementById('ul-editor');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tc = document.getElementById('ul-tc');
+  var ph = document.getElementById('ul-playhead');
+  var phKf = document.getElementById('ul-playhead-kf');
+  var startT = performance.now(), paused = false, pauseAt = 0, raf = 0;
+  function masterNow() { return paused ? pauseAt : (performance.now() - startT) % T; }
+  function render() {
+    var m = masterNow();
+    var a = m < TITLE ? 0 : (m - TITLE) % LOOP;
+    var s = Math.floor(a / 1000), ms = Math.floor(a % 1000);
+    tc.textContent = '0:0' + s + '.' + ('00' + ms).slice(-3);
+    var left = (a / LOOP * 100) + '%';
+    ph.style.left = left;
+    phKf.style.left = left;
+  }
+  function tick() {
+    render();
+    if (!paused) raf = requestAnimationFrame(tick);
+  }
+  function restart() {
+    startT = performance.now();
+    pauseAt = 0;
+    editor.classList.remove('ul-live');
+    void editor.offsetWidth;
+    if (!reduced) editor.classList.add('ul-live');
+    cancelAnimationFrame(raf);
+    render();
+    if (!paused) raf = requestAnimationFrame(tick);
+  }
+  /* Keyframe stops on the master clock: title start, title cut to the
+     editor, bunny popup, popup2/ears, the three letter tumbles, the
+     settled logo, and the hearts. Prev/next jump the playhead, the
+     timecode, and the CSS loop together (Web Animations seeking). */
+  var STOPS = [0, 1370, 1570, 2770, 3470, 3870, 4270, 4900, 5270];
+  function jumpTo(ms) {
+    startT = performance.now() - ms;
+    pauseAt = ms;
+    var anims = editor.getAnimations({ subtree: true });
+    for (var i = 0; i < anims.length; i++) {
+      try { anims[i].currentTime = ms; } catch (e) {}
+    }
+    render();
+  }
+  function stepPrev() {
+    var m = masterNow();
+    var target = 0;
+    for (var i = 0; i < STOPS.length; i++) {
+      if (STOPS[i] < m - 120) target = STOPS[i];
+    }
+    jumpTo(target);
+  }
+  function stepNext() {
+    var m = masterNow();
+    for (var i = 0; i < STOPS.length; i++) {
+      if (STOPS[i] > m + 120) { jumpTo(STOPS[i]); return; }
+    }
+    jumpTo(0);
+  }
+  document.getElementById('ul-square').addEventListener('click', restart);
+  document.getElementById('ul-title').addEventListener('click', restart);
+  var playBtn = document.getElementById('ul-t-play');
+  playBtn.addEventListener('click', function () {
+    if (paused) {
+      paused = false;
+      startT = performance.now() - pauseAt;
+      editor.classList.remove('ul-paused');
+      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><rect x="3" y="2.5" width="3" height="9" fill="#000"/><rect x="8" y="2.5" width="3" height="9" fill="#000"/></svg>';
+      raf = requestAnimationFrame(tick);
+    } else {
+      pauseAt = masterNow();
+      paused = true;
+      editor.classList.add('ul-paused');
+      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><path d="M4,2.5 L11,7 L4,11.5 Z" fill="#000"/></svg>';
+    }
+  });
+  document.getElementById('ul-t-start').addEventListener('click', restart);
+  document.getElementById('ul-t-prev').addEventListener('click', stepPrev);
+  document.getElementById('ul-t-next').addEventListener('click', stepNext);
+  var LAYERS = {
+    'div.logo': { name: 'div.logo', path: 'div.logo', cls: '.logo', fill: '—', live: '—', size: null, clips: [], box: { l: 23, t: 67, w: 128, h: 42 } },
+    'div.symbol': { name: 'div.symbol', path: 'div.logo > div.symbol', cls: '.symbol', fill: '—', live: 'top 0px · transform translate3d(0px, 0px…)', size: '113 x 99.7', clips: [ { n: 'move1', d: '0.3s', dl: '2.1s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'top · transform' }, { n: 'move2', d: '0.3s', dl: '2.5s', c: '—', f: '—', dir: '—', e: '—', p: 'top · transform' }, { n: 'move3', d: '0.3s', dl: '2.9s', c: '—', f: '—', dir: '—', e: '—', p: 'top · transform' } ], box: { l: 23, t: 67, w: 128, h: 42 } },
+    'svg': { name: 'svg', path: 'div.symbol > svg', cls: '.symbol.svg', fill: '#000000', live: 'transform scale3d(1, 1, 1)', size: '113 x 89.72', clips: [ { n: 'standby', d: '0.55s', dl: '1.4s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'down', d: '0.3s', dl: '2.3s', c: '1', f: 'forwards', dir: '—', e: '—', p: 'transform' }, { n: 'down', d: '0.3s', dl: '2.7s', c: '—', f: '—', dir: '—', e: '—', p: 'transform' }, { n: 'down', d: '0.3s', dl: '3.1s', c: '—', f: '—', dir: '—', e: '—', p: 'transform' } ], box: { l: 25, t: 69, w: 44, h: 40 } },
+    'g.group': { name: 'g.group', path: 'div.symbol > svg > g.group', cls: '—', fill: '#000000', live: 'transform translate3d(0px, 0px…)', size: '102.19 x 82.68', clips: [ { n: 'popup', d: '0.5s', dl: '0.2s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'popup2', d: '0.3s', dl: '1.4s', c: '1', f: 'forwards', dir: '—', e: '—', p: 'transform' } ], box: { l: 27, t: 71, w: 40, h: 36 } },
+    'path.line': { name: 'path.line', path: 'g.group > path.line', cls: '.line', fill: 'なし', live: '—', size: '12.87 x 45.9', clips: [], box: { l: 29, t: 74, w: 8, h: 32 } },
+    'path.line.2': { name: 'path.line (2)', path: 'g.group > path.line (2)', cls: '.line', fill: 'なし', live: '—', size: '12.87 x 45.9', clips: [], box: { l: 29, t: 74, w: 8, h: 32 } },
+    'path.mimi.left': { name: 'path.mimi.left', path: 'g.group > path.mimi.left', cls: '.mimi.left', fill: '—', live: 'transform rotate3d(0, 0, 1, 0deg)', size: '39.89 x 47.45', clips: [ { n: 'mimi1', d: '0.4s', dl: '0.6s', c: '2', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'mimi1', d: '0.44s', dl: '4.1s', c: '2', f: 'forwards', dir: '—', e: '—', p: 'transform' } ], box: { l: 32, t: 67, w: 11, h: 15 } },
+    'path.mimi.right': { name: 'path.mimi.right', path: 'g.group > path.mimi.right', cls: '.mimi.right', fill: '—', live: 'transform rotate3d(0, 0, 1, 0deg)', size: '48.95 x 47.92', clips: [ { n: 'mimi2', d: '0.4s', dl: '0.6s', c: '2', f: '—', dir: '—', e: '—', p: 'transform' }, { n: 'mimi2', d: '0.44s', dl: '4.1s', c: '2', f: '—', dir: '—', e: '—', p: 'transform' } ], box: { l: 48, t: 67, w: 11, h: 15 } },
+    'path': { name: 'path', path: 'g.group > path', cls: '—', fill: '—', live: '—', size: null, clips: [], box: null },
+    'g.eyes': { name: 'g.eyes', path: 'svg > g.eyes', cls: '—', fill: '#000000', live: 'transform translate3d(-7px, 0px)', size: '45.41 x 12', clips: [ { n: 'moveEye', d: '0.4s', dl: '2s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' } ], box: { l: 35, t: 88, w: 20, h: 7 } },
+    'div.typo': { name: 'div.typo', path: 'div.logo > div.typo', cls: '.typo', fill: 'なし', live: '—', size: '229.5 x 38.82', clips: [], box: { l: 73, t: 76, w: 76, h: 20 } }
+  };
+  var sel = document.getElementById('ul-sel');
+  var selTag = document.getElementById('ul-sel-tag');
+  var selSize = document.getElementById('ul-sel-size');
+  var frameEl = document.getElementById('ul-frame');
+  var inspEl = document.getElementById('ul-inspector');
+  var tracksEl = document.getElementById('ul-tracks');
+  var kfEl = document.getElementById('ul-kf');
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function field(label, val) { return '<div class="ul-field"><span>' + label + '</span><b>' + esc(val) + '</b></div>'; }
+  function selectLayer(key) {
+    var L = LAYERS[key];
+    if (!L) return;
+    var rows = document.querySelectorAll('#ul-tree .ul-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('on', rows[i].getAttribute('data-layer') === key);
+    frameEl.style.display = 'none';
+    inspEl.style.display = 'block';
+    var h = '<div class="ul-insp-head"><span class="ul-insp-name">' + esc(L.name) + '</span><button class="ul-x" type="button" id="ul-insp-x">×</button></div>'
+      + '<div class="ul-insp-path">' + esc(L.path) + ' · ' + esc(L.cls) + '</div>';
+    if (key === 'svg') {
+      h += '<div class="ul-sec-t">トランスフォーム · 自動キー</div>'
+        + field('X', '0 px') + field('Y', '0 px') + field('回転', '0 deg') + field('拡縮', '1')
+        + '<div style="font-size: 8px; color: #9A9A9A; padding: 2px 0;">各値の後に菱形キーあり<i class="ul-dia"></i></div>';
+    }
+    h += '<div class="ul-sec-t" style="margin-top: 6px;">レイヤー</div>' + field('不透明度', '100%');
+    if (L.fill !== '—') h += '<div class="ul-sec-t" style="margin-top: 6px;">塗り</div>' + field('色', L.fill);
+    if (L.live !== '—') h += '<div class="ul-sec-t" style="margin-top: 6px;">アニメーション中のプロパティ</div><div style="font-size: 9px; word-break: break-all;">' + esc(L.live) + '</div>';
+    if (L.clips.length) {
+      h += '<div class="ul-sec-t" style="margin-top: 6px;">@keyframes</div>';
+      L.clips.forEach(function (cl) {
+        h += '<div class="ul-kf"><div class="ul-kf-name">' + esc(cl.n) + '</div><div class="ul-kf-grid">'
+          + '<span>長さ <b>' + cl.d + '</b></span><span>遅延 <b>' + cl.dl + '</b></span>'
+          + '<span>回数 <b>' + cl.c + '</b></span><span>fill <b>' + cl.f + '</b></span>'
+          + '<span>方向 <b>' + cl.dir + '</b></span><span>イージング <b>' + cl.e + '</b></span></div></div>';
+      });
+    } else {
+      h += '<div class="ul-note">このレイヤーにアニメーションはありません。後でプロパティを追加できます。</div>';
+    }
+    inspEl.innerHTML = h;
+    document.getElementById('ul-insp-x').addEventListener('click', deselect);
+    if (L.box) {
+      sel.style.left = L.box.l + 'px';
+      sel.style.top = L.box.t + 'px';
+      sel.style.width = L.box.w + 'px';
+      sel.style.height = L.box.h + 'px';
+      selTag.textContent = L.name;
+      selSize.textContent = L.size || '';
+      selSize.style.display = L.size ? 'block' : 'none';
+      sel.classList.add('on');
+      sel.classList.remove('hover');
+    } else {
+      sel.classList.remove('on');
+    }
+    tracksEl.style.display = 'none';
+    kfEl.style.display = 'block';
+    var kh = '';
+    L.clips.forEach(function (cl) {
+      var left = parseFloat(cl.dl) / 4.9 * 100;
+      var w = Math.max(parseFloat(cl.d) / 4.9 * 100, 6);
+      kh += '<div class="ul-kf-blocks"><span class="ul-kf-block" style="left: ' + left + '%; width: ' + w + '%;">' + esc(cl.n) + '</span></div>'
+        + '<div class="ul-kf-row"><span>' + esc(cl.p) + '</span><i class="ul-dia"></i><span style="flex: 1; height: 1px; background: #D9D9D9;"></span><i class="ul-dia"></i><span>' + cl.d + ' +' + cl.dl + '</span></div>';
+    });
+    if (!L.clips.length) kh = '<div class="ul-kf-row"><span style="color: #9A9A9A;">アニメーションなし</span></div>';
+    kfEl.innerHTML = kh + '<div class="ul-playhead" id="ul-playhead-kf"></div>';
+    phKf = document.getElementById('ul-playhead-kf');
+  }
+  function deselect() {
+    var rows = document.querySelectorAll('#ul-tree .ul-row');
+    for (var i = 0; i < rows.length; i++) rows[i].classList.remove('on');
+    inspEl.style.display = 'none';
+    frameEl.style.display = 'block';
+    sel.classList.remove('on');
+    kfEl.style.display = 'none';
+    tracksEl.style.display = 'block';
+  }
+  var rows = document.querySelectorAll('#ul-tree .ul-row');
+  for (var i = 0; i < rows.length; i++) {
+    rows[i].addEventListener('click', function () { selectLayer(this.getAttribute('data-layer')); });
+    rows[i].addEventListener('mouseover', function () {
+      var L = LAYERS[this.getAttribute('data-layer')];
+      if (L && L.box && !sel.classList.contains('on')) {
+        sel.style.left = L.box.l + 'px';
+        sel.style.top = L.box.t + 'px';
+        sel.style.width = L.box.w + 'px';
+        sel.style.height = L.box.h + 'px';
+        sel.classList.add('hover');
+      }
+    });
+    rows[i].addEventListener('mouseout', function () { sel.classList.remove('hover'); });
+  }
+  var tabLayer = document.getElementById('ul-tab-layer');
+  var tabCode = document.getElementById('ul-tab-code');
+  var treeEl = document.getElementById('ul-tree');
+  var codeEl = document.getElementById('ul-codewrap');
+  tabLayer.addEventListener('click', function () {
+    tabLayer.classList.add('on'); tabCode.classList.remove('on');
+    treeEl.style.display = 'block'; codeEl.style.display = 'none';
+  });
+  tabCode.addEventListener('click', function () {
+    tabCode.classList.add('on'); tabLayer.classList.remove('on');
+    treeEl.style.display = 'none'; codeEl.style.display = 'flex';
+  });
+  var subCss = document.getElementById('ul-sub-css');
+  var subHtml = document.getElementById('ul-sub-html');
+  subCss.addEventListener('click', function () {
+    subCss.classList.add('on'); subHtml.classList.remove('on');
+    document.getElementById('ul-code-css').style.display = 'block';
+    document.getElementById('ul-code-html').style.display = 'none';
+  });
+  subHtml.addEventListener('click', function () {
+    subHtml.classList.add('on'); subCss.classList.remove('on');
+    document.getElementById('ul-code-css').style.display = 'none';
+    document.getElementById('ul-code-html').style.display = 'block';
+  });
+  if (!reduced) {
+    editor.classList.add('ul-live');
+    raf = requestAnimationFrame(tick);
+  }
+})();
+</script>

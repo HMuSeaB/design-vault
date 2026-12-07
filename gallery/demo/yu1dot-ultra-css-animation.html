@@ -121,6 +121,10 @@
     <h2>Signature: the Ultra CSS Animation editor, in miniature</h2>
     <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Studio in miniature: layer tree on the left, the comimi logo entering in stages on a 4.9s loop, inspector and two-mode timeline. Click the stage to replay; click a layer row to inspect it.</p>
     <div class="sig-stage" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
+/* Stage is wider than the shared 480px: the top bar needs about 480px
+   (79% and the export button were clipped at the shared 416px inner
+   width), so this signature takes 560px. */
+.sig-stage { max-width: 560px; }
 .ul-editor * { box-sizing: border-box; }
 .ul-editor { width: 100%; border: 1px solid #D9D9D9; border-radius: 10px; overflow: hidden; background: #fff; position: relative; font-size: 12px; color: #111111; text-align: left; }
 .ul-topbar { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 6px; border-bottom: 1px solid #D9D9D9; background: #fff; }
@@ -130,7 +134,7 @@
 .ul-tools svg { width: 12px; height: 12px; display: block; }
 .ul-ic-t { font-size: 11px; font-weight: 800; line-height: 1; }
 .ul-ic-c { font-size: 8px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
-.ul-proj { font-size: 11px; font-weight: 700; margin: 0 auto; white-space: nowrap; }
+.ul-proj { font-size: 11px; font-weight: 700; margin: 0 auto; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ul-meta { font-size: 9px; color: #9A9A9A; white-space: nowrap; }
 .ul-ak { width: 20px; height: 11px; border-radius: 9999px; background: #000; position: relative; flex: none; }
 .ul-ak i { position: absolute; right: 1.5px; top: 1.5px; width: 8px; height: 8px; border-radius: 50%; background: #fff; display: block; }
@@ -139,7 +143,7 @@
 .ul-zoom { font-size: 9px; color: #9A9A9A; white-space: nowrap; }
 .ul-export { background: #000; color: #fff; border: none; border-radius: 9999px; padding: 2px 7px; font-size: 10px; font-weight: 700; cursor: default; flex: none; }
 .ul-main { display: flex; height: 292px; }
-.ul-left { width: 118px; border-right: 1px solid #D9D9D9; background: #fff; display: flex; flex-direction: column; min-width: 0; }
+.ul-left { flex: 0 1 118px; width: 118px; border-right: 1px solid #D9D9D9; background: #fff; display: flex; flex-direction: column; min-width: 0; }
 .ul-tabs { display: flex; border-bottom: 1px solid #D9D9D9; flex: none; }
 .ul-tab { flex: 1; text-align: center; padding: 4px 0; font-size: 11px; cursor: pointer; color: #9A9A9A; background: #fff; border: none; }
 .ul-tab.on { background: #000; color: #fff; font-weight: 700; }
@@ -155,9 +159,9 @@
 .ul-codenote { font-size: 8px; color: #9A9A9A; padding: 3px 6px; border-bottom: 1px solid #D9D9D9; flex: none; line-height: 1.4; }
 .ul-code { flex: 1; overflow: auto; padding: 6px; font-family: ui-monospace, monospace; font-size: 10px; line-height: 1.5; white-space: pre; margin: 0; color: #111111; }
 .ul-stage-col { flex: 1; background: #F3F3F3; display: flex; align-items: center; justify-content: center; padding: 6px; position: relative; min-width: 0; }
-.ul-square { position: relative; width: 174px; height: 174px; background: #fff; overflow: hidden; flex: none; cursor: pointer; }
+.ul-square { position: relative; width: min(174px, 100%); height: auto; aspect-ratio: 1; background: #fff; overflow: hidden; flex: none; cursor: pointer; }
 .ul-square-label { position: absolute; top: 4px; left: 6px; font-size: 9px; color: #9A9A9A; z-index: 2; }
-.ul-logo { position: absolute; left: 50%; top: 50%; width: 124px; height: 40px; margin: -20px 0 0 -62px; display: flex; align-items: center; }
+.ul-logo { position: absolute; left: 50%; top: 50%; width: 124px; height: 40px; transform: translate(-50%, -50%); display: flex; align-items: center; }
 .ul-bunny { width: 44px; height: 40px; flex: none; transform: scale(1, 1); }
 .ul-bunny path, .ul-bunny circle { fill: none; stroke: #000; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 .ul-bunny .ul-eye-dot { fill: #000; stroke: none; }
@@ -178,7 +182,7 @@
 .ul-h-tl { left: -4px; top: -4px; } .ul-h-tr { right: -4px; top: -4px; } .ul-h-bl { left: -4px; bottom: -4px; } .ul-h-br { right: -4px; bottom: -4px; }
 .ul-sel-tag { position: absolute; left: -1px; top: -16px; background: #000; color: #fff; font-size: 9px; padding: 1px 4px; white-space: nowrap; line-height: 1.4; }
 .ul-sel-size { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; background: #000; color: #fff; font-size: 9px; padding: 1px 5px; white-space: nowrap; line-height: 1.4; }
-.ul-right { width: 110px; border-left: 1px solid #D9D9D9; background: #fff; overflow-y: auto; padding: 6px; font-size: 10px; }
+.ul-right { flex: 0 1 110px; width: 110px; border-left: 1px solid #D9D9D9; background: #fff; overflow-y: auto; padding: 6px; font-size: 10px; }
 .ul-sec { margin-bottom: 8px; }
 .ul-sec-t { font-size: 9px; font-weight: 800; color: #9A9A9A; margin-bottom: 3px; }
 .ul-frame-row { display: flex; gap: 4px; margin-bottom: 3px; }
@@ -248,6 +252,10 @@
 @keyframes ul-tilt-c { 0%, 55.3% { transform: rotate(0deg); } 60% { transform: rotate(-8deg); } 66% { transform: rotate(6deg); } 72% { transform: rotate(-3deg); } 78.1%, 100% { transform: rotate(0deg); } }
 @keyframes ul-idot { 0%, 84.1% { opacity: 1; } 87.7%, 100% { opacity: 0; } }
 @keyframes ul-iheart { 0%, 84.1% { opacity: 0; } 87.7%, 100% { opacity: 1; } }
+/* Narrow stage: side panels shrink instead of being cut off, the square
+   scales down with them, and the top bar drops its least-needed chrome
+   (frame size and zoom) so the export button stays visible. */
+@media (max-width: 600px) { .ul-left { flex-basis: 88px; } .ul-right { flex-basis: 84px; } .ul-logo { transform: translate(-50%, -50%) scale(0.75); } .ul-meta, .ul-zoom { display: none; } .ul-tools { gap: 2px; } }
 </style>
 <div class="ul-editor" id="ul-editor">
   <div class="ul-topbar">
@@ -281,7 +289,7 @@
         <div class="ul-row ul-d2" data-layer="svg">svg</div>
         <div class="ul-row ul-d3" data-layer="g.group">g.group</div>
         <div class="ul-row ul-d4" data-layer="path.line">path.line</div>
-        <div class="ul-row ul-d4" data-layer="path.line">path.line</div>
+        <div class="ul-row ul-d4" data-layer="path.line.2">path.line</div>
         <div class="ul-row ul-d4" data-layer="path.mimi.left">path.mimi.left</div>
         <div class="ul-row ul-d4" data-layer="path.mimi.right">path.mimi.right</div>
         <div class="ul-row ul-d4" data-layer="path">path</div>
@@ -373,7 +381,7 @@
     <div class="ul-tl-transport">
       <button class="ul-tbtn" type="button" id="ul-t-start" title="jump to start"><svg viewBox="0 0 14 14"><rect x="2" y="3" width="2" height="8" fill="#000"/><path d="M12,3 L5,7 L12,11 Z" fill="#000"/></svg></button>
       <button class="ul-tbtn" type="button" id="ul-t-prev" title="previous keyframe"><svg viewBox="0 0 14 14"><path d="M9,3 L3,7 L9,11 Z" fill="#000"/><rect x="11" y="3" width="1.6" height="8" fill="#000"/></svg></button>
-      <button class="ul-tbtn" type="button" id="ul-t-play" title="play / pause"><svg viewBox="0 0 14 14" id="ul-play-ic"><path d="M4,2.5 L11,7 L4,11.5 Z" fill="#000"/></svg></button>
+      <button class="ul-tbtn" type="button" id="ul-t-play" title="play / pause"><svg viewBox="0 0 14 14" id="ul-play-ic"><rect x="3" y="2.5" width="3" height="9" fill="#000"/><rect x="8" y="2.5" width="3" height="9" fill="#000"/></svg></button>
       <button class="ul-tbtn" type="button" id="ul-t-next" title="next keyframe"><svg viewBox="0 0 14 14"><path d="M5,3 L11,7 L5,11 Z" fill="#000"/><rect x="1.4" y="3" width="1.6" height="8" fill="#000"/></svg></button>
       <span class="ul-tc" id="ul-tc">0:00.000</span>
       <button class="ul-dotbtn" type="button"></button>
@@ -391,7 +399,7 @@
   var phKf = document.getElementById('ul-playhead-kf');
   var startT = performance.now(), paused = false, pauseAt = 0, raf = 0;
   function masterNow() { return paused ? pauseAt : (performance.now() - startT) % T; }
-  function tick() {
+  function render() {
     var m = masterNow();
     var a = m < TITLE ? 0 : (m - TITLE) % LOOP;
     var s = Math.floor(a / 1000), ms = Math.floor(a % 1000);
@@ -399,6 +407,9 @@
     var left = (a / LOOP * 100) + '%';
     ph.style.left = left;
     phKf.style.left = left;
+  }
+  function tick() {
+    render();
     if (!paused) raf = requestAnimationFrame(tick);
   }
   function restart() {
@@ -407,7 +418,38 @@
     editor.classList.remove('ul-live');
     void editor.offsetWidth;
     if (!reduced) editor.classList.add('ul-live');
-    if (!paused) { cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+    cancelAnimationFrame(raf);
+    render();
+    if (!paused) raf = requestAnimationFrame(tick);
+  }
+  /* Keyframe stops on the master clock: title start, title cut to the
+     editor, bunny popup, popup2/ears, the three letter tumbles, the
+     settled logo, and the hearts. Prev/next jump the playhead, the
+     timecode, and the CSS loop together (Web Animations seeking). */
+  var STOPS = [0, 1370, 1570, 2770, 3470, 3870, 4270, 4900, 5270];
+  function jumpTo(ms) {
+    startT = performance.now() - ms;
+    pauseAt = ms;
+    var anims = editor.getAnimations({ subtree: true });
+    for (var i = 0; i < anims.length; i++) {
+      try { anims[i].currentTime = ms; } catch (e) {}
+    }
+    render();
+  }
+  function stepPrev() {
+    var m = masterNow();
+    var target = 0;
+    for (var i = 0; i < STOPS.length; i++) {
+      if (STOPS[i] < m - 120) target = STOPS[i];
+    }
+    jumpTo(target);
+  }
+  function stepNext() {
+    var m = masterNow();
+    for (var i = 0; i < STOPS.length; i++) {
+      if (STOPS[i] > m + 120) { jumpTo(STOPS[i]); return; }
+    }
+    jumpTo(0);
   }
   document.getElementById('ul-square').addEventListener('click', restart);
   document.getElementById('ul-title').addEventListener('click', restart);
@@ -417,22 +459,25 @@
       paused = false;
       startT = performance.now() - pauseAt;
       editor.classList.remove('ul-paused');
-      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><path d="M4,2.5 L11,7 L4,11.5 Z" fill="#000"/></svg>';
+      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><rect x="3" y="2.5" width="3" height="9" fill="#000"/><rect x="8" y="2.5" width="3" height="9" fill="#000"/></svg>';
       raf = requestAnimationFrame(tick);
     } else {
       pauseAt = masterNow();
       paused = true;
       editor.classList.add('ul-paused');
-      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><rect x="3" y="2.5" width="3" height="9" fill="#000"/><rect x="8" y="2.5" width="3" height="9" fill="#000"/></svg>';
+      playBtn.innerHTML = '<svg viewBox="0 0 14 14"><path d="M4,2.5 L11,7 L4,11.5 Z" fill="#000"/></svg>';
     }
   });
   document.getElementById('ul-t-start').addEventListener('click', restart);
+  document.getElementById('ul-t-prev').addEventListener('click', stepPrev);
+  document.getElementById('ul-t-next').addEventListener('click', stepNext);
   var LAYERS = {
     'div.logo': { name: 'div.logo', path: 'div.logo', cls: '.logo', fill: '—', live: '—', size: null, clips: [], box: { l: 23, t: 67, w: 128, h: 42 } },
     'div.symbol': { name: 'div.symbol', path: 'div.logo > div.symbol', cls: '.symbol', fill: '—', live: 'top 0px · transform translate3d(0px, 0px…)', size: '113 x 99.7', clips: [ { n: 'move1', d: '0.3s', dl: '2.1s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'top · transform' }, { n: 'move2', d: '0.3s', dl: '2.5s', c: '—', f: '—', dir: '—', e: '—', p: 'top · transform' }, { n: 'move3', d: '0.3s', dl: '2.9s', c: '—', f: '—', dir: '—', e: '—', p: 'top · transform' } ], box: { l: 23, t: 67, w: 128, h: 42 } },
     'svg': { name: 'svg', path: 'div.symbol > svg', cls: '.symbol.svg', fill: '#000000', live: 'transform scale3d(1, 1, 1)', size: '113 x 89.72', clips: [ { n: 'standby', d: '0.55s', dl: '1.4s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'down', d: '0.3s', dl: '2.3s', c: '1', f: 'forwards', dir: '—', e: '—', p: 'transform' }, { n: 'down', d: '0.3s', dl: '2.7s', c: '—', f: '—', dir: '—', e: '—', p: 'transform' }, { n: 'down', d: '0.3s', dl: '3.1s', c: '—', f: '—', dir: '—', e: '—', p: 'transform' } ], box: { l: 25, t: 69, w: 44, h: 40 } },
     'g.group': { name: 'g.group', path: 'div.symbol > svg > g.group', cls: '—', fill: '#000000', live: 'transform translate3d(0px, 0px…)', size: '102.19 x 82.68', clips: [ { n: 'popup', d: '0.5s', dl: '0.2s', c: '1', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'popup2', d: '0.3s', dl: '1.4s', c: '1', f: 'forwards', dir: '—', e: '—', p: 'transform' } ], box: { l: 27, t: 71, w: 40, h: 36 } },
     'path.line': { name: 'path.line', path: 'g.group > path.line', cls: '.line', fill: 'なし', live: '—', size: '12.87 x 45.9', clips: [], box: { l: 29, t: 74, w: 8, h: 32 } },
+    'path.line.2': { name: 'path.line (2)', path: 'g.group > path.line (2)', cls: '.line', fill: 'なし', live: '—', size: '12.87 x 45.9', clips: [], box: { l: 29, t: 74, w: 8, h: 32 } },
     'path.mimi.left': { name: 'path.mimi.left', path: 'g.group > path.mimi.left', cls: '.mimi.left', fill: '—', live: 'transform rotate3d(0, 0, 1, 0deg)', size: '39.89 x 47.45', clips: [ { n: 'mimi1', d: '0.4s', dl: '0.6s', c: '2', f: 'both', dir: 'normal', e: 'ease-in-out', p: 'transform' }, { n: 'mimi1', d: '0.44s', dl: '4.1s', c: '2', f: 'forwards', dir: '—', e: '—', p: 'transform' } ], box: { l: 32, t: 67, w: 11, h: 15 } },
     'path.mimi.right': { name: 'path.mimi.right', path: 'g.group > path.mimi.right', cls: '.mimi.right', fill: '—', live: 'transform rotate3d(0, 0, 1, 0deg)', size: '48.95 x 47.92', clips: [ { n: 'mimi2', d: '0.4s', dl: '0.6s', c: '2', f: '—', dir: '—', e: '—', p: 'transform' }, { n: 'mimi2', d: '0.44s', dl: '4.1s', c: '2', f: '—', dir: '—', e: '—', p: 'transform' } ], box: { l: 48, t: 67, w: 11, h: 15 } },
     'path': { name: 'path', path: 'g.group > path', cls: '—', fill: '—', live: '—', size: null, clips: [], box: null },
@@ -566,7 +611,7 @@
 <!--GEN-START-->
   <header class="hero">
     <h1>28px / 700 &mdash; yu1dot Ultra CSS Animation</h1>
-    <p>white editor, code left, live preview, timeline</p>
+    <p>white editor, black text, layer tree on the left, Studio miniature</p>
     <div class="btn-row">
       <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
       <a class="btn btn-secondary" href="../../styles/yu1dot-ultra-css-animation/DESIGN.md">DESIGN.md</a>
