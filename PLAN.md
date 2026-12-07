@@ -5,22 +5,19 @@
 ## 现状
 
 - 仓库：https://github.com/HMuSeaB/design-vault，演示站 https://hmuseab.github.io/design-vault/
-- main：dfc29452，81 套 / 80 页演示
+- 规模：81 套风格 / 80 页演示（含全站 zh/ja/en 切换与 `scripts/audit_demos.py` 静态 i18n 校验）
 - PR #3（motions 第 2 页 10 套）：已合并
-- PR #4（elastic-ui Batch 1 重建，分支 elastic-ui-rebuild，commit d0180b9a）：已关闭、未合并；main 里 elastic-ui 是用户自己的版本（Tabs 用 standalone 弹跳 + i18n + 计数）
-- PR #5（Batch 2，分支 batch-2-rebuild，commit b222b3ba，12 个文件）：待审
-- 本地工作目录：main@dfc29452 + Batch 2（12 个文件）；PR #5 合并后重同步
-- 用户本地只改 Tabs 的文件（workspace/user/files/yu1dot-elastic-ui.html）从未推送，不是 PR #4
+- PR #4（elastic-ui Batch 1 重建，分支 `elastic-ui-rebuild`）：已关闭、未合并；`main` 中 `elastic-ui` 为用户版本（Tabs 用 standalone 弹跳 + i18n + 计数）
+- PR #5（Batch 2 5 套视频风格重建，5 个签名已拆入 `scripts/signatures/`）：已合并（含合入后滑轨回流与窄屏高度微调）
+- PR #6（本计划文档）：已合并
+- PR #7（`press-mechanisms` 边界反馈与自动播放让位于点击）：已合并
 
 ## 下一步（按顺序）
 
-1. PR #5 审阅/合并（用户）
-2. 合并后从 main 重同步本地
-3. 核 main 里 elastic-ui 除 Tabs 外其余 7 个组件（下载、摇杆、指示器、按钮、信号灯、日期、Radio），对照帧文档逐个核，没按文档改的按重建版补
-4. 删掉 elastic-ui-rebuild 远程分支（已关闭未合并，内容被用户那版取代）
-5. Batch 3：motions 第 3–8 页，还剩 56 个，一页一批（先看后做，标明目测时长）
-6. 未定的两件事：10 个设计技能装哪几个（taste-skill、hallmark、jakubkrehel 三个、diagram-design 优先）；yuidot.net 黑白切换那两个选项
-7. MEMORY.md 超预算，Design Vault 条目已瘦身，完整计划改放本文件
+1. 核查 `main` 里 `elastic-ui` 除 Tabs 外其余 7 个组件（下载、摇杆、指示器、按钮、信号灯、日期、Radio），对照帧文档逐个核对并补齐差异
+2. 清理已废弃远程分支（`elastic-ui-rebuild`、`batch-2-rebuild`、`add-plan`）
+3. Batch 3：motions 第 3–8 页，还剩 56 个，一页一批（先看后做，标明目测时长）
+4. 未定的两件事：10 个设计技能装哪几个（`taste-skill`、`hallmark`、`jakubkrehel` 三个、`diagram-design` 优先）；`yuidot.net` 黑白切换那两个选项
 
 ## 新来源（待评估，2026-12-07）
 
@@ -46,7 +43,7 @@
 ## 规则（硬的）
 
 - 6 份逐帧细节文档是重建的唯一依据，不按旧审计报告；细节不到位不重建
-- 文件里不用；禁用的弹簧曲线、transition: all、宽动画、平台 emoji 都不许出现
+- 禁用的弹簧曲线、transition: all、宽动画、平台 emoji 都不许出现在代码与演示文件里
 - 新分支 + PR 审阅，绝不直接推 main
 - Tabs 最终结论：关是激活块向左滑盖过原地不动的左标签；加是新标签从灰面板后面向上弹出来（左下角为原点整体缩放 0 → 1.09 → 0.985 → 1，约 220ms）
 - 动效两套体系不可统一：yu1dot 纯 CSS 时间线，观默 JS 弹簧物理
