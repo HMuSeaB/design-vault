@@ -967,7 +967,8 @@ const I18N = {
     pauseMotion: "暂停动效",
     resumeMotion: "继续动效",
     motionLabel: "暂停或继续卡片动效",
-    navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" }
+    navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" },
+    kindMap: { "archive": "归档", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "gradient poster": "渐变海报", "ios style": "iOS 风格", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 5 posts": "动效 · 5 篇", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "tool": "工具" }
   },
   ja: {
     htmlLang: "ja",
@@ -997,7 +998,8 @@ const I18N = {
     pauseMotion: "動きを止める",
     resumeMotion: "動きを再開",
     motionLabel: "カードの動きを一時停止 / 再開",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" }
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" },
+    kindMap: { "archive": "アーカイブ", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 5 posts": "モーション · 5 投稿", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "tool": "ツール" }
   },
   en: {
     htmlLang: "en",
@@ -1185,6 +1187,8 @@ function makeCard(s) {
   const card = document.createElement("div");
   card.className = "card" + (PICKED.has(s.slug) ? " picked" : "");
   const live = !s.archive;
+  const dict = I18N[currentLang] || I18N.zh;
+  const kindText = (dict.kindMap && dict.kindMap[s.kind]) || s.kind;
 
   card.innerHTML =
     '<div class="thumb" style="--a:' + s.stops[0] + ';--b:' + s.stops[1] + ';--c:' + s.stops[2] + '">' +
@@ -1192,7 +1196,7 @@ function makeCard(s) {
     '</div>' +
     '<div class="meta">' +
       '<h3>' + s.name + '</h3>' +
-      '<div class="line"><p class="tier">' + s.tier + '</p><p class="kind">' + s.kind + '</p></div>' +
+      '<div class="line"><p class="tier">' + s.tier + '</p><p class="kind">' + kindText + '</p></div>' +
     '</div>' +
     '<a class="hit" href="' + (live ? "demo/" + s.slug + ".html" : "#top") + '" aria-label="' + s.name + (live ? " demo" : "") + '"></a>' +
     (live
@@ -1201,7 +1205,6 @@ function makeCard(s) {
 
   const copy = card.querySelector(".copy");
   if (copy) {
-    const dict = I18N[currentLang] || I18N.zh;
     copy.textContent = dict.copyPrompt;
     copy.onclick = () => {
       const d = I18N[currentLang] || I18N.zh;

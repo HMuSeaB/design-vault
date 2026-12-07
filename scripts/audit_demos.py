@@ -64,15 +64,72 @@ def audit(slug: str, kind: str, tok: dict, html: str):
     return problems
 
 
+def audit_i18n(slugs):
+    """Verify demo-i18n.js and gallery/index.html cover all labels, slugs, and kinds."""
+    problems = []
+    i18n_path = DEMOS / "demo-i18n.js"
+    js = i18n_path.read_text(encoding="utf-8")
+
+    mo_match = re.search(r"const MO_LABELS = \{(.*?)\n  \};", js, re.S)
+    mo_map = {}
+    if not mo_match:
+        problems.append("demo-i18n.js: MO_LABELS block not found")
+    else:
+        for m in re.finditer(r'"([^"]+)"\s*:\s*\{([^}]*)\}', mo_match.group(1)):
+            mo_map[m.group(1)] = m.group(2)
+
+    for path in sorted(DEMOS.glob("*.html")):
+        html = path.read_text(encoding="utf-8")
+        for raw_lbl in re.findall(r'class="mo-label[^"]*">([^<]+)<', html):
+            lbl = raw_lbl.strip()
+            entry = mo_map.get(lbl)
+            if entry is None:
+                problems.append(f"{path.stem}: missing MO_LABELS entry for '{lbl}'")
+            elif "zh:" not in entry or "en:" not in entry:
+                problems.append(f"{path.stem}: MO_LABELS['{lbl}'] missing zh or en")
+
+    meta_match = re.search(r"const DEMO_META = \{(.*?)\n  \};", js, re.S)
+    meta_slugs = set()
+    if not meta_match:
+        problems.append("demo-i18n.js: DEMO_META block not found")
+    else:
+        meta_slugs = set(re.findall(r'"([a-z0-9-]+)"\s*:\s*\{\s*\n\s*zh:', meta_match.group(1)))
+    for slug in slugs:
+        if slug not in meta_slugs:
+            problems.append(f"{slug}: missing DEMO_META entry in demo-i18n.js")
+
+    index_path = ROOT / "gallery" / "index.html"
+    idx_html = index_path.read_text(encoding="utf-8")
+    styles_match = re.search(r"const STYLES = \[(.*?)\n\];", idx_html, re.S)
+    kinds = sorted(set(re.findall(r'kind:\s*"([^"]+)"', styles_match.group(1)))) if styles_match else []
+    if not kinds:
+        problems.append("gallery/index.html: STYLES kinds not found")
+
+    for lang in ("zh", "ja"):
+        lang_block = re.search(rf"\b{lang}:\s*\{{(.*?)\n  \}},", idx_html, re.S)
+        km = re.search(r"kindMap:\s*\{([^}]*)\}", lang_block.group(1)) if lang_block else None
+        if not km:
+            problems.append(f"gallery/index.html: I18N.{lang}.kindMap not found")
+            continue
+        mapped = set(re.findall(r'"([^"]+)"\s*:', km.group(1)))
+        for k in kinds:
+            if k not in mapped:
+                problems.append(f"gallery/index.html: I18N.{lang}.kindMap missing '{k}'")
+
+    return problems
+
+
 def main(argv) -> int:
     verbose = "-v" in argv
     rows = list(csv.DictReader((STYLES / "index.tsv").read_text(encoding="utf-8").splitlines(),
                                delimiter="\t"))
     checked = drifted = 0
+    non_archive_slugs = []
     for row in rows:
         slug = row["slug"]
         if row["kind"] == "archive":
             continue
+        non_archive_slugs.append(slug)
         path = DEMOS / f"{slug}.html"
         if not path.exists():
             print(f"MISSING demo: {slug}")
@@ -89,8 +146,13 @@ def main(argv) -> int:
                 print("  - " + p)
         elif verbose:
             print(f"ok  {slug}")
-    print(f"\naudited {checked} demos, {drifted} with drift")
-    return 1 if drifted else 0
+    i18n_problems = audit_i18n(non_archive_slugs)
+    if i18n_problems:
+        print("\ni18n gaps:")
+        for p in i18n_problems:
+            print("  - " + p)
+    print(f"\naudited {checked} demos, {drifted} with drift, {len(i18n_problems)} i18n gaps")
+    return 1 if (drifted or i18n_problems) else 0
 
 
 if __name__ == "__main__":
