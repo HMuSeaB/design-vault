@@ -235,7 +235,7 @@
 <div class="cu-ring"><div class="cu-stamp-word">だら〜ん</div><div class="cu-half-cat"><svg viewBox="0 0 100 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24,30 L32,8 L44,26 Z" fill="#9D8770"/><path d="M56,26 L68,8 L76,30 Z" fill="#9D8770"/><ellipse cx="50" cy="48" rx="42" ry="28" fill="#9D8770"/><path d="M29,26 L33,14 L39,25 Z" fill="#EDEDE5"/><path d="M61,25 L67,14 L71,26 Z" fill="#EDEDE5"/><path d="M32,46 L44,46 M56,46 L68,46" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42,58 Q46,63 50,58 Q54,63 58,58" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></div></div>
 </div><span class="cu-label">スタンプ</span></div>
 </div></div></div></div>
-  <div class="cu-pages" role="group" aria-label="Page"><button type="button" data-page="0" aria-pressed="true">Page 1</button><button type="button" data-page="1" aria-pressed="false">Page 2</button></div>
+  <div class="cu-pages" role="group" aria-label="Page"><button type="button" id="cu-play" aria-pressed="false">播放</button><button type="button" data-page="0" aria-pressed="true">Page 1</button><button type="button" data-page="1" aria-pressed="false">Page 2</button></div>
   <div class="cu-foot"><svg viewBox="0 0 60 34" width="46" height="26" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <path d="M50,32 Q59,30 57,20" stroke="#9D8770" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 <path d="M12,30 L16,8 L26,22 Z M34,22 L44,8 L48,30 Z" fill="#fff" stroke="#9D8770" stroke-width="2.5" stroke-linejoin="round"/>
@@ -254,12 +254,30 @@
     strip.classList.add('cu-live');
   }
   stage.addEventListener('click', function () { if (!reduced) restart(); });
-  var pageBtns = document.querySelectorAll('.cu-pages button');
+  var pageBtns = document.querySelectorAll('.cu-pages button[data-page]');
+  var playBtn = document.getElementById('cu-play');
+  /* Under reduced motion there is no auto-play, so the Play button starts
+     the 9s loop on demand; picking a page pauses the loop again so the
+     manual slide is not overridden by the running animation. */
+  function setPlaying(on) {
+    strip.classList.toggle('cu-live', on);
+    if (playBtn) {
+      playBtn.textContent = on ? '暂停' : '播放';
+      playBtn.setAttribute('aria-pressed', String(on));
+    }
+  }
   function showPage(n) {
+    setPlaying(false);
     strip.style.transform = n === 0 ? 'translateX(0)' : 'translateX(-33.333%)';
     for (var i = 0; i < pageBtns.length; i++) {
       pageBtns[i].setAttribute('aria-pressed', String(Number(pageBtns[i].getAttribute('data-page')) === n));
     }
+  }
+  if (playBtn) {
+    playBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      setPlaying(!strip.classList.contains('cu-live'));
+    });
   }
   for (var i = 0; i < pageBtns.length; i++) {
     pageBtns[i].addEventListener('click', function (e) {
