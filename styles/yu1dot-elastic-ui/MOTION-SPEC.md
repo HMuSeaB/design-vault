@@ -46,9 +46,9 @@
 
 ---
 
-## 四、拿走就能用的最小生产模板（Sliding Pill + 快压慢弹）
+## 四、拿走就能用的最小生产模板（双层果冻滑块 + 松手单次过冲）
 
-> 经真机实测与对照 `gallery/demo/yu1dot-elastic-ui.html`（`.dv-lang-pill` / `.btn`）、`yu1dot-press-mechanisms.html`（`.pm-tab-pill`）与 `yu1dot-ui-transitions.html` 后收口：相比多段 `linear` 关键帧原地抖动，**实体滑块 + 单段 `cubic-bezier(0.87, 0.05, 0.02, 0.97)` + 快压慢弹** 更丝滑连贯且完全不依赖 `@keyframes` 折线插值。
+> 经真机实测与对照 `gallery/demo/yu1dot-elastic-ui.html`（`.dv-lang-pill` / `.btn`）、`yu1dot-press-mechanisms.html`（`.pm-tab-pill`）与 `yu1dot-ui-transitions.html` 后收口：**快压（`90ms`）+ `pointerup` 松手单次体积守恒过冲（`~220ms`，分段 `cubic-bezier` 禁用 `linear`）+ 双层解耦果冻滑块（外层 `translate3d`、内层 `scale(1.12, 0.89)` / `scale(0.95, 1.06)`）**。
 
 ```css
 :root {
@@ -56,17 +56,25 @@
   --motion-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 1. 快压慢弹按钮：90ms 压实，420ms 丝滑回弹 */
+/* 1. 快压 + pointerup 松手单次过冲（约 220ms，分段 cubic-bezier） */
 .ui-btn {
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
               transform 420ms var(--motion-snap-ease);
 }
 .ui-btn:active:not(:disabled):not(.is-loading) {
   transition-duration: 90ms;
-  transform: scale(0.96);
+  transform: scale(0.955);
+}
+@keyframes elastic-btn-release {
+  0%   { transform: scale(0.955); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  52%  { transform: scale(1.032, 0.985); animation-timing-function: cubic-bezier(0.34, 1.15, 0.64, 1); }
+  100% { transform: scale(1); }
+}
+.ui-btn.is-elastic-release:not(:disabled):not(.is-loading) {
+  animation: elastic-btn-release 230ms both;
 }
 
-/* 2. 紧凑药丸 + 实体滑动指示器（Sliding Pill） */
+/* 2. 紧凑药丸 + 双层解耦果冻滑块（外层平移尺寸，内层按移动轴拉伸） */
 .ui-seg.has-sliding-pill { position: relative; }
 .ui-seg.has-sliding-pill > button { position: relative; z-index: 1; }
 .ui-seg.has-sliding-pill .ui-pill.is-active {
@@ -78,7 +86,7 @@
 }
 .ui-pill:active {
   transition-duration: 90ms;
-  transform: scale(0.94);
+  transform: scale(0.93);
 }
 .sliding-pill {
   position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; opacity: 0;
@@ -90,6 +98,23 @@
     opacity 160ms ease;
 }
 .sliding-pill.is-instant { transition: none !important; }
+.sliding-pill-body {
+  display: block; width: 100%; height: 100%; transform-origin: center; will-change: transform;
+}
+@keyframes sliding-stretch-x {
+  0%   { transform: scale(1, 1); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  38%  { transform: scale(1.12, 0.89); animation-timing-function: cubic-bezier(0.34, 1.2, 0.64, 1); }
+  76%  { transform: scale(0.985, 1.015); animation-timing-function: ease-out; }
+  100% { transform: scale(1, 1); }
+}
+@keyframes sliding-stretch-y {
+  0%   { transform: scale(1, 1); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  38%  { transform: scale(0.95, 1.06); animation-timing-function: cubic-bezier(0.34, 1.2, 0.64, 1); }
+  76%  { transform: scale(1.01, 0.99); animation-timing-function: ease-out; }
+  100% { transform: scale(1, 1); }
+}
+.sliding-pill-body.is-stretch-x { animation: sliding-stretch-x 360ms both; }
+.sliding-pill-body.is-stretch-y { animation: sliding-stretch-y 360ms both; }
 
 /* 3. 大面板入场：仅 opacity + translateY */
 @keyframes yu1dot-panel-in {
@@ -110,7 +135,10 @@
 [data-motion="off"] .ui-pill:active {
   transform: none !important;
 }
-[data-motion="off"] .ui-panel.is-active {
+[data-motion="off"] .ui-panel.is-active,
+[data-motion="off"] .is-elastic-release,
+[data-motion="off"] .sliding-pill-body.is-stretch-x,
+[data-motion="off"] .sliding-pill-body.is-stretch-y {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -124,6 +152,6 @@
 
 | 目标应用 | 推荐落地范围 | 明确不加项 |
 | :--- | :--- | :--- |
-| **AGY Control Center** | 4 组滑块（侧栏/主题/时间窗/预设）`Sliding Pill` + 常规/药丸快压慢弹（`90ms` / `360–420ms`）+ `tab-panel` 位移淡入 | 全宽按钮横向压扁；`1040px` 面板缩放；轮询重建 `.status-dot` 膨胀；4 段 `linear` 折线 `@keyframes` |
+| **AGY Control Center** | 4 组双层果冻滑块（侧栏/主题/时间窗/预设）+ `pointerup` 松手单次过冲（`~220ms`）+ `tab-panel` 位移淡入 | 全宽按钮横向压扁；`1040px` 面板缩放；轮询重建 `.status-dot` 膨胀；分段 `linear` 折线 `@keyframes` |
 | **Dashboard（监控/账单）** | 复制/发送按钮克制按压；额度进度条灌满时保留 1 次微过冲 | 表格行、高频刷新数字与重渲染卡片动画 |
 | **Antigravity 客户端主题** | 仅替换现有状态灯脉冲为纯 `scale` 单次过冲，必须保留减弱动效开关 | 拖拽摇杆、液态桥或侵入主输入框布局的玩具控件 |
