@@ -363,6 +363,14 @@
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function later(fn, ms) { setTimeout(fn, ms); }
+  /* Auto-play timers: each control's loop stops the first time the user
+     presses that control, so the demo never fights their clicks. */
+  var tabTimer = null, pageTimer = null, tglTimer = null;
+  var searchTimer = null, navTimer = null, dpadTimer = null;
+  function stopAuto(timer) {
+    if (timer) { clearInterval(timer); }
+    return null;
+  }
   /* 01 Tab: pill slides ~100ms; both labels grey mid-slide. */
   var tabPill = document.getElementById('pm-tab-pill');
   var tabBtns = document.querySelectorAll('[data-tab]');
@@ -381,7 +389,7 @@
     }, 180);
   }
   tabBtns.forEach(function (b) {
-    b.addEventListener('pointerdown', function () { tabGo(parseInt(b.getAttribute('data-tab'), 10)); });
+    b.addEventListener('pointerdown', function () { tabTimer = stopAuto(tabTimer); tabGo(parseInt(b.getAttribute('data-tab'), 10)); });
   });
   /* 02 Counter: digit rolls; at 0 the buttons merge into one circle. */
   var counter = document.getElementById('pm-counter');
@@ -394,8 +402,15 @@
   }
   function countStep(d, btn) {
     if (countBusy) { return; }
-    if (d < 0 && n === 0) { return; }
-    if (d > 0 && n === 2) { return; }
+    if ((d < 0 && n === 0) || (d > 0 && n === 2)) {
+      /* At the 0-2 ends the digit cannot move, but the press still
+         registers: flash the button grey so it never feels dead. */
+      if (btn) {
+        btn.classList.add('grey');
+        later(function () { btn.classList.remove('grey'); }, 300);
+      }
+      return;
+    }
     countBusy = true;
     if (btn) {
       btn.classList.add('grey');
@@ -446,12 +461,14 @@
   }
   arches.forEach(function (a) {
     a.addEventListener('pointerdown', function () {
+      pageTimer = stopAuto(pageTimer);
       pageGo(parseInt(a.getAttribute('data-page'), 10));
     });
   });
   /* 04 Back / Forward: the arrow stretches, the button never changes. */
   document.querySelectorAll('[data-nav]').forEach(function (b) {
     b.addEventListener('pointerdown', function () {
+      navTimer = stopAuto(navTimer);
       b.classList.remove('go');
       void b.offsetWidth;
       b.classList.add('go');
@@ -534,8 +551,8 @@
       }, slideMs);
     }, drainMs);
   }
-  tgl.addEventListener('pointerdown', tglFlip);
-  thin.addEventListener('pointerdown', tglFlip);
+  tgl.addEventListener('pointerdown', function () { tglTimer = stopAuto(tglTimer); tglFlip(); });
+  thin.addEventListener('pointerdown', function () { tglTimer = stopAuto(tglTimer); tglFlip(); });
   /* 08 Menu: card grows out of the ... button; open ~460ms, close ~250ms. */
   var menuWrap = document.getElementById('pm-menu-wrap');
   var menuBtn = document.getElementById('pm-menu-btn');
@@ -649,7 +666,7 @@
       }, 390);
     }
   }
-  searchWrap.addEventListener('pointerdown', searchToggle);
+  searchWrap.addEventListener('pointerdown', function () { searchTimer = stopAuto(searchTimer); searchToggle(); });
   /* 12 D-pad: keys stretch outward; entrance breath once on load. */
   var dpad = document.getElementById('pm-dpad');
   var dpadOrder = ['down', 'left', 'down', 'up', 'left', 'right'];
@@ -663,6 +680,7 @@
   }
   dpad.querySelectorAll('.pm-dkey').forEach(function (k) {
     k.addEventListener('pointerdown', function () {
+      dpadTimer = stopAuto(dpadTimer);
       dpadPress(k.getAttribute('data-dir'));
     });
   });
@@ -671,17 +689,17 @@
     dpad.classList.add('breath');
     later(function () { dpad.classList.remove('breath'); }, 600);
     var dpadStep = 0;
-    setInterval(function () {
+    dpadTimer = setInterval(function () {
       dpadPress(dpadOrder[dpadStep % dpadOrder.length]);
       dpadStep += 1;
     }, 900);
-    setInterval(function () { tabGo(tabCur === 0 ? 1 : 0); }, 2000);
-    setInterval(function () { pageGo((pageCur + 1) % 4); }, 1100);
-    setInterval(function () { tglFlip(); }, 1150);
-    setInterval(function () { searchToggle(); }, 3200);
+    tabTimer = setInterval(function () { tabGo(tabCur === 0 ? 1 : 0); }, 2000);
+    pageTimer = setInterval(function () { pageGo((pageCur + 1) % 4); }, 1100);
+    tglTimer = setInterval(function () { tglFlip(); }, 1150);
+    searchTimer = setInterval(function () { searchToggle(); }, 3200);
     var navSeq = ['fwd', 'back', 'fwd'];
     var navStep = 0;
-    setInterval(function () {
+    navTimer = setInterval(function () {
       var dir = navSeq[navStep % navSeq.length];
       var b = document.querySelector('[data-nav="' + dir + '"]');
       if (b) {
