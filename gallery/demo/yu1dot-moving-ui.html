@@ -7,19 +7,19 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
-  a { color: #111111; }
+  a { color: #5B5B5B; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
   nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
   nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
   nav .spacer { flex: 1; }
   nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
   nav a:hover { color: #111111; }
-  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #F3F3F3; color: #111111; }
+  .hero { border-radius: 24px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
   .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #9A9A9A; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 16px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .btn-primary { background: #111111; color: #FFFFFF; }
+  .btn-primary { background: #5B5B5B; color: #FFFFFF; }
   .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
   .btn:active { transition-duration: .15s; transform: scale(0.92); }
   .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
@@ -48,33 +48,33 @@
   .sig-hero .sig-well { width: 140px; height: 140px; }
   .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
-  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .controls label { font-size: 13px; color: #9A9A9A; }
   input[type="text"] { padding: 10px 14px; border-radius: 16px; border: 1px solid #D9D9D9; background: #FFFFFF; color: #111111; font-size: 15px; width: 220px; }
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
   .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
-  .switch input:checked + .track { background: #111111; }
+  .switch input:checked + .track { background: #5B5B5B; }
   .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F3F3F3; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #111111; color: #FFFFFF; border-color: #111111; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #5B5B5B; color: #FFFFFF; border-color: #5B5B5B; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
-  .tokens { background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; font-size: 14px; }
   .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
   .tokens li { margin-bottom: 4px; }
   footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
   footer a { color: #9A9A9A; }
   :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #F3F3F3; flex-shrink: 0; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #FFFFFF; flex-shrink: 0; }
   .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
   .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #9A9A9A; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
-  .dv-lang button[aria-pressed="true"] { background: transparent; color: #F3F3F3; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFFFF; }
   @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 28px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
@@ -102,7 +102,7 @@
 
 </style>
 </head>
-<body data-slug="yu1dot-moving-ui" data-name="yu1dot Moving UI" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="24px" data-card="#F3F3F3" data-text-on-card="#111111" data-accent="#111111" data-text-on-accent="#FFFFFF" data-gap="16px" data-card-padding="24px" data-label-size="13px">
+<body data-slug="yu1dot-moving-ui" data-name="yu1dot Moving UI" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="24px" data-card="#FFFFFF" data-text-on-card="#111111" data-accent="#5B5B5B" data-text-on-accent="#FFFFFF" data-gap="16px" data-card-padding="24px" data-label-size="13px">
 <div class="wrap">
   <nav>
     <a class="logo" href="../index.html">&larr; Design Vault</a>
@@ -118,39 +118,238 @@
   </nav>
 
   <section class="sig-hero">
-    <h2>Signature: a settings panel that moves just the right amount</h2>
-    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Rows slide in one by one, the bunny handles loading, and exactly one black pill sits at the bottom.</p>
-    <div class="sig-stage" style="background: #F3F3F3; color: #111111; border-radius: 24px; padding: 24px;"><style>
-.sig-panel { max-width: 420px; margin: 0 auto; text-align: left; }
-.sig-panel .sig-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 4px; border-bottom: 1px solid #D9D9D9; animation: sig-row-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; }
-.sig-panel .sig-row:nth-child(3) { animation-delay: .6s; }
-.sig-panel .sig-row:nth-child(4) { animation-delay: .8s; }
-.sig-panel .sig-row:nth-child(5) { animation-delay: 1s; }
-@keyframes sig-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.sig-panel .sig-title { font-weight: 700; color: #111111; padding: 4px 4px 12px; animation: sig-row-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) both; animation-delay: .4s; }
-.sig-panel .sig-bunny { font-size: 13px; color: #9A9A9A; padding: 0 4px 8px; animation: sig-load 2.4s ease-out both; }
-@keyframes sig-load { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
-.sig-panel select { border: 1px solid #D9D9D9; border-radius: 8px; padding: 6px 8px; background: transparent; color: #111111; font: inherit; }
-.sig-panel input[type="range"] { width: 140px; accent-color: #111111; }
-.sig-panel .sig-action { display: block; margin: 16px auto 0; padding: 12px 28px; border-radius: 9999px; border: none; background: #111111; color: #FFFFFF; font-weight: 700; cursor: pointer; }
-.sig-panel .sig-action:active { transform: scale(0.95); }
+    <h2>Signature: a deck reader that moves just the right amount</h2>
+    <p style="color: #9A9A9A; font-size: 14px; margin: 0 0 16px;">Two rabbits, a deck with a morphing menu button, a shortcuts page, a settings panel, and one dark pill at the very end — in the video's own order.</p>
+    <div class="sig-stage" style="background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px;"><style>
+.mv-screen { position: relative; width: 100%; height: 320px; border-radius: 12px; overflow: hidden; background: #FFFFFF; }
+.mv-scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .2s ease-out; }
+.mv-scene.active { opacity: 1; pointer-events: auto; }
+/* Rabbits: one continuous grey stroke each, drawn as SVG paths. The
+   loading rabbit blinks (1.6s period, closed about 200ms) and its
+   ellipsis waves (0.8s period); the failed rabbit is fully static. */
+.mv-rabbits { display: flex; align-items: center; justify-content: center; gap: 44px; background: #FFFFFF; }
+.mv-rabbit { text-align: center; color: #C5C5C5; }
+.mv-rabbit svg { display: block; width: 120px; height: 110px; }
+.mv-r-text { font-size: 14px; margin-top: 6px; letter-spacing: .05em; }
+.mv-r-dot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: #C5C5C5; margin-left: 3px; }
+.mv-scene-rabbits.active .mv-eye-open { animation: mv-blink-open 1.6s linear infinite; }
+.mv-scene-rabbits.active .mv-eye-closed { animation: mv-blink-closed 1.6s linear infinite; }
+.mv-scene-rabbits.active .mv-r-dot { animation: mv-dot-wave 0.8s ease-in-out infinite; }
+.mv-scene-rabbits.active .mv-r-dot.d2 { animation-delay: .27s; }
+.mv-scene-rabbits.active .mv-r-dot.d3 { animation-delay: .53s; }
+@keyframes mv-blink-open { 0%, 5% { opacity: 1; } 6%, 13% { opacity: 0; } 14%, 100% { opacity: 1; } }
+@keyframes mv-blink-closed { 0%, 5% { opacity: 0; } 6%, 13% { opacity: 1; } 14%, 100% { opacity: 0; } }
+@keyframes mv-dot-wave { 0%, 100% { opacity: 1; } 35% { opacity: .25; } 70% { opacity: 1; } }
+/* Deck: grey field, white page blocks, white top bar. The camera zoom
+   is a slow scale; the perspective flattening is not rebuilt. */
+.mv-deck { background: #C5C5C5; }
+.mv-deck-zoom { position: absolute; inset: 0; transition: transform 1.6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.mv-deck-zoom.zoomed { transform: scale(1.06); }
+.mv-pages { position: absolute; left: 50%; top: 96px; width: 320px; margin-left: -160px; display: flex; gap: 12px; }
+.mv-page { flex: 1; height: 180px; background: #FFFFFF; border-radius: 4px; }
+.mv-topbar { position: absolute; left: 12px; right: 12px; top: 12px; height: 46px; background: #FFFFFF; border-radius: 10px; display: flex; align-items: center; gap: 10px; padding: 0 12px; z-index: 3; }
+.mv-burger { position: relative; width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; padding: 0; flex: 0 0 auto; }
+.mv-burger span { position: absolute; left: 5px; width: 18px; height: 2.5px; border-radius: 2px; background: #2E2E2E; transition: transform .15s ease-out, opacity .15s ease-out; }
+.mv-burger span:nth-child(1) { top: 7px; }
+.mv-burger span:nth-child(2) { top: 13px; }
+.mv-burger span:nth-child(3) { top: 19px; }
+.mv-burger.x span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.mv-burger.x span:nth-child(2) { opacity: 0; }
+.mv-burger.x span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.mv-title { font-size: 15px; font-weight: 700; color: #2E2E2E; line-height: 1.2; }
+.mv-title small { display: block; font-size: 11px; font-weight: 400; color: #9A9A9A; }
+.mv-menu { position: absolute; left: 12px; right: 12px; top: 66px; background: #FFFFFF; border-radius: 10px; overflow: hidden; opacity: 0; transform: translateY(-6px); transition: opacity .15s ease-out, transform .15s ease-out; pointer-events: none; z-index: 2; }
+.mv-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.mv-menu-row { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; height: 38px; font-size: 13px; color: #2E2E2E; transition: background-color .2s ease-out; }
+.mv-menu-row.hover { background: #EFEFEF; }
+.mv-menu-row .mv-chev-r { font-size: 16px; color: #2E2E2E; }
+/* Shortcuts page: three groups, nine key chips, back button. */
+.mv-sc-content { position: absolute; left: 12px; right: 12px; top: 66px; bottom: 12px; background: #FFFFFF; border-radius: 10px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; transition: transform .1s ease-out; z-index: 2; }
+.mv-sc-content.zoomed { transform: scale(1.12); }
+.mv-sc-group h4 { margin: 0 0 5px; font-size: 12px; color: #2E2E2E; }
+.mv-sc-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #2E2E2E; margin-bottom: 4px; }
+.mv-chip { background: #ECECEC; border-radius: 6px; padding: 2px 7px; font-weight: 700; font-size: 11px; color: #2E2E2E; white-space: nowrap; }
+.mv-chip .mv-or { font-weight: 400; }
+.mv-back { margin-top: auto; background: #EBEBEB; border: none; border-radius: 10px; padding: 8px; font-size: 13px; color: #2E2E2E; cursor: pointer; text-align: center; }
+/* Settings: white panel on the right, deck visible at the left edge.
+   All five rows are label-above-control. Panel enters with one
+   1.2s scale-up, no row stagger. */
+.mv-settings { background: #C5C5C5; }
+.mv-set-page { position: absolute; left: 0; top: 0; bottom: 0; width: 76px; background: #FFFFFF; border-radius: 0 4px 4px 0; }
+.mv-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 320px; background: #FFFFFF; border-radius: 16px 0 0 16px; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.12); padding: 16px 18px; opacity: 0; transform: scale(0.85); transform-origin: right center; }
+.mv-scene-settings.active .mv-panel { opacity: 1; transform: scale(1); transition: transform 1.2s cubic-bezier(0.87, 0.05, 0.02, 0.97), opacity .3s ease-out; }
+.mv-scene-settings.active .mv-panel.leaving { opacity: 0; transform: scale(0.95); transition: opacity .15s ease-out, transform .15s ease-out; }
+.mv-set-row { margin-bottom: 10px; }
+.mv-set-row > label { display: block; font-size: 12px; font-weight: 600; color: #2E2E2E; margin-bottom: 5px; }
+.mv-dd { display: flex; align-items: center; justify-content: space-between; height: 32px; background: #EBEBEB; border-radius: 10px; padding: 0 12px; font-size: 13px; color: #2E2E2E; }
+.mv-dd-chev { width: 8px; height: 8px; border-right: 2px solid #A4A4A4; border-bottom: 2px solid #A4A4A4; transform: rotate(45deg); margin-top: -3px; }
+.mv-tog-row { display: flex; align-items: center; gap: 10px; }
+.mv-tog { position: relative; width: 48px; height: 24px; border: none; border-radius: 9999px; background: #EBEBEB; cursor: pointer; padding: 0; transition: background-color .2s ease-out; flex: 0 0 auto; }
+.mv-tog.on { background: #5B5B5B; }
+.mv-tog-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #5B5B5B; transition: transform .2s ease-out, background-color .2s ease-out; }
+.mv-tog.on .mv-tog-knob { transform: translateX(24px); background: #FFFFFF; }
+.mv-tog-text { position: relative; width: 34px; height: 16px; font-size: 13px; font-weight: 700; }
+.mv-tog-text span { position: absolute; left: 0; top: 0; transition: opacity .2s ease-out; }
+.mv-tog-text .mv-on { color: #5B5B5B; opacity: 0; }
+.mv-tog-text .mv-off { color: #A4A4A4; opacity: 1; }
+.mv-tog.on + .mv-tog-text .mv-on { opacity: 1; }
+.mv-tog.on + .mv-tog-text .mv-off { opacity: 0; }
+.mv-sld-row { display: flex; align-items: center; gap: 10px; }
+.mv-sld-track { position: relative; flex: 1; height: 6px; border-radius: 9999px; background: #EDEDED; cursor: pointer; }
+.mv-sld-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 9999px; background: #5A5A5A; transform-origin: left center; }
+.mv-sld-knob { position: absolute; top: 50%; left: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #5A5A5A; }
+.mv-sld-val { font-size: 13px; color: #9A9A9A; width: 34px; text-align: right; flex: 0 0 auto; }
+.mv-set-bar { position: absolute; bottom: 8px; left: 12px; width: 120px; height: 6px; border-radius: 3px; background: #5B5B5B; opacity: 0.7; }
+/* End pill: dark grey, never pressed. Scales up from small while
+   moving left to the centre of the deck. */
+.mv-pill-scene { background: #C5C5C5; }
+.mv-pill { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 10px; background: #5B5B5B; color: #FFFFFF; border-radius: 9999px; padding: 14px 26px; font-size: 15px; font-weight: 700; transform: translate(-50%, -50%) translateX(120px) scale(0.6); z-index: 2; }
+.mv-pill.in { transform: translate(-50%, -50%) translateX(0) scale(1); transition: transform .2s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+.mv-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #6F6F6F; flex: 0 0 auto; }
+@media (prefers-reduced-motion: reduce) { .mv-screen * { transition: none !important; animation: none !important; } }
 </style>
-<div class="sig-panel">
-  <div class="sig-bunny">🐰 読み込み中…</div>
-  <div class="sig-title">モノクロ世界にようこそ</div>
-  <div class="sig-row"><span>言語</span><select><option>日本語</option><option>English</option></select></div>
-  <div class="sig-row"><span>表示あり</span><span>ON</span></div>
-  <div class="sig-row"><span>自動再生の秒数</span><span><input type="range" min="1" max="30" value="10"> 10秒</span></div>
-  <button class="sig-action" type="button">自動再生を開始</button>
+<div class="mv-screen" id="mv-screen">
+  <div class="mv-scene mv-scene-rabbits active" data-scene="rabbits">
+    <div class="mv-rabbits" style="position: absolute; inset: 0;">
+      <div class="mv-rabbit">
+        <svg viewBox="0 0 120 110"><path d="M28,100 C28,80 30,65 30,55 C26,40 18,30 10,32 C4,34 6,42 12,48 C18,54 28,56 36,54 C44,52 52,50 60,50 C68,50 76,52 84,54 C92,56 102,54 108,48 C114,42 116,34 110,32 C102,30 94,40 90,55 C90,65 92,80 92,100" fill="none" stroke="#C5C5C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M38,66 L50,78 M50,66 L38,78 M70,66 L82,78 M82,66 L70,78" stroke="#C5C5C5" stroke-width="4" stroke-linecap="round"/></svg>
+        <div class="mv-r-text">読み込みに失敗<span class="mv-r-dot"></span><span class="mv-r-dot"></span><span class="mv-r-dot"></span></div>
+      </div>
+      <div class="mv-rabbit">
+        <svg viewBox="0 0 120 110"><path d="M28,100 C28,80 30,65 30,52 C30,30 32,14 42,14 C50,14 52,26 52,40 C52,48 55,52 60,52 C65,52 68,48 68,40 C68,26 70,14 78,14 C88,14 90,30 90,52 C90,65 92,80 92,100" fill="none" stroke="#C5C5C5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="mv-eye-open"><circle cx="44" cy="72" r="4.5" fill="#C5C5C5"/><circle cx="76" cy="72" r="4.5" fill="#C5C5C5"/></g><g class="mv-eye-closed" opacity="0"><path d="M38,72 L50,72 M70,72 L82,72" stroke="#C5C5C5" stroke-width="4" stroke-linecap="round"/></g></svg>
+        <div class="mv-r-text">読み込み中<span class="mv-r-dot d1"></span><span class="mv-r-dot d2"></span><span class="mv-r-dot d3"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mv-scene mv-deck" data-scene="deck">
+    <div class="mv-deck-zoom" id="mv-deck-zoom">
+      <div class="mv-pages"><div class="mv-page"></div><div class="mv-page"></div></div>
+      <div class="mv-topbar"><button class="mv-burger" id="mv-burger" type="button" aria-label="Menu"><span></span><span></span><span></span></button><div class="mv-title">モノクロ世界にようこそ<small>@yui540</small></div></div>
+      <div class="mv-menu" id="mv-menu">
+        <div class="mv-menu-row"><span>ページ一覧</span><span class="mv-chev-r">&rsaquo;</span></div>
+        <div class="mv-menu-row" id="mv-menu-row2"><span>キーボードショートカット</span><span class="mv-chev-r">&rsaquo;</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="mv-scene mv-deck" data-scene="shortcuts">
+    <div class="mv-deck-zoom">
+      <div class="mv-topbar"><button class="mv-burger x" type="button" aria-label="Menu"><span></span><span></span><span></span></button><div class="mv-title">モノクロ世界にようこそ<small>@yui540</small></div></div>
+      <div class="mv-sc-content" id="mv-sc-content">
+        <div class="mv-sc-group"><h4>ページ移動</h4>
+          <div class="mv-sc-row"><span class="mv-chip">&larr; <span class="mv-or">or</span> Space</span><span>左に移動</span></div>
+          <div class="mv-sc-row"><span class="mv-chip">&rarr; <span class="mv-or">or</span> Space + Shift</span><span>右に移動</span></div>
+          <div class="mv-sc-row"><span class="mv-chip">A</span><span>自動再生</span></div>
+        </div>
+        <div class="mv-sc-group"><h4>表示モード</h4>
+          <div class="mv-sc-row"><span class="mv-chip">N</span><span>標準</span><span class="mv-chip">W</span><span>ワイド</span><span class="mv-chip">F</span><span>全画面</span></div>
+        </div>
+        <div class="mv-sc-group"><h4>全般</h4>
+          <div class="mv-sc-row"><span class="mv-chip">M</span><span>メニュー</span><span class="mv-chip">P</span><span>見開き切り替え</span><span class="mv-chip">S</span><span>設定</span></div>
+        </div>
+        <button class="mv-back" type="button">&lsaquo; もどる</button>
+      </div>
+    </div>
+  </div>
+  <div class="mv-scene mv-settings" data-scene="settings">
+    <div class="mv-set-page"></div>
+    <div class="mv-panel" id="mv-panel">
+      <div class="mv-set-row"><label>言語</label><div class="mv-dd"><span>日本語</span><span class="mv-dd-chev"></span></div></div>
+      <div class="mv-set-row"><label>表紙あり</label><div class="mv-tog-row"><button class="mv-tog on" id="mv-tog-cover" type="button" aria-label="Cover"><span class="mv-tog-knob"></span></button><span class="mv-tog-text"><span class="mv-on">ON</span><span class="mv-off">OFF</span></span></div></div>
+      <div class="mv-set-row"><label>ページ移動方向</label><div class="mv-dd"><span>左</span><span class="mv-dd-chev"></span></div></div>
+      <div class="mv-set-row"><label>ページ移動アニメーション</label><div class="mv-tog-row"><button class="mv-tog" id="mv-tog-anim" type="button" aria-label="Animation"><span class="mv-tog-knob"></span></button><span class="mv-tog-text"><span class="mv-on">ON</span><span class="mv-off">OFF</span></span></div></div>
+      <div class="mv-set-row"><label>自動再生の秒数</label><div class="mv-sld-row"><div class="mv-sld-track" id="mv-sld-track"><div class="mv-sld-fill" id="mv-sld-fill"></div><div class="mv-sld-knob" id="mv-sld-knob"></div></div><span class="mv-sld-val" id="mv-sld-val">10秒</span></div></div>
+    </div>
+    <div class="mv-set-bar"></div>
+  </div>
+  <div class="mv-scene mv-pill-scene" data-scene="pill">
+    <div class="mv-pages"><div class="mv-page"></div><div class="mv-page"></div></div>
+    <div class="mv-pill" id="mv-pill"><span class="mv-pill-dot"></span><span>自動再生を開始</span></div>
+  </div>
 </div>
+<p style="font-size: 13px; color: #9A9A9A; margin: 10px 0 0; text-align: center;">The film, in order: two rabbits, deck and menu, shortcuts, settings, then the pill. Click the stage to replay it; the toggles and the slider play too.</p>
 <script>
-document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown', function () {
-  document.querySelectorAll('.sig-panel .sig-row, .sig-panel .sig-title, .sig-panel .sig-bunny').forEach(function (el) {
-    el.style.animation = 'none';
-    void el.offsetWidth;
-    el.style.animation = '';
+(function () {
+  var screen = document.getElementById('mv-screen');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var timers = [];
+  var burger = document.getElementById('mv-burger');
+  var menu = document.getElementById('mv-menu');
+  var row2 = document.getElementById('mv-menu-row2');
+  var deckZoom = document.getElementById('mv-deck-zoom');
+  var scContent = document.getElementById('mv-sc-content');
+  var panel = document.getElementById('mv-panel');
+  var pill = document.getElementById('mv-pill');
+  var coverTog = document.getElementById('mv-tog-cover');
+  var animTog = document.getElementById('mv-tog-anim');
+  var sldTrack = document.getElementById('mv-sld-track');
+  var sldFill = document.getElementById('mv-sld-fill');
+  var sldKnob = document.getElementById('mv-sld-knob');
+  var sldVal = document.getElementById('mv-sld-val');
+  function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+  function showScene(name) {
+    var scenes = screen.querySelectorAll('.mv-scene');
+    for (var i = 0; i < scenes.length; i++) {
+      scenes[i].classList.toggle('active', scenes[i].getAttribute('data-scene') === name);
+    }
+  }
+  function setSliderPos(v, ms) {
+    var w = sldTrack.offsetWidth || 200;
+    var pct = Math.max(0, Math.min(30, v)) / 30;
+    sldFill.style.transition = 'transform ' + ms + 'ms ease-out';
+    sldKnob.style.transition = 'transform ' + ms + 'ms ease-out';
+    sldFill.style.transform = 'scaleX(' + pct + ')';
+    sldKnob.style.transform = 'translateX(' + (pct * w) + 'px)';
+  }
+  function setSliderText(v) { sldVal.textContent = v + '秒'; }
+  function replaySlider() {
+    setSliderPos(6, 100); setSliderText(6);
+    var steps = [[100, 7], [200, 11], [300, 13], [400, 16], [500, 17], [600, 19], [700, 20]];
+    setSliderPos(20, 600);
+    steps.forEach(function (s) {
+      timers.push(setTimeout(function () { setSliderText(s[1]); }, 500 + s[0]));
+    });
+  }
+  function run() {
+    for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+    timers = [];
+    burger.classList.remove('x'); menu.classList.remove('open'); row2.classList.remove('hover');
+    deckZoom.classList.remove('zoomed'); scContent.classList.remove('zoomed');
+    panel.classList.remove('leaving'); pill.classList.remove('in');
+    coverTog.classList.add('on'); animTog.classList.remove('on');
+    setSliderPos(10, 0); setSliderText(10);
+    showScene('rabbits');
+    later(2600, function () { showScene('deck'); deckZoom.classList.add('zoomed'); });
+    later(4300, function () { burger.classList.add('x'); menu.classList.add('open'); });
+    later(5300, function () { row2.classList.add('hover'); });
+    later(6300, function () { showScene('shortcuts'); scContent.classList.add('zoomed'); });
+    later(7100, function () { scContent.classList.remove('zoomed'); });
+    later(8300, function () { showScene('deck'); row2.classList.remove('hover'); });
+    later(10600, function () { showScene('settings'); });
+    later(13200, function () { coverTog.classList.remove('on'); });
+    later(14200, function () { coverTog.classList.add('on'); });
+    later(16200, function () { animTog.classList.add('on'); });
+    later(16800, function () { animTog.classList.remove('on'); });
+    later(19200, function () { setSliderPos(6, 100); setSliderText(6); });
+    later(19800, function () { replaySlider(); });
+    later(20800, function () { panel.classList.add('leaving'); });
+    later(21000, function () { showScene('pill'); pill.classList.add('in'); });
+    later(23500, function () { run(); });
+  }
+  coverTog.addEventListener('click', function (e) { e.stopPropagation(); coverTog.classList.toggle('on'); });
+  animTog.addEventListener('click', function (e) { e.stopPropagation(); animTog.classList.toggle('on'); });
+  burger.addEventListener('click', function (e) { e.stopPropagation(); burger.classList.toggle('x'); menu.classList.toggle('open'); });
+  sldTrack.addEventListener('click', function (e) { e.stopPropagation(); replaySlider(); });
+  screen.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('button, .mv-sld-track, .mv-dd')) return;
+    run();
   });
-});
+  if (reduced) {
+    showScene('settings');
+    setSliderPos(10, 0); setSliderText(10);
+  } else {
+    run();
+  }
+})();
 </script></div>
   </section>
 
@@ -185,8 +384,8 @@ document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown',
   <section>
     <h2>Cards</h2>
     <div class="cards">
-      <div class="card"><h3>Card radius 24px</h3><p>Card fill #F3F3F3, text #111111. Taken straight from this style's DESIGN.md.</p></div>
-      <div class="card"><h3>Accent #111111</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
+      <div class="card"><h3>Card radius 24px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #5B5B5B</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
       <div class="card"><h3>Gap 16px</h3><p>Grid gap, 24px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
     </div>
   </section>
@@ -197,10 +396,17 @@ document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown',
     <div class="tokens">
       <ul>
         <li><code>background</code>: <code>#FFFFFF</code></li>
-        <li><code>card</code>: <code>#F3F3F3</code></li>
-        <li><code>element</code>: <code>#111111</code></li>
-        <li><code>element-dim</code>: <code>#9A9A9A</code></li>
-        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#2E2E2E</code></li>
+        <li><code>dark</code>: <code>#5B5B5B</code></li>
+        <li><code>deck</code>: <code>#C5C5C5</code></li>
+        <li><code>field</code>: <code>#EBEBEB</code></li>
+        <li><code>slider-fill</code>: <code>#5A5A5A</code></li>
+        <li><code>slider-track</code>: <code>#EDEDED</code></li>
+        <li><code>chip</code>: <code>#ECECEC</code></li>
+        <li><code>hover</code>: <code>#EFEFEF</code></li>
+        <li><code>pill-dot</code>: <code>#6F6F6F</code></li>
+        <li><code>chevron</code>: <code>#A4A4A4</code></li>
       </ul>
       <p>Tokens come from <code>styles/yu1dot-moving-ui/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
@@ -216,7 +422,7 @@ document.querySelector('.sig-panel .sig-action').addEventListener('pointerdown',
   </footer>
 </div>
 <script>
-  var promptText = "Use my design vault style yu1dot-moving-ui (yu1dot Moving UI). Colours: #FFFFFF, #F3F3F3, #111111, #9A9A9A, #D9D9D9. Read styles/yu1dot-moving-ui/DESIGN.md and apply it exactly, keeping all existing features.";
+  var promptText = "Use my design vault style yu1dot-moving-ui (yu1dot Moving UI). Colours: #FFFFFF, #FFFFFF, #2E2E2E, #5B5B5B, #C5C5C5, #EBEBEB, #5A5A5A, #EDEDED, #ECECEC, #EFEFEF, #6F6F6F, #A4A4A4. Read styles/yu1dot-moving-ui/DESIGN.md and apply it exactly, keeping all existing features.";
   var copyBtn = document.getElementById("copyBtn");
   if (copyBtn) copyBtn.addEventListener("click", function (e) {
     navigator.clipboard.writeText(promptText).then(function () {
