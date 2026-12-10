@@ -1,6 +1,6 @@
 # Principles from X
 
-Collected 2026-12-10 from seven X posts, fetched via the fxtwitter light
+Collected 2026-12-10 from eight X posts, fetched via the fxtwitter light
 route (main post only, no replies). Each entry is a transferable principle
 or method, not a style. Values are recorded only where the source verified
 them; anything unverified is flagged as such in its entry.
@@ -11,8 +11,9 @@ Principles, not templates. Each entry states a rule and the evidence behind
 it. Read the interface first, then use the principle to judge what is
 already there. Rebuilding an interface so it fits a rule is the failure
 mode, not the goal. Consult the one entry that matches the decision in front
-of you (material, brand, spec discipline, mascot, colour, template, theme);
-do not apply all seven at once.
+of you (material, brand, spec discipline, mascot, colour, template, theme,
+typography);
+do not apply all eight at once.
 
 The three strongest entries are Volkan (material tokens), Komako (brand
 method plus two verified palettes), and Yunn (DESIGN.md discipline). The
@@ -182,3 +183,63 @@ Vault use: short theme-system note only. Not a full entry.
 Not verified: the screenshots show the app name as WoBox / 玛卡巴卡, not
 Bettbox, and the reason for the difference is unverified. The teal accent
 was not precisely measured, so no hex value is stated here.
+
+## 8. Sixteen AI design prompts, typography included — Kxians (@xulijian1994)
+
+Source: https://x.com/xulijian1994/status/2130822619801002306
+
+Principle: Kxians summarised two viral design guides by Isaac, founder of
+Default Studio (the same Isaac as entry 5), covering 40 points on
+typography and colour, into 16 AI design prompts in three groups:
+typography (01-07), colour and atmosphere (08-12), interaction and design
+engineering (13-16). The prompt form is "if you want X, do Y" — strengthen
+wherever the design sense is lacking, or package all 16 as one skill.
+
+The colour and interaction items corroborate entry 5 and are not repeated
+here: 08 (escape cheap colour, 60-30-10), 11 (tint shadows to surroundings,
+never default pure black), 13 (one clickable colour, five states, red for
+error, green for success), 14 (contrast 4.5:1, measured with a tool).
+The new contribution is typography (01-07), which this file previously
+lacked. Recorded in full:
+
+- 01 Font texture: one complete font family, two to three weights; serif
+  or sans by product positioning; small text prefers a larger x-height;
+  headings and body use suitable separate versions; enable optical sizing;
+  two fonts must be visibly different yet complementary, never too similar.
+- 02 Visual hierarchy: 16px base, 1.25x scale (16, 20, 25, 31, 39, 49px);
+  hierarchy from size, weight, colour, and whitespace; solve with size
+  before adding bold, colour, or decoration; never let every element fight
+  for attention.
+- 03 Magazine long text: body at least 16px, line-height 1.4-1.6,
+  headings 1.1-1.2; English 45-75 characters per line, Chinese shorter;
+  limit wide-screen body container width; left-align long paragraphs,
+  never centred, forced-justified, or orphaned.
+- 04 Display headings and brand text: a dedicated display font; keep the
+  built-in kerning, check AV, To, Ty spacing, adjust tracking to glyph
+  shape and visual centre; keep multi-line headings compact and balanced,
+  never end a line with a few stray words; never apply body params to
+  display type.
+- 05 Text and icon refinement: optical alignment from baseline, cap
+  height, and the icon's actual visible area, not mechanical centring;
+  adjust round and irregular icons to their visual centre; leave room for
+  ascenders and descenders; let quotes and bullets hang past the text edge.
+- 06 Finance and dashboard numbers: tabular-nums for amounts, prices,
+  percentages, timers, and stats, so updates do not shift layout; keep
+  same-column numbers aligned; distinguish metrics, units, and notes with
+  limited sizes and weights, not extra noise.
+- 07 Unified typography: global Typography Tokens (family, size, weight,
+  line-height, tracking); body keeps default tracking; uppercase short
+  labels get extra letter-spacing; Sentence case by default, all-caps only
+  for short labels; new components reuse the existing spec first.
+
+Vault use: typography-principle note, companion to entry 5. The seven
+typography rules are the basis for checks 12-18 in the cheap-ui-check
+skill. The remaining colour items (09 ten-level scale with OKLCH, 10
+tinted neutrals, 12 independent dark-mode system) and engineering items
+(15 semantic Color Tokens, 16 grayscale test) are recorded here as
+principles, not as checklist items.
+
+Not verified: Isaac's two original guides were not fetched directly; the
+16 prompts are recorded from Kxians' summary text only. The post itself is
+small (72 likes), but its source is Isaac's guides, which are the
+authority here.
