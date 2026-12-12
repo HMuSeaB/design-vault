@@ -21,6 +21,7 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
 | Reviewing a page against the three design decisions (first screen, decoration, motion choreography) | [references/design-decisions.md](references/design-decisions.md) | Read before building or reviewing a gallery, demo, clone, or showcase page. |
 | Building or reviewing a demo page — route, direction, colour roles, vanilla implementation, visual QA | [references/handbook-checklist.md](references/handbook-checklist.md) | Read before building or reviewing a demo page. |
+| Judging a design decision against methodology — material specs, brand discipline, colour system, typography rules | [references/principles-from-x.md](references/principles-from-x.md) | Principles, not templates: read the interface first, consult the one entry that matches the decision. |
 
 ## Motion systems (two, never one)
 
