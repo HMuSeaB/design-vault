@@ -248,7 +248,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 }
 @media (max-width: 767px) { .stage { max-width: 420px; border-radius: 12px; } }
 
-/* the vault itself: 91 styles sampled into 48 tiles, 8 × 6 */
+/* the vault itself: 101 styles sampled into 48 tiles, 8 × 6 */
 .mosaic { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(6, 1fr); gap: 6px; padding: 22px; }
 @media (max-width: 767px) { .mosaic { gap: 4px; padding: 12px; } }
 .tile { position: relative; border-radius: 3px; opacity: 0; transform: scale(0.2); }
@@ -753,7 +753,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
     <section class="hero" id="top">
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
-        <p class="bubble" id="heroBubble">91 套，点一下试试</p>
+        <p class="bubble" id="heroBubble">101 套，点一下试试</p>
       </div>
 
       <div class="cols">
@@ -788,7 +788,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
         </div>
 
         <dl class="spec" id="heroSpec">
-          <div class="spec-row"><dt>收录</dt><dd>91 套风格，11 组</dd></div>
+          <div class="spec-row"><dt>收录</dt><dd>101 套风格，11 组</dd></div>
           <div class="spec-row"><dt>演示页</dt><dd>90 个，同一套组件比对着看</dd></div>
           <div class="spec-row"><dt>每套包含</dt><dd><span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span></dd></div>
           <div class="spec-row"><dt>字体</dt><dd><span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span></dd></div>
@@ -907,6 +907,16 @@ const STYLES = [
   { slug: "yu1dot-motions-65", group: "Motion", name: "Motions 65", tier: "A", kind: "motion · 6 toys", mood: "grey physical-feel motions as a motions card: capsule snap, peel, tail", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
   { slug: "yu1dot-motions-67", group: "Motion", name: "Motions 67", tier: "A", kind: "motion · 6 toys", mood: "grey scenes as a motions card: building windows, car, moon", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
   { slug: "yu1dot-motions-68", group: "Motion", name: "Motions 68", tier: "A", kind: "motion · 6 toys", mood: "the only colourful work on page 3: traffic-light buttons, countdown", stops: ["#F5F5F5", "#FF6B6B", "#FFC94D"] },
+  { slug: "yu1dot-motions-69", group: "Motion", name: "Motions 69", tier: "A", kind: "motion · 6 toys", mood: "grey motion basics: scan, pill fill, slot fit, sweep, capsule, gather", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-76", group: "Motion", name: "Motions 76", tier: "A", kind: "motion · 4 toys", mood: "grey UI basics as a motions card: follow toggle, sort, accordion", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-60", group: "Motion", name: "Motions 60", tier: "A", kind: "motion · 6 toys", mood: "grey everyday objects: zipper, cake slice, tissue box, ball down steps", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-59", group: "Motion", name: "Motions 59", tier: "A", kind: "motion · 6 toys", mood: "grey object motions as a motions card: milk pour, flipping blocks, card fan, paper fold", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-58", group: "Motion", name: "Motions 58", tier: "A", kind: "motion · 6 toys", mood: "grey everyday moments: curtain cat, pot lid, faucet, sticker, flashlight, sliding-door cat", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-57", group: "Motion", name: "Motions 57", tier: "A", kind: "motion · 6 toys", mood: "grey object motions as a motions card: book flip, box lid, cursors gather", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-55", group: "Motion", name: "Motions 55", tier: "A", kind: "motion · 6 toys", mood: "grey icon morphs: toast, download, PiP, expand/shrink, close, puzzle", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-53", group: "Motion", name: "Motions 53", tier: "A", kind: "motion · 6 toys", mood: "simulated UI interaction: toolbar, D-pad, share slide, hover arrow, reload, keypad", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-56", group: "Motion", name: "Motions 56", tier: "A", kind: "motion · 6 toys", mood: "app launch, blinds, card fan, capsule bounce, focus frame", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
+  { slug: "yu1dot-motions-28", group: "Motion", name: "Motions 28", tier: "A", kind: "motion · 5 toys", mood: "grey cats as a motions card: bounce, flop, star eyes, × eyes, paw prints", stops: ["#F5F5F5", "#555555", "#EEEEEE"] },
   { slug: "yu1dot-collection", group: "Archive", name: "yu1dot Collection", tier: "C", kind: "archive", mood: "24 posts, 2026-10-30 to 2026-12-05, index only", stops: ["#FFFFFF", "#F3F3F3", "#111111"], archive: true },
   { slug: "sakuga-set", group: "Anime", name: "Sakuga Set", tier: "S", kind: "motion · 11 controls", mood: "squash, splash and SFX words", stops: ["#FFFFFF", "#8F8DF7", "#FF5FA8"] },
   { slug: "candy-wheel", group: "Style", name: "Candy Wheel", tier: "B", kind: "ios style", mood: "candy plastic player, click-wheel shell", stops: ["#08A8E0", "#C01868", "#F5D442"] },
@@ -953,13 +963,13 @@ const I18N = {
     htmlLang: "zh-CN",
     all: "全部",
     navLabel: "筛选风格",
-    bubble: "91 套，点一下试试",
+    bubble: "101 套，点一下试试",
     bio: "一个设计收藏库。<br>每套风格一份 <em>DESIGN.md</em>，写清色值、字号、间距、圆角与禁区，<br>AI 读完照着做，不用再自己编紫色渐变。",
     scLayout: ["版式 9 套", "整页骨架"],
     scStyle: ["风格 8 套", "iOS 界面"],
     scShowcase: ["交互演示站", "动效实验"],
     specs: [
-      ["收录", "91 套风格，11 组"],
+      ["收录", "101 套风格，11 组"],
       ["演示页", "90 个，同一套组件比对着看"],
       ["每套包含", "<span>DESIGN.md</span><span>配色</span><span>排版</span><span>动效</span><span>禁区</span>"],
       ["字体", "<span>Noto Sans JP</span><span>300 标题</span><span>800 正文</span>"],
@@ -978,7 +988,7 @@ const I18N = {
     resumeMotion: "继续动效",
     motionLabel: "暂停或继续卡片动效",
     navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格" },
-    kindMap: { "archive": "归档", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "gradient poster": "渐变海报", "ios style": "iOS 风格", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 5 posts": "动效 · 5 篇", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "tool": "工具" }
+    kindMap: { "archive": "归档", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "gradient poster": "渐变海报", "ios style": "iOS 风格", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 4 toys": "动效 · 4 组", "motion · 5 posts": "动效 · 5 篇", "motion · 5 toys": "动效 · 5 组", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "tool": "工具" }
   },
   ja: {
     htmlLang: "ja",
@@ -1009,19 +1019,19 @@ const I18N = {
     resumeMotion: "動きを再開",
     motionLabel: "カードの動きを一時停止 / 再開",
     navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE" },
-    kindMap: { "archive": "アーカイブ", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 5 posts": "モーション · 5 投稿", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "tool": "ツール" }
+    kindMap: { "archive": "アーカイブ", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 4 toys": "モーション · 4 種", "motion · 5 posts": "モーション · 5 投稿", "motion · 5 toys": "モーション · 5 種", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "tool": "ツール" }
   },
   en: {
     htmlLang: "en",
     all: "ALL",
     navLabel: "Filter styles",
-    bubble: "91 styles — click any tile",
+    bubble: "101 styles — click any tile",
     bio: "A curated design vault.<br>Each style carries a numerical <em>DESIGN.md</em> — colours, type, spacing, radii &amp; rules —<br>so AI builds to spec instead of inventing purple gradients.",
     scLayout: ["9 Layouts", "Page shells"],
     scStyle: ["8 Styles", "iOS kits"],
     scShowcase: ["Showcase", "Motion lab"],
     specs: [
-      ["Indexed", "91 styles, 11 groups"],
+      ["Indexed", "101 styles, 11 groups"],
       ["Demos", "90 live pages on shared chassis"],
       ["Per spec", "<span>DESIGN.md</span><span>Colours</span><span>Type</span><span>Motion</span><span>Never</span>"],
       ["Type", "<span>Noto Sans JP</span><span>300 headings</span><span>800 body</span>"],
@@ -1131,6 +1141,16 @@ const MINI = {
   "yu1dot-motions-65": "mini-mo65",
   "yu1dot-motions-67": "mini-mo67",
   "yu1dot-motions-68": "mini-mo68",
+  "yu1dot-motions-69": "mini-mo69",
+  "yu1dot-motions-76": "mini-mo76",
+  "yu1dot-motions-60": "mini-mo60",
+  "yu1dot-motions-59": "mini-mo59",
+  "yu1dot-motions-58": "mini-mo58",
+  "yu1dot-motions-57": "mini-mo57",
+  "yu1dot-motions-55": "mini-mo55",
+  "yu1dot-motions-53": "mini-mo53",
+  "yu1dot-motions-56": "mini-mo56",
+  "yu1dot-motions-28": "mini-mo28",
   "twoclipping-ui-morph": "mini-morph",
   "chocolatecake-text-patterns": "mini-cc-text",
   "chocolatecake-physics": "mini-cc-phys",

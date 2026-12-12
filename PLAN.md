@@ -5,7 +5,7 @@
 ## 现状
 
 - 仓库：https://github.com/HMuSeaB/design-vault，演示站 https://hmuseab.github.io/design-vault/
-- 规模：91 套风格 / 90 页演示（含全站 zh/ja/en 切换与 `scripts/audit_demos.py` 静态 i18n 校验）
+- 规模：101 套风格 / 100 页演示（含全站 zh/ja/en 切换与 `scripts/audit_demos.py` 静态 i18n 校验）
 - PR #3（motions 第 2 页 10 套）：已合并
 - PR #4（elastic-ui Batch 1 重建，分支 `elastic-ui-rebuild`）：已关闭、未合并；`main` 中 `elastic-ui` 为用户版本（Tabs 用 standalone 弹跳 + i18n + 计数）
 - PR #5（Batch 2 5 套视频风格重建，5 个签名已拆入 `scripts/signatures/`）：已合并（含合入后滑轨回流与窄屏高度微调）
@@ -16,7 +16,7 @@
 
 1. 核查 `main` 里 `elastic-ui` 除 Tabs 外其余 7 个组件（下载、摇杆、指示器、按钮、信号灯、日期、Radio），对照帧文档逐个核对并补齐差异
 2. 清理已废弃远程分支（`elastic-ui-rebuild`、`batch-2-rebuild`、`add-plan`）
-3. Batch 3：motions 第 3 页已完成（#48、#45、#44、#52、#62、#63、#64、#65、#67、#68，本地已建未推，待审）；第 4–8 页还剩 46 个，一页一批（先看后做，标明目测时长）
+3. Batch 3：motions 第 3 页已完成（#48、#45、#44、#52、#62、#63、#64、#65、#67、#68，PR #9 待审）；第 4 页已完成（#69、#76、#60、#59、#58、#57、#55、#53、#56、#28，本地已建未推，待审）；第 5–8 页还剩 36 个，一页一批（先看后做，标明目测时长）
 4. 未定的事：`yuidot.net` 黑白切换那两个选项。设计技能已定：`hallmark` + `jakubkrehel` 三个（better-motion / better-typography / better-ui）已装（2026-12-07，MIT，仅供 Muse 用，不进项目）；`taste-skill`、`diagram-design` 未装
 
 ## 新来源（待评估，2026-12-07）
