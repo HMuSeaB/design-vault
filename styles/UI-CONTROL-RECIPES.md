@@ -15,17 +15,23 @@
 
 通用生产红线：
 1. **只动合成层**：动画属性严格限制在 `transform` 与 `opacity`，显式收敛过渡属性列表（禁用通配 `all` 过渡），禁止动画 `width`、`height`、`border-radius` 或 `box-shadow`。
-2. **宿主变量自适应**：所有控件颜色读取 `--dv-bg` / `--dv-surface` / `--dv-fg` / `--dv-border` / `--dv-accent`（自动桥接宿主 `--bg` / `--card` / `--text` / `--border` / `--accent`，默认回退 Flexoki 暖纸色板）。
-3. **双层无障碍开关**：既响应系统 `@media (prefers-reduced-motion: reduce)`，也支持应用内显式静音钩子 `[data-motion="off"]`。
+2. **几何分治红线（Geometry Dispatch）**：
+   - **横向短胶囊分段（宽高比 `<= 4:1`）**：允许外层 `translate3d(x, 0, 0)` + 内层体积守恒二维果冻拉伸 `scale(1.09, 0.91)`。
+   - **纵向宽条侧边栏导航（宽扁比 `>= 5:1`）**：**严禁**套用横向分段滑块的二维果冻挤压与整行按压缩放（`scale(0.965)` 会让整行文字、底板与边框发生视觉晃动并撞车）。必须走**双轨分治**：静默无边框底板仅做干脆的 `250ms` 垂直平移，弹性动感收敛到左侧 `3px × 16px` 竖轨的单轴 `scaleY(1 -> 1.44 -> 0.95 -> 1)`，按压反馈收敛到图标 `.dv-nav-icon`（`scale(0.90)`）。
+3. **焦点环与窄列防挤压红线**：
+   - 所有自定义按钮、分段项与侧边栏导航项必须显式声明 `outline: none; -webkit-tap-highlight-color: transparent;`，仅通过 `:focus-visible` 提供柔和聚焦环，杜绝鼠标点击后残留浏览器原生刺眼白框。
+   - 刷新/同步按钮内图标与旋转伪元素必须设置 `flex-shrink: 0`，带文案同步钮配合 `min-width: 0` + 标签省略号防窄列挤扁；定时轮询刷新 DOM 时必须守卫 `is-refreshing` / `is-loading` 状态，防止覆盖旋转态或抹掉 `<svg>`。
+4. **宿主变量自适应**：所有控件颜色读取 `--dv-bg` / `--dv-surface` / `--dv-fg` / `--dv-border` / `--dv-accent`（自动桥接宿主 `--bg` / `--card` / `--text` / `--border` / `--accent`，默认回退 Flexoki 暖纸色板）。
+5. **双层无障碍开关**：既响应系统 `@media (prefers-reduced-motion: reduce)`，也支持应用内显式静音钩子 `[data-motion="off"]`。
 
 ---
 
-## 二、6 组高频即插即用控件速查
+## 二、7 组高频即插即用控件速查
 
-### 01. 飞轮整圈刹停刷新按钮 (Flywheel Refresh Button · System A)
+### 01. 飞轮整圈刹停刷新 / 同步按钮 (Flywheel Refresh & Sync Button · System A)
 
-- **解决痛点**：常规刷新按钮在接口 `30ms` 秒回时旋转半截硬跳回 `0deg`，在慢请求切换 `infinite` 时发生角速度突变，或被小尺寸 `.btn-sm` 内边距挤扁图标。
-- **手感机制**：`30x30px` 刚性方框不动（`padding: 0; flex-shrink: 0`）；悬停时内部箭头预转 `+30deg` 蓄势；点击后无论接口 `20ms` 还是 `2s` 返回，**至少完整播满整圈**，慢请求在 `animationiteration` 整圈 `0deg` 边界无缝接力减速圈，最终在 `360deg` 丝滑刹停。
+- **解决痛点**：常规刷新按钮在接口 `30ms` 秒回时旋转半截硬跳回 `0deg`，在慢请求切换 `infinite` 时发生角速度突变，或在窄列下被内边距挤扁图标、被定时轮询抹掉加载态。
+- **手感机制**：纯图标模式为 `30x30px` 刚性方框（`padding: 0; flex-shrink: 0`），带文案同步模式用 `.dv-btn.dv-sync-btn` + `<span class="dv-btn-label">` 防挤压；悬停时内部箭头预转 `+30deg` 蓄势；点击后无论接口 `20ms` 还是 `2s` 返回，**至少完整播满整圈**，慢请求在 `animationiteration` 整圈 `0deg` 边界无缝接力减速圈，最终在 `360deg` 丝滑刹停。
 
 ```html
 <button type="button" class="dv-btn dv-refresh-btn" id="btnRefresh" aria-label="刷新当前视图" title="刷新">
@@ -138,4 +144,32 @@ DVMicroControls.initSegmented(document.getElementById("segWindow"));
   <span class="dv-status-dot" id="gatewayDot" data-status="ok"></span>
   <span id="gatewayText">网关在线 (8741)</span>
 </span>
+```
+
+---
+
+### 07. 纵向双轨侧边栏导航 (Vertical Dual-Track Sidebar Nav · System A)
+
+- **解决痛点**：把横向短胶囊的二维果冻挤压（`scaleX/scaleY`）与边框套在 `200px × 36px` 侧边栏导航行上，会产生廉价的整行扭曲晃动；漏写 `outline: none` 还会在鼠标点击后残留浏览器原生白框。
+- **手感机制**：严格遵守几何分治——Track 1 为无边框静默底板（`.dv-nav-glider-body`），仅执行 `250ms var(--dv-yui-out)` 的纯垂直 `translate3d(0, y, 0)` 平移；Track 2 为左侧 `3px × 16px` 强调竖轨（`.dv-nav-glider::after`），仅在切换瞬间执行单轴 `scaleY(1 -> 1.44 -> 0.95 -> 1)` 惯性拉伸；按压时只微缩左侧图标（`scale(0.90)`），文字行稳如磐石。
+
+```html
+<nav class="dv-nav-list" id="sidebarNav" aria-label="主导航">
+  <button type="button" class="dv-nav-item is-active" aria-current="page" data-value="overview">
+    <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.2" y="2.2" width="5" height="5" rx="1.2"/><rect x="8.8" y="2.2" width="5" height="5" rx="1.2"/><rect x="2.2" y="8.8" width="5" height="5" rx="1.2"/><rect x="8.8" y="8.8" width="5" height="5" rx="1.2"/></svg>
+    <span>系统总览</span>
+  </button>
+  <button type="button" class="dv-nav-item" data-value="accounts">
+    <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg>
+    <span>账号与节点</span>
+  </button>
+  <button type="button" class="dv-nav-item" data-value="storage">
+    <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.2" ry="2"/><path d="M2.8 4v8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V4"/></svg>
+    <span>会话与存储</span>
+  </button>
+</nav>
+```
+
+```js
+DVMicroControls.initVerticalNav(document.getElementById("sidebarNav"));
 ```

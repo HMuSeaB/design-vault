@@ -272,12 +272,110 @@
     }
   }
 
+  /* 7. Vertical Dual-Track Sidebar Nav (matte plate Y-slide + 3px rail scaleY) */
+  function initVerticalNav(container) {
+    if (!container) return null;
+    var items = Array.prototype.slice.call(container.querySelectorAll(".dv-nav-item"));
+    if (!items.length) return null;
+
+    var glider = container.querySelector(".dv-nav-glider");
+    if (!glider) {
+      glider = document.createElement("span");
+      glider.className = "dv-nav-glider is-instant";
+      glider.setAttribute("aria-hidden", "true");
+      var body = document.createElement("span");
+      body.className = "dv-nav-glider-body";
+      glider.appendChild(body);
+      container.insertBefore(glider, container.firstChild);
+    }
+    container.classList.add("has-glider");
+
+    var positionTo = function (activeBtn, animate) {
+      if (!activeBtn) return;
+      var cRect = container.getBoundingClientRect();
+      var bRect = activeBtn.getBoundingClientRect();
+      if (!cRect.height || !bRect.height) return;
+      var y = bRect.top - cRect.top - container.clientTop;
+      glider.style.height = bRect.height.toFixed(1) + "px";
+
+      if (!animate || isMotionMuted()) {
+        glider.classList.add("is-instant");
+        glider.classList.remove("is-rail-glide");
+        glider.style.transform = "translate3d(0, " + y.toFixed(2) + "px, 0)";
+        glider.style.opacity = "1";
+        void glider.offsetHeight;
+        glider.classList.remove("is-instant");
+        return;
+      }
+
+      glider.classList.remove("is-instant", "is-rail-glide");
+      void glider.offsetHeight;
+      glider.style.transform = "translate3d(0, " + y.toFixed(2) + "px, 0)";
+      glider.style.opacity = "1";
+      glider.classList.add("is-rail-glide");
+    };
+
+    var initial =
+      container.querySelector('.dv-nav-item[aria-current="page"], .dv-nav-item.is-active') ||
+      items[0];
+    positionTo(initial, false);
+
+    var selectItem = function (btn, emit) {
+      if (!btn) return;
+      var wasSelected =
+        btn.getAttribute("aria-current") === "page" || btn.classList.contains("is-active");
+      items.forEach(function (item) {
+        var active = item === btn;
+        item.classList.toggle("is-active", active);
+        if (active) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+      positionTo(btn, !wasSelected);
+      if (emit !== false) {
+        container.dispatchEvent(
+          new CustomEvent("dv:change", {
+            bubbles: true,
+            detail: { value: btn.dataset.value || btn.textContent.trim(), button: btn }
+          })
+        );
+      }
+    };
+
+    items.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        selectItem(btn, true);
+      });
+    });
+
+    if (typeof ResizeObserver === "function") {
+      var ro = new ResizeObserver(function () {
+        var cur = container.querySelector('.dv-nav-item[aria-current="page"], .dv-nav-item.is-active');
+        if (cur) positionTo(cur, false);
+      });
+      ro.observe(container);
+    }
+
+    return {
+      refresh: function () {
+        var cur = container.querySelector('.dv-nav-item[aria-current="page"], .dv-nav-item.is-active');
+        positionTo(cur, false);
+      },
+      select: function (value) {
+        var target = items.find(function (item) {
+          return (item.dataset.value || item.textContent.trim()) === value;
+        });
+        if (target) selectItem(target, false);
+      }
+    };
+  }
+
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
     bindElasticButtons: bindElasticButtons,
     runRefreshFlywheel: runRefreshFlywheel,
     triggerCopyConfirm: triggerCopyConfirm,
     initSegmented: initSegmented,
+    initVerticalNav: initVerticalNav,
     bindThemeToggle: bindThemeToggle,
     setStatusDot: setStatusDot
   };

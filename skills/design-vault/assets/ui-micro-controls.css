@@ -78,6 +78,7 @@
   line-height: 1;
   cursor: pointer;
   user-select: none;
+  outline: none;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color 150ms ease,
@@ -141,7 +142,18 @@
   flex-shrink: 0;
 }
 
-.dv-btn.dv-refresh-btn.is-refreshing {
+.dv-btn.dv-sync-btn {
+  min-width: 0;
+}
+
+.dv-btn.dv-sync-btn .dv-btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-btn.is-refreshing {
   pointer-events: none;
   border-color: var(--dv-accent-border);
   color: var(--dv-accent-ink);
@@ -157,7 +169,12 @@
   transition: transform 240ms var(--dv-yui-out), color 150ms ease;
 }
 
-.dv-refresh-btn:hover:not(:disabled):not(.is-refreshing) .dv-refresh-icon {
+.dv-btn.dv-sync-btn .dv-refresh-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.dv-btn:hover:not(:disabled):not(.is-refreshing) .dv-refresh-icon {
   transform: rotate(30deg);
 }
 
@@ -176,15 +193,15 @@
   100% { transform: rotate(360deg); }
 }
 
-.dv-refresh-btn.is-spin-once .dv-refresh-icon {
+.dv-btn.is-spin-once .dv-refresh-icon {
   animation: dv-refresh-once 520ms var(--dv-yui-snap) 1 both;
 }
 
-.dv-refresh-btn.is-spin-cruise .dv-refresh-icon {
+.dv-btn.is-spin-cruise .dv-refresh-icon {
   animation: dv-refresh-cruise 460ms linear infinite;
 }
 
-.dv-refresh-btn.is-spin-decel .dv-refresh-icon {
+.dv-btn.is-spin-decel .dv-refresh-icon {
   animation: dv-refresh-decel 440ms var(--dv-gm-ease) 1 both;
 }
 
@@ -208,6 +225,8 @@
   font-weight: 550;
   cursor: pointer;
   user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform 130ms var(--dv-gm-press-out),
     opacity 130ms ease,
@@ -302,6 +321,8 @@
   font-weight: 550;
   cursor: pointer;
   user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   transition: color 160ms ease, transform 240ms var(--dv-yui-out);
 }
 
@@ -384,6 +405,8 @@
   color: var(--dv-fg);
   cursor: pointer;
   user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 
@@ -507,6 +530,144 @@
 }
 
 /* --------------------------------------------------------------------------
+   7. Vertical Dual-Track Sidebar Nav (Geometry Dispatch · System A)
+   Wide vertical rows (>5:1 aspect) NEVER squash/jelly the full row or border.
+   Track 1: borderless matte plate slides cleanly on Y (translate3d only).
+   Track 2: 3px left accent rail executes single-axis scaleY inertia glide.
+   -------------------------------------------------------------------------- */
+
+.dv-nav-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.dv-nav-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dv-nav-item:hover {
+  background-color: var(--dv-surface-hover);
+  color: var(--dv-fg);
+}
+
+.dv-nav-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--dv-accent);
+}
+
+.dv-nav-item.is-active,
+.dv-nav-item[aria-current="page"] {
+  color: var(--dv-fg);
+  font-weight: 600;
+}
+
+.dv-nav-list:not(.has-glider) .dv-nav-item.is-active,
+.dv-nav-list:not(.has-glider) .dv-nav-item[aria-current="page"] {
+  background-color: var(--dv-accent-subtle);
+}
+
+.dv-nav-list.has-glider .dv-nav-item.is-active,
+.dv-nav-list.has-glider .dv-nav-item[aria-current="page"],
+.dv-nav-list.has-glider .dv-nav-item.is-active:hover,
+.dv-nav-list.has-glider .dv-nav-item[aria-current="page"]:hover {
+  background-color: transparent;
+}
+
+.dv-nav-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--dv-fg-muted);
+  transition: color 150ms ease, transform 160ms var(--dv-yui-out);
+}
+
+.dv-nav-item.is-active .dv-nav-icon,
+.dv-nav-item[aria-current="page"] .dv-nav-icon {
+  color: var(--dv-accent);
+}
+
+.dv-nav-item:active .dv-nav-icon {
+  transform: scale(0.90);
+}
+
+.dv-nav-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 250ms var(--dv-yui-out),
+    opacity 140ms ease;
+}
+
+.dv-nav-glider.is-instant {
+  transition: none !important;
+}
+
+.dv-nav-glider-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--dv-radius-md);
+  background-color: var(--dv-accent-subtle);
+}
+
+[data-theme="dark"] .dv-nav-glider-body {
+  background-color: rgba(255, 255, 255, 0.062);
+}
+
+.dv-nav-glider::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-accent);
+  transform-origin: center;
+  will-change: transform;
+}
+
+@keyframes dv-nav-rail-glide-y {
+  0%   { transform: scaleY(1); animation-timing-function: var(--dv-yui-out); }
+  38%  { transform: scaleY(1.44); animation-timing-function: var(--dv-yui-settle); }
+  78%  { transform: scaleY(0.95); animation-timing-function: ease-out; }
+  100% { transform: scaleY(1); }
+}
+
+.dv-nav-glider.is-rail-glide::after {
+  animation: dv-nav-rail-glide-y 260ms both;
+}
+
+/* --------------------------------------------------------------------------
    Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
    -------------------------------------------------------------------------- */
 
@@ -516,6 +677,9 @@
 [data-motion="off"] .dv-copy-glyphs svg,
 [data-motion="off"] .dv-seg-btn,
 [data-motion="off"] .dv-seg-glider,
+[data-motion="off"] .dv-nav-item,
+[data-motion="off"] .dv-nav-icon,
+[data-motion="off"] .dv-nav-glider,
 [data-motion="off"] .dv-theme-toggle,
 [data-motion="off"] .dv-theme-thumb,
 [data-motion="off"] .dv-theme-svg .dv-sun-core,
@@ -527,30 +691,33 @@
 [data-motion="off"] .dv-btn:active:not(:disabled),
 [data-motion="off"] .dv-copy-btn:active:not(:disabled),
 [data-motion="off"] .dv-seg-btn:active,
-[data-motion="off"] .dv-refresh-btn:hover .dv-refresh-icon {
+[data-motion="off"] .dv-nav-item:active .dv-nav-icon,
+[data-motion="off"] .dv-btn:hover .dv-refresh-icon {
   transform: none !important;
 }
 
 [data-motion="off"] .dv-btn.is-elastic-release,
-[data-motion="off"] .dv-refresh-btn.is-spin-once .dv-refresh-icon,
-[data-motion="off"] .dv-refresh-btn.is-spin-cruise .dv-refresh-icon,
-[data-motion="off"] .dv-refresh-btn.is-spin-decel .dv-refresh-icon,
+[data-motion="off"] .dv-btn.is-spin-once .dv-refresh-icon,
+[data-motion="off"] .dv-btn.is-spin-cruise .dv-refresh-icon,
+[data-motion="off"] .dv-btn.is-spin-decel .dv-refresh-icon,
 [data-motion="off"] .dv-seg-glider-body.is-stretch-x,
+[data-motion="off"] .dv-nav-glider.is-rail-glide::after,
 [data-motion="off"] .dv-theme-toggle.is-morphing .dv-theme-thumb-inner,
 [data-motion="off"] .dv-status-dot.is-pulsing {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .dv-refresh-btn.is-spin-once .dv-refresh-icon,
-  html:not([data-motion="full"]) .dv-refresh-btn.is-spin-cruise .dv-refresh-icon,
-  html:not([data-motion="full"]) .dv-refresh-btn.is-spin-decel .dv-refresh-icon,
+  html:not([data-motion="full"]) .dv-btn.is-spin-once .dv-refresh-icon,
+  html:not([data-motion="full"]) .dv-btn.is-spin-cruise .dv-refresh-icon,
+  html:not([data-motion="full"]) .dv-btn.is-spin-decel .dv-refresh-icon,
   html:not([data-motion="full"]) .dv-seg-glider-body.is-stretch-x,
+  html:not([data-motion="full"]) .dv-nav-glider.is-rail-glide::after,
   html:not([data-motion="full"]) .dv-theme-toggle.is-morphing .dv-theme-thumb-inner,
   html:not([data-motion="full"]) .dv-status-dot.is-pulsing {
     animation: none;
   }
-  html:not([data-motion="full"]) .dv-refresh-btn:hover .dv-refresh-icon {
+  html:not([data-motion="full"]) .dv-btn:hover .dv-refresh-icon {
     transform: none;
   }
 }
