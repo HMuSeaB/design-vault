@@ -31,20 +31,19 @@
     var style = document.createElement("style");
     style.id = "dv-bp-shell-css";
     style.textContent =
-      ".dv-bp-switcher{position:relative;display:inline-flex;align-items:center;gap:6px;}" +
-      ".dv-bp-popover{position:fixed;top:54px;right:18px;z-index:80;width:272px;padding:14px;border-radius:var(--dv-radius-card);background:var(--dv-surface);border:var(--dv-border-w) solid var(--dv-border);box-shadow:0 18px 44px rgba(0,0,0,0.18);backdrop-filter:var(--dv-backdrop);-webkit-backdrop-filter:var(--dv-backdrop);display:flex;flex-direction:column;gap:12px;transform-origin:top right;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity;}" +
+      ".dv-bp-switcher{position:relative;display:inline-flex;align-items:center;gap:8px;}" +
+      ".dv-bp-popover{position:fixed;top:54px;right:18px;z-index:80;width:232px;padding:10px;border-radius:var(--dv-radius-card);background:var(--dv-surface);border:var(--dv-border-w) solid var(--dv-border);box-shadow:0 16px 38px rgba(0,0,0,0.16);backdrop-filter:var(--dv-backdrop);-webkit-backdrop-filter:var(--dv-backdrop);display:flex;flex-direction:column;gap:8px;transform-origin:top right;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity;}" +
       ".dv-bp-popover.is-open{pointer-events:auto;visibility:visible;}" +
-      "[data-skin=\"gouache\"] .dv-bp-popover::before{content:\"\";position:absolute;top:-7px;right:24px;width:44px;height:14px;border-radius:3px;background:rgba(245,212,145,0.88);transform:rotate(-2.5deg);box-shadow:0 2px 5px rgba(45,45,43,0.12);pointer-events:none;}" +
-      ".dv-bp-pop-title{font-size:11px;font-weight:620;letter-spacing:0.08em;text-transform:uppercase;color:var(--dv-fg-muted);margin:0 0 6px;}" +
-      ".dv-bp-skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}" +
-      ".dv-bp-skin-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--dv-radius-sm);border:1px solid transparent;background:transparent;color:var(--dv-fg);font-family:inherit;font-size:11.5px;cursor:pointer;text-align:left;transition:background-color 140ms ease,border-color 140ms ease;}" +
+      "[data-skin=\"gouache\"] .dv-bp-popover::before{content:\"\";position:absolute;top:-7px;right:24px;width:40px;height:12px;border-radius:3px;background:rgba(245,212,145,0.88);transform:rotate(-2.5deg);box-shadow:0 2px 5px rgba(45,45,43,0.12);pointer-events:none;}" +
+      ".dv-bp-skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}" +
+      ".dv-bp-skin-btn{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:var(--dv-radius-sm);border:1px solid transparent;background:transparent;color:var(--dv-fg);font-family:inherit;font-size:11.5px;cursor:pointer;text-align:left;transition:background-color 140ms ease,border-color 140ms ease;}" +
       ".dv-bp-skin-btn:hover{background:var(--dv-surface-hover);}" +
       ".dv-bp-skin-btn.is-active{background:var(--dv-accent-subtle);border-color:var(--dv-accent-border);color:var(--dv-accent-ink);font-weight:600;}" +
       ".dv-bp-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}" +
-      ".dv-bp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}" +
-      ".dv-bp-links{display:flex;flex-wrap:wrap;gap:5px;}" +
-      ".dv-bp-link{padding:5px 9px;border-radius:var(--dv-radius-sm);border:1px solid var(--dv-border);background:var(--dv-bg);color:var(--dv-fg);font-size:11.5px;text-decoration:none;}" +
-      ".dv-bp-link.is-current{background:var(--dv-accent-subtle);border-color:var(--dv-accent-border);color:var(--dv-accent-ink);font-weight:600;}";
+      ".dv-bp-links{display:flex;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--dv-border);flex-wrap:wrap;}" +
+      ".dv-bp-link{padding:3px 7px;border-radius:var(--dv-radius-sm);color:var(--dv-fg-muted);font-size:11px;text-decoration:none;transition:color 140ms ease,background-color 140ms ease;}" +
+      ".dv-bp-link:hover{color:var(--dv-fg);background:var(--dv-surface-hover);}" +
+      ".dv-bp-link.is-current{color:var(--dv-accent-ink);background:var(--dv-accent-subtle);font-weight:600;}";
     document.head.appendChild(style);
   }
 
@@ -57,50 +56,64 @@
     var initSkin = document.documentElement.dataset.skin || "flexoki";
     var initDark = document.documentElement.dataset.theme === "dark";
 
+    /* 1. Direct 1-click signature Sun / Moon Morph Toggle right on the topbar */
+    var themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.className = "dv-theme-toggle";
+    themeBtn.setAttribute("role", "switch");
+    themeBtn.setAttribute("aria-checked", initDark ? "true" : "false");
+    themeBtn.setAttribute("aria-label", "切换日夜模式");
+    themeBtn.title = "切换日夜模式";
+    themeBtn.innerHTML =
+      '<span class="dv-theme-thumb"><span class="dv-theme-thumb-inner">' +
+        '<svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">' +
+            '<line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>' +
+            '<line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>' +
+            '<line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>' +
+            '<line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>' +
+          '</g>' +
+          '<circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>' +
+          '<path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>' +
+        '</svg>' +
+      '</span></span>';
+    anchor.appendChild(themeBtn);
+
+    if (global.DVMicroControls && global.DVMicroControls.bindThemeToggle) {
+      global.DVMicroControls.bindThemeToggle(themeBtn, function (isDark) {
+        document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      });
+      global.DVMicroControls.syncThemeToggle(themeBtn, initDark, false);
+    }
+
+    /* 2. Minimal Skin Picker Pill (only skins + compact blueprint jump strip) */
     var trigger = document.createElement("button");
     trigger.type = "button";
     trigger.className = "dv-btn";
     trigger.setAttribute("aria-expanded", "false");
-    trigger.innerHTML = '<span class="dv-bp-dot" id="bpActiveDot" style="background:var(--dv-accent)"></span><span>外观与蓝图</span>';
+    trigger.innerHTML = '<span class="dv-bp-dot" id="bpActiveDot" style="background:var(--dv-accent)"></span><span id="bpActiveName">皮肤</span>';
     anchor.appendChild(trigger);
 
     var pop = document.createElement("div");
     pop.className = "dv-bp-popover";
     pop.innerHTML =
-      '<div>' +
-        '<p class="dv-bp-pop-title">切换整页蓝图</p>' +
-        '<div class="dv-bp-links">' +
-          BLUEPRINTS.map(function (b) {
-            return '<a class="dv-bp-link' + (b.id === currentBp ? ' is-current' : '') + '" href="' + b.href + '">' + b.label + '</a>';
-          }).join("") +
-          '<a class="dv-bp-link" href="../controls.html">控件库 ↗</a>' +
-        '</div>' +
-      '</div>' +
-      '<div>' +
-        '<p class="dv-bp-pop-title">11 套流派皮肤</p>' +
-        '<div class="dv-bp-skin-grid" id="bpSkinGrid"></div>' +
-      '</div>' +
-      '<div class="dv-bp-row">' +
-        '<span style="font-size:12px;color:var(--dv-fg-muted);">明暗模式</span>' +
-        '<button type="button" class="dv-btn" id="bpDarkToggle" style="height:28px;font-size:11.5px;">' + (initDark ? '切换日间' : '切换夜间') + '</button>' +
-      '</div>' +
-      '<div class="dv-bp-row">' +
-        '<span style="font-size:12px;color:var(--dv-fg-muted);">弹簧手感</span>' +
-        '<div style="display:inline-flex;gap:4px;">' +
-          '<button type="button" class="dv-btn" data-bp-feel="crisp" style="height:26px;padding:0 8px;font-size:11px;">Crisp</button>' +
-          '<button type="button" class="dv-btn" data-bp-feel="bouncy" style="height:26px;padding:0 8px;font-size:11px;">Bouncy</button>' +
-          '<button type="button" class="dv-btn" data-bp-feel="heavy" style="height:26px;padding:0 8px;font-size:11px;">Heavy</button>' +
-        '</div>' +
+      '<div class="dv-bp-skin-grid" id="bpSkinGrid"></div>' +
+      '<div class="dv-bp-links">' +
+        BLUEPRINTS.map(function (b) {
+          return '<a class="dv-bp-link' + (b.id === currentBp ? ' is-current' : '') + '" href="' + b.href + '">' + b.label + '</a>';
+        }).join("") +
+        '<a class="dv-bp-link" href="../controls.html">控件库 ↗</a>' +
       '</div>';
     document.body.appendChild(pop);
 
     var grid = pop.querySelector("#bpSkinGrid");
-    var darkBtn = pop.querySelector("#bpDarkToggle");
+    var activeNameEl = trigger.querySelector("#bpActiveName");
 
     function renderSkins() {
       var active = document.documentElement.dataset.skin || initSkin;
       grid.innerHTML = "";
       SKINS.forEach(function (s) {
+        if (s.id === active && activeNameEl) activeNameEl.textContent = s.label.split(" ")[0];
         var b = document.createElement("button");
         b.type = "button";
         b.className = "dv-bp-skin-btn" + (s.id === active ? " is-active" : "");
@@ -108,29 +121,15 @@
         b.addEventListener("click", function () {
           document.documentElement.dataset.skin = s.id;
           document.documentElement.dataset.theme = s.prefer;
-          darkBtn.textContent = s.prefer === "dark" ? "切换日间" : "切换夜间";
+          if (global.DVMicroControls && global.DVMicroControls.syncThemeToggle) {
+            global.DVMicroControls.syncThemeToggle(themeBtn, s.prefer === "dark", false);
+          }
           renderSkins();
+          popApi.setOpen(false);
         });
         grid.appendChild(b);
       });
     }
-
-    darkBtn.addEventListener("click", function () {
-      var nextDark = document.documentElement.dataset.theme !== "dark";
-      document.documentElement.dataset.theme = nextDark ? "dark" : "light";
-      darkBtn.textContent = nextDark ? "切换日间" : "切换夜间";
-    });
-
-    pop.querySelectorAll("[data-bp-feel]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        if (global.DVMicroControls && global.DVMicroControls.setFeel) {
-          global.DVMicroControls.setFeel(b.dataset.bpFeel);
-        }
-        pop.querySelectorAll("[data-bp-feel]").forEach(function (x) {
-          x.classList.toggle("dv-btn-primary", x === b);
-        });
-      });
-    });
 
     /* Reusable interruptible spring-unfold popover anchored to trigger corner */
     var popApi = bindSpringPopover(trigger, pop, { origin: "top right", offsetY: -10 });
