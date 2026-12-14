@@ -88,15 +88,20 @@
       color: var(--dv-fg);
     }
 
-    /* Collapsible Typography Popover Drawer */
+    /* Collapsible Typography Popover Drawer (Spring-unfolded) */
     .typo-popover {
       position: fixed; top: 56px; right: 128px; z-index: 50; width: 268px;
       padding: 16px; border-radius: var(--dv-radius-card);
       background: var(--dv-surface); border: var(--dv-border-w) solid var(--dv-border);
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
-      display: none; flex-direction: column; gap: 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      will-change: transform, opacity;
     }
-    .typo-popover.is-open { display: flex; }
+    [data-skin="gouache"] .typo-popover::before {
+      content: ""; position: absolute; top: -7px; right: 26px; width: 42px; height: 13px;
+      border-radius: 3px; background: rgba(254, 161, 130, 0.78); transform: rotate(2deg);
+      box-shadow: 0 2px 5px rgba(45, 45, 43, 0.12); pointer-events: none;
+    }
     .typo-row { display: flex; flex-direction: column; gap: 8px; }
     .typo-row-inline { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; }
     .typo-label { font-size: 11.5px; color: var(--dv-fg-muted); }
@@ -249,16 +254,10 @@
         initial: ["设计系统", "水粉暖纸", "写作空间"]
       });
 
-      /* Collapsible Typography Popover */
+      /* Spring-unfolded Typography Popover */
       var btnTypo = document.getElementById("btnTypoToggle");
       var typoPop = document.getElementById("typoPopover");
-      btnTypo.addEventListener("click", function (e) {
-        e.stopPropagation();
-        typoPop.classList.toggle("is-open");
-      });
-      document.addEventListener("click", function (e) {
-        if (!typoPop.contains(e.target) && e.target !== btnTypo) typoPop.classList.remove("is-open");
-      });
+      DVBlueprintShell.bindSpringPopover(btnTypo, typoPop, { origin: "top right", offsetY: -10 });
 
       DVMicroControls.initRubberSlider(document.getElementById("fontSlider"), {
         onChange: function (v) { paperSheet.style.setProperty("--reading-size", v + "px"); }

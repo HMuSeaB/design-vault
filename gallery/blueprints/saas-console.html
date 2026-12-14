@@ -314,19 +314,16 @@
         document.getElementById("tableSummary").textContent = "显示 " + list.length + " / " + NODES.length + " 个节点";
       }
 
-      /* Drawer wiring */
+      /* Spring-driven Slide-over Detail Drawer */
       var drawer = document.getElementById("detailDrawer");
       var backdrop = document.getElementById("drawerBackdrop");
+      var drawerApi = DVBlueprintShell.bindSpringDrawer(drawer, backdrop);
       function openDrawer(node) {
         document.getElementById("drawerNodeName").textContent = node.id;
         document.getElementById("drawerNodeRegion").textContent = node.regionLabel;
-        drawer.classList.add("is-open");
-        backdrop.classList.add("is-open");
+        drawerApi.setOpen(true);
       }
-      function closeDrawer() {
-        drawer.classList.remove("is-open");
-        backdrop.classList.remove("is-open");
-      }
+      function closeDrawer() { drawerApi.setOpen(false); }
       document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
       backdrop.addEventListener("click", closeDrawer);
 

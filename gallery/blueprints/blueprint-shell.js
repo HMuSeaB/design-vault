@@ -32,8 +32,9 @@
     style.id = "dv-bp-shell-css";
     style.textContent =
       ".dv-bp-switcher{position:relative;display:inline-flex;align-items:center;gap:6px;}" +
-      ".dv-bp-popover{position:fixed;top:54px;right:18px;z-index:80;width:272px;padding:14px;border-radius:var(--dv-radius-card);background:var(--dv-surface);border:var(--dv-border-w) solid var(--dv-border);box-shadow:0 18px 44px rgba(0,0,0,0.18);backdrop-filter:var(--dv-backdrop);-webkit-backdrop-filter:var(--dv-backdrop);display:none;flex-direction:column;gap:12px;}" +
-      ".dv-bp-popover.is-open{display:flex;}" +
+      ".dv-bp-popover{position:fixed;top:54px;right:18px;z-index:80;width:272px;padding:14px;border-radius:var(--dv-radius-card);background:var(--dv-surface);border:var(--dv-border-w) solid var(--dv-border);box-shadow:0 18px 44px rgba(0,0,0,0.18);backdrop-filter:var(--dv-backdrop);-webkit-backdrop-filter:var(--dv-backdrop);display:flex;flex-direction:column;gap:12px;transform-origin:top right;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity;}" +
+      ".dv-bp-popover.is-open{pointer-events:auto;visibility:visible;}" +
+      "[data-skin=\"gouache\"] .dv-bp-popover::before{content:\"\";position:absolute;top:-7px;right:24px;width:44px;height:14px;border-radius:3px;background:rgba(245,212,145,0.88);transform:rotate(-2.5deg);box-shadow:0 2px 5px rgba(45,45,43,0.12);pointer-events:none;}" +
       ".dv-bp-pop-title{font-size:11px;font-weight:620;letter-spacing:0.08em;text-transform:uppercase;color:var(--dv-fg-muted);margin:0 0 6px;}" +
       ".dv-bp-skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}" +
       ".dv-bp-skin-btn{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--dv-radius-sm);border:1px solid transparent;background:transparent;color:var(--dv-fg);font-family:inherit;font-size:11.5px;cursor:pointer;text-align:left;transition:background-color 140ms ease,border-color 140ms ease;}" +
@@ -131,20 +132,97 @@
       });
     });
 
-    trigger.addEventListener("click", function (e) {
-      e.stopPropagation();
-      var open = pop.classList.toggle("is-open");
-      trigger.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("click", function (e) {
-      if (!pop.contains(e.target) && e.target !== trigger) {
-        pop.classList.remove("is-open");
-        trigger.setAttribute("aria-expanded", "false");
-      }
-    });
+    /* Reusable interruptible spring-unfold popover anchored to trigger corner */
+    var popApi = bindSpringPopover(trigger, pop, { origin: "top right", offsetY: -10 });
 
     renderSkins();
+    return popApi;
   }
 
-  global.DVBlueprintShell = { mount: mountBlueprintSwitcher };
+  function bindSpringPopover(trigger, pop, opts) {
+    var createSpring = global.DVMicroControls && global.DVMicroControls.createSpring;
+    var origin = (opts && opts.origin) || "top right";
+    var offsetY = (opts && opts.offsetY !== undefined) ? opts.offsetY : -10;
+    var onToggle = opts && opts.onToggle;
+    var isOpen = false;
+
+    pop.style.transformOrigin = origin;
+    pop.style.visibility = "hidden";
+    pop.style.pointerEvents = "none";
+    pop.style.opacity = "0";
+
+    var sp = createSpring ? createSpring([0], function (v, u) {
+      var p = v[0];
+      var clampedOp = Math.max(0, Math.min(1, p * 1.15));
+      var sx = 0.84 + p * 0.16;
+      var sy = 0.72 + p * 0.28 + Math.max(-0.04, Math.min(0.06, u[0] * 0.008));
+      var ty = (1 - p) * offsetY;
+      pop.style.opacity = clampedOp.toFixed(3);
+      pop.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      if (!isOpen && p <= 0.02) {
+        pop.style.visibility = "hidden";
+      }
+    }, { k: 340, c: 22 }) : null;
+
+    function setOpen(next) {
+      isOpen = !!next;
+      pop.classList.toggle("is-open", isOpen);
+      trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (isOpen) {
+        pop.style.visibility = "visible";
+        pop.style.pointerEvents = "auto";
+        if (sp) { sp.impulse([0.8]); sp.set([1]); }
+        else { pop.style.opacity = "1"; pop.style.transform = "none"; }
+      } else {
+        pop.style.pointerEvents = "none";
+        if (sp) { sp.set([0]); }
+        else { pop.style.opacity = "0"; pop.style.visibility = "hidden"; }
+      }
+      if (onToggle) onToggle(isOpen);
+    }
+
+    trigger.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+    document.addEventListener("click", function (e) {
+      if (isOpen && !pop.contains(e.target) && e.target !== trigger) {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (isOpen && e.key === "Escape") setOpen(false);
+    });
+
+    return { setOpen: setOpen, isOpen: function () { return isOpen; } };
+  }
+
+  function bindSpringDrawer(drawer, backdrop) {
+    var createSpring = global.DVMicroControls && global.DVMicroControls.createSpring;
+    var isOpen = false;
+    drawer.style.transition = "none";
+    drawer.style.transform = "translate3d(104%,0,0)";
+
+    var sp = createSpring ? createSpring([104], function (v, u) {
+      var x = v[0];
+      var lean = Math.max(-1.6, Math.min(1.6, u[0] * 0.0022));
+      drawer.style.transform = "translate3d(" + x.toFixed(2) + "%,0,0) skewX(" + lean.toFixed(2) + "deg)";
+    }, { k: 290, c: 24 }) : null;
+
+    function setOpen(next) {
+      isOpen = !!next;
+      drawer.classList.toggle("is-open", isOpen);
+      if (backdrop) backdrop.classList.toggle("is-open", isOpen);
+      if (sp) sp.set([isOpen ? 0 : 104]);
+      else drawer.style.transform = isOpen ? "translate3d(0,0,0)" : "translate3d(104%,0,0)";
+    }
+
+    return { setOpen: setOpen, isOpen: function () { return isOpen; } };
+  }
+
+  global.DVBlueprintShell = {
+    mount: mountBlueprintSwitcher,
+    bindSpringPopover: bindSpringPopover,
+    bindSpringDrawer: bindSpringDrawer
+  };
 })(window);

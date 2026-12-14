@@ -157,15 +157,15 @@
     }
     .composer-tools { position: relative; display: flex; align-items: center; gap: 6px; }
 
-    /* Collapsible "+" Tool Drawer Popover */
+    /* Collapsible "+" Tool Drawer Popover (Spring-unfolded from bottom left) */
     .tool-menu {
-      position: absolute; bottom: 40px; left: 0; width: 200px;
+      position: absolute; bottom: 42px; left: 0; width: 204px;
       padding: 6px; border-radius: var(--dv-radius-md);
       background: var(--dv-surface); border: var(--dv-border-w) solid var(--dv-border);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-      display: none; flex-direction: column; gap: 2px; z-index: 30;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+      display: flex; flex-direction: column; gap: 2px; z-index: 30;
+      will-change: transform, opacity;
     }
-    .tool-menu.is-open { display: flex; }
     .tool-menu-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 7px 10px; border: none; border-radius: var(--dv-radius-sm);
@@ -312,21 +312,24 @@
         DVMicroControls.triggerCopyConfirm(this, "三层熔断方案：单请求预算 + 指数退避抖动 + 半开探针");
       });
 
-      /* Collapsible "+" Tool Menu */
+      /* Spring-unfolded "+" Tool Menu with elastic + <-> x icon rotation */
       var btnPlus = document.getElementById("btnPlusTools");
       var toolMenu = document.getElementById("toolMenu");
       var input = document.getElementById("composerInput");
-      btnPlus.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toolMenu.classList.toggle("is-open");
+      var spPlus = DVMicroControls.createSpring([0], function (v) {
+        btnPlus.style.transform = "rotate(" + v[0].toFixed(2) + "deg)";
+      }, { k: 380, c: 20 });
+
+      var toolMenuApi = DVBlueprintShell.bindSpringPopover(btnPlus, toolMenu, {
+        origin: "bottom left",
+        offsetY: 12,
+        onToggle: function (open) { spPlus.set([open ? 45 : 0]); }
       });
-      document.addEventListener("click", function (e) {
-        if (!toolMenu.contains(e.target) && e.target !== btnPlus) toolMenu.classList.remove("is-open");
-      });
+
       toolMenu.querySelectorAll("[data-insert]").forEach(function (item) {
         item.addEventListener("click", function () {
           input.value = (input.value ? input.value + " " : "") + item.dataset.insert;
-          toolMenu.classList.remove("is-open");
+          toolMenuApi.setOpen(false);
           input.focus();
         });
       });
