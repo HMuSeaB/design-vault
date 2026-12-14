@@ -16,6 +16,7 @@
 | **`panache-coral-rose`** | `#F8F5EB` | `#FFFDF7` | `#2D2928` | `#625D58` / `#D6CFC5` | 主枯玫瑰 `#924E56` · 辅 `#597C70` · `gold #C9A227` · `ivory #F5F0E1` | 标题 `Playfair Display` · 卡 `32px` · 钮 `9999px` |
 | **`panache-iris`** | `#F8F5EB` | `#FFFDF7` | `#2D2928` | `#625D58` / `#D6CFC5` | 主紫藤 `#8B6DB5` · 辅 `#2D5016` · `gold #C9A227` · `ivory #F5F0E1` | 标题 `Playfair Display` · 卡 `32px` · 钮 `9999px` |
 | **`butter-hatch`** | `#F0EAD8` | `#F7F5EC` | `#222322` | `#696457` / `#D9D2BD` | 主鹅黄 `#F8E098` · 绿 `#218871` · 贴纸 `#FDFCF7` | `Georgia, serif` · 卡 `16px` · 钮 `9999px` |
+| **`mindful-214-autumn-rust`** (light/dark) | `#FDFAF1` / `#1A0600` | `#FDFAF1` | `#1A0600` / `#FDFAF1` | `#4B7079` / `#B4C4C3` | 主锈 `#994B35` · 金 `#DC9F46` · 深青灰 `#4B7079` · 雾蓝灰 `#B4C4C3` | `system sans` · 卡 `16px` · 钮 `9999px` |
 
 ### 可直接复制的 `:root` 暖纸模板（以 `flexoki-paper` 日间 + `panache-celadon` 为例）
 ```css
