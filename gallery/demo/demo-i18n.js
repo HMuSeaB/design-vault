@@ -1424,6 +1424,10 @@
         sigTitle: "Signature: grass Welcome onboarding",
         sigNote: "An original rebuild of JonyChen95's onboarding: Welcome is not printed text but pale sparse blades; brush the field and the grass bends and springs back."
       }
+    },
+    "mindful-214-autumn-rust": {
+      zh: { mood: "锈叶、雨与阴天，暖锈色对撞雾蓝灰" },
+      ja: { mood: "錆びた葉、雨と曇り空、暖かい錆色と霧の青灰" }
     }
   };
 
