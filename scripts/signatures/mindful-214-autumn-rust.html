@@ -1,0 +1,65 @@
+<!-- title: Mindful Palettes 214 — nested arches -->
+<!-- note: 原创重建源海报的嵌套拱门母题：近黑底上锈、金、奶油、雾蓝、深青层层收进中心，金色 Solar Fusion 是暖焦点；下方是印刷的长渐变与六色色卡。点击重播。 -->
+<style>
+.sig-stage { max-width: 560px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; }
+.m214-scene { width: 100%; box-sizing: border-box; background: #1A0600; border-radius: 16px; padding: 28px 28px 24px; cursor: pointer; overflow: hidden; }
+.m214-kicker { margin: 0 0 20px; color: #DC9F46; font: 700 13px/1.4 system-ui, sans-serif; letter-spacing: 0.22em; text-transform: uppercase; text-align: center; }
+.m214-arches { display: flex; align-items: flex-end; justify-content: center; }
+.m214-arch { border-radius: 999px 999px 0 0; display: flex; align-items: flex-end; justify-content: center; animation: m214-rise .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+.m214-a1 { width: 300px; height: 300px; background: #994B35; animation-delay: 0s; }
+.m214-a2 { width: 252px; height: 262px; background: #DC9F46; animation-delay: .07s; }
+.m214-a3 { width: 204px; height: 224px; background: #FDFAF1; animation-delay: .14s; }
+.m214-a4 { width: 156px; height: 186px; background: #B4C4C3; animation-delay: .21s; }
+.m214-a5 { width: 108px; height: 148px; background: #4B7079; animation-delay: .28s; }
+.m214-a6 { width: 60px; height: 110px; background: #1A0600; animation-delay: .35s; }
+.m214-sun { width: 26px; height: 26px; margin-bottom: 52px; border-radius: 50%; background: #DC9F46; animation: m214-rise .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) .42s backwards; }
+@keyframes m214-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.m214-ramp { height: 10px; margin-top: 24px; border-radius: 999px; background: linear-gradient(90deg, #B4C4C3, #DC9F46, #994B35, #1A0600); }
+.m214-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 16px; }
+.m214-sw { border-radius: 8px; padding: 22px 8px 8px; font: 500 10px/1.5 system-ui, sans-serif; }
+.m214-sw b { display: block; font-weight: 700; }
+.m214-s1 { background: #FDFAF1; color: #1A0600; }
+.m214-s2 { background: #B4C4C3; color: #1A0600; }
+.m214-s3 { background: #4B7079; color: #FDFAF1; }
+.m214-s4 { background: #DC9F46; color: #1A0600; }
+.m214-s5 { background: #994B35; color: #FDFAF1; }
+.m214-s6 { background: #1A0600; color: #FDFAF1; box-shadow: inset 0 0 0 1px #4B7079; }
+@media (max-width: 600px) {
+  .m214-scene { padding: 20px 16px 18px; }
+  .m214-a1 { width: 240px; height: 240px; }
+  .m214-a2 { width: 202px; height: 210px; }
+  .m214-a3 { width: 164px; height: 180px; }
+  .m214-a4 { width: 126px; height: 150px; }
+  .m214-a5 { width: 88px; height: 120px; }
+  .m214-a6 { width: 50px; height: 90px; }
+  .m214-swatches { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .m214-arch, .m214-sun { animation: none; } }
+</style>
+<div class="m214-scene" id="m214Scene" role="img" aria-label="Mindful Palettes 214 嵌套拱门：近黑底上锈色、金色、奶油白、雾蓝灰、深青层层收进中心">
+  <p class="m214-kicker">Mindful Palettes No. 214</p>
+  <div class="m214-arches" aria-hidden="true">
+    <div class="m214-arch m214-a1"><div class="m214-arch m214-a2"><div class="m214-arch m214-a3"><div class="m214-arch m214-a4"><div class="m214-arch m214-a5"><div class="m214-arch m214-a6"><div class="m214-sun"></div></div></div></div></div></div></div>
+  </div>
+  <div class="m214-ramp" aria-hidden="true"></div>
+  <div class="m214-swatches">
+    <div class="m214-sw m214-s1"><b>White Desert</b>#FDFAF1</div>
+    <div class="m214-sw m214-s2"><b>Misty Blue</b>#B4C4C3</div>
+    <div class="m214-sw m214-s3"><b>Winter Storm</b>#4B7079</div>
+    <div class="m214-sw m214-s4"><b>Solar Fusion</b>#DC9F46</div>
+    <div class="m214-sw m214-s5"><b>Spicy Hue</b>#994B35</div>
+    <div class="m214-sw m214-s6"><b>Soy Sauce</b>#1A0600</div>
+  </div>
+</div>
+<script>
+(function () {
+  var scene = document.getElementById("m214Scene");
+  if (!scene) return;
+  scene.addEventListener("click", function () {
+    var parts = scene.querySelectorAll(".m214-arch, .m214-sun");
+    parts.forEach(function (el) { el.style.animation = "none"; });
+    void scene.offsetWidth;
+    parts.forEach(function (el) { el.style.animation = ""; });
+  });
+})();
+</script>
