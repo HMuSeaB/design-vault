@@ -12,7 +12,8 @@
     butter: "#218871",
     iris: "#8B6DB5",
     swiss: "#E12D39",
-    coral: "#924E56"
+    coral: "#924E56",
+    gouache: "#4996CA"
   };
 
   global.DV_STUDIO_SNIPPETS = {
