@@ -2038,8 +2038,9 @@ render();
     }
 
     titleWrap.addEventListener("click", () => playBrushWrite(0));
-    /* Wait until the page curtain splits (~1.15s) so the live writing is 100% visible! */
-    playBrushWrite(1150);
+    /* Start right after curtain splits if curtain is active; otherwise start immediately */
+    const hasCurtain = Boolean(document.querySelector(".curtain")) && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    playBrushWrite(hasCurtain ? 780 : 120);
   }
 })();
 
