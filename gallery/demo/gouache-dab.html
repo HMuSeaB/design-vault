@@ -1,104 +1,30 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-feel="bouncy" data-palette="sunset">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gouache Dab v2 — 水粉厚涂 × 有机关的画笔 UI 实验室 | Design Vault</title>
+  <title>Wet Impasto Gouache — 实时厚涂水粉物理材质交互 | Design Vault</title>
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
   <style>
-    /* ========================================================================
-       Gouache Dab v2 — Clean Gallery Sheet × Impasto Paint Dabs × Mechanisms
-       5 Curated Pigment Palettes + Zig-Zag Brush-Fill Square + 6 Yu1dot-style
-       Mechanical Painterly Controls
-       ======================================================================== */
-
-    :root,
-    [data-palette="sunset"] {
-      --paper: #FDFCF9;
-      --paper-card: #FFFFFF;
-      --paper-tint: #F6F3EC;
-      --ink: #2D2D2B;
-      --ink-muted: #78756E;
-      --hairline: #E8E3D9;
-
-      /* Sunset Shoreline 7 Colors */
-      --p-sky: #4996CA;       --p-sky-hi: #66B0E0;    --p-sky-lo: #3A7FAF;
-      --p-butter: #F5D491;    --p-butter-hi: #FCE3AD; --p-butter-lo: #E4BD70;
-      --p-coral: #FEA182;     --p-coral-hi: #FFB89F;  --p-coral-lo: #EB8665;
-      --p-ink: #2D2D2B;       --p-ink-hi: #454440;    --p-ink-lo: #1D1D1B;
-      --p-mist: #7B97AD;      --p-slate: #607C80;     --p-spark: #D8DF2F;
-    }
-
-    [data-palette="matcha"] {
-      --paper: #FCFDF9;
-      --paper-card: #FFFFFF;
-      --paper-tint: #F2F5EC;
-      --ink: #33302B;
-      --ink-muted: #76746B;
-      --hairline: #E3E7DA;
-
-      --p-sky: #7EB07A;       --p-sky-hi: #97C793;    --p-sky-lo: #639660;
-      --p-butter: #F5DF99;    --p-butter-hi: #FCEBB5; --p-butter-lo: #E2C675;
-      --p-coral: #F4A990;     --p-coral-hi: #FFC0AA;  --p-coral-lo: #DE8E74;
-      --p-ink: #3B3530;       --p-ink-hi: #544C45;    --p-ink-lo: #27221E;
-      --p-mist: #99B5A8;      --p-slate: #5E7D70;     --p-spark: #D4E157;
-    }
-
-    [data-palette="lily"] {
-      --paper: #FAFDFC;
-      --paper-card: #FFFFFF;
-      --paper-tint: #EEF5F3;
-      --ink: #263331;
-      --ink-muted: #6E7E7B;
-      --hairline: #DDE8E5;
-
-      --p-sky: #5B9AA0;       --p-sky-hi: #77B5BB;    --p-sky-lo: #457F85;
-      --p-butter: #F2DF8D;    --p-butter-hi: #FBEBA6; --p-butter-lo: #DEC66B;
-      --p-coral: #E8A5B0;     --p-coral-hi: #F7BDC7;  --p-coral-lo: #D28B97;
-      --p-ink: #263331;       --p-ink-hi: #3B4E4B;    --p-ink-lo: #182220;
-      --p-mist: #8EB2B5;      --p-slate: #4F7270;     --p-spark: #CFE368;
-    }
-
-    [data-palette="terracotta"] {
-      --paper: #FDFBF7;
-      --paper-card: #FFFFFF;
-      --paper-tint: #F6EFE6;
-      --ink: #2B2523;
-      --ink-muted: #7C6F69;
-      --hairline: #E8DDD2;
-
-      --p-sky: #D96B4F;       --p-sky-hi: #EC876D;    --p-sky-lo: #BE553A;
-      --p-butter: #F5CFA0;    --p-butter-hi: #FDE0BC; --p-butter-lo: #E0B57F;
-      --p-coral: #7E9460;     --p-coral-hi: #98AE7A;  --p-coral-lo: #657A4A;
-      --p-ink: #2B2523;       --p-ink-hi: #443B38;    --p-ink-lo: #1B1615;
-      --p-mist: #B59782;      --p-slate: #6E6A58;     --p-spark: #E8C547;
-    }
-
-    [data-palette="berry"] {
-      --paper: #FDFBFC;
-      --paper-card: #FFFFFF;
-      --paper-tint: #F6F1F4;
-      --ink: #2E2933;
-      --ink-muted: #7B7482;
-      --hairline: #E8E0E6;
-
-      --p-sky: #7E9FD6;       --p-sky-hi: #9BB8E8;    --p-sky-lo: #6384BD;
-      --p-butter: #F5D494;    --p-butter-hi: #FDE3B0; --p-butter-lo: #E1BA71;
-      --p-coral: #E0829D;     --p-coral-hi: #F29DB5;  --p-coral-lo: #C96783;
-      --p-ink: #2E2933;       --p-ink-hi: #473F4F;    --p-ink-lo: #1D1921;
-      --p-mist: #A19AB8;      --p-slate: #696682;     --p-spark: #E5DC5C;
-    }
-
     *, *::before, *::after { box-sizing: border-box; }
 
-    body {
+    :root {
+      --ink: #2D2D2B;
+      --ink-soft: rgba(45, 45, 43, 0.72);
+      --glass-line: rgba(255, 255, 255, 0.42);
+      --ui-bg: rgba(253, 252, 249, 0.78);
+    }
+
+    html, body {
       margin: 0;
-      background: var(--paper);
-      color: var(--ink);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #4996CA;
       font-family: "Hiragino Sans", "PingFang SC", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.6;
-      transition: background-color 280ms ease, color 280ms ease;
+      user-select: none;
     }
 
     .serif {
@@ -107,1178 +33,452 @@
       letter-spacing: 0.04em;
     }
 
-    .page-sheet {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 32px 26px 96px;
-    }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-      padding-bottom: 22px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--ink-muted);
-      text-decoration: none;
-      transition: color 160ms ease;
-    }
-    .back-link:hover { color: var(--ink); }
-
-    .palette-bar {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .palette-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border: 1px solid var(--hairline);
-      border-radius: 999px;
-      background: var(--paper-card);
-      color: var(--ink-muted);
-      font-size: 12px;
-      cursor: pointer;
-      transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
-    }
-    .palette-pill:hover { color: var(--ink); border-color: var(--ink-muted); }
-    .palette-pill.is-active {
-      color: var(--ink);
-      border-color: var(--ink);
-      background: var(--paper-tint);
-      font-weight: 580;
-    }
-    .palette-dots { display: inline-flex; gap: 3px; }
-    .palette-dots i {
-      width: 8px;
-      height: 8px;
-      border-radius: 42% 58% 48% 52% / 54% 46% 54% 46%;
-      display: block;
-    }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      padding: 40px 0 34px;
-    }
-    .hero-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin-bottom: 10px;
-    }
-    .hero-title {
-      margin: 0 0 10px;
-      font-size: clamp(24px, 3.6vw, 34px);
-      color: var(--ink);
-      line-height: 1.3;
-    }
-    .hero-sub {
-      margin: 0 auto;
-      max-width: 610px;
-      font-size: 13.8px;
-      color: var(--ink-muted);
-    }
-
-    .sheet-section {
-      padding: 36px 0;
-      border-top: 1px solid var(--hairline);
-    }
-    .section-head {
-      text-align: center;
-      margin-bottom: 26px;
-    }
-    .section-kicker {
-      font-size: 12px;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-      margin: 0 0 6px;
-    }
-    .section-desc {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--ink-muted);
-    }
-
-    /* Core Gouache Surface (Filter strictly on ::before) */
-    .g-dab-surface {
-      position: relative;
-      isolation: isolate;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      user-select: none;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      will-change: transform;
-    }
-    .g-dab-surface:focus-visible::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 18px;
-      border: 2px dashed var(--p-sky);
-      pointer-events: none;
-    }
-
-    /* ========================================================================
-       1. NEW HERO MECHANISM: 「三笔刷满方块」 Zig-Zag Brush-Fill Squares
-       ======================================================================== */
-    .brushfill-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-    }
-    @media (max-width: 780px) {
-      .brushfill-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    .brushfill-tile {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      border-radius: 20px;
-      border: 1.5px dashed var(--hairline);
-      background: var(--paper-card);
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 16px;
-      isolation: isolate;
-      user-select: none;
-      outline: none;
-      transition: border-color 220ms ease;
-      will-change: transform;
-    }
-    .brushfill-tile:hover { border-color: var(--ink-muted); }
-    .brushfill-tile.is-painted { border-style: solid; border-color: transparent; }
-
-    .brushfill-svg {
-      position: absolute;
-      inset: -8%;
-      width: 116%;
-      height: 116%;
-      z-index: -1;
-      pointer-events: none;
-      filter: url(#g-dab-2);
-    }
-    .brushfill-path {
-      fill: none;
-      stroke: var(--tile-color, var(--p-sky));
-      stroke-width: 58;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 620;
-      stroke-dashoffset: 620;
-      transition: stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1), stroke 240ms ease;
-    }
-    .brushfill-tile:hover .brushfill-path {
-      stroke-dashoffset: 180;
-    }
-    .brushfill-tile.is-painted .brushfill-path {
-      stroke-dashoffset: 0;
-    }
-
-    .brushfill-icon {
-      width: 30px;
-      height: 30px;
-      color: var(--ink);
-      transition: color 240ms ease, transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .brushfill-tile.is-painted .brushfill-icon {
-      color: var(--tile-fg, #FFFFFF);
-      transform: scale(1.14) rotate(-5deg);
-    }
-    .brushfill-label {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink);
-      transition: color 240ms ease;
-    }
-    .brushfill-sub {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      transition: color 240ms ease, opacity 240ms ease;
-    }
-    .brushfill-tile.is-painted .brushfill-label,
-    .brushfill-tile.is-painted .brushfill-sub {
-      color: var(--tile-fg, #FFFFFF);
-    }
-    .brushfill-tile.is-painted .brushfill-sub { opacity: 0.88; }
-
-    .brushfill-tile[data-tile="sky"]    { --tile-color: var(--p-sky);    --tile-fg: #FFFFFF; }
-    .brushfill-tile[data-tile="butter"] { --tile-color: var(--p-butter); --tile-fg: #3B311E; }
-    .brushfill-tile[data-tile="coral"]  { --tile-color: var(--p-coral);  --tile-fg: #FFFFFF; }
-    .brushfill-tile[data-tile="ink"]    { --tile-color: var(--p-ink);    --tile-fg: #FDFCF9; }
-
-    /* ========================================================================
-       2. YU1DOT × GOUACHE: 6 Clever Mechanical Controls (有机关的画笔组件)
-       ======================================================================== */
-    .mech-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-    @media (max-width: 720px) {
-      .mech-grid { grid-template-columns: 1fr; }
-    }
-
-    .mech-card {
-      background: var(--paper-card);
-      border: 1px solid var(--hairline);
-      border-radius: 22px;
-      padding: 24px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      min-height: 176px;
-      gap: 14px;
-      transition: border-color 200ms ease;
-    }
-    .mech-card:hover { border-color: color-mix(in srgb, var(--ink) 22%, var(--hairline)); }
-
-    .mech-stage {
-      flex: 1;
+    /* Full-Viewport Living Gouache Landscape Background */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
       width: 100%;
+      height: 100%;
+      z-index: 0;
+      cursor: crosshair;
+    }
+
+    /* Top Floating Atelier Bar */
+    .top-hud {
+      position: fixed;
+      top: 18px;
+      left: 22px;
+      right: 22px;
+      z-index: 10;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      pointer-events: none;
     }
-    .mech-caption {
+    .top-hud > * { pointer-events: auto; }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--ui-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 6px 24px rgba(28, 34, 42, 0.12);
       font-size: 12.5px;
-      color: var(--ink-muted);
-      letter-spacing: 0.04em;
-    }
-
-    /* 2-1. Gouache Peek Pagination (颜料探头分页) */
-    .gp-pager {
-      position: relative;
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 6px;
-      padding: 0 12px;
-      height: 54px;
-      overflow: hidden;
-    }
-    .gp-pager::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 4px;
-      border-radius: 99px;
-      background: var(--ink);
-      filter: url(#g-stroke-fine);
-      z-index: 3;
-    }
-    .gp-page-btn {
-      position: relative;
-      width: 40px;
-      height: 46px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding-top: 9px;
-      font-family: inherit;
-      font-size: 13.5px;
-      font-weight: 650;
-      color: var(--ink-muted);
-      isolation: isolate;
-      will-change: transform;
-      outline: none;
-    }
-    .gp-page-btn::before {
-      content: "";
-      position: absolute;
-      inset: 0 1px -10px 1px;
-      z-index: -1;
-      border-radius: 20px 22px 4px 4px / 22px 20px 4px 4px;
-      background: var(--paper-tint);
-      filter: url(#g-dab-1);
-      transition: background-color 220ms ease;
-    }
-    .gp-page-btn:hover::before {
-      background: color-mix(in srgb, var(--p-butter) 65%, var(--paper-tint));
-    }
-    .gp-page-btn.is-active {
-      color: #FFFFFF;
-    }
-    .gp-page-btn.is-active::before {
-      background: linear-gradient(180deg, var(--p-ink-hi), var(--p-ink));
-    }
-    .gp-page-btn[data-page="2"].is-active::before { background: linear-gradient(180deg, var(--p-sky-hi), var(--p-sky)); }
-    .gp-page-btn[data-page="3"].is-active::before { background: linear-gradient(180deg, var(--p-coral-hi), var(--p-coral)); }
-    .gp-page-btn[data-page="4"].is-active { color: #3A311E; }
-    .gp-page-btn[data-page="4"].is-active::before { background: linear-gradient(180deg, var(--p-butter-hi), var(--p-butter)); }
-
-    /* 2-2. Coupled Brush Step Nav (连动笔刷翻页) */
-    .gp-step-nav {
-      display: inline-flex;
-      gap: 10px;
-    }
-    .gp-step-btn {
-      position: relative;
-      width: 72px;
-      height: 46px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
       color: var(--ink);
-      isolation: isolate;
-      overflow: hidden;
-      will-change: transform;
-      outline: none;
-    }
-    .gp-step-btn::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      z-index: -1;
-      border-radius: 13px 16px 14px 15px / 12px 14px 13px 12px;
-      background: var(--paper-tint);
-      filter: url(#g-stroke-fine);
-      transition: background-color 180ms ease;
-    }
-    .gp-step-btn:hover::before {
-      background: color-mix(in srgb, var(--p-butter) 58%, var(--paper-tint));
-    }
-    .gp-step-btn.is-flash::before {
-      background: var(--p-coral);
-    }
-    .gp-step-btn.is-flash { color: #FFFFFF; }
-    .gp-step-btn svg {
-      width: 20px;
-      height: 20px;
-      stroke-width: 2.1;
-      will-change: transform;
+      text-decoration: none;
     }
 
-    /* 2-3. Oil-Pastel Drain & Smear Toggle (油画棒推涂开关) */
-    .gp-smear-wrap {
-      display: flex;
+    .scene-switcher {
+      display: inline-flex;
       align-items: center;
-      gap: 16px;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--ui-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 6px 24px rgba(28, 34, 42, 0.12);
     }
-    .g-smear-switch {
-      position: relative;
-      width: 68px;
-      height: 38px;
-      padding: 0;
+
+    .scene-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
       border: none;
+      border-radius: 999px;
       background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
       cursor: pointer;
-      outline: none;
-      isolation: isolate;
+      transition: background-color 180ms ease, color 180ms ease;
     }
-    .g-smear-track {
-      position: absolute;
-      inset: 4px 2px;
+    .scene-btn:hover { color: var(--ink); }
+    .scene-btn.is-active {
+      background: #2D2D2B;
+      color: #FDFCF9;
+    }
+    .scene-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 44% 56% 48% 52% / 50% 46% 54% 50%;
+    }
+
+    .hud-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-btn {
+      padding: 7px 13px;
       border-radius: 999px;
-      background: var(--paper-tint);
-      border: 1.5px solid var(--hairline);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: var(--ui-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 560;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(28, 34, 42, 0.1);
+      transition: transform 160ms ease, background-color 160ms ease;
+    }
+    .hud-btn:hover { background: rgba(255, 255, 255, 0.94); transform: translateY(-1px); }
+    .hud-btn.is-on { background: #2D2D2B; color: #FDFCF9; border-color: #2D2D2B; }
+
+    /* Center Stage: Scrolltide-inspired Physical Material Card */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 74px 16px 24px;
+      pointer-events: none;
+    }
+
+    .impasto-card {
+      position: relative;
+      width: min(368px, 92vw);
+      height: min(478px, 68vh);
+      border-radius: 30px;
       overflow: hidden;
+      pointer-events: auto;
+      cursor: none;
+      /* Soft translucent frosted-paper base beneath the real wet paint layer */
+      background: rgba(253, 250, 244, 0.16);
+      backdrop-filter: blur(8px) saturate(1.15);
+      -webkit-backdrop-filter: blur(8px) saturate(1.15);
+      border: 1.5px solid rgba(255, 255, 255, 0.52);
+      box-shadow:
+        0 28px 64px rgba(18, 24, 32, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
-    .g-smear-trail {
-      position: absolute;
-      inset: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, color-mix(in srgb, var(--sw-color, var(--p-coral)) 38%, transparent), var(--sw-color, var(--p-coral)));
-      filter: url(#g-stroke-fine);
-      transform-origin: left center;
-      transform: scaleX(0);
-    }
-    .g-smear-knob {
-      position: absolute;
-      top: 5px;
-      left: 4px;
-      width: 28px;
-      height: 28px;
-      will-change: transform;
-    }
-    .g-smear-knob::before {
-      content: "";
+
+    /* Underlying crisp editorial UI revealed as you smear away the wet gouache */
+    .card-underlay {
       position: absolute;
       inset: 0;
-      border-radius: 46% 54% 48% 52% / 50% 46% 54% 50%;
-      background: radial-gradient(circle at 35% 32%, #FFFFFF 0%, #EAE5DA 78%, #DDD5C7 100%);
-      filter: url(#g-dab-2);
-      box-shadow: 0 2px 5px rgba(45, 45, 43, 0.16);
-      transition: background 220ms ease;
-    }
-    .g-smear-switch[aria-checked="true"] .g-smear-knob::before {
-      background: radial-gradient(circle at 35% 32%, var(--sw-hi, var(--p-coral-hi)) 0%, var(--sw-color, var(--p-coral)) 62%, var(--sw-lo, var(--p-coral-lo)) 100%);
+      z-index: 1;
+      padding: 28px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+      text-shadow: 0 1px 12px rgba(20, 24, 30, 0.35);
+      background: linear-gradient(
+        180deg,
+        rgba(24, 32, 44, 0.16) 0%,
+        rgba(24, 32, 44, 0.04) 44%,
+        rgba(20, 24, 28, 0.58) 100%
+      );
+      pointer-events: none;
     }
 
-    /* 2-4. Plus / Minus Morph Dab (落笔加减变形机关) */
-    .gp-pm-row {
+    .card-top-row {
       display: flex;
-      gap: 20px;
+      align-items: flex-start;
+      justify-content: space-between;
     }
-    .gp-pm-btn {
+
+    .temp-big {
+      font-size: 56px;
+      font-weight: 320;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+    .scene-title {
+      font-size: 16px;
+      font-weight: 560;
+      margin: 0 0 10px;
+      opacity: 0.96;
+    }
+    .meta-line {
+      font-size: 12px;
+      opacity: 0.86;
+      line-height: 1.65;
+    }
+
+    .palette-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .card-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .curve-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+    .curve-svg {
+      width: 100%;
+      height: 54px;
+      overflow: visible;
+    }
+    .curve-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      opacity: 0.7;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .time-big {
+      font-size: 23px;
+      font-weight: 580;
+      letter-spacing: -0.01em;
+    }
+    .hint-pill {
+      font-size: 11.5px;
+      opacity: 0.88;
+    }
+
+    /* Real-time Height-Field Impasto Paint Simulation Layer */
+    #impastoCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Custom cute painterly brush cursor over the card */
+    .brush-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
+      border-radius: 46% 54% 48% 52% / 52% 46% 54% 48%;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 150ms ease, background-color 180ms ease;
+    }
+    .brush-cursor.is-visible { opacity: 1; }
+
+    /* Bottom Dock: 4 Real Canvas Bristle Paint-Dab Buttons (POINT Tribute) */
+    .dab-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 26px;
+      background: rgba(253, 252, 249, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 14px 36px rgba(20, 26, 34, 0.18);
+    }
+
+    .dab-dock-label {
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      line-height: 1.35;
+      padding-right: 6px;
+      border-right: 1px solid rgba(45, 45, 43, 0.12);
+      max-width: 92px;
+    }
+
+    .dab-btn {
       position: relative;
       width: 54px;
       height: 54px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      isolation: isolate;
-      will-change: transform;
-      outline: none;
-    }
-    .gp-pm-btn::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      z-index: -1;
-      border-radius: 40% 48% 42% 46% / 44% 42% 48% 44%;
-      background: linear-gradient(135deg, var(--p-ink-hi), var(--p-ink));
-      filter: url(#g-dab-4);
-      transition: background 240ms ease;
-    }
-    .gp-pm-btn[aria-expanded="true"]::before {
-      background: linear-gradient(135deg, var(--pm-open-hi, var(--p-coral-hi)), var(--pm-open, var(--p-coral)));
-    }
-    .gp-pm-icon {
-      position: relative;
-      width: 20px;
-      height: 20px;
-      pointer-events: none;
-    }
-    .gp-pm-bar {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 18px;
-      height: 3px;
-      margin-left: -9px;
-      margin-top: -1.5px;
-      border-radius: 99px;
-      background: #FDFCF9;
-      will-change: transform, opacity;
-    }
-
-    /* 2-5. Paint-Roller Morph Search (画框滚涂展开搜索) */
-    .gp-search {
-      position: relative;
-      height: 46px;
-      width: 46px;
-      display: flex;
-      align-items: center;
-      isolation: isolate;
-      will-change: width;
-    }
-    .gp-search::before {
-      content: "";
-      position: absolute;
-      inset: 1px;
-      z-index: -1;
-      border-radius: 22px 26px 23px 25px / 22px 23px 25px 22px;
-      background: var(--paper-tint);
-      border: 1.8px solid var(--ink);
-      filter: url(#g-stroke-fine);
-      transition: background-color 220ms ease;
-    }
-    .gp-search.is-open::before {
-      background: color-mix(in srgb, var(--p-butter) 35%, var(--paper-card));
-    }
-    .gp-search-trigger {
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-      border: none;
-      background: transparent;
-      color: var(--ink);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      outline: none;
-    }
-    .gp-search-input {
-      width: 0;
-      opacity: 0;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-family: inherit;
-      font-size: 13.5px;
-      color: var(--ink);
       padding: 0;
-      transition: opacity 180ms ease;
-    }
-    .gp-search.is-open .gp-search-input {
-      width: 100%;
-      opacity: 1;
-      padding-right: 6px;
-    }
-    .gp-search-clear {
-      width: 0;
-      height: 26px;
-      margin-right: 0;
-      border: none;
-      border-radius: 50%;
-      background: var(--p-coral);
-      color: #FFFFFF;
-      font-size: 14px;
-      cursor: pointer;
-      opacity: 0;
-      overflow: hidden;
-      flex-shrink: 0;
-      transition: opacity 160ms ease, width 180ms ease, margin 180ms ease;
-    }
-    .gp-search.is-open .gp-search-clear {
-      width: 26px;
-      margin-right: 10px;
-      opacity: 1;
-    }
-
-    /* 2-6. Gouache Stamp Wheel Counter (颜料戳滚轮计数器) */
-    .gp-counter {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .gp-cnt-btn {
-      position: relative;
-      width: 38px;
-      height: 38px;
       border: none;
       background: transparent;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 19px;
-      font-weight: 600;
-      color: #FFFFFF;
-      isolation: isolate;
-      will-change: transform;
       outline: none;
-    }
-    .gp-cnt-btn::before {
-      content: "";
-      position: absolute;
-      inset: 1px;
-      z-index: -1;
-      border-radius: 44% 54% 48% 50% / 48% 46% 54% 48%;
-      background: var(--p-sky);
-      filter: url(#g-dab-1);
-    }
-    .gp-cnt-btn[data-dir="1"]::before {
-      background: var(--p-coral);
-      filter: url(#g-dab-3);
-    }
-    .gp-cnt-stamp {
-      position: relative;
-      width: 56px;
-      height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      isolation: isolate;
       will-change: transform;
     }
-    .gp-cnt-stamp::before {
-      content: "";
-      position: absolute;
-      inset: 2px;
-      z-index: -1;
-      border-radius: 14px 18px 15px 17px / 13px 15px 14px 16px;
-      background: color-mix(in srgb, var(--p-butter) 72%, var(--paper-card));
-      filter: url(#g-stroke-fine);
-    }
-    .gp-cnt-num {
-      font-size: 20px;
-      font-weight: 680;
-      font-variant-numeric: tabular-nums;
-      color: var(--ink);
-    }
-
-    /* ========================================================================
-       3. POINT — Enhanced 4 Paint-Dab Buttons (Pointer Tilt + Paint Droplets!)
-       ======================================================================== */
-    .point-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      border-bottom: 1px solid var(--hairline);
-      padding-bottom: 26px;
-    }
-    @media (max-width: 760px) {
-      .point-grid { grid-template-columns: repeat(2, 1fr); gap: 24px 0; }
-    }
-
-    .point-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      padding: 8px 18px 12px;
-      border-right: 1px solid var(--hairline);
-    }
-    .point-col:last-child { border-right: none; }
-    @media (max-width: 760px) {
-      .point-col:nth-child(2n) { border-right: none; }
-    }
-
-    .dab-blob-btn {
-      width: 82px;
-      height: 86px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--dab-fg, #FFFFFF);
-      margin-bottom: 16px;
-      overflow: visible;
-    }
-    .dab-blob-btn::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      z-index: -1;
-      border-radius: var(--dab-r, 42% 52% 46% 50% / 44% 46% 52% 48%);
-      background-image:
-        linear-gradient(90deg,
-          rgba(255, 255, 255, 0.25) 0%,
-          rgba(255, 255, 255, 0.04) 22%,
-          rgba(0, 0, 0, 0.03) 48%,
-          rgba(255, 255, 255, 0.14) 74%,
-          rgba(0, 0, 0, 0.08) 100%),
-        radial-gradient(ellipse 68% 58% at 38% 34%, var(--dab-hi) 0%, var(--dab-base) 58%, var(--dab-lo) 100%);
-      filter: var(--dab-filter, url(#g-dab-1));
-      box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.09), inset 0 2px 5px rgba(255, 255, 255, 0.28);
-    }
-
-    .dab-blob-btn[data-tone="sky"] {
-      --dab-base: var(--p-sky); --dab-hi: var(--p-sky-hi); --dab-lo: var(--p-sky-lo);
-      --dab-fg: #FFFFFF; --dab-r: 44% 50% 42% 52% / 40% 46% 50% 46%; --dab-filter: url(#g-dab-1);
-    }
-    .dab-blob-btn[data-tone="butter"] {
-      --dab-base: var(--p-butter); --dab-hi: var(--p-butter-hi); --dab-lo: var(--p-butter-lo);
-      --dab-fg: #4A3E26; --dab-r: 48% 44% 50% 44% / 46% 42% 48% 52%; --dab-filter: url(#g-dab-2);
-    }
-    .dab-blob-btn[data-tone="coral"] {
-      --dab-base: var(--p-coral); --dab-hi: var(--p-coral-hi); --dab-lo: var(--p-coral-lo);
-      --dab-fg: #FFFFFF; --dab-r: 40% 54% 46% 48% / 50% 42% 52% 44%; --dab-filter: url(#g-dab-3);
-    }
-    .dab-blob-btn[data-tone="ink"] {
-      --dab-base: var(--p-ink); --dab-hi: var(--p-ink-hi); --dab-lo: var(--p-ink-lo);
-      --dab-fg: #FDFCF9; --dab-r: 46% 46% 52% 42% / 44% 50% 44% 50%; --dab-filter: url(#g-dab-4);
-    }
-
-    .dab-blob-btn svg {
-      width: 24px; height: 24px; stroke-width: 1.9; pointer-events: none;
-      transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .dab-blob-btn:hover svg { transform: scale(1.12) rotate(-5deg); }
-
-    .dab-blob-btn .dab-count {
-      position: absolute; top: 0; right: 0; min-width: 21px; height: 21px; padding: 0 5px;
-      border-radius: 999px; background: var(--paper-card); color: var(--ink);
-      border: 1.5px solid var(--hairline); font-size: 11px; font-weight: 650;
-      display: inline-flex; align-items: center; justify-content: center;
-      opacity: 0; transform: scale(0.5);
-      transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    .dab-btn canvas {
+      width: 54px;
+      height: 54px;
+      display: block;
       pointer-events: none;
     }
-    .dab-blob-btn.has-count .dab-count { opacity: 1; transform: scale(1); }
-
-    /* Paint Droplet Particle */
-    .paint-drop {
+    .dab-btn .dab-ring {
       position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 10px;
-      height: 10px;
-      margin: -5px 0 0 -5px;
-      border-radius: 44% 56% 50% 50% / 52% 46% 54% 48%;
+      inset: -4px;
+      border-radius: 18px;
+      border: 2px solid #2D2D2B;
+      opacity: 0;
+      transform: scale(0.86);
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
       pointer-events: none;
-      z-index: 5;
-      filter: url(#g-stroke-fine);
-      animation: drop-pop 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    @keyframes drop-pop {
-      0%   { transform: translate(0, 0) scale(0.6); opacity: 0.95; }
-      70%  { opacity: 0.9; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(0.15); opacity: 0; }
+    .dab-btn.is-active .dab-ring {
+      opacity: 1;
+      transform: scale(1);
     }
 
-    .point-title { margin: 0 0 5px; font-size: 13.8px; font-weight: 600; color: var(--ink); }
-    .point-text  { margin: 0; font-size: 12px; line-height: 1.6; color: var(--ink-muted); }
-
-    /* ========================================================================
-       4. Brush Strokes & Wash Segmented & Rubber Brush Slider
-       ======================================================================== */
-    .stroke-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 16px 18px;
-      margin-bottom: 28px;
-    }
-    .dab-stroke-btn {
-      min-height: 44px; padding: 0 24px; display: inline-flex; align-items: center; justify-content: center;
-      gap: 8px; font-family: inherit; font-size: 14px; font-weight: 560; color: var(--dab-fg, #FFFFFF);
-    }
-    .dab-stroke-btn::before {
-      content: ""; position: absolute; inset: 2px; z-index: -1;
-      border-radius: 16px 22px 18px 20px / 14px 18px 16px 15px;
-      background-image:
-        linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 36%, rgba(0,0,0,0.06) 80%, rgba(0,0,0,0.1) 100%),
-        linear-gradient(94deg, var(--dab-lo) 0%, var(--dab-base) 22%, var(--dab-hi) 68%, var(--dab-base) 100%);
-      filter: url(#g-stroke);
-    }
-    .dab-stroke-btn[data-tone="sky"]    { --dab-base: var(--p-sky);    --dab-hi: var(--p-sky-hi);    --dab-lo: var(--p-sky-lo);    --dab-fg: #FFFFFF; }
-    .dab-stroke-btn[data-tone="butter"] { --dab-base: var(--p-butter); --dab-hi: var(--p-butter-hi); --dab-lo: var(--p-butter-lo); --dab-fg: #3A3222; }
-    .dab-stroke-btn[data-tone="coral"]  { --dab-base: var(--p-coral);  --dab-hi: var(--p-coral-hi);  --dab-lo: var(--p-coral-lo);  --dab-fg: #FFFFFF; }
-    .dab-stroke-btn[data-tone="ink"]    { --dab-base: var(--p-ink);    --dab-hi: var(--p-ink-hi);    --dab-lo: var(--p-ink-lo);    --dab-fg: #FDFCF9; }
-
-    .dab-hold-btn {
-      min-height: 44px; min-width: 196px; padding: 0 22px; display: inline-flex; align-items: center;
-      justify-content: center; gap: 8px; font-family: inherit; font-size: 13.5px; font-weight: 580; color: var(--ink);
-    }
-    .dab-hold-btn::before {
-      content: ""; position: absolute; inset: 2px; z-index: -2;
-      border-radius: 17px 21px 16px 20px / 14px 17px 15px 16px;
-      background: var(--paper-tint); border: 1.5px solid var(--hairline); filter: url(#g-stroke-fine);
-    }
-    .dab-hold-paint {
-      position: absolute; inset: 3px; z-index: -1;
-      border-radius: 15px 19px 14px 18px / 13px 16px 14px 15px;
-      background: linear-gradient(92deg, var(--p-coral-lo), var(--p-coral) 55%, var(--p-coral-hi));
-      filter: url(#g-stroke); transform-origin: left center; transform: scaleX(0); pointer-events: none;
-    }
-    .dab-hold-btn.is-done { color: #FFFFFF; }
-
-    .dual-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
-    }
-    @media (max-width: 720px) { .dual-strip { grid-template-columns: 1fr; } }
-
-    .g-wash-seg {
-      position: relative; display: inline-flex; padding: 5px; gap: 4px;
-      border-radius: 16px; background: var(--paper-tint); isolation: isolate;
-    }
-    .g-wash-glider {
-      position: absolute; top: 5px; left: 0; height: calc(100% - 10px);
-      z-index: 0; pointer-events: none; will-change: transform;
-    }
-    .g-wash-glider::before {
-      content: ""; position: absolute; inset: 0;
-      border-radius: 12px 15px 13px 14px / 11px 13px 12px 11px;
-      background: linear-gradient(96deg, var(--p-butter-lo), var(--p-butter) 45%, var(--p-butter-hi));
-      filter: url(#g-stroke-fine);
-    }
-    .g-wash-btn {
-      position: relative; z-index: 1; border: none; background: transparent;
-      padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 540;
-      color: var(--ink-muted); cursor: pointer; transition: color 180ms ease;
-    }
-    .g-wash-btn.is-active { color: var(--ink); font-weight: 620; }
-
-    .g-brush-slider {
-      position: relative; width: 100%; max-width: 240px; height: 44px;
-      display: flex; align-items: center; cursor: grab; touch-action: none; user-select: none;
-    }
-    .g-brush-slider:active { cursor: grabbing; }
-    .g-brush-rail {
-      position: relative; width: 100%; height: 14px; border-radius: 999px;
-      background: var(--paper-tint); border: 1px solid var(--hairline);
-    }
-    .g-brush-fill {
-      position: absolute; left: -1px; top: -2px; bottom: -2px; width: 64%;
-      border-radius: 10px 14px 12px 10px / 9px 11px 10px 9px;
-      background: linear-gradient(90deg, var(--p-sky-lo), var(--p-sky) 60%, var(--p-sky-hi));
-      filter: url(#g-stroke-fine); pointer-events: none;
-    }
-    .g-brush-thumb {
-      position: absolute; top: 50%; left: 64%; width: 28px; height: 28px;
-      margin-left: -14px; margin-top: -14px; pointer-events: none; will-change: transform;
-    }
-    .g-brush-thumb::before {
-      content: ""; position: absolute; inset: 0;
-      border-radius: 44% 56% 48% 52% / 52% 44% 56% 48%;
-      background: radial-gradient(circle at 38% 34%, var(--p-butter-hi), var(--p-butter) 62%, var(--p-butter-lo));
-      filter: url(#g-dab-3); box-shadow: 0 2px 6px rgba(45, 45, 43, 0.16);
-    }
-
-    /* Palette Swatch Row */
-    .palette-chips-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-    .swatch-card {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px 8px 10px;
+    .dab-tool-btn {
+      padding: 8px 12px;
       border-radius: 14px;
-      border: 1px solid var(--hairline);
-      background: var(--paper-card);
-      cursor: pointer;
+      border: 1px solid rgba(45, 45, 43, 0.14);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
       font-family: inherit;
-      transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
+      font-size: 12px;
+      font-weight: 580;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
     }
-    .swatch-card:hover { transform: translateY(-2px); border-color: var(--ink-muted); }
-    .swatch-blob {
-      width: 30px;
-      height: 24px;
-      border-radius: 8px 10px 9px 7px / 7px 9px 8px 7px;
-      filter: url(#g-stroke-fine);
+    .dab-tool-btn.is-active {
+      background: #2D2D2B;
+      color: #FDFCF9;
+      border-color: #2D2D2B;
     }
-    .swatch-meta { text-align: left; }
-    .swatch-name { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); line-height: 1.25; }
-    .swatch-hex  { display: block; font-size: 10.5px; color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    .bg-hint {
+      position: fixed;
+      bottom: 14px;
+      right: 20px;
+      z-index: 8;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+    }
+
+    @media (max-width: 600px) {
+      .dab-dock-label, .bg-hint { display: none; }
+      .dab-dock { gap: 8px; padding: 8px 12px; }
+      .dab-btn, .dab-btn canvas { width: 46px; height: 46px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Shared Zero-Layout SVG Gouache Edge Filter Bank -->
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="g-dab-1" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.048" numOctaves="3" seed="11" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.55" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/>
-      </filter>
-      <filter id="g-dab-2" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.052" numOctaves="3" seed="29" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.2" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.55" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/>
-      </filter>
-      <filter id="g-dab-3" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="47" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.8" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.55" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/>
-      </filter>
-      <filter id="g-dab-4" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" seed="73" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.0" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.55" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6"/>
-      </filter>
-      <filter id="g-stroke" x="-8%" y="-18%" width="116%" height="136%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.032 0.085" numOctaves="3" seed="19" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.4" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.45" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
-      </filter>
-      <filter id="g-stroke-fine" x="-8%" y="-18%" width="116%" height="136%" color-interpolation-filters="sRGB">
-        <feTurbulence type="fractalNoise" baseFrequency="0.045 0.09" numOctaves="2" seed="5" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="disp"/>
-        <feGaussianBlur in="disp" stdDeviation="0.3" result="soft"/>
-        <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"/>
-      </filter>
-    </defs>
-  </svg>
+  <!-- 1. Full-Viewport Painterly Brushstroke Landscape Canvas -->
+  <canvas id="bgCanvas"></canvas>
 
-  <main class="page-sheet">
-    <header class="top-bar">
-      <a class="back-link" href="../controls.html">← 返回控件工作室</a>
-      <div class="palette-bar" id="paletteSwitcher" role="group" aria-label="切换 5 组水粉配色盘">
-        <button type="button" class="palette-pill is-active" data-pick-palette="sunset">
-          <span class="palette-dots"><i style="background:#4996CA"></i><i style="background:#F5D491"></i><i style="background:#FEA182"></i></span>夕阳海岸
-        </button>
-        <button type="button" class="palette-pill" data-pick-palette="matcha">
-          <span class="palette-dots"><i style="background:#7EB07A"></i><i style="background:#F5DF99"></i><i style="background:#F4A990"></i></span>抹茶蜜桃
-        </button>
-        <button type="button" class="palette-pill" data-pick-palette="lily">
-          <span class="palette-dots"><i style="background:#5B9AA0"></i><i style="background:#F2DF8D"></i><i style="background:#E8A5B0"></i></span>莫奈睡莲
-        </button>
-        <button type="button" class="palette-pill" data-pick-palette="terracotta">
-          <span class="palette-dots"><i style="background:#D96B4F"></i><i style="background:#F5CFA0"></i><i style="background:#7E9460"></i></span>暖橘陶土
-        </button>
-        <button type="button" class="palette-pill" data-pick-palette="berry">
-          <span class="palette-dots"><i style="background:#7E9FD6"></i><i style="background:#F5D494"></i><i style="background:#E0829D"></i></span>浆果奶油
-        </button>
-      </div>
-    </header>
+  <!-- 2. Top Floating HUD -->
+  <header class="top-hud">
+    <a class="hud-pill" href="../controls.html">← 返回控件工作室</a>
 
-    <section class="hero">
-      <div class="hero-eyebrow">GOUACHE DAB · V2 MECHANISM LAB</div>
-      <h1 class="hero-title serif">画家涂抹一笔 × 有机关的可爱 UI</h1>
-      <p class="hero-sub">
-        融合「之字形刷满方块」+ 6 个「有机关的」水粉微交互 + 5 组治愈配色盘。点击或悬停感受颜料刷开、探头弹起、滚涂展开与指腹压扁回弹。
-      </p>
-    </section>
+    <div class="scene-switcher" id="sceneSwitcher" role="group" aria-label="切换画布场景">
+      <button type="button" class="scene-btn is-active" data-scene="sunset">
+        <span class="scene-dot" style="background:#FEA182"></span>夕阳海岸
+      </button>
+      <button type="button" class="scene-btn" data-scene="matcha">
+        <span class="scene-dot" style="background:#7EB07A"></span>抹茶春山
+      </button>
+      <button type="button" class="scene-btn" data-scene="lily">
+        <span class="scene-dot" style="background:#5B9AA0"></span>莫奈睡莲
+      </button>
+    </div>
 
-    <!-- 1. ZIG-ZAG BRUSH-FILL SQUARES (刷满一个方块) -->
-    <section class="sheet-section">
-      <div class="section-head">
-        <p class="section-kicker">BRUSH-FILL SQUARES · 三笔刷满方块</p>
-        <p class="section-desc">悬停预刷两笔，点击直接用宽排笔之字形把整个方块刷满（再点擦回白纸）</p>
-      </div>
+    <div class="hud-actions">
+      <button type="button" class="hud-btn is-on" id="btnAutoHeal" title="未干颜料会像冰霜一样缓缓回流">自动回流: 开</button>
+      <button type="button" class="hud-btn" id="btnRepaint">重新刷满画布</button>
+    </div>
+  </header>
 
-      <div class="brushfill-grid">
-        <button type="button" class="brushfill-tile is-painted" data-tile="sky">
-          <svg class="brushfill-svg" viewBox="0 0 160 160" preserveAspectRatio="none">
-            <path class="brushfill-path" d="M -12 24 L 172 16 L -12 64 L 172 58 L -12 106 L 172 100 L -12 146 L 172 144"/>
-          </svg>
-          <svg class="brushfill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/></svg>
-          <span class="brushfill-label">空色底涂</span>
-          <span class="brushfill-sub">已刷满 · 点此擦除</span>
-        </button>
-
-        <button type="button" class="brushfill-tile" data-tile="butter">
-          <svg class="brushfill-svg" viewBox="0 0 160 160" preserveAspectRatio="none">
-            <path class="brushfill-path" d="M -12 22 L 172 28 L -12 66 L 172 62 L -12 108 L 172 104 L -12 146 L 172 142"/>
-          </svg>
-          <svg class="brushfill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-          <span class="brushfill-label">淡黄柔光</span>
-          <span class="brushfill-sub">点一下刷满方块</span>
-        </button>
-
-        <button type="button" class="brushfill-tile" data-tile="coral">
-          <svg class="brushfill-svg" viewBox="0 0 160 160" preserveAspectRatio="none">
-            <path class="brushfill-path" d="M -12 26 L 172 18 L -12 64 L 172 60 L -12 104 L 172 102 L -12 146 L 172 140"/>
-          </svg>
-          <svg class="brushfill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-          <span class="brushfill-label">珊瑚甜橘</span>
-          <span class="brushfill-sub">点一下刷满方块</span>
-        </button>
-
-        <button type="button" class="brushfill-tile" data-tile="ink">
-          <svg class="brushfill-svg" viewBox="0 0 160 160" preserveAspectRatio="none">
-            <path class="brushfill-path" d="M -12 20 L 172 24 L -12 62 L 172 66 L -12 106 L 172 100 L -12 144 L 172 146"/>
-          </svg>
-          <svg class="brushfill-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-          <span class="brushfill-label">墨色落款</span>
-          <span class="brushfill-sub">点一下刷满方块</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- 2. 6 CLEVER MECHANICAL GOUACHE CONTROLS (yu1dot-inspired 2x3 Grid) -->
-    <section class="sheet-section">
-      <div class="section-head">
-        <p class="section-kicker">MECHANICAL GOUACHE · 6 款有机关的画笔微控件</p>
-        <p class="section-desc">借鉴精巧机关 UI 思路，把分页、翻页、开关、加减、搜索、计数器全部重塑成水粉厚涂手感</p>
-      </div>
-
-      <div class="mech-grid">
-        <!-- 1. Peek Pagination -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <nav class="gp-pager" id="gpPager" aria-label="颜料探头分页">
-              <button type="button" class="gp-page-btn is-active" data-page="1">1</button>
-              <button type="button" class="gp-page-btn" data-page="2">2</button>
-              <button type="button" class="gp-page-btn" data-page="3">3</button>
-              <button type="button" class="gp-page-btn" data-page="4">4</button>
-            </nav>
-          </div>
-          <span class="mech-caption">颜料探头分页 · Peek Pagination</span>
-        </article>
-
-        <!-- 2. Coupled Step Nav -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <div class="gp-step-nav" id="gpStepNav">
-              <button type="button" class="gp-step-btn" data-dir="-1" aria-label="上一页">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10H5M9.5 5.5 5 10l4.5 4.5"/></svg>
-              </button>
-              <button type="button" class="gp-step-btn" data-dir="1" aria-label="下一页">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h10M10.5 5.5 15 10l-4.5 4.5"/></svg>
-              </button>
+  <!-- 3. Center Physical Material Card -->
+  <main class="stage">
+    <section class="impasto-card" id="impastoCard" aria-label="未干水粉刮涂交互卡">
+      <div class="card-underlay">
+        <div class="card-top-row">
+          <div>
+            <p class="temp-big" id="cardTemp">19°</p>
+            <p class="scene-title serif" id="cardTitle">夕阳波打ち際</p>
+            <div class="meta-line" id="cardMeta">
+              湿画法厚涂 · 湿度 68%<br>
+              移动鼠标即可用刮刀推开未干颜料
             </div>
           </div>
-          <span class="mech-caption">连动撞击翻页 · Coupled Step (<span id="gpStepReadout">第 1 页</span>)</span>
-        </article>
-
-        <!-- 3. Dual Oil-Pastel Smear Toggles -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <div class="gp-smear-wrap">
-              <button type="button" class="g-smear-switch" data-smear-switch aria-checked="false" style="--sw-color:var(--p-sky);--sw-hi:var(--p-sky-hi);--sw-lo:var(--p-sky-lo);" aria-label="空色推涂开关">
-                <span class="g-smear-track"><span class="g-smear-trail"></span></span>
-                <span class="g-smear-knob"></span>
-              </button>
-              <button type="button" class="g-smear-switch" data-smear-switch aria-checked="true" style="--sw-color:var(--p-coral);--sw-hi:var(--p-coral-hi);--sw-lo:var(--p-coral-lo);" aria-label="珊瑚推涂开关">
-                <span class="g-smear-track"><span class="g-smear-trail"></span></span>
-                <span class="g-smear-knob"></span>
-              </button>
-            </div>
-          </div>
-          <span class="mech-caption">油画棒推涂开关 · Smear Toggle</span>
-        </article>
-
-        <!-- 4. Plus / Minus Morph Mechanism -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <div class="gp-pm-row">
-              <button type="button" class="gp-pm-btn" data-pm-btn aria-expanded="false" aria-label="展开或收起 1">
-                <span class="gp-pm-icon"><span class="gp-pm-bar"></span><span class="gp-pm-bar"></span></span>
-              </button>
-              <button type="button" class="gp-pm-btn" data-pm-btn aria-expanded="true" style="--pm-open:var(--p-sky);--pm-open-hi:var(--p-sky-hi);" aria-label="展开或收起 2">
-                <span class="gp-pm-icon"><span class="gp-pm-bar"></span><span class="gp-pm-bar"></span></span>
-              </button>
-            </div>
-          </div>
-          <span class="mech-caption">旋转落笔加减 · Plus / Minus Morph</span>
-        </article>
-
-        <!-- 5. Paint-Roller Morph Search -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <div class="gp-search" id="gpSearch">
-              <button type="button" class="gp-search-trigger" id="gpSearchTrigger" aria-label="展开搜索">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.6 3.6"/></svg>
-              </button>
-              <input type="text" class="gp-search-input" id="gpSearchInput" placeholder="搜一点水粉灵感…">
-              <button type="button" class="gp-search-clear" id="gpSearchClear" aria-label="收起搜索">×</button>
-            </div>
-          </div>
-          <span class="mech-caption">滚涂展开搜索框 · Morph Search</span>
-        </article>
-
-        <!-- 6. Gouache Stamp Wheel Counter -->
-        <article class="mech-card">
-          <div class="mech-stage">
-            <div class="gp-counter" id="gpCounter">
-              <button type="button" class="gp-cnt-btn" data-dir="-1" aria-label="减少">−</button>
-              <div class="gp-cnt-stamp" id="gpCntStamp"><span class="gp-cnt-num" id="gpCntNum">7</span></div>
-              <button type="button" class="gp-cnt-btn" data-dir="1" aria-label="增加">+</button>
-            </div>
-          </div>
-          <span class="mech-caption">颜料戳滚轮计数 · Stamp Counter</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- 3. POINT: Enhanced 4 Paint-Dab Buttons with Pointer Tilt + Droplets -->
-    <section class="sheet-section">
-      <div class="section-head">
-        <p class="section-kicker">POINT · 四笔厚涂颜料钮（升级倾斜压扁 + 飞溅墨点）</p>
-        <p class="section-desc">点按钮左/右侧会向落指方向微倾压扁，松手瞬间溅出 4 颗同色颜料小圆点</p>
-      </div>
-
-      <div class="point-grid">
-        <div class="point-col">
-          <button type="button" class="g-dab-surface dab-blob-btn" data-tone="sky">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19.2 10l-5.3 1.7L12 17l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/></svg>
-            <span class="dab-count">0</span>
-          </button>
-          <h3 class="point-title">空の青を広く残す</h3>
-          <p class="point-text">主焦点 / 灵感收藏</p>
+          <span class="palette-badge" id="cardBadge">7 COLORS</span>
         </div>
-        <div class="point-col">
-          <button type="button" class="g-dab-surface dab-blob-btn" data-tone="butter">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
-            <span class="dab-count">0</span>
-          </button>
-          <h3 class="point-title">光は雲の流れに沿って</h3>
-          <p class="point-text">暖光高亮 / 轻量标记</p>
-        </div>
-        <div class="point-col">
-          <button type="button" class="g-dab-surface dab-blob-btn" data-tone="coral">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
-            <span class="dab-count">0</span>
-          </button>
-          <h3 class="point-title">反射は横線を縦に連ねる</h3>
-          <p class="point-text">可爱强调 / 点赞互动</p>
-        </div>
-        <div class="point-col">
-          <button type="button" class="g-dab-surface dab-blob-btn" data-tone="ink">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-            <span class="dab-count">0</span>
-          </button>
-          <h3 class="point-title">手前の波は斜めに</h3>
-          <p class="point-text">墨色主操作 / 稳重收尾</p>
+
+        <div class="card-bottom">
+          <div>
+            <div class="curve-header">
+              <span>SUNSET LIGHT · NEXT 6 H</span>
+              <span id="cardPigmentName">刮刀模式</span>
+            </div>
+            <svg class="curve-svg" viewBox="0 0 300 54" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="glowFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F5D491" stop-opacity="0.48"/>
+                  <stop offset="100%" stop-color="#FEA182" stop-opacity="0.02"/>
+                </linearGradient>
+              </defs>
+              <path d="M 0 42 C 55 40, 82 32, 130 22 C 185 11, 232 14, 300 18 L 300 54 L 0 54 Z" fill="url(#glowFill)"/>
+              <path d="M 0 42 C 55 40, 82 32, 130 22 C 185 11, 232 14, 300 18" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="152" cy="18" r="4.5" fill="#FFFFFF" stroke="#FEA182" stroke-width="2.5"/>
+            </svg>
+            <div class="curve-ticks">
+              <span>16:30</span><span>17:30</span><span>18:30</span><span>19:30</span>
+            </div>
+          </div>
+
+          <div class="time-row">
+            <span class="time-big">18:42 PM</span>
+            <span class="hint-pill" id="cardHint">滑动卡片推开颜料</span>
+          </div>
         </div>
       </div>
+
+      <!-- Real-time 3D-lit Height-Field Impasto Layer -->
+      <canvas id="impastoCanvas"></canvas>
     </section>
 
-    <!-- 4. Flat-Brush Strokes + Wash Tabs + Brush Slider -->
-    <section class="sheet-section">
-      <div class="section-head">
-        <p class="section-kicker">STROKES &amp; SLIDERS · 平刷按钮、底涂分段与笔道滑块</p>
-      </div>
-
-      <div class="stroke-row">
-        <button type="button" class="g-dab-surface dab-stroke-btn" data-tone="sky">保存今日色盘</button>
-        <button type="button" class="g-dab-surface dab-stroke-btn" data-tone="butter">新建灵感手账</button>
-        <button type="button" class="g-dab-surface dab-stroke-btn" data-tone="coral">撒一点珊瑚色</button>
-        <button type="button" class="g-dab-surface dab-stroke-btn" data-tone="ink">发布作品集</button>
-        <button type="button" class="g-dab-surface dab-hold-btn" id="dabHoldBtn">
-          <span class="dab-hold-paint" id="dabHoldPaint"></span>
-          <span id="dabHoldLabel">按住 0.8s 涂满确认</span>
-        </button>
-      </div>
-
-      <div class="dual-strip">
-        <article class="mech-card" style="min-height:140px;">
-          <div class="mech-stage">
-            <div class="g-wash-seg" id="gWashSeg" role="tablist">
-              <span class="g-wash-glider" id="gWashGlider"></span>
-              <button type="button" class="g-wash-btn is-active" role="tab" aria-selected="true">速写</button>
-              <button type="button" class="g-wash-btn" role="tab" aria-selected="false">水粉</button>
-              <button type="button" class="g-wash-btn" role="tab" aria-selected="false">油画棒</button>
-            </div>
-          </div>
-          <span class="mech-caption">水粉底涂分段 · Velocity Wash Tabs</span>
-        </article>
-
-        <article class="mech-card" style="min-height:140px;">
-          <div class="mech-stage">
-            <div class="g-brush-slider" id="gBrushSlider" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
-              <div class="g-brush-rail"><div class="g-brush-fill" id="gBrushFill"></div></div>
-              <div class="g-brush-thumb" id="gBrushThumb"></div>
-            </div>
-          </div>
-          <span class="mech-caption" id="gBrushReadout">水粉笔道滑块 · 颜料浓度 64%</span>
-        </article>
-      </div>
-    </section>
-
-    <!-- 5. Current Palette Swatches (Click to copy) -->
-    <section class="sheet-section">
-      <div class="section-head">
-        <p class="section-kicker">CURRENT PALETTE · 当前颜料盘色值（点击复制）</p>
-      </div>
-      <div class="palette-chips-row" id="paletteChipsRow"></div>
-    </section>
+    <!-- 4. Bottom Dock: Knife Mode + 4 Real Bristle-Rendered Paint Dabs -->
+    <div class="dab-dock" id="dabDock">
+      <div class="dab-dock-label">选刮刀刮开<br>或蘸颜料涂抹</div>
+      <button type="button" class="dab-tool-btn is-active" id="btnKnifeMode">刮刀抹开</button>
+      <button type="button" class="dab-btn" data-dab-idx="0" title="蘸取颜色 1"><canvas width="108" height="108"></canvas><span class="dab-ring"></span></button>
+      <button type="button" class="dab-btn" data-dab-idx="1" title="蘸取颜色 2"><canvas width="108" height="108"></canvas><span class="dab-ring"></span></button>
+      <button type="button" class="dab-btn" data-dab-idx="2" title="蘸取颜色 3"><canvas width="108" height="108"></canvas><span class="dab-ring"></span></button>
+      <button type="button" class="dab-btn" data-dab-idx="3" title="蘸取颜色 4"><canvas width="108" height="108"></canvas><span class="dab-ring"></span></button>
+    </div>
   </main>
+
+  <div class="brush-cursor" id="brushCursor"></div>
+  <div class="bg-hint">提示：在空白背景上按住拖动也能直接画水粉笔触</div>
 
   <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
   <script>
@@ -1287,382 +487,602 @@
 
       var createSpring = window.DVMicroControls.createSpring;
 
-      var PALETTE_SWATCHES = {
-        sunset: [
-          { name: "空色", hex: "#4996CA" }, { name: "淡い黄色", hex: "#F5D491" },
-          { name: "珊瑚橘", hex: "#FEA182" }, { name: "墨色", hex: "#2D2D2B" },
-          { name: "青灰色", hex: "#7B97AD" }, { name: "暗青绿", hex: "#607C80" },
-          { name: "黄緑", hex: "#D8DF2F" }
-        ],
-        matcha: [
-          { name: "宇治抹茶", hex: "#7EB07A" }, { name: "鸡蛋布丁", hex: "#F5DF99" },
-          { name: "白桃奶霜", hex: "#F4A990" }, { name: "焙茶墨", hex: "#3B3530" },
-          { name: "薄荷雾", hex: "#99B5A8" }, { name: "青柠点光", hex: "#D4E157" }
-        ],
-        lily: [
-          { name: "睡莲青瓷", hex: "#5B9AA0" }, { name: "鹅黄花蕊", hex: "#F2DF8D" },
-          { name: "荷花粉", hex: "#E8A5B0" }, { name: "墨松绿", hex: "#263331" },
-          { name: "水雾灰蓝", hex: "#8EB2B5" }, { name: "嫩芽光", hex: "#CFE368" }
-        ],
-        terracotta: [
-          { name: "暖橘陶土", hex: "#D96B4F" }, { name: "杏仁奶黄", hex: "#F5CFA0" },
-          { name: "橄榄叶", hex: "#7E9460" }, { name: "焦炭墨", hex: "#2B2523" },
-          { name: "砂岩棕", hex: "#B59782" }, { name: "芥末黄", hex: "#E8C547" }
-        ],
-        berry: [
-          { name: "矢车菊蓝", hex: "#7E9FD6" }, { name: "蜂蜜吐司", hex: "#F5D494" },
-          { name: "覆盆子酱", hex: "#E0829D" }, { name: "蓝莓墨", hex: "#2E2933" },
-          { name: "熏衣草灰", hex: "#A19AB8" }, { name: "柠檬糖", hex: "#E5DC5C" }
-        ]
+      /* ======================================================================
+         Scene Presets (7-color painterly worlds)
+         ====================================================================== */
+      var SCENES = {
+        sunset: {
+          temp: "19°",
+          title: "夕阳波打ち際",
+          meta: "湿画法厚涂 · 晚霞反光\n移动鼠标用刮刀推开卡片上的厚涂颜料",
+          badge: "SUNSET · 7色",
+          /* Background layers top->bottom: sky, mist, warm cloud, sea, shore, spark */
+          sky: "#4996CA",
+          mist: "#7B97AD",
+          butter: "#F5D491",
+          coral: "#FEA182",
+          sea: "#607C80",
+          ink: "#2D2D2B",
+          spark: "#D8DF2F",
+          /* Card frosted gouache base RGB */
+          coat: [248, 240, 226],
+          coatAlpha: 205,
+          dabs: [
+            { name: "空色", hex: "#4996CA", rgb: [73, 150, 202] },
+            { name: "淡い黄色", hex: "#F5D491", rgb: [245, 212, 145] },
+            { name: "珊瑚橘", hex: "#FEA182", rgb: [254, 161, 130] },
+            { name: "墨色", hex: "#2D2D2B", rgb: [45, 45, 43] }
+          ]
+        },
+        matcha: {
+          temp: "22°",
+          title: "抹茶と白桃の丘",
+          meta: "春日水粉厚涂 · 柔雾山坡\n滑过卡片推开奶油薄雾，或蘸蜜桃色叠涂",
+          badge: "MATCHA · 6色",
+          sky: "#98BFA8",
+          mist: "#C8DEC9",
+          butter: "#F5DF99",
+          coral: "#F4A990",
+          sea: "#6D9B6A",
+          ink: "#3B3530",
+          spark: "#D8E565",
+          coat: [245, 247, 236],
+          coatAlpha: 208,
+          dabs: [
+            { name: "宇治抹茶", hex: "#7EB07A", rgb: [126, 176, 122] },
+            { name: "鸡蛋布丁", hex: "#F5DF99", rgb: [245, 223, 153] },
+            { name: "白桃奶霜", hex: "#F4A990", rgb: [244, 169, 144] },
+            { name: "焙茶墨", hex: "#3B3530", rgb: [59, 53, 48] }
+          ]
+        },
+        lily: {
+          temp: "17°",
+          title: "睡蓮と朝霧の池",
+          meta: "莫奈湿画法 · 青瓷水面\n在卡片上轻刮开晨雾，露出倒映的荷花粉",
+          badge: "LILY · 6色",
+          sky: "#5B9AA0",
+          mist: "#8EB2B5",
+          butter: "#F2DF8D",
+          coral: "#E8A5B0",
+          sea: "#436B6E",
+          ink: "#263331",
+          spark: "#CFE368",
+          coat: [236, 244, 243],
+          coatAlpha: 206,
+          dabs: [
+            { name: "睡莲青瓷", hex: "#5B9AA0", rgb: [91, 154, 160] },
+            { name: "鹅黄花蕊", hex: "#F2DF8D", rgb: [242, 223, 141] },
+            { name: "荷花粉", hex: "#E8A5B0", rgb: [232, 165, 176] },
+            { name: "墨松绿", hex: "#263331", rgb: [38, 51, 49] }
+          ]
+        }
       };
 
-      /* 1. Zig-Zag Brush-Fill Squares */
-      document.querySelectorAll(".brushfill-tile").forEach(function (tile) {
-        var sp = createSpring([1, 1], function (v) {
-          tile.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 340, c: 20 });
+      var currentSceneKey = "sunset";
+      var activeTool = "knife"; /* "knife" | dab index 0..3 */
+      var autoHeal = true;
 
-        var sub = tile.querySelector(".brushfill-sub");
-        tile.addEventListener("pointerdown", function () { sp.set([1.04, 0.94]); });
-        tile.addEventListener("pointerup", function () {
-          sp.impulse([-0.5, 0.7]);
-          sp.set([1, 1]);
-        });
-        tile.addEventListener("pointerleave", function () { sp.set([1, 1]); });
-        tile.addEventListener("click", function () {
-          var painted = tile.classList.toggle("is-painted");
-          sub.textContent = painted ? "已刷满 · 点此擦除" : "点一下刷满方块";
-        });
-      });
+      /* ======================================================================
+         1. FULL-VIEWPORT PAINTERLY BRUSHSTROKE BACKGROUND CANVAS
+         Paints the scene in live sweeping gouache strokes + lets user paint!
+         ====================================================================== */
+      var bgCanvas = document.getElementById("bgCanvas");
+      var bgCtx = bgCanvas.getContext("2d");
+      var bgW = 0, bgH = 0;
+      var bgStrokesQueue = [];
+      var bgAnimRaf = 0;
 
-      /* 2-1. Gouache Peek Pagination */
-      (function () {
-        var btns = Array.prototype.slice.call(document.querySelectorAll("#gpPager .gp-page-btn"));
-        var springs = btns.map(function (btn, idx) {
-          var initY = idx === 0 ? 2 : 16;
-          return createSpring([initY, 1], function (v) {
-            btn.style.transform = "translateY(" + v[0].toFixed(2) + "px) scaleY(" + v[1].toFixed(4) + ")";
-          }, { k: 380, c: 20 });
-        });
-
-        function selectPage(activeIdx) {
-          btns.forEach(function (b, i) {
-            var active = i === activeIdx;
-            b.classList.toggle("is-active", active);
-            springs[i].set([active ? 2 : 16, 1]);
-            if (active) springs[i].impulse([-90, 1.4]);
-          });
-        }
-        btns.forEach(function (btn, i) {
-          btn.addEventListener("click", function () { selectPage(i); });
-        });
-        selectPage(0);
-      })();
-
-      /* 2-2. Coupled Step Nav */
-      (function () {
-        var btns = Array.prototype.slice.call(document.querySelectorAll("#gpStepNav .gp-step-btn"));
-        var readout = document.getElementById("gpStepReadout");
-        var page = 1;
-        var sps = btns.map(function (btn) {
-          var svg = btn.querySelector("svg");
-          return createSpring([0, 0], function (v) {
-            btn.style.transform = "translateX(" + v[0].toFixed(2) + "px)";
-            svg.style.transform = "translateX(" + v[1].toFixed(2) + "px)";
-          }, { k: 420, c: 22 });
-        });
-
-        btns.forEach(function (btn, idx) {
-          btn.addEventListener("click", function () {
-            var dir = Number(btn.dataset.dir);
-            page = Math.max(1, Math.min(9, page + dir));
-            readout.textContent = "第 " + page + " 页";
-            btn.classList.add("is-flash");
-            setTimeout(function () { btn.classList.remove("is-flash"); }, 220);
-
-            /* Coupled impulse: clicked button recoils, neighbor gets nudged */
-            sps[idx].impulse([dir * 160, dir * 240]);
-            sps[1 - idx].impulse([dir * 95, dir * 70]);
-          });
-        });
-      })();
-
-      /* 2-3. Dual Oil-Pastel Smear Switches */
-      document.querySelectorAll("[data-smear-switch]").forEach(function (sw) {
-        var knob = sw.querySelector(".g-smear-knob");
-        var trail = sw.querySelector(".g-smear-trail");
-        var checked = sw.getAttribute("aria-checked") === "true";
-        var sp = createSpring([checked ? 1 : 0], function (v, u) {
-          var x = v[0] * 32;
-          var stretch = Math.min(0.26, Math.abs(u[0]) * 0.045);
-          knob.style.transform = "translateX(" + x.toFixed(2) + "px) scaleX(" + (1 + stretch).toFixed(4) + ") scaleY(" + (1 - stretch * 0.5).toFixed(4) + ")";
-          trail.style.transform = "scaleX(" + Math.max(0, Math.min(1, v[0])).toFixed(4) + ")";
-        }, { k: 340, c: 20 });
-
-        sw.addEventListener("click", function () {
-          checked = !checked;
-          sw.setAttribute("aria-checked", checked ? "true" : "false");
-          sp.set([checked ? 1 : 0]);
-        });
-      });
-
-      /* 2-4. Plus / Minus Morph Mechanism */
-      document.querySelectorAll("[data-pm-btn]").forEach(function (btn) {
-        var bars = btn.querySelectorAll(".gp-pm-bar");
-        var open = btn.getAttribute("aria-expanded") === "true";
-        var sp = createSpring([open ? 1 : 0, 1], function (v) {
-          var p = v[0];
-          btn.style.transform = "rotate(" + (p * 90).toFixed(2) + "deg) scale(" + v[1].toFixed(4) + ")";
-          bars[0].style.transform = "rotate(" + (-p * 90).toFixed(2) + "deg)";
-          bars[1].style.transform = "rotate(" + (90 - p * 180).toFixed(2) + "deg) scaleX(" + Math.max(0, 1 - p * 1.15).toFixed(3) + ")";
-          bars[1].style.opacity = String(Math.max(0, 1 - p * 1.3));
-        }, { k: 360, c: 22 });
-
-        btn.addEventListener("click", function () {
-          open = !open;
-          btn.setAttribute("aria-expanded", open ? "true" : "false");
-          sp.impulse([0, -1.6]);
-          sp.set([open ? 1 : 0, 1]);
-        });
-      });
-
-      /* 2-5. Paint-Roller Morph Search */
-      (function () {
-        var box = document.getElementById("gpSearch");
-        var trigger = document.getElementById("gpSearchTrigger");
-        var input = document.getElementById("gpSearchInput");
-        var clearBtn = document.getElementById("gpSearchClear");
-        var isOpen = false;
-        var sp = createSpring([46], function (v) {
-          box.style.width = Math.max(46, v[0]).toFixed(1) + "px";
-        }, { k: 320, c: 23 });
-
-        function setOpen(next) {
-          isOpen = next;
-          box.classList.toggle("is-open", isOpen);
-          sp.set([isOpen ? 236 : 46]);
-          if (isOpen) setTimeout(function () { input.focus(); }, 120);
-          else { input.value = ""; input.blur(); }
-        }
-        trigger.addEventListener("click", function () { setOpen(!isOpen); });
-        clearBtn.addEventListener("click", function () { setOpen(false); });
-      })();
-
-      /* 2-6. Gouache Stamp Wheel Counter */
-      (function () {
-        var stamp = document.getElementById("gpCntStamp");
-        var numEl = document.getElementById("gpCntNum");
-        var count = 7;
-        var spStamp = createSpring([1, 1, 0], function (v) {
-          stamp.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-          numEl.style.transform = "translateY(" + v[2].toFixed(2) + "px)";
-        }, { k: 420, c: 21 });
-
-        document.querySelectorAll("#gpCounter .gp-cnt-btn").forEach(function (btn) {
-          var spBtn = createSpring([1, 1], function (v) {
-            btn.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-          }, { k: 380, c: 18 });
-
-          btn.addEventListener("pointerdown", function () { spBtn.set([1.14, 0.86]); });
-          btn.addEventListener("pointerup", function () { spBtn.set([1, 1]); });
-          btn.addEventListener("pointerleave", function () { spBtn.set([1, 1]); });
-
-          btn.addEventListener("click", function () {
-            var dir = Number(btn.dataset.dir);
-            count = Math.max(0, Math.min(99, count + dir));
-            numEl.textContent = String(count);
-            spStamp.set([1, 1, dir * 16], true);
-            spStamp.impulse([1.3, -1.1, 0]);
-            spStamp.set([1, 1, 0]);
-          });
-        });
-      })();
-
-      /* 3. Enhanced 4 POINT Paint-Dab Buttons (Pointer Tilt + Paint Droplets) */
-      function spawnDrops(btn, color) {
-        var angles = [-135, -45, 35, 145];
-        angles.forEach(function (deg) {
-          var d = document.createElement("span");
-          d.className = "paint-drop";
-          var rad = (deg + (Math.random() * 24 - 12)) * Math.PI / 180;
-          var dist = 42 + Math.random() * 18;
-          d.style.background = color;
-          d.style.setProperty("--dx", (Math.cos(rad) * dist).toFixed(1) + "px");
-          d.style.setProperty("--dy", (Math.sin(rad) * dist).toFixed(1) + "px");
-          btn.appendChild(d);
-          setTimeout(function () { d.remove(); }, 480);
-        });
+      function resizeBg() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        bgW = window.innerWidth;
+        bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr);
+        bgCanvas.height = Math.floor(bgH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        paintSceneBackground(currentSceneKey, true);
       }
 
-      document.querySelectorAll(".dab-blob-btn").forEach(function (btn) {
-        var sp = createSpring([1, 1, 0, 0], function (v) {
-          btn.style.transform =
-            "translateY(" + v[2].toFixed(2) + "px) rotate(" + v[3].toFixed(2) + "deg) " +
-            "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 340, c: 17 });
+      /* Draw a realistic multi-bristle flat gouache stroke from (x0,y0) to (x1,y1) */
+      function drawBristleStroke(ctx, x0, y0, x1, y1, width, color, alpha) {
+        var dx = x1 - x0, dy = y1 - y0;
+        var len = Math.hypot(dx, dy) || 1;
+        var nx = -dy / len, ny = dx / len;
+        var bristles = Math.max(7, Math.min(18, Math.floor(width / 3.5)));
 
-        var count = 0;
-        var badge = btn.querySelector(".dab-count");
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = color;
+        for (var i = 0; i < bristles; i++) {
+          var t = (i / (bristles - 1)) - 0.5;
+          var offset = t * width;
+          var jitter = (Math.random() - 0.5) * (width * 0.14);
+          ctx.globalAlpha = alpha * (0.45 + Math.random() * 0.55);
+          ctx.lineWidth = (width / bristles) * (1.2 + Math.random() * 0.8);
+          ctx.beginPath();
+          ctx.moveTo(x0 + nx * (offset + jitter), y0 + ny * (offset + jitter));
+          var mx = (x0 + x1) * 0.5 + nx * (offset + (Math.random() - 0.5) * 6);
+          var my = (y0 + y1) * 0.5 + ny * (offset + (Math.random() - 0.5) * 6);
+          ctx.quadraticCurveTo(mx, my, x1 + nx * (offset + jitter), y1 + ny * (offset + jitter));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
-        btn.addEventListener("pointerenter", function () { sp.set([1.04, 1.04, -2, 0]); });
-        btn.addEventListener("pointerleave", function () { sp.set([1, 1, 0, 0]); });
-        btn.addEventListener("pointerdown", function (e) {
-          var rect = btn.getBoundingClientRect();
-          var nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          sp.set([1.14, 0.84, 3, nx * 8]);
-        });
-        btn.addEventListener("pointerup", function () {
-          sp.impulse([-0.8, 1.1, -16, 0]);
-          sp.set([1.03, 1.03, -1, 0]);
-        });
-        btn.addEventListener("click", function () {
-          count += 1;
-          badge.textContent = String(count);
-          btn.classList.add("has-count");
-          var color = getComputedStyle(btn).getPropertyValue("--dab-base").trim();
-          spawnDrops(btn, color);
-        });
-      });
+      function buildSceneStrokes(sc) {
+        var list = [];
+        var horizon = bgH * 0.56;
+        /* Base atmospheric gradient fill first */
+        list.push({ type: "base", sc: sc });
 
-      /* 4. Flat-Brush Buttons + Hold-to-Paint + Wash Tabs + Brush Slider */
-      document.querySelectorAll(".dab-stroke-btn").forEach(function (btn) {
-        var sp = createSpring([1, 1, 0], function (v) {
-          btn.style.transform = "translateY(" + v[2].toFixed(2) + "px) scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 340, c: 18 });
-        btn.addEventListener("pointerenter", function () { sp.set([1.03, 1.03, -2]); });
-        btn.addEventListener("pointerleave", function () { sp.set([1, 1, 0]); });
-        btn.addEventListener("pointerdown", function () { sp.set([1.07, 0.91, 2]); });
-        btn.addEventListener("pointerup", function () { sp.impulse([-0.5, 0.8, -10]); sp.set([1.02, 1.02, -1]); });
-      });
+        /* Upper sky sweeping strokes */
+        for (var i = 0; i < 24; i++) {
+          var y = Math.random() * horizon * 0.78;
+          var x = Math.random() * bgW;
+          var w = 160 + Math.random() * 260;
+          var tilt = -18 + Math.random() * 26;
+          var col = Math.random() < 0.62 ? sc.sky : sc.mist;
+          list.push({ x0: x - w * 0.5, y0: y - tilt, x1: x + w * 0.5, y1: y + tilt, lw: 34 + Math.random() * 34, col: col, a: 0.42 });
+        }
 
-      (function () {
-        var btn = document.getElementById("dabHoldBtn");
-        var paint = document.getElementById("dabHoldPaint");
-        var label = document.getElementById("dabHoldLabel");
-        var holding = false, done = false, progress = 0, raf = 0, last = 0;
-        var sp = createSpring([1, 1], function (v) {
-          btn.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 320, c: 18 });
+        /* Glowing sunset clouds (butter + coral) around the center-horizon */
+        for (var c = 0; c < 22; c++) {
+          var cx = bgW * (0.12 + Math.random() * 0.76);
+          var cy = horizon * (0.42 + Math.random() * 0.54);
+          var cw = 110 + Math.random() * 220;
+          var ct = -16 + Math.random() * 14;
+          var ccol = Math.random() < 0.54 ? sc.butter : sc.coral;
+          list.push({ x0: cx - cw * 0.5, y0: cy - ct, x1: cx + cw * 0.5, y1: cy + ct, lw: 22 + Math.random() * 26, col: ccol, a: 0.52 });
+        }
 
-        function tick(now) {
-          var dt = Math.min((now - last) / 1000 || 0.016, 0.05);
-          last = now;
-          if (holding && !done) {
-            progress = Math.min(1, progress + dt / 0.8);
-            paint.style.transform = "scaleX(" + progress.toFixed(4) + ")";
-            if (progress >= 1) {
-              done = true; holding = false;
-              btn.classList.add("is-done"); label.textContent = "已涂满确认 ✓";
-              sp.impulse([1.5, -1.1]); sp.set([1, 1]);
-              setTimeout(function () {
-                done = false; progress = 0;
-                btn.classList.remove("is-done");
-                paint.style.transform = "scaleX(0)";
-                label.textContent = "按住 0.8s 涂满确认";
-              }, 1600);
-              return;
-            }
-            raf = requestAnimationFrame(tick);
-          } else if (!holding && !done && progress > 0) {
-            progress = Math.max(0, progress - dt * 2.6);
-            paint.style.transform = "scaleX(" + progress.toFixed(4) + ")";
-            if (progress > 0) raf = requestAnimationFrame(tick);
+        /* Water / sea horizontal strokes */
+        for (var s = 0; s < 26; s++) {
+          var sy = horizon + Math.random() * (bgH - horizon);
+          var sx = Math.random() * bgW;
+          var sw = 180 + Math.random() * 320;
+          var scol = Math.random() < 0.65 ? sc.sea : sc.mist;
+          list.push({ x0: sx - sw * 0.5, y0: sy, x1: sx + sw * 0.5, y1: sy + (Math.random() - 0.5) * 10, lw: 24 + Math.random() * 28, col: scol, a: 0.46 });
+        }
+
+        /* Vertical warm reflections dancing on water */
+        for (var r = 0; r < 18; r++) {
+          var ry = horizon + 16 + Math.random() * (bgH - horizon - 30);
+          var rx = bgW * (0.28 + Math.random() * 0.44);
+          var rw = 50 + Math.random() * 110;
+          var rcol = Math.random() < 0.52 ? sc.coral : sc.butter;
+          list.push({ x0: rx - rw * 0.5, y0: ry, x1: rx + rw * 0.5, y1: ry, lw: 10 + Math.random() * 14, col: rcol, a: 0.55 });
+        }
+
+        /* Foreground diagonal charcoal wave band + chartreuse spark */
+        for (var wv = 0; wv < 9; wv++) {
+          var wy = bgH * (0.76 + wv * 0.028);
+          list.push({ x0: -40, y0: wy + 34, x1: bgW + 40, y1: wy - 44, lw: 24 + Math.random() * 16, col: sc.ink, a: 0.55 });
+        }
+        for (var sp = 0; sp < 6; sp++) {
+          var py = bgH * (0.74 + Math.random() * 0.14);
+          var px = bgW * (0.1 + Math.random() * 0.7);
+          list.push({ x0: px, y0: py + 6, x1: px + 90 + Math.random() * 120, y1: py - 8, lw: 7, col: sc.spark, a: 0.72 });
+        }
+
+        return list;
+      }
+
+      function paintSceneBackground(key, instant) {
+        var sc = SCENES[key];
+        cancelAnimationFrame(bgAnimRaf);
+        bgStrokesQueue = buildSceneStrokes(sc);
+
+        function applyBase(s) {
+          var g = bgCtx.createLinearGradient(0, 0, 0, bgH);
+          g.addColorStop(0, s.sky);
+          g.addColorStop(0.42, s.mist);
+          g.addColorStop(0.56, s.butter);
+          g.addColorStop(0.72, s.sea);
+          g.addColorStop(1, s.ink);
+          bgCtx.fillStyle = g;
+          bgCtx.fillRect(0, 0, bgW, bgH);
+        }
+
+        if (instant) {
+          bgStrokesQueue.forEach(function (st) {
+            if (st.type === "base") applyBase(st.sc);
+            else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a);
+          });
+          bgStrokesQueue = [];
+          return;
+        }
+
+        /* Animated live brush-repaint sweep across the whole viewport! */
+        function step() {
+          for (var k = 0; k < 4 && bgStrokesQueue.length; k++) {
+            var st = bgStrokesQueue.shift();
+            if (st.type === "base") applyBase(st.sc);
+            else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a);
+          }
+          if (bgStrokesQueue.length) {
+            bgAnimRaf = requestAnimationFrame(step);
           }
         }
-        function start() { if (done) return; holding = true; label.textContent = "蘸墨涂抹中…"; sp.set([1.04, 0.94]); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-        function end()   { if (!holding) return; holding = false; if (!done) label.textContent = "按住 0.8s 涂满确认"; sp.set([1, 1]); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-        btn.addEventListener("pointerdown", start);
-        btn.addEventListener("pointerup", end);
-        btn.addEventListener("pointerleave", end);
-        btn.addEventListener("pointercancel", end);
-      })();
-
-      (function () {
-        var wrap = document.getElementById("gWashSeg");
-        var glider = document.getElementById("gWashGlider");
-        var btns = Array.prototype.slice.call(wrap.querySelectorAll(".g-wash-btn"));
-        var sp = createSpring([0, 60], function (v, u) {
-          var stretch = Math.min(0.2, Math.abs(u[0]) / 2400);
-          glider.style.width = v[1].toFixed(2) + "px";
-          glider.style.transform = "translateX(" + v[0].toFixed(2) + "px) scaleX(" + (1 + stretch).toFixed(4) + ") scaleY(" + (1 - stretch * 0.45).toFixed(4) + ")";
-        }, { k: 340, c: 22 });
-
-        function moveTo(btn, instant) {
-          btns.forEach(function (b) {
-            var a = b === btn;
-            b.classList.toggle("is-active", a);
-            b.setAttribute("aria-selected", a ? "true" : "false");
-          });
-          sp.set([btn.offsetLeft, btn.offsetWidth], instant);
-        }
-        btns.forEach(function (btn) { btn.addEventListener("click", function () { moveTo(btn, false); }); });
-        requestAnimationFrame(function () { moveTo(btns[0], true); });
-      })();
-
-      (function () {
-        var slider = document.getElementById("gBrushSlider");
-        var rail = slider.querySelector(".g-brush-rail");
-        var fill = document.getElementById("gBrushFill");
-        var thumb = document.getElementById("gBrushThumb");
-        var readout = document.getElementById("gBrushReadout");
-        var val = 64, dragging = false;
-        var sp = createSpring([64, 0, 1], function (v) {
-          var pct = Math.max(0, Math.min(100, v[0]));
-          fill.style.width = pct.toFixed(2) + "%";
-          thumb.style.left = pct.toFixed(2) + "%";
-          thumb.style.transform = "scale(" + v[2].toFixed(3) + ")";
-          rail.style.transform = "translateX(" + v[1].toFixed(2) + "px) scaleX(" + (1 + Math.abs(v[1]) * 0.008).toFixed(4) + ")";
-        }, { k: 360, c: 22 });
-
-        function update(cx) {
-          var r = rail.getBoundingClientRect();
-          var raw = (cx - r.left) / r.width;
-          var clamped = Math.max(0, Math.min(1, raw));
-          var over = raw < 0 ? raw * 18 : raw > 1 ? (raw - 1) * 18 : 0;
-          val = Math.round(clamped * 100);
-          readout.textContent = "水粉笔道滑块 · 颜料浓度 " + val + "%";
-          sp.set([val, over, dragging ? 1.16 : 1]);
-        }
-        slider.addEventListener("pointerdown", function (e) { dragging = true; slider.setPointerCapture(e.pointerId); update(e.clientX); });
-        slider.addEventListener("pointermove", function (e) { if (dragging) update(e.clientX); });
-        slider.addEventListener("pointerup", function () { dragging = false; sp.set([val, 0, 1]); });
-        slider.addEventListener("pointercancel", function () { dragging = false; sp.set([val, 0, 1]); });
-      })();
-
-      /* 5. Palette Switcher + Swatch Copy */
-      var chipsRow = document.getElementById("paletteChipsRow");
-      function renderSwatches(key) {
-        document.documentElement.dataset.palette = key;
-        var list = PALETTE_SWATCHES[key] || PALETTE_SWATCHES.sunset;
-        chipsRow.innerHTML = "";
-        list.forEach(function (sw) {
-          var card = document.createElement("button");
-          card.type = "button";
-          card.className = "swatch-card";
-          card.innerHTML =
-            '<span class="swatch-blob" style="background:' + sw.hex + '"></span>' +
-            '<span class="swatch-meta"><span class="swatch-name">' + sw.name + '</span><span class="swatch-hex">' + sw.hex + '</span></span>';
-          card.addEventListener("click", function () {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(sw.hex).catch(function () {});
-            }
-            var hexEl = card.querySelector(".swatch-hex");
-            var old = hexEl.textContent;
-            hexEl.textContent = "已复制 ✓";
-            setTimeout(function () { hexEl.textContent = old; }, 1000);
-          });
-          chipsRow.appendChild(card);
-        });
+        bgAnimRaf = requestAnimationFrame(step);
       }
 
-      document.querySelectorAll("[data-pick-palette]").forEach(function (btn) {
+      /* Let user paint directly on the viewport background by dragging! */
+      var bgDrawing = false, bgLastX = 0, bgLastY = 0;
+      bgCanvas.addEventListener("pointerdown", function (e) {
+        bgDrawing = true;
+        bgLastX = e.clientX;
+        bgLastY = e.clientY;
+        bgCanvas.setPointerCapture(e.pointerId);
+      });
+      bgCanvas.addEventListener("pointermove", function (e) {
+        if (!bgDrawing) return;
+        var sc = SCENES[currentSceneKey];
+        var color = activeTool === "knife" ? sc.butter : sc.dabs[activeTool].hex;
+        drawBristleStroke(bgCtx, bgLastX, bgLastY, e.clientX, e.clientY, 28, color, 0.72);
+        bgLastX = e.clientX;
+        bgLastY = e.clientY;
+      });
+      bgCanvas.addEventListener("pointerup", function () { bgDrawing = false; });
+      bgCanvas.addEventListener("pointercancel", function () { bgDrawing = false; });
+
+      /* ======================================================================
+         2. REAL-TIME 3D-LIT HEIGHT-FIELD IMPASTO PAINT SIMULATION ON THE CARD
+         Moving cursor physically plows thick paint into 3D-lit ridges!
+         ====================================================================== */
+      var cardEl = document.getElementById("impastoCard");
+      var impCanvas = document.getElementById("impastoCanvas");
+      var impCtx = impCanvas.getContext("2d");
+      var cursorEl = document.getElementById("brushCursor");
+
+      var GW = 152, GH = 198;
+      var N = GW * GH;
+      var heightField = new Float32Array(N);
+      var baseGrain = new Float32Array(N);
+      var tintR = new Float32Array(N);
+      var tintG = new Float32Array(N);
+      var tintB = new Float32Array(N);
+      var tintMix = new Float32Array(N);
+
+      var offCanvas = document.createElement("canvas");
+      offCanvas.width = GW;
+      offCanvas.height = GH;
+      var offCtx = offCanvas.getContext("2d");
+      var imgData = offCtx.createImageData(GW, GH);
+      var pixels = imgData.data;
+
+      var simDirty = true;
+      var simRaf = 0;
+
+      /* Seed subtle painterly vertical brush texture & paper fiber into the coat */
+      function initImpastoField() {
+        var sc = SCENES[currentSceneKey];
+        for (var y = 0; y < GH; y++) {
+          for (var x = 0; x < GW; x++) {
+            var idx = y * GW + x;
+            /* Organic gouache coat: thicker near top/edges like frost, subtle bristle ridges */
+            var bristle = Math.sin(x * 0.42 + Math.sin(y * 0.06) * 1.8) * 0.07
+                        + Math.sin(y * 0.25 + x * 0.12) * 0.04;
+            var grain = (Math.random() - 0.5) * 0.05;
+            baseGrain[idx] = bristle + grain;
+
+            /* Slightly clearer window near the bottom curve, thicker creamy gouache at top & borders */
+            var nx = (x / GW) * 2 - 1;
+            var ny = (y / GH) * 2 - 1;
+            var edgeBoost = Math.min(0.28, (nx * nx + ny * ny) * 0.18);
+            heightField[idx] = 0.88 + edgeBoost + baseGrain[idx];
+
+            tintR[idx] = sc.coat[0];
+            tintG[idx] = sc.coat[1];
+            tintB[idx] = sc.coat[2];
+            tintMix[idx] = 0;
+          }
+        }
+        simDirty = true;
+        wakeSim();
+      }
+
+      /* Apply palette-knife scrape OR wet pigment smear at normalized card coords (u, v) */
+      function applyBrushAt(u, v, du, dv) {
+        var cx = u * GW;
+        var cy = v * GH;
+        var radius = activeTool === "knife" ? 19 : 16;
+        var outerR = radius * 1.48;
+        var r2 = radius * radius;
+        var or2 = outerR * outerR;
+        var x0 = Math.max(1, Math.floor(cx - outerR));
+        var x1 = Math.min(GW - 2, Math.ceil(cx + outerR));
+        var y0 = Math.max(1, Math.floor(cy - outerR));
+        var y1 = Math.min(GH - 2, Math.ceil(cy + outerR));
+        var sc = SCENES[currentSceneKey];
+        var dabRgb = activeTool === "knife" ? null : sc.dabs[activeTool].rgb;
+
+        for (var y = y0; y <= y1; y++) {
+          var dy = y - cy;
+          for (var x = x0; x <= x1; x++) {
+            var dx = x - cx;
+            var d2 = dx * dx + dy * dy;
+            if (d2 > or2) continue;
+
+            var idx = y * GW + x;
+            if (activeTool === "knife") {
+              if (d2 < r2) {
+                /* Scrape clear inside the knife path */
+                var falloff = 1 - Math.sqrt(d2) / radius;
+                heightField[idx] = Math.max(0, heightField[idx] - falloff * 0.44);
+                tintMix[idx] *= 0.88;
+              } else {
+                /* Push displaced paint outward into a thick 3D impasto ridge! */
+                var ringT = 1 - Math.abs((Math.sqrt(d2) - radius * 1.15) / (radius * 0.35));
+                if (ringT > 0) {
+                  heightField[idx] = Math.min(2.15, heightField[idx] + ringT * 0.16);
+                }
+              }
+            } else {
+              /* Wet-on-wet pigment dabbing: build up thick colored gouache & swirl */
+              var dist = Math.sqrt(d2);
+              if (dist < radius) {
+                var w = (1 - dist / radius);
+                var bristleMod = 0.72 + 0.28 * Math.sin((x * 0.6 + y * 0.35));
+                heightField[idx] = Math.min(2.2, heightField[idx] + w * 0.24 * bristleMod);
+                var mixAmt = Math.min(1, w * 0.48);
+                tintR[idx] = tintR[idx] * (1 - mixAmt) + dabRgb[0] * mixAmt;
+                tintG[idx] = tintG[idx] * (1 - mixAmt) + dabRgb[1] * mixAmt;
+                tintB[idx] = tintB[idx] * (1 - mixAmt) + dabRgb[2] * mixAmt;
+                tintMix[idx] = Math.min(1, tintMix[idx] + mixAmt * 0.85);
+              }
+            }
+          }
+        }
+        simDirty = true;
+        wakeSim();
+      }
+
+      /* Render the height-field with real 2D normal-mapped 3D impasto lighting! */
+      function renderImpasto() {
+        var sc = SCENES[currentSceneKey];
+        var baseR = sc.coat[0], baseG = sc.coat[1], baseB = sc.coat[2];
+        var baseA = sc.coatAlpha;
+        var stillHealing = false;
+
+        for (var y = 1; y < GH - 1; y++) {
+          var row = y * GW;
+          for (var x = 1; x < GW - 1; x++) {
+            var i = row + x;
+            var h = heightField[i];
+
+            /* Gentle organic healing back to creamy coat when autoHeal is enabled */
+            if (autoHeal) {
+              var targetH = 0.92 + baseGrain[i];
+              var diff = targetH - h;
+              if (Math.abs(diff) > 0.008) {
+                h += diff * 0.009;
+                heightField[i] = h;
+                stillHealing = true;
+              }
+              if (tintMix[i] > 0.005) {
+                tintMix[i] *= 0.992;
+                stillHealing = true;
+              }
+            }
+
+            var p = i * 4;
+            if (h <= 0.04) {
+              pixels[p + 3] = 0;
+              continue;
+            }
+
+            /* Normal gradient from neighbors for 3D impasto ridge highlights & shadows */
+            var dhx = (heightField[i + 1] - heightField[i - 1]);
+            var dhy = (heightField[i + GW] - heightField[i - GW]);
+            /* Top-left studio light (-0.75, -0.75) */
+            var light = (-dhx * 0.78 - dhy * 0.78) * 95;
+            /* Extra specular sheen on thick piled-up ridges (h > 1.15) */
+            var ridgeSpec = h > 1.12 ? (h - 1.12) * 32 : 0;
+
+            var m = tintMix[i];
+            var r = baseR * (1 - m) + tintR[i] * m + light + ridgeSpec;
+            var g = baseG * (1 - m) + tintG[i] * m + light + ridgeSpec;
+            var b = baseB * (1 - m) + tintB[i] * m + light + ridgeSpec;
+
+            /* Smooth alpha curve so scraped openings look crisp & wet-edged */
+            var alphaNorm = Math.min(1, Math.max(0, (h - 0.04) / 0.82));
+            var a = Math.min(248, alphaNorm * (baseA + m * 42 + (h > 1.1 ? 35 : 0)));
+
+            pixels[p]     = r < 0 ? 0 : r > 255 ? 255 : r;
+            pixels[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+            pixels[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+            pixels[p + 3] = a;
+          }
+        }
+
+        offCtx.putImageData(imgData, 0, 0);
+        impCtx.clearRect(0, 0, impCanvas.width, impCanvas.height);
+        impCtx.imageSmoothingEnabled = true;
+        impCtx.drawImage(offCanvas, 0, 0, impCanvas.width, impCanvas.height);
+
+        simDirty = stillHealing;
+      }
+
+      function simLoop() {
+        simRaf = 0;
+        if (!simDirty) return;
+        renderImpasto();
+        if (simDirty) {
+          simRaf = requestAnimationFrame(simLoop);
+        }
+      }
+      function wakeSim() {
+        if (!simRaf) simRaf = requestAnimationFrame(simLoop);
+      }
+
+      function resizeCardCanvas() {
+        var rect = cardEl.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        impCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        impCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        simDirty = true;
+        wakeSim();
+      }
+
+      /* Pointer interaction on the card (hover directly scrapes like Scrolltide's frost!) */
+      var lastU = -1, lastV = -1;
+      cardEl.addEventListener("pointerenter", function (e) {
+        cursorEl.classList.add("is-visible");
+        var rect = cardEl.getBoundingClientRect();
+        lastU = (e.clientX - rect.left) / rect.width;
+        lastV = (e.clientY - rect.top) / rect.height;
+      });
+      cardEl.addEventListener("pointerleave", function () {
+        cursorEl.classList.remove("is-visible");
+        lastU = -1; lastV = -1;
+      });
+      cardEl.addEventListener("pointermove", function (e) {
+        cursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
+        var rect = cardEl.getBoundingClientRect();
+        var u = (e.clientX - rect.left) / rect.width;
+        var v = (e.clientY - rect.top) / rect.height;
+
+        if (lastU >= 0) {
+          var steps = Math.max(1, Math.ceil(Math.hypot((u - lastU) * GW, (v - lastV) * GH) / 4));
+          for (var s = 1; s <= steps; s++) {
+            var t = s / steps;
+            applyBrushAt(lastU + (u - lastU) * t, lastV + (v - lastV) * t, u - lastU, v - lastV);
+          }
+        } else {
+          applyBrushAt(u, v, 0, 0);
+        }
+        lastU = u; lastV = v;
+      });
+
+      /* ======================================================================
+         3. REAL CANVAS BRISTLE-RENDERED PAINT DAB BUTTONS (Bottom Dock)
+         ====================================================================== */
+      function drawGouacheDabButton(canvas, rgb, seed) {
+        var ctx = canvas.getContext("2d");
+        var w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        var r = rgb[0], g = rgb[1], b = rgb[2];
+        /* Draw 16 overlapping vertical flat-brush bristles forming a plump square-ish dab */
+        var cx = w * 0.5, cy = h * 0.5;
+        ctx.lineCap = "round";
+
+        for (var i = 0; i < 16; i++) {
+          var t = (i / 15) - 0.5;
+          var x = cx + t * 44;
+          var topY = cy - 26 + Math.sin(i * 1.3 + seed) * 4.5 + Math.abs(t) * 6;
+          var botY = cy + 26 + Math.cos(i * 1.1 + seed) * 4.5 - Math.abs(t) * 5;
+          var shade = Math.sin(i * 1.7 + seed) * 14 + (t < 0 ? 10 : -8);
+          var cr = Math.max(0, Math.min(255, Math.round(r + shade)));
+          var cg = Math.max(0, Math.min(255, Math.round(g + shade)));
+          var cb = Math.max(0, Math.min(255, Math.round(b + shade)));
+
+          ctx.strokeStyle = "rgb(" + cr + "," + cg + "," + cb + ")";
+          ctx.lineWidth = 10 + (i % 3) * 2.5;
+          ctx.beginPath();
+          ctx.moveTo(x, topY);
+          ctx.quadraticCurveTo(x + Math.sin(seed + i) * 3, cy, x - Math.cos(seed + i) * 2, botY);
+          ctx.stroke();
+        }
+
+        /* Soft top-left impasto highlight ridge */
+        var hi = ctx.createRadialGradient(cx - 12, cy - 14, 2, cx, cy, 34);
+        hi.addColorStop(0, "rgba(255,255,255,0.28)");
+        hi.addColorStop(0.6, "rgba(255,255,255,0)");
+        hi.addColorStop(1, "rgba(0,0,0,0.12)");
+        ctx.globalCompositeOperation = "source-atop";
+        ctx.fillStyle = hi;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      var dabBtns = Array.prototype.slice.call(document.querySelectorAll(".dab-btn"));
+      var btnKnife = document.getElementById("btnKnifeMode");
+      var pigmentLabel = document.getElementById("cardPigmentName");
+      var cardHint = document.getElementById("cardHint");
+
+      function updateToolUI() {
+        var sc = SCENES[currentSceneKey];
+        btnKnife.classList.toggle("is-active", activeTool === "knife");
+        dabBtns.forEach(function (b, i) {
+          b.classList.toggle("is-active", activeTool === i);
+        });
+        if (activeTool === "knife") {
+          cursorEl.style.background = "rgba(255, 255, 255, 0.25)";
+          pigmentLabel.textContent = "刮刀抹开";
+          cardHint.textContent = "滑动卡片推开厚涂颜料";
+        } else {
+          var dab = sc.dabs[activeTool];
+          cursorEl.style.background = dab.hex;
+          pigmentLabel.textContent = "蘸色 · " + dab.name;
+          cardHint.textContent = "正在用「" + dab.name + "」湿画叠涂";
+        }
+      }
+
+      dabBtns.forEach(function (btn, idx) {
+        var sp = createSpring([1, 1, 0], function (v) {
+          btn.style.transform = "translateY(" + v[2].toFixed(2) + "px) scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
+        }, { k: 350, c: 17 });
+
+        btn.addEventListener("pointerenter", function () { sp.set([1.08, 1.08, -3]); });
+        btn.addEventListener("pointerleave", function () { sp.set([1, 1, 0]); });
+        btn.addEventListener("pointerdown", function () { sp.set([1.15, 0.85, 2]); });
+        btn.addEventListener("pointerup", function () { sp.impulse([-0.6, 0.9, -12]); sp.set([1.05, 1.05, -2]); });
         btn.addEventListener("click", function () {
-          document.querySelectorAll("[data-pick-palette]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-          renderSwatches(btn.dataset.pickPalette);
+          activeTool = idx;
+          updateToolUI();
         });
       });
 
-      renderSwatches("sunset");
+      btnKnife.addEventListener("click", function () {
+        activeTool = "knife";
+        updateToolUI();
+      });
+
+      function applyScene(key, animateBg) {
+        currentSceneKey = key;
+        var sc = SCENES[key];
+        document.getElementById("cardTemp").textContent = sc.temp;
+        document.getElementById("cardTitle").textContent = sc.title;
+        document.getElementById("cardMeta").innerHTML = sc.meta.replace("\n", "<br>");
+        document.getElementById("cardBadge").textContent = sc.badge;
+
+        dabBtns.forEach(function (btn, i) {
+          drawGouacheDabButton(btn.querySelector("canvas"), sc.dabs[i].rgb, (i + 1) * 7.3);
+        });
+
+        paintSceneBackground(key, !animateBg);
+        initImpastoField();
+        updateToolUI();
+      }
+
+      document.querySelectorAll("[data-scene]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("[data-scene]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          applyScene(btn.dataset.scene, true);
+        });
+      });
+
+      var btnAutoHeal = document.getElementById("btnAutoHeal");
+      btnAutoHeal.addEventListener("click", function () {
+        autoHeal = !autoHeal;
+        btnAutoHeal.classList.toggle("is-on", autoHeal);
+        btnAutoHeal.textContent = autoHeal ? "自动回流: 开" : "自动回流: 关 (定画)";
+        if (autoHeal) { simDirty = true; wakeSim(); }
+      });
+
+      document.getElementById("btnRepaint").addEventListener("click", function () {
+        paintSceneBackground(currentSceneKey, false);
+        initImpastoField();
+      });
+
+      window.addEventListener("resize", function () {
+        resizeBg();
+        resizeCardCanvas();
+      });
+
+      resizeBg();
+      resizeCardCanvas();
+      applyScene("sunset", false);
     })();
   </script>
 </body>
