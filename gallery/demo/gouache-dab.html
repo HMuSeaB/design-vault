@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wet Impasto Atelier — 实时水粉物理材质 × 原创画室交互 | Design Vault</title>
+  <title>Wet Impasto Atelier — 拟真物理材质 × 弹性融合画室 | Design Vault</title>
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -12,7 +12,7 @@
       --ink: #2D2D2B;
       --ink-soft: rgba(45, 45, 43, 0.72);
       --ui-bg: rgba(253, 252, 249, 0.84);
-      --ui-border: rgba(255, 255, 255, 0.72);
+      --ui-border: rgba(255, 255, 255, 0.76);
       --active-pigment: #FEA182;
     }
 
@@ -45,12 +45,12 @@
     }
 
     /* ========================================================================
-       Top Floating HUD — Drag-to-Mix Theme Tab Bar (Original Mechanism C)
+       Top Floating HUD — Elastic Gooey Drag-to-Mix Theme Tabs
        ======================================================================== */
     .top-hud {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
       padding: 14px 20px 8px;
       display: flex;
       align-items: center;
@@ -85,11 +85,12 @@
     }
 
     .scene-switcher {
+      position: relative;
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       padding: 5px;
       border-radius: 999px;
       background: var(--ui-bg);
@@ -99,13 +100,27 @@
       box-shadow: 0 8px 26px rgba(24, 30, 38, 0.14);
     }
 
+    /* Continuous spring gliding pill behind active tab */
+    .scene-glider {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      background: #2D2D2B;
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform, width;
+    }
+
     .scene-btn {
       position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
-      border: 1.5px solid transparent;
+      padding: 6px 13px;
+      border: none;
       border-radius: 999px;
       background: transparent;
       color: var(--ink-soft);
@@ -114,50 +129,58 @@
       font-weight: 560;
       cursor: grab;
       touch-action: none;
-      transition: background-color 180ms ease, color 180ms ease, transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 180ms ease;
+      will-change: transform;
+      transition: color 180ms ease;
     }
     .scene-btn:active { cursor: grabbing; }
-    .scene-btn:hover { color: var(--ink); background: rgba(45, 45, 43, 0.06); }
-    .scene-btn.is-active {
-      background: #2D2D2B;
-      color: #FDFCF9;
-    }
-    .scene-btn.is-drop-target {
-      transform: scale(1.12);
-      border-color: var(--active-pigment);
-      background: rgba(254, 161, 130, 0.24);
-      color: var(--ink);
-    }
-    .scene-btn.is-mixed-new {
-      animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    @keyframes tab-pop {
-      0%   { transform: scale(0.4); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
+    .scene-btn:hover { color: var(--ink); }
+    .scene-btn.is-active { color: #FDFCF9; }
+    .scene-btn.is-dragging-src { opacity: 0.28; }
 
     .scene-dot {
       width: 10px;
       height: 10px;
       border-radius: 44% 56% 48% 52% / 50% 46% 54% 50%;
       flex-shrink: 0;
+      box-shadow: inset 0 -1px 2px rgba(0, 0, 0, 0.16);
     }
 
     .mix-tip {
       font-size: 11px;
-      color: rgba(255, 255, 255, 0.92);
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.36);
+      color: rgba(255, 255, 255, 0.94);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
       letter-spacing: 0.02em;
     }
 
-    /* Floating ghost pill while dragging a theme tab to mix */
-    .drag-mix-ghost {
+    /* Gooey Fusion Stage Overlay for Liquid Paint Tab Merging */
+    .gooey-merge-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+      filter: url(#gooey-fusion);
+    }
+    .gooey-orb {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 40px;
+      height: 40px;
+      margin: -20px 0 0 -20px;
+      border-radius: 50%;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+
+    /* Spring-lagged crisp label floating over the gooey orb */
+    .drag-mix-label {
       position: fixed;
       top: 0;
       left: 0;
       z-index: 60;
       pointer-events: none;
-      display: none;
+      opacity: 0;
+      display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 7px 14px;
@@ -166,15 +189,10 @@
       color: #FDFCF9;
       font-size: 12px;
       font-weight: 600;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
-      transform: translate(-50%, -50%) rotate(-4deg);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+      will-change: transform, opacity;
     }
 
-    .hud-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
     .hud-btn {
       padding: 7px 13px;
       border-radius: 999px;
@@ -194,13 +212,13 @@
     .hud-btn.is-on { background: #2D2D2B; color: #FDFCF9; border-color: #2D2D2B; }
 
     /* ========================================================================
-       Main Two-Column Atelier Layout (Floating Over Living Canvas)
+       Main Two-Column Atelier Layout
        ======================================================================== */
     .atelier-stage {
       position: relative;
       z-index: 5;
-      max-width: 820px;
-      margin: 12px auto 60px;
+      max-width: 840px;
+      margin: 12px auto 64px;
       padding: 0 18px;
       display: grid;
       grid-template-columns: 368px 1fr;
@@ -209,20 +227,13 @@
       pointer-events: none;
     }
     @media (max-width: 840px) {
-      .atelier-stage {
-        grid-template-columns: 1fr;
-        max-width: 400px;
-      }
+      .atelier-stage { grid-template-columns: 1fr; max-width: 400px; }
     }
 
-    .left-col, .right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 18px; }
 
     /* ========================================================================
-       LEFT: Wet Impasto Physical Material Card + 4 Bristle Dab Dock
+       LEFT: Wet Impasto Card + 4 Bristle Dab Dock
        ======================================================================== */
     .impasto-card {
       position: relative;
@@ -236,30 +247,16 @@
       backdrop-filter: blur(8px) saturate(1.15);
       -webkit-backdrop-filter: blur(8px) saturate(1.15);
       border: 1.5px solid rgba(255, 255, 255, 0.56);
-      box-shadow:
-        0 26px 58px rgba(18, 24, 32, 0.3),
-        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      box-shadow: 0 26px 58px rgba(18, 24, 32, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
 
     .card-underlay {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      padding: 26px 24px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: #FFFFFF;
-      text-shadow: 0 1px 12px rgba(20, 24, 30, 0.35);
-      background: linear-gradient(
-        180deg,
-        rgba(24, 32, 44, 0.16) 0%,
-        rgba(24, 32, 44, 0.04) 44%,
-        rgba(20, 24, 28, 0.58) 100%
-      );
+      position: absolute; inset: 0; z-index: 1; padding: 26px 24px 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: #FFFFFF; text-shadow: 0 1px 12px rgba(20, 24, 30, 0.35);
+      background: linear-gradient(180deg, rgba(24,32,44,0.16) 0%, rgba(24,32,44,0.04) 44%, rgba(20,24,28,0.58) 100%);
       pointer-events: none;
     }
-
     .card-top-row { display: flex; align-items: flex-start; justify-content: space-between; }
     .temp-big { font-size: 52px; font-weight: 320; line-height: 1; letter-spacing: -0.03em; margin: 0 0 6px; }
     .scene-title { font-size: 16px; font-weight: 560; margin: 0 0 8px; }
@@ -269,25 +266,15 @@
       background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.34);
       font-size: 11px; letter-spacing: 0.06em;
     }
-
     .card-bottom { display: flex; flex-direction: column; gap: 10px; }
-    .curve-header {
-      display: flex; justify-content: space-between;
-      font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.82;
-    }
+    .curve-header { display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.82; }
     .curve-svg { width: 100%; height: 48px; overflow: visible; }
     .curve-ticks { display: flex; justify-content: space-between; font-size: 10.5px; opacity: 0.72; }
-    .time-row {
-      display: flex; align-items: baseline; justify-content: space-between;
-      padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.24);
-    }
+    .time-row { display: flex; align-items: baseline; justify-content: space-between; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.24); }
     .time-big { font-size: 22px; font-weight: 580; }
     .hint-pill { font-size: 11.5px; opacity: 0.9; }
 
-    #impastoCanvas {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      z-index: 2; pointer-events: none;
-    }
+    #impastoCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 
     .brush-cursor {
       position: fixed; top: 0; left: 0; width: 42px; height: 42px; margin: -21px 0 0 -21px;
@@ -299,20 +286,12 @@
     }
     .brush-cursor.is-visible { opacity: 1; }
 
-    /* Bottom Dock under Impasto Card */
     .dab-dock {
       pointer-events: auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      border-radius: 24px;
-      background: var(--ui-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--ui-border);
-      box-shadow: 0 14px 32px rgba(20, 26, 34, 0.16);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 14px; border-radius: 24px;
+      background: var(--ui-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--ui-border); box-shadow: 0 14px 32px rgba(20, 26, 34, 0.16);
     }
     .dab-btn {
       position: relative; width: 48px; height: 48px; padding: 0; border: none;
@@ -327,23 +306,21 @@
       pointer-events: none;
     }
     .dab-btn.is-active .dab-ring { opacity: 1; transform: scale(1); }
-
     .dab-tool-btn {
-      padding: 8px 11px; border-radius: 14px;
-      border: 1px solid rgba(45, 45, 43, 0.14);
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--ink); font-family: inherit; font-size: 12px; font-weight: 580;
-      cursor: pointer; transition: background-color 160ms ease, color 160ms ease;
+      padding: 8px 11px; border-radius: 14px; border: 1px solid rgba(45, 45, 43, 0.14);
+      background: rgba(255, 255, 255, 0.72); color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 580; cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease;
     }
     .dab-tool-btn.is-active { background: #2D2D2B; color: #FDFCF9; border-color: #2D2D2B; }
 
     /* ========================================================================
-       RIGHT COLUMN: Original Mechanism A (Squeeze Tube) + B (Masking Tape)
+       RIGHT COLUMN: Realistic Soft-Body Tube (A) + True Clip-Path Peel Tape (B)
        ======================================================================== */
     .atelier-panel {
       pointer-events: auto;
       border-radius: 26px;
-      padding: 20px 22px 22px;
+      padding: 20px 22px 20px;
       background: var(--ui-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
@@ -351,149 +328,41 @@
       box-shadow: 0 18px 42px rgba(20, 26, 34, 0.16);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .panel-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(45, 45, 43, 0.1);
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; border-bottom: 1px solid rgba(45, 45, 43, 0.1);
     }
-    .panel-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 620;
-      color: var(--ink);
-    }
-    .panel-tag {
-      font-size: 11px;
-      color: var(--ink-soft);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
+    .panel-title { margin: 0; font-size: 14px; font-weight: 620; color: var(--ink); }
+    .panel-tag { font-size: 11px; color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .panel-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-soft); }
 
-    /* --- Mechanism A: Squeeze the Paint Tube (挤颜料管) --- */
+    /* --- A: Soft-Body SVG Paint Tube with Gooey Extrusion & Snap-Off Blob --- */
     .tube-stage {
+      position: relative;
+      height: 128px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 10px 0 6px;
-      min-height: 112px;
-    }
-
-    .tube-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
       cursor: pointer;
       touch-action: none;
     }
-
-    /* Illustrated matte metal paint tube */
-    .paint-tube {
-      position: relative;
-      width: 156px;
-      height: 54px;
-      display: flex;
-      align-items: center;
-      will-change: transform;
-    }
-    .tube-crimp {
-      width: 12px;
-      height: 52px;
-      border-radius: 3px 0 0 3px;
-      background: repeating-linear-gradient(0deg, #D5CFC4 0px, #D5CFC4 3px, #ECE7DE 3px, #ECE7DE 6px);
-      border: 1.5px solid #2D2D2B;
-      border-right: none;
-    }
-    .tube-body {
-      position: relative;
-      flex: 1;
-      height: 48px;
-      background: #FCFBF7;
-      border: 1.5px solid #2D2D2B;
-      border-radius: 2px 10px 10px 2px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.06), inset 0 4px 6px rgba(255, 255, 255, 0.8);
-    }
-    .tube-band {
-      position: absolute;
-      inset: 6px 12px;
-      border-radius: 5px;
-      background: var(--active-pigment);
-      transition: background-color 240ms ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #FFFFFF;
-      font-size: 11px;
-      font-weight: 650;
-      letter-spacing: 0.08em;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-    }
-    /* Physical pinch shadow when squeezed */
-    .tube-dent {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 38% 72% at 48% 50%, rgba(20, 20, 18, 0.26) 0%, transparent 72%);
-      opacity: 0;
-      pointer-events: none;
-    }
-    .tube-nozzle {
-      width: 14px;
-      height: 18px;
-      background: #E2DCD2;
-      border: 1.5px solid #2D2D2B;
-      border-left: none;
-      border-radius: 0 4px 4px 0;
+    .tube-svg {
+      width: 100%;
+      height: 128px;
+      overflow: visible;
     }
 
-    /* Plump extruded gouache dollop growing from nozzle */
-    .tube-dollop-slot {
-      width: 82px;
-      height: 78px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      position: relative;
-    }
-    .tube-dollop {
-      width: 68px;
-      height: 54px;
-      margin-left: -4px;
-      border-radius: 36% 64% 58% 42% / 48% 52% 48% 52%;
-      background:
-        radial-gradient(ellipse 56% 44% at 38% 32%, rgba(255, 255, 255, 0.42) 0%, transparent 65%),
-        radial-gradient(ellipse 80% 70% at 50% 56%, var(--active-pigment) 0%, color-mix(in srgb, var(--active-pigment) 78%, #1E1D1B) 100%);
-      box-shadow: 0 6px 14px rgba(30, 30, 28, 0.16), inset 0 -4px 8px rgba(0, 0, 0, 0.14);
-      transform-origin: left center;
-      transform: scale(0.24);
-      will-change: transform;
-      transition: background 240ms ease;
-    }
-
-    .panel-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--ink-soft);
-    }
-
-    /* --- Mechanism B: Masking Tape Peel Reveal (撕美纹纸胶带) --- */
+    /* --- B: True Clip-Path Stationary Peel Masking Tape --- */
     .tape-stage {
       position: relative;
       border-radius: 16px;
       background: #FCFBF7;
       border: 1px dashed rgba(45, 45, 43, 0.18);
-      padding: 20px 18px;
-      min-height: 132px;
+      padding: 22px 18px;
+      min-height: 142px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -503,102 +372,83 @@
     }
 
     .tape-secret-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 12px; border-radius: 999px;
       background: color-mix(in srgb, var(--active-pigment) 26%, #FFFFFF);
-      color: var(--ink);
-      font-size: 12px;
-      font-weight: 620;
-      margin-bottom: 6px;
+      color: var(--ink); font-size: 12px; font-weight: 620; margin-bottom: 6px;
     }
-    .tape-secret-text {
-      margin: 0;
-      font-size: 13.5px;
-      font-weight: 560;
-      color: var(--ink);
-      line-height: 1.55;
-    }
-    .tape-secret-sub {
-      margin: 4px 0 0;
-      font-size: 11.5px;
-      color: var(--ink-soft);
-    }
+    .tape-secret-text { margin: 0; font-size: 13.5px; font-weight: 560; color: var(--ink); line-height: 1.55; }
+    .tape-secret-sub  { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-soft); }
 
-    /* Interactive Semi-Translucent Masking Tape Strip */
-    .masking-tape-layer {
+    /* Interactive Tape Assembly: stationary adhered part + real folded back-flap */
+    .tape-assembly {
       position: absolute;
-      inset: 14px -8px;
-      z-index: 4;
+      inset: 18px -6px;
+      z-index: 5;
+      transform: rotate(-1.5deg);
       cursor: grab;
       touch-action: none;
-      display: flex;
-      align-items: center;
-      transform: rotate(-1.6deg);
     }
-    .masking-tape-layer:active { cursor: grabbing; }
-    .masking-tape-layer.is-peeled { pointer-events: none; }
+    .tape-assembly:active { cursor: grabbing; }
+    .tape-assembly.is-gone { pointer-events: none; }
 
-    .tape-body {
-      position: relative;
-      width: 100%;
-      height: 78px;
-      overflow: hidden;
-      transform-origin: right center;
-      will-change: transform, opacity;
-      /* Translucent washi masking tape with subtle diagonal paper grain */
-      background:
-        repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 4px, transparent 4px, transparent 9px),
-        linear-gradient(180deg, rgba(247, 236, 208, 0.94) 0%, rgba(239, 223, 184, 0.92) 100%);
-      box-shadow: 0 5px 14px rgba(45, 45, 43, 0.14);
-      border-top: 1px solid rgba(255, 255, 255, 0.65);
-      border-bottom: 1px solid rgba(168, 146, 102, 0.35);
+    /* Adhered front of tape: NEVER scales/squashes! Uses real clip-path reveal */
+    .tape-adhered {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      color: #5C4E35;
       font-size: 12.5px;
       font-weight: 600;
       letter-spacing: 0.05em;
+      color: #5C4E35;
+      background:
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 4px, transparent 4px, transparent 9px),
+        linear-gradient(180deg, rgba(248, 238, 212, 0.96) 0%, rgba(238, 222, 182, 0.94) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid rgba(168, 146, 102, 0.38);
+      box-shadow: 0 4px 12px rgba(45, 45, 43, 0.14);
+      clip-path: inset(0 0 0 0%);
+      will-change: clip-path;
     }
 
-    /* Curled peel flap that tracks drag progress */
-    .tape-curl {
+    /* Peeled-back underside flap that physically folds over the tear crease */
+    .tape-flap {
       position: absolute;
+      top: -2px;
+      bottom: -2px;
       left: 0;
-      top: 0;
-      bottom: 0;
-      width: 24px;
-      background: linear-gradient(90deg, rgba(255, 250, 236, 0.98) 0%, rgba(214, 194, 152, 0.95) 65%, rgba(162, 140, 98, 0.45) 100%);
-      box-shadow: 4px 0 10px rgba(45, 45, 43, 0.18);
+      width: 22px;
+      border-radius: 2px 4px 4px 2px;
+      background: linear-gradient(90deg,
+        rgba(186, 166, 124, 0.92) 0%,
+        rgba(246, 237, 214, 0.98) 28%,
+        rgba(255, 252, 242, 0.99) 72%,
+        rgba(222, 206, 170, 0.95) 100%);
+      box-shadow: 6px 2px 14px rgba(45, 45, 43, 0.24), -2px 0 4px rgba(45, 45, 43, 0.12);
       transform-origin: left center;
+      pointer-events: none;
+      will-change: transform, width, opacity;
     }
 
     .tape-reset-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(45, 45, 43, 0.16);
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 11.5px;
-      cursor: pointer;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(45, 45, 43, 0.16);
+      background: rgba(255, 255, 255, 0.75); color: var(--ink);
+      font-family: inherit; font-size: 11.5px; cursor: pointer;
     }
     .tape-reset-btn:hover { background: #FFFFFF; }
 
     /* ========================================================================
-       Bottom-Right: Brush-Rinse Water Cup (洗笔水杯 — Resets Canvas)
+       Bottom-Right: Real 1D Spring-Wave Sloshing Water Cup (洗笔水杯)
        ======================================================================== */
     .rinse-cup-btn {
       position: fixed;
       right: 22px;
-      bottom: 20px;
+      bottom: 18px;
       z-index: 25;
-      width: 68px;
-      height: 76px;
+      width: 72px;
+      height: 82px;
       padding: 0;
       border: none;
       background: transparent;
@@ -610,50 +460,14 @@
       outline: none;
       will-change: transform;
     }
-    .cup-glass {
-      position: relative;
-      width: 54px;
-      height: 54px;
-      border-radius: 6px 6px 14px 14px;
-      background: rgba(255, 255, 255, 0.48);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1.8px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 10px 24px rgba(20, 26, 34, 0.2), inset 0 2px 6px rgba(255, 255, 255, 0.7);
-      overflow: hidden;
-    }
-    .cup-water {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 66%;
-      background: linear-gradient(180deg, rgba(164, 212, 232, 0.65), rgba(73, 150, 202, 0.55));
-      transition: background 500ms ease, height 300ms ease;
-    }
-    .cup-bloom {
-      position: absolute;
-      left: 50%;
-      top: 42%;
-      width: 14px;
-      height: 14px;
-      margin: -7px 0 0 -7px;
-      border-radius: 50%;
-      background: var(--active-pigment);
-      opacity: 0;
-      transform: scale(0.4);
+    #cupCanvas {
+      width: 64px;
+      height: 64px;
+      display: block;
       pointer-events: none;
     }
-    .rinse-cup-btn.is-rinsing .cup-bloom {
-      animation: water-bloom 720ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    @keyframes water-bloom {
-      0%   { opacity: 0.9; transform: scale(0.4); }
-      65%  { opacity: 0.65; transform: scale(3.4); }
-      100% { opacity: 0; transform: scale(4.4); }
-    }
     .cup-label {
-      margin-top: 4px;
+      margin-top: 2px;
       font-size: 11px;
       font-weight: 560;
       color: rgba(255, 255, 255, 0.95);
@@ -663,28 +477,47 @@
 </head>
 <body>
 
-  <!-- 1. Full-Viewport Living Gouache Brushstroke Landscape -->
+  <!-- Shared SVG Filters: Gooey Liquid Fusion for Tab Merging & Paint Extrusion -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+    <defs>
+      <filter id="gooey-fusion">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo"/>
+        <feComposite in="SourceGraphic" in2="goo" operator="atop"/>
+      </filter>
+      <filter id="gooey-soft">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur"/>
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- 1. Full-Viewport Living Gouache Landscape -->
   <canvas id="bgCanvas"></canvas>
 
-  <!-- 2. Top Floating HUD with Drag-to-Mix Theme Tabs -->
+  <!-- Gooey Liquid Orbs Layer for Wet Tab Merging -->
+  <div class="gooey-merge-layer" aria-hidden="true">
+    <div class="gooey-orb" id="orbDrag"></div>
+    <div class="gooey-orb" id="orbTarget"></div>
+  </div>
+  <div class="drag-mix-label" id="dragMixLabel"></div>
+
+  <!-- 2. Top Floating HUD -->
   <header class="top-hud">
     <a class="hud-pill" href="../controls.html">← 控件工作室</a>
 
     <div class="mix-tab-bar-wrap">
-      <div class="scene-switcher" id="sceneSwitcher" role="tablist" aria-label="可拖拽混色主题栏"></div>
-      <span class="mix-tip" id="mixTip">拖住任意主题 Tab 叠到另一个上，湿画混出全新主题 ✨</span>
+      <div class="scene-switcher" id="sceneSwitcher" role="tablist" aria-label="可拖拽液态混色主题栏">
+        <span class="scene-glider" id="sceneGlider"></span>
+      </div>
+      <span class="mix-tip" id="mixTip">拖住任意主题 Tab 靠近另一个，感受磁吸液态融合混出新主题 ✨</span>
     </div>
 
-    <div class="hud-actions">
-      <button type="button" class="hud-btn is-on" id="btnAutoHeal">自动回流: 开</button>
-    </div>
+    <button type="button" class="hud-btn is-on" id="btnAutoHeal">自动回流: 开</button>
   </header>
 
-  <div class="drag-mix-ghost" id="dragMixGhost"></div>
-
-  <!-- 3. Main Two-Column Atelier Stage -->
+  <!-- 3. Two-Column Atelier Stage -->
   <main class="atelier-stage">
-    <!-- Left Column: Wet Impasto Card + 4 Bristle Dab Buttons -->
     <div class="left-col">
       <section class="impasto-card" id="impastoCard" aria-label="未干水粉刮涂交互卡">
         <div class="card-underlay">
@@ -692,14 +525,10 @@
             <div>
               <p class="temp-big" id="cardTemp">19°</p>
               <p class="scene-title serif" id="cardTitle">夕阳波打ち際</p>
-              <div class="meta-line" id="cardMeta">
-                湿画法厚涂 · 晚霞反光<br>
-                移动鼠标用刮刀推开未干颜料
-              </div>
+              <div class="meta-line" id="cardMeta">湿画法厚涂 · 晚霞反光<br>移动鼠标用刮刀推开未干颜料</div>
             </div>
             <span class="palette-badge" id="cardBadge">SUNSET</span>
           </div>
-
           <div class="card-bottom">
             <div>
               <div class="curve-header">
@@ -737,66 +566,86 @@
       </div>
     </div>
 
-    <!-- Right Column: Original Mechanism A (Squeeze Tube) + Mechanism B (Masking Tape) -->
     <div class="right-col">
-      <!-- A: Squeeze the Paint Tube -->
+      <!-- A: Soft-Body SVG Paint Tube with Gooey Neck Snap-off -->
       <section class="atelier-panel">
         <div class="panel-head">
-          <h2 class="panel-title">A · 挤颜料管</h2>
-          <span class="panel-tag">squeeze-tube</span>
+          <h2 class="panel-title">A · 软体挤颜料管</h2>
+          <span class="panel-tag">soft-body + gooey</span>
         </div>
-        <div class="tube-stage">
-          <div class="tube-wrap" id="tubeWrap" role="button" tabindex="0" aria-label="按住管身挤出颜料">
-            <div class="paint-tube" id="paintTube">
-              <span class="tube-crimp"></span>
-              <span class="tube-body">
-                <span class="tube-band" id="tubeBand">GOUACHE</span>
-                <span class="tube-dent" id="tubeDent"></span>
-              </span>
-              <span class="tube-nozzle"></span>
-            </div>
-            <div class="tube-dollop-slot">
-              <span class="tube-dollop" id="tubeDollop"></span>
-            </div>
-          </div>
+        <div class="tube-stage" id="tubeStage" role="button" tabindex="0" aria-label="按住颜料管身挤出颜料">
+          <svg class="tube-svg" id="tubeSvg" viewBox="0 0 340 128">
+            <defs>
+              <linearGradient id="tubeMetal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF"/>
+                <stop offset="30%" stop-color="#F7F4EC"/>
+                <stop offset="78%" stop-color="#E7E1D5"/>
+                <stop offset="100%" stop-color="#D4CDC0"/>
+              </linearGradient>
+              <linearGradient id="nozzleGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F0ECE2"/>
+                <stop offset="100%" stop-color="#C8C0B2"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Soft-body crimped metal tube -->
+            <g id="tubeGroup">
+              <!-- Crimp tail -->
+              <rect x="14" y="34" width="14" height="60" rx="3" fill="#DDD6C9" stroke="#2D2D2B" stroke-width="2"/>
+              <line x1="18" y1="36" x2="18" y2="92" stroke="#B6AFA2" stroke-width="1.5"/>
+              <line x1="23" y1="36" x2="23" y2="92" stroke="#B6AFA2" stroke-width="1.5"/>
+              <!-- Dynamic soft-body path pinched in real time where you press! -->
+              <path id="tubeBodyPath" d="M 28 36 Q 112 36 196 42 L 196 86 Q 112 92 28 92 Z" fill="url(#tubeMetal)" stroke="#2D2D2B" stroke-width="2" stroke-linejoin="round"/>
+              <!-- Color label band that bends with the pinch -->
+              <path id="tubeBandPath" d="M 54 45 Q 112 45 170 49 L 170 79 Q 112 83 54 83 Z" fill="#FEA182"/>
+              <text id="tubeLabelText" x="112" y="68" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="650" letter-spacing="1.2" style="pointer-events:none;">GOUACHE</text>
+              <!-- Nozzle -->
+              <path d="M 196 53 L 214 55 L 214 73 L 196 75 Z" fill="url(#nozzleGrad)" stroke="#2D2D2B" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Gooey liquid paint extrusion & snapping droplet group -->
+            <g filter="url(#gooey-soft)" id="paintGooGroup">
+              <circle id="nozzleAnchor" cx="215" cy="64" r="7" fill="#FEA182"/>
+              <ellipse id="extrudeBlob" cx="222" cy="64" rx="8" ry="8" fill="#FEA182"/>
+              <ellipse id="landedBlob" cx="292" cy="64" rx="0" ry="0" fill="#FEA182"/>
+            </g>
+            <!-- Glossy highlight on extruded & landed blobs (outside gooey so it stays crisp) -->
+            <ellipse id="extrudeHi" cx="220" cy="60" rx="3" ry="2" fill="rgba(255,255,255,0.55)" style="pointer-events:none;"/>
+            <ellipse id="landedHi" cx="286" cy="56" rx="0" ry="0" fill="rgba(255,255,255,0.45)" style="pointer-events:none;"/>
+          </svg>
         </div>
         <div class="panel-foot">
-          <span id="tubeStatus">按住管身挤出厚涂颜料（满格会甩一笔到背景）</span>
+          <span id="tubeStatus">按住管身任意处，管壁凹陷挤出颜料并拉丝弹落</span>
           <strong id="tubeCount">已挤 0 坨</strong>
         </div>
       </section>
 
-      <!-- B: Masking Tape Peel Reveal -->
+      <!-- B: True Clip-Path Stationary Peel Masking Tape -->
       <section class="atelier-panel">
         <div class="panel-head">
-          <h2 class="panel-title">B · 撕美纹纸胶带</h2>
+          <h2 class="panel-title">B · 真实翻折撕美纹纸胶带</h2>
           <button type="button" class="tape-reset-btn" id="btnTapeReset">重新贴上</button>
         </div>
         <div class="tape-stage" id="tapeStage">
           <span class="tape-secret-badge" id="tapeSecretBadge">🎨 夕阳海岸调色秘方</span>
           <p class="tape-secret-text" id="tapeSecretText">空色 #4996CA 铺顶，淡黄 #F5D491 与珊瑚 #FEA182 湿画晕染</p>
-          <p class="tape-secret-sub">点右上角「重新贴上」可反复撕拉解压</p>
+          <p class="tape-secret-sub">未撕部分原地静止，翻折背胶随手指弹簧弯曲</p>
 
-          <div class="masking-tape-layer" id="tapeLayer" role="button" tabindex="0" aria-label="向右拖动或点击撕开美纹纸胶带">
-            <div class="tape-body" id="tapeBody">
-              <span class="tape-curl" id="tapeCurl"></span>
-              <span>按住向右撕开胶带 →</span>
-            </div>
+          <div class="tape-assembly" id="tapeAssembly" role="button" tabindex="0" aria-label="按住向右撕开胶带">
+            <div class="tape-adhered" id="tapeAdhered">按住向右缓慢撕开胶带 →</div>
+            <div class="tape-flap" id="tapeFlap"></div>
           </div>
         </div>
         <div class="panel-foot">
-          <span id="tapeStatus">提示：按住胶带向右拖，或直接点一下撕开</span>
+          <span id="tapeStatus">提示：拉过一半松手会惯性飞离，拉不到一半会弹性贴回</span>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- 4. Bottom-Right: Brush-Rinse Water Cup -->
-  <button type="button" class="rinse-cup-btn" id="btnRinseCup" title="洗笔水杯：重置背景与卡片">
-    <span class="cup-glass">
-      <span class="cup-water" id="cupWater"></span>
-      <span class="cup-bloom" id="cupBloom"></span>
-    </span>
+  <!-- 4. Bottom-Right: Real 1D Spring-Wave Water Cup -->
+  <button type="button" class="rinse-cup-btn" id="btnRinseCup" title="洗笔水杯：晃荡水面并重置画布">
+    <canvas id="cupCanvas" width="128" height="128"></canvas>
     <span class="cup-label">洗笔重置</span>
   </button>
 
@@ -809,9 +658,6 @@
 
       var createSpring = window.DVMicroControls.createSpring;
 
-      /* ======================================================================
-         Color Helpers for True Wet-on-Wet Theme Mixing
-         ====================================================================== */
       function hexToRgb(hex) {
         var m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
         return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [120, 120, 120];
@@ -827,21 +673,13 @@
         return rgbToHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
       }
 
-      /* ======================================================================
-         Base Scene Presets + Curated Adjacent Mix Presets (Mechanism C)
-         ====================================================================== */
       var SCENES = {
         sunset: {
-          name: "夕阳海岸",
-          dot: "#FEA182",
-          temp: "19°",
-          title: "夕阳波打ち際",
-          meta: "湿画法厚涂 · 晚霞反光\n移动鼠标用刮刀推开未干颜料",
-          badge: "SUNSET",
+          name: "夕阳海岸", dot: "#FEA182", temp: "19°", title: "夕阳波打ち際",
+          meta: "湿画法厚涂 · 晚霞反光\n移动鼠标用刮刀推开未干颜料", badge: "SUNSET",
           secret: "空色 #4996CA 铺顶，淡黄 #F5D491 与珊瑚 #FEA182 湿画晕染",
           sky: "#4996CA", mist: "#7B97AD", butter: "#F5D491", coral: "#FEA182",
-          sea: "#607C80", ink: "#2D2D2B", spark: "#D8DF2F",
-          coat: [248, 240, 226], coatAlpha: 204,
+          sea: "#607C80", ink: "#2D2D2B", spark: "#D8DF2F", coat: [248, 240, 226], coatAlpha: 204,
           dabs: [
             { name: "空色", hex: "#4996CA", rgb: [73, 150, 202] },
             { name: "淡黄", hex: "#F5D491", rgb: [245, 212, 145] },
@@ -850,16 +688,11 @@
           ]
         },
         matcha: {
-          name: "抹茶春山",
-          dot: "#7EB07A",
-          temp: "22°",
-          title: "抹茶と白桃の丘",
-          meta: "春日水粉厚涂 · 柔雾山坡\n滑过卡片推开奶油薄雾，或蘸蜜桃色叠涂",
-          badge: "MATCHA",
+          name: "抹茶春山", dot: "#7EB07A", temp: "22°", title: "抹茶と白桃の丘",
+          meta: "春日水粉厚涂 · 柔雾山坡\n滑过卡片推开奶油薄雾，或蘸蜜桃色叠涂", badge: "MATCHA",
           secret: "宇治抹茶 #7EB07A 叠涂白桃奶霜 #F4A990，留出松软奶油黄",
           sky: "#98BFA8", mist: "#C8DEC9", butter: "#F5DF99", coral: "#F4A990",
-          sea: "#6D9B6A", ink: "#3B3530", spark: "#D8E565",
-          coat: [245, 247, 236], coatAlpha: 206,
+          sea: "#6D9B6A", ink: "#3B3530", spark: "#D8E565", coat: [245, 247, 236], coatAlpha: 206,
           dabs: [
             { name: "宇治抹茶", hex: "#7EB07A", rgb: [126, 176, 122] },
             { name: "鸡蛋布丁", hex: "#F5DF99", rgb: [245, 223, 153] },
@@ -868,16 +701,11 @@
           ]
         },
         lily: {
-          name: "莫奈睡莲",
-          dot: "#5B9AA0",
-          temp: "17°",
-          title: "睡蓮と朝霧の池",
-          meta: "莫奈湿画法 · 青瓷水面\n轻刮开晨雾，露出倒映的荷花粉",
-          badge: "LILY",
+          name: "莫奈睡莲", dot: "#5B9AA0", temp: "17°", title: "睡蓮と朝霧の池",
+          meta: "莫奈湿画法 · 青瓷水面\n轻刮开晨雾，露出倒映的荷花粉", badge: "LILY",
           secret: "睡莲青瓷 #5B9AA0 衬底，鹅黄 #F2DF8D 与荷花粉 #E8A5B0 点染",
           sky: "#5B9AA0", mist: "#8EB2B5", butter: "#F2DF8D", coral: "#E8A5B0",
-          sea: "#436B6E", ink: "#263331", spark: "#CFE368",
-          coat: [236, 244, 243], coatAlpha: 204,
+          sea: "#436B6E", ink: "#263331", spark: "#CFE368", coat: [236, 244, 243], coatAlpha: 204,
           dabs: [
             { name: "睡莲青瓷", hex: "#5B9AA0", rgb: [91, 154, 160] },
             { name: "鹅黄花蕊", hex: "#F2DF8D", rgb: [242, 223, 141] },
@@ -886,16 +714,11 @@
           ]
         },
         berry: {
-          name: "暮色莓果",
-          dot: "#E0829D",
-          temp: "15°",
-          title: "黄昏ベリーの空",
-          meta: "浆果奶油厚涂 · 暮色蓝莓\n拖到相邻主题上可混出新色盘",
-          badge: "BERRY",
+          name: "暮色莓果", dot: "#E0829D", temp: "15°", title: "黄昏ベリーの空",
+          meta: "浆果奶油厚涂 · 暮色蓝莓\n拖到相邻主题上可混出新色盘", badge: "BERRY",
           secret: "矢车菊蓝 #7E9FD6 过渡覆盆子酱 #E0829D，蓝莓墨收尾",
           sky: "#7E9FD6", mist: "#A7A2C2", butter: "#F5D494", coral: "#E0829D",
-          sea: "#635E7D", ink: "#2E2933", spark: "#E5DC5C",
-          coat: [248, 240, 244], coatAlpha: 204,
+          sea: "#635E7D", ink: "#2E2933", spark: "#E5DC5C", coat: [248, 240, 244], coatAlpha: 204,
           dabs: [
             { name: "矢车菊蓝", hex: "#7E9FD6", rgb: [126, 159, 214] },
             { name: "蜂蜜吐司", hex: "#F5D494", rgb: [245, 212, 148] },
@@ -906,12 +729,12 @@
       };
 
       var MIX_PRESET_NAMES = {
-        "matcha+sunset": { name: "落日蜜桃园", title: "夕暮れの桃畑", badge: "MIX · 蜜桃落日" },
-        "lily+matcha":   { name: "青瓷竹雾",   title: "青磁と竹林の霧", badge: "MIX · 青瓷竹雾" },
-        "berry+lily":    { name: "紫藤星池",   title: "藤色と星屑の池", badge: "MIX · 紫藤星池" },
-        "berry+sunset":  { name: "晚霞浆果酱", title: "茜空ベリージャム", badge: "MIX · 晚霞浆果" },
-        "lily+sunset":   { name: "潮汐琉璃海", title: "潮騒と瑠璃の海", badge: "MIX · 琉璃海" },
-        "berry+matcha":  { name: "梅子青茶",   title: "梅と若葉の茶会", badge: "MIX · 梅子青茶" }
+        "matcha+sunset": { name: "落日蜜桃园", title: "夕暮れの桃畑", badge: "MIX · 蜜桃" },
+        "lily+matcha":   { name: "青瓷竹雾",   title: "青磁と竹林の霧", badge: "MIX · 青瓷" },
+        "berry+lily":    { name: "紫藤星池",   title: "藤色と星屑の池", badge: "MIX · 紫藤" },
+        "berry+sunset":  { name: "晚霞浆果酱", title: "茜空ベリージャム", badge: "MIX · 浆果" },
+        "lily+sunset":   { name: "潮汐琉璃海", title: "潮騒と瑠璃の海", badge: "MIX · 琉璃" },
+        "berry+matcha":  { name: "梅子青茶",   title: "梅と若葉の茶会", badge: "MIX · 青茶" }
       };
 
       var sceneOrder = ["sunset", "matcha", "lily", "berry"];
@@ -922,46 +745,29 @@
       function createMixedScene(k1, k2) {
         var pairKey = [k1, k2].sort().join("+");
         if (SCENES[pairKey]) return pairKey;
-
-        var a = SCENES[k1], b = SCENES[k2];
-        var preset = MIX_PRESET_NAMES[pairKey];
-        var mixedName = preset ? preset.name : (a.name.slice(0, 2) + b.name.slice(-2));
-        var mixedTitle = preset ? preset.title : (a.name + " × " + b.name);
-        var mixedBadge = preset ? preset.badge : "MIXED";
-
-        var sky = mixHex(a.sky, b.sky, 0.5);
-        var mist = mixHex(a.mist, b.mist, 0.5);
-        var butter = mixHex(a.butter, b.butter, 0.5);
-        var coral = mixHex(a.coral, b.coral, 0.5);
-        var sea = mixHex(a.sea, b.sea, 0.5);
-        var ink = mixHex(a.ink, b.ink, 0.5);
-        var spark = mixHex(a.spark, b.spark, 0.5);
-
+        var a = SCENES[k1], b = SCENES[k2], preset = MIX_PRESET_NAMES[pairKey];
+        var sky = mixHex(a.sky, b.sky, 0.5), mist = mixHex(a.mist, b.mist, 0.5);
+        var butter = mixHex(a.butter, b.butter, 0.5), coral = mixHex(a.coral, b.coral, 0.5);
+        var sea = mixHex(a.sea, b.sea, 0.5), ink = mixHex(a.ink, b.ink, 0.5), spark = mixHex(a.spark, b.spark, 0.5);
         SCENES[pairKey] = {
-          name: mixedName,
+          name: preset ? preset.name : (a.name.slice(0, 2) + b.name.slice(-2)),
           dot: coral,
           temp: Math.round((parseInt(a.temp, 10) + parseInt(b.temp, 10)) / 2) + "°",
-          title: mixedTitle,
-          meta: "由「" + a.name + "」×「" + b.name + "」湿画混合生成\n整页背景与 4 颗颜料钮已实时调和",
-          badge: mixedBadge,
+          title: preset ? preset.title : (a.name + " × " + b.name),
+          meta: "由「" + a.name + "」×「" + b.name + "」液态湿画融合生成\n整页背景与 4 颗颜料钮已实时调和",
+          badge: preset ? preset.badge : "MIXED",
           secret: "混合配方：" + sky + " + " + butter + " + " + coral + "（" + a.name + " × " + b.name + "）",
           sky: sky, mist: mist, butter: butter, coral: coral, sea: sea, ink: ink, spark: spark,
-          coat: [
-            Math.round((a.coat[0] + b.coat[0]) / 2),
-            Math.round((a.coat[1] + b.coat[1]) / 2),
-            Math.round((a.coat[2] + b.coat[2]) / 2)
-          ],
+          coat: [Math.round((a.coat[0] + b.coat[0]) / 2), Math.round((a.coat[1] + b.coat[1]) / 2), Math.round((a.coat[2] + b.coat[2]) / 2)],
           coatAlpha: 205,
           dabs: [
             { name: "混色主调", hex: sky, rgb: hexToRgb(sky) },
             { name: "混色暖光", hex: butter, rgb: hexToRgb(butter) },
             { name: "混色点缀", hex: coral, rgb: hexToRgb(coral) },
             { name: "混色墨底", hex: ink, rgb: hexToRgb(ink) }
-          ],
-          isNew: true
+          ]
         };
         if (sceneOrder.indexOf(pairKey) === -1) {
-          /* Keep bar tidy: cap at 7 tabs by replacing oldest custom mix if needed */
           if (sceneOrder.length >= 7) sceneOrder.splice(4, 1);
           sceneOrder.push(pairKey);
         }
@@ -977,65 +783,36 @@
 
       function resizeBg() {
         var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        bgW = window.innerWidth;
-        bgH = window.innerHeight;
-        bgCanvas.width = Math.floor(bgW * dpr);
-        bgCanvas.height = Math.floor(bgH * dpr);
+        bgW = window.innerWidth; bgH = window.innerHeight;
+        bgCanvas.width = Math.floor(bgW * dpr); bgCanvas.height = Math.floor(bgH * dpr);
         bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         paintSceneBackground(currentSceneKey, true);
       }
 
       function drawBristleStroke(ctx, x0, y0, x1, y1, width, color, alpha) {
-        var dx = x1 - x0, dy = y1 - y0;
-        var len = Math.hypot(dx, dy) || 1;
-        var nx = -dy / len, ny = dx / len;
-        var bristles = Math.max(7, Math.min(16, Math.floor(width / 3.8)));
-        ctx.save();
-        ctx.lineCap = "round";
-        ctx.strokeStyle = color;
+        var dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+        var nx = -dy / len, ny = dx / len, bristles = Math.max(7, Math.min(16, Math.floor(width / 3.8)));
+        ctx.save(); ctx.lineCap = "round"; ctx.strokeStyle = color;
         for (var i = 0; i < bristles; i++) {
-          var t = (i / (bristles - 1)) - 0.5;
-          var offset = t * width;
-          var jitter = (Math.random() - 0.5) * (width * 0.14);
+          var t = (i / (bristles - 1)) - 0.5, offset = t * width, jitter = (Math.random() - 0.5) * (width * 0.14);
           ctx.globalAlpha = alpha * (0.45 + Math.random() * 0.55);
           ctx.lineWidth = (width / bristles) * (1.2 + Math.random() * 0.8);
           ctx.beginPath();
           ctx.moveTo(x0 + nx * (offset + jitter), y0 + ny * (offset + jitter));
-          var mx = (x0 + x1) * 0.5 + nx * (offset + (Math.random() - 0.5) * 6);
-          var my = (y0 + y1) * 0.5 + ny * (offset + (Math.random() - 0.5) * 6);
-          ctx.quadraticCurveTo(mx, my, x1 + nx * (offset + jitter), y1 + ny * (offset + jitter));
+          ctx.quadraticCurveTo((x0 + x1) * 0.5 + nx * (offset + (Math.random() - 0.5) * 6), (y0 + y1) * 0.5 + ny * (offset + (Math.random() - 0.5) * 6), x1 + nx * (offset + jitter), y1 + ny * (offset + jitter));
           ctx.stroke();
         }
         ctx.restore();
       }
 
       function buildSceneStrokes(sc) {
-        var list = [{ type: "base", sc: sc }];
-        var horizon = bgH * 0.56;
-        for (var i = 0; i < 22; i++) {
-          var y = Math.random() * horizon * 0.78, x = Math.random() * bgW, w = 160 + Math.random() * 260, tilt = -18 + Math.random() * 26;
-          list.push({ x0: x - w * 0.5, y0: y - tilt, x1: x + w * 0.5, y1: y + tilt, lw: 34 + Math.random() * 34, col: Math.random() < 0.62 ? sc.sky : sc.mist, a: 0.42 });
-        }
-        for (var c = 0; c < 20; c++) {
-          var cx = bgW * (0.12 + Math.random() * 0.76), cy = horizon * (0.42 + Math.random() * 0.54), cw = 110 + Math.random() * 220, ct = -16 + Math.random() * 14;
-          list.push({ x0: cx - cw * 0.5, y0: cy - ct, x1: cx + cw * 0.5, y1: cy + ct, lw: 22 + Math.random() * 26, col: Math.random() < 0.54 ? sc.butter : sc.coral, a: 0.52 });
-        }
-        for (var s = 0; s < 24; s++) {
-          var sy = horizon + Math.random() * (bgH - horizon), sx = Math.random() * bgW, sw = 180 + Math.random() * 320;
-          list.push({ x0: sx - sw * 0.5, y0: sy, x1: sx + sw * 0.5, y1: sy + (Math.random() - 0.5) * 10, lw: 24 + Math.random() * 28, col: Math.random() < 0.65 ? sc.sea : sc.mist, a: 0.46 });
-        }
-        for (var r = 0; r < 16; r++) {
-          var ry = horizon + 16 + Math.random() * (bgH - horizon - 30), rx = bgW * (0.28 + Math.random() * 0.44), rw = 50 + Math.random() * 110;
-          list.push({ x0: rx - rw * 0.5, y0: ry, x1: rx + rw * 0.5, y1: ry, lw: 10 + Math.random() * 14, col: Math.random() < 0.52 ? sc.coral : sc.butter, a: 0.55 });
-        }
-        for (var wv = 0; wv < 8; wv++) {
-          var wy = bgH * (0.76 + wv * 0.028);
-          list.push({ x0: -40, y0: wy + 34, x1: bgW + 40, y1: wy - 44, lw: 24 + Math.random() * 16, col: sc.ink, a: 0.55 });
-        }
-        for (var sp = 0; sp < 5; sp++) {
-          var py = bgH * (0.74 + Math.random() * 0.14), px = bgW * (0.1 + Math.random() * 0.7);
-          list.push({ x0: px, y0: py + 6, x1: px + 90 + Math.random() * 120, y1: py - 8, lw: 7, col: sc.spark, a: 0.72 });
-        }
+        var list = [{ type: "base", sc: sc }], horizon = bgH * 0.56;
+        for (var i = 0; i < 22; i++) { var y = Math.random() * horizon * 0.78, x = Math.random() * bgW, w = 160 + Math.random() * 260, tilt = -18 + Math.random() * 26; list.push({ x0: x - w * 0.5, y0: y - tilt, x1: x + w * 0.5, y1: y + tilt, lw: 34 + Math.random() * 34, col: Math.random() < 0.62 ? sc.sky : sc.mist, a: 0.42 }); }
+        for (var c = 0; c < 20; c++) { var cx = bgW * (0.12 + Math.random() * 0.76), cy = horizon * (0.42 + Math.random() * 0.54), cw = 110 + Math.random() * 220, ct = -16 + Math.random() * 14; list.push({ x0: cx - cw * 0.5, y0: cy - ct, x1: cx + cw * 0.5, y1: cy + ct, lw: 22 + Math.random() * 26, col: Math.random() < 0.54 ? sc.butter : sc.coral, a: 0.52 }); }
+        for (var s = 0; s < 24; s++) { var sy = horizon + Math.random() * (bgH - horizon), sx = Math.random() * bgW, sw = 180 + Math.random() * 320; list.push({ x0: sx - sw * 0.5, y0: sy, x1: sx + sw * 0.5, y1: sy + (Math.random() - 0.5) * 10, lw: 24 + Math.random() * 28, col: Math.random() < 0.65 ? sc.sea : sc.mist, a: 0.46 }); }
+        for (var r = 0; r < 16; r++) { var ry = horizon + 16 + Math.random() * (bgH - horizon - 30), rx = bgW * (0.28 + Math.random() * 0.44), rw = 50 + Math.random() * 110; list.push({ x0: rx - rw * 0.5, y0: ry, x1: rx + rw * 0.5, y1: ry, lw: 10 + Math.random() * 14, col: Math.random() < 0.52 ? sc.coral : sc.butter, a: 0.55 }); }
+        for (var wv = 0; wv < 8; wv++) { var wy = bgH * (0.76 + wv * 0.028); list.push({ x0: -40, y0: wy + 34, x1: bgW + 40, y1: wy - 44, lw: 24 + Math.random() * 16, col: sc.ink, a: 0.55 }); }
+        for (var sp = 0; sp < 5; sp++) { var py = bgH * (0.74 + Math.random() * 0.14), px = bgW * (0.1 + Math.random() * 0.7); list.push({ x0: px, y0: py + 6, x1: px + 90 + Math.random() * 120, y1: py - 8, lw: 7, col: sc.spark, a: 0.72 }); }
         return list;
       }
 
@@ -1043,32 +820,19 @@
         var sc = SCENES[key];
         cancelAnimationFrame(bgAnimRaf);
         bgStrokesQueue = buildSceneStrokes(sc);
-
         function applyBase(s) {
           var g = bgCtx.createLinearGradient(0, 0, 0, bgH);
-          g.addColorStop(0, s.sky);
-          g.addColorStop(0.42, s.mist);
-          g.addColorStop(0.56, s.butter);
-          g.addColorStop(0.72, s.sea);
-          g.addColorStop(1, s.ink);
-          bgCtx.fillStyle = g;
-          bgCtx.fillRect(0, 0, bgW, bgH);
+          g.addColorStop(0, s.sky); g.addColorStop(0.42, s.mist); g.addColorStop(0.56, s.butter); g.addColorStop(0.72, s.sea); g.addColorStop(1, s.ink);
+          bgCtx.fillStyle = g; bgCtx.fillRect(0, 0, bgW, bgH);
         }
-
         if (instant) {
-          bgStrokesQueue.forEach(function (st) {
-            if (st.type === "base") applyBase(st.sc);
-            else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a);
-          });
-          bgStrokesQueue = [];
-          return;
+          bgStrokesQueue.forEach(function (st) { if (st.type === "base") applyBase(st.sc); else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a); });
+          bgStrokesQueue = []; return;
         }
-
         function step() {
           for (var k = 0; k < 5 && bgStrokesQueue.length; k++) {
             var st = bgStrokesQueue.shift();
-            if (st.type === "base") applyBase(st.sc);
-            else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a);
+            if (st.type === "base") applyBase(st.sc); else drawBristleStroke(bgCtx, st.x0, st.y0, st.x1, st.y1, st.lw, st.col, st.a);
           }
           if (bgStrokesQueue.length) bgAnimRaf = requestAnimationFrame(step);
         }
@@ -1076,35 +840,26 @@
       }
 
       var bgDrawing = false, bgLastX = 0, bgLastY = 0;
-      bgCanvas.addEventListener("pointerdown", function (e) {
-        bgDrawing = true; bgLastX = e.clientX; bgLastY = e.clientY;
-        bgCanvas.setPointerCapture(e.pointerId);
-      });
+      bgCanvas.addEventListener("pointerdown", function (e) { bgDrawing = true; bgLastX = e.clientX; bgLastY = e.clientY; bgCanvas.setPointerCapture(e.pointerId); });
       bgCanvas.addEventListener("pointermove", function (e) {
         if (!bgDrawing) return;
         var sc = SCENES[currentSceneKey];
-        var color = activeTool === "knife" ? sc.butter : sc.dabs[activeTool].hex;
-        drawBristleStroke(bgCtx, bgLastX, bgLastY, e.clientX, e.clientY, 28, color, 0.72);
+        drawBristleStroke(bgCtx, bgLastX, bgLastY, e.clientX, e.clientY, 28, activeTool === "knife" ? sc.butter : sc.dabs[activeTool].hex, 0.72);
         bgLastX = e.clientX; bgLastY = e.clientY;
       });
       bgCanvas.addEventListener("pointerup", function () { bgDrawing = false; });
       bgCanvas.addEventListener("pointercancel", function () { bgDrawing = false; });
 
       /* ======================================================================
-         2. WET IMPASTO HEIGHT-FIELD CARD SIMULATION
+         2. WET IMPASTO HEIGHT-FIELD CARD
          ====================================================================== */
-      var cardEl = document.getElementById("impastoCard");
-      var impCanvas = document.getElementById("impastoCanvas");
-      var impCtx = impCanvas.getContext("2d");
+      var cardEl = document.getElementById("impastoCard"), impCanvas = document.getElementById("impastoCanvas"), impCtx = impCanvas.getContext("2d");
       var cursorEl = document.getElementById("brushCursor");
-
       var GW = 148, GH = 186, N = GW * GH;
       var heightField = new Float32Array(N), baseGrain = new Float32Array(N);
       var tintR = new Float32Array(N), tintG = new Float32Array(N), tintB = new Float32Array(N), tintMix = new Float32Array(N);
-      var offCanvas = document.createElement("canvas");
-      offCanvas.width = GW; offCanvas.height = GH;
-      var offCtx = offCanvas.getContext("2d");
-      var imgData = offCtx.createImageData(GW, GH), pixels = imgData.data;
+      var offCanvas = document.createElement("canvas"); offCanvas.width = GW; offCanvas.height = GH;
+      var offCtx = offCanvas.getContext("2d"), imgData = offCtx.createImageData(GW, GH), pixels = imgData.data;
       var simDirty = true, simRaf = 0;
 
       function initImpastoField() {
@@ -1112,8 +867,7 @@
         for (var y = 0; y < GH; y++) {
           for (var x = 0; x < GW; x++) {
             var idx = y * GW + x;
-            var bristle = Math.sin(x * 0.42 + Math.sin(y * 0.06) * 1.8) * 0.07 + Math.sin(y * 0.25 + x * 0.12) * 0.04;
-            baseGrain[idx] = bristle + (Math.random() - 0.5) * 0.05;
+            baseGrain[idx] = Math.sin(x * 0.42 + Math.sin(y * 0.06) * 1.8) * 0.07 + Math.sin(y * 0.25 + x * 0.12) * 0.04 + (Math.random() - 0.5) * 0.05;
             var nx = (x / GW) * 2 - 1, ny = (y / GH) * 2 - 1;
             heightField[idx] = 0.88 + Math.min(0.28, (nx * nx + ny * ny) * 0.18) + baseGrain[idx];
             tintR[idx] = sc.coat[0]; tintG[idx] = sc.coat[1]; tintB[idx] = sc.coat[2]; tintMix[idx] = 0;
@@ -1123,13 +877,10 @@
       }
 
       function applyBrushAt(u, v) {
-        var cx = u * GW, cy = v * GH;
-        var radius = activeTool === "knife" ? 18 : 15;
-        var outerR = radius * 1.48, r2 = radius * radius, or2 = outerR * outerR;
+        var cx = u * GW, cy = v * GH, radius = activeTool === "knife" ? 18 : 15, outerR = radius * 1.48, r2 = radius * radius, or2 = outerR * outerR;
         var x0 = Math.max(1, Math.floor(cx - outerR)), x1 = Math.min(GW - 2, Math.ceil(cx + outerR));
         var y0 = Math.max(1, Math.floor(cy - outerR)), y1 = Math.min(GH - 2, Math.ceil(cy + outerR));
         var dabRgb = activeTool === "knife" ? null : SCENES[currentSceneKey].dabs[activeTool].rgb;
-
         for (var y = y0; y <= y1; y++) {
           var dy = y - cy;
           for (var x = x0; x <= x1; x++) {
@@ -1137,13 +888,8 @@
             if (d2 > or2) continue;
             var idx = y * GW + x;
             if (activeTool === "knife") {
-              if (d2 < r2) {
-                heightField[idx] = Math.max(0, heightField[idx] - (1 - Math.sqrt(d2) / radius) * 0.44);
-                tintMix[idx] *= 0.88;
-              } else {
-                var ringT = 1 - Math.abs((Math.sqrt(d2) - radius * 1.15) / (radius * 0.35));
-                if (ringT > 0) heightField[idx] = Math.min(2.15, heightField[idx] + ringT * 0.16);
-              }
+              if (d2 < r2) { heightField[idx] = Math.max(0, heightField[idx] - (1 - Math.sqrt(d2) / radius) * 0.44); tintMix[idx] *= 0.88; }
+              else { var ringT = 1 - Math.abs((Math.sqrt(d2) - radius * 1.15) / (radius * 0.35)); if (ringT > 0) heightField[idx] = Math.min(2.15, heightField[idx] + ringT * 0.16); }
             } else {
               var dist = Math.sqrt(d2);
               if (dist < radius) {
@@ -1162,10 +908,7 @@
       }
 
       function renderImpasto() {
-        var sc = SCENES[currentSceneKey];
-        var baseR = sc.coat[0], baseG = sc.coat[1], baseB = sc.coat[2], baseA = sc.coatAlpha;
-        var stillHealing = false;
-
+        var sc = SCENES[currentSceneKey], baseR = sc.coat[0], baseG = sc.coat[1], baseB = sc.coat[2], baseA = sc.coatAlpha, stillHealing = false;
         for (var y = 1; y < GH - 1; y++) {
           var row = y * GW;
           for (var x = 1; x < GW - 1; x++) {
@@ -1177,18 +920,11 @@
             }
             var p = i * 4;
             if (h <= 0.04) { pixels[p + 3] = 0; continue; }
-            var dhx = heightField[i + 1] - heightField[i - 1];
-            var dhy = heightField[i + GW] - heightField[i - GW];
-            var light = (-dhx * 0.78 - dhy * 0.78) * 95 + (h > 1.12 ? (h - 1.12) * 32 : 0);
+            var light = (-(heightField[i + 1] - heightField[i - 1]) * 0.78 - (heightField[i + GW] - heightField[i - GW]) * 0.78) * 95 + (h > 1.12 ? (h - 1.12) * 32 : 0);
             var m = tintMix[i];
-            var r = baseR * (1 - m) + tintR[i] * m + light;
-            var g = baseG * (1 - m) + tintG[i] * m + light;
-            var b = baseB * (1 - m) + tintB[i] * m + light;
-            var a = Math.min(248, Math.min(1, Math.max(0, (h - 0.04) / 0.82)) * (baseA + m * 42 + (h > 1.1 ? 35 : 0)));
-            pixels[p] = r < 0 ? 0 : r > 255 ? 255 : r;
-            pixels[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
-            pixels[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
-            pixels[p + 3] = a;
+            var r = baseR * (1 - m) + tintR[i] * m + light, g = baseG * (1 - m) + tintG[i] * m + light, b = baseB * (1 - m) + tintB[i] * m + light;
+            pixels[p] = r < 0 ? 0 : r > 255 ? 255 : r; pixels[p + 1] = g < 0 ? 0 : g > 255 ? 255 : g; pixels[p + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+            pixels[p + 3] = Math.min(248, Math.min(1, Math.max(0, (h - 0.04) / 0.82)) * (baseA + m * 42 + (h > 1.1 ? 35 : 0)));
           }
         }
         offCtx.putImageData(imgData, 0, 0);
@@ -1196,29 +932,20 @@
         impCtx.drawImage(offCanvas, 0, 0, impCanvas.width, impCanvas.height);
         simDirty = stillHealing;
       }
-
       function simLoop() { simRaf = 0; if (!simDirty) return; renderImpasto(); if (simDirty) simRaf = requestAnimationFrame(simLoop); }
       function wakeSim() { if (!simRaf) simRaf = requestAnimationFrame(simLoop); }
-
       function resizeCardCanvas() {
-        var rect = cardEl.getBoundingClientRect();
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
-        impCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        impCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        var r = cardEl.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+        impCanvas.width = Math.max(1, Math.floor(r.width * dpr)); impCanvas.height = Math.max(1, Math.floor(r.height * dpr));
         simDirty = true; wakeSim();
       }
 
       var lastU = -1, lastV = -1;
-      cardEl.addEventListener("pointerenter", function (e) {
-        cursorEl.classList.add("is-visible");
-        var r = cardEl.getBoundingClientRect();
-        lastU = (e.clientX - r.left) / r.width; lastV = (e.clientY - r.top) / r.height;
-      });
+      cardEl.addEventListener("pointerenter", function (e) { cursorEl.classList.add("is-visible"); var r = cardEl.getBoundingClientRect(); lastU = (e.clientX - r.left) / r.width; lastV = (e.clientY - r.top) / r.height; });
       cardEl.addEventListener("pointerleave", function () { cursorEl.classList.remove("is-visible"); lastU = -1; lastV = -1; });
       cardEl.addEventListener("pointermove", function (e) {
         cursorEl.style.transform = "translate3d(" + e.clientX + "px," + e.clientY + "px,0)";
-        var r = cardEl.getBoundingClientRect();
-        var u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
+        var r = cardEl.getBoundingClientRect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
         if (lastU >= 0) {
           var steps = Math.max(1, Math.ceil(Math.hypot((u - lastU) * GW, (v - lastV) * GH) / 4));
           for (var s = 1; s <= steps; s++) applyBrushAt(lastU + (u - lastU) * (s / steps), lastV + (v - lastV) * (s / steps));
@@ -1230,32 +957,20 @@
          3. BRISTLE-RENDERED 4 PAINT DAB BUTTONS
          ====================================================================== */
       function drawGouacheDabButton(canvas, rgb, seed) {
-        var ctx = canvas.getContext("2d");
-        var w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
-        ctx.clearRect(0, 0, w, h);
-        ctx.lineCap = "round";
+        var ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height, cx = w * 0.5, cy = h * 0.5;
+        ctx.clearRect(0, 0, w, h); ctx.lineCap = "round";
         for (var i = 0; i < 15; i++) {
-          var t = (i / 14) - 0.5;
-          var x = cx + t * 40;
+          var t = (i / 14) - 0.5, x = cx + t * 40;
           var topY = cy - 23 + Math.sin(i * 1.3 + seed) * 4 + Math.abs(t) * 5;
           var botY = cy + 23 + Math.cos(i * 1.1 + seed) * 4 - Math.abs(t) * 4;
           var shade = Math.sin(i * 1.7 + seed) * 14 + (t < 0 ? 10 : -8);
-          ctx.strokeStyle = "rgb(" + Math.max(0, Math.min(255, Math.round(rgb[0] + shade))) + "," +
-                                     Math.max(0, Math.min(255, Math.round(rgb[1] + shade))) + "," +
-                                     Math.max(0, Math.min(255, Math.round(rgb[2] + shade))) + ")";
+          ctx.strokeStyle = "rgb(" + Math.max(0, Math.min(255, Math.round(rgb[0] + shade))) + "," + Math.max(0, Math.min(255, Math.round(rgb[1] + shade))) + "," + Math.max(0, Math.min(255, Math.round(rgb[2] + shade))) + ")";
           ctx.lineWidth = 9 + (i % 3) * 2.2;
-          ctx.beginPath();
-          ctx.moveTo(x, topY);
-          ctx.quadraticCurveTo(x + Math.sin(seed + i) * 3, cy, x - Math.cos(seed + i) * 2, botY);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, topY); ctx.quadraticCurveTo(x + Math.sin(seed + i) * 3, cy, x - Math.cos(seed + i) * 2, botY); ctx.stroke();
         }
         var hi = ctx.createRadialGradient(cx - 10, cy - 12, 2, cx, cy, 30);
-        hi.addColorStop(0, "rgba(255,255,255,0.28)");
-        hi.addColorStop(0.6, "rgba(255,255,255,0)");
-        hi.addColorStop(1, "rgba(0,0,0,0.12)");
-        ctx.globalCompositeOperation = "source-atop";
-        ctx.fillStyle = hi; ctx.fillRect(0, 0, w, h);
-        ctx.globalCompositeOperation = "source-over";
+        hi.addColorStop(0, "rgba(255,255,255,0.28)"); hi.addColorStop(0.6, "rgba(255,255,255,0)"); hi.addColorStop(1, "rgba(0,0,0,0.12)");
+        ctx.globalCompositeOperation = "source-atop"; ctx.fillStyle = hi; ctx.fillRect(0, 0, w, h); ctx.globalCompositeOperation = "source-over";
       }
 
       var dabBtns = Array.prototype.slice.call(document.querySelectorAll(".dab-btn"));
@@ -1269,68 +984,101 @@
       }
 
       function updateToolUI() {
-        var sc = SCENES[currentSceneKey];
-        var activeHex = getCurrentPigmentHex();
-        document.documentElement.style.setProperty("--active-pigment", activeHex);
+        var sc = SCENES[currentSceneKey], hex = getCurrentPigmentHex();
+        document.documentElement.style.setProperty("--active-pigment", hex);
         btnKnife.classList.toggle("is-active", activeTool === "knife");
         dabBtns.forEach(function (b, i) { b.classList.toggle("is-active", activeTool === i); });
         if (activeTool === "knife") {
           cursorEl.style.background = "rgba(255, 255, 255, 0.25)";
-          pigmentLabel.textContent = "刮刀抹开";
-          cardHint.textContent = "滑动卡片推开厚涂颜料";
-          document.getElementById("tubeBand").textContent = sc.dabs[2].name;
+          pigmentLabel.textContent = "刮刀抹开"; cardHint.textContent = "滑动卡片推开厚涂颜料";
+          document.getElementById("tubeLabelText").textContent = sc.dabs[2].name;
         } else {
           var dab = sc.dabs[activeTool];
           cursorEl.style.background = dab.hex;
-          pigmentLabel.textContent = "蘸色 · " + dab.name;
-          cardHint.textContent = "正在用「" + dab.name + "」湿画叠涂";
-          document.getElementById("tubeBand").textContent = dab.name;
+          pigmentLabel.textContent = "蘸色 · " + dab.name; cardHint.textContent = "正在用「" + dab.name + "」湿画叠涂";
+          document.getElementById("tubeLabelText").textContent = dab.name;
         }
+        syncTubeColors(hex);
       }
 
       dabBtns.forEach(function (btn, idx) {
-        var sp = createSpring([1, 1, 0], function (v) {
-          btn.style.transform = "translateY(" + v[2].toFixed(2) + "px) scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 350, c: 17 });
+        var sp = createSpring([1, 1, 0], function (v) { btn.style.transform = "translateY(" + v[2].toFixed(2) + "px) scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")"; }, { k: 340, c: 16 });
         btn.addEventListener("pointerenter", function () { sp.set([1.08, 1.08, -3]); });
         btn.addEventListener("pointerleave", function () { sp.set([1, 1, 0]); });
-        btn.addEventListener("pointerdown", function () { sp.set([1.15, 0.85, 2]); });
+        btn.addEventListener("pointerdown", function () { sp.set([1.16, 0.84, 2]); });
         btn.addEventListener("pointerup", function () { sp.impulse([-0.6, 0.9, -12]); sp.set([1.05, 1.05, -2]); });
         btn.addEventListener("click", function () { activeTool = idx; updateToolUI(); });
       });
       btnKnife.addEventListener("click", function () { activeTool = "knife"; updateToolUI(); });
 
       /* ======================================================================
-         4. MECHANISM C: DRAG-TO-MIX THEME TABS
-         Drag any theme tab onto another -> wet-on-wet mix spawns a new tab!
+         4. MECHANISM C: ELASTIC GOOEY LIQUID-FUSION THEME TABS
+         Spring-lagged velocity-tilted drag + magnetic pull + SVG gooey orb merge!
          ====================================================================== */
       var switcherEl = document.getElementById("sceneSwitcher");
-      var ghostEl = document.getElementById("dragMixGhost");
+      var gliderEl = document.getElementById("sceneGlider");
+      var orbDrag = document.getElementById("orbDrag");
+      var orbTarget = document.getElementById("orbTarget");
+      var dragLabelEl = document.getElementById("dragMixLabel");
       var mixTipEl = document.getElementById("mixTip");
 
+      var spGlider = createSpring([5, 76], function (v, u) {
+        var stretch = Math.min(0.22, Math.abs(u[0]) / 2200);
+        gliderEl.style.width = Math.max(40, v[1]).toFixed(1) + "px";
+        gliderEl.style.transform = "translateX(" + v[0].toFixed(1) + "px) scaleX(" + (1 + stretch).toFixed(4) + ") scaleY(" + (1 - stretch * 0.42).toFixed(4) + ")";
+      }, { k: 360, c: 22 });
+
+      var spDrag = createSpring([0, 0, 0], function (v, u) {
+        var vx = u[0], vy = u[1];
+        var speed = Math.min(1, Math.hypot(vx, vy) / 1400);
+        var tilt = Math.max(-16, Math.min(16, vx * 0.012));
+        var s = v[2];
+        orbDrag.style.opacity = s.toFixed(3);
+        orbDrag.style.transform = "translate3d(" + v[0].toFixed(1) + "px," + v[1].toFixed(1) + "px,0) scale(" + (s * (1 + speed * 0.28)).toFixed(3) + "," + (s * (1 - speed * 0.14)).toFixed(3) + ")";
+        dragLabelEl.style.opacity = s.toFixed(3);
+        dragLabelEl.style.transform = "translate3d(" + v[0].toFixed(1) + "px," + (v[1] - 32).toFixed(1) + "px,0) translate(-50%,-50%) rotate(" + tilt.toFixed(2) + "deg) scale(" + s.toFixed(3) + ")";
+      }, { k: 290, c: 20 });
+
+      var spTargetOrb = createSpring([0, 0, 0], function (v) {
+        orbTarget.style.opacity = v[2].toFixed(3);
+        orbTarget.style.transform = "translate3d(" + v[0].toFixed(1) + "px," + v[1].toFixed(1) + "px,0) scale(" + v[2].toFixed(3) + ")";
+      }, { k: 320, c: 19 });
+
+      var tabNodes = {};
       var dragSourceKey = null, dragTargetKey = null, dragMoved = false, dragStartX = 0, dragStartY = 0;
 
-      function renderThemeTabs() {
-        switcherEl.innerHTML = "";
+      function syncGlider(instant) {
+        var activeBtn = tabNodes[currentSceneKey];
+        if (!activeBtn) return;
+        spGlider.set([activeBtn.offsetLeft, activeBtn.offsetWidth], instant);
+      }
+
+      function renderThemeTabs(newKey) {
+        Array.prototype.slice.call(switcherEl.querySelectorAll(".scene-btn")).forEach(function (n) { n.remove(); });
+        tabNodes = {};
         sceneOrder.forEach(function (key) {
           var sc = SCENES[key];
           var btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "scene-btn" + (key === currentSceneKey ? " is-active" : "") + (sc.isNew ? " is-mixed-new" : "");
+          btn.className = "scene-btn" + (key === currentSceneKey ? " is-active" : "");
           btn.dataset.scene = key;
           btn.innerHTML = '<span class="scene-dot" style="background:' + sc.dot + '"></span>' + sc.name;
-          if (sc.isNew) sc.isNew = false;
 
           btn.addEventListener("pointerdown", function (e) {
-            dragSourceKey = key;
-            dragTargetKey = null;
-            dragMoved = false;
-            dragStartX = e.clientX;
-            dragStartY = e.clientY;
+            dragSourceKey = key; dragTargetKey = null; dragMoved = false;
+            dragStartX = e.clientX; dragStartY = e.clientY;
           });
 
           switcherEl.appendChild(btn);
+          tabNodes[key] = btn;
+
+          /* Elastic pop-in for newly mixed tab */
+          if (key === newKey) {
+            var spNew = createSpring([0.35], function (v) { btn.style.transform = "scale(" + v[0].toFixed(3) + ")"; }, { k: 360, c: 15 });
+            spNew.set([1]);
+          }
         });
+        requestAnimationFrame(function () { syncGlider(false); });
       }
 
       window.addEventListener("pointermove", function (e) {
@@ -1338,27 +1086,48 @@
         if (!dragMoved && Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) {
           dragMoved = true;
           var sc = SCENES[dragSourceKey];
-          ghostEl.innerHTML = '<span class="scene-dot" style="background:' + sc.dot + '"></span>' + sc.name + " + ?";
-          ghostEl.style.display = "inline-flex";
+          orbDrag.style.background = sc.dot;
+          dragLabelEl.innerHTML = '<span class="scene-dot" style="background:' + sc.dot + '"></span>' + sc.name;
+          if (tabNodes[dragSourceKey]) tabNodes[dragSourceKey].classList.add("is-dragging-src");
+          spDrag.set([e.clientX, e.clientY, 1], true);
         }
         if (!dragMoved) return;
 
-        ghostEl.style.left = e.clientX + "px";
-        ghostEl.style.top = e.clientY + "px";
-
-        /* Hit-test other theme tabs */
-        var found = null;
-        switcherEl.querySelectorAll(".scene-btn").forEach(function (btn) {
-          var k = btn.dataset.scene;
-          var rect = btn.getBoundingClientRect();
-          var hit = k !== dragSourceKey && e.clientX >= rect.left - 4 && e.clientX <= rect.right + 4 && e.clientY >= rect.top - 6 && e.clientY <= rect.bottom + 6;
-          btn.classList.toggle("is-drop-target", hit);
-          if (hit) found = k;
+        /* Magnetic proximity check against every other tab */
+        var closestKey = null, closestDist = 76, targetCenter = null;
+        Object.keys(tabNodes).forEach(function (k) {
+          var btn = tabNodes[k];
+          if (k === dragSourceKey) return;
+          var r = btn.getBoundingClientRect();
+          var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+          var d = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (d < closestDist) {
+            closestDist = d; closestKey = k; targetCenter = { x: cx, y: cy };
+          }
+          /* Subtle magnetic pull toward cursor when close */
+          if (d < 86) {
+            var pull = (1 - d / 86);
+            var px = (e.clientX - cx) * pull * 0.22;
+            var py = (e.clientY - cy) * pull * 0.22;
+            btn.style.transform = "translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px) scale(" + (1 + pull * 0.12).toFixed(3) + ")";
+          } else {
+            btn.style.transform = "";
+          }
         });
-        dragTargetKey = found;
-        if (found) {
-          var scA = SCENES[dragSourceKey], scB = SCENES[found];
-          ghostEl.innerHTML = '<span class="scene-dot" style="background:' + scA.dot + '"></span>' + scA.name + ' × ' + scB.name;
+
+        dragTargetKey = closestKey;
+        if (closestKey && targetCenter) {
+          /* Pull drag orb slightly toward target so gooey bridge forms naturally! */
+          var mx = e.clientX * 0.72 + targetCenter.x * 0.28;
+          var my = e.clientY * 0.72 + targetCenter.y * 0.28;
+          spDrag.set([mx, my, 1.18]);
+          orbTarget.style.background = SCENES[closestKey].dot;
+          spTargetOrb.set([targetCenter.x, targetCenter.y, 1.15]);
+          dragLabelEl.innerHTML = '<span class="scene-dot" style="background:' + SCENES[dragSourceKey].dot + '"></span>' + SCENES[dragSourceKey].name + ' + ' + SCENES[closestKey].name;
+        } else {
+          spDrag.set([e.clientX, e.clientY, 1]);
+          spTargetOrb.set([e.clientX, e.clientY, 0]);
+          dragLabelEl.innerHTML = '<span class="scene-dot" style="background:' + SCENES[dragSourceKey].dot + '"></span>' + SCENES[dragSourceKey].name;
         }
       });
 
@@ -1366,159 +1135,319 @@
         if (!dragSourceKey) return;
         var src = dragSourceKey, dst = dragTargetKey, wasDrag = dragMoved;
         dragSourceKey = null; dragTargetKey = null; dragMoved = false;
-        ghostEl.style.display = "none";
-        switcherEl.querySelectorAll(".scene-btn").forEach(function (b) { b.classList.remove("is-drop-target"); });
+        Object.keys(tabNodes).forEach(function (k) {
+          tabNodes[k].classList.remove("is-dragging-src");
+          tabNodes[k].style.transform = "";
+        });
 
         if (wasDrag && dst && dst !== src) {
+          /* Liquid merge snap into target center before spawning new tab */
+          var r = tabNodes[dst].getBoundingClientRect();
+          var cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
           var newKey = createMixedScene(src, dst);
-          mixTipEl.textContent = "✨ 混色成功！「" + SCENES[src].name + "」×「" + SCENES[dst].name + "」→ 新主题「" + SCENES[newKey].name + "」";
-          applyScene(newKey, true);
-        } else if (!wasDrag) {
-          applyScene(src, true);
+          orbDrag.style.background = SCENES[newKey].dot;
+          orbTarget.style.background = SCENES[newKey].dot;
+          spDrag.set([cx, cy, 0]);
+          spTargetOrb.set([cx, cy, 0]);
+          mixTipEl.textContent = "✨ 融合完成！「" + SCENES[src].name + "」×「" + SCENES[dst].name + "」→ 新主题「" + SCENES[newKey].name + "」";
+          applyScene(newKey, true, newKey);
+        } else {
+          spDrag.set([spDrag.v[0], spDrag.v[1], 0]);
+          spTargetOrb.set([spTargetOrb.v[0], spTargetOrb.v[1], 0]);
+          if (!wasDrag) applyScene(src, true, null);
         }
       });
 
       /* ======================================================================
-         5. MECHANISM A: SQUEEZE THE PAINT TUBE (挤颜料管)
+         5. MECHANISM A: REAL SOFT-BODY SVG PAINT TUBE + GOOEY SNAP-OFF DOLLOP
          ====================================================================== */
+      var tubeBandPath = document.getElementById("tubeBandPath");
+      var nozzleAnchor = document.getElementById("nozzleAnchor");
+      var extrudeBlob = document.getElementById("extrudeBlob");
+      var landedBlob = document.getElementById("landedBlob");
+
+      function syncTubeColors(hex) {
+        tubeBandPath.setAttribute("fill", hex);
+        nozzleAnchor.setAttribute("fill", hex);
+        extrudeBlob.setAttribute("fill", hex);
+        landedBlob.setAttribute("fill", hex);
+      }
+
       (function () {
-        var wrap = document.getElementById("tubeWrap");
-        var tube = document.getElementById("paintTube");
-        var dent = document.getElementById("tubeDent");
-        var dollop = document.getElementById("tubeDollop");
+        var stage = document.getElementById("tubeStage");
+        var bodyPath = document.getElementById("tubeBodyPath");
+        var extrudeHi = document.getElementById("extrudeHi");
+        var landedHi = document.getElementById("landedHi");
         var status = document.getElementById("tubeStatus");
         var countEl = document.getElementById("tubeCount");
 
-        var holding = false, charge = 0, squeezedCount = 0, raf = 0, last = 0;
-        var sp = createSpring([1, 1, 0.24], function (v) {
-          tube.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-          dollop.style.transform = "scale(" + Math.max(0.2, v[2]).toFixed(4) + ")";
-        }, { k: 340, c: 17 });
+        var holding = false, charge = 0, pinchX = 112, squeezedCount = 0, raf = 0, last = 0;
+
+        /* Channels: [pinchDepth, extrudeGrow, blobX, blobScaleX, blobScaleY, landedRx, landedRy] */
+        var sp = createSpring([0, 0, 222, 1, 1, 0, 0], function (v) {
+          var pinch = v[0]; /* 0..16 px inward bend right at pinchX */
+          var grow = Math.max(0, v[1]);
+          var bx = v[2], sx = v[3], sy = v[4], lrx = Math.max(0, v[5]), lry = Math.max(0, v[6]);
+
+          /* Real soft-body bezier tube walls curving inward at pinchX */
+          var topY = 36 + pinch;
+          var botY = 92 - pinch;
+          bodyPath.setAttribute("d", "M 28 36 Q " + pinchX.toFixed(1) + " " + topY.toFixed(1) + " 196 42 L 196 86 Q " + pinchX.toFixed(1) + " " + botY.toFixed(1) + " 28 92 Z");
+
+          var bTop = 45 + pinch * 0.78, bBot = 83 - pinch * 0.78;
+          tubeBandPath.setAttribute("d", "M 54 45 Q " + pinchX.toFixed(1) + " " + bTop.toFixed(1) + " 170 49 L 170 79 Q " + pinchX.toFixed(1) + " " + bBot.toFixed(1) + " 54 83 Z");
+
+          /* Extruding gooey paint blob stretching out from nozzle */
+          var rx = (7 + grow * 22) * sx;
+          var ry = (7 + grow * 16) * sy;
+          extrudeBlob.setAttribute("cx", bx.toFixed(1));
+          extrudeBlob.setAttribute("rx", Math.max(4, rx).toFixed(1));
+          extrudeBlob.setAttribute("ry", Math.max(4, ry).toFixed(1));
+          extrudeHi.setAttribute("cx", (bx - rx * 0.25).toFixed(1));
+          extrudeHi.setAttribute("cy", (64 - ry * 0.32).toFixed(1));
+          extrudeHi.setAttribute("rx", Math.max(1.5, rx * 0.28).toFixed(1));
+          extrudeHi.setAttribute("ry", Math.max(1, ry * 0.18).toFixed(1));
+
+          /* Snapped-off landed dollop on the right */
+          landedBlob.setAttribute("rx", lrx.toFixed(1));
+          landedBlob.setAttribute("ry", lry.toFixed(1));
+          landedHi.setAttribute("rx", (lrx * 0.3).toFixed(1));
+          landedHi.setAttribute("ry", (lry * 0.18).toFixed(1));
+        }, { k: 260, c: 15 });
 
         function tick(now) {
           var dt = Math.min((now - last) / 1000 || 0.016, 0.05);
           last = now;
           if (holding) {
             charge = Math.min(1, charge + dt / 0.72);
-            dent.style.opacity = (charge * 0.95).toFixed(2);
-            sp.set([1 + charge * 0.06, 1 - charge * 0.24, 0.26 + charge * 0.96]);
+            /* Tension jitter near 100% */
+            var jitter = charge > 0.75 ? Math.sin(now * 0.06) * 1.4 : 0;
+            sp.set([charge * 15, charge, 222 + charge * 36 + jitter, 1 + charge * 0.16, 1 - charge * 0.06, sp.t[5], sp.t[6]]);
+
             if (charge >= 1) {
               holding = false;
               squeezedCount += 1;
               countEl.textContent = "已挤 " + squeezedCount + " 坨";
-              status.textContent = "啵！挤出一大坨厚涂颜料，已甩一笔到背景画布";
-              /* Splash a fresh painterly stroke onto the viewport background! */
-              var y = bgH * (0.18 + Math.random() * 0.62);
-              var x = bgW * (0.1 + Math.random() * 0.65);
-              drawBristleStroke(bgCtx, x, y, x + 140 + Math.random() * 140, y - 24 + Math.random() * 48, 34, getCurrentPigmentHex(), 0.78);
-              sp.impulse([-0.8, 1.3, 1.8]);
-              setTimeout(function () {
-                charge = 0; dent.style.opacity = "0";
-                sp.set([1, 1, 0.24]);
-              }, 360);
+              status.textContent = "啵！颜料拉丝断开，弹落成厚涂色团并甩到背景";
+
+              /* Paint stroke splash on viewport background */
+              var y = bgH * (0.18 + Math.random() * 0.62), x = bgW * (0.1 + Math.random() * 0.65);
+              drawBristleStroke(bgCtx, x, y, x + 150 + Math.random() * 140, y - 24 + Math.random() * 48, 34, getCurrentPigmentHex(), 0.78);
+
+              /* Snap-off physics: nozzle recoils, landed dollop squashes & bounces! */
+              sp.impulse([-60, -4, -180, -1.8, 2.2, 220, -160]);
+              sp.set([0, 0, 222, 1, 1, 24, 21]);
+              charge = 0;
               return;
             }
             raf = requestAnimationFrame(tick);
           }
         }
 
-        function startSqueeze() {
+        function start(e) {
+          var r = stage.getBoundingClientRect();
+          var relX = ((e.clientX - r.left) / r.width) * 340;
+          pinchX = Math.max(60, Math.min(165, relX));
           holding = true; charge = 0;
-          status.textContent = "用力挤颜料管中…";
+          status.textContent = "管壁受压凹陷，颜料正从管口挤出…";
           last = performance.now();
           cancelAnimationFrame(raf);
           raf = requestAnimationFrame(tick);
         }
-        function endSqueeze() {
+        function end() {
           if (!holding) return;
           holding = false;
           if (charge < 1) {
-            status.textContent = "差一点挤满，再按住久一点试试";
-            charge = 0; dent.style.opacity = "0";
-            sp.set([1, 1, 0.24]);
+            status.textContent = "松早了一点，颜料弹回管口了，再按住久一点";
+            charge = 0;
+            sp.set([0, 0, 222, 1, 1, sp.t[5], sp.t[6]]);
           }
         }
-
-        wrap.addEventListener("pointerdown", startSqueeze);
-        wrap.addEventListener("pointerup", endSqueeze);
-        wrap.addEventListener("pointerleave", endSqueeze);
-        wrap.addEventListener("pointercancel", endSqueeze);
+        stage.addEventListener("pointerdown", start);
+        stage.addEventListener("pointerup", end);
+        stage.addEventListener("pointerleave", end);
+        stage.addEventListener("pointercancel", end);
       })();
 
       /* ======================================================================
-         6. MECHANISM B: MASKING TAPE PEEL REVEAL (撕美纹纸胶带)
+         6. MECHANISM B: TRUE CLIP-PATH STATIONARY PEEL MASKING TAPE
+         Adhered tape stays 100% stationary (zero fake squash); peeled flap
+         physically folds over the crease with cast shadow & spring snap-back!
          ====================================================================== */
       (function () {
-        var layer = document.getElementById("tapeLayer");
-        var body = document.getElementById("tapeBody");
-        var curl = document.getElementById("tapeCurl");
+        var assembly = document.getElementById("tapeAssembly");
+        var adhered = document.getElementById("tapeAdhered");
+        var flap = document.getElementById("tapeFlap");
         var status = document.getElementById("tapeStatus");
         var resetBtn = document.getElementById("btnTapeReset");
 
         var peeled = false, dragging = false, startX = 0, progress = 0;
-        var sp = createSpring([0], function (v) {
-          var p = Math.max(0, Math.min(1.15, v[0]));
-          body.style.transform = "translateX(" + (p * 102).toFixed(2) + "%) scaleX(" + Math.max(0.08, 1 - p * 0.72).toFixed(3) + ")";
-          body.style.opacity = String(Math.max(0, 1 - p * 0.95));
-          curl.style.width = (22 + p * 34).toFixed(1) + "px";
-        }, { k: 260, c: 22 });
+        var sp = createSpring([0], function (v, u) {
+          var p = Math.max(0, Math.min(1.2, v[0]));
+          var pct = Math.min(100, p * 100);
+          var w = assembly.offsetWidth || 300;
+          var creasePx = (pct / 100) * w;
+
+          /* Adhered part stays completely still; only its left clip edge moves! */
+          adhered.style.clipPath = "inset(0 0 0 " + pct.toFixed(2) + "%)";
+
+          /* Real folded underside flap extends rightward from the crease */
+          var flapW = Math.min(w * 0.42, 18 + creasePx * 0.58);
+          var tilt = Math.max(-8, Math.min(8, u[0] * 1.4));
+          var fadeOut = p > 0.92 ? Math.max(0, 1 - (p - 0.92) / 0.25) : 1;
+          flap.style.width = flapW.toFixed(1) + "px";
+          flap.style.opacity = fadeOut.toFixed(3);
+          flap.style.transform = "translateX(" + creasePx.toFixed(1) + "px) skewY(" + tilt.toFixed(2) + "deg)";
+        }, { k: 240, c: 20 });
 
         function setPeeled(next) {
           peeled = next;
-          progress = next ? 1 : 0;
-          layer.classList.toggle("is-peeled", next);
+          progress = next ? 1.16 : 0;
+          assembly.classList.toggle("is-gone", next);
           sp.set([progress]);
-          status.textContent = next ? "胶带已撕开！露出当前主题的调色秘方" : "提示：按住胶带向右拖，或直接点一下撕开";
+          status.textContent = next ? "唰——胶带已完整撕离！点右上角可重新贴上" : "提示：拉过一半松手会惯性飞离，拉不到一半会弹性贴回";
         }
 
-        layer.addEventListener("pointerdown", function (e) {
+        assembly.addEventListener("pointerdown", function (e) {
           if (peeled) return;
           dragging = true; startX = e.clientX;
-          layer.setPointerCapture(e.pointerId);
+          assembly.setPointerCapture(e.pointerId);
         });
-        layer.addEventListener("pointermove", function (e) {
+        assembly.addEventListener("pointermove", function (e) {
           if (!dragging) return;
-          var dx = Math.max(0, e.clientX - startX);
-          var w = layer.getBoundingClientRect().width || 240;
-          progress = Math.min(1, dx / (w * 0.65));
+          var w = assembly.offsetWidth || 280;
+          progress = Math.max(0, Math.min(1.12, (e.clientX - startX) / (w * 0.85)));
           sp.set([progress]);
         });
-        layer.addEventListener("pointerup", function (e) {
+        assembly.addEventListener("pointerup", function (e) {
           if (!dragging) return;
           dragging = false;
           var moved = Math.abs(e.clientX - startX);
-          if (moved < 8 || progress > 0.35) setPeeled(true);
-          else setPeeled(false);
+          if (moved < 8 || progress > 0.48) setPeeled(true);
+          else {
+            status.textContent = "没撕过半，胶带自己弹回贴好啦";
+            setPeeled(false);
+          }
         });
         resetBtn.addEventListener("click", function () { setPeeled(false); });
       })();
 
       /* ======================================================================
-         7. BOTTOM-RIGHT: BRUSH-RINSE WATER CUP (洗笔水杯)
+         7. BOTTOM-RIGHT: REAL 1D SPRING-WAVE SLOSHING WATER CUP
          ====================================================================== */
       (function () {
-        var cup = document.getElementById("btnRinseCup");
-        var water = document.getElementById("cupWater");
-        var sp = createSpring([1, 1], function (v) {
-          cup.style.transform = "scaleX(" + v[0].toFixed(4) + ") scaleY(" + v[1].toFixed(4) + ")";
-        }, { k: 360, c: 16 });
+        var cupBtn = document.getElementById("btnRinseCup");
+        var canvas = document.getElementById("cupCanvas");
+        var ctx = canvas.getContext("2d");
 
-        cup.addEventListener("click", function () {
-          cup.classList.remove("is-rinsing");
-          void cup.offsetWidth;
-          cup.classList.add("is-rinsing");
-          sp.impulse([1.2, -1.2]);
-          sp.set([1, 1]);
-          water.style.background = "linear-gradient(180deg, color-mix(in srgb, " + getCurrentPigmentHex() + " 55%, rgba(255,255,255,0.6)), rgba(73, 150, 202, 0.52))";
+        /* 18 coupled spring columns for authentic sloshing water surface */
+        var COLS = 18;
+        var hArr = new Float32Array(COLS);
+        var vArr = new Float32Array(COLS);
+        var bloomAlpha = 0, bloomR = 6, bloomColor = "#FEA182";
+        var cupActive = true, cupRaf = 0;
+
+        var spCup = createSpring([0, 1], function (v) {
+          cupBtn.style.transform = "rotate(" + v[0].toFixed(2) + "deg) scale(" + v[1].toFixed(3) + ")";
+        }, { k: 320, c: 14 });
+
+        function splashWater(strength, colHex) {
+          for (var i = 0; i < COLS; i++) {
+            vArr[i] += (Math.sin(i * 0.65) + (Math.random() - 0.5) * 1.4) * strength;
+          }
+          if (colHex) { bloomColor = colHex; bloomAlpha = 0.85; bloomR = 6; }
+          cupActive = true;
+          if (!cupRaf) cupRaf = requestAnimationFrame(cupLoop);
+        }
+
+        function cupLoop() {
+          cupRaf = 0;
+          var energy = 0;
+          /* 1D wave spring simulation */
+          for (var i = 0; i < COLS; i++) {
+            var acc = -hArr[i] * 0.14 - vArr[i] * 0.08;
+            if (i > 0) acc += (hArr[i - 1] - hArr[i]) * 0.22;
+            if (i < COLS - 1) acc += (hArr[i + 1] - hArr[i]) * 0.22;
+            vArr[i] += acc;
+            hArr[i] += vArr[i];
+            energy += Math.abs(hArr[i]) + Math.abs(vArr[i]);
+          }
+          if (bloomAlpha > 0.01) {
+            bloomR += 0.9;
+            bloomAlpha *= 0.96;
+            energy += bloomAlpha;
+          }
+
+          /* Draw glass jar + sloshing water + blooming pigment cloud */
+          ctx.clearRect(0, 0, 128, 128);
+          ctx.save();
+          /* Glass silhouette clip */
+          ctx.beginPath();
+          ctx.moveTo(22, 18); ctx.lineTo(106, 18); ctx.lineTo(100, 102);
+          ctx.quadraticCurveTo(98, 114, 84, 114); ctx.lineTo(44, 114);
+          ctx.quadraticCurveTo(30, 114, 28, 102); ctx.closePath();
+
+          ctx.fillStyle = "rgba(255, 255, 255, 0.36)";
+          ctx.fill();
+          ctx.save();
+          ctx.clip();
+
+          /* Sloshing water polygon */
+          var baseWaterY = 54;
+          ctx.beginPath();
+          ctx.moveTo(16, 120);
+          for (var j = 0; j < COLS; j++) {
+            var x = 18 + (j / (COLS - 1)) * 92;
+            ctx.lineTo(x, baseWaterY + hArr[j]);
+          }
+          ctx.lineTo(112, 120); ctx.closePath();
+          var wg = ctx.createLinearGradient(0, baseWaterY - 8, 0, 116);
+          wg.addColorStop(0, "rgba(176, 222, 240, 0.72)");
+          wg.addColorStop(1, "rgba(73, 150, 202, 0.62)");
+          ctx.fillStyle = wg;
+          ctx.fill();
+
+          /* Watercolor pigment bloom inside water */
+          if (bloomAlpha > 0.01) {
+            var rg = ctx.createRadialGradient(64, 78, 2, 64, 78, bloomR);
+            rg.addColorStop(0, bloomColor);
+            rg.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.globalAlpha = bloomAlpha;
+            ctx.fillStyle = rg;
+            ctx.beginPath(); ctx.arc(64, 78, bloomR, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          ctx.restore();
+
+          /* Crisp glass rim & specular reflection */
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(36, 30); ctx.lineTo(39, 94);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.stroke();
+          ctx.restore();
+
+          if (energy > 0.04) cupRaf = requestAnimationFrame(cupLoop);
+        }
+
+        cupBtn.addEventListener("pointerenter", function () {
+          spCup.impulse([140, 0.5]);
+          splashWater(2.2, null);
+        });
+        cupBtn.addEventListener("click", function () {
+          spCup.impulse([-260, -1.6]);
+          splashWater(5.8, getCurrentPigmentHex());
           paintSceneBackground(currentSceneKey, false);
           initImpastoField();
         });
+
+        splashWater(1.2, null);
       })();
 
       /* ======================================================================
-         Scene Application & Wiring
+         Scene Application & Init
          ====================================================================== */
-      function applyScene(key, animateBg) {
+      function applyScene(key, animateBg, newlyMixedKey) {
         currentSceneKey = key;
         var sc = SCENES[key];
         document.getElementById("cardTemp").textContent = sc.temp;
@@ -1528,11 +1457,8 @@
         document.getElementById("tapeSecretBadge").textContent = "🎨 " + sc.name + " · 调色秘方";
         document.getElementById("tapeSecretText").textContent = sc.secret;
 
-        dabBtns.forEach(function (btn, i) {
-          drawGouacheDabButton(btn.querySelector("canvas"), sc.dabs[i].rgb, (i + 1) * 7.3);
-        });
-
-        renderThemeTabs();
+        dabBtns.forEach(function (btn, i) { drawGouacheDabButton(btn.querySelector("canvas"), sc.dabs[i].rgb, (i + 1) * 7.3); });
+        renderThemeTabs(newlyMixedKey);
         paintSceneBackground(key, !animateBg);
         initImpastoField();
         updateToolUI();
@@ -1546,14 +1472,11 @@
         if (autoHeal) { simDirty = true; wakeSim(); }
       });
 
-      window.addEventListener("resize", function () {
-        resizeBg();
-        resizeCardCanvas();
-      });
+      window.addEventListener("resize", function () { resizeBg(); resizeCardCanvas(); syncGlider(true); });
 
       resizeBg();
       resizeCardCanvas();
-      applyScene("sunset", false);
+      applyScene("sunset", false, null);
     })();
   </script>
 </body>
