@@ -200,8 +200,6 @@ button:focus-visible, a:focus-visible { outline: 2px solid #333; outline-offset:
   stroke-width: 7.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 520;
-  stroke-dashoffset: 520;
   filter: url(#hero-brush-edge);
 }
 .brush-underline-path {
@@ -209,31 +207,18 @@ button:focus-visible, a:focus-visible { outline: 2px solid #333; outline-offset:
   stroke: url(#heroBrushGrad);
   stroke-width: 9;
   stroke-linecap: round;
-  stroke-dasharray: 420;
-  stroke-dashoffset: 420;
   filter: url(#hero-brush-edge);
 }
 .brush-dab-dot {
   fill: #4996CA;
   transform-box: fill-box;
   transform-origin: center;
-  transform: scale(0);
   filter: url(#hero-brush-edge);
 }
-.is-ready .brush-hero-title .brush-stroke-path {
-  animation: dv-brush-write 0.62s cubic-bezier(0.32, 0, 0.2, 1) var(--d, 0.65s) forwards;
-}
-.is-ready .brush-hero-title .brush-underline-path {
-  animation: dv-brush-write 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
-}
-.is-ready .brush-hero-title .brush-dab-dot {
-  animation: dv-dab-pop 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) 1.95s forwards;
-}
-@keyframes dv-brush-write { to { stroke-dashoffset: 0; } }
-@keyframes dv-dab-pop { from { transform: scale(0); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .brush-stroke-path, .brush-underline-path { stroke-dashoffset: 0; animation: none !important; }
-  .brush-dab-dot { transform: scale(1); animation: none !important; }
+.brush-nib-tip {
+  fill: #FEA182;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .brush-sub-palette {
@@ -1012,7 +997,9 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
           <!-- Sweeping sunset gouache underline -->
           <path class="brush-underline-path" d="M 42 104 Q 216 94 402 103"/>
           <!-- Sky-blue gouache dab period -->
-          <circle class="brush-dab-dot" cx="422" cy="80" r="8.5"/>
+          <circle class="brush-dab-dot" id="brushDabDot" cx="422" cy="80" r="8.5"/>
+          <!-- Live moving brush-tip nib -->
+          <circle class="brush-nib-tip" id="brushNibTip" cx="0" cy="0" r="5.5"/>
         </svg>
         <div class="brush-sub-palette">
           <span>GOUACHE EDITION · 夕阳海岸 7 色</span>
@@ -1965,12 +1952,94 @@ render();
   }
 
   if (titleWrap) {
-    titleWrap.addEventListener("click", () => {
-      const paths = titleWrap.querySelectorAll(".brush-stroke-path, .brush-underline-path, .brush-dab-dot");
-      paths.forEach((p) => { p.style.animation = "none"; });
-      void titleWrap.offsetWidth;
-      paths.forEach((p) => { p.style.animation = ""; });
+    const strokes = Array.from(titleWrap.querySelectorAll(".brush-stroke-path, .brush-underline-path"));
+    const dot = document.getElementById("brushDabDot");
+    const nib = document.getElementById("brushNibTip");
+    let brushRaf = 0;
+
+    /* Measure exact SVG path lengths so every letter writes cleanly from 0% -> 100% */
+    const meta = strokes.map((p, idx) => {
+      const len = p.getTotalLength();
+      const isUnderline = p.classList.contains("brush-underline-path");
+      return { el: p, len, dur: isUnderline ? 420 : Math.max(190, Math.min(340, len * 1.65)), isUnderline, idx };
     });
+
+    function resetStrokes() {
+      meta.forEach((m) => {
+        m.el.style.strokeDasharray = m.len.toFixed(1);
+        m.el.style.strokeDashoffset = m.len.toFixed(1);
+      });
+      if (dot) dot.style.transform = "scale(0)";
+      if (nib) nib.style.opacity = "0";
+    }
+
+    function playBrushWrite(startDelay) {
+      cancelAnimationFrame(brushRaf);
+      resetStrokes();
+      const t0 = performance.now() + (startDelay || 0);
+      let cursorTime = 0;
+      const schedule = meta.map((m) => {
+        const s = cursorTime;
+        cursorTime += m.dur * (m.isUnderline ? 1.0 : 0.88);
+        return { ...m, start: s, end: s + m.dur };
+      });
+      const dotStart = cursorTime + 40;
+      const totalEnd = dotStart + 380;
+
+      function ease(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+
+      function frame(now) {
+        const elapsed = now - t0;
+        if (elapsed < 0) {
+          brushRaf = requestAnimationFrame(frame);
+          return;
+        }
+        let activeNib = false;
+        for (let i = 0; i < schedule.length; i++) {
+          const item = schedule[i];
+          if (elapsed <= item.start) {
+            item.el.style.strokeDashoffset = item.len.toFixed(1);
+          } else if (elapsed >= item.end) {
+            item.el.style.strokeDashoffset = "0";
+          } else {
+            const p = ease((elapsed - item.start) / item.dur);
+            item.el.style.strokeDashoffset = (item.len * (1 - p)).toFixed(1);
+            if (nib) {
+              const pt = item.el.getPointAtLength(item.len * p);
+              nib.setAttribute("cx", pt.x.toFixed(1));
+              nib.setAttribute("cy", pt.y.toFixed(1));
+              nib.style.fill = item.isUnderline ? "#FEA182" : "#4996CA";
+              nib.style.opacity = "0.95";
+              activeNib = true;
+            }
+          }
+        }
+        if (nib && !activeNib) nib.style.opacity = "0";
+
+        if (dot) {
+          if (elapsed < dotStart) {
+            dot.style.transform = "scale(0)";
+          } else {
+            const dp = Math.min(1, (elapsed - dotStart) / 340);
+            /* Spring pop overshoot: 0 -> 1.24 -> 1 */
+            const scale = dp < 0.65 ? (dp / 0.65) * 1.24 : 1.24 - ((dp - 0.65) / 0.35) * 0.24;
+            dot.style.transform = "scale(" + scale.toFixed(3) + ")";
+          }
+        }
+
+        if (elapsed < totalEnd) {
+          brushRaf = requestAnimationFrame(frame);
+        } else {
+          if (dot) dot.style.transform = "scale(1)";
+          if (nib) nib.style.opacity = "0";
+        }
+      }
+      brushRaf = requestAnimationFrame(frame);
+    }
+
+    titleWrap.addEventListener("click", () => playBrushWrite(0));
+    /* Wait until the page curtain splits (~1.15s) so the live writing is 100% visible! */
+    playBrushWrite(1150);
   }
 })();
 
