@@ -255,28 +255,33 @@ body {
   font-kerning: normal;
   overflow-x: hidden;
 }
-body.js { opacity: 0; }
-body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
-@keyframes body-in { from { opacity: 0; } to { opacity: 1; } }
+body.js { opacity: 1; }
+body.js.is-ready { opacity: 1; }
 
 .page { position: relative; display: grid; width: 100%; margin: 0 auto; overflow: hidden; }
 
-/* ---------- page-load curtain (0.4s line up, then 0.9s split) ---------- */
-.curtain { position: fixed; inset: 0; z-index: 30; pointer-events: none; }
-.curtain::before, .curtain::after {
+/* ---------- page-load 141% horn curtain (exact showcase geometry) ---------- */
+.curtain { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.curtain-box {
+  position: absolute; top: 50%; left: 50%; width: 141%; height: 141%;
+  transform: translate(-50%, -50%); pointer-events: none;
+}
+.curtain-box::before, .curtain-box::after {
   content: ""; position: absolute; top: 0; width: 50%; height: 100%; background-color: var(--curtain);
+  will-change: transform, border-radius;
 }
-.curtain::before {
+.curtain-box::before {
   left: -1px;
-  animation: curl-right 0.45s ease-out 0.4s both, split-left 0.9s ease-in-out 0.5s forwards;
+  animation: curl-right 0.45s ease-out 0.5s both, split-left 0.9s ease-in-out 0.6s forwards;
 }
-.curtain::after {
+.curtain-box::after {
   right: -1px;
-  animation: curl-left 0.45s ease-out 0.4s both, split-right 0.9s ease-in-out 0.5s forwards;
+  animation: curl-left 0.45s ease-out 0.5s both, split-right 0.9s ease-in-out 0.6s forwards;
 }
 .curtain i {
   position: absolute; top: 0; left: 50%; width: 3px; height: 100%; background-color: var(--curtain);
-  animation: line-up 0.4s var(--ease-line) both;
+  transform: translateX(-50%);
+  animation: line-up 0.4s var(--ease-line) 0.1s both;
 }
 @keyframes curl-right { from { border-bottom-right-radius: 0; } to { border-bottom-right-radius: 100%; } }
 @keyframes curl-left { from { border-bottom-left-radius: 0; } to { border-bottom-left-radius: 100%; } }
@@ -903,7 +908,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
 <body>
 <div class="page">
 
-  <div class="curtain" aria-hidden="true"><i></i></div>
+  <div class="curtain" aria-hidden="true"><div class="curtain-box"></div><i></i></div>
 
   <header class="bar">
     <div class="bar-in">
@@ -1812,10 +1817,10 @@ function ready() {
   document.body.classList.add("is-ready");
 }
 if (curtain) {
-  const line = curtain.firstElementChild;
+  const line = curtain.querySelector("i");
   if (line) line.addEventListener("animationend", () => setTimeout(ready, 80), { once: true });
-  setTimeout(ready, 550);
-  setTimeout(() => { if (curtain.isConnected) curtain.remove(); }, 1550);
+  setTimeout(ready, 600);
+  setTimeout(() => { if (curtain.isConnected) curtain.remove(); }, 1650);
 } else {
   ready();
 }
