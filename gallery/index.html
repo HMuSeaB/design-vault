@@ -12,6 +12,8 @@
     var t=localStorage.getItem("dv-theme");
     if(!t&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)t="dark";
     if(t==="dark")document.documentElement.dataset.theme="dark";
+    var gs=localStorage.getItem("dv-gallery-style")||"gouache";
+    document.documentElement.dataset.galleryStyle=gs;
     var p=new URLSearchParams(location.search).get("lang");
     var l=(p==="zh"||p==="ja"||p==="en")?p:localStorage.getItem("dv-lang");
     if(l==="zh"||l==="ja"||l==="en")document.documentElement.lang=(l==="zh"?"zh-CN":l);
@@ -101,6 +103,161 @@ button:focus-visible, a:focus-visible { outline: 2px solid #333; outline-offset:
 }
 [data-theme="dark"] button:focus-visible,
 [data-theme="dark"] a:focus-visible { outline-color: #F5F5F5; }
+
+/* ---------- Gouache Gallery Theme (Sunset Shoreline 7-Color Edition) ---------- */
+[data-gallery-style="gouache"] {
+  --ink: #2D2D2B;
+  --paper: #FDFCF9;
+  --wash: #F6F2E8;
+  --skeleton: #EFEAE0;
+  --mute: #78756E;
+  --faint: #9B968D;
+  --line: #E6E0D3;
+  --bubble: #F5D491;
+  --curtain: #2D2D2B;
+  --mask-top: rgba(253, 252, 249, 0.98);
+  --mask-end: rgba(253, 252, 249, 0);
+  --pill-ink: #FFFFFF;
+  --card-shadow: rgba(45, 45, 43, 0.09);
+  --dv-bg: #FDFCF9;
+  --dv-surface: #FFFFFF;
+  --dv-surface-hover: #F6F2E8;
+  --dv-fg: #2D2D2B;
+  --dv-fg-muted: #78756E;
+  --dv-border: #E6E0D3;
+  --dv-accent: #4996CA;
+  --dv-accent-ink: #3477A6;
+  --dv-accent-subtle: rgba(245, 212, 145, 0.42);
+  --dv-accent-border: rgba(73, 150, 202, 0.36);
+}
+[data-theme="dark"][data-gallery-style="gouache"] {
+  --ink: #F4F1EA;
+  --paper: #1B1B19;
+  --wash: #23221F;
+  --skeleton: #2B2A26;
+  --mute: #A4A096;
+  --faint: #7E7B73;
+  --line: #36342F;
+  --bubble: #3A3224;
+  --curtain: #141412;
+  --mask-top: rgba(27, 27, 25, 0.98);
+  --mask-end: rgba(27, 27, 25, 0);
+  --pill-ink: #1B1B19;
+  --card-shadow: rgba(0, 0, 0, 0.38);
+  --dv-bg: #1B1B19;
+  --dv-surface: #242421;
+  --dv-surface-hover: #2E2D29;
+  --dv-fg: #F4F1EA;
+  --dv-fg-muted: #A4A096;
+  --dv-border: #36342F;
+  --dv-accent: #FEA182;
+  --dv-accent-ink: #FFBFA8;
+  --dv-accent-subtle: rgba(254, 161, 130, 0.16);
+  --dv-accent-border: rgba(254, 161, 130, 0.42);
+}
+
+[data-gallery-style="gouache"] .hero {
+  background:
+    radial-gradient(ellipse 52% 36% at 24% 8%, rgba(73, 150, 202, 0.13) 0%, transparent 70%),
+    radial-gradient(ellipse 48% 34% at 76% 12%, rgba(254, 161, 130, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 55% 32% at 50% 22%, rgba(245, 212, 145, 0.18) 0%, transparent 72%),
+    var(--paper);
+}
+[data-gallery-style="gouache"] .nav button::after {
+  width: 18px; height: 3px; border-radius: 99px; background: #FEA182; bottom: 18px;
+}
+[data-gallery-style="gouache"] .pill {
+  background-color: #4996CA; color: #FFFFFF;
+}
+[data-gallery-style="gouache"] .pill:hover {
+  background-color: #FEA182;
+}
+[data-gallery-style="gouache"] .shortcut {
+  border-radius: 14px; background-color: var(--dv-surface); border-color: var(--line);
+  transition: transform 220ms cubic-bezier(0.34, 1.45, 0.64, 1), border-color 180ms ease, box-shadow 200ms ease;
+}
+[data-gallery-style="gouache"] .shortcut:hover {
+  transform: translateY(-2px); border-color: #FEA182; box-shadow: 0 8px 20px rgba(45, 45, 43, 0.06);
+}
+[data-gallery-style="gouache"] .stamp.s0 { background: #4996CA; }
+[data-gallery-style="gouache"] .stamp.s1 { background: #F5D491; }
+[data-gallery-style="gouache"] .stamp.s2 { background: #FEA182; }
+[data-gallery-style="gouache"] .stamp.s3 { background: #607C80; }
+
+/* Live Brushstroke Handwritten Theme Title */
+.brush-hero-title {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  margin: -16px auto -36px; padding: 0 16px; text-align: center;
+  cursor: pointer; user-select: none;
+}
+@media (max-width: 767px) { .brush-hero-title { margin: -8px auto -14px; } }
+.brush-wordmark-svg {
+  width: min(460px, 88vw); height: auto; overflow: visible;
+}
+.brush-stroke-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 7.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+  filter: url(#hero-brush-edge);
+}
+.brush-underline-path {
+  fill: none;
+  stroke: url(#heroBrushGrad);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  filter: url(#hero-brush-edge);
+}
+.brush-dab-dot {
+  fill: #4996CA;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  filter: url(#hero-brush-edge);
+}
+.is-ready .brush-hero-title .brush-stroke-path {
+  animation: dv-brush-write 0.62s cubic-bezier(0.32, 0, 0.2, 1) var(--d, 0.65s) forwards;
+}
+.is-ready .brush-hero-title .brush-underline-path {
+  animation: dv-brush-write 0.55s cubic-bezier(0.22, 1, 0.36, 1) 1.55s forwards;
+}
+.is-ready .brush-hero-title .brush-dab-dot {
+  animation: dv-dab-pop 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) 1.95s forwards;
+}
+@keyframes dv-brush-write { to { stroke-dashoffset: 0; } }
+@keyframes dv-dab-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .brush-stroke-path, .brush-underline-path { stroke-dashoffset: 0; animation: none !important; }
+  .brush-dab-dot { transform: scale(1); animation: none !important; }
+}
+
+.brush-sub-palette {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--mute);
+}
+.brush-palette-dots { display: inline-flex; gap: 5px; }
+.brush-palette-dots i {
+  display: block; width: 9px; height: 9px;
+  border-radius: 44% 56% 48% 52% / 50% 44% 56% 50%;
+}
+
+.style-toggle-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--wash);
+  font-size: 11px; font-weight: 700; color: var(--ink); white-space: nowrap;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.style-toggle-btn i {
+  width: 8px; height: 8px; border-radius: 50%; background: #FEA182; display: block;
+}
+[data-gallery-style="mono"] .style-toggle-btn i { background: var(--ink); }
 
 html { font-family: var(--font); font-size: 16px; font-weight: 800; }
 :root:lang(zh) { --font: var(--font-zh); }
@@ -809,6 +966,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
             </svg>
           </span></span>
         </button>
+        <button class="style-toggle-btn" id="galleryStyleToggle" type="button" title="切换水粉画廊主题 / 原版黑白"><i></i><span id="galleryStyleLabel">水粉主题</span></button>
         <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">暂停动效</button>
         <a class="pill" href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer">GITHUB</a>
       </div>
@@ -816,7 +974,54 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
   </header>
 
   <main>
+    <!-- Zero-layout SVG Brush Filter for Handwritten Theme Title -->
+    <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+      <defs>
+        <filter id="hero-brush-edge" x="-8%" y="-12%" width="116%" height="124%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="14" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+    </svg>
+
     <section class="hero" id="top">
+      <!-- Live Brushstroke Handwritten Theme Title (Click to replay) -->
+      <div class="brush-hero-title" id="brushHeroTitle" title="点击重播画笔书写动画">
+        <svg class="brush-wordmark-svg" viewBox="0 0 460 118" aria-label="Gouache — Design Vault">
+          <defs>
+            <linearGradient id="heroBrushGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#F5D491"/>
+              <stop offset="55%" stop-color="#FEA182"/>
+              <stop offset="100%" stop-color="#4996CA"/>
+            </linearGradient>
+          </defs>
+          <!-- G -->
+          <path class="brush-stroke-path" style="--d:0.62s" d="M 88 30 C 66 16, 36 28, 34 56 C 32 82, 54 94, 78 86 C 90 82, 95 72, 94 60 L 68 60"/>
+          <!-- o -->
+          <path class="brush-stroke-path" style="--d:0.80s" d="M 128 50 C 110 48, 104 66, 110 78 C 116 90, 136 88, 142 74 C 148 62, 140 50, 128 50"/>
+          <!-- u -->
+          <path class="brush-stroke-path" style="--d:0.94s" d="M 162 50 C 160 66, 160 84, 174 86 C 186 88, 194 74, 196 50 L 196 86"/>
+          <!-- a -->
+          <path class="brush-stroke-path" style="--d:1.08s" d="M 244 54 C 232 46, 214 54, 214 70 C 214 86, 232 90, 244 76 L 246 50 L 248 86"/>
+          <!-- c -->
+          <path class="brush-stroke-path" style="--d:1.22s" d="M 294 56 C 282 46, 264 54, 264 70 C 264 86, 282 90, 296 80"/>
+          <!-- h -->
+          <path class="brush-stroke-path" style="--d:1.34s" d="M 314 22 L 314 86 M 314 66 C 322 50, 342 50, 344 68 L 344 86"/>
+          <!-- e -->
+          <path class="brush-stroke-path" style="--d:1.46s" d="M 364 68 L 398 66 C 398 50, 378 46, 368 58 C 358 72, 368 90, 396 84"/>
+          <!-- Sweeping sunset gouache underline -->
+          <path class="brush-underline-path" d="M 42 104 Q 216 94 402 103"/>
+          <!-- Sky-blue gouache dab period -->
+          <circle class="brush-dab-dot" cx="422" cy="80" r="8.5"/>
+        </svg>
+        <div class="brush-sub-palette">
+          <span>GOUACHE EDITION · 夕阳海岸 7 色</span>
+          <span class="brush-palette-dots" aria-hidden="true">
+            <i style="background:#4996CA"></i><i style="background:#7B97AD"></i><i style="background:#607C80"></i><i style="background:#2D2D2B"></i><i style="background:#F5D491"></i><i style="background:#FEA182"></i><i style="background:#D8DF2F"></i>
+          </span>
+        </div>
+      </div>
+
       <div class="stage">
         <div class="mosaic" id="mosaic" aria-hidden="true"></div>
         <p class="bubble" id="heroBubble">103 套，点一下试试</p>
@@ -1736,6 +1941,37 @@ render();
   new IntersectionObserver((entries) => {
     entries.forEach(e => btn.classList.toggle("on", !e.isIntersecting));
   }, { rootMargin: "0px" }).observe(hero);
+})();
+
+/* ---------- Gouache Gallery Style Switcher + Replay Handwritten Title ---------- */
+(function initGalleryGouacheTheme() {
+  const btn = document.getElementById("galleryStyleToggle");
+  const label = document.getElementById("galleryStyleLabel");
+  const titleWrap = document.getElementById("brushHeroTitle");
+
+  function syncStyleLabel() {
+    const isGouache = document.documentElement.dataset.galleryStyle !== "mono";
+    if (label) label.textContent = isGouache ? "水粉主题" : "原版黑白";
+  }
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.galleryStyle === "mono" ? "gouache" : "mono";
+      document.documentElement.dataset.galleryStyle = next;
+      try { localStorage.setItem("dv-gallery-style", next); } catch (e) {}
+      syncStyleLabel();
+    });
+    syncStyleLabel();
+  }
+
+  if (titleWrap) {
+    titleWrap.addEventListener("click", () => {
+      const paths = titleWrap.querySelectorAll(".brush-stroke-path, .brush-underline-path, .brush-dab-dot");
+      paths.forEach((p) => { p.style.animation = "none"; });
+      void titleWrap.offsetWidth;
+      paths.forEach((p) => { p.style.animation = ""; });
+    });
+  }
 })();
 
 /* ---------- ink stamp on click ---------- */
