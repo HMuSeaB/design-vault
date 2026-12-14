@@ -64,6 +64,7 @@ body {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
+  font-family: var(--dv-font-display);
   letter-spacing: -0.01em;
 }
 
@@ -83,9 +84,10 @@ body {
   gap: 12px;
   margin: 16px 0 22px;
   padding: 12px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
   background-color: var(--dv-surface);
+  box-shadow: var(--dv-card-shadow);
 }
 
 .skin-swatches {
@@ -171,6 +173,7 @@ body {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
+  font-family: var(--dv-font-display);
   letter-spacing: -0.01em;
 }
 
@@ -182,9 +185,10 @@ body {
 .workbench {
   display: grid;
   grid-template-columns: 200px minmax(0, 1fr);
-  border-radius: 12px;
-  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
   background-color: var(--dv-surface);
+  box-shadow: var(--dv-card-shadow);
   overflow: hidden;
 }
 
@@ -346,9 +350,10 @@ body {
   flex-direction: column;
   justify-content: space-between;
   padding: 16px 18px;
-  border-radius: 10px;
-  border: 1px solid var(--dv-border);
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
   background-color: var(--dv-surface);
+  box-shadow: var(--dv-card-shadow);
 }
 
 .card-head {
@@ -362,6 +367,7 @@ body {
   margin: 0;
   font-size: 14.5px;
   font-weight: 650;
+  font-family: var(--dv-font-display);
 }
 
 .sys-tag {
@@ -504,14 +510,14 @@ body {
   <!-- 8 Production Skins + Custom Accent + Token Exporter -->
   <section class="skin-bar" aria-label="主题色板与主色调试">
     <div class="skin-swatches" id="skinSwatches">
-      <button type="button" class="skin-chip is-active" data-skin-pick="flexoki"><span class="skin-dot" style="background:#24837B"></span>Flexoki 暖纸</button>
-      <button type="button" class="skin-chip" data-skin-pick="swiss"><span class="skin-dot" style="background:#E12D39"></span>Swiss 瑞士红</button>
-      <button type="button" class="skin-chip" data-skin-pick="linear"><span class="skin-dot" style="background:#5E6AD2"></span>Linear 冷灰</button>
-      <button type="button" class="skin-chip" data-skin-pick="amber"><span class="skin-dot" style="background:#D96B27"></span>Kodak 琥珀</button>
-      <button type="button" class="skin-chip" data-skin-pick="terminal"><span class="skin-dot" style="background:#0F9D68"></span>Phosphor 终端</button>
-      <button type="button" class="skin-chip" data-skin-pick="sakura"><span class="skin-dot" style="background:#D6336C"></span>Matcha 樱绯</button>
-      <button type="button" class="skin-chip" data-skin-pick="morandi"><span class="skin-dot" style="background:#4E6E75"></span>Morandi 石青</button>
-      <button type="button" class="skin-chip" data-skin-pick="celadon"><span class="skin-dot" style="background:#27665D"></span>Panache 青瓷</button>
+      <button type="button" class="skin-chip is-active" data-skin-pick="flexoki" data-prefer="light"><span class="skin-dot" style="background:#24837B"></span>Flexoki 暖纸</button>
+      <button type="button" class="skin-chip" data-skin-pick="stompbox" data-prefer="light"><span class="skin-dot" style="background:#FFD21F"></span>Stompbox 硬派海报</button>
+      <button type="button" class="skin-chip" data-skin-pick="mint" data-prefer="dark"><span class="skin-dot" style="background:#4CE09D"></span>Mint 暗室薄荷</button>
+      <button type="button" class="skin-chip" data-skin-pick="titanium" data-prefer="dark"><span class="skin-dot" style="background:#C4DB9D"></span>Titanium 黑钛金属</button>
+      <button type="button" class="skin-chip" data-skin-pick="butter" data-prefer="light"><span class="skin-dot" style="background:#F8E098"></span>Butter 奶油手账</button>
+      <button type="button" class="skin-chip" data-skin-pick="iris" data-prefer="light"><span class="skin-dot" style="background:#8B6DB5"></span>Panache 紫藤</button>
+      <button type="button" class="skin-chip" data-skin-pick="swiss" data-prefer="light"><span class="skin-dot" style="background:#E12D39"></span>Swiss 瑞士网格</button>
+      <button type="button" class="skin-chip" data-skin-pick="coral" data-prefer="light"><span class="skin-dot" style="background:#924E56"></span>Panache 干花玫瑰</button>
     </div>
 
     <div class="skin-actions">
@@ -1064,8 +1070,8 @@ body {
   "use strict";
 
   var SKIN_ACCENTS = {
-    flexoki: "#24837B", swiss: "#E12D39", linear: "#5E6AD2", amber: "#D96B27",
-    terminal: "#0F9D68", sakura: "#D6336C", morandi: "#4E6E75", celadon: "#27665D"
+    flexoki: "#24837B", stompbox: "#FFD21F", mint: "#4CE09D", titanium: "#C4DB9D",
+    butter: "#218871", iris: "#8B6DB5", swiss: "#E12D39", coral: "#924E56"
   };
 
   var SNIPPETS = {
@@ -1127,9 +1133,13 @@ body {
   skinBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
       var skin = btn.getAttribute("data-skin-pick");
+      var prefer = btn.getAttribute("data-prefer");
       document.documentElement.dataset.skin = skin;
       clearCustomAccent();
       if (SKIN_ACCENTS[skin]) accentInput.value = SKIN_ACCENTS[skin];
+      if (prefer === "dark" || prefer === "light") {
+        applyDarkState(prefer === "dark", null);
+      }
       skinBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
     });
   });
@@ -1145,7 +1155,13 @@ body {
 
   document.getElementById("btnCopyTokens").addEventListener("click", function () {
     var cs = getComputedStyle(document.documentElement);
-    var keys = ["--dv-bg", "--dv-surface", "--dv-surface-hover", "--dv-fg", "--dv-fg-muted", "--dv-border", "--dv-accent", "--dv-accent-ink", "--dv-accent-subtle", "--dv-accent-border"];
+    var keys = [
+      "--dv-bg", "--dv-surface", "--dv-surface-hover", "--dv-fg", "--dv-fg-muted",
+      "--dv-border", "--dv-border-w", "--dv-accent", "--dv-accent-ink",
+      "--dv-accent-subtle", "--dv-accent-border",
+      "--dv-radius-sm", "--dv-radius-md", "--dv-radius-card",
+      "--dv-shadow", "--dv-card-shadow", "--dv-cta-bg", "--dv-cta-fg"
+    ];
     var css = ":root {\n" + keys.map(function (k) {
       return "  " + k + ": " + cs.getPropertyValue(k).trim() + ";";
     }).join("\n") + "\n}";
