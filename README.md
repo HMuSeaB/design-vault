@@ -8,7 +8,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 101 styles in 11 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (59), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), ChocolateCake (4), returnSGD physics labs (6), and Panache handwriting themes and paper (4). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 38 demos in total), and 35 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82, #39, #50, #49, #51, #27, #26, #24, #25, #43, #47, #48, #45, #44, #52, #62, #63, #64, #65, #67, #68, #69, #76, #60, #59, #58, #57, #55, #53, #56, #28); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio. The returnSGD group is 6 physics labs rebuilt from the described principles of returnSGD's frontend-design-handbook (no licence file, so ideas only, original code): liquid fusion, rubber slider, magnetic button, Gaussian Dock, slide to archive, and black-titanium 3D card.
+- 102 styles in 12 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (59), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), ChocolateCake (4), returnSGD physics labs (6), Panache handwriting themes and paper (4), and JonyChen95 grass Welcome (1). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 38 demos in total), and 35 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82, #39, #50, #49, #51, #27, #26, #24, #25, #43, #47, #48, #45, #44, #52, #62, #63, #64, #65, #67, #68, #69, #76, #60, #59, #58, #57, #55, #53, #56, #28); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio. The returnSGD group is 6 physics labs rebuilt from the described principles of returnSGD's frontend-design-handbook (no licence file, so ideas only, original code): liquid fusion, rubber slider, magnetic button, Gaussian Dock, slide to archive, and black-titanium 3D card.
 - Tier means: S is a best starting point, A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
@@ -178,6 +178,14 @@ Four handwriting workbench styles from Simon's [Panache](https://github.com/SXP-
 | panache-celadon | deep green celadon seed, warm paper, quiet workbench |
 | panache-coral-rose | dusty rose seed, warm paper, soft coral workbench |
 | panache-paper-ink | ruled, grid or dot paper, ink with wobble and depth |
+
+### JonyChen95 (1)
+
+One onboarding card from JonyChen95's Kaikou Tu read-aloud extension, posted on X: https://x.com/JonyChen95/status/2132042479646151064. Tokens and principles only, credited to the author; the demo's grass field and brushing physics are original code written for this vault, hex values eyeballed from the video frames.
+
+| Slug | Mood |
+|---|---|
+| jonychen-grass-welcome | hand-drawn grass field, Welcome revealed by pale sparse blades, quiet onboarding card |
 
 Archive, not a pickable style: `yu1dot-collection` - the index of all 24 yu1dot posts (2026-10-30 to 2026-12-05). Use it to find a post, then pick the individual set it was split into.
 
