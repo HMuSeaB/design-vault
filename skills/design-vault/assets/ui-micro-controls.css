@@ -1,3 +1,5 @@
+@import url("./themes/skins.css");
+
 /* ==========================================================================
    Design Vault - Production UI Micro-Controls (Zero-dependency Drop-in Kit)
    Host-adaptive via CSS custom properties (--dv-*), falling back to Flexoki
@@ -31,6 +33,7 @@
   --dv-radius-pill: 999px;
   --dv-shadow: none;
   --dv-card-shadow: none;
+  --dv-backdrop: none;
   --dv-cta-bg: var(--dv-accent-subtle);
   --dv-cta-fg: var(--dv-accent-ink);
   --dv-cta-border: var(--dv-accent-border);
@@ -66,188 +69,7 @@
   --dv-danger: var(--danger, #D14D41);
 }
 
-/* ==========================================================================
-   Built-in Production Design Systems (8 Distinct Styles from Vault Templates)
-   Each skin controls not just colors, but border weight, radius, shadow & CTA.
-   Apply via <html data-skin="stompbox"> or any container [data-skin="..."].
-   ========================================================================== */
-
-/* 1. Flexoki Paper (styles/flexoki-paper) — Warm Editorial Console */
-[data-skin="flexoki"] {
-  --bg: #FFFCF0; --card: #F7F3E3; --bg-hover: #EFEAD6;
-  --text: #100F0F; --text-muted: #6F6E69; --border: #DAD4C3;
-  --accent: #24837B; --accent-ink: #1D6B65;
-  --accent-subtle: rgba(36, 131, 123, 0.11); --accent-border: rgba(36, 131, 123, 0.34);
-  --green: #66800B; --yellow: #AD8301; --danger: #AF3029;
-  --dv-border-w: 1px; --dv-radius-sm: 6px; --dv-radius-md: 8px; --dv-radius-card: 10px;
-  --dv-shadow: none; --dv-card-shadow: none;
-}
-[data-theme="dark"][data-skin="flexoki"], [data-theme="dark"] [data-skin="flexoki"] {
-  --bg: #100F0F; --card: #1C1B1A; --bg-hover: #272524;
-  --text: #CECDC3; --text-muted: #878580; --border: #33312F;
-  --accent: #3AA99F; --accent-ink: #63C7BD;
-  --accent-subtle: rgba(58, 169, 159, 0.15); --accent-border: rgba(58, 169, 159, 0.4);
-  --green: #879A39; --yellow: #D0A215; --danger: #D14D41;
-}
-
-/* 2. Stompbox Gig (styles/stompbox-gig) — Brutalist Poster & Hard Offset Shadow */
-[data-skin="stompbox"] {
-  --bg: #F4F0E4; --card: #FFFFFF; --bg-hover: #FFF4C2;
-  --text: #111111; --text-muted: #5A574F; --border: #111111;
-  --accent: #2743E8; --accent-ink: #111111;
-  --accent-subtle: #FFD21F; --accent-border: #111111;
-  --green: #16C27A; --yellow: #FFD21F; --danger: #FF5A36;
-  --dv-border-w: 2px; --dv-radius-sm: 4px; --dv-radius-md: 6px; --dv-radius-card: 8px;
-  --dv-shadow: 2px 2px 0 #111111;
-  --dv-card-shadow: 4px 4px 0 #111111;
-  --dv-cta-bg: #FFD21F; --dv-cta-fg: #111111; --dv-cta-border: #111111;
-  --dv-cta-hover-bg: #FF5A36; --dv-cta-hover-fg: #FFFFFF;
-}
-[data-theme="dark"][data-skin="stompbox"], [data-theme="dark"] [data-skin="stompbox"] {
-  --bg: #141413; --card: #1F1F1D; --bg-hover: #2C2B27;
-  --text: #F4F0E4; --text-muted: #A6A195; --border: #F4F0E4;
-  --accent: #FFD21F; --accent-ink: #FFD21F;
-  --accent-subtle: rgba(255, 210, 31, 0.18); --accent-border: #FFD21F;
-  --green: #16C27A; --yellow: #FFD21F; --danger: #FF5A36;
-  --dv-shadow: 2px 2px 0 #FFD21F;
-  --dv-card-shadow: 4px 4px 0 #FFD21F;
-  --dv-cta-bg: #FFD21F; --dv-cta-fg: #111111; --dv-cta-border: #FFD21F;
-  --dv-cta-hover-bg: #FF5A36; --dv-cta-hover-fg: #FFFFFF;
-}
-
-/* 3. Mint Clover (styles/mint-clover) — Dark-First Capsule + White High-Contrast CTA */
-[data-skin="mint"] {
-  --bg: #F6F5F1; --card: #FFFFFF; --bg-hover: #ECEBE6;
-  --text: #101213; --text-muted: #6E7277; --border: #E0DED8;
-  --accent: #1FA567; --accent-ink: #1F6E4C;
-  --accent-subtle: #DDF6E8; --accent-border: rgba(31, 165, 103, 0.36);
-  --green: #1FA567; --yellow: #C48B16; --danger: #D64545;
-  --dv-border-w: 1px; --dv-radius-sm: 999px; --dv-radius-md: 16px; --dv-radius-card: 20px;
-  --dv-shadow: none; --dv-card-shadow: 0 2px 10px rgba(16, 18, 19, 0.04);
-  --dv-cta-bg: #101213; --dv-cta-fg: #FFFFFF; --dv-cta-border: #101213;
-  --dv-cta-hover-bg: #1FA567; --dv-cta-hover-fg: #FFFFFF;
-}
-[data-theme="dark"][data-skin="mint"], [data-theme="dark"] [data-skin="mint"] {
-  --bg: #070809; --card: #151719; --bg-hover: #1D2024;
-  --text: #F4F1EA; --text-muted: #8D9196; --border: #2A2D31;
-  --accent: #4CE09D; --accent-ink: #8EEDB4;
-  --accent-subtle: #0F2A1E; --accent-border: rgba(76, 224, 157, 0.38);
-  --green: #4CE09D; --yellow: #E5B94C; --danger: #F06464;
-  --dv-card-shadow: none;
-  --dv-cta-bg: #FFFFFF; --dv-cta-fg: #000000; --dv-cta-border: #FFFFFF;
-  --dv-cta-hover-bg: #4CE09D; --dv-cta-hover-fg: #070809;
-}
-
-/* 4. Titanium Black (styles/returnsgd-titanium-card) — Brushed Industrial Metal */
-[data-skin="titanium"] {
-  --bg: #E7EBE7; --card: #F3F5F2; --bg-hover: #DCE2DC;
-  --text: #141819; --text-muted: #525B56; --border: #B5BFB9;
-  --accent: #3F5B41; --accent-ink: #273D29;
-  --accent-subtle: rgba(63, 91, 65, 0.12); --accent-border: rgba(63, 91, 65, 0.36);
-  --green: #3F6B43; --yellow: #9C7A24; --danger: #A63A3A;
-  --dv-border-w: 1px; --dv-radius-sm: 6px; --dv-radius-md: 8px; --dv-radius-card: 12px;
-  --dv-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  --dv-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 14px rgba(20, 24, 25, 0.06);
-}
-[data-theme="dark"][data-skin="titanium"], [data-theme="dark"] [data-skin="titanium"] {
-  --bg: #1C211E; --card: #141819; --bg-hover: #252A2A;
-  --text: #E6EADD; --text-muted: #B8C4B3; --border: #49524D;
-  --accent: #C4DB9D; --accent-ink: #E6F0E0;
-  --accent-subtle: rgba(196, 219, 157, 0.14); --accent-border: rgba(196, 219, 157, 0.42);
-  --green: #C4DB9D; --yellow: #E0C57E; --danger: #E07A6B;
-  --dv-shadow: inset 0 1px 0 rgba(230, 240, 224, 0.12);
-  --dv-card-shadow: inset 0 1px 0 rgba(230, 240, 224, 0.14), 0 8px 24px rgba(0, 0, 0, 0.38);
-  --dv-cta-bg: #252A2A; --dv-cta-fg: #C4DB9D; --dv-cta-border: #6D7771;
-  --dv-cta-hover-bg: #C4DB9D; --dv-cta-hover-fg: #141819;
-}
-
-/* 5. Butter Hatch (styles/butter-hatch) — Hand-Kept Journal & Pill Softness */
-[data-skin="butter"] {
-  --bg: #F0EAD8; --card: #F7F5EC; --bg-hover: #EAE2CC;
-  --text: #222322; --text-muted: #696457; --border: #D9D2BD;
-  --accent: #218871; --accent-ink: #176654;
-  --accent-subtle: #F8E098; --accent-border: #CBB980;
-  --green: #218871; --yellow: #B88B1F; --danger: #B4533C;
-  --dv-border-w: 1px; --dv-radius-sm: 999px; --dv-radius-md: 14px; --dv-radius-card: 16px;
-  --dv-shadow: 0 1px 2px rgba(56, 51, 44, 0.06);
-  --dv-card-shadow: 0 4px 16px rgba(56, 51, 44, 0.06);
-  --dv-cta-bg: #F8E098; --dv-cta-fg: #222322; --dv-cta-border: #D4BD72;
-  --dv-cta-hover-bg: #218871; --dv-cta-hover-fg: #F7F5EC;
-  --dv-font-display: Georgia, "Noto Serif SC", serif;
-}
-[data-theme="dark"][data-skin="butter"], [data-theme="dark"] [data-skin="butter"] {
-  --bg: #1E1C19; --card: #262320; --bg-hover: #312D28;
-  --text: #EFE8D6; --text-muted: #A69F8E; --border: #3E3932;
-  --accent: #52B89F; --accent-ink: #7FD4BF;
-  --accent-subtle: rgba(248, 224, 152, 0.14); --accent-border: rgba(248, 224, 152, 0.36);
-  --green: #52B89F; --yellow: #F8E098; --danger: #D6765E;
-  --dv-cta-bg: #363026; --dv-cta-fg: #F8E098; --dv-cta-border: #695B3D;
-  --dv-cta-hover-bg: #F8E098; --dv-cta-hover-fg: #1E1C19;
-}
-
-/* 6. Panache Iris (styles/panache-iris) — Art Nouveau Wisteria & Large Radii */
-[data-skin="iris"] {
-  --bg: #F8F5EB; --card: #FFFDF7; --bg-hover: #F2ECE0;
-  --text: #2D2928; --text-muted: #625D58; --border: #D6CFC5;
-  --accent: #8B6DB5; --accent-ink: #644B65;
-  --accent-subtle: rgba(139, 109, 181, 0.12); --accent-border: rgba(139, 109, 181, 0.36);
-  --green: #42573C; --yellow: #C9A227; --danger: #924E56;
-  --dv-border-w: 1px; --dv-radius-sm: 999px; --dv-radius-md: 16px; --dv-radius-card: 22px;
-  --dv-shadow: none; --dv-card-shadow: 0 2px 12px rgba(45, 41, 40, 0.04);
-  --dv-cta-bg: #42573C; --dv-cta-fg: #FFFDF7; --dv-cta-border: #42573C;
-  --dv-cta-hover-bg: #8B6DB5; --dv-cta-hover-fg: #FFFDF7;
-  --dv-font-display: Georgia, "Songti SC", serif;
-}
-[data-theme="dark"][data-skin="iris"], [data-theme="dark"] [data-skin="iris"] {
-  --bg: #222223; --card: #2B2A2B; --bg-hover: #353335;
-  --text: #F1ECE3; --text-muted: #C0BAB2; --border: #504B4B;
-  --accent: #C8BAFF; --accent-ink: #D4B9D6;
-  --accent-subtle: rgba(200, 186, 255, 0.14); --accent-border: rgba(200, 186, 255, 0.38);
-  --green: #BDCAAB; --yellow: #B8A982; --danger: #D98992;
-  --dv-card-shadow: none;
-  --dv-cta-bg: rgba(200, 186, 255, 0.16); --dv-cta-fg: #C8BAFF; --dv-cta-border: rgba(200, 186, 255, 0.42);
-  --dv-cta-hover-bg: #C8BAFF; --dv-cta-hover-fg: #222223;
-}
-
-/* 7. Swiss Grid (International Typographic Style) — Sharp Zero-Noise Red/Black */
-[data-skin="swiss"] {
-  --bg: #F5F5F2; --card: #FFFFFF; --bg-hover: #EAEAE5;
-  --text: #0A0A0A; --text-muted: #5C5C5C; --border: #C9C9C3;
-  --accent: #E12D39; --accent-ink: #B81D28;
-  --accent-subtle: rgba(225, 45, 57, 0.10); --accent-border: rgba(225, 45, 57, 0.4);
-  --green: #15803D; --yellow: #B45309; --danger: #E12D39;
-  --dv-border-w: 1px; --dv-radius-sm: 2px; --dv-radius-md: 2px; --dv-radius-card: 2px;
-  --dv-shadow: none; --dv-card-shadow: none;
-  --dv-cta-bg: #0A0A0A; --dv-cta-fg: #FFFFFF; --dv-cta-border: #0A0A0A;
-  --dv-cta-hover-bg: #E12D39; --dv-cta-hover-fg: #FFFFFF;
-}
-[data-theme="dark"][data-skin="swiss"], [data-theme="dark"] [data-skin="swiss"] {
-  --bg: #0B0B0B; --card: #141414; --bg-hover: #1E1E1E;
-  --text: #F5F5F2; --text-muted: #8E8E8E; --border: #2C2C2C;
-  --accent: #FF424E; --accent-ink: #FF7881;
-  --accent-subtle: rgba(255, 66, 78, 0.16); --accent-border: rgba(255, 66, 78, 0.45);
-  --dv-cta-bg: #F5F5F2; --dv-cta-fg: #0B0B0B; --dv-cta-border: #F5F5F2;
-  --dv-cta-hover-bg: #FF424E; --dv-cta-hover-fg: #FFFFFF;
-}
-
-/* 8. Panache Coral Rose (styles/panache-coral-rose) — Dried Rose Editorial */
-[data-skin="coral"] {
-  --bg: #F8F5EB; --card: #FFFDF7; --bg-hover: #F2EAE4;
-  --text: #2D2928; --text-muted: #625D58; --border: #D6CFC5;
-  --accent: #924E56; --accent-ink: #7A3B43;
-  --accent-subtle: rgba(146, 78, 86, 0.11); --accent-border: rgba(146, 78, 86, 0.36);
-  --green: #597C70; --yellow: #C9A227; --danger: #A63A46;
-  --dv-border-w: 1px; --dv-radius-sm: 999px; --dv-radius-md: 14px; --dv-radius-card: 18px;
-  --dv-shadow: none; --dv-card-shadow: 0 2px 10px rgba(45, 41, 40, 0.04);
-  --dv-font-display: Georgia, "Songti SC", serif;
-}
-[data-theme="dark"][data-skin="coral"], [data-theme="dark"] [data-skin="coral"] {
-  --bg: #222223; --card: #2B2A2B; --bg-hover: #353233;
-  --text: #F1ECE3; --text-muted: #C0BAB2; --border: #504B4B;
-  --accent: #D6858F; --accent-ink: #F0ABB4;
-  --accent-subtle: rgba(214, 133, 143, 0.16); --accent-border: rgba(214, 133, 143, 0.42);
-  --green: #8AB3A4; --yellow: #D6B966; --danger: #E07882;
-}
+/* Built-in 10 production design systems are loaded from ./themes/skins.css */
 
 /* --------------------------------------------------------------------------
    1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
@@ -1770,6 +1592,223 @@
   background-color: var(--dv-accent-subtle);
   color: var(--dv-accent-ink);
   font-weight: 650;
+}
+
+/* --------------------------------------------------------------------------
+   19. Rubber-Band Value Slider (Block · Overdrag Elasticity + Live Bubble)
+   -------------------------------------------------------------------------- */
+
+.dv-slider {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 240px;
+  max-width: 100%;
+  height: 36px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-slider:focus-visible .dv-slider-track {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+}
+
+.dv-slider-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--dv-radius-pill);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  overflow: hidden;
+  box-shadow: var(--dv-shadow);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.dv-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  background-color: var(--dv-accent);
+  border-radius: var(--dv-radius-pill);
+  will-change: width;
+}
+
+.dv-slider-bubble {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: var(--dv-radius-sm);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 4px, 0) scale(0.9);
+  transition: opacity 140ms ease, transform 180ms var(--dv-yui-out);
+}
+
+.dv-slider.is-dragging .dv-slider-bubble,
+.dv-slider:focus-visible .dv-slider-bubble {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   20. Spring Tag Input (Block · Multi-Tag Chip Entry & Removal)
+   -------------------------------------------------------------------------- */
+
+.dv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 38px;
+  padding: 5px 8px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  cursor: text;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dv-tags:focus-within {
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+@keyframes dv-chip-pop {
+  0%   { opacity: 0; transform: scale(0.68); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.dv-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px 0 9px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-accent-border);
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  animation: dv-chip-pop 240ms var(--dv-gm-spring) both;
+}
+
+.dv-tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.dv-tag-remove:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.2);
+}
+
+.dv-tags-input {
+  flex: 1 1 80px;
+  min-width: 72px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.dv-tags-input::placeholder { color: var(--dv-fg-muted); }
+
+/* --------------------------------------------------------------------------
+   21. Spring Accordion Group (Block · Smooth Grid Collapse + Morph Icon)
+   -------------------------------------------------------------------------- */
+
+.dv-accordion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dv-acc-item {
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  overflow: hidden;
+  transition: border-color 180ms ease;
+}
+
+.dv-acc-item.is-open {
+  border-color: var(--dv-accent-border);
+}
+
+.dv-acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-acc-trigger:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dv-accent);
+}
+
+.dv-acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms var(--dv-yui-out), opacity 200ms ease;
+}
+
+.dv-acc-item.is-open .dv-acc-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dv-acc-body-inner {
+  overflow: hidden;
+}
+
+.dv-acc-content {
+  padding: 0 13px 12px;
+  font-size: 12.5px;
+  color: var(--dv-fg-muted);
+  line-height: 1.55;
 }
 
 /* --------------------------------------------------------------------------

@@ -17,6 +17,23 @@
     return document.documentElement.dataset.motion === "off";
   }
 
+  /* Global physics feel multiplier: crisp | bouncy | heavy */
+  var FEEL_PROFILES = {
+    crisp:  { kMul: 1.32, cMul: 1.24 },
+    bouncy: { kMul: 1.00, cMul: 0.84 },
+    heavy:  { kMul: 0.72, cMul: 0.96 }
+  };
+
+  function getFeelProfile() {
+    var key = document.documentElement.dataset.feel || "bouncy";
+    return FEEL_PROFILES[key] || FEEL_PROFILES.bouncy;
+  }
+
+  function setFeel(feelKey) {
+    if (!FEEL_PROFILES[feelKey]) return;
+    document.documentElement.dataset.feel = feelKey;
+  }
+
   /* --------------------------------------------------------------------------
      Core: Multi-channel Semi-Implicit Euler Spring (auto-sleep, dt-clamped)
      Supports per-channel stiffness/damping & mid-flight velocity impulses.
@@ -48,8 +65,9 @@
       last = now;
       var rest = true;
 
+      var feel = getFeelProfile();
       for (var i = 0; i < n; i++) {
-        var a = (t[i] - v[i]) * kArr[i] - u[i] * cArr[i];
+        var a = (t[i] - v[i]) * (kArr[i] * feel.kMul) - u[i] * (cArr[i] * feel.cMul);
         u[i] += a * dt;
         v[i] += u[i] * dt;
         if (Math.abs(t[i] - v[i]) > epsV || Math.abs(u[i]) > epsU) {
@@ -1840,8 +1858,244 @@
     };
   }
 
+  /* --------------------------------------------------------------------------
+     19. Rubber-Band Value Slider (Overdrag Elasticity + Live Bubble + Keyboard)
+     -------------------------------------------------------------------------- */
+  function initRubberSlider(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var track = container.querySelector(".dv-slider-track");
+    var fill = container.querySelector(".dv-slider-fill");
+    var bubble = container.querySelector(".dv-slider-bubble");
+    if (!track || !fill) return null;
+
+    var min = options.min !== undefined ? options.min : Number(container.dataset.min || 0);
+    var max = options.max !== undefined ? options.max : Number(container.dataset.max || 100);
+    var step = options.step !== undefined ? options.step : Number(container.dataset.step || 1);
+    var value = clamp(
+      options.value !== undefined ? options.value : Number(container.dataset.value || 50),
+      min,
+      max
+    );
+
+    /* Spring channels: [stretchScaleX, shiftX, scaleY] for rubber-band overdrag */
+    var elasticSp = createSpring(
+      [1, 0, 1],
+      function (v) {
+        if (Math.abs(v[0] - 1) < 0.001 && Math.abs(v[1]) < 0.05 && Math.abs(v[2] - 1) < 0.001) {
+          track.style.transform = "";
+        } else {
+          track.style.transform =
+            "translate3d(" + v[1].toFixed(2) + "px,0,0) scale(" + v[0].toFixed(4) + "," + v[2].toFixed(4) + ")";
+        }
+      },
+      { k: 340, c: 22, epsV: 0.002, epsU: 0.01 }
+    );
+
+    function syncVisual(emit) {
+      var ratio = (value - min) / Math.max(1e-6, max - min);
+      var pct = (ratio * 100).toFixed(2) + "%";
+      fill.style.width = pct;
+      container.setAttribute("aria-valuenow", String(value));
+      container.dataset.value = String(value);
+      if (bubble) {
+        bubble.textContent = String(value) + (options.unit || container.dataset.unit || "");
+        bubble.style.left = pct;
+      }
+      if (emit) {
+        if (typeof options.onChange === "function") options.onChange(value);
+        container.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { value: value } }));
+      }
+    }
+
+    function updateFromPointer(clientX) {
+      var rect = track.getBoundingClientRect();
+      if (!rect.width) return;
+      var raw = (clientX - rect.left) / rect.width;
+      var over = raw < 0 ? raw : raw > 1 ? raw - 1 : 0;
+
+      if (over !== 0 && !isMotionMuted()) {
+        var damped = (over * 0.35) / (1 + Math.abs(over * 0.35) / 0.28);
+        var sx = 1 + Math.abs(damped) * 0.45;
+        var sy = 1 / Math.sqrt(sx);
+        var shift = damped * 28;
+        track.style.transformOrigin = over < 0 ? "100% 50%" : "0% 50%";
+        elasticSp.set([sx, shift, sy], true);
+      } else {
+        elasticSp.set([1, 0, 1], false);
+      }
+
+      var clampedRatio = clamp(raw, 0, 1);
+      var stepped = Math.round((min + clampedRatio * (max - min)) / step) * step;
+      var next = clamp(Number(stepped.toFixed(4)), min, max);
+      if (next !== value) {
+        value = next;
+        syncVisual(true);
+      }
+    }
+
+    var dragging = false;
+
+    container.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0) return;
+      dragging = true;
+      container.classList.add("is-dragging");
+      if (container.setPointerCapture) container.setPointerCapture(ev.pointerId);
+      updateFromPointer(ev.clientX);
+    });
+
+    container.addEventListener("pointermove", function (ev) {
+      if (!dragging) return;
+      updateFromPointer(ev.clientX);
+    });
+
+    function endDrag(ev) {
+      if (!dragging) return;
+      dragging = false;
+      container.classList.remove("is-dragging");
+      if (ev && container.hasPointerCapture && container.hasPointerCapture(ev.pointerId)) {
+        container.releasePointerCapture(ev.pointerId);
+      }
+      elasticSp.set([1, 0, 1], false);
+    }
+
+    container.addEventListener("pointerup", endDrag);
+    container.addEventListener("pointercancel", endDrag);
+
+    container.addEventListener("keydown", function (ev) {
+      var next = value;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") next = clamp(value + step, min, max);
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") next = clamp(value - step, min, max);
+      else if (ev.key === "Home") next = min;
+      else if (ev.key === "End") next = max;
+      else return;
+      ev.preventDefault();
+      if (next !== value) {
+        value = next;
+        syncVisual(true);
+      }
+    });
+
+    container.setAttribute("role", "slider");
+    container.setAttribute("tabindex", "0");
+    container.setAttribute("aria-valuemin", String(min));
+    container.setAttribute("aria-valuemax", String(max));
+    syncVisual(false);
+
+    return {
+      setValue: function (v) { value = clamp(Number(v) || min, min, max); syncVisual(false); },
+      getValue: function () { return value; }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     20. Spring Tag Input (Multi-Tag Chip Entry & Removal)
+     -------------------------------------------------------------------------- */
+  function initTagInput(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var input = container.querySelector(".dv-tags-input");
+    if (!input) return null;
+
+    var tags = (options.initial || []).slice();
+
+    function emit() {
+      if (typeof options.onChange === "function") options.onChange(tags.slice());
+      container.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { tags: tags.slice() } }));
+    }
+
+    function renderChips() {
+      container.querySelectorAll(".dv-tag-chip").forEach(function (c) { c.remove(); });
+      tags.forEach(function (tag) {
+        var chip = document.createElement("span");
+        chip.className = "dv-tag-chip";
+        chip.innerHTML =
+          "<span>" + tag + "</span>" +
+          '<button type="button" class="dv-tag-remove" aria-label="移除 ' + tag + '">×</button>';
+        chip.querySelector(".dv-tag-remove").addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          tags = tags.filter(function (t) { return t !== tag; });
+          renderChips();
+          emit();
+        });
+        container.insertBefore(chip, input);
+      });
+    }
+
+    function addTag(raw) {
+      var clean = String(raw || "").trim();
+      if (!clean || tags.indexOf(clean) !== -1) return;
+      tags.push(clean);
+      renderChips();
+      emit();
+    }
+
+    container.addEventListener("click", function () { input.focus(); });
+
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === ",") {
+        ev.preventDefault();
+        addTag(input.value.replace(/,/g, ""));
+        input.value = "";
+      } else if (ev.key === "Backspace" && !input.value && tags.length) {
+        tags.pop();
+        renderChips();
+        emit();
+      }
+    });
+
+    renderChips();
+    return {
+      add: addTag,
+      getTags: function () { return tags.slice(); }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     21. Spring Accordion Group (Single/Multi Expand + Morphing +/- Icon)
+     -------------------------------------------------------------------------- */
+  function initAccordion(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var single = options.single !== false;
+    var items = Array.prototype.slice.call(container.querySelectorAll(".dv-acc-item"));
+    var pmApis = new WeakMap();
+
+    items.forEach(function (item) {
+      var trigger = item.querySelector(".dv-acc-trigger");
+      var pmIcon = item.querySelector(".dv-pm-btn");
+      if (!trigger) return;
+      if (pmIcon) {
+        pmIcon.setAttribute("aria-expanded", item.classList.contains("is-open") ? "true" : "false");
+        pmApis.set(item, initPlusMinus(pmIcon));
+      }
+
+      trigger.addEventListener("click", function () {
+        var willOpen = !item.classList.contains("is-open");
+        if (single && willOpen) {
+          items.forEach(function (other) {
+            if (other !== item && other.classList.contains("is-open")) {
+              other.classList.remove("is-open");
+              var t = other.querySelector(".dv-acc-trigger");
+              if (t) t.setAttribute("aria-expanded", "false");
+              var api = pmApis.get(other);
+              if (api) api.setExpanded(false);
+            }
+          });
+        }
+        item.classList.toggle("is-open", willOpen);
+        trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        var curApi = pmApis.get(item);
+        if (curApi) curApi.setExpanded(willOpen);
+      });
+    });
+
+    return { items: items };
+  }
+
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
+    setFeel: setFeel,
     createSpring: createSpring,
     bindElasticButtons: bindElasticButtons,
     runRefreshFlywheel: runRefreshFlywheel,
@@ -1861,6 +2115,9 @@
     initHoldConfirm: initHoldConfirm,
     initCommandPalette: initCommandPalette,
     pushToast: pushToast,
-    initSpringSelect: initSpringSelect
+    initSpringSelect: initSpringSelect,
+    initRubberSlider: initRubberSlider,
+    initTagInput: initTagInput,
+    initAccordion: initAccordion
   };
 })(typeof window !== "undefined" ? window : this);
