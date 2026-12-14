@@ -1407,6 +1407,23 @@
         sigTitle: "Signature: Panache Paper and Ink",
         sigNote: "Four paper templates, four ink parameters, and a three-paper specimen row: paper sets the rhythm."
       }
+    },
+    "jonychen-grass-welcome": {
+      zh: {
+        mood: "手绘草地，Welcome 由浅色稀疏草叶露出，安静的 onboarding 卡片",
+        sigTitle: "招牌展示：grass Welcome onboarding — 草地 Welcome",
+        sigNote: "JonyChen95 开口兔 onboarding 的原创重建：Welcome 不是贴字，是浅色稀疏草叶露出的字形；划过草地，草沿光标方向倒伏回弹。打开自动拨一遍，点草地重播。"
+      },
+      ja: {
+        mood: "手描きの草原、淡くまばらな草の葉で浮かぶ Welcome、静かなオンボーディングカード",
+        sigTitle: "代表作：grass Welcome onboarding — 草原ウェルカム",
+        sigNote: "JonyChen95 のオンボーディングの再構築：Welcome は貼り文字ではなく、淡くまばらな草の葉で浮かぶ字形。草原をなでると葉が倒れて跳ね返ります。"
+      },
+      en: {
+        mood: "hand-drawn grass field, Welcome revealed by pale sparse blades, quiet onboarding card",
+        sigTitle: "Signature: grass Welcome onboarding",
+        sigNote: "An original rebuild of JonyChen95's onboarding: Welcome is not printed text but pale sparse blades; brush the field and the grass bends and springs back."
+      }
     }
   };
 

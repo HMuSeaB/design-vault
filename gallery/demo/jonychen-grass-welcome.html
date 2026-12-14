@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JonyChen Grass Welcome - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #ECEAE2; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #0D6E2F; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #6E7268; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 36px; padding: 48px 32px; margin: 8px 0 32px; background: #F7F6F2; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 20px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #6E7268; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #0D6E2F; color: #FFFFFF; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F7F6F2; color: #111111; border-radius: 36px; padding: 28px; }
+  .controls label { font-size: 13px; color: #6E7268; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #B9BCB0; background: #ECEAE2; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #B9BCB0; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #0D6E2F; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFFFF; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 6px; font-size: 13px; font-weight: 600; background: #F7F6F2; color: #111111; border: 1px solid #B9BCB0; }
+  .pill.accent { background: #0D6E2F; color: #FFFFFF; border-color: #0D6E2F; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .card { background: #F7F6F2; color: #111111; border-radius: 36px; padding: 28px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #6E7268; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #F7F6F2; color: #111111; border-radius: 36px; padding: 28px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #B9BCB0; padding-top: 20px; font-size: 13px; color: #6E7268; }
+  footer a { color: #6E7268; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #B9BCB0; background: #F7F6F2; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #6E7268; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #F7F6F2; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 20px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="jonychen-grass-welcome" data-name="JonyChen Grass Welcome" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="36px" data-card="#F7F6F2" data-text-on-card="#111111" data-accent="#0D6E2F" data-text-on-accent="#FFFFFF" data-gap="18px" data-card-padding="28px" data-label-size="13px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>JonyChen Grass Welcome</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: grass Welcome onboarding — 草地 Welcome</h2>
+    <p style="color: #6E7268; font-size: 14px; margin: 0 0 16px;">JonyChen95 开口兔 onboarding 的原创重建：Welcome 不是贴字，是浅色稀疏草叶露出的字形；划过草地，草沿光标方向倒伏回弹。打开自动拨一遍，点草地重播。</p>
+    <div class="sig-stage-grid" style="background: #F7F6F2; color: #111111; border-radius: 36px; padding: 28px;"><style>
+.sig-stage-grid { max-width: 560px !important; width: 100%; background: transparent !important; padding: 4px 0 8px !important; border-radius: 0 !important; }
+.jw-scene { position: relative; width: 100%; padding: 44px 26px 48px; box-sizing: border-box; overflow: hidden; border-radius: 28px; background: #E3E0D2; }
+.jw-article { position: absolute; inset: 16px 30px auto 30px; color: #B9BCB0; font: 15px/1.9 Georgia, serif; user-select: none; pointer-events: none; }
+.jw-article b { color: #9AA091; font-weight: 600; }
+.jw-card { position: relative; max-width: 440px; margin: 0 auto; background: #F7F6F2; border-radius: 36px; box-shadow: 0 24px 60px rgba(26,60,32,.22), 0 4px 14px rgba(26,60,32,.12); overflow: hidden; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.jw-card.is-done { transform: scale(.985); }
+.jw-grass-wrap { position: relative; }
+.jw-grass { display: block; width: 100%; height: 248px; touch-action: none; cursor: pointer; }
+.jw-info { padding: 6px 34px 32px; text-align: center; }
+.jw-chip { display: inline-flex; align-items: center; gap: 2px; background: #8FE3A8; color: #14201A; font: 600 15px/1 system-ui, sans-serif; padding: 7px 10px 7px 12px; border-radius: 6px; }
+.jw-caret { width: 2px; height: 17px; background: #14201A; margin-left: 3px; animation: jw-blink 1.1s steps(1) infinite; }
+@keyframes jw-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.jw-title { margin: 18px 0 0; color: #1A1C1A; font: 700 20px/1.35 system-ui, sans-serif; }
+.jw-note { margin: 14px auto 0; max-width: 380px; color: #6E7268; font: 400 13px/1.7 system-ui, sans-serif; }
+.jw-note u { text-underline-offset: 3px; }
+.jw-btn { margin-top: 24px; border: 0; background: #141614; color: #fff; font: 600 15px/1 system-ui, sans-serif; padding: 15px 34px; border-radius: 9999px; cursor: pointer; transition: transform .18s ease; }
+.jw-btn:hover { transform: scale(1.04); }
+.jw-btn:active { transform: scale(.96); }
+.jw-done { display: none; padding: 10px 34px 36px; text-align: center; }
+.jw-card.is-done .jw-info { display: none; }
+.jw-card.is-done .jw-done { display: block; }
+.jw-done p { margin: 8px 0 0; color: #1A1C1A; font: 700 18px/1.4 system-ui, sans-serif; }
+.jw-done span { display: block; margin-top: 8px; color: #6E7268; font: 400 13px/1.6 system-ui, sans-serif; }
+@media (max-width: 600px) { .jw-scene { padding: 22px 10px 28px; } .jw-grass { height: 216px; } .jw-info { padding: 4px 22px 28px; } }
+@media (prefers-reduced-motion: reduce) { .jw-caret { animation: none; } .jw-card, .jw-btn { transition: none; } }
+</style>
+<div class="jw-scene">
+  <div class="jw-article" aria-hidden="true"><b>The quiet craft of reading</b><br>When a word stops you mid-sentence, the page should not. A good tool answers in place, speaks the word aloud, and lets the sentence carry on as if nothing had interrupted it at all.</div>
+  <div class="jw-card" id="jwCard">
+    <div class="jw-grass-wrap"><canvas class="jw-grass" id="jwGrass" aria-label="草地 Welcome，划过可以拨草，点击重播演示"></canvas></div>
+    <div class="jw-info">
+      <span class="jw-chip">Welcome<span class="jw-caret"></span></span>
+      <p class="jw-title">欢迎使用！划选英文单词，即可自动朗读</p>
+      <p class="jw-note">悬停查词时，开口兔会将单词发送给第三方词典或翻译服务。点击翻译时，选文会发送给翻译服务。朗读时可能自动选用在线语音，将选文发送给语音服务。进入即表示同意<u>《用户协议》</u>和<u>《隐私政策》</u>。</p>
+      <button class="jw-btn" id="jwEnter" type="button">同意并进入 →</button>
+    </div>
+    <div class="jw-done">
+      <p>已进入，划选任意英文单词试试</p>
+      <span>草还在上面，划过去它还会倒。</span>
+      <button class="jw-btn" id="jwReset" type="button">重新演示 onboarding</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var canvas = document.getElementById("jwGrass");
+  var card = document.getElementById("jwCard");
+  if (!canvas || !card) return;
+  var ctx = canvas.getContext("2d");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var W = 0, H = 0, fieldH = 0, blades = [], buckets = [], raf = 0, running = false, glyphCanvas = null;
+  var pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false, lastT: 0 };
+  var demo = { on: false, t0: 0, dur: 3200 };
+  var startT = performance.now();
+
+  function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  var DEEP = hexRgb("#0D6E2F"), MID = hexRgb("#128A3A"), BRIGHT = hexRgb("#9FD41F"),
+      SUN = hexRgb("#E3E64A"), PALE = hexRgb("#EEF3D8");
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function css(c, a) { return "rgba(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + "," + a + ")"; }
+  function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
+  // deterministic jitter so rebuilds look the same
+  function rand(seed) { var x = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  function edgeY(x) {
+    var u = x / W;
+    var y = fieldH - 4 + Math.sin(u * 21.0) * 5 + Math.sin(u * 47.0 + 1.7) * 3.5;
+    var d = (u - 0.38) / 0.055;
+    y += 15 * Math.exp(-d * d); // anchor tuft, left of centre, hangs deeper
+    return y;
+  }
+
+  function buildMask() {
+    var s = 0.25, mw = Math.max(2, Math.round(W * s)), mh = Math.max(2, Math.round(fieldH * s));
+    var mc = document.createElement("canvas"); mc.width = mw; mc.height = mh;
+    var m = mc.getContext("2d");
+    m.fillStyle = "#fff"; m.textAlign = "center"; m.textBaseline = "middle";
+    var size = mh * 0.54;
+    m.font = "800 " + size + "px ui-rounded, 'SF Pro Rounded', system-ui, sans-serif";
+    var tw = m.measureText("Welcome").width;
+    if (tw > mw * 0.88) { size *= (mw * 0.88) / tw; m.font = "800 " + size + "px ui-rounded, 'SF Pro Rounded', system-ui, sans-serif"; }
+    m.fillText("Welcome", mw / 2, mh * 0.52);
+    glyphCanvas = document.createElement("canvas"); glyphCanvas.width = mw; glyphCanvas.height = mh;
+    var gc = glyphCanvas.getContext("2d");
+    gc.fillStyle = "#EEF3D8"; gc.fillRect(0, 0, mw, mh);
+    gc.globalCompositeOperation = "destination-in"; gc.drawImage(mc, 0, 0);
+    var data = m.getImageData(0, 0, mw, mh).data;
+    return function (x, y) { // bilinear sample -> fuzzy glyph edge
+      var fx = x * s - 0.5, fy = y * s - 0.5;
+      var x0 = Math.max(0, Math.min(mw - 2, Math.floor(fx))), y0 = Math.max(0, Math.min(mh - 2, Math.floor(fy)));
+      var tx = Math.max(0, Math.min(1, fx - x0)), ty = Math.max(0, Math.min(1, fy - y0));
+      function a(xx, yy) { return data[(yy * mw + xx) * 4 + 3] / 255; }
+      return (a(x0, y0) * (1 - tx) + a(x0 + 1, y0) * tx) * (1 - ty) +
+             (a(x0, y0 + 1) * (1 - tx) + a(x0 + 1, y0 + 1) * tx) * ty;
+    };
+  }
+
+  function build() {
+    var rect = canvas.getBoundingClientRect();
+    W = Math.max(280, rect.width); H = Math.max(160, rect.height);
+    fieldH = H - 36;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var mask = buildMask();
+    blades = []; buckets = [];
+    var spacing = W < 380 ? 3.4 : 3.1;
+    var seed = 1;
+    for (var y = 2; y < H - 2; y += spacing) {
+      for (var x = 2; x < W - 2; x += spacing) {
+        seed++;
+        var jx = x + (rand(seed) - 0.5) * spacing * 1.5;
+        var jy = y + (rand(seed + 9000) - 0.5) * spacing * 1.5;
+        var ey = edgeY(jx);
+        if (jy > ey + rand(seed + 5000) * 12) continue; // uneven hanging edge
+        var m = jy < fieldH ? mask(jx, jy) : 0;
+        if (rand(seed + 3000) < m * 0.28) continue;     // sparser inside the glyph
+        var u = jx / W, v = jy / fieldH;
+        var col = mix(DEEP, MID, 0.25 + 0.55 * rand(seed + 7000));
+        col = mix(col, BRIGHT, smooth((v - 0.55) / 0.45) * 0.22);
+        if (rand(seed + 21000) < 0.20) col = mix(col, BRIGHT, 0.45); // stray sunlit blades
+        if (rand(seed + 23000) < 0.14) col = mix(col, DEEP, 0.55);   // stray shadow blades
+        var sunL = Math.exp(-((u - 0.10) * (u - 0.10) / 0.03 + (v - 1.02) * (v - 1.02) / 0.05));
+        var sunR = Math.exp(-((u - 0.92) * (u - 0.92) / 0.035 + (v - 0.98) * (v - 0.98) / 0.05));
+        col = mix(col, SUN, Math.min(0.7, (sunL + sunR) * (0.35 + 0.45 * rand(seed + 11000))));
+        col = mix(col, PALE, smooth((m - 0.08) / 0.75)); // pale blades reveal the glyph
+        var droop = smooth((jy - (ey - 16)) / 22);       // tips flop over the edge
+        blades.push({
+          x: jx, y: jy, m: m, droop: droop,
+          len: (9 + rand(seed + 13000) * 9) * (1 - 0.30 * m) * (1 + 0.18 * droop),
+          lean: (rand(seed + 15000) - 0.5) * 0.55,
+          phase: rand(seed + 17000) * 6.283,
+          col: col, alpha: 0.75 + rand(seed + 19000) * 0.25,
+          bx: 0, by: 0, vx: 0, vy: 0
+        });
+      }
+    }
+    // batch strokes by quantised colour: one path per bucket per frame
+    var map = {};
+    blades.forEach(function (b) {
+      var key = (b.col[0] >> 4) + "," + (b.col[1] >> 4) + "," + (b.col[2] >> 4);
+      if (!map[key]) { map[key] = { style: css(b.col, 0.92), items: [] }; buckets.push(map[key]); }
+      map[key].items.push(b);
+    });
+  }
+
+  function drawBase() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    ctx.beginPath();
+    var r = 36;
+    ctx.moveTo(0, r); ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.lineTo(W - r, 0); ctx.quadraticCurveTo(W, 0, W, r);
+    ctx.lineTo(W, edgeY(W));
+    for (var x = W; x >= 0; x -= 8) ctx.lineTo(x, edgeY(x));
+    ctx.closePath(); ctx.clip();
+    var g = ctx.createLinearGradient(0, 0, 0, fieldH);
+    g.addColorStop(0, "#0B662C"); g.addColorStop(0.55, "#128A3A"); g.addColorStop(1, "#2E9E35");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    [[0.10, 1.0], [0.92, 0.96]].forEach(function (p) {
+      var rg = ctx.createRadialGradient(W * p[0], fieldH * p[1], 4, W * p[0], fieldH * p[1], W * 0.34);
+      rg.addColorStop(0, "rgba(227,230,74,0.38)"); rg.addColorStop(1, "rgba(227,230,74,0)");
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    });
+    if (glyphCanvas) { // pale mown underlay so the glyph reads; blades on top keep it furry
+      ctx.save();
+      try { ctx.filter = "blur(2px)"; } catch (e) {}
+      ctx.globalAlpha = 0.88;
+      ctx.drawImage(glyphCanvas, 0, 0, W, fieldH);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function frame(now) {
+    if (!running) return;
+    var t = (now - startT) / 1000;
+    var dt = Math.min(0.033, Math.max(0.001, (now - (frame.last || now)) / 1000));
+    frame.last = now;
+    if (demo.on) {
+      var p = (now - demo.t0) / demo.dur;
+      if (p >= 1) { demo.on = false; pointer.active = false; }
+      else {
+        var nx = W * (0.5 + 0.36 * Math.sin(p * 6.283 * 1.15));
+        var ny = fieldH * (0.52 + 0.30 * Math.sin(p * 6.283 * 2.3 + 1.2));
+        pointer.vx = (nx - pointer.x) / dt; pointer.vy = (ny - pointer.y) / dt;
+        pointer.x = nx; pointer.y = ny; pointer.active = true;
+      }
+    }
+    drawBase();
+    var windAmp = reduce ? 0 : 2.0;
+    ctx.lineWidth = 1.9; ctx.lineCap = "round";
+    for (var bi = 0; bi < buckets.length; bi++) {
+      var bucket = buckets[bi];
+      ctx.strokeStyle = bucket.style;
+      ctx.beginPath();
+      for (var i = 0; i < bucket.items.length; i++) {
+        var b = bucket.items[i];
+        if (pointer.active) {
+          var dx = b.x - pointer.x, dy = b.y - pointer.y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 4900) {
+            var fall = Math.exp(-d2 / 1600);
+            b.vx += (pointer.vx * 0.16 + dx * 2.2) * fall * dt * 8;
+            b.vy += (pointer.vy * 0.10 + dy * 1.2) * fall * dt * 8;
+          }
+        }
+        // under-damped spring home: one overshoot, then settle
+        b.vx += (-b.bx * 90 - b.vx * 7.5) * dt;
+        b.vy += (-b.by * 90 - b.vy * 7.5) * dt;
+        b.bx += b.vx * dt; b.by += b.vy * dt;
+        var wind = windAmp * Math.sin(t * 1.25 + b.x * 0.018 + b.y * 0.012 + b.phase * 0.35);
+        var tipX = b.x + b.lean * b.len + b.bx + wind;
+        var tipY = b.y - b.len * (1 - 1.7 * b.droop) + b.by + Math.abs(b.bx) * 0.22;
+        var midX = b.x + (tipX - b.x) * 0.45, midY = b.y + (tipY - b.y) * 0.55 - 1.5;
+        ctx.moveTo(b.x, b.y);
+        ctx.quadraticCurveTo(midX, midY, tipX, tipY);
+      }
+      ctx.stroke();
+    }
+    if (demo.on) { // virtual cursor ring during the auto demonstration
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 11, 0, 6.283);
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(pointer.x, pointer.y, 2.6, 0, 6.283);
+      ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
+  function playDemo() {
+    if (reduce) return;
+    demo.on = true; demo.t0 = performance.now();
+    pointer.x = W * 0.5; pointer.y = fieldH * 0.52; pointer.vx = 0; pointer.vy = 0;
+  }
+  function pos(e) {
+    var rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  var downAt = 0, downPos = null;
+  canvas.addEventListener("pointermove", function (e) {
+    var p = pos(e), now = performance.now();
+    if (pointer.active && !demo.on && pointer.lastT) {
+      var dt = Math.max(8, now - pointer.lastT) / 1000;
+      pointer.vx = pointer.vx * 0.55 + ((p.x - pointer.x) / dt) * 0.45;
+      pointer.vy = pointer.vy * 0.55 + ((p.y - pointer.y) / dt) * 0.45;
+    }
+    pointer.x = p.x; pointer.y = p.y; pointer.active = true; pointer.lastT = now;
+    if (demo.on && e.pointerType !== "touch") demo.on = false;
+  });
+  canvas.addEventListener("pointerdown", function (e) {
+    demo.on = false; downAt = performance.now(); downPos = pos(e);
+    var p = downPos; pointer.x = p.x; pointer.y = p.y; pointer.active = true;
+  });
+  canvas.addEventListener("pointerup", function (e) {
+    var p = pos(e);
+    var moved = downPos ? Math.hypot(p.x - downPos.x, p.y - downPos.y) : 99;
+    if (moved < 6 && performance.now() - downAt < 320) playDemo(); // click replays
+  });
+  canvas.addEventListener("pointerleave", function () { if (!demo.on) pointer.active = false; });
+
+  document.getElementById("jwEnter").addEventListener("click", function () { card.classList.add("is-done"); });
+  document.getElementById("jwReset").addEventListener("click", function () { card.classList.remove("is-done"); playDemo(); });
+
+  var resizeTimer = 0;
+  function init() { build(); if (!running) { running = true; raf = requestAnimationFrame(frame); } }
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { var w = canvas.getBoundingClientRect().width; if (Math.abs(w - W) > 4) build(); }, 160);
+    }).observe(canvas);
+  }
+  init();
+  setTimeout(playDemo, 450);
+})();
+</script></div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>20px / 700 &mdash; JonyChen Grass Welcome</h1>
+    <p>hand-drawn grass field, Welcome revealed by pale sparse blades, quiet onboarding card</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/jonychen-grass-welcome/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">jonychen</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 36px</h3><p>Card fill #F7F6F2, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #0D6E2F</h3><p>Primary buttons and accent pills use it; text on it is #FFFFFF.</p></div>
+      <div class="card"><h3>Gap 18px</h3><p>Grid gap, 28px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#ECEAE2</code></li>
+        <li><code>card</code>: <code>#F7F6F2</code></li>
+        <li><code>element</code>: <code>#1A1C1A</code></li>
+        <li><code>element-dim</code>: <code>#6E7268</code></li>
+        <li><code>element-faint</code>: <code>#B9BCB0</code></li>
+        <li><code>grass-deep</code>: <code>#0D6E2F</code></li>
+        <li><code>grass-mid</code>: <code>#128A3A</code></li>
+        <li><code>grass-bright</code>: <code>#9FD41F</code></li>
+        <li><code>grass-sun</code>: <code>#E3E64A</code></li>
+        <li><code>glyph-pale</code>: <code>#EEF3D8</code></li>
+        <li><code>highlight</code>: <code>#8FE3A8</code></li>
+        <li><code>button</code>: <code>#141614</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/jonychen-grass-welcome/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/jonychen-grass-welcome/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: <a href="https://x.com/JonyChen95/status/2132042479646151064">https://x.com/JonyChen95/status/2132042479646151064</a> &mdash; JonyChen95 on X, onboarding design for the Kaikou Tu read-aloud extension, https://x.com/JonyChen95/status/2132042479646151064 (posted 2026-12-13). Tokens and principles only, credited to the author; no source image or code copied, demo code written for this vault. Hex values are eyeballed approximations from the post&#x27;s video frames, interaction physics is an original reconstruction.</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style jonychen-grass-welcome (JonyChen Grass Welcome). Colours: #ECEAE2, #F7F6F2, #1A1C1A, #6E7268, #B9BCB0, #0D6E2F, #128A3A, #9FD41F, #E3E64A, #EEF3D8, #8FE3A8, #141614. Read styles/jonychen-grass-welcome/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
