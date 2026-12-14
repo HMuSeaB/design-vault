@@ -870,16 +870,10 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-panache-paper::before { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; bottom: 8px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, #d6cfc5 5px, #d6cfc5 6px); }
 .mini-panache-paper::after { content: ""; position: absolute; left: 8px; right: 14px; top: 14px; height: 3px; background: #2d2928; border-radius: 2px; transform: rotate(-1deg); }
 
-/* ---------- reduced motion ---------- */
+/* ---------- reduced motion (keep signature intro curtain playable on refresh) ---------- */
 @media (prefers-reduced-motion: reduce) {
-  body.js, body.js.is-ready { opacity: 1; animation: none !important; }
-  body.js .card { opacity: 1; transform: none; }
-  .curtain, .stamp { display: none; }
-  .tile, .bubble { opacity: 1; transform: none; }
-  .stack h2, .sub { clip-path: none !important; }
-  .lt i, .sub.roll-sub span { transform: none !important; opacity: 1 !important; }
   .mini, .mini::before, .mini::after, .mini i, .mini i::before, .mini i::after,
-  .tile, .mini .heart, .mini .heart::before, .mini .heart::after { animation: none !important; }
+  .mini .heart, .mini .heart::before, .mini .heart::after { animation: none !important; }
 }
 
 /* pausing the card minis: same selector set as the reduced-motion rule */
@@ -1817,14 +1811,13 @@ function ready() {
   booted = true;
   document.body.classList.add("is-ready");
 }
-if (curtain && !reduce.matches) {
+if (curtain) {
   const line = curtain.firstElementChild;
   if (line) line.addEventListener("animationend", () => setTimeout(ready, 80), { once: true });
   setTimeout(ready, 550);
   setTimeout(() => { if (curtain.isConnected) curtain.remove(); }, 1550);
 } else {
   ready();
-  if (curtain) curtain.remove();
 }
 
 const themeBtnEl = document.getElementById("themeToggle");
@@ -2038,9 +2031,8 @@ render();
     }
 
     titleWrap.addEventListener("click", () => playBrushWrite(0));
-    /* Start right as the split-horn curtain parts (~0.85s) if active; otherwise start immediately */
-    const hasCurtain = Boolean(curtain) && !reduce.matches;
-    playBrushWrite(hasCurtain ? 850 : 120);
+    /* Start right as the split-horn curtain parts (~0.85s) */
+    playBrushWrite(curtain ? 850 : 120);
   }
 })();
 
