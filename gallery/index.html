@@ -1816,15 +1816,15 @@ function ready() {
   if (booted) return;
   booted = true;
   document.body.classList.add("is-ready");
-  if (curtain) curtain.remove();
 }
 if (curtain && !reduce.matches) {
   const line = curtain.firstElementChild;
-  if (line) line.addEventListener("animationend", () => setTimeout(ready, 100), { once: true });
-  setTimeout(ready, 700);
-  setTimeout(() => { if (curtain.isConnected) curtain.remove(); }, 1500);
+  if (line) line.addEventListener("animationend", () => setTimeout(ready, 80), { once: true });
+  setTimeout(ready, 550);
+  setTimeout(() => { if (curtain.isConnected) curtain.remove(); }, 1550);
 } else {
   ready();
+  if (curtain) curtain.remove();
 }
 
 const themeBtnEl = document.getElementById("themeToggle");
@@ -2038,9 +2038,9 @@ render();
     }
 
     titleWrap.addEventListener("click", () => playBrushWrite(0));
-    /* Start right after curtain splits if curtain is active; otherwise start immediately */
-    const hasCurtain = Boolean(document.querySelector(".curtain")) && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    playBrushWrite(hasCurtain ? 780 : 120);
+    /* Start right as the split-horn curtain parts (~0.85s) if active; otherwise start immediately */
+    const hasCurtain = Boolean(curtain) && !reduce.matches;
+    playBrushWrite(hasCurtain ? 850 : 120);
   }
 })();
 
