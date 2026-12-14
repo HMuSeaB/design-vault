@@ -950,7 +950,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
             </svg>
           </span></span>
         </button>
-        <button class="style-toggle-btn" id="galleryStyleToggle" type="button" title="切换水粉画廊主题 / 原版黑白"><i></i><span id="galleryStyleLabel">水粉主题</span></button>
+        <div id="galleryPigmentMixer"></div>
         <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">暂停动效</button>
         <a class="pill" href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer">GITHUB</a>
       </div>
@@ -1928,25 +1928,67 @@ render();
   }, { rootMargin: "0px" }).observe(hero);
 })();
 
-/* ---------- Gouache Gallery Style Switcher + Replay Handwritten Title ---------- */
+/* ---------- Gouache Pigment Mixer + Replay Handwritten Title ---------- */
 (function initGalleryGouacheTheme() {
-  const btn = document.getElementById("galleryStyleToggle");
-  const label = document.getElementById("galleryStyleLabel");
+  const mixerMount = document.getElementById("galleryPigmentMixer");
   const titleWrap = document.getElementById("brushHeroTitle");
+  const gradStops = document.querySelectorAll("#heroBrushGrad stop");
+  const subLabel = document.querySelector(".brush-sub-palette > span:first-child");
+  const dotEl = document.getElementById("brushDabDot");
 
-  function syncStyleLabel() {
-    const isGouache = document.documentElement.dataset.galleryStyle !== "mono";
-    if (label) label.textContent = isGouache ? "水粉主题" : "原版黑白";
+  const GALLERY_THEMES = [
+    { id: "gouache", name: "夕阳海岸", shortName: "夕阳", sub: "Gouache · 空色与珊瑚", color: "#4996CA", secondary: "#FEA182" },
+    { id: "matcha",  name: "抹茶春山", shortName: "抹茶", sub: "Botanical · 青岚与嫩芽", color: "#5F8D6B", secondary: "#D8DF2F" },
+    { id: "lily",    name: "莫奈睡莲", shortName: "睡莲", sub: "Impression · 紫藤与湖蓝", color: "#8B6DB5", secondary: "#7B97AD" },
+    { id: "berry",   name: "暮色莓果", shortName: "莓果", sub: "Atelier · 玫瑰与暖金", color: "#C85A6E", secondary: "#F5D491" },
+    { id: "amber",   name: "焦糖琥珀", shortName: "琥珀", sub: "Ceramic · 陶土与暖蜜", color: "#D97742", secondary: "#F5D491" },
+    { id: "mono",    name: "原版黑白", shortName: "黑白", sub: "Classic · 纯粹纸墨", color: "#333333", secondary: "#999999" }
+  ];
+
+  function applyGalleryPalette(info) {
+    const root = document.documentElement;
+    if (!info.isMixed && info.activeId === "mono") {
+      root.dataset.galleryStyle = "mono";
+      ["--dv-accent", "--dv-accent-ink", "--dv-accent-subtle", "--dv-accent-border"].forEach((k) => root.style.removeProperty(k));
+      try { localStorage.setItem("dv-gallery-style", "mono"); } catch (e) {}
+      if (subLabel) subLabel.textContent = "CLASSIC EDITION · 原版黑白";
+      return;
+    }
+
+    root.dataset.galleryStyle = "gouache";
+    try { localStorage.setItem("dv-gallery-style", "gouache"); } catch (e) {}
+
+    const c = info.colors;
+    const isDark = root.dataset.theme === "dark";
+    root.style.setProperty("--dv-accent", isDark ? c.darkAccent : c.blended);
+    root.style.setProperty("--dv-accent-ink", isDark ? c.darkAccent : c.ink);
+    root.style.setProperty("--dv-accent-subtle", c.subtle);
+    root.style.setProperty("--dv-accent-border", c.border);
+
+    /* Sync handwritten hero title underline gradient & period dab color */
+    if (gradStops.length >= 3) {
+      gradStops[0].setAttribute("stop-color", c.primary);
+      gradStops[1].setAttribute("stop-color", c.blended);
+      gradStops[2].setAttribute("stop-color", c.secondary);
+    }
+    if (dotEl) dotEl.style.fill = isDark ? c.darkAccent : c.blended;
+    if (subLabel) {
+      subLabel.textContent = info.isMixed
+        ? ("MIXED PIGMENT · " + info.label)
+        : ("GOUACHE EDITION · " + info.baseTheme.name);
+    }
   }
 
-  if (btn) {
-    btn.addEventListener("click", () => {
-      const next = document.documentElement.dataset.galleryStyle === "mono" ? "gouache" : "mono";
-      document.documentElement.dataset.galleryStyle = next;
-      try { localStorage.setItem("dv-gallery-style", next); } catch (e) {}
-      syncStyleLabel();
+  if (mixerMount && window.DVMicroControls && window.DVMicroControls.initPigmentMixer) {
+    const savedStyle = document.documentElement.dataset.galleryStyle === "mono" ? "mono" : "gouache";
+    window.DVMicroControls.initPigmentMixer(mixerMount, {
+      themes: GALLERY_THEMES,
+      activeId: savedStyle,
+      title: "画廊调色 · 点 + 飞入搅拌",
+      onApply: (info) => {
+        applyGalleryPalette(info);
+      }
     });
-    syncStyleLabel();
   }
 
   if (titleWrap) {

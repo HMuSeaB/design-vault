@@ -2093,6 +2093,672 @@
     return { items: items };
   }
 
+  /* ==========================================================================
+     22. Pigment Mixer (Fly-Up Orb + Dynamic Swirl Blend Theme Icon)
+     ========================================================================== */
+  function hexToRgb(hex) {
+    var h = String(hex || "#4996CA").replace("#", "").trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var num = parseInt(h, 16);
+    if (isNaN(num)) return { r: 73, g: 150, b: 202 };
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function rgbToHex(r, g, b) {
+    function c(v) {
+      var n = Math.max(0, Math.min(255, Math.round(v)));
+      return (n < 16 ? "0" : "") + n.toString(16);
+    }
+    return "#" + c(r) + c(g) + c(b);
+  }
+
+  function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (max === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    return { h: h * 360, s: s, l: l };
+  }
+
+  function hslToRgb(h, s, l) {
+    h = ((h % 360) + 360) % 360 / 360;
+    if (s === 0) {
+      var v = Math.round(l * 255);
+      return { r: v, g: v, b: v };
+    }
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    return {
+      r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+      g: Math.round(hue2rgb(p, q, h) * 255),
+      b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+    };
+  }
+
+  function blendPigmentHex(hexA, hexB, ratio) {
+    var t = ratio === undefined ? 0.5 : ratio;
+    var a = hexToRgb(hexA);
+    var b = hexToRgb(hexB);
+    var mr = a.r * (1 - t) + b.r * t;
+    var mg = a.g * (1 - t) + b.g * t;
+    var mb = a.b * (1 - t) + b.b * t;
+    var hsl = rgbToHsl(mr, mg, mb);
+    /* Keep gouache pigment lively so complementary mixes do not turn muddy gray */
+    var hslA = rgbToHsl(a.r, a.g, a.b);
+    var hslB = rgbToHsl(b.r, b.g, b.b);
+    var avgSat = (hslA.s + hslB.s) * 0.5;
+    if (avgSat > 0.18 && hsl.s < avgSat * 0.78) {
+      hsl.s = Math.min(0.84, avgSat * 0.84);
+    }
+    var vivid = hslToRgb(hsl.h, hsl.s, Math.max(0.24, Math.min(0.76, hsl.l)));
+    return rgbToHex(vivid.r, vivid.g, vivid.b);
+  }
+
+  function buildPaletteTokens(primaryHex, secondaryHex, blendedHex) {
+    var rgb = hexToRgb(blendedHex);
+    var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    var inkRgb = hslToRgb(hsl.h, Math.min(0.86, hsl.s * 1.05), Math.max(0.24, hsl.l * 0.72));
+    var darkAccentRgb = hslToRgb(hsl.h, Math.min(0.88, Math.max(0.45, hsl.s)), Math.min(0.78, Math.max(0.62, hsl.l + 0.14)));
+    return {
+      primary: primaryHex,
+      secondary: secondaryHex,
+      blended: blendedHex,
+      ink: rgbToHex(inkRgb.r, inkRgb.g, inkRgb.b),
+      darkAccent: rgbToHex(darkAccentRgb.r, darkAccentRgb.g, darkAccentRgb.b),
+      subtle: "rgba(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ", 0.16)",
+      border: "rgba(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ", 0.38)"
+    };
+  }
+
+  function initPigmentMixer(mount, opts) {
+    if (!mount) return null;
+    opts = opts || {};
+    var themes = Array.isArray(opts.themes) && opts.themes.length ? opts.themes : [
+      { id: "gouache", name: "夕阳海岸", shortName: "夕阳", sub: "Gouache · 空色与珊瑚", color: "#4996CA", secondary: "#FEA182" },
+      { id: "matcha",  name: "抹茶春山", shortName: "抹茶", sub: "Botanical · 青岚与嫩芽", color: "#5F8D6B", secondary: "#D8DF2F" },
+      { id: "lily",    name: "莫奈睡莲", shortName: "睡莲", sub: "Impression · 紫藤与湖蓝", color: "#8B6DB5", secondary: "#7B97AD" },
+      { id: "berry",   name: "暮色莓果", shortName: "莓果", sub: "Atelier · 玫瑰与暖金", color: "#C85A6E", secondary: "#F5D491" }
+    ];
+
+    var state = {
+      activeId: opts.activeId || themes[0].id,
+      mixWithId: null,
+      isMixed: false,
+      c1: themes[0].color,
+      c2: themes[0].secondary || themes[0].color,
+      blended: themes[0].color,
+      swirlAngle: 0.4,
+      mixCount: 0
+    };
+
+    function findTheme(id) {
+      for (var i = 0; i < themes.length; i++) {
+        if (themes[i].id === id) return themes[i];
+      }
+      return themes[0];
+    }
+
+    var initTheme = findTheme(state.activeId);
+    state.c1 = initTheme.color;
+    state.c2 = initTheme.secondary || initTheme.color;
+    state.blended = initTheme.color;
+
+    /* Build DOM */
+    mount.classList.add("dv-mixer");
+    mount.innerHTML = "";
+
+    var trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "dv-mixer-trigger";
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "true");
+    trigger.title = opts.triggerTitle || "切换主题或混搭新配色";
+    trigger.innerHTML =
+      '<span class="dv-mixer-orb-wrap">' +
+        '<canvas class="dv-mixer-canvas" width="44" height="44" aria-hidden="true"></canvas>' +
+      '</span>' +
+      '<span class="dv-mixer-label"></span>' +
+      '<svg class="dv-mixer-caret" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+    mount.appendChild(trigger);
+
+    var orbWrap = trigger.querySelector(".dv-mixer-orb-wrap");
+    var canvas = trigger.querySelector(".dv-mixer-canvas");
+    var ctx = canvas.getContext("2d");
+    var labelEl = trigger.querySelector(".dv-mixer-label");
+
+    var popover = document.createElement("div");
+    popover.className = "dv-mixer-popover";
+    popover.innerHTML =
+      '<div class="dv-mixer-head">' +
+        '<span class="dv-mixer-title">' + (opts.title || "主题调色 · 点 + 飞入混搭") + '</span>' +
+        '<div class="dv-mixer-head-actions">' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-random title="随机选一色飞入搅拌">🎲 随混</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dv-mixer-recipe" data-mixer-recipe>' +
+        '<div class="dv-mixer-recipe-info">' +
+          '<span class="dv-mixer-recipe-dots"><i data-dot-a></i><i data-dot-b></i></span>' +
+          '<span class="dv-mixer-recipe-name" data-recipe-name></span>' +
+        '</div>' +
+        '<div class="dv-mixer-recipe-btns">' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-copy title="复制混色 CSS 变量">复制</button>' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-reset title="还原为单色主题">↺</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="dv-mixer-list" data-mixer-list></div>' +
+      (opts.footerHtml ? '<div class="dv-mixer-footer">' + opts.footerHtml + '</div>' : '');
+    document.body.appendChild(popover);
+
+    var listEl = popover.querySelector("[data-mixer-list]");
+    var recipeEl = popover.querySelector("[data-mixer-recipe]");
+    var recipeNameEl = popover.querySelector("[data-recipe-name]");
+    var dotAEl = popover.querySelector("[data-dot-a]");
+    var dotBEl = popover.querySelector("[data-dot-b]");
+    var randomBtn = popover.querySelector("[data-mixer-random]");
+    var copyBtn = popover.querySelector("[data-mixer-copy]");
+    var resetBtn = popover.querySelector("[data-mixer-reset]");
+
+    /* Draw the circular pigment orb on retina 44x44 canvas */
+    function drawOrb(c1, c2, blended, swirlPhase, mixProgress, isMixed) {
+      if (!ctx) return;
+      var w = 44, h = 44, cx = 22, cy = 22, r = 21;
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+
+      /* Base pigment fill */
+      if (!isMixed && mixProgress <= 0.01) {
+        var g0 = ctx.createRadialGradient(15, 14, 3, cx, cy, r + 2);
+        g0.addColorStop(0, c1);
+        g0.addColorStop(0.76, c1);
+        g0.addColorStop(1, c2 || c1);
+        ctx.fillStyle = g0;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        /* Dynamic blended base */
+        var baseColor = blendPigmentHex(c1, blended, Math.min(1, mixProgress));
+        ctx.fillStyle = baseColor;
+        ctx.fillRect(0, 0, w, h);
+
+        /* Two organic swirling pigment ribbons (gouache marble swirl) */
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(swirlPhase);
+
+        var ribbonAlpha = 0.88 - Math.min(0.42, mixProgress * 0.34);
+        var ribbonWidth = 10.5 - Math.min(3.5, mixProgress * 2.6);
+
+        for (var arm = 0; arm < 2; arm++) {
+          ctx.save();
+          ctx.rotate(arm * Math.PI);
+          ctx.beginPath();
+          for (var step = 0; step <= 26; step++) {
+            var frac = step / 26;
+            var ang = frac * Math.PI * (2.15 + mixProgress * 0.9);
+            var rad = frac * (r + 3);
+            var px = Math.cos(ang) * rad;
+            var py = Math.sin(ang) * rad;
+            if (step === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = arm === 0 ? c2 : c1;
+          ctx.globalAlpha = ribbonAlpha;
+          ctx.lineWidth = ribbonWidth;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      /* Soft wet gouache specular highlight */
+      var hi = ctx.createRadialGradient(14, 13, 1, 15, 14, 12);
+      hi.addColorStop(0, "rgba(255,255,255,0.56)");
+      hi.addColorStop(0.55, "rgba(255,255,255,0.14)");
+      hi.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = hi;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.restore();
+    }
+
+    /* Spring physics for Orb squash-and-stretch on impact */
+    var orbSpring = createSpring([1, 1, 0], function (v) {
+      orbWrap.style.transform =
+        "scale(" + v[0].toFixed(4) + "," + v[1].toFixed(4) + ") rotate(" + v[2].toFixed(2) + "deg)";
+    }, { k: 380, c: 17 });
+
+    /* Spring physics for Popover unfold */
+    var isOpen = false;
+    var popSpring = createSpring([0], function (v, u) {
+      var p = v[0];
+      var op = Math.max(0, Math.min(1, p * 1.18));
+      var sx = 0.86 + p * 0.14;
+      var sy = 0.74 + p * 0.26 + Math.max(-0.04, Math.min(0.05, u[0] * 0.008));
+      var ty = (1 - p) * -10;
+      popover.style.opacity = op.toFixed(3);
+      popover.style.transform =
+        "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      if (!isOpen && p <= 0.02) {
+        popover.style.visibility = "hidden";
+      }
+    }, { k: 360, c: 23 });
+
+    function positionPopover() {
+      var rect = trigger.getBoundingClientRect();
+      var popW = 248;
+      var left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.right - popW));
+      var top = rect.bottom + 8;
+      popover.style.left = left.toFixed(1) + "px";
+      popover.style.top = top.toFixed(1) + "px";
+      var originX = Math.max(20, Math.min(popW - 16, rect.left + rect.width / 2 - left));
+      popover.style.transformOrigin = originX.toFixed(0) + "px top";
+    }
+
+    function setOpen(next) {
+      isOpen = !!next;
+      popover.classList.toggle("is-open", isOpen);
+      trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (isOpen) {
+        positionPopover();
+        popover.style.visibility = "visible";
+        popover.style.pointerEvents = "auto";
+        if (isMotionMuted()) {
+          popover.style.opacity = "1";
+          popover.style.transform = "none";
+        } else {
+          popSpring.impulse([0.75]);
+          popSpring.set([1]);
+        }
+      } else {
+        popover.style.pointerEvents = "none";
+        if (isMotionMuted()) {
+          popover.style.opacity = "0";
+          popover.style.visibility = "hidden";
+        } else {
+          popSpring.set([0]);
+        }
+      }
+    }
+
+    function buildCssSnippet(tokens, label) {
+      return (
+        "/* Design Vault · Mixed Pigment: " + label + " */\n" +
+        ":root {\n" +
+        "  --dv-accent: " + tokens.blended + ";\n" +
+        "  --dv-accent-ink: " + tokens.ink + ";\n" +
+        "  --dv-accent-subtle: " + tokens.subtle + ";\n" +
+        "  --dv-accent-border: " + tokens.border + ";\n" +
+        "}"
+      );
+    }
+
+    function emitApply(silent) {
+      var baseT = findTheme(state.activeId);
+      var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
+      var tokens = buildPaletteTokens(state.c1, state.c2, state.blended);
+      var label = state.isMixed && mixT
+        ? (baseT.shortName || baseT.name) + " × " + (mixT.shortName || mixT.name)
+        : (baseT.shortName || baseT.name);
+
+      labelEl.textContent = label;
+      trigger.classList.toggle("is-mixed", state.isMixed);
+
+      if (state.isMixed && mixT) {
+        recipeEl.classList.add("is-visible");
+        recipeNameEl.textContent = label + (state.mixCount > 1 ? " (" + (state.mixCount + 1) + "色)" : "");
+        dotAEl.style.background = state.c1;
+        dotBEl.style.background = state.c2;
+      } else {
+        recipeEl.classList.remove("is-visible");
+      }
+
+      if (!silent && typeof opts.onApply === "function") {
+        opts.onApply({
+          isMixed: state.isMixed,
+          activeId: state.activeId,
+          mixWithId: state.mixWithId,
+          baseTheme: baseT,
+          mixTheme: mixT,
+          colors: tokens,
+          label: label,
+          cssText: buildCssSnippet(tokens, label)
+        });
+      }
+    }
+
+    function renderList() {
+      listEl.innerHTML = "";
+      themes.forEach(function (t) {
+        var row = document.createElement("div");
+        row.className = "dv-mixer-row" + (t.id === state.activeId && !state.isMixed ? " is-active" : "");
+
+        var pick = document.createElement("button");
+        pick.type = "button";
+        pick.className = "dv-mixer-pick";
+        pick.innerHTML =
+          '<span class="dv-mixer-swatch" style="background:radial-gradient(circle at 32% 30%, ' + t.color + ' 68%, ' + (t.secondary || t.color) + ' 100%)"></span>' +
+          '<span class="dv-mixer-row-text">' +
+            '<span class="dv-mixer-row-name">' + t.name + '</span>' +
+            (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub + '</span>' : '') +
+          '</span>';
+        pick.addEventListener("click", function () {
+          setTheme(t.id, false);
+          setOpen(false);
+        });
+
+        var blendBtn = document.createElement("button");
+        blendBtn.type = "button";
+        blendBtn.className = "dv-mixer-blend-btn";
+        blendBtn.textContent = "+ 混";
+        blendBtn.title = "将「" + t.name + "」向上飞入并搅拌混色";
+        blendBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var swatchRect = pick.querySelector(".dv-mixer-swatch").getBoundingClientRect();
+          mixWith(t.id, {
+            x: swatchRect.left + swatchRect.width / 2,
+            y: swatchRect.top + swatchRect.height / 2
+          });
+        });
+
+        row.appendChild(pick);
+        row.appendChild(blendBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+    function spawnDroplets(cx, cy, colorA, colorB) {
+      if (isMotionMuted()) return;
+      var count = 6;
+      for (var i = 0; i < count; i++) {
+        (function (idx) {
+          var el = document.createElement("span");
+          el.className = "dv-mixer-droplet";
+          var size = 3 + Math.random() * 3.5;
+          el.style.width = size.toFixed(1) + "px";
+          el.style.height = size.toFixed(1) + "px";
+          el.style.left = cx.toFixed(1) + "px";
+          el.style.top = cy.toFixed(1) + "px";
+          el.style.background = idx % 2 === 0 ? colorB : colorA;
+          document.body.appendChild(el);
+
+          var angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.5;
+          var dist = 16 + Math.random() * 18;
+          var vx = Math.cos(angle) * dist;
+          var vy = Math.sin(angle) * dist - 6;
+          var t0 = performance.now();
+          var dur = 420 + Math.random() * 180;
+
+          function step(now) {
+            var p = Math.min(1, (now - t0) / dur);
+            var ease = 1 - Math.pow(1 - p, 3);
+            var dx = vx * ease;
+            var dy = vy * ease + p * p * 14;
+            var sc = 1 - p * 0.7;
+            el.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(2) + ")";
+            el.style.opacity = (1 - p).toFixed(3);
+            if (p < 1) requestAnimationFrame(step);
+            else el.remove();
+          }
+          requestAnimationFrame(step);
+        })(i);
+      }
+    }
+
+    function spawnPigmentWave(cx, cy, hexColor) {
+      if (isMotionMuted()) return;
+      var rgb = hexToRgb(hexColor);
+      var wave = document.createElement("div");
+      wave.className = "dv-mixer-wave";
+      var maxR = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
+      var dia = maxR * 2;
+      wave.style.left = cx.toFixed(1) + "px";
+      wave.style.top = cy.toFixed(1) + "px";
+      wave.style.width = dia.toFixed(0) + "px";
+      wave.style.height = dia.toFixed(0) + "px";
+      wave.style.background = "radial-gradient(circle, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.16) 0%, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.06) 52%, transparent 72%)";
+      document.body.appendChild(wave);
+
+      var t0 = performance.now();
+      var dur = 640;
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - p, 3);
+        wave.style.transform = "translate(-50%, -50%) scale(" + ease.toFixed(4) + ")";
+        wave.style.opacity = (1 - p * p).toFixed(3);
+        if (p < 1) requestAnimationFrame(step);
+        else wave.remove();
+      }
+      requestAnimationFrame(step);
+    }
+
+    var swirlRaf = 0;
+    function runSwirlAnimation(prevColor, incomingColor, newBlended) {
+      cancelAnimationFrame(swirlRaf);
+      var rect = orbWrap.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+
+      /* Squash & stretch catch impulse */
+      orbSpring.impulse([5.2, -5.6, 220]);
+      orbSpring.set([1, 1, 0]);
+      spawnDroplets(cx, cy, prevColor, incomingColor);
+
+      if (isMotionMuted()) {
+        drawOrb(prevColor, incomingColor, newBlended, 2.2, 1, true);
+        emitApply(false);
+        return;
+      }
+
+      var t0 = performance.now();
+      var dur = 760;
+      var startAngle = state.swirlAngle;
+      var totalSpin = Math.PI * 5.2; /* 2.6 lively turns */
+      var applied = false;
+
+      function tick(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        /* Fast whip-in swirl, smooth viscous settle */
+        var spinEase = 1 - Math.pow(1 - p, 3.2);
+        var ang = startAngle + totalSpin * spinEase;
+        state.swirlAngle = ang;
+        drawOrb(prevColor, incomingColor, newBlended, ang, p, true);
+
+        if (!applied && p >= 0.42) {
+          applied = true;
+          spawnPigmentWave(cx, cy, newBlended);
+          emitApply(false);
+        }
+
+        if (p < 1) {
+          swirlRaf = requestAnimationFrame(tick);
+        } else {
+          drawOrb(prevColor, incomingColor, newBlended, ang, 1, true);
+          if (!applied) emitApply(false);
+        }
+      }
+      swirlRaf = requestAnimationFrame(tick);
+    }
+
+    function launchFlyOrb(fromPt, incomingColor, onImpact) {
+      var targetRect = orbWrap.getBoundingClientRect();
+      var tx = targetRect.left + targetRect.width / 2;
+      var ty = targetRect.top + targetRect.height / 2;
+      var sx = fromPt ? fromPt.x : tx - 40;
+      var sy = fromPt ? fromPt.y : ty + 140;
+
+      if (isMotionMuted()) {
+        onImpact();
+        return;
+      }
+
+      var orb = document.createElement("div");
+      orb.className = "dv-mixer-fly-orb";
+      orb.style.background = "radial-gradient(circle at 32% 30%, #ffffff 0%, " + incomingColor + " 46%, " + incomingColor + " 100%)";
+      orb.style.left = "0px";
+      orb.style.top = "0px";
+      document.body.appendChild(orb);
+
+      /* Graceful curved arc bowing slightly outward before diving upward into topbar icon */
+      var ctrlX = (sx + tx) * 0.5 + (sx > tx ? 42 : -42);
+      var ctrlY = Math.min(sy, ty) - 32;
+
+      var t0 = performance.now();
+      var dur = 390;
+
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        /* Accelerate into the cup */
+        var u = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        var inv = 1 - u;
+        var x = inv * inv * sx + 2 * inv * u * ctrlX + u * u * tx;
+        var y = inv * inv * sy + 2 * inv * u * ctrlY + u * u * ty;
+
+        /* Velocity tangent stretch */
+        var scaleX = 1 + Math.sin(u * Math.PI) * 0.32;
+        var scaleY = 1 - Math.sin(u * Math.PI) * 0.18;
+        var dx = 2 * inv * (ctrlX - sx) + 2 * u * (tx - ctrlX);
+        var dy = 2 * inv * (ctrlY - sy) + 2 * u * (ty - ctrlY);
+        var deg = Math.atan2(dy, dx) * 180 / Math.PI;
+
+        orb.style.transform =
+          "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + deg.toFixed(1) + "deg) scale(" + scaleX.toFixed(2) + "," + scaleY.toFixed(2) + ")";
+        orb.style.opacity = p > 0.88 ? ((1 - p) / 0.12).toFixed(2) : "1";
+
+        if (p < 1) {
+          requestAnimationFrame(step);
+        } else {
+          orb.remove();
+          onImpact();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function setTheme(id, silent) {
+      cancelAnimationFrame(swirlRaf);
+      var t = findTheme(id);
+      state.activeId = t.id;
+      state.mixWithId = null;
+      state.isMixed = false;
+      state.mixCount = 0;
+      state.c1 = t.color;
+      state.c2 = t.secondary || t.color;
+      state.blended = t.color;
+
+      drawOrb(state.c1, state.c2, state.blended, 0, 0, false);
+      if (!silent && !isMotionMuted()) {
+        orbSpring.impulse([2.6, -2.4, -36]);
+        orbSpring.set([1, 1, 0]);
+      }
+      renderList();
+      emitApply(!!silent);
+    }
+
+    function mixWith(id, fromPt) {
+      var target = findTheme(id);
+      var prevColor = state.blended;
+      var incomingColor = target.color;
+      /* If mixing with the same single theme, mix its primary & secondary instead! */
+      if (!state.isMixed && target.id === state.activeId && target.secondary && target.secondary !== target.color) {
+        incomingColor = target.secondary;
+      }
+      var newBlended = blendPigmentHex(prevColor, incomingColor, 0.5);
+
+      state.mixWithId = target.id;
+      state.isMixed = true;
+      state.mixCount += 1;
+      state.c1 = prevColor;
+      state.c2 = incomingColor;
+      state.blended = newBlended;
+
+      setOpen(false);
+      renderList();
+
+      launchFlyOrb(fromPt, incomingColor, function () {
+        runSwirlAnimation(prevColor, incomingColor, newBlended);
+      });
+    }
+
+    /* Events */
+    trigger.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!isOpen);
+    });
+
+    document.addEventListener("click", function (e) {
+      if (isOpen && !popover.contains(e.target) && !trigger.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (isOpen && e.key === "Escape") setOpen(false);
+    });
+
+    window.addEventListener("resize", function () {
+      if (isOpen) positionPopover();
+    }, { passive: true });
+
+    if (randomBtn) {
+      randomBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var candidates = themes.filter(function (t) { return t.id !== state.activeId && t.id !== state.mixWithId; });
+        var pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : themes[0];
+        var r = randomBtn.getBoundingClientRect();
+        mixWith(pick.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setTheme(state.activeId, false);
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var tokens = buildPaletteTokens(state.c1, state.c2, state.blended);
+        var css = buildCssSnippet(tokens, labelEl.textContent);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(css).catch(function () {});
+        }
+        var old = copyBtn.textContent;
+        copyBtn.textContent = "已复制 ✓";
+        setTimeout(function () { copyBtn.textContent = old; }, 1400);
+      });
+    }
+
+    /* Initial paint */
+    setTheme(state.activeId, true);
+
+    return {
+      setTheme: setTheme,
+      mixWith: mixWith,
+      reset: function () { setTheme(state.activeId, false); },
+      setOpen: setOpen,
+      getState: function () { return Object.assign({}, state); }
+    };
+  }
+
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
     setFeel: setFeel,
@@ -2118,6 +2784,7 @@
     initSpringSelect: initSpringSelect,
     initRubberSlider: initRubberSlider,
     initTagInput: initTagInput,
-    initAccordion: initAccordion
+    initAccordion: initAccordion,
+    initPigmentMixer: initPigmentMixer
   };
 })(typeof window !== "undefined" ? window : this);

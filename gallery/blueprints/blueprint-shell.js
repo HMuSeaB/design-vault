@@ -7,17 +7,17 @@
   "use strict";
 
   var SKINS = [
-    { id: "gouache",  label: "Gouache 水粉", dot: "#FEA182", prefer: "light" },
-    { id: "flexoki",  label: "Flexoki 暖纸", dot: "#24837B", prefer: "light" },
-    { id: "ceramic",  label: "Ceramic 软陶", dot: "#E05D3E", prefer: "light" },
-    { id: "glass",    label: "Spatial 透光", dot: "#60A5FA", prefer: "dark"  },
-    { id: "mint",     label: "Mint 暗室",    dot: "#4CE09D", prefer: "dark"  },
-    { id: "titanium", label: "Titanium 黑钛", dot: "#C4DB9D", prefer: "dark"  },
-    { id: "stompbox", label: "Stompbox 海报", dot: "#FFD21F", prefer: "light" },
-    { id: "swiss",    label: "Swiss 网格",   dot: "#E12D39", prefer: "light" },
-    { id: "butter",   label: "Butter 手账",  dot: "#F8E098", prefer: "light" },
-    { id: "iris",     label: "Panache 紫藤", dot: "#8B6DB5", prefer: "light" },
-    { id: "coral",    label: "Panache 玫瑰", dot: "#924E56", prefer: "light" }
+    { id: "gouache",  name: "Gouache 水粉",  shortName: "水粉", sub: "夕阳海岸 · 厚涂画廊", color: "#4996CA", secondary: "#FEA182", prefer: "light" },
+    { id: "flexoki",  name: "Flexoki 暖纸",  shortName: "暖纸", sub: "墨水纸面 · 克制阅读", color: "#24837B", secondary: "#DA702C", prefer: "light" },
+    { id: "ceramic",  name: "Ceramic 软陶",  shortName: "软陶", sub: "哑光陶土 · 温润触感", color: "#E05D3E", secondary: "#F2C57C", prefer: "light" },
+    { id: "glass",    name: "Spatial 透光",  shortName: "透光", sub: "液态玻璃 · 悬浮深度", color: "#60A5FA", secondary: "#A78BFA", prefer: "dark"  },
+    { id: "mint",     name: "Mint 暗室",     shortName: "暗室", sub: "高对比终端 · 薄荷绿", color: "#4CE09D", secondary: "#38BDF8", prefer: "dark"  },
+    { id: "titanium", name: "Titanium 黑钛", shortName: "黑钛", sub: "拉丝金属 · 冷冽工业", color: "#C4DB9D", secondary: "#94A3B8", prefer: "dark"  },
+    { id: "stompbox", name: "Stompbox 海报", shortName: "海报", sub: "硬边贴纸 · 摇滚明黄", color: "#EAB308", secondary: "#EF4444", prefer: "light" },
+    { id: "swiss",    name: "Swiss 网格",    shortName: "网格", sub: "国际主义 · 锐利红黑", color: "#E12D39", secondary: "#1F2937", prefer: "light" },
+    { id: "butter",   name: "Butter 手账",   shortName: "手账", sub: "奶油黄纸 · 柔和日常", color: "#D99B26", secondary: "#E88D72", prefer: "light" },
+    { id: "iris",     name: "Panache 紫藤",  shortName: "紫藤", sub: "优雅莫兰迪 · 鸢尾紫", color: "#8B6DB5", secondary: "#C4A6D6", prefer: "light" },
+    { id: "coral",    name: "Panache 玫瑰",  shortName: "玫瑰", sub: "干枯玫瑰 · 低饱和暖", color: "#924E56", secondary: "#D89A9E", prefer: "light" }
   ];
 
   var BLUEPRINTS = [
@@ -86,56 +86,51 @@
       global.DVMicroControls.syncThemeToggle(themeBtn, initDark, false);
     }
 
-    /* 2. Minimal Skin Picker Pill (only skins + compact blueprint jump strip) */
-    var trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "dv-btn";
-    trigger.setAttribute("aria-expanded", "false");
-    trigger.innerHTML = '<span class="dv-bp-dot" id="bpActiveDot" style="background:var(--dv-accent)"></span><span id="bpActiveName">皮肤</span>';
-    anchor.appendChild(trigger);
+    /* 2. Signature Fly-Up Pigment Mixer (replaces bulky skin popover) */
+    var mixerHost = document.createElement("div");
+    anchor.appendChild(mixerHost);
 
-    var pop = document.createElement("div");
-    pop.className = "dv-bp-popover";
-    pop.innerHTML =
-      '<div class="dv-bp-skin-grid" id="bpSkinGrid"></div>' +
-      '<div class="dv-bp-links">' +
+    var linksHtml =
+      '<div class="dv-bp-links" style="padding-top:0;border-top:0">' +
         BLUEPRINTS.map(function (b) {
           return '<a class="dv-bp-link' + (b.id === currentBp ? ' is-current' : '') + '" href="' + b.href + '">' + b.label + '</a>';
         }).join("") +
         '<a class="dv-bp-link" href="../controls.html">控件库 ↗</a>' +
       '</div>';
-    document.body.appendChild(pop);
 
-    var grid = pop.querySelector("#bpSkinGrid");
-    var activeNameEl = trigger.querySelector("#bpActiveName");
-
-    function renderSkins() {
-      var active = document.documentElement.dataset.skin || initSkin;
-      grid.innerHTML = "";
-      SKINS.forEach(function (s) {
-        if (s.id === active && activeNameEl) activeNameEl.textContent = s.label.split(" ")[0];
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "dv-bp-skin-btn" + (s.id === active ? " is-active" : "");
-        b.innerHTML = '<span class="dv-bp-dot" style="background:' + s.dot + '"></span><span>' + s.label + '</span>';
-        b.addEventListener("click", function () {
-          document.documentElement.dataset.skin = s.id;
-          document.documentElement.dataset.theme = s.prefer;
-          if (global.DVMicroControls && global.DVMicroControls.syncThemeToggle) {
-            global.DVMicroControls.syncThemeToggle(themeBtn, s.prefer === "dark", false);
+    var mixerApi = null;
+    if (global.DVMicroControls && global.DVMicroControls.initPigmentMixer) {
+      mixerApi = global.DVMicroControls.initPigmentMixer(mixerHost, {
+        themes: SKINS,
+        activeId: initSkin,
+        title: "蓝图皮肤 · 点 + 飞入混搭",
+        footerHtml: linksHtml,
+        onApply: function (info) {
+          var root = document.documentElement;
+          if (!info.isMixed) {
+            root.dataset.skin = info.activeId;
+            if (info.baseTheme && info.baseTheme.prefer) {
+              root.dataset.theme = info.baseTheme.prefer;
+              if (global.DVMicroControls && global.DVMicroControls.syncThemeToggle) {
+                global.DVMicroControls.syncThemeToggle(themeBtn, info.baseTheme.prefer === "dark", false);
+              }
+            }
+            ["--dv-accent", "--dv-accent-ink", "--dv-accent-subtle", "--dv-accent-border"].forEach(function (k) {
+              root.style.removeProperty(k);
+            });
+          } else {
+            var isDark = root.dataset.theme === "dark";
+            var c = info.colors;
+            root.style.setProperty("--dv-accent", isDark ? c.darkAccent : c.blended);
+            root.style.setProperty("--dv-accent-ink", isDark ? c.darkAccent : c.ink);
+            root.style.setProperty("--dv-accent-subtle", c.subtle);
+            root.style.setProperty("--dv-accent-border", c.border);
           }
-          renderSkins();
-          popApi.setOpen(false);
-        });
-        grid.appendChild(b);
+        }
       });
     }
 
-    /* Reusable interruptible spring-unfold popover anchored to trigger corner */
-    var popApi = bindSpringPopover(trigger, pop, { origin: "top right", offsetY: -10 });
-
-    renderSkins();
-    return popApi;
+    return mixerApi;
   }
 
   function bindSpringPopover(trigger, pop, opts) {
