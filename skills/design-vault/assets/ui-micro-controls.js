@@ -2376,6 +2376,7 @@
       popover.classList.toggle("is-open", isOpen);
       trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
       if (isOpen) {
+        renderList();
         positionPopover();
         popover.style.visibility = "visible";
         popover.style.pointerEvents = "auto";
@@ -2409,6 +2410,27 @@
       );
     }
 
+    function setAnimatedText(el, text, animate) {
+      if (!el) return;
+      if (!animate || isMotionMuted()) {
+        el.textContent = text;
+        return;
+      }
+      el.innerHTML = "";
+      var chars = Array.from(String(text || ""));
+      chars.forEach(function (ch, idx) {
+        if (ch === " ") {
+          el.appendChild(document.createTextNode(" "));
+          return;
+        }
+        var span = document.createElement("span");
+        span.className = (ch === "×" || ch === "+") ? "dv-mixer-char-x" : "dv-mixer-char";
+        span.style.setProperty("--char-delay", (idx * 42) + "ms");
+        span.textContent = ch;
+        el.appendChild(span);
+      });
+    }
+
     function emitApply(silent) {
       var baseT = findTheme(state.activeId);
       var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
@@ -2417,12 +2439,12 @@
         ? (baseT.shortName || baseT.name) + " × " + (mixT.shortName || mixT.name)
         : (baseT.shortName || baseT.name);
 
-      labelEl.textContent = label;
+      setAnimatedText(labelEl, label, !silent);
       trigger.classList.toggle("is-mixed", state.isMixed);
 
       if (state.isMixed && mixT) {
         recipeEl.classList.add("is-visible");
-        recipeNameEl.textContent = label + (state.mixCount > 1 ? " (" + (state.mixCount + 1) + "色)" : "");
+        setAnimatedText(recipeNameEl, label + (state.mixCount > 1 ? " (" + (state.mixCount + 1) + "色)" : ""), !silent);
         dotAEl.style.background = state.c1;
         dotBEl.style.background = state.c2;
       } else {
@@ -2445,9 +2467,10 @@
 
     function renderList() {
       listEl.innerHTML = "";
-      themes.forEach(function (t) {
+      themes.forEach(function (t, idx) {
         var row = document.createElement("div");
         row.className = "dv-mixer-row" + (t.id === state.activeId && !state.isMixed ? " is-active" : "");
+        row.style.setProperty("--row-delay", (idx * 28) + "ms");
 
         var pick = document.createElement("button");
         pick.type = "button";
@@ -2466,7 +2489,7 @@
         var blendBtn = document.createElement("button");
         blendBtn.type = "button";
         blendBtn.className = "dv-mixer-blend-btn";
-        blendBtn.textContent = "+ 混";
+        blendBtn.innerHTML = '<span class="dv-mixer-plus">+</span><span>混</span>';
         blendBtn.title = "将「" + t.name + "」向上飞入并搅拌混色";
         blendBtn.addEventListener("click", function (e) {
           e.stopPropagation();
@@ -2499,18 +2522,18 @@
           document.body.appendChild(el);
 
           var angle = (Math.PI * 2 * idx) / count + (Math.random() - 0.5) * 0.5;
-          var dist = 16 + Math.random() * 18;
+          var dist = 20 + Math.random() * 20;
           var vx = Math.cos(angle) * dist;
-          var vy = Math.sin(angle) * dist - 6;
+          var vy = Math.sin(angle) * dist - 8;
           var t0 = performance.now();
-          var dur = 420 + Math.random() * 180;
+          var dur = 680 + Math.random() * 220;
 
           function step(now) {
             var p = Math.min(1, (now - t0) / dur);
             var ease = 1 - Math.pow(1 - p, 3);
             var dx = vx * ease;
-            var dy = vy * ease + p * p * 14;
-            var sc = 1 - p * 0.7;
+            var dy = vy * ease + p * p * 18;
+            var sc = 1 - p * 0.65;
             el.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) scale(" + sc.toFixed(2) + ")";
             el.style.opacity = (1 - p).toFixed(3);
             if (p < 1) requestAnimationFrame(step);
@@ -2536,10 +2559,10 @@
       document.body.appendChild(wave);
 
       var t0 = performance.now();
-      var dur = 640;
+      var dur = 980;
       function step(now) {
         var p = Math.min(1, (now - t0) / dur);
-        var ease = 1 - Math.pow(1 - p, 3);
+        var ease = 1 - Math.pow(1 - p, 2.8);
         wave.style.transform = "translate(-50%, -50%) scale(" + ease.toFixed(4) + ")";
         wave.style.opacity = (1 - p * p).toFixed(3);
         if (p < 1) requestAnimationFrame(step);
@@ -2556,7 +2579,7 @@
       var cy = rect.top + rect.height / 2;
 
       /* Squash & stretch catch impulse */
-      orbSpring.impulse([5.2, -5.6, 220]);
+      orbSpring.impulse([5.4, -5.8, 240]);
       orbSpring.set([1, 1, 0]);
       spawnDroplets(cx, cy, prevColor, incomingColor);
 
@@ -2567,20 +2590,20 @@
       }
 
       var t0 = performance.now();
-      var dur = 760;
+      var dur = 1380;
       var startAngle = state.swirlAngle;
-      var totalSpin = Math.PI * 5.2; /* 2.6 lively turns */
+      var totalSpin = Math.PI * 6.8; /* 3.4 lush viscous turns */
       var applied = false;
 
       function tick(now) {
         var p = Math.min(1, (now - t0) / dur);
-        /* Fast whip-in swirl, smooth viscous settle */
-        var spinEase = 1 - Math.pow(1 - p, 3.2);
+        /* Lush viscous swirl: lively start, lingering smooth settle */
+        var spinEase = 1 - Math.pow(1 - p, 3.0);
         var ang = startAngle + totalSpin * spinEase;
         state.swirlAngle = ang;
         drawOrb(prevColor, incomingColor, newBlended, ang, p, true);
 
-        if (!applied && p >= 0.42) {
+        if (!applied && p >= 0.44) {
           applied = true;
           spawnPigmentWave(cx, cy, newBlended);
           emitApply(false);
@@ -2594,6 +2617,30 @@
         }
       }
       swirlRaf = requestAnimationFrame(tick);
+    }
+
+    function spawnTrailDot(x, y, color, size) {
+      var dot = document.createElement("span");
+      dot.className = "dv-mixer-trail";
+      dot.style.width = size + "px";
+      dot.style.height = size + "px";
+      dot.style.margin = (-size / 2) + "px 0 0 " + (-size / 2) + "px";
+      dot.style.left = x.toFixed(1) + "px";
+      dot.style.top = y.toFixed(1) + "px";
+      dot.style.background = color;
+      dot.style.opacity = "0.55";
+      document.body.appendChild(dot);
+
+      var t0 = performance.now();
+      var dur = 320;
+      function fade(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        dot.style.opacity = (0.55 * (1 - p)).toFixed(3);
+        dot.style.transform = "scale(" + (1 - p * 0.72).toFixed(2) + ")";
+        if (p < 1) requestAnimationFrame(fade);
+        else dot.remove();
+      }
+      requestAnimationFrame(fade);
     }
 
     function launchFlyOrb(fromPt, incomingColor, onImpact) {
@@ -2615,31 +2662,36 @@
       orb.style.top = "0px";
       document.body.appendChild(orb);
 
-      /* Graceful curved arc bowing slightly outward before diving upward into topbar icon */
-      var ctrlX = (sx + tx) * 0.5 + (sx > tx ? 42 : -42);
-      var ctrlY = Math.min(sy, ty) - 32;
+      /* Wide graceful arc bowing outward so user clearly enjoys the upward flight */
+      var ctrlX = (sx + tx) * 0.5 + (sx > tx ? 64 : -64);
+      var ctrlY = Math.min(sy, ty) - 48;
 
       var t0 = performance.now();
-      var dur = 390;
+      var dur = 680;
+      var lastTrail = 0;
 
       function step(now) {
         var p = Math.min(1, (now - t0) / dur);
-        /* Accelerate into the cup */
+        /* Gentle anticipation pop then smooth arc into the topbar orb */
         var u = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
         var inv = 1 - u;
         var x = inv * inv * sx + 2 * inv * u * ctrlX + u * u * tx;
         var y = inv * inv * sy + 2 * inv * u * ctrlY + u * u * ty;
 
-        /* Velocity tangent stretch */
-        var scaleX = 1 + Math.sin(u * Math.PI) * 0.32;
-        var scaleY = 1 - Math.sin(u * Math.PI) * 0.18;
+        var scaleX = 1 + Math.sin(u * Math.PI) * 0.36;
+        var scaleY = 1 - Math.sin(u * Math.PI) * 0.16;
         var dx = 2 * inv * (ctrlX - sx) + 2 * u * (tx - ctrlX);
         var dy = 2 * inv * (ctrlY - sy) + 2 * u * (ty - ctrlY);
         var deg = Math.atan2(dy, dx) * 180 / Math.PI;
 
         orb.style.transform =
           "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + deg.toFixed(1) + "deg) scale(" + scaleX.toFixed(2) + "," + scaleY.toFixed(2) + ")";
-        orb.style.opacity = p > 0.88 ? ((1 - p) / 0.12).toFixed(2) : "1";
+        orb.style.opacity = p > 0.9 ? ((1 - p) / 0.1).toFixed(2) : "1";
+
+        if (now - lastTrail > 44 && p > 0.06 && p < 0.9) {
+          lastTrail = now;
+          spawnTrailDot(x, y, incomingColor, 7 + Math.sin(u * Math.PI) * 4);
+        }
 
         if (p < 1) {
           requestAnimationFrame(step);

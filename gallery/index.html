@@ -1945,13 +1945,31 @@ render();
     { id: "mono",    name: "原版黑白", shortName: "黑白", sub: "Classic · 纯粹纸墨", color: "#333333", secondary: "#999999" }
   ];
 
+  function animateSubText(el, text) {
+    if (!el) return;
+    el.innerHTML = "";
+    Array.from(String(text || "")).forEach((ch, idx) => {
+      if (ch === " ") {
+        el.appendChild(document.createTextNode(" "));
+        return;
+      }
+      const sp = document.createElement("span");
+      sp.className = (ch === "×" || ch === "·") ? "dv-mixer-char-x" : "dv-mixer-char";
+      sp.style.setProperty("--char-delay", (idx * 26) + "ms");
+      sp.textContent = ch;
+      el.appendChild(sp);
+    });
+  }
+
+  let replayBrushFn = null;
+
   function applyGalleryPalette(info) {
     const root = document.documentElement;
     if (!info.isMixed && info.activeId === "mono") {
       root.dataset.galleryStyle = "mono";
       ["--dv-accent", "--dv-accent-ink", "--dv-accent-subtle", "--dv-accent-border"].forEach((k) => root.style.removeProperty(k));
       try { localStorage.setItem("dv-gallery-style", "mono"); } catch (e) {}
-      if (subLabel) subLabel.textContent = "CLASSIC EDITION · 原版黑白";
+      animateSubText(subLabel, "CLASSIC EDITION · 原版黑白");
       return;
     }
 
@@ -1972,10 +1990,14 @@ render();
       gradStops[2].setAttribute("stop-color", c.secondary);
     }
     if (dotEl) dotEl.style.fill = isDark ? c.darkAccent : c.blended;
-    if (subLabel) {
-      subLabel.textContent = info.isMixed
+    animateSubText(
+      subLabel,
+      info.isMixed
         ? ("MIXED PIGMENT · " + info.label)
-        : ("GOUACHE EDITION · " + info.baseTheme.name);
+        : ("GOUACHE EDITION · " + info.baseTheme.name)
+    );
+    if (info.isMixed && typeof replayBrushFn === "function") {
+      replayBrushFn(60);
     }
   }
 
@@ -2077,6 +2099,7 @@ render();
       brushRaf = requestAnimationFrame(frame);
     }
 
+    replayBrushFn = playBrushWrite;
     titleWrap.addEventListener("click", () => playBrushWrite(0));
     /* Start right as the split-horn curtain parts (~0.85s) */
     playBrushWrite(curtain ? 850 : 120);
