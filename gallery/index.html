@@ -216,7 +216,10 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
 .mark svg { width: 26px; height: 26px; }
 .mark b { font-size: 13px; font-weight: 800; letter-spacing: 0.26em; line-height: 1; }
 
-.nav { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 40px; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nav { display: grid; grid-auto-flow: column; grid-auto-columns: max-content; column-gap: 40px; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%); }
+.nav[data-scroll="mid"] { mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
+.nav[data-scroll="end"] { mask-image: linear-gradient(to right, transparent 0, #000 28px); }
+.nav[data-scroll="none"] { mask-image: none; }
 .nav::-webkit-scrollbar { display: none; }
 .nav button {
   position: relative; font-size: 14px; font-weight: 400; line-height: 1; color: var(--ink);
@@ -243,7 +246,7 @@ body.js.is-ready { animation: body-in 1.5s ease-in-out 0.5s both; }
   .bar-in { column-gap: 10px; }
   .mark b { display: none; }
   .mark svg { width: 22px; height: 22px; }
-  .nav { column-gap: 14px; mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent 100%); }
+  .nav { column-gap: 14px; }
   .nav button { font-size: 10px; padding: 24px 0; }
   .nav button::after { bottom: 20px; width: 8px; }
   .bar-tools { column-gap: 6px; }
@@ -1518,6 +1521,17 @@ function renderNav() {
     };
     nav.appendChild(b);
   });
+  updateNavFade(nav);
+}
+
+function updateNavFade(nav) {
+  const max = nav.scrollWidth - nav.clientWidth;
+  nav.dataset.scroll = max <= 1 ? "none" : nav.scrollLeft <= 1 ? "start" : nav.scrollLeft >= max - 1 ? "end" : "mid";
+  if (!nav.dataset.fadeBound) {
+    nav.dataset.fadeBound = "1";
+    nav.addEventListener("scroll", () => updateNavFade(nav), { passive: true });
+    window.addEventListener("resize", () => updateNavFade(nav));
+  }
 }
 
 function matchesSearch(s) {
