@@ -25,6 +25,7 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Judging a design decision against methodology — material specs, brand discipline, colour system, typography rules | [references/principles-from-x.md](references/principles-from-x.md) | Principles, not templates: read the interface first, consult the one entry that matches the decision. |
 | Picking an animation engine or repo for a job the vault does not carry — programmatic video, canvas scenes, Lottie, GIF export, 3D | [references/animation-repos.md](references/animation-repos.md) | Tooling index from @Hartdrawss, grouped by output type. Pick by job, not fame; verify licence and API in the repo before adopting. |
 | Hunting external design references the vault does not cover — hero shader backgrounds, CTA patterns, 3D scroll scenes, prompt-paired inspiration | [references/design-inspiration-sites.md](references/design-inspiration-sites.md) | Lookup index from @Ethanm876, sites not individually audited. Extract tokens into a style the usual way; credit the original author, not the list. |
+| Designing a call-to-action — primary button, button pair, form submit, contact block | [references/cta-patterns.md](references/cta-patterns.md) | 20 patterns harvested from cta.gallery while free, grouped by job. Pick pattern first, dress in the style's tokens; hex values are eyeballed approximations. |
 
 ## Motion systems (two, never one)
 
