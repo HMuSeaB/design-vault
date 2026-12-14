@@ -3,10 +3,10 @@
    Host-adaptive via CSS custom properties (--dv-*), falling back to Flexoki
    warm paper (light/dark) and currentColor.
 
-   Motion discipline:
-   - Never unify yu1dot CSS timelines with Guanmo spring tokens.
-   - Transform and opacity only (explicit property list, zero width/shadow anim).
-   - No cubic-bezier second control point above 1.45.
+   Motion architecture (v2 · Continuous Spring & Velocity-Deform):
+   - Transform and opacity only (zero layout-thrashing width/shadow anims).
+   - Continuous rAF spring integrator with auto-sleep (0% idle CPU).
+   - Interruptible mid-flight: rapid clicks inherit real velocity, zero jump.
    ========================================================================== */
 
 :root {
@@ -81,10 +81,11 @@
   outline: none;
   -webkit-tap-highlight-color: transparent;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    transform 240ms var(--dv-yui-out);
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
 }
 
 .dv-btn:hover:not(:disabled) {
@@ -114,19 +115,10 @@
   color: var(--dv-bg);
 }
 
-.dv-btn:active:not(:disabled):not(.is-refreshing) {
-  transition-duration: 85ms;
-  transform: scale(0.96);
-}
-
-@keyframes dv-btn-release {
-  0%   { transform: scale(0.96); animation-timing-function: var(--dv-yui-out); }
-  52%  { transform: scale(1.024, 0.986); animation-timing-function: var(--dv-yui-settle); }
-  100% { transform: scale(1); }
-}
-
-.dv-btn.is-elastic-release:not(:disabled):not(.is-refreshing) {
-  animation: dv-btn-release 210ms both;
+/* Fallback CSS press when JS spring binder is not attached */
+.dv-btn:not([data-dv-spring]):active:not(:disabled):not(.is-refreshing) {
+  transition: transform 75ms var(--dv-gm-press-in);
+  transform: scale(0.935) translateY(1px);
 }
 
 /* --------------------------------------------------------------------------
@@ -166,7 +158,7 @@
   flex-shrink: 0;
   transform-origin: 50% 50%;
   will-change: transform;
-  transition: transform 240ms var(--dv-yui-out), color 150ms ease;
+  transition: color 160ms ease;
 }
 
 .dv-btn.dv-sync-btn .dv-refresh-icon {
@@ -174,35 +166,10 @@
   height: 13px;
 }
 
-.dv-btn:hover:not(:disabled):not(.is-refreshing) .dv-refresh-icon {
-  transform: rotate(30deg);
-}
-
-@keyframes dv-refresh-once {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes dv-refresh-cruise {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-@keyframes dv-refresh-decel {
-  0%   { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-.dv-btn.is-spin-once .dv-refresh-icon {
-  animation: dv-refresh-once 520ms var(--dv-yui-snap) 1 both;
-}
-
-.dv-btn.is-spin-cruise .dv-refresh-icon {
-  animation: dv-refresh-cruise 460ms linear infinite;
-}
-
-.dv-btn.is-spin-decel .dv-refresh-icon {
-  animation: dv-refresh-decel 440ms var(--dv-gm-ease) 1 both;
+/* Pure-CSS fallback hover prime when JS flywheel hasn't initialized yet */
+.dv-btn:not([data-dv-flywheel]):hover:not(:disabled):not(.is-refreshing) .dv-refresh-icon {
+  transition: transform 280ms var(--dv-yui-out), color 160ms ease;
+  transform: rotate(36deg);
 }
 
 /* --------------------------------------------------------------------------
@@ -227,22 +194,23 @@
   user-select: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
+  will-change: transform;
   transition:
-    transform 130ms var(--dv-gm-press-out),
-    opacity 130ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    background-color 180ms ease;
+    opacity 140ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    background-color 220ms ease;
 }
 
 .dv-copy-btn:hover:not(:disabled) {
   background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
 }
 
-.dv-copy-btn:active:not(:disabled) {
+.dv-copy-btn:not([data-dv-spring]):active:not(:disabled) {
   transition: transform 45ms var(--dv-gm-press-in), opacity 45ms ease;
-  transform: scale(0.955);
-  opacity: 0.78;
+  transform: scale(0.945);
+  opacity: 0.82;
 }
 
 .dv-copy-btn:focus-visible {
@@ -251,7 +219,8 @@
 }
 
 .dv-copy-btn[data-copied="true"] {
-  border-color: var(--dv-accent-border);
+  border-color: var(--dv-ok);
+  background-color: color-mix(in srgb, var(--dv-ok) 9%, var(--dv-surface));
   color: var(--dv-ok);
 }
 
@@ -270,24 +239,55 @@
   height: 15px;
   display: block;
   transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.dv-copy-svg-clip {
   transition:
-    transform 280ms var(--dv-gm-spring),
-    opacity 180ms var(--dv-gm-ease);
+    transform 260ms var(--dv-gm-ease),
+    opacity 180ms ease;
 }
 
 .dv-copy-svg-check {
   opacity: 0;
-  transform: scale(0.45) rotate(-18deg);
+  transform: scale(0.6) rotate(-14deg);
+  transition:
+    transform 340ms var(--dv-gm-spring),
+    opacity 160ms ease;
+}
+
+.dv-copy-svg-check path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 260ms var(--dv-yui-out) 40ms;
 }
 
 .dv-copy-btn[data-copied="true"] .dv-copy-svg-clip {
   opacity: 0;
-  transform: scale(0.45) rotate(14deg);
+  transform: scale(0.45) rotate(18deg);
 }
 
 .dv-copy-btn[data-copied="true"] .dv-copy-svg-check {
   opacity: 1;
   transform: scale(1) rotate(0deg);
+}
+
+.dv-copy-btn[data-copied="true"] .dv-copy-svg-check path {
+  stroke-dashoffset: 0;
+}
+
+.dv-copy-btn [data-copy-label] {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@keyframes dv-label-swap {
+  0%   { opacity: 0; transform: translate3d(0, 5px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.dv-copy-btn [data-copy-label].is-swapping {
+  animation: dv-label-swap 240ms var(--dv-yui-out) both;
 }
 
 /* --------------------------------------------------------------------------
@@ -349,20 +349,14 @@
   position: absolute;
   top: 3px;
   left: 0;
-  width: 100px;
+  width: 0;
   height: 26px;
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  transform-origin: 0 50%;
-  will-change: transform, opacity;
-  transition:
-    transform 360ms var(--dv-yui-snap),
-    opacity 150ms ease;
-}
-
-.dv-seg-glider.is-instant {
-  transition: none !important;
+  transform-origin: 50% 50%;
+  will-change: transform, width, opacity;
+  transition: opacity 150ms ease;
 }
 
 .dv-seg-glider-body {
@@ -372,19 +366,9 @@
   border-radius: var(--dv-radius-sm);
   background-color: var(--dv-surface);
   border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transform-origin: 50% 50%;
   will-change: transform;
-}
-
-@keyframes dv-seg-stretch-x {
-  0%   { transform: scale(1, 1); animation-timing-function: var(--dv-yui-out); }
-  38%  { transform: scale(1.09, 0.91); animation-timing-function: var(--dv-yui-settle); }
-  76%  { transform: scale(0.985, 1.015); animation-timing-function: ease-out; }
-  100% { transform: scale(1, 1); }
-}
-
-.dv-seg-glider-body.is-stretch-x {
-  animation: dv-seg-stretch-x 340ms both;
 }
 
 /* --------------------------------------------------------------------------
@@ -410,6 +394,11 @@
   transition: background-color 200ms ease, border-color 200ms ease;
 }
 
+.dv-theme-toggle[aria-checked="true"] {
+  background-color: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+}
+
 .dv-theme-toggle:focus-visible {
   outline: 2px solid var(--dv-accent);
   outline-offset: 2px;
@@ -421,10 +410,11 @@
   height: 20px;
   transform: translate3d(0, 0, 0);
   will-change: transform;
-  transition: transform 340ms var(--dv-yui-snap);
 }
 
-.dv-theme-toggle[aria-checked="true"] .dv-theme-thumb {
+/* CSS fallback if JS spring hasn't bound yet */
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-thumb {
+  transition: transform 340ms var(--dv-yui-snap);
   transform: translate3d(24px, 0, 0);
 }
 
@@ -436,24 +426,16 @@
   border-radius: 50%;
   background-color: var(--dv-surface);
   border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   transform-origin: 50% 50%;
-}
-
-@keyframes dv-thumb-jelly {
-  0%   { transform: scale(1, 1); animation-timing-function: var(--dv-yui-out); }
-  36%  { transform: scale(1.24, 0.84); animation-timing-function: var(--dv-yui-settle); }
-  74%  { transform: scale(0.95, 1.04); animation-timing-function: ease-out; }
-  100% { transform: scale(1, 1); }
-}
-
-.dv-theme-toggle.is-morphing .dv-theme-thumb-inner {
-  animation: dv-thumb-jelly 360ms both;
+  will-change: transform;
 }
 
 .dv-theme-svg {
   width: 13px;
   height: 13px;
   display: block;
+  overflow: visible;
 }
 
 .dv-theme-svg .dv-sun-core,
@@ -461,24 +443,30 @@
 .dv-theme-svg .dv-moon-crescent {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 320ms var(--dv-yui-snap), opacity 200ms ease;
+  will-change: transform, opacity;
 }
 
 .dv-theme-svg .dv-sun-core { opacity: 1; transform: scale(1); }
 .dv-theme-svg .dv-sun-rays { opacity: 1; transform: scale(1) rotate(0deg); }
-.dv-theme-svg .dv-moon-crescent { opacity: 0; transform: scale(0.45) rotate(-40deg); }
+.dv-theme-svg .dv-moon-crescent { opacity: 0; transform: scale(0.35) rotate(-55deg); }
 
-.dv-theme-toggle[aria-checked="true"] .dv-theme-svg .dv-sun-core {
-  opacity: 0;
-  transform: scale(0.35);
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-sun-core,
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-sun-rays,
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-moon-crescent {
+  transition: transform 320ms var(--dv-yui-snap), opacity 200ms ease;
 }
 
-.dv-theme-toggle[aria-checked="true"] .dv-theme-svg .dv-sun-rays {
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-sun-core {
   opacity: 0;
-  transform: scale(0.3) rotate(45deg);
+  transform: scale(0.3);
 }
 
-.dv-theme-toggle[aria-checked="true"] .dv-theme-svg .dv-moon-crescent {
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-sun-rays {
+  opacity: 0;
+  transform: scale(0.25) rotate(55deg);
+}
+
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-moon-crescent {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }
@@ -504,6 +492,7 @@
 }
 
 .dv-status-dot {
+  position: relative;
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -511,7 +500,20 @@
   flex-shrink: 0;
   background-color: var(--dv-fg-muted);
   transform-origin: 50% 50%;
-  transition: background-color 180ms ease;
+  will-change: transform;
+  transition: background-color 220ms ease;
+}
+
+.dv-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1);
+  will-change: transform, opacity;
 }
 
 .dv-status-dot[data-status="ok"] { background-color: var(--dv-ok); }
@@ -519,14 +521,33 @@
 .dv-status-dot[data-status="danger"] { background-color: var(--dv-danger); }
 
 @keyframes dv-dot-pulse-once {
-  0%   { transform: scale(1); }
-  38%  { transform: scale(1.38); }
-  76%  { transform: scale(0.94); }
+  0%   { transform: scale(0.75); animation-timing-function: var(--dv-gm-spring); }
+  45%  { transform: scale(1.42); animation-timing-function: var(--dv-yui-settle); }
+  78%  { transform: scale(0.92); animation-timing-function: ease-out; }
   100% { transform: scale(1); }
 }
 
+@keyframes dv-dot-ripple-once {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.9); opacity: 0; }
+}
+
 .dv-status-dot.is-pulsing {
-  animation: dv-dot-pulse-once 420ms var(--dv-yui-out) 1 both;
+  animation: dv-dot-pulse-once 460ms both;
+}
+
+.dv-status-dot.is-pulsing::after {
+  animation: dv-dot-ripple-once 520ms var(--dv-yui-out) both;
+}
+
+@keyframes dv-status-text-roll {
+  0%   { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.dv-status-text-roll {
+  display: inline-block;
+  animation: dv-status-text-roll 260ms var(--dv-yui-out) both;
 }
 
 /* --------------------------------------------------------------------------
@@ -621,13 +642,7 @@
   pointer-events: none;
   opacity: 0;
   will-change: transform, opacity;
-  transition:
-    transform 250ms var(--dv-yui-out),
-    opacity 140ms ease;
-}
-
-.dv-nav-glider.is-instant {
-  transition: none !important;
+  transition: opacity 140ms ease;
 }
 
 .dv-nav-glider-body {
@@ -642,29 +657,21 @@
   background-color: rgba(255, 255, 255, 0.062);
 }
 
-.dv-nav-glider::after {
-  content: "";
+/* Liquid dual-spring vertical rail (top & bottom edges spring independently) */
+.dv-nav-rail {
   position: absolute;
   left: 0;
-  top: 50%;
+  top: 0;
   width: 3px;
   height: 16px;
-  margin-top: -8px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
   border-radius: var(--dv-radius-pill);
   background-color: var(--dv-accent);
-  transform-origin: center;
-  will-change: transform;
-}
-
-@keyframes dv-nav-rail-glide-y {
-  0%   { transform: scaleY(1); animation-timing-function: var(--dv-yui-out); }
-  38%  { transform: scaleY(1.44); animation-timing-function: var(--dv-yui-settle); }
-  78%  { transform: scaleY(0.95); animation-timing-function: ease-out; }
-  100% { transform: scaleY(1); }
-}
-
-.dv-nav-glider.is-rail-glide::after {
-  animation: dv-nav-rail-glide-y 260ms both;
+  transform-origin: 50% 0;
+  will-change: transform, height, opacity;
+  transition: opacity 140ms ease;
 }
 
 /* --------------------------------------------------------------------------
@@ -675,11 +682,13 @@
 [data-motion="off"] .dv-refresh-icon,
 [data-motion="off"] .dv-copy-btn,
 [data-motion="off"] .dv-copy-glyphs svg,
+[data-motion="off"] .dv-copy-svg-check path,
 [data-motion="off"] .dv-seg-btn,
 [data-motion="off"] .dv-seg-glider,
 [data-motion="off"] .dv-nav-item,
 [data-motion="off"] .dv-nav-icon,
 [data-motion="off"] .dv-nav-glider,
+[data-motion="off"] .dv-nav-rail,
 [data-motion="off"] .dv-theme-toggle,
 [data-motion="off"] .dv-theme-thumb,
 [data-motion="off"] .dv-theme-svg .dv-sun-core,
@@ -696,28 +705,18 @@
   transform: none !important;
 }
 
-[data-motion="off"] .dv-btn.is-elastic-release,
-[data-motion="off"] .dv-btn.is-spin-once .dv-refresh-icon,
-[data-motion="off"] .dv-btn.is-spin-cruise .dv-refresh-icon,
-[data-motion="off"] .dv-btn.is-spin-decel .dv-refresh-icon,
-[data-motion="off"] .dv-seg-glider-body.is-stretch-x,
-[data-motion="off"] .dv-nav-glider.is-rail-glide::after,
-[data-motion="off"] .dv-theme-toggle.is-morphing .dv-theme-thumb-inner,
-[data-motion="off"] .dv-status-dot.is-pulsing {
+[data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
+[data-motion="off"] .dv-status-dot.is-pulsing,
+[data-motion="off"] .dv-status-dot.is-pulsing::after,
+[data-motion="off"] .dv-status-text-roll {
   animation: none !important;
 }
 
+/* Tiered accessibility: prefers-reduced-motion keeps micro-feedback & glider positioning,
+   only suppressing non-essential pulse/ripple flourishes unless [data-motion="off"]. */
 @media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) .dv-btn.is-spin-once .dv-refresh-icon,
-  html:not([data-motion="full"]) .dv-btn.is-spin-cruise .dv-refresh-icon,
-  html:not([data-motion="full"]) .dv-btn.is-spin-decel .dv-refresh-icon,
-  html:not([data-motion="full"]) .dv-seg-glider-body.is-stretch-x,
-  html:not([data-motion="full"]) .dv-nav-glider.is-rail-glide::after,
-  html:not([data-motion="full"]) .dv-theme-toggle.is-morphing .dv-theme-thumb-inner,
-  html:not([data-motion="full"]) .dv-status-dot.is-pulsing {
+  html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
+  html:not([data-motion="full"]) .dv-status-text-roll {
     animation: none;
-  }
-  html:not([data-motion="full"]) .dv-btn:hover .dv-refresh-icon {
-    transform: none;
   }
 }

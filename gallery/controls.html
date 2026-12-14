@@ -366,7 +366,7 @@ body {
 
   <section class="intro-strip">
     <p class="intro-text">
-      从设计库与真实控制台打磨中抽出的 7 组高频业务小控件。自动桥接宿主 CSS 变量（<code>--bg</code> / <code>--card</code> / <code>--text</code> / <code>--accent</code>），严格分离 <code>yu1dot</code> 纯 CSS 时间线与 <code>Guanmo</code> 弹簧体系并遵循几何分治红线，每一件均可独立复制带走。
+      从设计库与真实控制台打磨中抽出的 7 组高频业务小控件。内置零依赖自休眠弹簧核（静止 0% CPU），支持中途打断速度继承、实时速度驱动果冻形变与自动桥接宿主 CSS 变量，每一件均可独立复制带走。
     </p>
     <div class="intro-meta">
       <span class="dv-status-badge">
@@ -381,10 +381,10 @@ body {
     <article class="control-card" data-recipe="refresh">
       <div>
         <div class="card-head">
-          <h2 class="card-title">01. 飞轮整圈刹停刷新按钮</h2>
-          <span class="sys-tag">yu1dot · 520ms snap</span>
+          <h2 class="card-title">01. 连续角速度飞轮刷新按钮</h2>
+          <span class="sys-tag">rAF Flywheel · C¹ 连续</span>
         </div>
-        <p class="card-desc">30x30 刚性外框零挤压，悬停 +30deg 蓄势；无论接口 40ms 秒回还是 1.4s 慢回，均保证播满整圈并在 360deg 处丝滑减速停稳。</p>
+        <p class="card-desc">悬停平滑弹簧蓄势 +36deg，点击从当前角度无缝加速起飞（零倒跳）；无论 60ms 秒回还是 1.35s 慢回，均按真实角速度惯性精准刹停在 360deg 整圈。</p>
       </div>
 
       <div class="stage-box">
@@ -428,10 +428,10 @@ body {
     <article class="control-card" data-recipe="copy">
       <div>
         <div class="card-head">
-          <h2 class="card-title">02. 复制变勾确认按钮</h2>
-          <span class="sys-tag">Guanmo · 45ms/280ms</span>
+          <h2 class="card-title">02. 复制一笔成勾确认按钮</h2>
+          <span class="sys-tag">Spring + SVG Draw</span>
         </div>
-        <p class="card-desc">分段按压（45ms scale 0.955 + 透明度收敛，130ms 回弹），剪贴板与对勾双图层同格弹簧交叉变形，1.5s 防抖复位。</p>
+        <p class="card-desc">弹簧按压下沉与回弹冲量；点击后剪贴板旋出、对勾按路径一笔描边画出，标签垂直微滑切换，1.5s 防抖复位。</p>
       </div>
 
       <div class="stage-box">
@@ -462,10 +462,10 @@ body {
     <article class="control-card" data-recipe="segmented">
       <div>
         <div class="card-head">
-          <h2 class="card-title">03. 双层果冻分段滑块</h2>
-          <span class="sys-tag">yu1dot · translate3d</span>
+          <h2 class="card-title">03. 速度感知果冻分段滑块</h2>
+          <span class="sys-tag">2D Spring · 速度果冻</span>
         </div>
-        <p class="card-desc">外层滑块仅对 translate3d 做单段曲线位移（无 width 逐帧重排，圆角与 1px 边框不变形），内层执行体积守恒横向微拉伸。</p>
+        <p class="card-desc">位置与宽度双通道物理弹簧同步追随（不等宽选项不再瞬跳），内层按实时瞬时速度动态面积守恒拉伸；狂点折返继承惯性零抽搐。</p>
       </div>
 
       <div class="stage-box">
@@ -493,10 +493,10 @@ body {
     <article class="control-card" data-recipe="toggle">
       <div>
         <div class="card-head">
-          <h2 class="card-title">04. 日月同构变形开关</h2>
-          <span class="sys-tag">yu1dot · SVG morph</span>
+          <h2 class="card-title">04. 日月连续弹簧变形开关</h2>
+          <span class="sys-tag">1D Spring · 可逆折返</span>
         </div>
-        <p class="card-desc">单个共享 SVG 同时承载太阳光线旋转坍缩与月牙浮现，滑块行程叠加 360ms 果冻形变（点击下方开关同步切换本页日夜模式）。</p>
+        <p class="card-desc">单一物理进度弹簧实时驱动滑块行程、速度果冻拉伸、太阳光线旋转收束与月牙浮现，连点半途可丝滑可逆折返（同步切换本页日夜模式）。</p>
       </div>
 
       <div class="stage-box">
@@ -536,10 +536,10 @@ body {
     <article class="control-card" data-recipe="button">
       <div>
         <div class="card-head">
-          <h2 class="card-title">05. 快压松手微过冲按钮</h2>
-          <span class="sys-tag">yu1dot · 85ms/210ms</span>
+          <h2 class="card-title">05. 连续物理弹簧按压按钮</h2>
+          <span class="sys-tag">Spring Impulse · 0 跳帧</span>
         </div>
-        <p class="card-desc">宽文本与紧凑操作栏通用：按下 85ms 等比微缩至 0.96，松手 pointerup 播放单次微过冲 (1.024, 0.986) 后直接停稳，不挤压邻键。</p>
+        <p class="card-desc">按下弹簧迅速沉入 (scale 0.928 + 1.15px 下压)，松手注入回弹速度冲量并伴随体积守恒微张；快速狂点在当前速度上自然叠加，绝不硬重置。</p>
       </div>
 
       <div class="stage-box">
@@ -564,10 +564,10 @@ body {
     <article class="control-card" data-recipe="status">
       <div>
         <div class="card-head">
-          <h2 class="card-title">06. 克制状态脉冲点</h2>
-          <span class="sys-tag">yu1dot · scale only</span>
+          <h2 class="card-title">06. 克制状态涟漪脉冲点</h2>
+          <span class="sys-tag">1-Shot Ripple + Roll</span>
         </div>
-        <p class="card-desc">去除廉价无限发光圆点：平时完全静止，仅在状态枚举真实跳变时播放 1 次 420ms 纯 scale(1 -> 1.38 -> 0.94 -> 1) 脉动。</p>
+        <p class="card-desc">平时完全静止拒绝廉价呼吸灯；仅在状态真实跳变时播放 1 次弹性缩放 + 同色扩散涟漪环，配套状态文案垂直微滚切换。</p>
       </div>
 
       <div class="stage-box">
@@ -595,10 +595,10 @@ body {
     <article class="control-card" data-recipe="sidebar">
       <div>
         <div class="card-head">
-          <h2 class="card-title">07. 纵向双轨侧边栏导航</h2>
-          <span class="sys-tag">yu1dot · geometry dispatch</span>
+          <h2 class="card-title">07. 液态双端延迟侧边栏导航</h2>
+          <span class="sys-tag">3D Spring · 液态竖轨</span>
         </div>
-        <p class="card-desc">宽扁比 &gt;5:1 的纵向导航严禁套用整行果冻挤压与边框：静默无边框底板仅做垂直平移，弹性收敛到左侧 3px 竖轨的单轴 scaleY 拉伸，同时彻底消除鼠标点击白框。</p>
+        <p class="card-desc">底板弹簧平滑贴合，左侧 3px 竖轨采用非对称头快尾慢双弹簧：跨多行切换时前端先拉出液态竖线、尾端再弹性收拢，试试从第 1 项直接点第 4 项。</p>
       </div>
 
       <div class="stage-box" style="justify-content: flex-start;">
@@ -614,6 +614,10 @@ body {
           <button type="button" class="dv-nav-item" data-value="storage">
             <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="8" cy="4" rx="5.2" ry="2"/><path d="M2.8 4v8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V4"/></svg>
             <span>会话与存储</span>
+          </button>
+          <button type="button" class="dv-nav-item" data-value="audit">
+            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5h9M3.5 8h9M3.5 12.5h5.5"/></svg>
+            <span>实时审计流</span>
           </button>
         </nav>
       </div>
@@ -818,13 +822,8 @@ body {
   function applyDarkState(isDark, sourceBtn) {
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
     [topToggle, demoToggle].forEach(function (b) {
-      if (!b) return;
-      b.setAttribute("aria-checked", isDark ? "true" : "false");
-      if (b !== sourceBtn && !DVMicroControls.isMotionMuted()) {
-        b.classList.remove("is-morphing");
-        void b.offsetWidth;
-        b.classList.add("is-morphing");
-      }
+      if (!b || b === sourceBtn) return;
+      DVMicroControls.syncThemeToggle(b, isDark, false);
     });
     if (themeLabel) {
       themeLabel.textContent = isDark ? "当前: 夜间墨感" : "当前: 日间纸感";
