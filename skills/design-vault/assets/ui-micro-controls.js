@@ -740,6 +740,535 @@
     };
   }
 
+  /* --------------------------------------------------------------------------
+     8. Bubble Peek Pagination (Spring Rise + Gaussian Neighbor Lift)
+     -------------------------------------------------------------------------- */
+  function initBubblePagination(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var total = Math.max(1, Number(options.total || container.dataset.total || 5));
+    var current = clamp(Number(options.page || container.dataset.page || 1), 1, total);
+    var hoverIdx = -1;
+    var buttons = [];
+    var spring = null;
+
+    function buildButtons() {
+      container.innerHTML = "";
+      buttons = [];
+      for (var i = 1; i <= total; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dv-pager-btn";
+        b.textContent = String(i);
+        b.dataset.page = String(i);
+        b.setAttribute("aria-label", "第 " + i + " 页");
+        if (i === current) {
+          b.classList.add("is-active");
+          b.setAttribute("aria-current", "page");
+        }
+        container.appendChild(b);
+        buttons.push(b);
+      }
+
+      if (spring) spring.stop();
+      var initTargets = computeTargets();
+      spring = createSpring(
+        initTargets,
+        function (v) {
+          for (var j = 0; j < buttons.length; j++) {
+            var lift = v[j];
+            var scale = 1 + clamp(-lift * 0.008, 0, 0.09);
+            buttons[j].style.transform =
+              "translate3d(0," + lift.toFixed(2) + "px,0) scale(" + scale.toFixed(3) + ")";
+          }
+        },
+        { k: 380, c: 22, epsV: 0.04, epsU: 0.25 }
+      );
+      spring.set(initTargets, true);
+
+      buttons.forEach(function (btn, idx) {
+        btn.addEventListener("pointerenter", function (ev) {
+          if (ev.pointerType !== "mouse") return;
+          hoverIdx = idx;
+          spring.set(computeTargets());
+        });
+        btn.addEventListener("click", function () {
+          setPage(idx + 1, true);
+        });
+      });
+    }
+
+    function computeTargets() {
+      var arr = new Array(buttons.length);
+      for (var i = 0; i < buttons.length; i++) {
+        var isCur = i + 1 === current;
+        var y = isCur ? -8.5 : 0;
+        if (!isCur && hoverIdx >= 0) {
+          var dist = Math.abs(i - hoverIdx);
+          if (dist === 0) y = -4.5;
+          else if (dist === 1) y = -1.6;
+        }
+        arr[i] = y;
+      }
+      return arr;
+    }
+
+    function setPage(nextPage, emit) {
+      var clamped = clamp(Number(nextPage) || 1, 1, total);
+      var changed = clamped !== current;
+      current = clamped;
+      container.dataset.page = String(current);
+      buttons.forEach(function (b, idx) {
+        var active = idx + 1 === current;
+        b.classList.toggle("is-active", active);
+        if (active) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      if (spring) {
+        spring.set(computeTargets());
+        if (changed) {
+          var imp = new Array(buttons.length).fill(0);
+          imp[current - 1] = -90;
+          spring.impulse(imp);
+        }
+      }
+      if (changed && emit !== false) {
+        if (typeof options.onChange === "function") options.onChange(current, total);
+        container.dispatchEvent(
+          new CustomEvent("dv:change", {
+            bubbles: true,
+            detail: { page: current, total: total }
+          })
+        );
+      }
+    }
+
+    container.addEventListener("pointerleave", function () {
+      hoverIdx = -1;
+      if (spring) spring.set(computeTargets());
+    });
+
+    container.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        setPage(current - 1, true);
+        if (buttons[current - 1]) buttons[current - 1].focus();
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        setPage(current + 1, true);
+        if (buttons[current - 1]) buttons[current - 1].focus();
+      }
+    });
+
+    buildButtons();
+
+    return {
+      setPage: function (p) { setPage(p, false); },
+      setTotal: function (nextTotal, nextPage) {
+        total = Math.max(1, Number(nextTotal) || 1);
+        current = clamp(nextPage !== undefined ? nextPage : current, 1, total);
+        buildButtons();
+      },
+      getPage: function () { return current; }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
+     Pressing one key nudges the sibling away and kicks its own arrow.
+     -------------------------------------------------------------------------- */
+  function initStepNav(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var prevBtn = container.querySelector('[data-dir="-1"]');
+    var nextBtn = container.querySelector('[data-dir="1"]');
+    if (!prevBtn || !nextBtn) return null;
+
+    var prevArrow = prevBtn.querySelector(".dv-step-arrow");
+    var nextArrow = nextBtn.querySelector(".dv-step-arrow");
+
+    /* Channels: [prevX, nextX, prevArrowX, nextArrowX] */
+    var sp = createSpring(
+      [0, 0, 0, 0],
+      function (v) {
+        prevBtn.style.transform = Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
+        nextBtn.style.transform = Math.abs(v[1]) < 0.02 ? "" : "translate3d(" + v[1].toFixed(2) + "px,0,0)";
+        if (prevArrow) {
+          prevArrow.style.transform = Math.abs(v[2]) < 0.02 ? "" : "translate3d(" + v[2].toFixed(2) + "px,0,0)";
+        }
+        if (nextArrow) {
+          nextArrow.style.transform = Math.abs(v[3]) < 0.02 ? "" : "translate3d(" + v[3].toFixed(2) + "px,0,0)";
+        }
+      },
+      { k: 420, c: 23, epsV: 0.03, epsU: 0.2 }
+    );
+
+    function wire(btn, dir) {
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || btn.disabled) return;
+        if (dir < 0) sp.set([-3.5, 2.2, -3.5, 0]);
+        else sp.set([-2.2, 3.5, 0, 3.5]);
+      });
+
+      function release() {
+        sp.set([0, 0, 0, 0]);
+      }
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+
+      btn.addEventListener("click", function () {
+        if (btn.disabled) return;
+        sp.set([0, 0, 0, 0]);
+        sp.impulse(dir < 0 ? [-45, 28, -95, 0] : [-28, 45, 0, 95]);
+        if (typeof options.onStep === "function") options.onStep(dir);
+        container.dispatchEvent(
+          new CustomEvent("dv:step", { bubbles: true, detail: { direction: dir } })
+        );
+      });
+    }
+
+    wire(prevBtn, -1);
+    wire(nextBtn, 1);
+
+    return {
+      setDisabled: function (prevDis, nextDis) {
+        prevBtn.disabled = !!prevDis;
+        nextBtn.disabled = !!nextDis;
+      }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
+     Single spring p in [0, 1] glides the knob, squishes it by real velocity,
+     and drains the track thickness into a taut rail when active.
+     -------------------------------------------------------------------------- */
+  function initDrainSwitch(btn, onToggle) {
+    if (!btn) return null;
+    var track = btn.querySelector(".dv-drain-track");
+    var knob = btn.querySelector(".dv-drain-knob");
+    var initP = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+
+    var sp = createSpring(
+      [initP],
+      function (v, u) {
+        var p = v[0];
+        var pc = clamp(p, 0, 1);
+        var vel = Math.abs(u[0]);
+        if (knob) {
+          var tx = p * 26;
+          var sx = 1 + clamp(vel * 0.045, 0, 0.30);
+          var sy = 1 / Math.sqrt(sx);
+          knob.style.transform =
+            "translate3d(" + tx.toFixed(2) + "px,0,0) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+        }
+        if (track) {
+          /* Drains track smoothly from full 28px pill to crisp 8px taut rail */
+          var scaleY = 1 - pc * 0.72;
+          var scaleX = 1 - pc * 0.08;
+          track.style.transform =
+            "scale(" + scaleX.toFixed(3) + "," + scaleY.toFixed(3) + ")";
+        }
+      },
+      { k: 310, c: 22, epsV: 0.001, epsU: 0.008 }
+    );
+
+    sp.set([initP], true);
+
+    function setChecked(next, emit) {
+      var val = !!next;
+      btn.setAttribute("aria-checked", val ? "true" : "false");
+      sp.set([val ? 1 : 0], false);
+      if (emit !== false) {
+        if (typeof onToggle === "function") onToggle(val, btn);
+        btn.dispatchEvent(
+          new CustomEvent("dv:change", { bubbles: true, detail: { checked: val } })
+        );
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      setChecked(btn.getAttribute("aria-checked") !== "true", true);
+    });
+
+    return { setChecked: function (v) { setChecked(v, false); } };
+  }
+
+  /* --------------------------------------------------------------------------
+     11. Plus / Minus Morph Mechanism (Expand / Collapse / Close)
+     -------------------------------------------------------------------------- */
+  function initPlusMinus(btn, onToggle) {
+    if (!btn) return null;
+    var bars = btn.querySelectorAll(".dv-pm-bar");
+    var barH = bars[0];
+    var barV = bars[1];
+    var mode = btn.dataset.mode || "minus"; // "minus" | "close"
+    var initP = btn.getAttribute("aria-expanded") === "true" ? 1 : 0;
+
+    /* Channels: [progress, btnScale] */
+    var sp = createSpring(
+      [initP, 1],
+      function (v) {
+        var p = v[0];
+        var s = v[1];
+        btn.style.transform = Math.abs(s - 1) < 0.001 ? "" : "scale(" + s.toFixed(4) + ")";
+        if (mode === "close") {
+          if (barH) barH.style.transform = "rotate(" + (p * 45).toFixed(2) + "deg)";
+          if (barV) barV.style.transform = "rotate(" + (90 + p * 45).toFixed(2) + "deg)";
+        } else {
+          if (barH) barH.style.transform = "rotate(" + (p * 180).toFixed(2) + "deg)";
+          if (barV) {
+            var rot = 90 + p * 90;
+            var sc = clamp(1 - p * 0.95, 0.02, 1);
+            barV.style.transform = "rotate(" + rot.toFixed(2) + "deg) scaleX(" + sc.toFixed(3) + ")";
+            barV.style.opacity = String(clamp(1 - p * 1.1, 0, 1).toFixed(3));
+          }
+        }
+      },
+      { k: 360, c: 22, epsV: 0.001, epsU: 0.008 }
+    );
+
+    sp.set([initP, 1], true);
+
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0) return;
+      sp.set([btn.getAttribute("aria-expanded") === "true" ? 1 : 0, 0.9]);
+    });
+
+    function setExpanded(next, emit) {
+      var val = !!next;
+      btn.setAttribute("aria-expanded", val ? "true" : "false");
+      sp.set([val ? 1 : 0, 1]);
+      sp.impulse([0, 1.4]);
+      if (emit !== false) {
+        if (typeof onToggle === "function") onToggle(val, btn);
+        btn.dispatchEvent(
+          new CustomEvent("dv:toggle", { bubbles: true, detail: { expanded: val } })
+        );
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      setExpanded(btn.getAttribute("aria-expanded") !== "true", true);
+    });
+
+    return { setExpanded: function (v) { setExpanded(v, false); } };
+  }
+
+  /* --------------------------------------------------------------------------
+     12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+     -------------------------------------------------------------------------- */
+  function initMorphSearch(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var trigger = container.querySelector(".dv-search-trigger");
+    var input = container.querySelector(".dv-search-input");
+    var clearBtn = container.querySelector(".dv-search-clear");
+    var iconSvg = trigger ? trigger.querySelector("svg") : null;
+    var closedW = Number(options.closedWidth || container.dataset.closedWidth || 34);
+    var openW = Number(options.openWidth || container.dataset.openWidth || 228);
+    var isOpen = container.classList.contains("is-open");
+
+    var sp = createSpring(
+      [isOpen ? openW : closedW],
+      function (v, u) {
+        var w = Math.max(closedW, v[0]);
+        container.style.width = w.toFixed(2) + "px";
+        if (iconSvg) {
+          var progress = clamp((w - closedW) / Math.max(1, openW - closedW), 0, 1);
+          var rot = progress * -12 + clamp(u[0] * 0.008, -10, 10);
+          iconSvg.style.transform = "rotate(" + rot.toFixed(2) + "deg)";
+        }
+      },
+      { k: 340, c: 25, epsV: 0.1, epsU: 0.5 }
+    );
+    sp.set([isOpen ? openW : closedW], true);
+
+    function emitSearch(val) {
+      container.classList.toggle("has-value", Boolean(val));
+      if (typeof options.onSearch === "function") options.onSearch(val);
+      container.dispatchEvent(
+        new CustomEvent("dv:search", { bubbles: true, detail: { query: val } })
+      );
+    }
+
+    function open() {
+      isOpen = true;
+      container.classList.add("is-open");
+      sp.set([openW]);
+      if (input) {
+        setTimeout(function () { input.focus(); }, 40);
+      }
+    }
+
+    function collapse(forceClear) {
+      if (forceClear && input && input.value) {
+        input.value = "";
+        emitSearch("");
+      }
+      if (input && input.value && !forceClear) return;
+      isOpen = false;
+      container.classList.remove("is-open");
+      sp.set([closedW]);
+      if (input) input.blur();
+    }
+
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        if (!isOpen) open();
+        else if (!input || !input.value) collapse(false);
+        else input.focus();
+      });
+    }
+
+    if (input) {
+      input.addEventListener("input", function () {
+        emitSearch(input.value);
+      });
+      input.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          collapse(true);
+        }
+      });
+      input.addEventListener("blur", function () {
+        setTimeout(function () {
+          if (!container.contains(document.activeElement) && !input.value) {
+            collapse(false);
+          }
+        }, 120);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (input) {
+          input.value = "";
+          emitSearch("");
+          input.focus();
+        }
+      });
+    }
+
+    return {
+      open: open,
+      collapse: collapse,
+      setValue: function (val) {
+        if (!input) return;
+        input.value = String(val || "");
+        if (input.value && !isOpen) open();
+        emitSearch(input.value);
+      }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     13. Wheel Digit Counter (Per-Digit Roll + Boundary Rubber-Band Nudge)
+     -------------------------------------------------------------------------- */
+  function initWheelCounter(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var decBtn = container.querySelector('[data-action="dec"]');
+    var incBtn = container.querySelector('[data-action="inc"]');
+    var readout = container.querySelector(".dv-counter-readout");
+    if (!readout) return null;
+
+    var min = options.min !== undefined ? options.min : Number(container.dataset.min || 0);
+    var max = options.max !== undefined ? options.max : Number(container.dataset.max || 99);
+    var step = options.step !== undefined ? options.step : Number(container.dataset.step || 1);
+    var value = clamp(
+      options.value !== undefined ? options.value : Number(container.dataset.value || 0),
+      min,
+      max
+    );
+    var prevStr = "";
+
+    /* Rubber-band shake spring on boundary hit */
+    var shakeSp = createSpring(
+      [0],
+      function (v) {
+        container.style.transform =
+          Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
+      },
+      { k: 540, c: 20, epsV: 0.03, epsU: 0.2 }
+    );
+
+    function renderDigits(nextVal, dir) {
+      var str = String(nextVal);
+      var oldPadded = prevStr.padStart(str.length, " ");
+      readout.innerHTML = "";
+
+      for (var i = 0; i < str.length; i++) {
+        var slot = document.createElement("span");
+        slot.className = "dv-digit-slot";
+        var span = document.createElement("span");
+        span.className = "dv-digit-val";
+        span.textContent = str[i];
+        if (prevStr && oldPadded[i] !== str[i] && dir !== 0 && !isMotionMuted()) {
+          span.classList.add(dir > 0 ? "is-up" : "is-down");
+        }
+        slot.appendChild(span);
+        readout.appendChild(slot);
+      }
+      prevStr = str;
+    }
+
+    function setValue(nextVal, emit) {
+      var clamped = clamp(Number(nextVal) || 0, min, max);
+      var dir = clamped > value ? 1 : clamped < value ? -1 : 0;
+      if (clamped === value && nextVal !== value) {
+        /* Hit min/max boundary: tactile rubber-band kick */
+        shakeSp.impulse([nextVal > max ? 95 : -95]);
+        return;
+      }
+      value = clamped;
+      container.dataset.value = String(value);
+      renderDigits(value, dir);
+      if (emit !== false && dir !== 0) {
+        if (typeof options.onChange === "function") options.onChange(value);
+        container.dispatchEvent(
+          new CustomEvent("dv:change", { bubbles: true, detail: { value: value } })
+        );
+      }
+    }
+
+    function wireHold(btn, delta) {
+      if (!btn) return;
+      var holdTimer = 0;
+      var repeatTimer = 0;
+
+      function stopHold() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = 0; }
+      }
+
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        setValue(value + delta, true);
+        stopHold();
+        holdTimer = setTimeout(function () {
+          repeatTimer = setInterval(function () {
+            setValue(value + delta, true);
+          }, 85);
+        }, 360);
+      });
+
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
+        btn.addEventListener(evName, stopHold);
+      });
+    }
+
+    wireHold(decBtn, -step);
+    wireHold(incBtn, step);
+    renderDigits(value, 0);
+
+    return {
+      setValue: function (v) { setValue(v, false); },
+      getValue: function () { return value; }
+    };
+  }
+
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
     createSpring: createSpring,
@@ -750,6 +1279,12 @@
     initVerticalNav: initVerticalNav,
     bindThemeToggle: bindThemeToggle,
     syncThemeToggle: syncThemeToggle,
-    setStatusDot: setStatusDot
+    setStatusDot: setStatusDot,
+    initBubblePagination: initBubblePagination,
+    initStepNav: initStepNav,
+    initDrainSwitch: initDrainSwitch,
+    initPlusMinus: initPlusMinus,
+    initMorphSearch: initMorphSearch,
+    initWheelCounter: initWheelCounter
   };
 })(typeof window !== "undefined" ? window : this);

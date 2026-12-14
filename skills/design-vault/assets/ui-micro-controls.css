@@ -56,6 +56,124 @@
   --dv-danger: var(--danger, #D14D41);
 }
 
+/* ==========================================================================
+   Built-in Production Theme Presets (8 Skins × Light/Dark)
+   Apply via <html data-skin="swiss"> or any container [data-skin="..."].
+   ========================================================================== */
+
+[data-skin="flexoki"] {
+  --bg: #FFFCF0; --card: #F7F3E3; --bg-hover: #EFEAD6;
+  --text: #100F0F; --text-muted: #6F6E69; --border: #DAD4C3;
+  --accent: #24837B; --accent-ink: #1D6B65;
+  --accent-subtle: rgba(36, 131, 123, 0.11); --accent-border: rgba(36, 131, 123, 0.34);
+  --green: #66800B; --yellow: #AD8301; --danger: #AF3029;
+}
+[data-theme="dark"][data-skin="flexoki"], [data-theme="dark"] [data-skin="flexoki"] {
+  --bg: #100F0F; --card: #1C1B1A; --bg-hover: #272524;
+  --text: #CECDC3; --text-muted: #878580; --border: #33312F;
+  --accent: #3AA99F; --accent-ink: #63C7BD;
+  --accent-subtle: rgba(58, 169, 159, 0.15); --accent-border: rgba(58, 169, 159, 0.4);
+  --green: #879A39; --yellow: #D0A215; --danger: #D14D41;
+}
+
+[data-skin="morandi"] {
+  --bg: #F3F1EC; --card: #FAF8F4; --bg-hover: #EAE6DD;
+  --text: #232629; --text-muted: #666B70; --border: #D5D0C5;
+  --accent: #4E6E75; --accent-ink: #3B565C;
+  --accent-subtle: rgba(78, 110, 117, 0.12); --accent-border: rgba(78, 110, 117, 0.34);
+  --green: #58745B; --yellow: #9E7B38; --danger: #9E4B45;
+}
+[data-theme="dark"][data-skin="morandi"], [data-theme="dark"] [data-skin="morandi"] {
+  --bg: #171A1C; --card: #202427; --bg-hover: #2A2F33;
+  --text: #D7D5CE; --text-muted: #8E9499; --border: #32383D;
+  --accent: #6D9199; --accent-ink: #8FB2BA;
+  --accent-subtle: rgba(109, 145, 153, 0.16); --accent-border: rgba(109, 145, 153, 0.42);
+}
+
+[data-skin="celadon"] {
+  --bg: #F8F5EB; --card: #FFFDF7; --bg-hover: #EFEADF;
+  --text: #2D2928; --text-muted: #625D58; --border: #D6CFC5;
+  --accent: #27665D; --accent-ink: #1E5049;
+  --accent-subtle: rgba(39, 102, 93, 0.11); --accent-border: rgba(39, 102, 93, 0.34);
+  --green: #42573C; --yellow: #A28247; --danger: #924E56;
+}
+[data-theme="dark"][data-skin="celadon"], [data-theme="dark"] [data-skin="celadon"] {
+  --bg: #141918; --card: #1C2321; --bg-hover: #252E2C;
+  --text: #D8DDD8; --text-muted: #8B9692; --border: #2E3936;
+  --accent: #4BA396; --accent-ink: #72C4B8;
+  --accent-subtle: rgba(75, 163, 150, 0.16); --accent-border: rgba(75, 163, 150, 0.4);
+}
+
+[data-skin="swiss"] {
+  --bg: #F7F7F5; --card: #FFFFFF; --bg-hover: #EFEFED;
+  --text: #111111; --text-muted: #666666; --border: #D8D8D4;
+  --accent: #E12D39; --accent-ink: #B81D28;
+  --accent-subtle: rgba(225, 45, 57, 0.10); --accent-border: rgba(225, 45, 57, 0.34);
+  --green: #16803C; --yellow: #B45309; --danger: #E12D39;
+}
+[data-theme="dark"][data-skin="swiss"], [data-theme="dark"] [data-skin="swiss"] {
+  --bg: #111111; --card: #191919; --bg-hover: #242424;
+  --text: #F2F2F0; --text-muted: #929292; --border: #2E2E2E;
+  --accent: #FF4D58; --accent-ink: #FF7881;
+  --accent-subtle: rgba(255, 77, 88, 0.16); --accent-border: rgba(255, 77, 88, 0.42);
+}
+
+[data-skin="linear"] {
+  --bg: #F8F9FB; --card: #FFFFFF; --bg-hover: #EFF1F6;
+  --text: #141720; --text-muted: #646A78; --border: #DCE0E8;
+  --accent: #5E6AD2; --accent-ink: #4752B8;
+  --accent-subtle: rgba(94, 106, 210, 0.11); --accent-border: rgba(94, 106, 210, 0.36);
+  --green: #228B4E; --yellow: #C47F17; --danger: #D93848;
+}
+[data-theme="dark"][data-skin="linear"], [data-theme="dark"] [data-skin="linear"] {
+  --bg: #0E1015; --card: #161922; --bg-hover: #202431;
+  --text: #E6E8EF; --text-muted: #8A90A2; --border: #282D3D;
+  --accent: #7A86F0; --accent-ink: #9DA7FF;
+  --accent-subtle: rgba(122, 134, 240, 0.16); --accent-border: rgba(122, 134, 240, 0.42);
+}
+
+[data-skin="amber"] {
+  --bg: #FBF6EE; --card: #FFFDF9; --bg-hover: #F3E9DA;
+  --text: #241910; --text-muted: #7A6755; --border: #E2D4C0;
+  --accent: #D96B27; --accent-ink: #B45216;
+  --accent-subtle: rgba(217, 107, 39, 0.12); --accent-border: rgba(217, 107, 39, 0.36);
+  --green: #4E7A38; --yellow: #B87914; --danger: #C23B2B;
+}
+[data-theme="dark"][data-skin="amber"], [data-theme="dark"] [data-skin="amber"] {
+  --bg: #17120E; --card: #211A14; --bg-hover: #2C231B;
+  --text: #EFE4D6; --text-muted: #A3907D; --border: #382C22;
+  --accent: #EE8844; --accent-ink: #FFA56A;
+  --accent-subtle: rgba(238, 136, 68, 0.16); --accent-border: rgba(238, 136, 68, 0.42);
+}
+
+[data-skin="terminal"] {
+  --bg: #F2F5F3; --card: #FAFCFB; --bg-hover: #E5ECE8;
+  --text: #111A15; --text-muted: #52665B; --border: #CAD6CF;
+  --accent: #0F9D68; --accent-ink: #0A7B50;
+  --accent-subtle: rgba(15, 157, 104, 0.11); --accent-border: rgba(15, 157, 104, 0.36);
+  --green: #0F9D68; --yellow: #B7791F; --danger: #C53030;
+}
+[data-theme="dark"][data-skin="terminal"], [data-theme="dark"] [data-skin="terminal"] {
+  --bg: #0B100D; --card: #121A15; --bg-hover: #1A261F;
+  --text: #D7E8DD; --text-muted: #7C9987; --border: #24352B;
+  --accent: #22D38A; --accent-ink: #57E8AC;
+  --accent-subtle: rgba(34, 211, 138, 0.15); --accent-border: rgba(34, 211, 138, 0.42);
+}
+
+[data-skin="sakura"] {
+  --bg: #FBF5F7; --card: #FFFDFE; --bg-hover: #F5E8ED;
+  --text: #27171E; --text-muted: #7A606B; --border: #E6D2DA;
+  --accent: #D6336C; --accent-ink: #AD2253;
+  --accent-subtle: rgba(214, 51, 108, 0.10); --accent-border: rgba(214, 51, 108, 0.34);
+  --green: #3B7A57; --yellow: #B47B1E; --danger: #C92A2A;
+}
+[data-theme="dark"][data-skin="sakura"], [data-theme="dark"] [data-skin="sakura"] {
+  --bg: #181115; --card: #22191E; --bg-hover: #2E2128;
+  --text: #F0DFE6; --text-muted: #A48A95; --border: #3B2B33;
+  --accent: #F06595; --accent-ink: #FF8FB5;
+  --accent-subtle: rgba(240, 101, 149, 0.16); --accent-border: rgba(240, 101, 149, 0.42);
+}
+
 /* --------------------------------------------------------------------------
    1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
    85ms uniform press-in + 210ms single volume-conserving release overshoot.
@@ -672,6 +790,440 @@
   transform-origin: 50% 0;
   will-change: transform, height, opacity;
   transition: opacity 140ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   8. Bubble Peek Pagination (yu1dot Mechanical Rise + Neighbor Lift)
+   -------------------------------------------------------------------------- */
+
+.dv-pager {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 10px 8px 6px;
+  user-select: none;
+}
+
+.dv-pager::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-fg);
+  opacity: 0.85;
+}
+
+.dv-pager-btn {
+  position: relative;
+  z-index: 1;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--dv-border);
+  border-radius: 14px 14px 6px 6px;
+  background-color: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pager-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pager-btn.is-active,
+.dv-pager-btn[aria-current="page"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: var(--dv-bg);
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
+   -------------------------------------------------------------------------- */
+
+.dv-step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dv-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.dv-step-btn[data-dir="-1"] {
+  border-radius: var(--dv-radius-sm) 3px 3px var(--dv-radius-sm);
+}
+
+.dv-step-btn[data-dir="1"] {
+  border-radius: 3px var(--dv-radius-sm) var(--dv-radius-sm) 3px;
+}
+
+.dv-step-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-step-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dv-step-arrow {
+  display: block;
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-drain-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dv-drain-switch:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+  border-radius: var(--dv-radius-pill);
+}
+
+.dv-drain-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-border);
+  transform-origin: 50% 50%;
+  will-change: transform, background-color;
+  transition: background-color 220ms ease;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-track {
+  background-color: var(--dv-accent);
+}
+
+.dv-drain-knob {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background-color: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  will-change: transform;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-knob {
+  border-color: var(--dv-accent);
+}
+
+/* --------------------------------------------------------------------------
+   11. Plus / Minus Morph Mechanism (Expand / Collapse / Close Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pm-btn[aria-expanded="true"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+}
+
+.dv-pm-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pm-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.dv-pm-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 2.2px;
+  margin-left: -7px;
+  margin-top: -1.1px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+   -------------------------------------------------------------------------- */
+
+.dv-search-morph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  width: 34px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  overflow: hidden;
+  will-change: width, transform;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dv-search-morph.is-open {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-search-trigger {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-search-trigger svg {
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+.dv-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dv-search-morph.is-open .dv-search-input {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-search-input::placeholder {
+  color: var(--dv-fg-muted);
+}
+
+.dv-search-clear {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 200ms var(--dv-gm-spring), background-color 140ms ease;
+}
+
+.dv-search-morph.has-value .dv-search-clear {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.dv-search-clear:hover {
+  background-color: var(--dv-surface-hover);
+  color: var(--dv-fg);
+}
+
+/* --------------------------------------------------------------------------
+   13. Wheel Digit Counter (Per-Digit Odometer Roll + Boundary Rubber-Band)
+   -------------------------------------------------------------------------- */
+
+.dv-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  user-select: none;
+  will-change: transform;
+}
+
+.dv-counter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dv-radius-sm);
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dv-counter-btn:hover:not(:disabled) {
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+}
+
+.dv-counter-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 1px;
+}
+
+.dv-counter-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.dv-counter-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 4px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dv-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-digit-slot {
+  position: relative;
+  display: inline-block;
+  width: 0.66em;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.dv-digit-val {
+  display: block;
+  width: 100%;
+  height: 24px;
+  will-change: transform, opacity;
+}
+
+@keyframes dv-digit-in-up {
+  0%   { opacity: 0; transform: translate3d(0, 75%, 0) scale(0.86); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes dv-digit-in-down {
+  0%   { opacity: 0; transform: translate3d(0, -75%, 0) scale(0.86); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.dv-digit-val.is-up {
+  animation: dv-digit-in-up 240ms var(--dv-gm-spring) both;
+}
+
+.dv-digit-val.is-down {
+  animation: dv-digit-in-down 240ms var(--dv-gm-spring) both;
 }
 
 /* --------------------------------------------------------------------------

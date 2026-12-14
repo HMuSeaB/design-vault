@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design Vault</title>
 <meta name="description" content="91 design styles, one DESIGN.md spec each, 90 live demo pages.">
+<link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
 <script>
 (function(){
   try{
@@ -52,6 +53,17 @@ button:focus-visible, a:focus-visible { outline: 2px solid #333; outline-offset:
   --mask-end: rgba(255, 255, 255, 0);
   --pill-ink: #fff;
   --card-shadow: rgba(0, 0, 0, 0.1);
+  /* Bridge ui-micro-controls tokens to gallery palette */
+  --dv-bg: var(--wash);
+  --dv-surface: var(--paper);
+  --dv-surface-hover: var(--skeleton);
+  --dv-fg: var(--ink);
+  --dv-fg-muted: var(--mute);
+  --dv-border: var(--line);
+  --dv-accent: var(--ink);
+  --dv-accent-ink: var(--ink);
+  --dv-accent-subtle: rgba(51, 51, 51, 0.08);
+  --dv-accent-border: rgba(51, 51, 51, 0.28);
   --font: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic",
           system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC",
@@ -76,6 +88,16 @@ button:focus-visible, a:focus-visible { outline: 2px solid #333; outline-offset:
   --mask-end: rgba(20, 20, 31, 0);
   --pill-ink: #14141F;
   --card-shadow: rgba(0, 0, 0, 0.35);
+  --dv-bg: var(--wash);
+  --dv-surface: var(--paper);
+  --dv-surface-hover: var(--skeleton);
+  --dv-fg: var(--ink);
+  --dv-fg-muted: var(--mute);
+  --dv-border: var(--line);
+  --dv-accent: #A5B4FC;
+  --dv-accent-ink: #C7D2FE;
+  --dv-accent-subtle: rgba(165, 180, 252, 0.14);
+  --dv-accent-border: rgba(165, 180, 252, 0.36);
 }
 [data-theme="dark"] button:focus-visible,
 [data-theme="dark"] a:focus-visible { outline-color: #F5F5F5; }
@@ -716,6 +738,23 @@ body.minis-paused .mini, body.minis-paused .mini::before, body.minis-paused .min
 body.minis-paused .mini i, body.minis-paused .mini i::before, body.minis-paused .mini i::after,
 body.minis-paused .mini .heart, body.minis-paused .mini .heart::before,
 body.minis-paused .mini .heart::after { animation-play-state: paused !important; }
+/* Gallery native micro-controls toolbar (search + paged browse) */
+.bar-tools .dv-search-morph { height: 30px; width: 30px; }
+.bar-tools .dv-search-trigger { width: 28px; height: 28px; }
+.gallery-ctrl-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  width: calc(100% - 20px); max-width: 1080px; margin: 18px auto 0; padding: 10px 14px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--paper);
+  font-size: 12px; font-weight: 600; color: var(--mute);
+}
+.gallery-ctrl-left, .gallery-ctrl-right { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.gallery-ctrl-switch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.gallery-ctrl-empty {
+  width: calc(100% - 20px); max-width: 1080px; margin: 48px auto; text-align: center;
+  color: var(--mute); font-size: 14px; font-weight: 600;
+}
+.gallery-pager-wrap { display: none; align-items: center; gap: 10px; }
+.gallery-pager-wrap.is-visible { display: inline-flex; }
 </style>
 </head>
 <body>
@@ -734,14 +773,34 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
       </a>
       <nav class="nav" id="filters" aria-label="Filter styles"></nav>
       <div class="bar-tools">
+        <div class="dv-search-morph" id="gallerySearch" data-closed-width="30" data-open-width="188">
+          <button type="button" class="dv-search-trigger" aria-label="搜索样式 (/ 快捷键)" title="搜索样式 (按 / 展开)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg>
+          </button>
+          <input type="text" class="dv-search-input" placeholder="搜索样式 / 风格…">
+          <button type="button" class="dv-search-clear" aria-label="清除搜索">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
         <div class="lang-switch" id="langSwitch" role="group" aria-label="Language" style="--lang-idx: 0">
           <span class="lang-pill" aria-hidden="true"></span>
           <button type="button" data-lang="zh" aria-pressed="true">中</button>
           <button type="button" data-lang="ja" aria-pressed="false">日</button>
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="切换昼夜模式">
-          <span class="theme-knob" aria-hidden="true"></span>
+        <button class="dv-theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="false" aria-label="切换昼夜模式">
+          <span class="dv-theme-thumb"><span class="dv-theme-thumb-inner">
+            <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
+                <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
+                <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
+                <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
+              </g>
+              <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
+              <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
+            </svg>
+          </span></span>
         </button>
         <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">暂停动效</button>
         <a class="pill" href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer">GITHUB</a>
@@ -781,7 +840,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
             </a>
           </div>
           <div class="shortcuts">
-            <a class="shortcut" id="scControls" href="./controls.html"><b>生产控件库</b><span>6 组即插即用</span></a>
+            <a class="shortcut" id="scControls" href="./controls.html"><b>生产控件库</b><span>13 组弹簧机关</span></a>
             <a class="shortcut" id="scLayout" href="#g-Layout"><b>版式 9 套</b><span>整页骨架</span></a>
             <a class="shortcut" id="scStyle" href="#g-Style"><b>风格 8 套</b><span>iOS 界面</span></a>
             <a class="shortcut" id="scShowcase" href="../showcase/"><b>交互演示站</b><span>动效实验</span></a>
@@ -798,6 +857,28 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
         </dl>
       </div>
     </section>
+
+    <div class="gallery-ctrl-bar" id="galleryCtrlBar">
+      <div class="gallery-ctrl-left">
+        <span id="galleryCountInfo">共 101 套样式</span>
+        <label class="gallery-ctrl-switch">
+          <button type="button" class="dv-drain-switch" id="galleryPagedSwitch" role="switch" aria-checked="false" aria-label="分页浏览模式">
+            <span class="dv-drain-track"></span>
+            <span class="dv-drain-knob"></span>
+          </button>
+          <span>分页浏览</span>
+        </label>
+      </div>
+      <div class="gallery-ctrl-right">
+        <div class="gallery-pager-wrap" id="galleryPagerWrap">
+          <div class="dv-step-nav" id="galleryStepNav" aria-label="上下页">
+            <button type="button" class="dv-step-btn" data-dir="-1" aria-label="上一页"><svg class="dv-step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5"/></svg></button>
+            <button type="button" class="dv-step-btn" data-dir="1" aria-label="下一页"><svg class="dv-step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5"/></svg></button>
+          </div>
+          <nav class="dv-pager" id="galleryPager" data-total="1" data-page="1" aria-label="画廊分页"></nav>
+        </div>
+      </div>
+    </div>
 
     <div id="groups"></div>
 
@@ -837,6 +918,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
   <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
 </div>
 
+<script src="../skills/design-vault/assets/ui-micro-controls.js"></script>
 <script>
 document.body.classList.add("js");
 
@@ -966,7 +1048,7 @@ const I18N = {
     navLabel: "筛选风格",
     bubble: "101 套，点一下试试",
     bio: "一个设计收藏库。<br>每套风格一份 <em>DESIGN.md</em>，写清色值、字号、间距、圆角与禁区，<br>AI 读完照着做，不用再自己编紫色渐变。",
-    scControls: ["生产控件库", "6 组即插即用"],
+    scControls: ["生产控件库", "13 组弹簧机关"],
     scLayout: ["版式 9 套", "整页骨架"],
     scStyle: ["风格 8 套", "iOS 界面"],
     scShowcase: ["交互演示站", "动效实验"],
@@ -998,7 +1080,7 @@ const I18N = {
     navLabel: "スタイルを絞り込む",
     bubble: "91 スタイル・クリックで開く",
     bio: "個人向けデザイン保管庫。<br>各スタイルに <em>DESIGN.md</em> を用意し、色・文字・余白・角丸・禁止事項を数値化。<br>AI が仕様どおりに組み上げ、安易なグラデを防ぎます。",
-    scControls: ["実用部品庫", "6種コピペ対応"],
+    scControls: ["実用部品庫", "13種バネUI"],
     scLayout: ["レイアウト 9種", "ページ骨格"],
     scStyle: ["スタイル 8種", "iOS 画面"],
     scShowcase: ["ショーケース", "モーション実験"],
@@ -1030,7 +1112,7 @@ const I18N = {
     navLabel: "Filter styles",
     bubble: "101 styles — click any tile",
     bio: "A curated design vault.<br>Each style carries a numerical <em>DESIGN.md</em> — colours, type, spacing, radii &amp; rules —<br>so AI builds to spec instead of inventing purple gradients.",
-    scControls: ["UI Controls", "6 drop-in kits"],
+    scControls: ["UI Controls", "13 spring kits"],
     scLayout: ["9 Layouts", "Page shells"],
     scStyle: ["8 Styles", "iOS kits"],
     scShowcase: ["Showcase", "Motion lab"],
@@ -1317,7 +1399,13 @@ function applyTheme(theme) {
   document.documentElement.dataset.theme = isDark ? "dark" : "light";
   try { localStorage.setItem("dv-theme", isDark ? "dark" : "light"); } catch (e) {}
   const btn = document.getElementById("themeToggle");
-  if (btn) btn.setAttribute("aria-checked", String(isDark));
+  if (btn) {
+    if (window.DVMicroControls && window.DVMicroControls.syncThemeToggle) {
+      window.DVMicroControls.syncThemeToggle(btn, isDark, false);
+    } else {
+      btn.setAttribute("aria-checked", String(isDark));
+    }
+  }
 }
 
 function applyLang(lang, rerenderGrid) {
@@ -1389,6 +1477,12 @@ const groupsHost = document.getElementById("groups");
 const params = new URLSearchParams(location.search);
 const known = new Set(["all"].concat(GROUPS.map(g => g.key)));
 let filter = known.has(params.get("f")) ? params.get("f") : "all";
+let searchQuery = "";
+let pagedMode = false;
+let currentPage = 1;
+const GALLERY_PAGE_SIZE = 12;
+let galleryPagerApi = null;
+let galleryStepApi = null;
 
 function renderNav() {
   const nav = document.getElementById("filters");
@@ -1416,35 +1510,82 @@ function renderNav() {
   });
 }
 
-function render() {
+function matchesSearch(s) {
+  if (!searchQuery) return true;
+  const q = searchQuery.toLowerCase();
+  return (
+    (s.name && s.name.toLowerCase().indexOf(q) !== -1) ||
+    (s.slug && s.slug.toLowerCase().indexOf(q) !== -1) ||
+    (s.group && s.group.toLowerCase().indexOf(q) !== -1) ||
+    (s.mood && s.mood.toLowerCase().indexOf(q) !== -1) ||
+    (s.kind && s.kind.toLowerCase().indexOf(q) !== -1)
+  );
+}
+
+function render(resetPage) {
+  if (resetPage) currentPage = 1;
   groupsHost.innerHTML = "";
   let ground = 0;
-  GROUPS.forEach((g) => {
-    if (filter !== "all" && filter !== g.key) return;
-    const list = STYLES.filter(s => s.group === g.key && !s.archive);
-    if (!list.length) return;
 
-    const sec = document.createElement("section");
-    sec.className = "sec" + (ground++ % 2 ? " alt" : "");
-    sec.id = "g-" + g.key;
-    sec.appendChild(buildHead(g));
+  const activeAll = STYLES.filter(s => !s.archive && (filter === "all" || s.group === filter) && matchesSearch(s));
+  const countEl = document.getElementById("galleryCountInfo");
+  if (countEl) {
+    countEl.textContent = searchQuery
+      ? `匹配 ${activeAll.length} 套样式（关键词: "${searchQuery}"）`
+      : `当前展示 ${activeAll.length} 套样式`;
+  }
 
-    const grid = document.createElement("div");
-    grid.className = "grid";
-    list.forEach(s => grid.appendChild(makeCard(s)));
-    sec.appendChild(grid);
-    groupsHost.appendChild(sec);
+  const pagerWrap = document.getElementById("galleryPagerWrap");
+  if (pagedMode) {
+    const totalPages = Math.max(1, Math.ceil(activeAll.length / GALLERY_PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (pagerWrap) pagerWrap.classList.toggle("is-visible", totalPages > 1);
+    if (galleryPagerApi) galleryPagerApi.setTotal(Math.min(totalPages, 9), Math.min(currentPage, 9));
+    if (galleryStepApi) galleryStepApi.setDisabled(currentPage <= 1, currentPage >= totalPages);
 
-    if (secIo) secIo.observe(sec);
-    else sec.classList.add("is-in");
-  });
+    const slice = activeAll.slice((currentPage - 1) * GALLERY_PAGE_SIZE, currentPage * GALLERY_PAGE_SIZE);
+    if (!slice.length) {
+      groupsHost.innerHTML = '<div class="gallery-ctrl-empty">没有找到匹配的样式，按 Esc 清空搜索</div>';
+    } else {
+      const sec = document.createElement("section");
+      sec.className = "sec is-in";
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      slice.forEach(s => grid.appendChild(makeCard(s)));
+      sec.appendChild(grid);
+      groupsHost.appendChild(sec);
+    }
+  } else {
+    if (pagerWrap) pagerWrap.classList.remove("is-visible");
+    if (!activeAll.length) {
+      groupsHost.innerHTML = '<div class="gallery-ctrl-empty">没有找到匹配的样式，按 Esc 清空搜索</div>';
+    } else {
+      GROUPS.forEach((g) => {
+        if (filter !== "all" && filter !== g.key) return;
+        const list = activeAll.filter(s => s.group === g.key);
+        if (!list.length) return;
+
+        const sec = document.createElement("section");
+        sec.className = "sec" + (ground++ % 2 ? " alt" : "");
+        sec.id = "g-" + g.key;
+        sec.appendChild(buildHead(g));
+
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        list.forEach(s => grid.appendChild(makeCard(s)));
+        sec.appendChild(grid);
+        groupsHost.appendChild(sec);
+
+        if (secIo) secIo.observe(sec);
+        else sec.classList.add("is-in");
+      });
+    }
+  }
 
   const archSection = document.getElementById("g-Archive");
   const arch = document.getElementById("archive");
   arch.innerHTML = "";
-  STYLES.filter(s => s.archive).forEach(s => arch.appendChild(makeCard(s)));
-  // the archive block is static markup: same reveal hook, and it has to keep
-  // the ground alternating with however many sections were just rendered
+  STYLES.filter(s => s.archive && matchesSearch(s)).forEach(s => arch.appendChild(makeCard(s)));
   archSection.classList.toggle("alt", ground % 2 === 1);
   if (secIo) { archSection.classList.remove("is-in"); secIo.observe(archSection); }
   else archSection.classList.add("is-in");
@@ -1470,11 +1611,61 @@ if (curtain && !reduce.matches) {
 
 const themeBtnEl = document.getElementById("themeToggle");
 if (themeBtnEl) {
-  applyTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-  themeBtnEl.onclick = () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(next);
-  };
+  const initDark = document.documentElement.dataset.theme === "dark";
+  if (window.DVMicroControls && window.DVMicroControls.bindThemeToggle) {
+    window.DVMicroControls.syncThemeToggle(themeBtnEl, initDark, true);
+    window.DVMicroControls.bindThemeToggle(themeBtnEl, (isDark) => {
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+      try { localStorage.setItem("dv-theme", isDark ? "dark" : "light"); } catch (e) {}
+    });
+  } else {
+    applyTheme(initDark ? "dark" : "light");
+    themeBtnEl.onclick = () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+    };
+  }
+}
+
+/* Wire native micro-controls into gallery: morph search + drain switch + bubble pager */
+if (window.DVMicroControls) {
+  const searchApi = window.DVMicroControls.initMorphSearch(document.getElementById("gallerySearch"), {
+    closedWidth: 30,
+    openWidth: 188,
+    onSearch: (q) => {
+      searchQuery = (q || "").trim();
+      render(true);
+    }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && document.activeElement.tagName !== "INPUT") {
+      ev.preventDefault();
+      if (searchApi) searchApi.open();
+    }
+  });
+
+  galleryPagerApi = window.DVMicroControls.initBubblePagination(document.getElementById("galleryPager"), {
+    total: 1,
+    page: 1,
+    onChange: (p) => {
+      currentPage = p;
+      render(false);
+      const bar = document.getElementById("galleryCtrlBar");
+      if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  galleryStepApi = window.DVMicroControls.initStepNav(document.getElementById("galleryStepNav"), {
+    onStep: (dir) => {
+      currentPage = Math.max(1, currentPage + dir);
+      render(false);
+    }
+  });
+
+  window.DVMicroControls.initDrainSwitch(document.getElementById("galleryPagedSwitch"), (checked) => {
+    pagedMode = checked;
+    render(true);
+  });
 }
 
 /* ---------- pause the card minis ---------- */
