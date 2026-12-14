@@ -82,12 +82,29 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  margin: 16px 0 22px;
+  margin: 16px 0 18px;
   padding: 12px 14px;
   border-radius: var(--dv-radius-card);
   border: var(--dv-border-w) solid var(--dv-border);
   background-color: var(--dv-surface);
   box-shadow: var(--dv-card-shadow);
+}
+
+.studio-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.studio-panel {
+  display: none;
+}
+
+.studio-panel.is-active {
+  display: block;
 }
 
 .skin-swatches {
@@ -482,10 +499,14 @@ body {
         </svg>
         <span>返回画廊</span>
       </a>
-      <h1 class="page-title">生产级微交互控件库 (Drop-in Controls · 13 件)</h1>
+      <h1 class="page-title">Design Vault UI Kit (18 件 · 8 大设计系统)</h1>
     </div>
 
     <div class="toolbar-controls">
+      <button type="button" class="dv-btn" id="btnOpenCmdk" title="打开命令面板 (Ctrl/Cmd + K)">
+        <span>命令面板</span>
+        <span class="dv-cmdk-kbd">⌘K</span>
+      </button>
       <button type="button" class="dv-theme-toggle" id="topThemeToggle" role="switch" aria-checked="false" aria-label="切换日夜模式" title="切换日夜模式">
         <span class="dv-theme-thumb">
           <span class="dv-theme-thumb-inner">
@@ -535,8 +556,188 @@ body {
     </div>
   </section>
 
-  <!-- Live Application Workbench: All controls working together in a real mini-app -->
-  <div class="section-label">
+  <!-- Multi-Tab Studio Navigation -->
+  <div class="studio-tab-bar">
+    <div class="dv-segmented" id="studioTabs" role="tablist" aria-label="控件工作室分区">
+      <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="signature">原创招牌 &amp; 复合模块 (5)</button>
+      <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="workbench">真实组合工作台</button>
+      <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="atoms">原子机关库 (13)</button>
+    </div>
+    <span class="stage-note">随时按 Ctrl/Cmd + K 唤起命令面板</span>
+  </div>
+
+  <!-- TAB 1: Signature & Composite Production Blocks -->
+  <div class="studio-panel is-active" data-panel="signature">
+    <div class="section-label" style="margin-top: 4px;">
+      <h2 class="section-heading">原创招牌交互（Signature Lab · 14–15）</h2>
+      <span class="section-sub">突破模仿，基于连续弹簧核与液体张力打造的辨识度交互</span>
+    </div>
+
+    <section class="bento-grid">
+      <!-- 14. Dynamic Action Island -->
+      <article class="control-card" data-recipe="island">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">14. 灵动操作岛 (Dynamic Action Island)</h2>
+            <span class="sys-tag">Signature · 4 态变形</span>
+          </div>
+          <p class="card-desc">连续弹簧驱动胶囊宽窄与微缩放：空闲极简状态 → 展开未保存操作栏 → 旋转同步态 → 泛绿打勾自动缩回。</p>
+        </div>
+        <div class="stage-box" style="flex-direction: column; gap: 14px; min-height: 124px;">
+          <div class="dv-island" id="demoIsland"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+            <button type="button" class="dv-btn" id="btnIslandAction">模拟未保存变更</button>
+            <button type="button" class="dv-btn" id="btnIslandBusy">模拟同步中</button>
+            <button type="button" class="dv-btn" id="btnIslandDone">模拟完成</button>
+          </div>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="dv-btn" data-toggle-code="island">查看代码</button>
+          <button type="button" class="dv-copy-btn" data-copy-recipe="island" data-copied-label="已复制代码">
+            <span class="dv-copy-glyphs" aria-hidden="true">
+              <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+              <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+            </span>
+            <span data-copy-label>复制独立代码</span>
+          </button>
+        </div>
+        <pre class="code-drawer" data-drawer="island"></pre>
+      </article>
+
+      <!-- 15. Hold-to-Confirm Danger Button -->
+      <article class="control-card" data-recipe="hold">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">15. 磁吸长按高危确认钮</h2>
+            <span class="sys-tag">Signature · 液体充能</span>
+          </div>
+          <p class="card-desc">替代丑陋弹窗确认：按住 0.8s 内部高危液面加速充能并伴随微震张力，中途松手快速退水取消，蓄满瞬间触发。</p>
+        </div>
+        <div class="stage-box" style="flex-direction: column; gap: 10px; min-height: 124px;">
+          <button type="button" class="dv-hold-btn" id="demoHoldBtn" data-duration="800" data-hold-text="继续按住清空…" data-done-text="已清空缓存">
+            <span class="dv-hold-fill" aria-hidden="true"></span>
+            <span class="dv-hold-content">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10M6 4.5V3h4v1.5M5 4.5l.6 8.5h4.8l.6-8.5"/></svg>
+              <span data-hold-label>长按清空全部缓存</span>
+            </span>
+          </button>
+          <span class="stage-note" id="demoHoldNote">鼠标按住或聚焦按 Space 0.8s</span>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="dv-btn" data-toggle-code="hold">查看代码</button>
+          <button type="button" class="dv-copy-btn" data-copy-recipe="hold" data-copied-label="已复制代码">
+            <span class="dv-copy-glyphs" aria-hidden="true">
+              <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+              <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+            </span>
+            <span data-copy-label>复制独立代码</span>
+          </button>
+        </div>
+        <pre class="code-drawer" data-drawer="hold"></pre>
+      </article>
+    </section>
+
+    <div class="section-label">
+      <h2 class="section-heading">高频复合业务模块（Blocks · 16–18）</h2>
+      <span class="section-sub">Cmd+K 命令面板、可堆叠弹簧 Toast、弹簧下拉 Select</span>
+    </div>
+
+    <section class="bento-grid">
+      <!-- 16. Cmd+K Command Palette -->
+      <article class="control-card" data-recipe="cmdk">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">16. Cmd+K 弹簧命令面板</h2>
+            <span class="sys-tag">Block · 模糊搜索 + 键盘</span>
+          </div>
+          <p class="card-desc">支持全局 Ctrl/Cmd+K 唤起、模糊过滤、方向键与回车执行，面板弹簧缩放入场，自动继承当前设计系统风格。</p>
+        </div>
+        <div class="stage-box">
+          <button type="button" class="dv-btn dv-btn-primary" id="demoOpenCmdk">打开命令面板 (⌘K)</button>
+          <span class="stage-note">支持切皮肤 / 切 Tab / 发通知</span>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="dv-btn" data-toggle-code="cmdk">查看代码</button>
+          <button type="button" class="dv-copy-btn" data-copy-recipe="cmdk" data-copied-label="已复制代码">
+            <span class="dv-copy-glyphs" aria-hidden="true">
+              <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+              <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+            </span>
+            <span data-copy-label>复制独立代码</span>
+          </button>
+        </div>
+        <pre class="code-drawer" data-drawer="cmdk"></pre>
+      </article>
+
+      <!-- 17. Stackable Spring Toast -->
+      <article class="control-card" data-recipe="toast">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">17. 可堆叠弹簧 Toast 队列</h2>
+            <span class="sys-tag">Block · 叠层悬停展开</span>
+          </div>
+          <p class="card-desc">右下角堆叠弹出，连点多条自动缩放叠层，鼠标悬停通知栈平滑展开，支持状态点色与“撤销”回调按钮。</p>
+        </div>
+        <div class="stage-box">
+          <button type="button" class="dv-btn" id="btnToastOk">成功通知</button>
+          <button type="button" class="dv-btn" id="btnToastWarn">带撤销通知</button>
+          <button type="button" class="dv-btn" id="btnToastErr">告警通知</button>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="dv-btn" data-toggle-code="toast">查看代码</button>
+          <button type="button" class="dv-copy-btn" data-copy-recipe="toast" data-copied-label="已复制代码">
+            <span class="dv-copy-glyphs" aria-hidden="true">
+              <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+              <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+            </span>
+            <span data-copy-label>复制独立代码</span>
+          </button>
+        </div>
+        <pre class="code-drawer" data-drawer="toast"></pre>
+      </article>
+
+      <!-- 18. Spring Custom Select -->
+      <article class="control-card" data-recipe="select">
+        <div>
+          <div class="card-head">
+            <h2 class="card-title">18. 弹簧自定义下拉选择器</h2>
+            <span class="sys-tag">Block · 替代原生 Select</span>
+          </div>
+          <p class="card-desc">连续弹簧展开面板、旋转箭头、方向键上下选择与点击外部自动收起，外观随当前 8 套设计系统同步切换。</p>
+        </div>
+        <div class="stage-box" style="overflow: visible;">
+          <div class="dv-select" id="demoSelect">
+            <button type="button" class="dv-select-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span data-select-value>Gemini 4 Neon</span>
+              <svg class="dv-select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg>
+            </button>
+            <div class="dv-select-menu" role="listbox">
+              <button type="button" class="dv-select-option" role="option" aria-selected="true" data-value="neon">Gemini 4 Neon</button>
+              <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="pro">Claude Opus 4</button>
+              <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="flash">Flash Fast</button>
+              <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="local">Local Ollama</button>
+            </div>
+          </div>
+          <span class="stage-note" id="demoSelectNote">当前: neon</span>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="dv-btn" data-toggle-code="select">查看代码</button>
+          <button type="button" class="dv-copy-btn" data-copy-recipe="select" data-copied-label="已复制代码">
+            <span class="dv-copy-glyphs" aria-hidden="true">
+              <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+              <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+            </span>
+            <span data-copy-label>复制独立代码</span>
+          </button>
+        </div>
+        <pre class="code-drawer" data-drawer="select"></pre>
+      </article>
+    </section>
+  </div>
+
+  <!-- TAB 2: Live Application Workbench -->
+  <div class="studio-panel" data-panel="workbench">
+  <div class="section-label" style="margin-top: 4px;">
     <h2 class="section-heading">真实组合应用：节点与服务工作台</h2>
     <span class="section-sub">折叠搜索 + 抽干开关 + 滚轮每页数 + 气泡分页 + 推挤翻页 + 液态侧栏 + 加减展开 全部真实联动</span>
   </div>
@@ -615,9 +816,12 @@ body {
       </div>
     </div>
   </section>
+  </div>
 
+  <!-- TAB 3: Atoms (13 Controls) -->
+  <div class="studio-panel" data-panel="atoms">
   <!-- Part A: 6 Mechanical / Organic Controls (yu1dot inspired, spring-driven) -->
-  <div class="section-label">
+  <div class="section-label" style="margin-top: 4px;">
     <h2 class="section-heading">机关微交互控件（08–13 · 连续弹簧物理驱动）</h2>
     <span class="section-sub">全部可独立复制、支持键盘无障碍与宿主换肤</span>
   </div>
@@ -1047,10 +1251,11 @@ body {
       <pre class="code-drawer" data-drawer="sidebar"></pre>
     </article>
   </section>
+  </div>
 
   <section class="import-box">
     <div class="import-head">
-      <h2 class="import-title">整包零构建接入 (两行引入全部 13 组控件 + 8 套双明暗主题)</h2>
+      <h2 class="import-title">整包零构建接入 (两行引入全部 18 组控件 + 8 套设计系统)</h2>
       <button type="button" class="dv-copy-btn" id="btnCopyBundleImport" data-copied-label="已复制引入标签">
         <span class="dv-copy-glyphs" aria-hidden="true">
           <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
@@ -1075,6 +1280,11 @@ body {
   };
 
   var SNIPPETS = {
+    island: '<div class="dv-island" id="myIsland"></div>\n<script>\nvar island = DVMicroControls.initActionIsland(document.getElementById("myIsland"));\nisland.setState("action", { text: "2 项配置未保存", confirmLabel: "立即应用" });\n<\/script>',
+    hold: '<button type="button" class="dv-hold-btn" id="myHold" data-duration="800">\n  <span class="dv-hold-fill"></span>\n  <span class="dv-hold-content"><span data-hold-label>长按删除项目</span></span>\n</button>\n<script>\nDVMicroControls.initHoldConfirm(document.getElementById("myHold"), { onConfirm: function () {} });\n<\/script>',
+    cmdk: '<script>\nvar cmdk = DVMicroControls.initCommandPalette({\n  commands: [{ title: "切换深色模式", group: "主题", shortcut: "T", action: function () {} }]\n});\n// 按 Ctrl/Cmd + K 自动唤起，或调用 cmdk.open()\n<\/script>',
+    toast: '<script>\nDVMicroControls.pushToast({\n  title: "配置已同步", desc: "tokyo-gw-01 延迟 34ms", tone: "ok",\n  actionLabel: "撤销", onAction: function () {}\n});\n<\/script>',
+    select: '<div class="dv-select" id="mySelect">\n  <button type="button" class="dv-select-trigger" aria-expanded="false"><span data-select-value>选项 A</span></button>\n  <div class="dv-select-menu" role="listbox">\n    <button type="button" class="dv-select-option" role="option" aria-selected="true" data-value="a">选项 A</button>\n    <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="b">选项 B</button>\n  </div>\n</div>\n<script>\nDVMicroControls.initSpringSelect(document.getElementById("mySelect"), { onChange: function (v) {} });\n<\/script>',
     pager: '<nav class="dv-pager" id="myPager" data-total="5" data-page="1"></nav>\n<script>\nDVMicroControls.initBubblePagination(document.getElementById("myPager"), {\n  onChange: function (page) { console.log("page:", page); }\n});\n<\/script>',
     stepnav: '<div class="dv-step-nav" id="myStepNav">\n  <button type="button" class="dv-step-btn" data-dir="-1" aria-label="后退"><svg class="dv-step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 8h-9M7 4.5 3.5 8 7 11.5"/></svg></button>\n  <button type="button" class="dv-step-btn" data-dir="1" aria-label="前进"><svg class="dv-step-arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5"/></svg></button>\n</div>\n<script>\nDVMicroControls.initStepNav(document.getElementById("myStepNav"), { onStep: function (dir) {} });\n<\/script>',
     drain: '<button type="button" class="dv-drain-switch" id="mySwitch" role="switch" aria-checked="false">\n  <span class="dv-drain-track"></span><span class="dv-drain-knob"></span>\n</button>\n<script>\nDVMicroControls.initDrainSwitch(document.getElementById("mySwitch"), function (checked) {});\n<\/script>',
@@ -1291,11 +1501,118 @@ body {
     });
   }
 
-  DVMicroControls.initVerticalNav(document.getElementById("wbNav"));
+  var wbNavApi = DVMicroControls.initVerticalNav(document.getElementById("wbNav"));
   document.getElementById("wbNav").addEventListener("dv:change", function (ev) {
     wbState.group = ev.detail.value;
     wbState.page = 1;
     renderWorkbench(true);
+  });
+
+  /* ========================================================================
+     Multi-Tab Studio Switcher + Phase 1 Signature & Blocks Wiring
+     ======================================================================== */
+  var demoSegApi = null;
+  var demoSideApi = null;
+  var studioTabsEl = document.getElementById("studioTabs");
+  var studioPanels = document.querySelectorAll(".studio-panel");
+  DVMicroControls.initSegmented(studioTabsEl);
+
+  function activateTab(tabKey) {
+    studioPanels.forEach(function (p) {
+      p.classList.toggle("is-active", p.getAttribute("data-panel") === tabKey);
+    });
+    /* Sync gliders that were inside display:none tabs */
+    requestAnimationFrame(function () {
+      if (tabKey === "workbench" && wbNavApi) wbNavApi.refresh();
+      if (tabKey === "atoms") {
+        if (demoSegApi) demoSegApi.refresh();
+        if (demoSideApi) demoSideApi.refresh();
+      }
+    });
+  }
+
+  studioTabsEl.addEventListener("dv:change", function (ev) {
+    activateTab(ev.detail.value);
+  });
+
+  /* 14. Dynamic Action Island */
+  var islandApi = DVMicroControls.initActionIsland(document.getElementById("demoIsland"));
+  document.getElementById("btnIslandAction").addEventListener("click", function () {
+    islandApi.setState("action", {
+      text: "3 项节点配置未保存",
+      cancelLabel: "放弃",
+      confirmLabel: "部署上线",
+      onConfirm: function () {
+        islandApi.setState("busy", { text: "正在下发配置…" });
+        setTimeout(function () {
+          islandApi.setState("done", { text: "部署成功" });
+          DVMicroControls.pushToast({ title: "节点配置已下发", desc: "3 项更改已生效", tone: "ok" });
+        }, 700);
+      }
+    });
+  });
+  document.getElementById("btnIslandBusy").addEventListener("click", function () {
+    islandApi.setState("busy", { text: "同步远端镜像…" });
+  });
+  document.getElementById("btnIslandDone").addEventListener("click", function () {
+    islandApi.setState("done", { text: "全部校验通过" });
+  });
+
+  /* 15. Hold-to-Confirm Danger Button */
+  var holdNote = document.getElementById("demoHoldNote");
+  DVMicroControls.initHoldConfirm(document.getElementById("demoHoldBtn"), {
+    onConfirm: function () {
+      holdNote.textContent = "已触发高危操作！";
+      DVMicroControls.pushToast({
+        title: "已清空全部本地缓存",
+        desc: "释放 128 MB 空间",
+        tone: "danger",
+        actionLabel: "撤销",
+        onAction: function () {
+          DVMicroControls.pushToast({ title: "已恢复缓存快照", tone: "ok" });
+        }
+      });
+    }
+  });
+
+  /* 16. Cmd+K Command Palette */
+  var cmdkApi = DVMicroControls.initCommandPalette({
+    commands: [
+      { title: "切到 Stompbox 硬派海报风格", group: "设计系统", keywords: "stompbox brutalist", action: function () { document.querySelector('[data-skin-pick="stompbox"]').click(); } },
+      { title: "切到 Mint 暗室薄荷风格", group: "设计系统", keywords: "mint dark", action: function () { document.querySelector('[data-skin-pick="mint"]').click(); } },
+      { title: "切到 Titanium 黑钛金属风格", group: "设计系统", keywords: "titanium metal", action: function () { document.querySelector('[data-skin-pick="titanium"]').click(); } },
+      { title: "切到 Butter 奶油手账风格", group: "设计系统", keywords: "butter journal", action: function () { document.querySelector('[data-skin-pick="butter"]').click(); } },
+      { title: "切到 Swiss 瑞士网格风格", group: "设计系统", keywords: "swiss red", action: function () { document.querySelector('[data-skin-pick="swiss"]').click(); } },
+      { title: "切换日间 / 夜间模式", group: "外观", shortcut: "T", keywords: "dark light theme", action: function () { topToggle.click(); } },
+      { title: "打开真实组合工作台", group: "视图", keywords: "workbench", action: function () { studioTabsEl.querySelector('[data-value="workbench"]').click(); } },
+      { title: "打开 13 件原子机关库", group: "视图", keywords: "atoms", action: function () { studioTabsEl.querySelector('[data-value="atoms"]').click(); } },
+      { title: "发送一条测试 Toast 通知", group: "操作", keywords: "toast", action: function () { DVMicroControls.pushToast({ title: "来自 ⌘K 的通知", desc: "弹簧堆叠队列运行正常", tone: "ok" }); } }
+    ]
+  });
+  document.getElementById("btnOpenCmdk").addEventListener("click", function () { cmdkApi.open(); });
+  document.getElementById("demoOpenCmdk").addEventListener("click", function () { cmdkApi.open(); });
+
+  /* 17. Stackable Spring Toast */
+  document.getElementById("btnToastOk").addEventListener("click", function () {
+    DVMicroControls.pushToast({ title: "构建完成", desc: "耗时 1.4s · 0 警告", tone: "ok" });
+  });
+  document.getElementById("btnToastWarn").addEventListener("click", function () {
+    DVMicroControls.pushToast({
+      title: "已归档 4 条旧日志",
+      desc: "悬停右下角可展开全部堆栈",
+      tone: "warn",
+      actionLabel: "撤销",
+      onAction: function () { DVMicroControls.pushToast({ title: "已撤销归档", tone: "info" }); }
+    });
+  });
+  document.getElementById("btnToastErr").addEventListener("click", function () {
+    DVMicroControls.pushToast({ title: "节点握手超时", desc: "osaka-cache-04 无响应", tone: "danger" });
+  });
+
+  /* 18. Spring Custom Select */
+  var selectNote = document.getElementById("demoSelectNote");
+  DVMicroControls.initSpringSelect(document.getElementById("demoSelect"), {
+    onChange: function (val) { selectNote.textContent = "当前: " + val; }
   });
 
   DVMicroControls.initMorphSearch(document.getElementById("wbSearch"), {
@@ -1363,8 +1680,8 @@ body {
 
   DVMicroControls.initWheelCounter(document.getElementById("demoCounter"), { min: 0, max: 15, value: 9 });
 
-  DVMicroControls.initSegmented(document.getElementById("demoSegmented"));
-  DVMicroControls.initVerticalNav(document.getElementById("demoSidebarNav"));
+  demoSegApi = DVMicroControls.initSegmented(document.getElementById("demoSegmented"));
+  demoSideApi = DVMicroControls.initVerticalNav(document.getElementById("demoSidebarNav"));
 
   document.getElementById("demoRefreshFast").addEventListener("click", function () {
     DVMicroControls.runRefreshFlywheel(this, function () { return new Promise(function (r) { setTimeout(r, 60); }); });

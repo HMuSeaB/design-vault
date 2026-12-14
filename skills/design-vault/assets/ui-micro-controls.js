@@ -1269,6 +1269,577 @@
     };
   }
 
+  /* --------------------------------------------------------------------------
+     14. Dynamic Action Island (Signature · Morphing Width & State Capsule)
+     -------------------------------------------------------------------------- */
+  function initActionIsland(el, opts) {
+    if (!el) return null;
+    var options = opts || {};
+    var inner = el.querySelector(".dv-island-inner");
+    if (!inner) {
+      inner = document.createElement("div");
+      inner.className = "dv-island-inner";
+      el.appendChild(inner);
+    }
+
+    var state = "idle";
+    var resetTimer = 0;
+    var widthSp = createSpring(
+      [140, 1],
+      function (v) {
+        el.style.width = Math.max(80, v[0]).toFixed(2) + "px";
+        el.style.transform = Math.abs(v[1] - 1) < 0.001 ? "" : "scale(" + v[1].toFixed(4) + ")";
+      },
+      { k: 320, c: 24, epsV: 0.15, epsU: 0.6 }
+    );
+
+    function measureAndSpring(instant) {
+      var prevW = el.style.width;
+      el.style.width = "auto";
+      var targetW = Math.ceil(el.getBoundingClientRect().width) + 2;
+      el.style.width = prevW;
+      widthSp.set([targetW, 1], !!instant);
+      if (!instant) widthSp.impulse([0, 0.38]);
+    }
+
+    function setState(nextState, payload) {
+      var p = payload || {};
+      if (resetTimer) { clearTimeout(resetTimer); resetTimer = 0; }
+      state = nextState;
+      el.dataset.state = nextState;
+
+      if (nextState === "idle") {
+        inner.innerHTML =
+          '<span class="dv-island-dot"></span>' +
+          "<span>" + (p.text || options.idleText || "所有改动已同步") + "</span>";
+      } else if (nextState === "action") {
+        inner.innerHTML =
+          '<span class="dv-island-dot"></span>' +
+          "<span>" + (p.text || "有未保存更改") + "</span>" +
+          '<span class="dv-island-actions">' +
+            '<button type="button" class="dv-island-btn" data-island-cancel>' + (p.cancelLabel || "撤销") + "</button>" +
+            '<button type="button" class="dv-island-btn is-primary" data-island-confirm>' + (p.confirmLabel || "保存") + "</button>" +
+          "</span>";
+        var cancelBtn = inner.querySelector("[data-island-cancel]");
+        var confirmBtn = inner.querySelector("[data-island-confirm]");
+        if (cancelBtn) cancelBtn.addEventListener("click", function () {
+          if (typeof p.onCancel === "function") p.onCancel();
+          else setState("idle");
+        });
+        if (confirmBtn) confirmBtn.addEventListener("click", function () {
+          if (typeof p.onConfirm === "function") p.onConfirm();
+          else {
+            setState("busy", { text: "正在保存…" });
+            setTimeout(function () { setState("done", { text: "已保存" }); }, 650);
+          }
+        });
+      } else if (nextState === "busy") {
+        inner.innerHTML =
+          '<span class="dv-island-spinner"></span>' +
+          "<span>" + (p.text || "处理中…") + "</span>";
+      } else if (nextState === "done") {
+        inner.innerHTML =
+          '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>' +
+          "<span>" + (p.text || "操作完成") + "</span>";
+        resetTimer = setTimeout(function () {
+          setState("idle");
+        }, p.holdMs || 1500);
+      }
+
+      measureAndSpring(false);
+    }
+
+    setState("idle");
+    measureAndSpring(true);
+
+    return {
+      setState: setState,
+      getState: function () { return state; }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     15. Hold-to-Confirm Danger Button (Signature · Liquid Charge + Tension)
+     -------------------------------------------------------------------------- */
+  function initHoldConfirm(btn, opts) {
+    if (!btn) return null;
+    var options = opts || {};
+    var duration = Number(options.duration || btn.dataset.duration || 800);
+    var fill = btn.querySelector(".dv-hold-fill");
+    var label = btn.querySelector("[data-hold-label]");
+    var defaultText = label ? label.textContent : "";
+    var holdText = options.holdText || btn.dataset.holdText || "继续按住确认…";
+    var doneText = options.doneText || btn.dataset.doneText || "已执行";
+
+    var progress = 0;
+    var holding = false;
+    var confirmed = false;
+    var raf = 0;
+    var last = 0;
+    var resetTimer = 0;
+
+    function paint(prog, scale, shakeX) {
+      if (fill) fill.style.transform = "scaleX(" + clamp(prog, 0, 1).toFixed(4) + ")";
+      if (Math.abs(scale - 1) < 0.001 && Math.abs(shakeX) < 0.02) {
+        btn.style.transform = "";
+      } else {
+        btn.style.transform =
+          "translate3d(" + shakeX.toFixed(2) + "px,0,0) scale(" + scale.toFixed(4) + ")";
+      }
+    }
+
+    function tick(now) {
+      raf = 0;
+      var dt = Math.min((now - last) / 1000 || 1 / 60, 1 / 30);
+      last = now;
+
+      if (holding && !confirmed) {
+        progress = Math.min(1, progress + (dt * 1000) / duration);
+        /* Subtle mechanical tension tremor above 45% charge */
+        var tremor = progress > 0.45 && !isMotionMuted()
+          ? Math.sin(now * 0.065) * (progress - 0.45) * 2.4
+          : 0;
+        paint(progress, 1 - progress * 0.045, tremor);
+
+        if (progress >= 1) {
+          confirmed = true;
+          holding = false;
+          btn.classList.remove("is-holding");
+          btn.classList.add("is-confirmed");
+          if (label) label.textContent = doneText;
+          paint(1, 1.05, 0);
+          setTimeout(function () { paint(0, 1, 0); }, 140);
+          if (typeof options.onConfirm === "function") options.onConfirm(btn);
+          btn.dispatchEvent(new CustomEvent("dv:confirm", { bubbles: true }));
+          resetTimer = setTimeout(function () {
+            confirmed = false;
+            progress = 0;
+            btn.classList.remove("is-confirmed");
+            if (label) label.textContent = defaultText;
+            paint(0, 1, 0);
+          }, options.resetMs || 1600);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      } else if (!holding && progress > 0 && !confirmed) {
+        /* Springy fast drain back to 0 on early release */
+        progress = Math.max(0, progress - dt * 3.6);
+        paint(progress, 1, 0);
+        if (progress > 0.002) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          progress = 0;
+          paint(0, 1, 0);
+        }
+      }
+    }
+
+    function startHold() {
+      if (confirmed || btn.disabled) return;
+      if (resetTimer) { clearTimeout(resetTimer); resetTimer = 0; }
+      holding = true;
+      btn.classList.add("is-holding");
+      if (label) label.textContent = holdText;
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    function cancelHold() {
+      if (!holding) return;
+      holding = false;
+      btn.classList.remove("is-holding");
+      if (!confirmed && label) label.textContent = defaultText;
+      if (!raf && progress > 0) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0) return;
+      startHold();
+    });
+    global.addEventListener("pointerup", cancelHold);
+    btn.addEventListener("pointerleave", cancelHold);
+    btn.addEventListener("pointercancel", cancelHold);
+    btn.addEventListener("keydown", function (ev) {
+      if ((ev.key === " " || ev.key === "Enter") && !ev.repeat) {
+        ev.preventDefault();
+        startHold();
+      }
+    });
+    btn.addEventListener("keyup", function (ev) {
+      if (ev.key === " " || ev.key === "Enter") cancelHold();
+    });
+
+    return { cancel: cancelHold };
+  }
+
+  /* --------------------------------------------------------------------------
+     16. Cmd+K Spring Command Palette (Block · Fuzzy Search + Keyboard Nav)
+     -------------------------------------------------------------------------- */
+  function initCommandPalette(opts) {
+    var options = opts || {};
+    var commands = options.commands || [];
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "dv-cmdk-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", options.label || "命令面板");
+    backdrop.innerHTML =
+      '<div class="dv-cmdk-dialog">' +
+        '<div class="dv-cmdk-head">' +
+          '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg>' +
+          '<input type="text" class="dv-cmdk-input" placeholder="' + (options.placeholder || "输入命令或切换主题…") + '">' +
+          '<span class="dv-cmdk-kbd">Esc</span>' +
+        "</div>" +
+        '<div class="dv-cmdk-list" role="listbox"></div>' +
+      "</div>";
+    document.body.appendChild(backdrop);
+
+    var dialog = backdrop.querySelector(".dv-cmdk-dialog");
+    var input = backdrop.querySelector(".dv-cmdk-input");
+    var listEl = backdrop.querySelector(".dv-cmdk-list");
+    var isOpen = false;
+    var activeIdx = 0;
+    var filtered = [];
+
+    var sp = createSpring(
+      [0],
+      function (v) {
+        var p = v[0];
+        var sc = 0.94 + p * 0.06;
+        var ty = (1 - p) * -14;
+        dialog.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+        dialog.style.opacity = String(clamp(p * 1.25, 0, 1).toFixed(3));
+      },
+      { k: 380, c: 26, epsV: 0.002, epsU: 0.01 }
+    );
+    sp.set([0], true);
+
+    function renderList(q) {
+      var kw = (q || "").trim().toLowerCase();
+      filtered = commands.filter(function (c) {
+        if (!kw) return true;
+        return (
+          (c.title && c.title.toLowerCase().indexOf(kw) !== -1) ||
+          (c.group && c.group.toLowerCase().indexOf(kw) !== -1) ||
+          (c.keywords && c.keywords.toLowerCase().indexOf(kw) !== -1)
+        );
+      });
+      activeIdx = Math.min(activeIdx, Math.max(0, filtered.length - 1));
+      listEl.innerHTML = "";
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="dv-cmdk-empty">没有匹配的命令</div>';
+        return;
+      }
+      filtered.forEach(function (cmd, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dv-cmdk-item" + (idx === activeIdx ? " is-active" : "");
+        btn.setAttribute("role", "option");
+        btn.innerHTML =
+          '<span>' + cmd.title + (cmd.group ? '<span class="dv-cmdk-item-group">' + cmd.group + "</span>" : "") + "</span>" +
+          (cmd.shortcut ? '<span class="dv-cmdk-kbd">' + cmd.shortcut + "</span>" : "");
+        btn.addEventListener("pointerenter", function () {
+          activeIdx = idx;
+          syncHighlight();
+        });
+        btn.addEventListener("click", function () {
+          close();
+          if (typeof cmd.action === "function") cmd.action();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    function syncHighlight() {
+      var rows = listEl.querySelectorAll(".dv-cmdk-item");
+      rows.forEach(function (r, idx) {
+        r.classList.toggle("is-active", idx === activeIdx);
+        if (idx === activeIdx) r.scrollIntoView({ block: "nearest" });
+      });
+    }
+
+    function open() {
+      isOpen = true;
+      backdrop.classList.add("is-open");
+      input.value = "";
+      activeIdx = 0;
+      renderList("");
+      sp.set([1]);
+      setTimeout(function () { input.focus(); }, 20);
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      backdrop.classList.remove("is-open");
+      sp.set([0]);
+    }
+
+    backdrop.addEventListener("click", function (ev) {
+      if (ev.target === backdrop) close();
+    });
+
+    input.addEventListener("input", function () {
+      activeIdx = 0;
+      renderList(input.value);
+    });
+
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        close();
+      } else if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx + 1) % filtered.length;
+          syncHighlight();
+        }
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          syncHighlight();
+        }
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        var item = filtered[activeIdx];
+        if (item) {
+          close();
+          if (typeof item.action === "function") item.action();
+        }
+      }
+    });
+
+    if (options.bindShortcut !== false) {
+      document.addEventListener("keydown", function (ev) {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+          ev.preventDefault();
+          if (isOpen) close();
+          else open();
+        }
+      });
+    }
+
+    return {
+      open: open,
+      close: close,
+      setCommands: function (next) { commands = next || []; }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     17. Stackable Spring Toast Queue (Block · Sonner-style Stack & Expand)
+     -------------------------------------------------------------------------- */
+  var toastStackEl = null;
+  var toastItems = [];
+  var toastExpanded = false;
+
+  function ensureToastStack() {
+    if (toastStackEl && toastStackEl.isConnected) return toastStackEl;
+    toastStackEl = document.createElement("div");
+    toastStackEl.className = "dv-toast-stack";
+    toastStackEl.setAttribute("aria-live", "polite");
+    toastStackEl.addEventListener("pointerenter", function () {
+      toastExpanded = true;
+      layoutToasts();
+    });
+    toastStackEl.addEventListener("pointerleave", function () {
+      toastExpanded = false;
+      layoutToasts();
+    });
+    document.body.appendChild(toastStackEl);
+    return toastStackEl;
+  }
+
+  function layoutToasts() {
+    var offsetY = 0;
+    for (var i = 0; i < toastItems.length; i++) {
+      var item = toastItems[i];
+      var el = item.el;
+      if (toastExpanded) {
+        el.style.transform = "translate3d(0," + (-offsetY) + "px,0) scale(1)";
+        el.style.opacity = "1";
+        el.style.zIndex = String(100 - i);
+        offsetY += (el.offsetHeight || 58) + 8;
+      } else {
+        var y = i * -11;
+        var s = Math.max(0.84, 1 - i * 0.055);
+        el.style.transform = "translate3d(0," + y + "px,0) scale(" + s.toFixed(3) + ")";
+        el.style.opacity = i > 3 ? "0" : String(Math.max(0.45, 1 - i * 0.18));
+        el.style.zIndex = String(100 - i);
+      }
+    }
+  }
+
+  function removeToast(item) {
+    var idx = toastItems.indexOf(item);
+    if (idx === -1) return;
+    if (item.timer) clearTimeout(item.timer);
+    toastItems.splice(idx, 1);
+    item.el.style.opacity = "0";
+    item.el.style.transform = "translate3d(24px, 0, 0) scale(0.95)";
+    layoutToasts();
+    setTimeout(function () {
+      if (item.el.parentNode) item.el.parentNode.removeChild(item.el);
+    }, 240);
+  }
+
+  function pushToast(opts) {
+    var o = typeof opts === "string" ? { title: opts } : (opts || {});
+    var stack = ensureToastStack();
+    var el = document.createElement("div");
+    el.className = "dv-toast";
+    el.dataset.tone = o.tone || "info";
+    el.style.opacity = "0";
+    el.style.transform = "translate3d(0, 22px, 0) scale(0.94)";
+
+    el.innerHTML =
+      '<div class="dv-toast-body">' +
+        '<span class="dv-toast-dot"></span>' +
+        '<div><div class="dv-toast-title">' + (o.title || "通知") + "</div>" +
+        (o.desc ? '<div class="dv-toast-desc">' + o.desc + "</div>" : "") + "</div>" +
+      "</div>" +
+      '<div class="dv-toast-actions">' +
+        (o.actionLabel ? '<button type="button" class="dv-toast-act">' + o.actionLabel + "</button>" : "") +
+        '<button type="button" class="dv-toast-close" aria-label="关闭">×</button>' +
+      "</div>";
+
+    var item = { el: el, timer: 0 };
+    var actBtn = el.querySelector(".dv-toast-act");
+    if (actBtn) {
+      actBtn.addEventListener("click", function () {
+        if (typeof o.onAction === "function") o.onAction();
+        removeToast(item);
+      });
+    }
+    el.querySelector(".dv-toast-close").addEventListener("click", function () {
+      removeToast(item);
+    });
+
+    stack.appendChild(el);
+    toastItems.unshift(item);
+    while (toastItems.length > 4) removeToast(toastItems[toastItems.length - 1]);
+
+    requestAnimationFrame(function () {
+      layoutToasts();
+    });
+
+    if (o.duration !== 0) {
+      item.timer = setTimeout(function () { removeToast(item); }, o.duration || 3600);
+    }
+    return { dismiss: function () { removeToast(item); } };
+  }
+
+  /* --------------------------------------------------------------------------
+     18. Spring Custom Select (Block · Spring Menu + Keyboard Nav)
+     -------------------------------------------------------------------------- */
+  function initSpringSelect(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var trigger = container.querySelector(".dv-select-trigger");
+    var valueEl = container.querySelector("[data-select-value]");
+    var menu = container.querySelector(".dv-select-menu");
+    var optionEls = Array.prototype.slice.call(container.querySelectorAll(".dv-select-option"));
+    if (!trigger || !menu || !optionEls.length) return null;
+
+    var isOpen = false;
+    var focusIdx = 0;
+
+    var sp = createSpring(
+      [0],
+      function (v) {
+        var p = v[0];
+        var sy = 0.88 + p * 0.12;
+        var ty = (1 - p) * -6;
+        menu.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scaleY(" + sy.toFixed(4) + ")";
+        menu.style.opacity = String(clamp(p * 1.3, 0, 1).toFixed(3));
+      },
+      { k: 420, c: 26, epsV: 0.002, epsU: 0.01 }
+    );
+    sp.set([0], true);
+
+    function open() {
+      isOpen = true;
+      container.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      sp.set([1]);
+    }
+
+    function close() {
+      if (!isOpen) return;
+      isOpen = false;
+      container.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      sp.set([0]);
+    }
+
+    function selectOption(optEl, emit) {
+      if (!optEl) return;
+      optionEls.forEach(function (o, idx) {
+        var sel = o === optEl;
+        o.setAttribute("aria-selected", sel ? "true" : "false");
+        if (sel) focusIdx = idx;
+      });
+      if (valueEl) valueEl.textContent = optEl.textContent.trim();
+      close();
+      if (emit !== false) {
+        var val = optEl.dataset.value || optEl.textContent.trim();
+        if (typeof options.onChange === "function") options.onChange(val, optEl.textContent.trim());
+        container.dispatchEvent(
+          new CustomEvent("dv:change", { bubbles: true, detail: { value: val, label: optEl.textContent.trim() } })
+        );
+      }
+    }
+
+    trigger.addEventListener("click", function () {
+      if (isOpen) close();
+      else open();
+    });
+
+    trigger.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { close(); return; }
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (!isOpen) open();
+        else {
+          focusIdx = (focusIdx + 1) % optionEls.length;
+          optionEls.forEach(function (o, i) { o.classList.toggle("is-focused", i === focusIdx); });
+        }
+      } else if (ev.key === "ArrowUp") {
+        ev.preventDefault();
+        if (isOpen) {
+          focusIdx = (focusIdx - 1 + optionEls.length) % optionEls.length;
+          optionEls.forEach(function (o, i) { o.classList.toggle("is-focused", i === focusIdx); });
+        }
+      } else if (ev.key === "Enter" && isOpen) {
+        ev.preventDefault();
+        selectOption(optionEls[focusIdx], true);
+      }
+    });
+
+    optionEls.forEach(function (o) {
+      o.addEventListener("click", function () { selectOption(o, true); });
+    });
+
+    document.addEventListener("pointerdown", function (ev) {
+      if (isOpen && !container.contains(ev.target)) close();
+    });
+
+    return {
+      close: close,
+      setValue: function (val) {
+        var found = optionEls.find(function (o) { return o.dataset.value === val; });
+        if (found) selectOption(found, false);
+      }
+    };
+  }
+
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
     createSpring: createSpring,
@@ -1285,6 +1856,11 @@
     initDrainSwitch: initDrainSwitch,
     initPlusMinus: initPlusMinus,
     initMorphSearch: initMorphSearch,
-    initWheelCounter: initWheelCounter
+    initWheelCounter: initWheelCounter,
+    initActionIsland: initActionIsland,
+    initHoldConfirm: initHoldConfirm,
+    initCommandPalette: initCommandPalette,
+    pushToast: pushToast,
+    initSpringSelect: initSpringSelect
   };
 })(typeof window !== "undefined" ? window : this);
