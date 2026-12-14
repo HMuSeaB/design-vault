@@ -513,7 +513,10 @@
       <span class="mix-tip" id="mixTip">拖住任意主题 Tab 靠近另一个，感受磁吸液态融合混出新主题 ✨</span>
     </div>
 
-    <button type="button" class="hud-btn is-on" id="btnAutoHeal">自动回流: 开</button>
+    <div style="display:inline-flex;align-items:center;gap:8px;">
+      <button type="button" class="hud-btn" id="btnCopyPalette" title="复制当前（含混色）主题的 CSS 变量">复制色盘 CSS</button>
+      <button type="button" class="hud-btn is-on" id="btnAutoHeal">自动回流: 开</button>
+    </div>
   </header>
 
   <!-- 3. Two-Column Atelier Stage -->
@@ -1463,6 +1466,23 @@
         initImpastoField();
         updateToolUI();
       }
+
+      var btnCopyPalette = document.getElementById("btnCopyPalette");
+      btnCopyPalette.addEventListener("click", function () {
+        var sc = SCENES[currentSceneKey];
+        var css = "/* " + sc.name + " — Gouache Atelier Palette */\n:root {\n" +
+          "  --dv-accent: " + sc.sky + ";\n" +
+          "  --dv-warn: " + sc.butter + ";\n" +
+          "  --dv-danger: " + sc.coral + ";\n" +
+          "  --dv-ok: " + sc.sea + ";\n" +
+          "  --dv-fg: " + sc.ink + ";\n" +
+          "  --dv-spark: " + sc.spark + ";\n}";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(css).catch(function () {});
+        }
+        btnCopyPalette.textContent = "已复制色盘 ✓";
+        setTimeout(function () { btnCopyPalette.textContent = "复制色盘 CSS"; }, 1400);
+      });
 
       var btnAutoHeal = document.getElementById("btnAutoHeal");
       btnAutoHeal.addEventListener("click", function () {
