@@ -23,6 +23,8 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Reviewing a page against the three design decisions (first screen, decoration, motion choreography) | [references/design-decisions.md](references/design-decisions.md) | Read before building or reviewing a gallery, demo, clone, or showcase page. |
 | Building or reviewing a demo page — route, direction, colour roles, vanilla implementation, visual QA | [references/handbook-checklist.md](references/handbook-checklist.md) | Read before building or reviewing a demo page. |
 | Judging a design decision against methodology — material specs, brand discipline, colour system, typography rules | [references/principles-from-x.md](references/principles-from-x.md) | Principles, not templates: read the interface first, consult the one entry that matches the decision. |
+| Picking an animation engine or repo for a job the vault does not carry — programmatic video, canvas scenes, Lottie, GIF export, 3D | [references/animation-repos.md](references/animation-repos.md) | Tooling index from @Hartdrawss, grouped by output type. Pick by job, not fame; verify licence and API in the repo before adopting. |
+| Hunting external design references the vault does not cover — hero shader backgrounds, CTA patterns, 3D scroll scenes, prompt-paired inspiration | [references/design-inspiration-sites.md](references/design-inspiration-sites.md) | Lookup index from @Ethanm876, sites not individually audited. Extract tokens into a style the usual way; credit the original author, not the list. |
 
 ## Motion systems (two, never one)
 
