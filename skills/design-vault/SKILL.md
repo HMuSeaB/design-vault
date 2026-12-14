@@ -16,6 +16,7 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | User intent | Load | Notes |
 |---|---|---|
 | Dropping reusable production micro-controls (refresh/sync button, copy-check button, sliding pill tabs, vertical dual-track sidebar nav, sun/moon toggle, elastic button, status dot) into a real web app or dashboard | [styles/UI-CONTROL-RECIPES.md](../../styles/UI-CONTROL-RECIPES.md) | Host-adaptive `--dv-*` CSS variables, strict yu1dot vs Guanmo separation, geometry dispatch rules (horizontal jelly pill vs vertical matte-plate + 3px rail), plus zero-dependency [assets/ui-micro-controls.css](assets/ui-micro-controls.css) & [assets/ui-micro-controls.js](assets/ui-micro-controls.js). |
+| Starting a full product page from a ready-made multi-skin blueprint (AI chat, SaaS console, creator editor) | `gallery/blueprints/` | 3 production blueprints (`ai-workspace.html`, `saas-console.html`, `creator-studio.html`) with collapsible panels & 11-skin hot-swap via `assets/themes/skins.css`. |
 | Quickly picking a colour palette / skin tokens (`:root` CSS vars) by scenario | [styles/THEME-TOKENS-INDEX.md](../../styles/THEME-TOKENS-INDEX.md) | Scene-grouped tokens (`flexoki`, `panache`, `tamaken`, `mint-clover`, `stompbox`, etc.) with copy-ready CSS variables. |
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
 | Implementing or recreating motion, transitions, title reveals, or ambient loops | [references/motion-primitives.md](references/motion-primitives.md) | Exact DOM skeletons, `transform-origin` pivots, keyframe stops, `cubic-bezier`/`linear()` curves, and `useToggle` periods. |
@@ -81,3 +82,21 @@ licence, so nothing is copied from it.
 - Never copy a source image, screenshot, or post wholesale into the repo. Store tokens only: colours, type sizes, spacing, radii, component rules, plus a source link and author credit.
 - Never mix stops or tokens across styles. One style per page, unless the user explicitly asks to pair two, for example a Tamaken gradient hero with a Flexoki paper body.
 - The user's brief always wins over a `DESIGN.md`. Record a short `## Project overrides` block at the top of the project's `DESIGN.md` when they ask for a change.
+
+## Production UI Kit: 6 Aesthetic Families & Blueprint Routing
+
+Before building a new app page, pick **1 aesthetic family (`data-skin`) + 1 physics feel (`data-feel`) + 1 blueprint** based on product tone — never default blindly to `flexoki`:
+
+| Product / Scenario | Recommended `data-skin` | Default `data-theme` / `data-feel` | Starting Blueprint |
+| :--- | :--- | :--- | :--- |
+| AI / Agent chat, IDE, dev workflow | `glass` (Spatial Glass) | `dark` · `crisp` | `gallery/blueprints/ai-workspace.html` |
+| SaaS ops console, data tables, gateway | `flexoki` / `swiss` / `titanium` | `light` or `dark` · `crisp` / `heavy` | `gallery/blueprints/saas-console.html` |
+| Creator writing studio, personal notes, cute warm app | `gouache` (Gouache Dab) / `butter` / `iris` | `light` · `bouncy` | `gallery/blueprints/creator-studio.html` |
+| Consumer productivity app, tactile soft UI | `ceramic` (Tactile Ceramic) | `light` · `bouncy` | `ai-workspace.html` or `creator-studio.html` |
+| Dark-first fintech / crypto / status hub | `mint` (Mint Clover) / `titanium` | `dark` · `heavy` | `saas-console.html` |
+| Bold campaign, music/event poster, indie tool | `stompbox` (Brutalist Print) | `light` · `bouncy` | `gallery/controls.html` |
+
+### Drop-in `DVMicroControls` Production API (`assets/ui-micro-controls.js`)
+- **Signature & Overlays**: `initActionIsland`, `initHoldConfirm`, `initCommandPalette`, `pushToast`, `initSpringSelect`
+- **Forms & Navigation**: `initRubberSlider`, `initTagInput`, `initAccordion`, `initSegmented`, `initVerticalNav`, `initBubblePagination`, `initStepNav`, `initDrainSwitch`, `initPlusMinus`, `initMorphSearch`, `initWheelCounter`
+- **Atoms & Feel**: `bindElasticButtons`, `runRefreshFlywheel`, `triggerCopyConfirm`, `bindThemeToggle`, `setStatusDot`, `setFeel("crisp" | "bouncy" | "heavy")`

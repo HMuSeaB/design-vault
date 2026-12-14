@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="flexoki" data-theme="light" data-feel="crisp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaaS 数据与运维控制台蓝图 | Design Vault</title>
+  <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%; background: var(--dv-bg); color: var(--dv-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 20; height: 54px; padding: 0 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--dv-surface); border-bottom: var(--dv-border-w) solid var(--dv-border);
+      backdrop-filter: var(--dv-backdrop); -webkit-backdrop-filter: var(--dv-backdrop);
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .brand { font-size: 14px; font-weight: 660; letter-spacing: -0.01em; }
+
+    .container {
+      max-width: 1060px; margin: 0 auto; padding: 24px 22px 110px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    /* 3-Card Restrained KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      padding: 16px 18px; border-radius: var(--dv-radius-card);
+      background: var(--dv-surface); border: var(--dv-border-w) solid var(--dv-border);
+      box-shadow: var(--dv-card-shadow);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-label { font-size: 12px; color: var(--dv-fg-muted); display: flex; align-items: center; justify-content: space-between; }
+    .kpi-val { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--dv-fg-muted); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .filter-left, .filter-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Clean Data Table Card */
+    .table-card {
+      border-radius: var(--dv-radius-card);
+      background: var(--dv-surface); border: var(--dv-border-w) solid var(--dv-border);
+      box-shadow: var(--dv-card-shadow);
+      overflow: hidden;
+    }
+    .node-table {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    .node-table th {
+      text-align: left; padding: 11px 14px; font-size: 11.5px; font-weight: 600;
+      color: var(--dv-fg-muted); border-bottom: 1px solid var(--dv-border);
+      letter-spacing: 0.03em;
+    }
+    .node-table td {
+      padding: 12px 14px; border-bottom: 1px solid var(--dv-border);
+      vertical-align: middle;
+    }
+    .node-table tbody tr { cursor: pointer; transition: background-color 140ms ease; }
+    .node-table tbody tr:hover { background: var(--dv-surface-hover); }
+    .node-table tbody tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    .table-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-top: 1px solid var(--dv-border);
+      font-size: 12px; color: var(--dv-fg-muted);
+    }
+
+    /* Slide-over Collapsible Detail Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(16, 15, 15, 0.24);
+      opacity: 0; pointer-events: none; transition: opacity 220ms ease;
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+    .detail-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 45;
+      width: min(380px, 92vw);
+      background: var(--dv-surface); border-left: var(--dv-border-w) solid var(--dv-border);
+      box-shadow: -16px 0 42px rgba(0, 0, 0, 0.16);
+      padding: 20px; display: flex; flex-direction: column; gap: 18px;
+      transform: translateX(102%); transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .detail-drawer.is-open { transform: translateX(0); }
+
+    .drawer-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--dv-border);
+    }
+    .drawer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 0; border-bottom: 1px solid var(--dv-border);
+      font-size: 13px;
+    }
+    .drawer-section-label { font-size: 11.5px; color: var(--dv-fg-muted); margin: 0 0 8px; }
+
+    /* Bottom Floating Action Island for Batch Selection */
+    .island-wrap {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 30;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand">Gateway Console</span>
+      <div class="dv-segmented" id="viewSeg" role="tablist">
+        <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="nodes">网关节点</button>
+        <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="logs">调用日志</button>
+        <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="rules">限流策略</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="dv-btn dv-refresh-btn" id="btnSync" aria-label="刷新状态" title="同步实时延迟">
+        <svg class="dv-refresh-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
+      </button>
+      <div class="dv-bp-switcher" id="bpSwitcherMount"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <div class="kpi-label"><span>在线网关节点</span><span class="dv-status-dot" data-status="ok"></span></div>
+        <div class="kpi-val">6 / 6</div>
+        <div class="kpi-sub">可用率 99.98% · 过去 24h 无中断</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label"><span>P95 首包延迟</span><span class="dv-status-dot" data-status="warn"></span></div>
+        <div class="kpi-val">312 ms</div>
+        <div class="kpi-sub">东京边缘节点轻微波动 (+18ms)</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label"><span>当前吞吐量</span><span class="mono">RPM</span></div>
+        <div class="kpi-val">1,482</div>
+        <div class="kpi-sub">已折叠次级配置至右侧抽屉</div>
+      </article>
+    </section>
+
+    <section class="filter-bar">
+      <div class="filter-left">
+        <div class="dv-search-morph" id="nodeSearch" data-open-width="220">
+          <button type="button" class="dv-search-trigger" aria-label="搜索节点"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg></button>
+          <input type="text" class="dv-search-input" placeholder="过滤节点名或区域…">
+          <button type="button" class="dv-search-clear" aria-label="清除">×</button>
+        </div>
+
+        <div class="dv-select" id="regionSelect" style="min-width:130px;">
+          <button type="button" class="dv-select-trigger" aria-expanded="false"><span data-select-value>全部区域</span></button>
+          <div class="dv-select-menu" role="listbox">
+            <button type="button" class="dv-select-option" role="option" aria-selected="true" data-value="all">全部区域</button>
+            <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="ap">亚太 (AP)</button>
+            <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="us">北美 (US)</button>
+            <button type="button" class="dv-select-option" role="option" aria-selected="false" data-value="eu">欧洲 (EU)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-right">
+        <span style="font-size:12px;color:var(--dv-fg-muted);">勾选行可唤起底部批量操作岛 · 点击行展开详情抽屉</span>
+      </div>
+    </section>
+
+    <section class="table-card">
+      <table class="node-table">
+        <thead>
+          <tr>
+            <th style="width:36px;"></th>
+            <th>节点标识</th>
+            <th>区域</th>
+            <th>状态</th>
+            <th>P95 延迟</th>
+            <th>权重配额</th>
+          </tr>
+        </thead>
+        <tbody id="nodeTbody"></tbody>
+      </table>
+      <div class="table-foot">
+        <span id="tableSummary">共 6 个生产节点</span>
+        <nav class="dv-pager" id="nodePager" data-total="3" data-page="1"></nav>
+      </div>
+    </section>
+  </main>
+
+  <!-- Right-Side Collapsible Detail Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="detail-drawer" id="detailDrawer" aria-label="节点详情配置">
+    <div class="drawer-head">
+      <div>
+        <strong id="drawerNodeName" style="font-size:15px;">tokyo-gw-01</strong>
+        <div class="mono" id="drawerNodeRegion" style="color:var(--dv-fg-muted);">ap-northeast-1</div>
+      </div>
+      <button type="button" class="dv-btn" id="btnCloseDrawer">关闭</button>
+    </div>
+
+    <div class="drawer-row">
+      <span>允许接入线上流量</span>
+      <button type="button" class="dv-drain-switch" id="drawerTrafficSwitch" role="switch" aria-checked="true">
+        <span class="dv-drain-track"></span><span class="dv-drain-knob"></span>
+      </button>
+    </div>
+
+    <div>
+      <p class="drawer-section-label">单节点限流配额（拖动橡皮筋滑块）</p>
+      <div class="dv-slider" id="drawerRateSlider" data-min="10" data-max="100" data-value="72" data-unit="%">
+        <span class="dv-slider-bubble">72%</span>
+        <div class="dv-slider-track"><div class="dv-slider-fill"></div></div>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--dv-border);">
+      <p class="drawer-section-label">高危维护操作</p>
+      <button type="button" class="dv-hold-btn" id="drawerHoldDrain" data-duration="800" style="width:100%;">
+        <span class="dv-hold-fill"></span>
+        <span class="dv-hold-content"><span data-hold-label>长按 0.8s 排空并摘除节点</span></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Floating Dynamic Action Island -->
+  <div class="island-wrap">
+    <div class="dv-island" id="batchIsland"></div>
+  </div>
+
+  <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="./blueprint-shell.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      DVBlueprintShell.mount({ blueprint: "saas" });
+      DVMicroControls.bindElasticButtons(document);
+
+      var NODES = [
+        { id: "tokyo-gw-01", region: "ap", regionLabel: "ap-northeast-1", status: "ok",   statusText: "健康", latency: "34 ms",  weight: 72 },
+        { id: "singapore-gw-02", region: "ap", regionLabel: "ap-southeast-1", status: "warn", statusText: "波动", latency: "148 ms", weight: 58 },
+        { id: "oregon-gw-01", region: "us", regionLabel: "us-west-2",      status: "ok",   statusText: "健康", latency: "62 ms",  weight: 85 },
+        { id: "virginia-gw-03", region: "us", regionLabel: "us-east-1",    status: "ok",   statusText: "健康", latency: "78 ms",  weight: 80 },
+        { id: "frankfurt-gw-01", region: "eu", regionLabel: "eu-central-1",status: "ok",   statusText: "健康", latency: "96 ms",  weight: 65 },
+        { id: "london-gw-02", region: "eu", regionLabel: "eu-west-2",      status: "ok",   statusText: "健康", latency: "104 ms", weight: 60 }
+      ];
+
+      var selected = {};
+      var filterQuery = "";
+      var filterRegion = "all";
+
+      var tbody = document.getElementById("nodeTbody");
+      var island = DVMicroControls.initActionIsland(document.getElementById("batchIsland"));
+
+      function syncIsland() {
+        var count = Object.keys(selected).filter(function (k) { return selected[k]; }).length;
+        if (count > 0) {
+          island.setState("action", {
+            text: "已勾选 " + count + " 个节点",
+            confirmLabel: "批量预热",
+            onConfirm: function () {
+              selected = {};
+              renderRows();
+              island.setState("done", { text: "已完成 " + count + " 个节点预热" });
+              DVMicroControls.pushToast({ title: "批量预热已下发", tone: "ok", duration: 2000 });
+            },
+            onCancel: function () {
+              selected = {};
+              renderRows();
+              island.setState("idle");
+            }
+          });
+        } else {
+          island.setState("idle");
+        }
+      }
+
+      function renderRows() {
+        var list = NODES.filter(function (n) {
+          var matchRegion = filterRegion === "all" || n.region === filterRegion;
+          var matchQuery = !filterQuery || n.id.toLowerCase().indexOf(filterQuery) !== -1 || n.regionLabel.indexOf(filterQuery) !== -1;
+          return matchRegion && matchQuery;
+        });
+
+        tbody.innerHTML = "";
+        list.forEach(function (n) {
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td><input type="checkbox" ' + (selected[n.id] ? "checked" : "") + ' aria-label="选择 ' + n.id + '"></td>' +
+            '<td><strong class="mono">' + n.id + '</strong></td>' +
+            '<td class="mono" style="color:var(--dv-fg-muted);">' + n.regionLabel + '</td>' +
+            '<td><span class="dv-status-badge"><span class="dv-status-dot" data-status="' + n.status + '"></span><span>' + n.statusText + '</span></span></td>' +
+            '<td class="mono">' + n.latency + '</td>' +
+            '<td class="mono">' + n.weight + '%</td>';
+
+          var cb = tr.querySelector("input");
+          cb.addEventListener("click", function (e) { e.stopPropagation(); });
+          cb.addEventListener("change", function () {
+            selected[n.id] = cb.checked;
+            syncIsland();
+          });
+
+          tr.addEventListener("click", function () { openDrawer(n); });
+          tbody.appendChild(tr);
+        });
+        document.getElementById("tableSummary").textContent = "显示 " + list.length + " / " + NODES.length + " 个节点";
+      }
+
+      /* Drawer wiring */
+      var drawer = document.getElementById("detailDrawer");
+      var backdrop = document.getElementById("drawerBackdrop");
+      function openDrawer(node) {
+        document.getElementById("drawerNodeName").textContent = node.id;
+        document.getElementById("drawerNodeRegion").textContent = node.regionLabel;
+        drawer.classList.add("is-open");
+        backdrop.classList.add("is-open");
+      }
+      function closeDrawer() {
+        drawer.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+      }
+      document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+
+      DVMicroControls.initSegmented(document.getElementById("viewSeg"));
+      DVMicroControls.initMorphSearch(document.getElementById("nodeSearch"), {
+        onSearch: function (q) { filterQuery = (q || "").trim().toLowerCase(); renderRows(); }
+      });
+      DVMicroControls.initSpringSelect(document.getElementById("regionSelect"), {
+        onChange: function (val) { filterRegion = val; renderRows(); }
+      });
+      DVMicroControls.initBubblePagination(document.getElementById("nodePager"));
+      DVMicroControls.initDrainSwitch(document.getElementById("drawerTrafficSwitch"), function (on) {
+        DVMicroControls.pushToast({ title: on ? "已恢复节点流量接入" : "已暂停节点流量接入", tone: on ? "ok" : "warn", duration: 1800 });
+      });
+      DVMicroControls.initRubberSlider(document.getElementById("drawerRateSlider"));
+      DVMicroControls.initHoldConfirm(document.getElementById("drawerHoldDrain"), {
+        onConfirm: function () {
+          closeDrawer();
+          DVMicroControls.pushToast({ title: "节点已安全排空并摘除", tone: "danger", duration: 2400 });
+        }
+      });
+
+      document.getElementById("btnSync").addEventListener("click", function () {
+        DVMicroControls.runRefreshFlywheel(this, function () {
+          return new Promise(function (resolve) { setTimeout(resolve, 650); });
+        });
+      });
+
+      renderRows();
+    })();
+  </script>
+</body>
+</html>
