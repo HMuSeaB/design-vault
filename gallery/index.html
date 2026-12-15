@@ -1733,7 +1733,7 @@ function renderNav() {
       if (filter === "all") nextParams.delete("f");
       else nextParams.set("f", filter);
       const qs = nextParams.toString();
-      history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname);
+      try { history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname); } catch (_) {}
       renderNav();
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1904,7 +1904,7 @@ if (window.DVMicroControls) {
         const nextParams = new URLSearchParams(location.search);
         nextParams.delete("f");
         const qs = nextParams.toString();
-        history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname);
+        try { history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname); } catch (_) {}
         renderNav();
         render(true);
       }

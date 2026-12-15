@@ -120,6 +120,15 @@
         }
         wake();
       },
+      snap: function (vals) {
+        stop();
+        for (var j = 0; j < n; j++) {
+          t[j] = vals[j];
+          v[j] = vals[j];
+          u[j] = 0;
+        }
+        render(v, u);
+      },
       impulse: function (dv) {
         if (isMotionMuted()) return;
         for (var i = 0; i < n; i++) {
@@ -3618,8 +3627,7 @@
         var target = parseInt(str.charAt(i), 10) || 0;
         cols[i].digit = target;
         if (silent || isMotionMuted()) {
-          cols[i].spring.snap([target]);
-          cols[i].strip.style.transform = "translate3d(0," + (-target * 10) + "%,0)";
+          cols[i].spring.set([target], true);
         } else {
           cols[i].spring.set([target]);
         }
@@ -3684,7 +3692,7 @@
         activeSlot.style.transform = "translate3d(0,0,0)";
         return;
       }
-      sp.snap([0]);
+      sp.set([0], true);
       sp.set([1]);
     }
 
