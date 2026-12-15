@@ -27,6 +27,7 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | Picking an animation engine or repo for a job the vault does not carry — programmatic video, canvas scenes, Lottie, GIF export, 3D | [references/animation-repos.md](references/animation-repos.md) | Tooling index from @Hartdrawss, grouped by output type. Pick by job, not fame; verify licence and API in the repo before adopting. |
 | Hunting external design references the vault does not cover — hero shader backgrounds, CTA patterns, 3D scroll scenes, prompt-paired inspiration | [references/design-inspiration-sites.md](references/design-inspiration-sites.md) | Lookup index from @Ethanm876, sites not individually audited. Extract tokens into a style the usual way; credit the original author, not the list. |
 | Designing a call-to-action — primary button, button pair, form submit, contact block | [references/cta-patterns.md](references/cta-patterns.md) | 20 patterns harvested from cta.gallery while free, grouped by job. Pick pattern first, dress in the style's tokens; hex values are eyeballed approximations. |
+| Describing or naming a motion effect, or writing motion instructions for an AI （动效词汇：共享元素、fly-to、形变、弹簧、交错、布局动画、反馈、氛围） | [references/motion-vocabulary.md](references/motion-vocabulary.md) | Naming only: three-question frame （去向/走法/排队）, per-term definition, in-repo example, and a copy-ready instruction sentence. Numbers and curves stay in motion-primitives.md and each style's DESIGN.md. |
 
 ## Motion systems (two, never one)
 
