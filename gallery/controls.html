@@ -845,6 +845,86 @@ body {
         <pre class="code-drawer" data-drawer="accordion"></pre>
       </article>
     </section>
+
+    <div class="section-label" style="margin-top: 28px;">
+      <h2 class="section-heading">Phase 4A · 工程微机关底座（一钮双义 · 边框形变 · 变形 Icon · 微音效）</h2>
+      <span class="section-sub">全部遵循合成层零回流 + Pointer Events + WeakMap 防重绑 + DVMicroControls.autoWire() 一键挂载</span>
+    </div>
+
+    <section class="grid" aria-label="Phase 4A 工程微机关实测区">
+      <!-- 22. Multi-stage Press Duration Hold Action + Ink Ripple -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">22. 多段按压蓄力 × 落点墨晕</h2>
+            <span class="badge">Hold Action</span>
+          </div>
+          <p class="card-desc">0~160ms 轻触触发主操作；160~650ms 沿圆角外框一笔画周长蓄力；松手或移出 10px 零副作用取消，支持 Space/Enter 键盘蓄力。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; gap: 12px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+            <button type="button" class="dv-btn dv-btn--primary" id="demoHoldAction" data-dv-hold="650" data-dv-ripple>
+              轻触预览 · 长按 650ms 发布
+            </button>
+            <button type="button" class="dv-btn" data-dv-ripple id="demoRippleBtn">仅落点墨晕</button>
+          </div>
+          <span class="stage-note" id="demoHoldNote">等待交互（支持鼠标 / 触控 / 聚焦后按住 Space）</span>
+        </div>
+      </article>
+
+      <!-- 23. Paper Corner Fold Border Morph -->
+      <article class="control-card" id="demoCornerFoldCard" data-dv-border="corner-fold">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">23. 纸角折起边框形变</h2>
+            <span class="badge">Corner Fold</span>
+          </div>
+          <p class="card-desc">悬停卡片右上角微翘试探；点击纸角或下方按钮折起露出主题色折页（伴随纸张沙沙音效），适合收藏、草稿、置顶标记。</p>
+        </div>
+        <div class="stage" style="gap: 10px;">
+          <button type="button" class="dv-btn" id="btnToggleCornerFold" data-dv-ripple>切换右上纸角折页</button>
+          <span class="stage-note" id="demoFoldNote">当前状态：展平</span>
+        </div>
+      </article>
+
+      <!-- 24. 4 Continuous Morph SVG Icons -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">24. 四枚连续变形 SVG Icon</h2>
+            <span class="badge">Icon Morph</span>
+          </div>
+          <p class="card-desc">菜单↔返回↔关闭三态折合、悬停探头锁扣、按压拉丝书签、微退蓄力起飞纸飞机，全部声明式 <code>data-dv-morph-icon</code> 挂载。</p>
+        </div>
+        <div class="stage" style="flex-wrap: wrap; gap: 10px;">
+          <button type="button" class="dv-btn" data-dv-morph-icon="menu" data-dv-ripple id="demoMorphMenu"><span>菜单</span></button>
+          <button type="button" class="dv-btn" data-dv-morph-icon="lock" data-dv-ripple id="demoMorphLock"><span>未锁</span></button>
+          <button type="button" class="dv-btn" data-dv-morph-icon="bookmark" data-dv-ripple id="demoMorphBookmark"><span>收藏</span></button>
+          <button type="button" class="dv-btn dv-btn--primary" data-dv-morph-icon="plane" data-dv-ripple id="demoMorphPlane"><span>发送</span></button>
+        </div>
+      </article>
+
+      <!-- 25. DVSoundFoley Procedural Web Audio -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">25. 程序化微音效引擎 (Foley)</h2>
+            <span class="badge">Web Audio</span>
+          </div>
+          <p class="card-desc">零 mp3 依赖，40 行 Web Audio 实时合成 5 种画室质感微音效，自动随 <code>[data-motion="off"]</code> 或静音开关静默。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; gap: 10px;">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+            <button type="button" class="dv-btn" data-foley="tap" data-dv-ripple>软陶轻触</button>
+            <button type="button" class="dv-btn" data-foley="detent" data-dv-ripple>表冠卡点</button>
+            <button type="button" class="dv-btn" data-foley="droplet" data-dv-ripple>颜料水滴</button>
+            <button type="button" class="dv-btn" data-foley="stamp" data-dv-ripple>印章落款</button>
+            <button type="button" class="dv-btn" data-foley="paper" data-dv-ripple>纸角翻折</button>
+          </div>
+          <button type="button" class="dv-btn" id="btnToggleFoleyMute" style="font-size: 12px;">🔊 微音效已开启（点此静音）</button>
+        </div>
+      </article>
+    </section>
   </div>
 
   <!-- TAB 2: Live Application Workbench -->
@@ -1696,6 +1776,79 @@ body {
 
   document.getElementById("btnCopyBundleImport").addEventListener("click", function () {
     DVMicroControls.triggerCopyConfirm(this, '<link rel="stylesheet" href="ui-micro-controls.css">\n<script src="ui-micro-controls.js"><\/script>');
+  });
+
+  /* Phase 4A: autoWire & Interactive Lab bindings */
+  if (DVMicroControls.autoWire) DVMicroControls.autoWire(document);
+
+  var holdBtn = document.getElementById("demoHoldAction");
+  var holdNote = document.getElementById("demoHoldNote");
+  if (holdBtn && holdNote) {
+    holdBtn.addEventListener("dv:tap", function () {
+      holdNote.textContent = "轻触触发 (onTap) · 已打开预览";
+    });
+    holdBtn.addEventListener("dv:hold", function () {
+      holdNote.textContent = "蓄力完成 (onHold · 650ms) · 已正式发布 ✓";
+      DVMicroControls.pushToast({ title: "长按发布完成", desc: "一钮双义临界触发，已锁定本次手势避免重复触发", type: "success" });
+    });
+  }
+
+  var foldCard = document.getElementById("demoCornerFoldCard");
+  var foldNote = document.getElementById("demoFoldNote");
+  var foldToggleBtn = document.getElementById("btnToggleCornerFold");
+  if (foldCard && foldNote) {
+    var foldApi = DVMicroControls.initCornerFold(foldCard);
+    foldCard.addEventListener("dv:fold", function (e) {
+      foldNote.textContent = e.detail.folded ? "当前状态：已折起（收藏/标记态）" : "当前状态：展平";
+    });
+    if (foldToggleBtn && foldApi) {
+      foldToggleBtn.addEventListener("click", function () {
+        foldApi.setFolded(!foldApi.isFolded());
+      });
+    }
+  }
+
+  var morphLabels = {
+    demoMorphMenu: { menu: "菜单", back: "返回", close: "关闭" },
+    demoMorphLock: { unlocked: "未锁", locked: "已锁" },
+    demoMorphBookmark: { idle: "收藏", saved: "已藏" },
+    demoMorphPlane: { idle: "发送", flying: "已飞出..." }
+  };
+  Object.keys(morphLabels).forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener("dv:morph", function (e) {
+      var span = btn.querySelector("span");
+      if (span && morphLabels[id][e.detail.state]) {
+        span.textContent = morphLabels[id][e.detail.state];
+      }
+      if (id === "demoMorphPlane" && e.detail.state === "flying") {
+        setTimeout(function () { if (span) span.textContent = "发送"; }, 720);
+      }
+    });
+  });
+
+  var foleyMuteBtn = document.getElementById("btnToggleFoleyMute");
+  function syncFoleyMuteText() {
+    if (!foleyMuteBtn || !DVMicroControls.foley) return;
+    var m = DVMicroControls.foley.isMuted();
+    foleyMuteBtn.textContent = m ? "🔇 微音效已静音（点此开启）" : "🔊 微音效已开启（点此静音）";
+  }
+  syncFoleyMuteText();
+  if (foleyMuteBtn && DVMicroControls.foley) {
+    foleyMuteBtn.addEventListener("click", function () {
+      DVMicroControls.foley.setMuted(!DVMicroControls.foley.isMuted());
+      syncFoleyMuteText();
+      if (!DVMicroControls.foley.isMuted()) DVMicroControls.foley.tap();
+    });
+  }
+  document.querySelectorAll("[data-foley]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var name = btn.getAttribute("data-foley");
+      if (DVMicroControls.foley && typeof DVMicroControls.foley[name] === "function") {
+        DVMicroControls.foley[name]();
+      }
+    });
   });
 })();
 </script>

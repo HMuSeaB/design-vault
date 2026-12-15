@@ -2225,6 +2225,330 @@
   border-top: 1px solid var(--dv-border);
 }
 
+.dv-mixer-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dv-fg-muted);
+  padding: 6px 6px 2px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--dv-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dv-mixer-del-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.dv-mixer-del-btn:hover {
+  opacity: 1;
+  background: var(--dv-danger-subtle, rgba(220, 38, 38, 0.12));
+  color: var(--dv-danger, #dc2626);
+}
+
+.dv-mixer-trigger.is-charging {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 2px var(--dv-accent-border, rgba(73, 150, 202, 0.45));
+}
+
+/* ==========================================================================
+   Phase 4A: Engineering Micro-Interaction Primitives
+   ========================================================================== */
+
+/* 1. Multi-stage Hold Action (Press Duration · Perimeter Stroke Progress) */
+.dv-hold-action {
+  position: relative;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              letter-spacing 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              box-shadow 180ms ease;
+}
+
+.dv-hold-action[data-pressing="true"] {
+  letter-spacing: -0.015em;
+}
+
+.dv-hold-action[data-hold-stage="charging"] {
+  transform: scale(0.96);
+  border-color: var(--dv-accent-border);
+}
+
+.dv-hold-action[data-hold-stage="triggered"] {
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-hold-ring {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.dv-hold-action[data-hold-stage="charging"] .dv-hold-ring,
+.dv-hold-action[data-hold-stage="triggered"] .dv-hold-ring {
+  opacity: 1;
+}
+
+.dv-hold-ring rect {
+  fill: none;
+  stroke: var(--dv-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 2. Contact-Point Ink Ripple (Compositor-Only) */
+.dv-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.dv-ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--dv-accent-border, rgba(73, 150, 202, 0.36)) 0%, var(--dv-accent-subtle, rgba(73, 150, 202, 0.14)) 55%, transparent 74%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.9;
+  will-change: transform, opacity;
+  animation: dv-ink-ripple-spread 520ms cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes dv-ink-ripple-spread {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* 3. Paper Corner Fold (Border Geometry Morph) */
+.dv-corner-fold {
+  position: relative;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dv-corner-fold-btn {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  border-top-right-radius: inherit;
+  overflow: hidden;
+}
+
+.dv-corner-fold-flap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 0 0;
+  border-color: transparent var(--dv-bg, #fdfcf9) transparent transparent;
+  transition: border-width 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              filter 240ms ease;
+  pointer-events: none;
+}
+
+.dv-corner-fold-under {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  background: linear-gradient(225deg, var(--dv-accent) 0%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+  border-bottom-left-radius: 6px;
+  box-shadow: -2px 2px 6px rgba(15, 23, 42, 0.14);
+  transform-origin: top right;
+  opacity: 0;
+  transition: width 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              height 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 180ms ease;
+  pointer-events: none;
+}
+
+.dv-corner-fold:hover .dv-corner-fold-flap {
+  border-width: 0 11px 11px 0;
+}
+
+.dv-corner-fold:hover .dv-corner-fold-under {
+  width: 11px;
+  height: 11px;
+  opacity: 0.72;
+}
+
+.dv-corner-fold[data-folded="true"] {
+  border-color: var(--dv-accent-border);
+}
+
+.dv-corner-fold[data-folded="true"] .dv-corner-fold-flap {
+  border-width: 0 22px 22px 0;
+}
+
+.dv-corner-fold[data-folded="true"] .dv-corner-fold-under {
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+}
+
+/* 4. Continuous Morph SVG Icons (Menu / Lock / Bookmark / Plane) */
+.dv-morph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.dv-morph-svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 4a. Menu <-> Back <-> Close */
+.dv-morph-svg--menu line {
+  transform-origin: 12px 12px;
+  transition: transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 180ms ease;
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-top {
+  transform: translate(-3.5px, 2.2px) rotate(-38deg) scaleX(0.58);
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-mid {
+  transform: translateX(0.5px) scaleX(0.92);
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-bot {
+  transform: translate(-3.5px, -2.2px) rotate(38deg) scaleX(0.58);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-top {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-mid {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-bot {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* 4b. Peeking Lock Shackle */
+.dv-morph-svg--lock .l-shackle {
+  transform-origin: 15px 10px;
+  transition: transform 260ms cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.dv-morph-svg--lock .l-body {
+  transform-origin: 12px 15px;
+  transition: transform 220ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              fill 200ms ease,
+              stroke 200ms ease;
+}
+
+.dv-morph-btn[data-morph-state="locked"]:hover .dv-morph-svg--lock .l-shackle {
+  transform: translateY(-1.8px);
+}
+
+.dv-morph-btn[data-morph-state="unlocked"] .dv-morph-svg--lock .l-shackle {
+  transform: translate(1.2px, -3.2px) rotate(24deg);
+}
+
+.dv-morph-btn[data-morph-state="locked"] .dv-morph-svg--lock .l-body {
+  fill: var(--dv-accent-subtle);
+  stroke: var(--dv-accent);
+}
+
+/* 4c. Elastic Taffy Bookmark */
+.dv-morph-svg--bookmark .bm-ribbon {
+  transform-origin: 12px 4px;
+  transition: transform 320ms cubic-bezier(0.22, 1.38, 0.36, 1),
+              fill 200ms ease,
+              stroke 200ms ease;
+}
+
+.dv-morph-btn:active .dv-morph-svg--bookmark .bm-ribbon {
+  transform: scaleY(1.28) scaleX(0.9);
+}
+
+.dv-morph-btn[data-morph-state="saved"] .dv-morph-svg--bookmark .bm-ribbon {
+  fill: var(--dv-accent);
+  stroke: var(--dv-accent);
+}
+
+/* 4d. Paper Plane Takeoff */
+.dv-morph-svg--plane .p-craft {
+  transform-origin: 12px 12px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.dv-morph-btn:hover .dv-morph-svg--plane .p-craft {
+  transform: translate(1px, -1px) rotate(-4deg);
+}
+
+.dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
+  animation: dv-plane-takeoff 680ms cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+@keyframes dv-plane-takeoff {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  22%  { transform: translate(-3.5px, 3px) scale(0.92) rotate(8deg); opacity: 1; }
+  58%  { transform: translate(22px, -20px) scale(0.75) rotate(-14deg); opacity: 0; }
+  62%  { transform: translate(-18px, 16px) scale(0.75) rotate(-6deg); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
 /* Flying Pigment Orb + Micro Splatter Droplets + Radial Pigment Wave */
 .dv-mixer-fly-orb {
   position: fixed;
@@ -2289,8 +2613,21 @@
 [data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
 [data-motion="off"] .dv-status-dot.is-pulsing,
 [data-motion="off"] .dv-status-dot.is-pulsing::after,
-[data-motion="off"] .dv-status-text-roll {
+[data-motion="off"] .dv-status-text-roll,
+[data-motion="off"] .dv-ink-ripple,
+[data-motion="off"] .dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
   animation: none !important;
+}
+
+[data-motion="off"] .dv-hold-action,
+[data-motion="off"] .dv-corner-fold-flap,
+[data-motion="off"] .dv-corner-fold-under,
+[data-motion="off"] .dv-morph-svg--menu line,
+[data-motion="off"] .dv-morph-svg--lock .l-shackle,
+[data-motion="off"] .dv-morph-svg--lock .l-body,
+[data-motion="off"] .dv-morph-svg--bookmark .bm-ribbon,
+[data-motion="off"] .dv-morph-svg--plane .p-craft {
+  transition: none !important;
 }
 
 /* Tiered accessibility: prefers-reduced-motion keeps micro-feedback & glider positioning,

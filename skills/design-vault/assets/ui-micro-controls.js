@@ -2184,15 +2184,119 @@
     };
   }
 
+  /* ==========================================================================
+     26. DVSoundFoley — 40-Line Zero-Dependency Web Audio Procedural Foley
+     ========================================================================== */
+  var foley = (function () {
+    var ctx = null;
+    var muted = false;
+    try {
+      muted = localStorage.getItem("dv-foley-muted") === "1";
+    } catch (_) {}
+
+    function ensureCtx() {
+      if (muted || isMotionMuted()) return null;
+      if (typeof window === "undefined") return null;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume().catch(function () {});
+      return ctx;
+    }
+
+    function tone(f0, f1, dur, vol, type) {
+      var c = ensureCtx();
+      if (!c) return;
+      var now = c.currentTime;
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(f0, now);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function noise(dur, freq, q, vol) {
+      var c = ensureCtx();
+      if (!c) return;
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.value = freq;
+      flt.Q.value = q;
+      var gain = c.createGain();
+      gain.gain.value = vol;
+      src.connect(flt);
+      flt.connect(gain);
+      gain.connect(c.destination);
+      src.start();
+    }
+
+    return {
+      isMuted: function () { return muted; },
+      setMuted: function (v) {
+        muted = !!v;
+        try { localStorage.setItem("dv-foley-muted", muted ? "1" : "0"); } catch (_) {}
+      },
+      tap: function () { tone(520, 240, 0.045, 0.05, "triangle"); },
+      detent: function () { tone(960, 420, 0.028, 0.04, "sine"); },
+      droplet: function () { tone(310, 740, 0.11, 0.055, "sine"); },
+      stamp: function () { tone(165, 58, 0.14, 0.09, "triangle"); noise(0.05, 900, 1.4, 0.03); },
+      paper: function () { noise(0.085, 2200, 1.1, 0.045); }
+    };
+  })();
+
   function initPigmentMixer(mount, opts) {
     if (!mount) return null;
     opts = opts || {};
+    var storageKey = opts.storageKey || ("dv-pigment-mixer:" + (typeof location !== "undefined" ? location.pathname : "default"));
     var themes = Array.isArray(opts.themes) && opts.themes.length ? opts.themes : [
       { id: "gouache", name: "夕阳海岸", shortName: "夕阳", sub: "Gouache · 空色与珊瑚", color: "#4996CA", secondary: "#FEA182" },
       { id: "matcha",  name: "抹茶春山", shortName: "抹茶", sub: "Botanical · 青岚与嫩芽", color: "#5F8D6B", secondary: "#D8DF2F" },
       { id: "lily",    name: "莫奈睡莲", shortName: "睡莲", sub: "Impression · 紫藤与湖蓝", color: "#8B6DB5", secondary: "#7B97AD" },
       { id: "berry",   name: "暮色莓果", shortName: "莓果", sub: "Atelier · 玫瑰与暖金", color: "#C85A6E", secondary: "#F5D491" }
     ];
+
+    var savedPresets = [];
+    var persistedState = null;
+    function loadPersisted() {
+      try {
+        var raw = localStorage.getItem(storageKey);
+        if (!raw) return;
+        var data = JSON.parse(raw);
+        if (data && Array.isArray(data.presets)) savedPresets = data.presets.slice(0, 8);
+        if (data && data.lastState) persistedState = data.lastState;
+      } catch (_) {}
+    }
+    function savePersisted() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({
+          presets: savedPresets,
+          lastState: {
+            activeId: state.activeId,
+            mixWithId: state.mixWithId,
+            isMixed: state.isMixed,
+            c1: state.c1,
+            c2: state.c2,
+            blended: state.blended,
+            mixCount: state.mixCount,
+            customPresetId: state.customPresetId || null
+          }
+        }));
+      } catch (_) {}
+    }
+    loadPersisted();
 
     var state = {
       activeId: opts.activeId || themes[0].id,
@@ -2202,12 +2306,16 @@
       c2: themes[0].secondary || themes[0].color,
       blended: themes[0].color,
       swirlAngle: 0.4,
-      mixCount: 0
+      mixCount: 0,
+      customPresetId: null
     };
 
     function findTheme(id) {
       for (var i = 0; i < themes.length; i++) {
         if (themes[i].id === id) return themes[i];
+      }
+      for (var j = 0; j < savedPresets.length; j++) {
+        if (savedPresets[j].id === id) return savedPresets[j];
       }
       return themes[0];
     }
@@ -2226,7 +2334,7 @@
     trigger.className = "dv-mixer-trigger";
     trigger.setAttribute("aria-expanded", "false");
     trigger.setAttribute("aria-haspopup", "true");
-    trigger.title = opts.triggerTitle || "切换主题或混搭新配色";
+    trigger.title = opts.triggerTitle || "点击选色 · 长按随机混搭 · 悬停滚轮切色";
     trigger.innerHTML =
       '<span class="dv-mixer-orb-wrap">' +
         '<canvas class="dv-mixer-canvas" width="44" height="44" aria-hidden="true"></canvas>' +
@@ -2255,6 +2363,7 @@
           '<span class="dv-mixer-recipe-name" data-recipe-name></span>' +
         '</div>' +
         '<div class="dv-mixer-recipe-btns">' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-save title="存为自定义混色预设（刷新不丢）">★ 存</button>' +
           '<button type="button" class="dv-mixer-mini-btn" data-mixer-copy title="复制混色 CSS 变量">复制</button>' +
           '<button type="button" class="dv-mixer-mini-btn" data-mixer-reset title="还原为单色主题">↺</button>' +
         '</div>' +
@@ -2269,6 +2378,7 @@
     var dotAEl = popover.querySelector("[data-dot-a]");
     var dotBEl = popover.querySelector("[data-dot-b]");
     var randomBtn = popover.querySelector("[data-mixer-random]");
+    var saveBtn = popover.querySelector("[data-mixer-save]");
     var copyBtn = popover.querySelector("[data-mixer-copy]");
     var resetBtn = popover.querySelector("[data-mixer-reset]");
 
@@ -2431,18 +2541,28 @@
       });
     }
 
+    function currentLabel() {
+      var baseT = findTheme(state.activeId);
+      if (state.customPresetId) {
+        var cp = findTheme(state.customPresetId);
+        if (cp && cp.isCustom) return cp.shortName || cp.name;
+      }
+      var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
+      return state.isMixed && mixT
+        ? (baseT.shortName || baseT.name) + " × " + (mixT.shortName || mixT.name)
+        : (baseT.shortName || baseT.name);
+    }
+
     function emitApply(silent) {
       var baseT = findTheme(state.activeId);
       var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
       var tokens = buildPaletteTokens(state.c1, state.c2, state.blended);
-      var label = state.isMixed && mixT
-        ? (baseT.shortName || baseT.name) + " × " + (mixT.shortName || mixT.name)
-        : (baseT.shortName || baseT.name);
+      var label = currentLabel();
 
       setAnimatedText(labelEl, label, !silent);
       trigger.classList.toggle("is-mixed", state.isMixed);
 
-      if (state.isMixed && mixT) {
+      if (state.isMixed && (mixT || state.customPresetId)) {
         recipeEl.classList.add("is-visible");
         setAnimatedText(recipeNameEl, label + (state.mixCount > 1 ? " (" + (state.mixCount + 1) + "色)" : ""), !silent);
         dotAEl.style.background = state.c1;
@@ -2450,6 +2570,8 @@
       } else {
         recipeEl.classList.remove("is-visible");
       }
+
+      savePersisted();
 
       if (!silent && typeof opts.onApply === "function") {
         opts.onApply({
@@ -2465,45 +2587,97 @@
       }
     }
 
+    function applyCustomPreset(preset, silent) {
+      cancelAnimationFrame(swirlRaf);
+      state.activeId = preset.baseId || themes[0].id;
+      state.mixWithId = preset.mixWithId || null;
+      state.customPresetId = preset.id;
+      state.isMixed = true;
+      state.mixCount = preset.mixCount || 1;
+      state.c1 = preset.c1 || preset.color;
+      state.c2 = preset.secondary || preset.color;
+      state.blended = preset.color;
+      drawOrb(state.c1, state.c2, state.blended, 2.2, 1, true);
+      if (!silent && !isMotionMuted()) {
+        orbSpring.impulse([2.6, -2.4, -36]);
+        orbSpring.set([1, 1, 0]);
+        foley.droplet();
+      }
+      renderList();
+      emitApply(!!silent);
+    }
+
+    function renderRow(t, idx, isCustom) {
+      var isAct = isCustom
+        ? (state.customPresetId === t.id && state.isMixed)
+        : (t.id === state.activeId && !state.isMixed);
+      var row = document.createElement("div");
+      row.className = "dv-mixer-row" + (isAct ? " is-active" : "");
+      row.style.setProperty("--row-delay", (idx * 28) + "ms");
+
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "dv-mixer-pick";
+      pick.innerHTML =
+        '<span class="dv-mixer-swatch" style="background:radial-gradient(circle at 32% 30%, ' + t.color + ' 62%, ' + (t.secondary || t.color) + ' 100%)"></span>' +
+        '<span class="dv-mixer-row-text">' +
+          '<span class="dv-mixer-row-name">' + t.name + '</span>' +
+          (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub + '</span>' : '') +
+        '</span>';
+      pick.addEventListener("click", function () {
+        if (isCustom) applyCustomPreset(t, false);
+        else setTheme(t.id, false);
+        setOpen(false);
+      });
+
+      var blendBtn = document.createElement("button");
+      blendBtn.type = "button";
+      blendBtn.className = "dv-mixer-blend-btn";
+      blendBtn.innerHTML = '<span class="dv-mixer-plus">+</span><span>混</span>';
+      blendBtn.title = "将「" + t.name + "」向上飞入并搅拌混色";
+      blendBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var swatchRect = pick.querySelector(".dv-mixer-swatch").getBoundingClientRect();
+        mixWith(t.id, {
+          x: swatchRect.left + swatchRect.width / 2,
+          y: swatchRect.top + swatchRect.height / 2
+        });
+      });
+
+      row.appendChild(pick);
+      row.appendChild(blendBtn);
+      if (isCustom) {
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "dv-mixer-del-btn";
+        delBtn.title = "删除该自定义预设";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          savedPresets = savedPresets.filter(function (p) { return p.id !== t.id; });
+          if (state.customPresetId === t.id) state.customPresetId = null;
+          savePersisted();
+          renderList();
+        });
+        row.appendChild(delBtn);
+      }
+      return row;
+    }
+
     function renderList() {
       listEl.innerHTML = "";
       themes.forEach(function (t, idx) {
-        var row = document.createElement("div");
-        row.className = "dv-mixer-row" + (t.id === state.activeId && !state.isMixed ? " is-active" : "");
-        row.style.setProperty("--row-delay", (idx * 28) + "ms");
-
-        var pick = document.createElement("button");
-        pick.type = "button";
-        pick.className = "dv-mixer-pick";
-        pick.innerHTML =
-          '<span class="dv-mixer-swatch" style="background:radial-gradient(circle at 32% 30%, ' + t.color + ' 68%, ' + (t.secondary || t.color) + ' 100%)"></span>' +
-          '<span class="dv-mixer-row-text">' +
-            '<span class="dv-mixer-row-name">' + t.name + '</span>' +
-            (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub + '</span>' : '') +
-          '</span>';
-        pick.addEventListener("click", function () {
-          setTheme(t.id, false);
-          setOpen(false);
-        });
-
-        var blendBtn = document.createElement("button");
-        blendBtn.type = "button";
-        blendBtn.className = "dv-mixer-blend-btn";
-        blendBtn.innerHTML = '<span class="dv-mixer-plus">+</span><span>混</span>';
-        blendBtn.title = "将「" + t.name + "」向上飞入并搅拌混色";
-        blendBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          var swatchRect = pick.querySelector(".dv-mixer-swatch").getBoundingClientRect();
-          mixWith(t.id, {
-            x: swatchRect.left + swatchRect.width / 2,
-            y: swatchRect.top + swatchRect.height / 2
-          });
-        });
-
-        row.appendChild(pick);
-        row.appendChild(blendBtn);
-        listEl.appendChild(row);
+        listEl.appendChild(renderRow(t, idx, false));
       });
+      if (savedPresets.length) {
+        var sec = document.createElement("div");
+        sec.className = "dv-mixer-section-label";
+        sec.innerHTML = '<span>★ 已存混色预设</span><span>' + savedPresets.length + '/8</span>';
+        listEl.appendChild(sec);
+        savedPresets.forEach(function (p, idx) {
+          listEl.appendChild(renderRow(p, themes.length + idx, true));
+        });
+      }
     }
 
     function spawnDroplets(cx, cy, colorA, colorB) {
@@ -2706,8 +2880,13 @@
     function setTheme(id, silent) {
       cancelAnimationFrame(swirlRaf);
       var t = findTheme(id);
+      if (t && t.isCustom) {
+        applyCustomPreset(t, silent);
+        return;
+      }
       state.activeId = t.id;
       state.mixWithId = null;
+      state.customPresetId = null;
       state.isMixed = false;
       state.mixCount = 0;
       state.c1 = t.color;
@@ -2718,6 +2897,7 @@
       if (!silent && !isMotionMuted()) {
         orbSpring.impulse([2.6, -2.4, -36]);
         orbSpring.set([1, 1, 0]);
+        foley.detent();
       }
       renderList();
       emitApply(!!silent);
@@ -2734,6 +2914,7 @@
       var newBlended = blendPigmentHex(prevColor, incomingColor, 0.5);
 
       state.mixWithId = target.id;
+      state.customPresetId = null;
       state.isMixed = true;
       state.mixCount += 1;
       state.c1 = prevColor;
@@ -2744,15 +2925,86 @@
       renderList();
 
       launchFlyOrb(fromPt, incomingColor, function () {
+        foley.droplet();
         runSwirlAnimation(prevColor, incomingColor, newBlended);
       });
     }
 
-    /* Events */
+    function triggerRandomMix(fromPt) {
+      var candidates = themes.filter(function (t) { return t.id !== state.activeId && t.id !== state.mixWithId; });
+      var pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : themes[0];
+      mixWith(pick.id, fromPt);
+    }
+
+    /* Events: Tap to toggle popover, Long-press (>=450ms) to random-mix */
+    var holdTimer = 0;
+    var holdFired = false;
+    var holdStartX = 0, holdStartY = 0;
+
+    function cancelTriggerHold() {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = 0;
+      }
+      trigger.classList.remove("is-charging");
+    }
+
+    trigger.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      holdFired = false;
+      holdStartX = e.clientX;
+      holdStartY = e.clientY;
+      cancelTriggerHold();
+      holdTimer = setTimeout(function () {
+        trigger.classList.add("is-charging");
+        holdTimer = setTimeout(function () {
+          holdFired = true;
+          cancelTriggerHold();
+          foley.stamp();
+          var r = trigger.getBoundingClientRect();
+          triggerRandomMix({ x: r.left + r.width / 2, y: r.bottom + 72 });
+        }, 300);
+      }, 150);
+    });
+
+    trigger.addEventListener("pointermove", function (e) {
+      if (!holdTimer) return;
+      if (Math.hypot(e.clientX - holdStartX, e.clientY - holdStartY) > 10) {
+        cancelTriggerHold();
+      }
+    });
+
+    trigger.addEventListener("pointerup", cancelTriggerHold);
+    trigger.addEventListener("pointercancel", cancelTriggerHold);
+    trigger.addEventListener("pointerleave", cancelTriggerHold);
+
     trigger.addEventListener("click", function (e) {
       e.stopPropagation();
+      if (holdFired) {
+        holdFired = false;
+        return;
+      }
       setOpen(!isOpen);
     });
+
+    /* Hover wheel dial to step through themes like a camera mode wheel */
+    var lastWheelAt = 0;
+    trigger.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      var now = performance.now();
+      if (now - lastWheelAt < 180) return;
+      lastWheelAt = now;
+      var all = themes.concat(savedPresets);
+      if (all.length < 2) return;
+      var curId = state.customPresetId || state.activeId;
+      var idx = 0;
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === curId) { idx = i; break; }
+      }
+      var dir = e.deltaY > 0 ? 1 : -1;
+      var next = all[(idx + dir + all.length) % all.length];
+      setTheme(next.id, false);
+    }, { passive: false });
 
     document.addEventListener("click", function (e) {
       if (isOpen && !popover.contains(e.target) && !trigger.contains(e.target)) {
@@ -2771,10 +3023,47 @@
     if (randomBtn) {
       randomBtn.addEventListener("click", function (e) {
         e.stopPropagation();
-        var candidates = themes.filter(function (t) { return t.id !== state.activeId && t.id !== state.mixWithId; });
-        var pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : themes[0];
         var r = randomBtn.getBoundingClientRect();
-        mixWith(pick.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        triggerRandomMix({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      });
+    }
+
+    if (saveBtn) {
+      saveBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!state.isMixed) return;
+        var label = currentLabel();
+        var existing = null;
+        for (var i = 0; i < savedPresets.length; i++) {
+          if (savedPresets[i].color === state.blended && savedPresets[i].secondary === state.c2) {
+            existing = savedPresets[i];
+            break;
+          }
+        }
+        if (!existing) {
+          var preset = {
+            id: "mix-" + Date.now().toString(36),
+            isCustom: true,
+            baseId: state.activeId,
+            mixWithId: state.mixWithId,
+            name: label,
+            shortName: label,
+            sub: "自定义混色 · " + state.blended.toUpperCase(),
+            color: state.blended,
+            c1: state.c1,
+            secondary: state.c2,
+            mixCount: state.mixCount
+          };
+          savedPresets.unshift(preset);
+          if (savedPresets.length > 8) savedPresets.length = 8;
+          state.customPresetId = preset.id;
+          savePersisted();
+          renderList();
+        }
+        foley.stamp();
+        var old = saveBtn.textContent;
+        saveBtn.textContent = "已存 ★";
+        setTimeout(function () { saveBtn.textContent = old; }, 1400);
       });
     }
 
@@ -2793,28 +3082,424 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(css).catch(function () {});
         }
+        foley.tap();
         var old = copyBtn.textContent;
         copyBtn.textContent = "已复制 ✓";
         setTimeout(function () { copyBtn.textContent = old; }, 1400);
       });
     }
 
-    /* Initial paint */
-    setTheme(state.activeId, true);
+    /* Initial paint — restore persisted mixed/theme state if available */
+    if (persistedState && persistedState.isMixed && persistedState.blended) {
+      state.activeId = persistedState.activeId || state.activeId;
+      state.mixWithId = persistedState.mixWithId || null;
+      state.customPresetId = persistedState.customPresetId || null;
+      state.isMixed = true;
+      state.mixCount = persistedState.mixCount || 1;
+      state.c1 = persistedState.c1 || state.c1;
+      state.c2 = persistedState.c2 || state.c2;
+      state.blended = persistedState.blended;
+      drawOrb(state.c1, state.c2, state.blended, 2.2, 1, true);
+      renderList();
+      emitApply(false);
+    } else if (persistedState && persistedState.activeId && findTheme(persistedState.activeId).id === persistedState.activeId) {
+      setTheme(persistedState.activeId, false);
+    } else {
+      setTheme(state.activeId, true);
+    }
 
     return {
       setTheme: setTheme,
       mixWith: mixWith,
       reset: function () { setTheme(state.activeId, false); },
       setOpen: setOpen,
-      getState: function () { return Object.assign({}, state); }
+      getState: function () { return Object.assign({}, state); },
+      getPresets: function () { return savedPresets.slice(); }
     };
+  }
+
+  /* ==========================================================================
+     27. Phase 4A Engineering Micro-Interaction Primitives
+     ========================================================================== */
+  var _wiredHold = new WeakMap();
+  var _wiredRipple = new WeakMap();
+  var _wiredFold = new WeakMap();
+  var _wiredMorph = new WeakMap();
+
+  function spawnInkRipple(el, clientX, clientY) {
+    if (!el || isMotionMuted()) return;
+    var rect = el.getBoundingClientRect();
+    var x = typeof clientX === "number" ? clientX - rect.left : rect.width / 2;
+    var y = typeof clientY === "number" ? clientY - rect.top : rect.height / 2;
+    var dia = Math.max(rect.width, rect.height) * 2.2;
+    var span = document.createElement("span");
+    span.className = "dv-ink-ripple";
+    span.style.width = dia.toFixed(0) + "px";
+    span.style.height = dia.toFixed(0) + "px";
+    span.style.left = x.toFixed(1) + "px";
+    span.style.top = y.toFixed(1) + "px";
+    el.appendChild(span);
+    setTimeout(function () { if (span.parentNode) span.remove(); }, 560);
+  }
+
+  function bindInkRipple(root) {
+    var scope = root || document;
+    var list = scope.matches && scope.matches("[data-dv-ripple]")
+      ? [scope]
+      : Array.prototype.slice.call(scope.querySelectorAll("[data-dv-ripple]"));
+    list.forEach(function (el) {
+      if (_wiredRipple.has(el)) return;
+      el.classList.add("dv-ripple-host");
+      function onDown(e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        spawnInkRipple(el, e.clientX, e.clientY);
+      }
+      el.addEventListener("pointerdown", onDown);
+      _wiredRipple.set(el, {
+        destroy: function () { el.removeEventListener("pointerdown", onDown); _wiredRipple.delete(el); }
+      });
+    });
+  }
+
+  /* Multi-stage Press Duration Engine (Tap 0~160ms | Charge 160~holdMs | Hold >= holdMs) */
+  function initHoldAction(el, opts) {
+    if (!el) return null;
+    if (_wiredHold.has(el)) return _wiredHold.get(el);
+    opts = opts || {};
+    var holdMs = Number(opts.holdMs || el.getAttribute("data-dv-hold")) || 650;
+    var tapThreshold = Number(opts.tapMs) || 160;
+
+    el.classList.add("dv-hold-action");
+    var svgNS = "http://www.w3.org/2000/svg";
+    var ring = document.createElementNS(svgNS, "svg");
+    ring.setAttribute("class", "dv-hold-ring");
+    ring.setAttribute("aria-hidden", "true");
+    var rectEl = document.createElementNS(svgNS, "rect");
+    ring.appendChild(rectEl);
+    el.appendChild(ring);
+
+    var perimeter = 200;
+    function syncRingGeometry() {
+      var w = el.offsetWidth + 6;
+      var h = el.offsetHeight + 6;
+      var cs = getComputedStyle(el);
+      var r = Math.min(h / 2, (parseFloat(cs.borderTopLeftRadius) || 10) + 2);
+      ring.setAttribute("viewBox", "0 0 " + w + " " + h);
+      rectEl.setAttribute("x", "1.5");
+      rectEl.setAttribute("y", "1.5");
+      rectEl.setAttribute("width", String(Math.max(4, w - 3)));
+      rectEl.setAttribute("height", String(Math.max(4, h - 3)));
+      rectEl.setAttribute("rx", String(r));
+      rectEl.setAttribute("ry", String(r));
+      perimeter = 2 * ((w - 3) + (h - 3) - 2 * r) + 2 * Math.PI * r;
+      rectEl.style.strokeDasharray = perimeter.toFixed(1);
+      rectEl.style.strokeDashoffset = perimeter.toFixed(1);
+    }
+
+    var active = false;
+    var fired = false;
+    var t0 = 0;
+    var startX = 0, startY = 0;
+    var rafId = 0;
+    var pointerId = null;
+
+    function setStage(stage, progress) {
+      el.setAttribute("data-hold-stage", stage);
+      if (typeof opts.onProgress === "function") opts.onProgress(progress, stage);
+    }
+
+    function resetHold() {
+      cancelAnimationFrame(rafId);
+      active = false;
+      pointerId = null;
+      el.removeAttribute("data-pressing");
+      setStage("idle", 0);
+      rectEl.style.strokeDashoffset = perimeter.toFixed(1);
+    }
+
+    function tick(now) {
+      if (!active) return;
+      var elapsed = now - t0;
+      if (elapsed >= holdMs) {
+        fired = true;
+        active = false;
+        el.removeAttribute("data-pressing");
+        rectEl.style.strokeDashoffset = "0";
+        setStage("triggered", 1);
+        foley.stamp();
+        if (typeof opts.onHold === "function") opts.onHold({ target: el });
+        el.dispatchEvent(new CustomEvent("dv:hold", { bubbles: true }));
+        setTimeout(function () {
+          if (!active) resetHold();
+        }, 420);
+        return;
+      }
+      if (elapsed >= tapThreshold) {
+        var frac = Math.min(1, (elapsed - tapThreshold) / Math.max(1, holdMs - tapThreshold));
+        setStage("charging", frac);
+        rectEl.style.strokeDashoffset = (perimeter * (1 - frac)).toFixed(1);
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startPress(x, y, pid) {
+      syncRingGeometry();
+      active = true;
+      fired = false;
+      startX = x;
+      startY = y;
+      pointerId = pid;
+      t0 = performance.now();
+      el.setAttribute("data-pressing", "true");
+      spawnInkRipple(el, x, y);
+
+      if (isMotionMuted()) {
+        /* Reduced-motion / off: keep functional timing without rAF frames */
+        setStage("charging", 0.5);
+        rafId = setTimeout(function () {
+          if (!active) return;
+          fired = true;
+          active = false;
+          el.removeAttribute("data-pressing");
+          setStage("triggered", 1);
+          if (typeof opts.onHold === "function") opts.onHold({ target: el });
+          el.dispatchEvent(new CustomEvent("dv:hold", { bubbles: true }));
+          setTimeout(resetHold, 220);
+        }, holdMs);
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function finishPress(allowTap) {
+      if (!active) return;
+      var elapsed = performance.now() - t0;
+      if (isMotionMuted()) clearTimeout(rafId);
+      resetHold();
+      if (allowTap && !fired && elapsed < holdMs) {
+        foley.tap();
+        if (typeof opts.onTap === "function") opts.onTap({ target: el });
+        el.dispatchEvent(new CustomEvent("dv:tap", { bubbles: true }));
+      }
+    }
+
+    function onPointerDown(e) {
+      if (e.button !== 0 || el.disabled) return;
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      startPress(e.clientX, e.clientY, e.pointerId);
+    }
+    function onPointerMove(e) {
+      if (!active || (pointerId !== null && e.pointerId !== pointerId)) return;
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) {
+        finishPress(false);
+      }
+    }
+    function onPointerUp(e) {
+      if (pointerId !== null && e.pointerId !== pointerId) return;
+      finishPress(true);
+    }
+    function onPointerCancel() { finishPress(false); }
+    function onKeyDown(e) {
+      if ((e.key === " " || e.key === "Enter") && !e.repeat && !active && !el.disabled) {
+        e.preventDefault();
+        var r = el.getBoundingClientRect();
+        startPress(r.left + r.width / 2, r.top + r.height / 2, null);
+      }
+    }
+    function onKeyUp(e) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        finishPress(true);
+      }
+    }
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerCancel);
+    el.addEventListener("keydown", onKeyDown);
+    el.addEventListener("keyup", onKeyUp);
+
+    var api = {
+      reset: resetHold,
+      destroy: function () {
+        resetHold();
+        el.removeEventListener("pointerdown", onPointerDown);
+        el.removeEventListener("pointermove", onPointerMove);
+        el.removeEventListener("pointerup", onPointerUp);
+        el.removeEventListener("pointercancel", onPointerCancel);
+        el.removeEventListener("keydown", onKeyDown);
+        el.removeEventListener("keyup", onKeyUp);
+        if (ring.parentNode) ring.remove();
+        _wiredHold.delete(el);
+      }
+    };
+    _wiredHold.set(el, api);
+    return api;
+  }
+
+  /* Paper Corner Fold Border Morph */
+  function initCornerFold(el, opts) {
+    if (!el) return null;
+    if (_wiredFold.has(el)) return _wiredFold.get(el);
+    opts = opts || {};
+    el.classList.add("dv-corner-fold");
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dv-corner-fold-btn";
+    btn.setAttribute("aria-label", opts.ariaLabel || "折起或展开卡片纸角");
+    btn.innerHTML = '<span class="dv-corner-fold-under"></span><span class="dv-corner-fold-flap"></span>';
+    el.appendChild(btn);
+
+    var folded = el.getAttribute("data-folded") === "true" || !!opts.folded;
+    function setFolded(next, silent) {
+      folded = !!next;
+      el.setAttribute("data-folded", folded ? "true" : "false");
+      btn.setAttribute("aria-pressed", folded ? "true" : "false");
+      if (!silent) {
+        foley.paper();
+        if (typeof opts.onChange === "function") opts.onChange(folded);
+        el.dispatchEvent(new CustomEvent("dv:fold", { bubbles: true, detail: { folded: folded } }));
+      }
+    }
+    setFolded(folded, true);
+
+    function onClick(e) {
+      e.stopPropagation();
+      setFolded(!folded, false);
+    }
+    btn.addEventListener("click", onClick);
+
+    var api = {
+      setFolded: function (v) { setFolded(v, false); },
+      isFolded: function () { return folded; },
+      destroy: function () {
+        btn.removeEventListener("click", onClick);
+        if (btn.parentNode) btn.remove();
+        _wiredFold.delete(el);
+      }
+    };
+    _wiredFold.set(el, api);
+    return api;
+  }
+
+  /* 4 Continuous Morph SVG Icons (menu | lock | bookmark | plane) */
+  var MORPH_SVGS = {
+    menu:
+      '<svg class="dv-morph-svg dv-morph-svg--menu" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<line class="m-top" x1="4" y1="7" x2="20" y2="7"/>' +
+        '<line class="m-mid" x1="4" y1="12" x2="20" y2="12"/>' +
+        '<line class="m-bot" x1="4" y1="17" x2="20" y2="17"/>' +
+      '</svg>',
+    lock:
+      '<svg class="dv-morph-svg dv-morph-svg--lock" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path class="l-shackle" d="M8 10V7.5a4 4 0 0 1 8 0V10"/>' +
+        '<rect class="l-body" x="5.5" y="10" width="13" height="10" rx="2.5"/>' +
+        '<circle cx="12" cy="15" r="1.2" fill="currentColor" stroke="none"/>' +
+      '</svg>',
+    bookmark:
+      '<svg class="dv-morph-svg dv-morph-svg--bookmark" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<path class="bm-ribbon" d="M6.5 4.5h11a1 1 0 0 1 1 1v14.8l-6.5-4.1-6.5 4.1V5.5a1 1 0 0 1 1-1z"/>' +
+      '</svg>',
+    plane:
+      '<svg class="dv-morph-svg dv-morph-svg--plane" viewBox="0 0 24 24" aria-hidden="true">' +
+        '<g class="p-craft">' +
+          '<path d="M21 3 10.5 13.5"/>' +
+          '<path d="M21 3 14.5 21 10.5 13.5 3 9.5 21 3z"/>' +
+        '</g>' +
+      '</svg>'
+  };
+
+  function initMorphIcon(el, opts) {
+    if (!el) return null;
+    if (_wiredMorph.has(el)) return _wiredMorph.get(el);
+    opts = opts || {};
+    var kind = opts.kind || el.getAttribute("data-dv-morph-icon") || "menu";
+    if (!MORPH_SVGS[kind]) kind = "menu";
+
+    el.classList.add("dv-morph-btn");
+    var slot = el.querySelector("[data-morph-slot]");
+    if (slot) {
+      slot.innerHTML = MORPH_SVGS[kind];
+    } else if (!el.querySelector(".dv-morph-svg")) {
+      el.insertAdjacentHTML("afterbegin", MORPH_SVGS[kind]);
+    }
+
+    var cycles = {
+      menu: ["menu", "back", "close"],
+      lock: ["unlocked", "locked"],
+      bookmark: ["idle", "saved"],
+      plane: ["idle", "flying"]
+    };
+    var seq = cycles[kind];
+    var cur = el.getAttribute("data-morph-state") || seq[0];
+    el.setAttribute("data-morph-state", cur);
+
+    function setState(next, silent) {
+      cur = next;
+      el.setAttribute("data-morph-state", cur);
+      if (!silent) {
+        if (kind === "lock") foley.detent();
+        else if (kind === "bookmark") foley.droplet();
+        else if (kind === "plane") foley.paper();
+        else foley.tap();
+        if (typeof opts.onChange === "function") opts.onChange(cur);
+        el.dispatchEvent(new CustomEvent("dv:morph", { bubbles: true, detail: { kind: kind, state: cur } }));
+      }
+      if (kind === "plane" && cur === "flying") {
+        setTimeout(function () {
+          cur = "idle";
+          el.setAttribute("data-morph-state", "idle");
+        }, isMotionMuted() ? 60 : 700);
+      }
+    }
+
+    function onClick() {
+      if (opts.autoCycle === false) return;
+      if (kind === "plane") {
+        if (cur === "flying") return;
+        setState("flying", false);
+        return;
+      }
+      var idx = seq.indexOf(cur);
+      setState(seq[(idx + 1) % seq.length], false);
+    }
+    el.addEventListener("click", onClick);
+
+    var api = {
+      setState: function (s) { setState(s, false); },
+      getState: function () { return cur; },
+      destroy: function () {
+        el.removeEventListener("click", onClick);
+        _wiredMorph.delete(el);
+      }
+    };
+    _wiredMorph.set(el, api);
+    return api;
+  }
+
+  function autoWire(root) {
+    var scope = root || document;
+    bindInkRipple(scope);
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-hold]")).forEach(function (el) {
+      initHoldAction(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll('[data-dv-border="corner-fold"]')).forEach(function (el) {
+      initCornerFold(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-morph-icon]")).forEach(function (el) {
+      initMorphIcon(el);
+    });
   }
 
   global.DVMicroControls = {
     isMotionMuted: isMotionMuted,
     setFeel: setFeel,
     createSpring: createSpring,
+    foley: foley,
     bindElasticButtons: bindElasticButtons,
     runRefreshFlywheel: runRefreshFlywheel,
     triggerCopyConfirm: triggerCopyConfirm,
@@ -2837,6 +3522,11 @@
     initRubberSlider: initRubberSlider,
     initTagInput: initTagInput,
     initAccordion: initAccordion,
-    initPigmentMixer: initPigmentMixer
+    initPigmentMixer: initPigmentMixer,
+    bindInkRipple: bindInkRipple,
+    initHoldAction: initHoldAction,
+    initCornerFold: initCornerFold,
+    initMorphIcon: initMorphIcon,
+    autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);
