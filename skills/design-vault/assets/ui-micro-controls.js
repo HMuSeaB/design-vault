@@ -2784,7 +2784,7 @@
       wave.style.top = cy.toFixed(1) + "px";
       wave.style.width = dia.toFixed(0) + "px";
       wave.style.height = dia.toFixed(0) + "px";
-      wave.style.background = "radial-gradient(circle, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.16) 0%, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.06) 52%, transparent 72%)";
+      wave.style.background = "radial-gradient(circle, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.26) 0%, rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.11) 52%, transparent 72%)";
       document.body.appendChild(wave);
 
       var t0 = performance.now();
