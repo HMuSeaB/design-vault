@@ -91,12 +91,16 @@
     var mixerHost = document.createElement("div");
     anchor.appendChild(mixerHost);
 
+    var bpBase = opts.basePath || "./";
+    var ctrlHref = opts.controlsHref || "../controls.html";
+    var matHref = opts.materialsHref || "../demo/material-surfaces.html";
     var linksHtml =
       '<div class="dv-bp-links" style="padding-top:0;border-top:0">' +
         BLUEPRINTS.map(function (b) {
-          return '<a class="dv-bp-link' + (b.id === currentBp ? ' is-current' : '') + '" href="' + b.href + '">' + b.label + '</a>';
+          return '<a class="dv-bp-link' + (b.id === currentBp ? ' is-current' : '') + '" href="' + bpBase + b.href.replace(/^\.\//, "") + '">' + b.label + '</a>';
         }).join("") +
-        '<a class="dv-bp-link" href="../controls.html">控件库 ↗</a>' +
+        '<a class="dv-bp-link' + (currentBp === "materials" ? ' is-current' : '') + '" href="' + matHref + '">物理材质室 ↗</a>' +
+        '<a class="dv-bp-link" href="' + ctrlHref + '">控件库 ↗</a>' +
       '</div>';
 
     var mixerApi = null;

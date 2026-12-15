@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="gouache" data-theme="light" data-feel="bouncy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hero 物理材质表面实验室 | Design Vault</title>
+  <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--dv-bg);
+      color: var(--dv-fg);
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Noto Sans SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .lab-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--dv-surface);
+      border-bottom: 1px solid var(--dv-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .lab-bar-in {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lab-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dv-fg);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .lab-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--dv-accent);
+      box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+    }
+    .lab-nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lab-link {
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .lab-link:hover {
+      color: var(--dv-fg);
+      background: var(--dv-surface-hover);
+      border-color: var(--dv-border);
+    }
+
+    .lab-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 88px;
+    }
+    .lab-hero {
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .lab-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--dv-accent-ink, var(--dv-accent));
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--dv-accent-subtle);
+      border: 1px solid var(--dv-accent-border);
+      margin-bottom: 10px;
+    }
+    .lab-title {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3.2vw, 34px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .lab-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--dv-fg-muted);
+      max-width: 640px;
+      line-height: 1.65;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .lab-grid { grid-template-columns: 1fr; }
+    }
+
+    .mat-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--dv-radius-card, 18px);
+      background: var(--dv-surface);
+      border: 1px solid var(--dv-border);
+      overflow: hidden;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+    }
+    .mat-head {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mat-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .mat-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--dv-fg-muted);
+      line-height: 1.5;
+    }
+    .mat-badge {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--dv-accent-subtle);
+      color: var(--dv-accent-ink, var(--dv-accent));
+      border: 1px solid var(--dv-accent-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mat-stage {
+      position: relative;
+      margin: 0 16px;
+      height: 270px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-bg);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .mat-foot {
+      padding: 12px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mat-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .mat-note {
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+    }
+
+    /* 1. Fogged Glass Wipe underneath vivid poster */
+    .fog-under {
+      position: absolute;
+      inset: 0;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 20% 25%, #4996CA 0%, transparent 55%),
+        radial-gradient(circle at 82% 72%, #FEA182 0%, transparent 58%),
+        radial-gradient(circle at 52% 46%, #F5D491 0%, transparent 62%),
+        linear-gradient(135deg, #1d3557 0%, #2a4b6a 48%, #c96c5a 100%);
+      color: #fff;
+    }
+    .fog-under-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(6px);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .fog-under h3 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      line-height: 1.2;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+    }
+    .fog-under p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+    .fog-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* 2. Watercolor Bleed on Wet Xuan Paper */
+    .wc-stage {
+      background:
+        radial-gradient(circle at 30% 30%, rgba(245, 236, 218, 0.7), rgba(252, 248, 240, 0.96));
+    }
+    [data-theme="dark"] .wc-stage {
+      background: radial-gradient(circle at 30% 30%, #2b2926, #1f1e1b);
+    }
+    .wc-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+    .wc-hint {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 13px;
+      color: var(--dv-fg-muted);
+      pointer-events: none;
+      opacity: 0.75;
+      transition: opacity 280ms ease;
+    }
+    .wc-hint.is-hidden { opacity: 0; }
+    .wc-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 150ms cubic-bezier(0.22, 1.35, 0.36, 1), border-color 140ms ease;
+    }
+    .wc-dot:hover { transform: scale(1.16); }
+    .wc-dot.is-active { border-color: var(--dv-fg); transform: scale(1.12); }
+
+    /* 3. Perforated Ticket Tear */
+    .ticket-stage {
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 0%, var(--dv-accent-subtle), transparent 72%),
+        var(--dv-bg);
+    }
+    .ticket-assembly {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      width: min(390px, 100%);
+      height: 148px;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.12));
+    }
+    .ticket-body {
+      flex: 1;
+      padding: 16px 18px;
+      background: var(--dv-surface);
+      border: 1px solid var(--dv-border);
+      border-right: 0;
+      border-radius: 14px 0 0 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .ticket-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--dv-accent-ink, var(--dv-accent));
+      text-transform: uppercase;
+    }
+    .ticket-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+    .ticket-meta {
+      font-size: 11.5px;
+      color: var(--dv-fg-muted);
+    }
+    .ticket-secret {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--dv-accent);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+    .ticket-assembly.is-torn .ticket-secret {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .ticket-perf {
+      width: 2px;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 4px,
+        var(--dv-border) 4px,
+        var(--dv-border) 9px
+      );
+      position: relative;
+      z-index: 2;
+    }
+    .ticket-stub {
+      width: 116px;
+      padding: 14px 12px;
+      background: linear-gradient(155deg, var(--dv-accent) 0%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+      color: #fff;
+      border-radius: 0 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: grab;
+      transform-origin: top left;
+      will-change: transform, opacity;
+      text-align: center;
+    }
+    .ticket-stub:active { cursor: grabbing; }
+    .ticket-stub strong { font-size: 13px; letter-spacing: 0.04em; }
+    .ticket-stub span { font-size: 10.5px; opacity: 0.88; }
+
+    /* 4. Scratch-Off Metallic Foil */
+    .scratch-under {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+      background:
+        radial-gradient(circle at 30% 20%, var(--dv-accent-subtle), transparent 65%),
+        var(--dv-bg);
+    }
+    .scratch-prize-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--dv-accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .scratch-prize-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .scratch-prize-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px dashed var(--dv-accent-border);
+      background: var(--dv-surface);
+      color: var(--dv-accent-ink, var(--dv-fg));
+    }
+    .scratch-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      transition: opacity 420ms ease;
+    }
+    .scratch-canvas.is-cleared {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="lab-bar">
+    <div class="lab-bar-in">
+      <a class="lab-brand" href="../index.html">
+        <span class="lab-brand-dot" aria-hidden="true"></span>
+        <span>Design Vault · 物理材质实验室</span>
+      </a>
+      <div class="lab-nav-links">
+        <a class="lab-link" href="./gouache-dab.html">未干水粉刮涂</a>
+        <a class="lab-link" href="../controls.html">微交互控件库</a>
+        <a class="lab-link" href="../blueprints/blog-reader.html">博客蓝图</a>
+        <div id="bpSwitcherMount"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="lab-main">
+    <section class="lab-hero">
+      <div>
+        <div class="lab-kicker">Phase 4D · Hero Material Surfaces</div>
+        <h1 class="lab-title">封面级物理材质表面家族</h1>
+        <p class="lab-desc">
+          全部零外部依赖、纯 Canvas + 弹簧物理实现、静止自动休眠 0% CPU。与「未干水粉刮涂」共同组成 Design Vault 五大封面物理材质，可直接嵌入 Hero 封面、活动解锁页或互动卡片。
+        </p>
+      </div>
+    </section>
+
+    <section class="lab-grid">
+      <!-- 1. Fogged Glass Wipe -->
+      <article class="mat-card">
+        <div class="mat-head">
+          <div>
+            <h2 class="mat-title">01. 薄雾 / 冰霜玻璃擦拭</h2>
+            <p class="mat-sub">光标或手指划过雾面擦出透亮视野，停手后雾气会像冬日窗玻璃一样缓缓回凝。</p>
+          </div>
+          <span class="mat-badge">Fog Wipe</span>
+        </div>
+        <div class="mat-stage" id="fogStage">
+          <div class="fog-under">
+            <span class="fog-under-tag">ATELIER EDITION · 2026</span>
+            <div>
+              <h3>雨后窗玻璃</h3>
+              <p>每一次轻拭，都是给数字界面留住一点真实的温度。</p>
+            </div>
+          </div>
+          <canvas class="fog-canvas" id="fogCanvas"></canvas>
+        </div>
+        <div class="mat-foot">
+          <div class="mat-tools">
+            <button type="button" class="dv-btn" id="btnRefog" data-dv-ripple>重新起雾</button>
+            <button type="button" class="dv-btn" id="btnFogMode" data-dv-ripple>自动回凝：开</button>
+          </div>
+          <span class="mat-note">滑动擦拭玻璃表面</span>
+        </div>
+      </article>
+
+      <!-- 2. Watercolor Bleed -->
+      <article class="mat-card">
+        <div class="mat-head">
+          <div>
+            <h2 class="mat-title">02. 湿宣纸水彩洇染</h2>
+            <p class="mat-sub">点击或拖动落笔，颜料以有机不规则边缘向外洇开，干涸时外缘自动沉淀深色水痕。</p>
+          </div>
+          <span class="mat-badge">Watercolor</span>
+        </div>
+        <div class="mat-stage wc-stage" id="wcStage">
+          <canvas class="wc-canvas" id="wcCanvas"></canvas>
+          <span class="wc-hint" id="wcHint">点击或拖动落笔，看水彩在宣纸上自然洇开</span>
+        </div>
+        <div class="mat-foot">
+          <div class="mat-tools" id="wcPalette">
+            <button type="button" class="wc-dot is-active" data-color="#4996CA" style="background:#4996CA" title="空蓝"></button>
+            <button type="button" class="wc-dot" data-color="#FEA182" style="background:#FEA182" title="珊瑚"></button>
+            <button type="button" class="wc-dot" data-color="#5F8D6B" style="background:#5F8D6B" title="抹茶"></button>
+            <button type="button" class="wc-dot" data-color="#8B6DB5" style="background:#8B6DB5" title="紫藤"></button>
+            <button type="button" class="wc-dot" data-color="#C85A6E" style="background:#C85A6E" title="莓果"></button>
+          </div>
+          <button type="button" class="dv-btn" id="btnWcClear" data-dv-ripple>换一张新宣纸</button>
+        </div>
+      </article>
+
+      <!-- 3. Perforated Ticket Tear -->
+      <article class="mat-card">
+        <div class="mat-head">
+          <div>
+            <h2 class="mat-title">03. 虚线撕票根解锁</h2>
+            <p class="mat-sub">按住右侧彩色票根向右拖过 60%，沿邮票齿孔撕裂分离解锁彩蛋；不够一半松手弹簧复原。</p>
+          </div>
+          <span class="mat-badge">Ticket Tear</span>
+        </div>
+        <div class="mat-stage ticket-stage">
+          <div class="ticket-assembly" id="ticketAssembly">
+            <div class="ticket-body">
+              <div>
+                <div class="ticket-kicker">ADMIT ONE · STUDIO PASS</div>
+                <div class="ticket-name">画室夜展入场券</div>
+                <div class="ticket-meta">NO. 0426 · 物理微交互展厅</div>
+              </div>
+              <div class="ticket-secret">✓ 已检票入场 · 隐藏彩蛋已解锁</div>
+            </div>
+            <div class="ticket-perf" aria-hidden="true"></div>
+            <div class="ticket-stub" id="ticketStub" role="button" tabindex="0" aria-label="向右拖拽撕开票根">
+              <strong>向右撕票</strong>
+              <span>拖过 60% →</span>
+            </div>
+          </div>
+        </div>
+        <div class="mat-foot">
+          <button type="button" class="dv-btn" id="btnResetTicket" data-dv-ripple>重印一张新票</button>
+          <span class="mat-note" id="ticketNote">按住右侧票根向右拉拽</span>
+        </div>
+      </article>
+
+      <!-- 4. Scratch-Off Metallic Foil -->
+      <article class="mat-card">
+        <div class="mat-head">
+          <div>
+            <h2 class="mat-title">04. 刮刮乐银粉涂层</h2>
+            <p class="mat-sub">用光标当硬币刮开哑光金属银粉，刮开超过 60% 自动全清并揭晓隐藏徽章。</p>
+          </div>
+          <span class="mat-badge">Scratch Foil</span>
+        </div>
+        <div class="mat-stage" id="scratchStage">
+          <div class="scratch-under">
+            <span class="scratch-prize-badge">LUCKY ATELIER</span>
+            <h3 class="scratch-prize-title">水粉大师限定徽章</h3>
+            <span class="scratch-prize-code">GOUACHE-2026-LUCKY</span>
+          </div>
+          <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
+        </div>
+        <div class="mat-foot">
+          <button type="button" class="dv-btn" id="btnRescratch" data-dv-ripple>重涂银粉</button>
+          <span class="mat-note">已刮开 <b id="scratchPct" data-dv-digits>0</b>%</span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="../blueprints/blueprint-shell.js"></script>
+  <script>
+    (function () {
+      DVMicroControls.autoWire(document);
+      DVBlueprintShell.mount({
+        blueprint: "materials",
+        anchorId: "bpSwitcherMount",
+        basePath: "../blueprints/",
+        controlsHref: "../controls.html",
+        materialsHref: "./material-surfaces.html"
+      });
+
+      /* ======================================================================
+         1. Fogged Glass Wipe (with gentle auto-recondense & 0% idle CPU)
+         ====================================================================== */
+      (function initFogWipe() {
+        var stage = document.getElementById("fogStage");
+        var canvas = document.getElementById("fogCanvas");
+        var ctx = canvas.getContext("2d");
+        var autoCondense = true;
+        var drawing = false;
+        var lastPt = null;
+        var condenseRaf = 0;
+        var clearedEnergy = 0;
+
+        function resizeAndFog() {
+          var r = stage.getBoundingClientRect();
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.max(1, Math.floor(r.width * dpr));
+          canvas.height = Math.max(1, Math.floor(r.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fillFog(r.width, r.height);
+        }
+
+        function fillFog(w, h) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = "rgba(232, 238, 245, 0.92)";
+          ctx.fillRect(0, 0, w, h);
+          /* Subtle frosted droplets */
+          for (var i = 0; i < 65; i++) {
+            var x = Math.random() * w;
+            var y = Math.random() * h;
+            var rad = 1 + Math.random() * 2.4;
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+            ctx.fill();
+          }
+          clearedEnergy = 0;
+          cancelAnimationFrame(condenseRaf);
+          condenseRaf = 0;
+        }
+
+        function wipeTo(x, y) {
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
+          var g = ctx.createRadialGradient(x, y, 4, x, y, 30);
+          g.addColorStop(0, "rgba(0,0,0,0.95)");
+          g.addColorStop(0.6, "rgba(0,0,0,0.55)");
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, 30, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          clearedEnergy = 1;
+          if (autoCondense && !condenseRaf) {
+            condenseRaf = requestAnimationFrame(condenseTick);
+          }
+        }
+
+        var lastCondense = 0;
+        function condenseTick(now) {
+          if (!autoCondense || clearedEnergy <= 0.01) {
+            condenseRaf = 0;
+            return;
+          }
+          if (now - lastCondense > 80) {
+            lastCondense = now;
+            var r = stage.getBoundingClientRect();
+            ctx.save();
+            ctx.globalCompositeOperation = "source-over";
+            ctx.fillStyle = "rgba(232, 238, 245, 0.022)";
+            ctx.fillRect(0, 0, r.width, r.height);
+            ctx.restore();
+            clearedEnergy = Math.max(0, clearedEnergy - 0.008);
+          }
+          condenseRaf = requestAnimationFrame(condenseTick);
+        }
+
+        function ptOf(e) {
+          var r = canvas.getBoundingClientRect();
+          return { x: e.clientX - r.left, y: e.clientY - r.top };
+        }
+
+        canvas.addEventListener("pointerdown", function (e) {
+          drawing = true;
+          lastPt = ptOf(e);
+          wipeTo(lastPt.x, lastPt.y);
+          if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!drawing && e.buttons !== 1) {
+            /* Also allow gentle hover wipe on desktop */
+            if (e.pointerType === "mouse") {
+              var p = ptOf(e);
+              wipeTo(p.x, p.y);
+            }
+            return;
+          }
+          var p2 = ptOf(e);
+          wipeTo(p2.x, p2.y);
+          lastPt = p2;
+        });
+        canvas.addEventListener("pointerup", function () { drawing = false; });
+
+        document.getElementById("btnRefog").addEventListener("click", function () {
+          var r = stage.getBoundingClientRect();
+          fillFog(r.width, r.height);
+          if (DVMicroControls.foley) DVMicroControls.foley.paper();
+        });
+        var modeBtn = document.getElementById("btnFogMode");
+        modeBtn.addEventListener("click", function () {
+          autoCondense = !autoCondense;
+          modeBtn.textContent = autoCondense ? "自动回凝：开" : "自动回凝：关";
+          if (autoCondense && clearedEnergy > 0 && !condenseRaf) {
+            condenseRaf = requestAnimationFrame(condenseTick);
+          }
+        });
+
+        resizeAndFog();
+        window.addEventListener("resize", resizeAndFog);
+      })();
+
+      /* ======================================================================
+         2. Watercolor Bleed on Wet Xuan Paper (organic bloom + pigment edge)
+         ====================================================================== */
+      (function initWatercolor() {
+        var stage = document.getElementById("wcStage");
+        var canvas = document.getElementById("wcCanvas");
+        var hint = document.getElementById("wcHint");
+        var ctx = canvas.getContext("2d");
+        var currentColor = "#4996CA";
+        var blooms = [];
+        var rafId = 0;
+
+        function resize() {
+          var r = stage.getBoundingClientRect();
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.max(1, Math.floor(r.width * dpr));
+          canvas.height = Math.max(1, Math.floor(r.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function hexRgba(hex, a) {
+          var n = parseInt(hex.replace("#", ""), 16);
+          return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
+        }
+
+        function addBloom(x, y) {
+          hint.classList.add("is-hidden");
+          var lobes = [];
+          var count = 14;
+          for (var i = 0; i < count; i++) {
+            lobes.push(0.78 + Math.random() * 0.44);
+          }
+          blooms.push({
+            x: x,
+            y: y,
+            r: 4,
+            maxR: 32 + Math.random() * 28,
+            color: currentColor,
+            lobes: lobes,
+            life: 0
+          });
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        }
+
+        function drawOrganic(b, rad, fill, stroke) {
+          ctx.beginPath();
+          var len = b.lobes.length;
+          for (var i = 0; i <= len; i++) {
+            var idx = i % len;
+            var ang = (idx / len) * Math.PI * 2;
+            var rr = rad * b.lobes[idx];
+            var px = b.x + Math.cos(ang) * rr;
+            var py = b.y + Math.sin(ang) * rr;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+          if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
+        }
+
+        function tick() {
+          for (var i = blooms.length - 1; i >= 0; i--) {
+            var b = blooms[i];
+            b.life += 0.045;
+            var ease = 1 - Math.pow(1 - Math.min(1, b.life), 2.6);
+            b.r = 4 + b.maxR * ease;
+            drawOrganic(b, b.r, hexRgba(b.color, 0.045), null);
+            if (b.life >= 1) {
+              /* Dried watercolor backrun edge */
+              drawOrganic(b, b.r, null, hexRgba(b.color, 0.24));
+              blooms.splice(i, 1);
+            }
+          }
+          if (blooms.length) {
+            rafId = requestAnimationFrame(tick);
+          } else {
+            rafId = 0;
+          }
+        }
+
+        var down = false;
+        var lastDrop = 0;
+        canvas.addEventListener("pointerdown", function (e) {
+          down = true;
+          var r = canvas.getBoundingClientRect();
+          addBloom(e.clientX - r.left, e.clientY - r.top);
+          if (DVMicroControls.foley) DVMicroControls.foley.droplet();
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!down) return;
+          var now = performance.now();
+          if (now - lastDrop < 95) return;
+          lastDrop = now;
+          var r = canvas.getBoundingClientRect();
+          addBloom(e.clientX - r.left, e.clientY - r.top);
+        });
+        window.addEventListener("pointerup", function () { down = false; });
+
+        document.querySelectorAll("#wcPalette .wc-dot").forEach(function (dot) {
+          dot.addEventListener("click", function () {
+            document.querySelectorAll("#wcPalette .wc-dot").forEach(function (d) { d.classList.remove("is-active"); });
+            dot.classList.add("is-active");
+            currentColor = dot.getAttribute("data-color") || "#4996CA";
+            if (DVMicroControls.foley) DVMicroControls.foley.tap();
+          });
+        });
+
+        document.getElementById("btnWcClear").addEventListener("click", function () {
+          blooms = [];
+          var r = stage.getBoundingClientRect();
+          ctx.clearRect(0, 0, r.width, r.height);
+          hint.classList.remove("is-hidden");
+          if (DVMicroControls.foley) DVMicroControls.foley.paper();
+        });
+
+        resize();
+        window.addEventListener("resize", resize);
+      })();
+
+      /* ======================================================================
+         3. Perforated Ticket Tear (drag >= 60% to detach stub)
+         ====================================================================== */
+      (function initTicketTear() {
+        var assembly = document.getElementById("ticketAssembly");
+        var stub = document.getElementById("ticketStub");
+        var note = document.getElementById("ticketNote");
+        var torn = false;
+        var dragging = false;
+        var startX = 0;
+
+        var stubSpring = DVMicroControls.createSpring([0, 0, 1], function (v) {
+          stub.style.transform =
+            "translate3d(" + v[0].toFixed(1) + "px," + (v[0] * 0.28).toFixed(1) + "px,0) rotate(" + v[1].toFixed(1) + "deg)";
+          stub.style.opacity = Math.max(0, Math.min(1, v[2])).toFixed(3);
+        }, { k: 260, c: 20 });
+
+        function setTorn(next) {
+          torn = !!next;
+          assembly.classList.toggle("is-torn", torn);
+          if (torn) {
+            stubSpring.set([120, 26, 0]);
+            note.textContent = "已沿锯齿撕开票根，彩蛋已解锁 ✓";
+            if (DVMicroControls.foley) DVMicroControls.foley.paper();
+            DVMicroControls.pushToast({ title: "检票成功", desc: "票根已沿虚线分离，隐藏彩蛋解锁", type: "success" });
+          } else {
+            stubSpring.set([0, 0, 1]);
+            note.textContent = "按住右侧票根向右拉拽";
+          }
+        }
+
+        stub.addEventListener("pointerdown", function (e) {
+          if (torn || e.button !== 0) return;
+          dragging = true;
+          startX = e.clientX;
+          if (stub.setPointerCapture) { try { stub.setPointerCapture(e.pointerId); } catch (_) {} }
+        });
+        stub.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          var dx = Math.max(0, Math.min(110, e.clientX - startX));
+          var rot = dx * 0.16;
+          stubSpring.set([dx, rot, 1], true);
+        });
+        stub.addEventListener("pointerup", function (e) {
+          if (!dragging) return;
+          dragging = false;
+          var dx = e.clientX - startX;
+          if (dx >= 64) setTorn(true);
+          else setTorn(false);
+        });
+        stub.addEventListener("keydown", function (e) {
+          if (!torn && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            setTorn(true);
+          }
+        });
+
+        document.getElementById("btnResetTicket").addEventListener("click", function () {
+          setTorn(false);
+          if (DVMicroControls.foley) DVMicroControls.foley.tap();
+        });
+      })();
+
+      /* ======================================================================
+         4. Scratch-Off Metallic Foil (> 60% auto-reveal + digit roll)
+         ====================================================================== */
+      (function initScratchFoil() {
+        var stage = document.getElementById("scratchStage");
+        var canvas = document.getElementById("scratchCanvas");
+        var ctx = canvas.getContext("2d");
+        var pctApi = DVMicroControls.initDigitRoll(document.getElementById("scratchPct"), { value: 0 });
+        var cleared = false;
+        var down = false;
+        var strokes = 0;
+
+        function coatFoil() {
+          var r = stage.getBoundingClientRect();
+          var dpr = Math.min(2, window.devicePixelRatio || 1);
+          canvas.width = Math.max(1, Math.floor(r.width * dpr));
+          canvas.height = Math.max(1, Math.floor(r.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          cleared = false;
+          strokes = 0;
+          canvas.classList.remove("is-cleared");
+          if (pctApi) pctApi.setValue(0);
+
+          ctx.globalCompositeOperation = "source-over";
+          var g = ctx.createLinearGradient(0, 0, r.width, r.height);
+          g.addColorStop(0, "#cfd4dc");
+          g.addColorStop(0.35, "#e6e9ef");
+          g.addColorStop(0.68, "#bfc6d0");
+          g.addColorStop(1, "#dde1e8");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, r.width, r.height);
+
+          /* Subtle brushed sheen lines */
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.lineWidth = 1;
+          for (var y = 6; y < r.height; y += 7) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(r.width, y - 4);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "rgba(55, 65, 81, 0.72)";
+          ctx.font = "600 13px 'PingFang SC', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("按住涂抹刮开银粉涂层", r.width / 2, r.height / 2 + 4);
+        }
+
+        function measureCleared() {
+          try {
+            var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            var total = 0, empty = 0;
+            for (var i = 3; i < data.length; i += 64) {
+              total++;
+              if (data[i] < 40) empty++;
+            }
+            var pct = Math.min(100, Math.round((empty / Math.max(1, total)) * 100));
+            if (pctApi) pctApi.setValue(pct);
+            if (pct >= 60 && !cleared) {
+              cleared = true;
+              canvas.classList.add("is-cleared");
+              if (pctApi) pctApi.setValue(100);
+              if (DVMicroControls.foley) DVMicroControls.foley.stamp();
+              DVMicroControls.pushToast({ title: "银粉已全部揭晓", desc: "恭喜获得水粉大师限定徽章", type: "success" });
+            }
+          } catch (_) {}
+        }
+
+        function scratchAt(x, y) {
+          if (cleared) return;
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath();
+          ctx.arc(x, y, 22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          strokes++;
+          if (strokes % 6 === 0) measureCleared();
+        }
+
+        canvas.addEventListener("pointerdown", function (e) {
+          if (cleared) return;
+          down = true;
+          var r = canvas.getBoundingClientRect();
+          scratchAt(e.clientX - r.left, e.clientY - r.top);
+          if (canvas.setPointerCapture) { try { canvas.setPointerCapture(e.pointerId); } catch (_) {} }
+        });
+        canvas.addEventListener("pointermove", function (e) {
+          if (!down || cleared) return;
+          var r = canvas.getBoundingClientRect();
+          scratchAt(e.clientX - r.left, e.clientY - r.top);
+        });
+        canvas.addEventListener("pointerup", function () {
+          if (down) {
+            down = false;
+            measureCleared();
+          }
+        });
+
+        document.getElementById("btnRescratch").addEventListener("click", function () {
+          coatFoil();
+          if (DVMicroControls.foley) DVMicroControls.foley.paper();
+        });
+
+        coatFoil();
+        window.addEventListener("resize", coatFoil);
+      })();
+    })();
+  </script>
+</body>
+</html>
