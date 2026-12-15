@@ -32,7 +32,7 @@
     var style = document.createElement("style");
     style.id = "dv-bp-shell-css";
     style.textContent =
-      ".dv-bp-switcher{position:relative;display:inline-flex;align-items:center;gap:8px;}" +
+      ".dv-bp-switcher{position:relative;display:inline-flex;align-items:center;gap:8px;flex-shrink:0;white-space:nowrap;}" +
       ".dv-bp-popover{position:fixed;top:54px;right:18px;z-index:80;width:232px;padding:10px;border-radius:var(--dv-radius-card);background:var(--dv-surface);border:var(--dv-border-w) solid var(--dv-border);box-shadow:0 16px 38px rgba(0,0,0,0.16);backdrop-filter:var(--dv-backdrop);-webkit-backdrop-filter:var(--dv-backdrop);display:flex;flex-direction:column;gap:8px;transform-origin:top right;opacity:0;pointer-events:none;visibility:hidden;will-change:transform,opacity;}" +
       ".dv-bp-popover.is-open{pointer-events:auto;visibility:visible;}" +
       "[data-skin=\"gouache\"] .dv-bp-popover::before{content:\"\";position:absolute;top:-7px;right:24px;width:40px;height:12px;border-radius:3px;background:rgba(245,212,145,0.88);transform:rotate(-2.5deg);box-shadow:0 2px 5px rgba(45,45,43,0.12);pointer-events:none;}" +
@@ -52,6 +52,7 @@
     injectStyles();
     var anchor = document.getElementById(opts.anchorId || "bpSwitcherMount");
     if (!anchor) return;
+    anchor.classList.add("dv-bp-switcher");
 
     var currentBp = opts.blueprint || "ai";
     var initSkin = document.documentElement.dataset.skin || "flexoki";
