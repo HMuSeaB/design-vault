@@ -2362,7 +2362,10 @@
     popover.className = "dv-mixer-popover";
     popover.innerHTML =
       '<div class="dv-mixer-head">' +
-        '<span class="dv-mixer-title">' + (opts.title || "主题调色 · 点 + 飞入混搭") + '</span>' +
+        '<div class="dv-mixer-mode" role="group" aria-label="调色模式">' +
+          '<button type="button" class="dv-mixer-mode-btn is-active" data-mode="pick">选色</button>' +
+          '<button type="button" class="dv-mixer-mode-btn" data-mode="mix">混色</button>' +
+        '</div>' +
         '<div class="dv-mixer-head-actions">' +
           (typeof opts.onEyedropper === "function" ? '<button type="button" class="dv-mixer-mini-btn" data-mixer-eyedropper title="点击卡片蘸取颜料飞入搅拌">🖌 蘸色</button>' : '') +
           '<button type="button" class="dv-mixer-mini-btn" data-mixer-random title="随机选一色飞入搅拌">🎲 随混</button>' +
@@ -2383,6 +2386,7 @@
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-list" data-mixer-list></div>' +
+      '<div class="dv-mixer-hint" data-mixer-hint>单击切色 · 右键色卡可直接飞入混色</div>' +
       '<div class="dv-mixer-presets-wrap" data-mixer-presets-wrap>' +
         '<div class="dv-mixer-section-label"><span>★ 已存混色预设</span><span data-presets-count></span></div>' +
         '<div class="dv-mixer-presets-grid" data-mixer-presets-grid></div>' +
@@ -2391,6 +2395,9 @@
     document.body.appendChild(popover);
 
     var listEl = popover.querySelector("[data-mixer-list]");
+    var hintEl = popover.querySelector("[data-mixer-hint]");
+    var modeBtns = Array.prototype.slice.call(popover.querySelectorAll("[data-mode]"));
+    var mixMode = false;
     var presetsWrapEl = popover.querySelector("[data-mixer-presets-wrap]");
     var presetsGridEl = popover.querySelector("[data-mixer-presets-grid]");
     var presetsCountEl = popover.querySelector("[data-presets-count]");
@@ -2644,43 +2651,67 @@
       emitApply(!!silent);
     }
 
+    function setMixMode(next) {
+      mixMode = !!next;
+      popover.classList.toggle("is-mix-mode", mixMode);
+      modeBtns.forEach(function (b) {
+        b.classList.toggle("is-active", (b.getAttribute("data-mode") === "mix") === mixMode);
+      });
+      if (hintEl) {
+        hintEl.textContent = mixMode
+          ? "混色模式已开启：点击任意大色卡直接飞入搅拌"
+          : "单击切色 · 右键色卡可直接飞入混色";
+      }
+    }
+
+    modeBtns.forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        foley.tap();
+        setMixMode(b.getAttribute("data-mode") === "mix");
+      });
+    });
+
     function renderRow(t, idx) {
       var isAct = t.id === state.activeId && !state.isMixed;
-      var row = document.createElement("div");
-      row.className = "dv-mixer-row" + (isAct ? " is-active" : "");
-      row.style.setProperty("--row-delay", (idx * 24) + "ms");
-
-      var pick = document.createElement("button");
-      pick.type = "button";
-      pick.className = "dv-mixer-pick";
-      pick.innerHTML =
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "dv-mixer-card" + (isAct ? " is-active" : "");
+      card.style.setProperty("--row-delay", (idx * 22) + "ms");
+      card.title = mixMode
+        ? ("点击将「" + t.name + "」飞入混色")
+        : (t.name + "（右键或 Shift+点击可直接混色）");
+      card.innerHTML =
         '<span class="dv-mixer-swatch" style="background:radial-gradient(circle at 32% 30%, ' + t.color + ' 62%, ' + (t.secondary || t.color) + ' 100%)"></span>' +
         '<span class="dv-mixer-row-text">' +
           '<span class="dv-mixer-row-name">' + t.name + '</span>' +
-          (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub + '</span>' : '') +
-        '</span>';
-      pick.addEventListener("click", function () {
-        setTheme(t.id, false);
-        setOpen(false);
-      });
+          (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub.split("·")[0].trim() + '</span>' : '') +
+        '</span>' +
+        '<span class="dv-mixer-card-badge" aria-hidden="true">+ 混</span>';
 
-      var blendBtn = document.createElement("button");
-      blendBtn.type = "button";
-      blendBtn.className = "dv-mixer-blend-btn";
-      blendBtn.innerHTML = '<span class="dv-mixer-plus">+</span><span>混</span>';
-      blendBtn.title = "将「" + t.name + "」向上飞入并搅拌混色";
-      blendBtn.addEventListener("click", function (e) {
+      function fireMixFromCard() {
+        var sw = card.querySelector(".dv-mixer-swatch");
+        var r = (sw || card).getBoundingClientRect();
+        mixWith(t.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }
+
+      card.addEventListener("click", function (e) {
         e.stopPropagation();
-        var swatchRect = pick.querySelector(".dv-mixer-swatch").getBoundingClientRect();
-        mixWith(t.id, {
-          x: swatchRect.left + swatchRect.width / 2,
-          y: swatchRect.top + swatchRect.height / 2
-        });
+        if (mixMode || e.shiftKey) {
+          fireMixFromCard();
+        } else {
+          setTheme(t.id, false);
+          setOpen(false);
+        }
       });
 
-      row.appendChild(pick);
-      row.appendChild(blendBtn);
-      return row;
+      card.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fireMixFromCard();
+      });
+
+      return card;
     }
 
     function renderList() {
@@ -3974,6 +4005,369 @@
     };
   }
 
+  /* ==========================================================================
+     29. Phase 4C: Masking Tape Peel, Ink Stamp, Selection Highlighter & Topbar
+     ========================================================================== */
+  var _wiredPeel = new WeakMap();
+  var _wiredStamp = new WeakMap();
+
+  /* 1. Masking Tape Peel Reveal (Drag >= 55% or Tap/Enter to uncover) */
+  function initPeelReveal(el, opts) {
+    if (!el) return null;
+    if (_wiredPeel.has(el)) return _wiredPeel.get(el);
+    opts = opts || {};
+    var label = opts.label || el.getAttribute("data-peel-label") || "向右撕开美纹纸胶带 →";
+    var secretHtml = el.innerHTML;
+
+    el.classList.add("dv-peel-wrap");
+    el.innerHTML =
+      '<div class="dv-peel-secret">' + secretHtml + '</div>' +
+      '<div class="dv-peel-tape" role="button" tabindex="0" aria-label="' + label + '">' +
+        '<span>' + label + '</span>' +
+        '<span aria-hidden="true">⇢</span>' +
+      '</div>' +
+      '<div class="dv-peel-curl" aria-hidden="true"></div>' +
+      '<button type="button" class="dv-peel-reapply">贴回</button>';
+
+    var tape = el.querySelector(".dv-peel-tape");
+    var curl = el.querySelector(".dv-peel-curl");
+    var reapplyBtn = el.querySelector(".dv-peel-reapply");
+
+    var peeled = false;
+    var dragging = false;
+    var startX = 0;
+    var width = 200;
+    var curFrac = 0;
+
+    var peelSpring = createSpring([0], function (v) {
+      var p = Math.max(0, Math.min(1, v[0]));
+      var pct = (p * 100).toFixed(2);
+      tape.style.clipPath = "inset(0 0 0 " + pct + "%)";
+      tape.style.opacity = p > 0.92 ? ((1 - p) / 0.08).toFixed(3) : "1";
+      curl.style.opacity = p > 0.02 && p < 0.96 ? "1" : "0";
+      curl.style.transform = "translate3d(" + (p * width - 10).toFixed(1) + "px,0,0)";
+    }, { k: 300, c: 24 });
+
+    function setPeeled(next, silent) {
+      peeled = !!next;
+      el.classList.toggle("is-peeled", peeled);
+      if (isMotionMuted() || silent) {
+        peelSpring.set([peeled ? 1 : 0], true);
+      } else {
+        peelSpring.set([peeled ? 1 : 0]);
+        if (peeled) foley.paper();
+        else foley.tap();
+      }
+      if (!silent) {
+        if (typeof opts.onChange === "function") opts.onChange(peeled);
+        el.dispatchEvent(new CustomEvent("dv:peel", { bubbles: true, detail: { peeled: peeled } }));
+      }
+    }
+
+    function onDown(e) {
+      if (peeled || (e.button !== undefined && e.button !== 0)) return;
+      dragging = true;
+      var rect = el.getBoundingClientRect();
+      width = Math.max(80, rect.width);
+      startX = e.clientX;
+      curFrac = 0;
+      if (tape.setPointerCapture) {
+        try { tape.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    }
+
+    function onMove(e) {
+      if (!dragging) return;
+      var dx = Math.max(0, e.clientX - startX);
+      curFrac = Math.min(1, dx / (width * 0.85));
+      peelSpring.set([curFrac], true);
+    }
+
+    function onUp(e) {
+      if (!dragging) return;
+      dragging = false;
+      var dx = Math.abs(e.clientX - startX);
+      if (dx < 6 || curFrac >= 0.55) {
+        setPeeled(true, false);
+      } else {
+        setPeeled(false, false);
+      }
+    }
+
+    tape.addEventListener("pointerdown", onDown);
+    tape.addEventListener("pointermove", onMove);
+    tape.addEventListener("pointerup", onUp);
+    tape.addEventListener("pointercancel", function () { if (dragging) { dragging = false; setPeeled(false, false); } });
+    tape.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setPeeled(true, false);
+      }
+    });
+    reapplyBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setPeeled(false, false);
+    });
+
+    var api = {
+      setPeeled: function (v) { setPeeled(v, false); },
+      isPeeled: function () { return peeled; },
+      destroy: function () { _wiredPeel.delete(el); }
+    };
+    _wiredPeel.set(el, api);
+    return api;
+  }
+
+  /* 2. Vermilion / Gouache Ink Stamp Action (Tap = stamp, Hold >= 600ms = grand stamp) */
+  function initInkStampAction(el, opts) {
+    if (!el) return null;
+    if (_wiredStamp.has(el)) return _wiredStamp.get(el);
+    opts = opts || {};
+    var stampText = opts.text || el.getAttribute("data-stamp-text") || "已赞";
+    var grandText = opts.grandText || el.getAttribute("data-stamp-grand") || "★ 精选";
+
+    el.classList.add("dv-stamp-btn");
+    var mark = document.createElement("span");
+    mark.className = "dv-stamp-mark";
+    mark.textContent = stampText;
+    el.appendChild(mark);
+
+    var state = "none"; /* "none" | "stamped" | "grand" */
+
+    function spawnSplatter() {
+      if (isMotionMuted()) return;
+      var r = el.getBoundingClientRect();
+      var cx = r.left + r.width * 0.72;
+      var cy = r.top + r.height * 0.5;
+      var cs = getComputedStyle(document.documentElement);
+      var col = (cs.getPropertyValue("--dv-accent") || "#4996CA").trim();
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          var dot = document.createElement("span");
+          dot.className = "dv-mixer-droplet";
+          var sz = 3 + Math.random() * 2.5;
+          dot.style.width = sz + "px";
+          dot.style.height = sz + "px";
+          dot.style.left = cx + "px";
+          dot.style.top = cy + "px";
+          dot.style.background = col;
+          document.body.appendChild(dot);
+          var ang = (Math.PI * 2 * idx) / 4 + (Math.random() - 0.5) * 0.6;
+          var dist = 14 + Math.random() * 14;
+          var vx = Math.cos(ang) * dist;
+          var vy = Math.sin(ang) * dist - 6;
+          var t0 = performance.now();
+          function step(now) {
+            var p = Math.min(1, (now - t0) / 420);
+            var ease = 1 - Math.pow(1 - p, 3);
+            dot.style.transform = "translate3d(" + (vx * ease).toFixed(1) + "px," + (vy * ease + p * p * 10).toFixed(1) + "px,0) scale(" + (1 - p * 0.6).toFixed(2) + ")";
+            dot.style.opacity = (1 - p).toFixed(3);
+            if (p < 1) requestAnimationFrame(step);
+            else dot.remove();
+          }
+          requestAnimationFrame(step);
+        })(i);
+      }
+    }
+
+    function applyState(next) {
+      state = next;
+      var rot = (Math.random() * 10 - 5).toFixed(1) + "deg";
+      mark.style.setProperty("--stamp-rot", rot);
+      if (state === "none") {
+        el.removeAttribute("data-stamped");
+        foley.paper();
+      } else if (state === "grand") {
+        mark.textContent = grandText;
+        el.setAttribute("data-stamped", "grand");
+        foley.stamp();
+        spawnSplatter();
+      } else {
+        mark.textContent = stampText;
+        el.setAttribute("data-stamped", "true");
+        foley.stamp();
+        spawnSplatter();
+      }
+      if (typeof opts.onChange === "function") opts.onChange(state);
+      el.dispatchEvent(new CustomEvent("dv:stamp", { bubbles: true, detail: { state: state } }));
+    }
+
+    initHoldAction(el, {
+      holdMs: 600,
+      onTap: function () {
+        applyState(state === "none" ? "stamped" : "none");
+      },
+      onHold: function () {
+        applyState("grand");
+      }
+    });
+
+    var api = {
+      setState: applyState,
+      getState: function () { return state; },
+      destroy: function () { _wiredStamp.delete(el); }
+    };
+    _wiredStamp.set(el, api);
+    return api;
+  }
+
+  /* 3. Selection Gouache Highlighter Toolbar */
+  function initSelectionHighlighter(root, opts) {
+    if (!root) return null;
+    opts = opts || {};
+    var swatches = opts.colors || [
+      { name: "空色", bg: "rgba(73, 150, 202, 0.28)", dot: "#4996CA" },
+      { name: "珊瑚", bg: "rgba(254, 161, 130, 0.34)", dot: "#FEA182" },
+      { name: "抹茶", bg: "rgba(95, 141, 107, 0.30)", dot: "#5F8D6B" }
+    ];
+
+    var bar = document.createElement("div");
+    bar.className = "dv-hl-bar";
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "划选文字荧光笔");
+    swatches.forEach(function (sw) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-hl-swatch";
+      b.style.background = sw.dot;
+      b.title = "用" + sw.name + "荧光笔划亮";
+      b.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+      b.addEventListener("click", function () {
+        applyHighlight(sw.bg);
+      });
+      bar.appendChild(b);
+    });
+
+    var copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "dv-hl-copy";
+    copyBtn.textContent = "摘录";
+    copyBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); });
+    copyBtn.addEventListener("click", function () {
+      var sel = window.getSelection();
+      var txt = sel ? sel.toString().trim() : "";
+      if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(function () {});
+      }
+      foley.tap();
+      copyBtn.textContent = "已复制 ✓";
+      setTimeout(function () { copyBtn.textContent = "摘录"; hideBar(); }, 900);
+    });
+    bar.appendChild(copyBtn);
+    document.body.appendChild(bar);
+
+    var savedRange = null;
+
+    function hideBar() {
+      bar.classList.remove("is-open");
+      savedRange = null;
+    }
+
+    function applyHighlight(bg) {
+      if (!savedRange) return;
+      try {
+        var mark = document.createElement("mark");
+        mark.className = "dv-hl-mark";
+        mark.style.background = bg;
+        mark.title = "点击清除这条荧光笔高亮";
+        savedRange.surroundContents(mark);
+        foley.paper();
+      } catch (_) {
+        /* Cross-node selection fallback: wrap cleanly or copy */
+        foley.tap();
+      }
+      var sel = window.getSelection();
+      if (sel) sel.removeAllRanges();
+      hideBar();
+    }
+
+    function checkSelection() {
+      var sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) {
+        hideBar();
+        return;
+      }
+      var text = sel.toString().trim();
+      if (text.length < 2) { hideBar(); return; }
+      var range = sel.getRangeAt(0);
+      if (!root.contains(range.commonAncestorContainer)) {
+        hideBar();
+        return;
+      }
+      savedRange = range.cloneRange();
+      var rect = range.getBoundingClientRect();
+      bar.style.left = Math.max(70, Math.min(window.innerWidth - 70, rect.left + rect.width / 2)).toFixed(1) + "px";
+      bar.style.top = Math.max(12, rect.top - 42).toFixed(1) + "px";
+      bar.classList.add("is-open");
+    }
+
+    root.addEventListener("click", function (e) {
+      var mark = e.target && e.target.closest ? e.target.closest(".dv-hl-mark") : null;
+      if (mark && root.contains(mark)) {
+        var parent = mark.parentNode;
+        while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
+        parent.removeChild(mark);
+        foley.tap();
+      }
+    });
+
+    document.addEventListener("pointerup", function (e) {
+      if (bar.contains(e.target)) return;
+      setTimeout(checkSelection, 10);
+    });
+    document.addEventListener("scroll", hideBar, { passive: true });
+
+    return {
+      hide: hideBar,
+      destroy: function () { if (bar.parentNode) bar.remove(); }
+    };
+  }
+
+  /* 4. Scroll-Morphing Sticky Topbar + Zero-Reflow Reading Progress Line */
+  function initMorphTopbar(el, opts) {
+    if (!el) return null;
+    opts = opts || {};
+    var threshold = Number(opts.threshold) || 72;
+    el.classList.add("dv-morph-topbar");
+
+    var bar = el.querySelector(".dv-morph-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "dv-morph-progress";
+      bar.setAttribute("aria-hidden", "true");
+      el.appendChild(bar);
+    }
+
+    var ticking = false;
+    function sync() {
+      ticking = false;
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      el.classList.toggle("is-floating", y > threshold);
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var frac = Math.max(0, Math.min(1, y / maxScroll));
+      bar.style.transform = "scaleX(" + frac.toFixed(4) + ")";
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(sync);
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    sync();
+
+    return {
+      sync: sync,
+      destroy: function () {
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      }
+    };
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -3988,6 +4382,12 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-digits]")).forEach(function (el) {
       initDigitRoll(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-peel]")).forEach(function (el) {
+      initPeelReveal(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-stamp]")).forEach(function (el) {
+      initInkStampAction(el);
     });
   }
 
@@ -4027,6 +4427,10 @@
     initSlotLabel: initSlotLabel,
     initRinseReset: initRinseReset,
     initEyedropperMix: initEyedropperMix,
+    initPeelReveal: initPeelReveal,
+    initInkStampAction: initInkStampAction,
+    initSelectionHighlighter: initSelectionHighlighter,
+    initMorphTopbar: initMorphTopbar,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

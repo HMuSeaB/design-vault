@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="gouache" data-theme="light" data-feel="bouncy">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人博客阅读页蓝图 | Design Vault</title>
+  <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--dv-bg);
+      color: var(--dv-fg);
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Georgia", serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle watercolor wash in header area */
+    .blog-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 46% 32% at 18% 8%, var(--dv-accent-subtle) 0%, transparent 72%),
+        radial-gradient(ellipse 42% 28% at 84% 12%, var(--dv-accent-subtle) 0%, transparent 74%);
+      opacity: 0.72;
+    }
+
+    /* Scroll-morphing topbar inner */
+    .blog-bar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .blog-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--dv-fg);
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .blog-brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--dv-accent);
+      box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+    }
+    .blog-bar-meta {
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 640px) { .blog-bar-meta { display: none; } }
+
+    /* 90% Breathing Room Main Column */
+    .reader-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 56px 24px 120px;
+    }
+
+    .article-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dv-accent-ink, var(--dv-accent));
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--dv-accent-subtle);
+      border: 1px solid var(--dv-accent-border);
+      margin-bottom: 18px;
+    }
+
+    .article-title {
+      margin: 0 0 16px;
+      font-size: clamp(28px, 4.4vw, 40px);
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .article-sub {
+      margin: 0 0 28px;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--dv-fg-muted);
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 24px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid var(--dv-border);
+      font-size: 12.5px;
+      color: var(--dv-fg-muted);
+    }
+
+    .article-body {
+      font-size: 16.5px;
+      line-height: 1.92;
+      color: var(--dv-fg);
+    }
+
+    .article-body p {
+      margin: 0 0 22px;
+    }
+
+    .article-body h2 {
+      margin: 44px 0 16px;
+      font-size: 22px;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .article-body h2::before {
+      content: "";
+      width: 6px;
+      height: 20px;
+      border-radius: 99px;
+      background: var(--dv-accent);
+      flex-shrink: 0;
+    }
+
+    .article-quote {
+      margin: 28px 0;
+      padding: 16px 20px;
+      border-radius: var(--dv-radius-card, 14px);
+      background: var(--dv-surface);
+      border: 1px solid var(--dv-border);
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--dv-fg);
+    }
+
+    .article-quote-foot {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+    }
+
+    .peel-demo-block {
+      margin: 26px 0;
+    }
+
+    .peel-caption {
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+      margin-bottom: 8px;
+    }
+
+    .inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--dv-accent-subtle);
+      color: var(--dv-accent-ink, var(--dv-fg));
+    }
+
+    /* Footer Reaction Bar */
+    .reaction-bar {
+      margin-top: 56px;
+      padding: 20px 22px;
+      border-radius: var(--dv-radius-card, 16px);
+      background: var(--dv-surface);
+      border: 1px solid var(--dv-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .reaction-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reaction-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dv-accent-ink, var(--dv-fg));
+    }
+
+    .reaction-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reader-tip {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--dv-fg-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="blog-ambient" aria-hidden="true"></div>
+
+  <header id="blogTopbar">
+    <div class="blog-bar-inner">
+      <a class="blog-brand" href="../index.html">
+        <span class="blog-brand-dot" aria-hidden="true"></span>
+        <span>画室手记 · Blog</span>
+      </a>
+      <span class="blog-bar-meta">用 90% 呼吸留白衬托 10% 精巧物理机关</span>
+      <div id="bpSwitcherMount"></div>
+    </div>
+  </header>
+
+  <main class="reader-wrap">
+    <article id="articleBody">
+      <div class="article-kicker">Design Vault · Blueprint 04</div>
+      <h1 class="article-title">给数字页面添一点画室手感：为什么好交互像纸与颜料一样自然</h1>
+      <p class="article-sub">
+        克制的阅读版心不需要堆砌特效。把 90% 的空间还给文字与留白，只在你自然停留的几个节点藏好巧思——划选句子时递上一支水粉荧光笔，遇到彩蛋时亲手撕开一条美纹纸，读完文末盖下一枚略带倾角的落款章。
+      </p>
+
+      <div class="article-meta">
+        <span>2026-12-15</span>
+        <span>·</span>
+        <span>约 3 分钟阅读</span>
+        <span>·</span>
+        <span>试试用鼠标划选任意句子</span>
+      </div>
+
+      <div class="article-body">
+        <p>
+          大多数前端页面在谈“质感”时，往往走向两个极端：要么是毫无温度的纯白卡片配默认淡入淡出，要么是把每一像素都塞满霓虹阴影与自动循环动画。真正让人愿意多停三分钟的界面，往往像一本装帧考究的纸质画册——静止时安静、零 CPU 占用，只有当你的手指触碰上去，纸角、墨水与弹簧才顺着力度回应你。
+        </p>
+
+        <h2>一、用鼠标划选这句话，试试水粉荧光笔</h2>
+        <p>
+          阅读长文时，我们本能地会用光标拖选喜欢的段落。与其弹出冷冰冰的系统菜单，不如在选区上方弹簧浮现三支低饱和度的水粉荧光笔。你现在就可以直接拖选这一段里的任意一句话，点一下空蓝、珊瑚或抹茶圆点，用柔和的平头笔触把句子刷亮；再点一次高亮本身，就像用软橡皮轻轻擦掉。
+        </p>
+
+        <blockquote class="article-quote" data-dv-border="corner-fold">
+          “好的微交互不应该打断阅读，而应该像翻书时顺手折起的一小角书页——你可以点一下这张引文卡片的右上角，把它轻轻折起做个记号。”
+          <div class="article-quote-foot">— 纸角折起边框形变 (`data-dv-border="corner-fold"`)</div>
+        </blockquote>
+
+        <h2>二、把剧透、彩蛋与密钥藏在美纹纸胶带后面</h2>
+        <p>
+          传统页面遮挡剧透或 API Key 时，通常只有一颗呆板的小眼睛图标。如果我们换成一条带折痕高光的美纹纸胶带呢？按住下面这条胶带向右拖过 55%，就能沿着折痕原地撕开；如果拖到一半改变主意松手，它会“啪”地弹回原位继续保密。
+        </p>
+
+        <div class="peel-demo-block">
+          <div class="peel-caption">示例 A · 博客剧透 / 隐藏彩蛋（向右拖拽或点击撕开）：</div>
+          <div data-dv-peel data-peel-label="向右撕开美纹纸 · 查看隐藏彩蛋">
+            彩蛋解锁：把顶栏右侧的调色器切换到「混色」模式，连续点击任意两块大色卡，整篇博客的氛围、荧光笔呼应色与文末印章都会实时染成你的专属水粉配色。
+          </div>
+        </div>
+
+        <div class="peel-demo-block">
+          <div class="peel-caption">示例 B · 技术文档里的私密 Token（向右拖拽撕开查看）：</div>
+          <div data-dv-peel data-peel-label="向右撕开查看临时演示 Token">
+            演示密钥：<span class="inline-code">dv_live_gouache_9a4f2c8e_atelier</span>（支持点右上角「贴回」重新遮蔽）
+          </div>
+        </div>
+
+        <h2>三、滚动时的顶栏收缩与零回流细节</h2>
+        <p>
+          当你一路读到这里，留意页面最上方：原本全宽展开的顶栏已经弹簧收缩为一枚居中的悬浮胶囊，底部那条细细的水粉进度线只靠合成层 <span class="inline-code">transform: scaleX()</span> 驱动，整个滚动过程零回流、零布局抖动。
+        </p>
+        <p>
+          如果你喜欢这篇手记，不妨在文末盖一枚落款章——轻触盖下「已赞」并让等宽数字滚筒顺滑加一；长按 600ms，则能蓄力盖出一枚带飞溅微粒的「★ 精选」大印章。
+        </p>
+      </div>
+
+      <section class="reaction-bar" aria-label="文末互动区">
+        <div class="reaction-left">
+          <button type="button" class="dv-btn dv-btn--primary" id="blogStampBtn" data-dv-stamp data-stamp-text="已赞" data-stamp-grand="★ 精选">
+            盖章喜欢
+          </button>
+          <span class="reaction-count">
+            <span id="blogLikeCount" data-dv-digits>42</span> 人盖章
+          </span>
+        </div>
+        <div class="reaction-right">
+          <button type="button" class="dv-btn" id="blogBookmarkBtn" data-dv-morph-icon="bookmark" data-dv-ripple>
+            <span>收藏</span>
+          </button>
+          <button type="button" class="dv-btn" id="blogShareBtn" data-dv-morph-icon="plane" data-dv-ripple>
+            <span>分享</span>
+          </button>
+        </div>
+      </section>
+
+      <p class="reader-tip">提示：点顶栏调色球可切换 11 套皮肤、混搭新颜色，或随时切换日/夜画室模式。</p>
+    </article>
+  </main>
+
+  <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="./blueprint-shell.js"></script>
+  <script>
+    (function () {
+      DVMicroControls.autoWire(document);
+
+      DVBlueprintShell.mount({
+        blueprint: "blog",
+        anchorId: "bpSwitcherMount"
+      });
+
+      /* 1. Scroll-morphing topbar + reading progress line */
+      DVMicroControls.initMorphTopbar(document.getElementById("blogTopbar"), { threshold: 64 });
+
+      /* 2. Selection Gouache Highlighter */
+      DVMicroControls.initSelectionHighlighter(document.getElementById("articleBody"));
+
+      /* 3. Stamp reaction + zero-reflow digit roll */
+      var likeCountApi = DVMicroControls.initDigitRoll(document.getElementById("blogLikeCount"), { value: 42 });
+      var stampBtn = document.getElementById("blogStampBtn");
+      var baseLikes = 42;
+      if (stampBtn && likeCountApi) {
+        stampBtn.addEventListener("dv:stamp", function (e) {
+          var st = e.detail.state;
+          if (st === "grand") {
+            likeCountApi.setValue(baseLikes + 3);
+            DVMicroControls.pushToast({ title: "已盖下 ★ 精选落款章", desc: "长按 600ms 触发重磅推荐，计数 +3", type: "success" });
+          } else if (st === "stamped") {
+            likeCountApi.setValue(baseLikes + 1);
+          } else {
+            likeCountApi.setValue(baseLikes);
+          }
+        });
+      }
+
+      /* 4. Bookmark & Share morph icon labels */
+      var bmBtn = document.getElementById("blogBookmarkBtn");
+      if (bmBtn) {
+        bmBtn.addEventListener("dv:morph", function (e) {
+          var sp = bmBtn.querySelector("span");
+          if (sp) sp.textContent = e.detail.state === "saved" ? "已藏" : "收藏";
+        });
+      }
+      var shareBtn = document.getElementById("blogShareBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("dv:morph", function (e) {
+          if (e.detail.state === "flying") {
+            DVMicroControls.pushToast({ title: "文章链接已起飞", desc: "纸飞机发送动效完成，支持一键分享", type: "info" });
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

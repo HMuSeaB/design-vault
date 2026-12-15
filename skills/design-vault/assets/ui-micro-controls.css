@@ -2137,13 +2137,42 @@
   background: var(--dv-surface);
 }
 
+.dv-mixer-mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--dv-bg);
+  border: 1px solid var(--dv-border);
+  gap: 2px;
+}
+
+.dv-mixer-mode-btn {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.dv-mixer-mode-btn.is-active {
+  background: var(--dv-accent);
+  color: #fff;
+}
+
 .dv-mixer-list {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
   max-height: 360px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding: 1px 2px;
   scrollbar-width: thin;
   scrollbar-color: rgba(128, 128, 128, 0.28) transparent;
 }
@@ -2163,6 +2192,79 @@
 
 .dv-mixer-list::-webkit-scrollbar-thumb:hover {
   background: rgba(128, 128, 128, 0.48);
+}
+
+.dv-mixer-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1),
+              background-color 140ms ease,
+              border-color 140ms ease,
+              box-shadow 160ms ease;
+}
+
+.dv-mixer-card:hover {
+  background: var(--dv-surface-hover);
+  border-color: var(--dv-accent-border, var(--dv-border));
+  transform: translateY(-1px);
+}
+
+.dv-mixer-card:active {
+  transform: scale(0.96);
+}
+
+.dv-mixer-card.is-active {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 2px 10px var(--dv-accent-subtle);
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card {
+  border-style: dashed;
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card:hover {
+  border-style: solid;
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-mixer-card-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dv-accent);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  pointer-events: none;
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card:hover .dv-mixer-card-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dv-mixer-hint {
+  font-size: 10px;
+  color: var(--dv-fg-muted);
+  text-align: center;
+  opacity: 0.78;
+  padding-top: 2px;
 }
 
 .dv-mixer-row {
@@ -2867,6 +2969,253 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-eyedropper-cancel:hover {
   color: var(--dv-fg);
   border-color: var(--dv-accent-border);
+}
+
+/* ==========================================================================
+   Phase 4C: Masking Tape Peel, Ink Stamp, Selection Highlighter & Morph Topbar
+   ========================================================================== */
+
+/* 1. Masking Tape Peel Reveal (initPeelReveal) */
+.dv-peel-wrap {
+  position: relative;
+  display: block;
+  border-radius: var(--dv-radius-sm, 10px);
+  border: 1px dashed var(--dv-border);
+  background: var(--dv-surface);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.dv-peel-secret {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--dv-fg);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dv-peel-tape {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background:
+    repeating-linear-gradient(
+      -35deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 8px,
+      transparent 8px,
+      transparent 16px
+    ),
+    linear-gradient(100deg, var(--dv-accent) 0%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: grab;
+  will-change: clip-path, opacity;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dv-peel-tape:active {
+  cursor: grabbing;
+}
+
+.dv-peel-curl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  left: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.25) 60%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dv-peel-wrap.is-peeled .dv-peel-tape,
+.dv-peel-wrap.is-peeled .dv-peel-curl {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dv-peel-reapply {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dv-peel-wrap.is-peeled .dv-peel-reapply {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-peel-reapply:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border);
+}
+
+/* 2. Vermilion / Gouache Ink Stamp Action (initInkStampAction) */
+.dv-stamp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: visible;
+}
+
+.dv-stamp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border: 1.5px solid var(--dv-accent);
+  border-radius: 4px;
+  color: var(--dv-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  transform: scale(1.6) rotate(var(--stamp-rot, -4deg));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.2, 1.45, 0.35, 1), opacity 180ms ease;
+}
+
+.dv-stamp-btn[data-stamped="true"] .dv-stamp-mark {
+  transform: scale(1) rotate(var(--stamp-rot, -4deg));
+  opacity: 1;
+}
+
+.dv-stamp-btn[data-stamped="grand"] .dv-stamp-mark {
+  background: var(--dv-accent);
+  color: #fff;
+  transform: scale(1.08) rotate(var(--stamp-rot, -4deg));
+  opacity: 1;
+  box-shadow: 0 3px 10px var(--dv-accent-subtle);
+}
+
+/* 3. Selection Gouache Highlighter Toolbar (initSelectionHighlighter) */
+.dv-hl-bar {
+  position: fixed;
+  z-index: 9994;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translate3d(-50%, 6px, 0) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 140ms ease;
+}
+
+.dv-hl-bar.is-open {
+  transform: translate3d(-50%, 0, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-hl-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 150ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-hl-swatch:hover {
+  transform: scale(1.18);
+}
+
+.dv-hl-copy {
+  border: 0;
+  border-left: 1px solid var(--dv-border);
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px 2px 8px;
+  cursor: pointer;
+}
+
+.dv-hl-copy:hover {
+  color: var(--dv-accent);
+}
+
+.dv-hl-mark {
+  border-radius: 3px 6px 4px 5px;
+  padding: 0 2px;
+  color: inherit;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 4. Scroll-Morphing Sticky Topbar (initMorphTopbar) */
+.dv-morph-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    max-width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms ease,
+    border-color 240ms ease;
+}
+
+.dv-morph-topbar.is-floating {
+  top: 12px;
+  max-width: 740px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-accent-border, var(--dv-border));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.dv-morph-progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--dv-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
 }
 
 /* --------------------------------------------------------------------------

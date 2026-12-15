@@ -23,7 +23,8 @@
   var BLUEPRINTS = [
     { id: "ai",      label: "AI 对话工作流", href: "./ai-workspace.html" },
     { id: "saas",    label: "SaaS 运维台",   href: "./saas-console.html" },
-    { id: "creator", label: "创作者写作间",  href: "./creator-studio.html" }
+    { id: "creator", label: "创作者写作间",  href: "./creator-studio.html" },
+    { id: "blog",    label: "个人博客阅读",  href: "./blog-reader.html" }
   ];
 
   function injectStyles() {
