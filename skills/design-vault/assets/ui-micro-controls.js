@@ -5016,6 +5016,374 @@
     return _studioLampInstance;
   }
 
+  /* --------------------------------------------------------------------------
+     35–40. Data Gauges (original rebuilds; structure after estilo-mongarde —
+     four gauges after Matheus Mongarde's ZapFlow OS visual, stacked columns
+     and donut after packager xCONEx's .vr-* pieces; MIT, see references).
+     Colour only inside the data: accent = progress / peak / current,
+     everything else grey. Reduced motion: final state, no animation.
+     -------------------------------------------------------------------------- */
+  var _gauges = new WeakMap();
+  var _gaugeSeq = 0;
+
+  function gaugeNums(str, fallback) {
+    var out = String(str == null ? "" : str).split(",").map(function (s) {
+      return parseFloat(s);
+    }).filter(function (n) { return isFinite(n); });
+    return out.length ? out : (fallback || []);
+  }
+
+  function gaugeAnimate(dur, render) {
+    if (isMotionMuted() || dur <= 0) {
+      render(1);
+      return function () {};
+    }
+    var raf = 0;
+    var start = 0;
+    function frame(now) {
+      if (!start) start = now;
+      var t = clamp((now - start) / dur, 0, 1);
+      render(1 - Math.pow(1 - t, 3));
+      if (t < 1) raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return function () { if (raf) cancelAnimationFrame(raf); };
+  }
+
+  function gaugeCenter(label, numText) {
+    return '<div class="dv-gauge-center">' +
+      '<span class="dv-gauge-num">' + numText + '</span>' +
+      (label ? '<span class="dv-gauge-label">' + label + '</span>' : '') +
+      '</div>';
+  }
+
+  function gaugeGradient(id) {
+    return '<defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' +
+      '<stop offset="0" style="stop-color:var(--dv-accent)"/>' +
+      '<stop offset="1" style="stop-color:var(--dv-accent-ink)"/>' +
+      '</linearGradient></defs>';
+  }
+
+  /* 35. Semi-arc gauge: semicircle, pathLength=100 so dash = percent */
+  function initSemiGauge(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var max = opts.max != null ? opts.max : (parseFloat(el.dataset.max) || 100);
+    var unit = opts.unit != null ? opts.unit : (el.dataset.unit || "%");
+    var label = opts.label != null ? opts.label : (el.dataset.label || "");
+    var value = opts.value != null ? opts.value : (parseFloat(el.dataset.value) || 0);
+    var gid = "dvGaugeGrad" + (++_gaugeSeq);
+    el.classList.add("dv-gauge", "dv-gauge--semi");
+    el.setAttribute("role", "img");
+    el.innerHTML =
+      '<svg viewBox="0 0 240 132" aria-hidden="true">' + gaugeGradient(gid) +
+      '<path class="dv-gauge-track" stroke-width="14" pathLength="100" d="M20 120 A100 100 0 0 1 220 120"/>' +
+      '<path class="dv-gauge-value-arc" stroke-width="14" pathLength="100" ' +
+      'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="M20 120 A100 100 0 0 1 220 120"/>' +
+      '</svg>' + gaugeCenter(label, "0" + unit);
+    var arc = el.querySelector(".dv-gauge-value-arc");
+    var num = el.querySelector(".dv-gauge-num");
+    var cancel = function () {};
+    function render(v) {
+      var pct = clamp(v / max * 100, 0, 100);
+      arc.setAttribute("stroke-dasharray", pct.toFixed(1) + " 100");
+      num.textContent = Math.round(v) + unit;
+      el.setAttribute("aria-label", (label ? label + " " : "") + Math.round(v) + unit);
+    }
+    function set(next) {
+      var from = value;
+      value = clamp(next, 0, max);
+      cancel();
+      cancel = gaugeAnimate(900, function (t) { render(from + (value - from) * t); });
+    }
+    if (isMotionMuted()) { render(value); }
+    else {
+      var target = value;
+      value = 0;
+      render(0);
+      requestAnimationFrame(function () { set(target); });
+    }
+    var api = {
+      set: set,
+      replay: function () { var v = value; value = 0; render(0); set(v); },
+      get value() { return value; },
+      destroy: function () { cancel(); _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  /* 36. Track ring: rounded-rectangle loop stretched to card width;
+     non-scaling stroke keeps the ring weight even (the original let it warp) */
+  function initTrackRing(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var label = opts.label != null ? opts.label : (el.dataset.label || "");
+    var display = opts.display != null ? opts.display : (el.dataset.display || "");
+    var value = opts.value != null ? opts.value : (parseFloat(el.dataset.value) || 0);
+    var gid = "dvGaugeGrad" + (++_gaugeSeq);
+    var d = "M49 8 H211 A40 40 0 0 1 211 88 H49 A40 40 0 0 1 49 8 Z";
+    el.classList.add("dv-gauge", "dv-gauge--track");
+    el.setAttribute("role", "img");
+    el.innerHTML =
+      '<svg viewBox="0 0 260 96" preserveAspectRatio="none" aria-hidden="true">' + gaugeGradient(gid) +
+      '<path class="dv-gauge-track" stroke-width="12" pathLength="100" d="' + d + '"/>' +
+      '<path class="dv-gauge-value-arc" stroke-width="12" pathLength="100" ' +
+      'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="' + d + '"/>' +
+      '</svg>' + gaugeCenter(label, display);
+    var arc = el.querySelector(".dv-gauge-value-arc");
+    function render(v) {
+      arc.setAttribute("stroke-dasharray", clamp(v, 0, 100).toFixed(1) + " 100");
+      el.setAttribute("aria-label", (label ? label + " " : "") + display +
+        "，已完成 " + Math.round(clamp(v, 0, 100)) + "%");
+    }
+    function set(next) {
+      value = clamp(next, 0, 100);
+      render(value);
+    }
+    render(isMotionMuted() ? value : 0);
+    if (!isMotionMuted()) requestAnimationFrame(function () { render(value); });
+    var api = {
+      set: set,
+      replay: function () { render(0); requestAnimationFrame(function () { render(value); }); },
+      get value() { return value; },
+      destroy: function () { _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  /* 37. Peak columns: thin bars with end caps; only the peak is coloured,
+     the current month gets an accent cap, future months stay unlit stubs */
+  function initPeakColumns(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var values = opts.values || gaugeNums(el.dataset.values, [32, 41, 38, 52, 47, 71]);
+    var labels = opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean);
+    var now = opts.now != null ? opts.now
+      : (el.dataset.now != null ? parseInt(el.dataset.now, 10) : values.length - 1);
+    var unit = opts.unit != null ? opts.unit : (el.dataset.unit || "");
+    var label = opts.label != null ? opts.label : (el.dataset.label || "月度数据");
+    var max = Math.max.apply(null, values.concat([1]));
+    var peak = values.indexOf(max);
+    el.classList.add("dv-gauge");
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", label + "，峰值 " + (labels[peak] || "") + " " + max + unit +
+      "，当前 " + (labels[now] || "") + (now < values.length - 1 ? "，之后月份尚未到达" : ""));
+    var html = '<div class="dv-peak-cols" aria-hidden="true">';
+    values.forEach(function (v, i) {
+      var cls = "dv-peak-col" + (i === peak && i <= now ? " is-peak" : "") +
+        (i === now ? " is-now" : "") + (i > now ? " is-future" : "");
+      html += '<div class="' + cls + '" title="' + (labels[i] || "") + " " + v + unit + '">' +
+        '<div class="dv-peak-plot"><div class="dv-peak-bar" data-h="' +
+        (i > now ? 4 : Math.max(6, v / max * 100)) + '" style="height:7px"></div></div>' +
+        '<span class="dv-peak-month">' + (labels[i] || "") + '</span></div>';
+    });
+    el.innerHTML = html + '</div>';
+    var bars = Array.prototype.slice.call(el.querySelectorAll(".dv-peak-bar"));
+    function play() {
+      bars.forEach(function (bar) { bar.style.height = "7px"; });
+      if (isMotionMuted()) {
+        bars.forEach(function (bar) { bar.style.height = bar.dataset.h + "%"; });
+        return;
+      }
+      requestAnimationFrame(function () {
+        bars.forEach(function (bar, i) {
+          bar.style.transitionDelay = (i * 35) + "ms";
+          bar.style.height = bar.dataset.h + "%";
+        });
+      });
+    }
+    play();
+    var api = {
+      set: function () { play(); },
+      replay: play,
+      get value() { return values[now]; },
+      destroy: function () { _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  /* 38. Tick clock: 220° arc, elapsed part solid, remainder as tick marks */
+  function initTickClock(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var max = opts.max != null ? opts.max : (parseFloat(el.dataset.max) || 20);
+    var unit = opts.unit != null ? opts.unit : (el.dataset.unit || " 分钟");
+    var label = opts.label != null ? opts.label : (el.dataset.label || "");
+    var value = opts.value != null ? opts.value : (parseFloat(el.dataset.value) || 0);
+    var cx = 130, cy = 118, r = 78;
+    function polar(rr, t) {
+      var a = (200 - 220 * t) * Math.PI / 180;
+      return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)];
+    }
+    var p0 = polar(r, 0), p1 = polar(r, 1);
+    var arcD = "M" + p0[0].toFixed(1) + " " + p0[1].toFixed(1) +
+      " A" + r + " " + r + " 0 1 1 " + p1[0].toFixed(1) + " " + p1[1].toFixed(1);
+    var ticks = "";
+    for (var i = 0; i <= 40; i++) {
+      var major = i % 10 === 0;
+      var a = polar(r + 13, i / 40), b = polar(r + (major ? 24 : 19), i / 40);
+      ticks += '<line class="dv-gauge-tick' + (major ? " is-major" : "") + '" x1="' + a[0].toFixed(1) +
+        '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '"/>';
+    }
+    var scale = "";
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (t) {
+      var p = polar(r + 36, t);
+      scale += '<text class="dv-gauge-scale-label" text-anchor="middle" x="' + p[0].toFixed(1) +
+        '" y="' + (p[1] + 3).toFixed(1) + '">' + Math.round(max * t) + '</text>';
+    });
+    var gid = "dvGaugeGrad" + (++_gaugeSeq);
+    el.classList.add("dv-gauge", "dv-gauge--clock");
+    el.setAttribute("role", "img");
+    el.innerHTML =
+      '<svg viewBox="0 0 260 198" aria-hidden="true">' + gaugeGradient(gid) + ticks + scale +
+      '<path class="dv-gauge-track" stroke-width="15" pathLength="100" d="' + arcD + '"/>' +
+      '<path class="dv-gauge-value-arc" stroke-width="15" pathLength="100" ' +
+      'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="' + arcD + '"/>' +
+      '</svg>' + gaugeCenter(label, "0" + unit);
+    var arc = el.querySelector(".dv-gauge-value-arc");
+    var num = el.querySelector(".dv-gauge-num");
+    var cancel = function () {};
+    function fmt(v) { return (Math.round(v * 10) / 10).toString().replace(/\.0$/, ""); }
+    function render(v) {
+      arc.setAttribute("stroke-dasharray", clamp(v / max * 100, 0, 100).toFixed(1) + " 100");
+      num.textContent = fmt(v) + unit;
+      el.setAttribute("aria-label", (label ? label + " " : "") + fmt(v) + unit + "，上限 " + max + unit);
+    }
+    function set(next) {
+      var from = value;
+      value = clamp(next, 0, max);
+      cancel();
+      cancel = gaugeAnimate(900, function (t) { render(from + (value - from) * t); });
+    }
+    if (isMotionMuted()) { render(value); }
+    else {
+      var target = value;
+      value = 0;
+      render(0);
+      requestAnimationFrame(function () { set(target); });
+    }
+    var api = {
+      set: set,
+      replay: function () { var v = value; value = 0; render(0); set(v); },
+      get value() { return value; },
+      destroy: function () { cancel(); _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  /* 39. Stacked segment columns (after xCONEx .vr-blocos): dotted segments,
+     current column solid accent, earlier columns washed to 26% */
+  function initStackColumns(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var values = opts.values || gaugeNums(el.dataset.values, [3, 5, 4, 6, 8, 7]);
+    var labels = opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean);
+    var totals = opts.totals || String(el.dataset.totals || "").split(",").filter(Boolean);
+    var current = opts.current != null ? opts.current
+      : (el.dataset.current != null ? parseInt(el.dataset.current, 10) : values.length - 1);
+    var label = opts.label != null ? opts.label : (el.dataset.label || "月度数据");
+    var maxSeg = Math.max.apply(null, values.concat([1]));
+    var segH = maxSeg > 8 ? 11 : 14;
+    el.classList.add("dv-gauge");
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", label + "，当前 " + (labels[current] || "") +
+      (totals[current] ? " " + totals[current] : ""));
+    var html = '<div class="dv-stack-cols" aria-hidden="true">';
+    values.forEach(function (v, i) {
+      var segs = "";
+      for (var s = 0; s < Math.round(v); s++) {
+        segs += '<span class="dv-stack-seg" style="height:' + segH + 'px"></span>';
+      }
+      html += '<div class="dv-stack-col' + (i === current ? " is-current" : "") + '">' +
+        '<span class="dv-stack-total">' + (totals[i] || "") + '</span>' +
+        '<div class="dv-stack-segs">' + segs + '</div>' +
+        '<span class="dv-stack-month">' + (labels[i] || "") + '</span></div>';
+    });
+    el.innerHTML = html + '</div>';
+    var segsAll = Array.prototype.slice.call(el.querySelectorAll(".dv-stack-seg"));
+    function play() {
+      if (isMotionMuted()) {
+        segsAll.forEach(function (seg) {
+          seg.style.transitionDelay = "0ms";
+          seg.style.transform = "scaleY(1)";
+        });
+        return;
+      }
+      segsAll.forEach(function (seg) { seg.style.transform = "scaleY(0)"; });
+      requestAnimationFrame(function () {
+        segsAll.forEach(function (seg, i) {
+          seg.style.transitionDelay = (i * 28) + "ms";
+          seg.style.transform = "scaleY(1)";
+        });
+      });
+    }
+    play();
+    var api = {
+      set: function () { play(); },
+      replay: play,
+      get value() { return values[current]; },
+      destroy: function () { _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  /* 40. Donut ring (after xCONEx .vr-anel): conic-gradient share + mask */
+  function initDonutRing(el, opts) {
+    if (!el) return null;
+    if (_gauges.has(el)) return _gauges.get(el);
+    opts = opts || {};
+    var unit = opts.unit != null ? opts.unit : (el.dataset.unit || "%");
+    var label = opts.label != null ? opts.label : (el.dataset.label || "");
+    var value = opts.value != null ? opts.value : (parseFloat(el.dataset.value) || 0);
+    el.classList.add("dv-gauge", "dv-gauge--donut");
+    el.setAttribute("role", "img");
+    el.innerHTML = '<div class="dv-donut-ring" aria-hidden="true"></div>' +
+      gaugeCenter(label, "0" + unit);
+    var ring = el.querySelector(".dv-donut-ring");
+    var num = el.querySelector(".dv-gauge-num");
+    var cancel = function () {};
+    function render(v) {
+      ring.style.setProperty("--dv-donut-p", clamp(v, 0, 100).toFixed(1));
+      num.textContent = Math.round(v) + unit;
+      el.setAttribute("aria-label", (label ? label + " " : "") + Math.round(v) + unit);
+    }
+    function set(next) {
+      var from = value;
+      value = clamp(next, 0, 100);
+      cancel();
+      cancel = gaugeAnimate(900, function (t) { render(from + (value - from) * t); });
+    }
+    if (isMotionMuted()) { render(value); }
+    else {
+      var target = value;
+      value = 0;
+      render(0);
+      requestAnimationFrame(function () { set(target); });
+    }
+    var api = {
+      set: set,
+      replay: function () { var v = value; value = 0; render(0); set(v); },
+      get value() { return value; },
+      destroy: function () { cancel(); _gauges.delete(el); }
+    };
+    _gauges.set(el, api);
+    return api;
+  }
+
+  function getDataGauge(el) {
+    return el ? (_gauges.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -5042,6 +5410,14 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-eraser]")).forEach(function (el) {
       initEraserStrike(el);
+    });
+    var gaugeInits = {
+      semi: initSemiGauge, track: initTrackRing, peak: initPeakColumns,
+      clock: initTickClock, stack: initStackColumns, donut: initDonutRing
+    };
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-gauge]")).forEach(function (el) {
+      var init = gaugeInits[el.getAttribute("data-dv-gauge")];
+      if (init) init(el);
     });
   }
 
@@ -5090,6 +5466,13 @@
     initDeckFan: initDeckFan,
     initEraserStrike: initEraserStrike,
     initStudioLamp: initStudioLamp,
+    initSemiGauge: initSemiGauge,
+    initTrackRing: initTrackRing,
+    initPeakColumns: initPeakColumns,
+    initTickClock: initTickClock,
+    initStackColumns: initStackColumns,
+    initDonutRing: initDonutRing,
+    getDataGauge: getDataGauge,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

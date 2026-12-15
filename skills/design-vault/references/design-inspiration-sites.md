@@ -51,3 +51,41 @@ chased without evidence it is real.
 ## Learned
 
 这套教了我什么：灵感站的价值在附带物，带提示词和源码的能直接喂给 agent，只有截图的只能喂眼睛。
+
+## estilo-mongarde (data-gauge signature pieces, collected 2026-12-15)
+
+- [github.com/xCONEx/estilo-mongarde](https://github.com/xCONEx/estilo-mongarde)
+  — FREE / MIT. Matheus Mongarde's ZapFlow OS visual packaged by xCONEx as a
+  Claude Code / Codex skill: full CSS (light/dark), 233 Lucide icons, React
+  components, five example screens. Read-only token teardown done 2026-12-15;
+  the install script was not run.
+
+三层结构（好看是叠出来的，只抄一层会抄错脸）：
+
+1. `styles.css` 原版系统：黑白灰 + 青柠 `#d8f852` + 电蓝 + 粉彩，暗色主
+   按钮原本是青柠。
+2. `kit.css`「去霓虹」覆盖层：青柠压成白（`--k-lima` → `#ffffff`）、暗色
+   主按钮改白 `#f3f4f6`、bento 彩卡压成白卡。加载顺序 styles → kit 是
+   这套克制脸成立的前提。
+3. 珊瑚 `#f2553d` 只定义在 `.ci` 玻璃面板作用域内，不是全局 token；
+   energia/oceano/floresta 三个换色变体只改 `:root` 上的同名变量，换不掉
+   `.ci` 面板内部的珊瑚（作用域内定义优先于继承）——真套到带玻璃面板的
+   页面上会露馅。
+
+颜色纪律：珊瑚是唯一强调色，只出现在数据里（进度、现在、峰值）；语义色
+只进 pill、图标底、增减数字，不进大面积。执行靠作用域隔离 + 覆盖层逐个
+压灰，纪律靠结构不靠自觉——和 Topinspo 词汇表「强调色」一条互证。双轨
+token（`--fundo` 与 `--k-fundo` 并存、数值近而不等）不要学，与单一真源
+方向相反。
+
+署名分工：四个玻璃仪表（半弧、跑道环、细柱峰值、刻度时钟）是 Mongarde
+原设计；堆叠分段柱、粗环甜甜圈、热力日历等 `.vr-*` 件与三个变体是打包
+者 xCONEx 的增补，不要署名给 Mongarde。MIT：复制 CSS/组件须保留版权声明
+与许可文本及 CSS 头部信用注释；ZapFlow 名字与 logo/吉祥物不可用在自己
+产品上。
+
+已收：六件签名件（四仪表 + 堆叠柱 + 粗环）以原创重建方式进控件库
+35–40 号（`gallery/controls.html` Data Gauges 区，API 见 SKILL.md），
+颜色换 vault `--dv-*` token（gouache 明版空色、暗版珊瑚 `#FEA182`）。
+整套样式未收：2.3 万行业务屏 CSS 与 vault 仪表盘类重叠，真有仪表盘
+项目要用时再装 skill 或抄 CSS，MIT 不拦。

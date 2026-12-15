@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI Micro-Controls - Design Vault 生产控件库</title>
-<meta name="description" content="34 件连续弹簧物理驱动的生产级即插即用微交互控件 + 11 套双明暗主题色板 + 真实组合应用工作台。">
+<meta name="description" content="40 件连续弹簧物理驱动的生产级即插即用微交互控件 + 11 套双明暗主题色板 + 真实组合应用工作台。">
 <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -502,7 +502,7 @@ body {
         </svg>
         <span>返回画廊</span>
       </a>
-      <h1 class="page-title">Design Vault UI Kit (34 件 · 11 大设计系统)</h1>
+      <h1 class="page-title">Design Vault UI Kit (40 件 · 11 大设计系统)</h1>
     </div>
 
     <div class="toolbar-controls">
@@ -567,7 +567,7 @@ body {
   <!-- Multi-Tab Studio Navigation + Global Physics Feel Switcher -->
   <div class="studio-tab-bar">
     <div class="dv-segmented" id="studioTabs" role="tablist" aria-label="控件工作室分区">
-      <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="signature">原创招牌 &amp; 复合模块 (20)</button>
+      <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="signature">原创招牌 &amp; 复合模块 (27)</button>
       <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="workbench">真实组合工作台</button>
       <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="atoms">原子机关库 (13)</button>
     </div>
@@ -1070,6 +1070,95 @@ body {
         <div class="stage" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 14px;">
           <div data-dv-eraser>把顶栏动效钮做成 30×30 极简星芒圆钮</div>
           <div data-dv-eraser>把颜料管滑块升级为连续弹簧与速度倾角</div>
+        </div>
+      </article>
+    </section>
+
+    <div class="section-label" style="margin-top: 28px;">
+      <h2 class="section-heading">数据仪表（Data Gauges · 35–40）</h2>
+      <span class="section-sub">结构借 estilo-mongarde 签名件、代码原创重建；颜色只进数据本身，轨道与非峰值一律灰。切到 Gouache 皮肤看颜料色：明版空色、暗版珊瑚。</span>
+    </div>
+
+    <section class="bento-grid" aria-label="数据仪表控件实测区">
+      <!-- 35. Semi-Arc Gauge (structure after Mongarde ZapFlow OS, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">35. 半弧仪表</h2>
+          <span class="sys-tag">Semi Gauge</span>
+        </div>
+        <p class="card-desc">半圆弧 pathLength=100，dash 直接用百分比；进度弧走 accent 渐变，数值居中大而轻。减动效时直接落终值。</p>
+        <div class="stage-box" style="flex-direction: column;">
+          <div id="demoSemiGauge" data-dv-gauge="semi" data-value="72" data-label="本月已收 · 目标完成"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoSemiGauge" data-values="72,38,91">换一组数据</button>
+        </div>
+      </article>
+
+      <!-- 36. Track Ring (structure after Mongarde ZapFlow OS, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">36. 跑道进度环</h2>
+          <span class="sys-tag">Track Ring</span>
+        </div>
+        <p class="card-desc">圆角矩形描边成环、拉伸填满卡宽，金额坐环心；用 non-scaling-stroke 修正原版拉伸时描边变形的取巧。</p>
+        <div class="stage-box" style="flex-direction: column;">
+          <div id="demoTrackRing" data-dv-gauge="track" data-value="64" data-label="待收" data-display="¥42,000"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoTrackRing" data-values="64,25,88">换一组数据</button>
+        </div>
+      </article>
+
+      <!-- 37. Peak Columns (structure after Mongarde ZapFlow OS, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">37. 细柱峰值图</h2>
+          <span class="sys-tag">Peak Columns</span>
+        </div>
+        <p class="card-desc">5px 细柱带上下端帽；只有峰值柱上色，当前月柱顶加 accent 帽，未来月份熄灯成灰 stub——颜色即信息。</p>
+        <div class="stage-box" style="flex-direction: column; align-items: stretch;">
+          <div id="demoPeakCols" data-dv-gauge="peak" data-label="月收入" data-unit=" 万"
+               data-values="32,41,38,52,47,71,58,64,55,69,62,74"
+               data-labels="1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月" data-now="5"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoPeakCols">重播动画</button>
+        </div>
+      </article>
+
+      <!-- 38. Tick Clock (structure after Mongarde ZapFlow OS, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">38. 刻度时钟</h2>
+          <span class="sys-tag">Tick Clock</span>
+        </div>
+        <p class="card-desc">220° 弧，已走部分实弧、未走部分是 41 根刻度线（整 5 分钟刻度更长），适合响应时间这类有上限的量。</p>
+        <div class="stage-box" style="flex-direction: column;">
+          <div id="demoTickClock" data-dv-gauge="clock" data-value="7.5" data-max="20" data-label="平均响应"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoTickClock" data-values="7.5,13,3.2">换一组数据</button>
+        </div>
+      </article>
+
+      <!-- 39. Stacked Segment Columns (structure after xCONEx .vr-blocos, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">39. 堆叠分段柱</h2>
+          <span class="sys-tag">Stack Columns</span>
+        </div>
+        <p class="card-desc">圆点纹分段叠柱，当前月实色、往月洗到 26% 透明；段数即量级，入场逐段错峰生长（减动效时静态呈现）。</p>
+        <div class="stage-box" style="flex-direction: column; align-items: stretch;">
+          <div id="demoStackCols" data-dv-gauge="stack" data-label="月入场人次"
+               data-values="3,5,4,6,8,7" data-labels="7月,8月,9月,10月,11月,12月"
+               data-totals="96,158,121,187,240,213" data-current="5"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoStackCols">重播动画</button>
+        </div>
+      </article>
+
+      <!-- 40. Donut Ring (structure after xCONEx .vr-anel, MIT) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">40. 粗环甜甜圈</h2>
+          <span class="sys-tag">Donut Ring</span>
+        </div>
+        <p class="card-desc">conic-gradient 一行占比 + radial mask 挖心，中心大数字；占比动画由 JS 驱动自定义属性，减动效时直接落终值。</p>
+        <div class="stage-box" style="flex-direction: column;">
+          <div id="demoDonutRing" data-dv-gauge="donut" data-value="64" data-label="活跃会员占比"></div>
+          <button type="button" class="dv-btn" data-gauge-cycle="demoDonutRing" data-values="64,82,41">换一组数据</button>
         </div>
       </article>
     </section>
@@ -1933,6 +2022,22 @@ body {
 
   /* Phase 4A: autoWire & Interactive Lab bindings */
   if (DVMicroControls.autoWire) DVMicroControls.autoWire(document);
+
+  /* 35–40 Data Gauges: cycle demo values / replay (buttons are keyboard-native) */
+  document.querySelectorAll("[data-gauge-cycle]").forEach(function (btn) {
+    var idx = 0;
+    btn.addEventListener("click", function () {
+      var api = DVMicroControls.getDataGauge(document.getElementById(btn.getAttribute("data-gauge-cycle")));
+      if (!api) return;
+      var vals = (btn.getAttribute("data-values") || "").split(",").map(Number).filter(isFinite);
+      if (vals.length) {
+        idx = (idx + 1) % vals.length;
+        api.set(vals[idx]);
+      } else {
+        api.replay();
+      }
+    });
+  });
 
   var holdBtn = document.getElementById("demoHoldAction");
   var holdNote = document.getElementById("demoHoldNote");
