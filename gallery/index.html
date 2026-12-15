@@ -2057,6 +2057,9 @@ if (window.DVMicroControls) {
     pagedMode = checked;
     render(true);
   });
+  if (window.DVMicroControls.initStudioLamp) {
+    window.DVMicroControls.initStudioLamp();
+  }
 }
 
 /* ---------- global motion override (persisted full / off across vault) ---------- */

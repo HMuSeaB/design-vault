@@ -4820,6 +4820,202 @@
     return api;
   }
 
+  /* ==========================================================================
+     31. Phase 6 (v1.1): Magnetic Eraser Todo Strike & Night Studio Lamp Glow
+     ========================================================================== */
+  var _wiredEraser = new WeakMap();
+
+  /* 1. Magnetic Eraser Todo Strike (scrub horizontally or tap/Space to erase) */
+  function initEraserStrike(el, opts) {
+    if (!el) return null;
+    if (_wiredEraser.has(el)) return _wiredEraser.get(el);
+    opts = opts || {};
+    var text = opts.text || el.textContent.trim();
+    var erased = el.getAttribute("data-erased") === "true" || !!opts.erased;
+
+    el.classList.add("dv-eraser-item");
+    el.setAttribute("role", "checkbox");
+    el.setAttribute("tabindex", "0");
+    el.innerHTML =
+      '<span class="dv-eraser-text">' +
+        '<span>' + text + '</span>' +
+        '<svg class="dv-eraser-stroke" viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="M2 6 C 46 2, 92 9, 138 4 C 164 2, 182 7, 198 5"/>' +
+        '</svg>' +
+      '</span>' +
+      '<span class="dv-eraser-hint" data-eraser-hint>涂抹或点击擦除</span>';
+
+    var hintEl = el.querySelector("[data-eraser-hint]");
+
+    function spawnCrumbs(cx, cy) {
+      if (isMotionMuted()) return;
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          var crumb = document.createElement("span");
+          crumb.className = "dv-eraser-crumb";
+          var sz = 3 + Math.random() * 2.6;
+          crumb.style.width = sz.toFixed(1) + "px";
+          crumb.style.height = (sz * 0.72).toFixed(1) + "px";
+          crumb.style.left = (cx + (Math.random() - 0.5) * 36).toFixed(1) + "px";
+          crumb.style.top = (cy + (Math.random() - 0.5) * 6).toFixed(1) + "px";
+          document.body.appendChild(crumb);
+
+          var vx = (Math.random() - 0.5) * 26;
+          var vy = -6 - Math.random() * 10;
+          var rot = (Math.random() - 0.5) * 240;
+          var t0 = performance.now() + idx * 35;
+          var dur = 520 + Math.random() * 180;
+          function fall(now) {
+            if (now < t0) { requestAnimationFrame(fall); return; }
+            var p = Math.min(1, (now - t0) / dur);
+            var dx = vx * p;
+            var dy = vy * p + p * p * 38;
+            crumb.style.transform = "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) rotate(" + (rot * p).toFixed(0) + "deg)";
+            crumb.style.opacity = (1 - p).toFixed(3);
+            if (p < 1) requestAnimationFrame(fall);
+            else crumb.remove();
+          }
+          requestAnimationFrame(fall);
+        })(i);
+      }
+    }
+
+    function setErased(next, silent, pt) {
+      erased = !!next;
+      el.classList.toggle("is-erased", erased);
+      el.setAttribute("aria-checked", erased ? "true" : "false");
+      el.setAttribute("data-erased", erased ? "true" : "false");
+      if (hintEl) hintEl.textContent = erased ? "已擦除 · 点此复原" : "涂抹或点击擦除";
+      if (!silent) {
+        if (erased) {
+          foley.paper();
+          var r = el.getBoundingClientRect();
+          spawnCrumbs(pt ? pt.x : r.left + r.width * 0.45, pt ? pt.y : r.top + r.height * 0.5);
+        } else {
+          foley.tap();
+        }
+        if (typeof opts.onChange === "function") opts.onChange(erased);
+        el.dispatchEvent(new CustomEvent("dv:erase", { bubbles: true, detail: { erased: erased } }));
+      }
+    }
+    setErased(erased, true);
+
+    var scrubbing = false;
+    var scrubDist = 0;
+    var lastX = 0;
+    var scrubFired = false;
+
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      scrubbing = true;
+      scrubDist = 0;
+      scrubFired = false;
+      lastX = e.clientX;
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!scrubbing || scrubFired || erased) return;
+      var dx = Math.abs(e.clientX - lastX);
+      lastX = e.clientX;
+      scrubDist += dx;
+      if (scrubDist >= 42) {
+        scrubFired = true;
+        scrubbing = false;
+        setErased(true, false, { x: e.clientX, y: e.clientY });
+      }
+    });
+    el.addEventListener("pointerup", function (e) {
+      if (!scrubbing) return;
+      scrubbing = false;
+      if (!scrubFired && scrubDist < 10) {
+        setErased(!erased, false, { x: e.clientX, y: e.clientY });
+      }
+    });
+    el.addEventListener("pointercancel", function () { scrubbing = false; });
+    el.addEventListener("keydown", function (e) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        setErased(!erased, false);
+      }
+    });
+
+    var api = {
+      setErased: function (v) { setErased(v, false); },
+      isErased: function () { return erased; },
+      destroy: function () { _wiredEraser.delete(el); }
+    };
+    _wiredEraser.set(el, api);
+    return api;
+  }
+
+  /* 2. Night Studio Desk Lamp Ambient Glow (Dark Mode Only, 0% Idle CPU, Strict Motion Mute) */
+  var _studioLampInstance = null;
+  function initStudioLamp(opts) {
+    if (typeof document === "undefined") return null;
+    if (_studioLampInstance) return _studioLampInstance;
+    opts = opts || {};
+
+    var lamp = document.createElement("div");
+    lamp.className = "dv-studio-lamp";
+    lamp.setAttribute("aria-hidden", "true");
+    document.body.appendChild(lamp);
+
+    var visible = false;
+    var lampSpring = createSpring([window.innerWidth * 0.5, window.innerHeight * 0.3], function (v) {
+      lamp.style.transform = "translate3d(" + v[0].toFixed(1) + "px," + v[1].toFixed(1) + "px,0)";
+    }, { k: 120, c: 20 });
+
+    function canShow() {
+      return document.documentElement.dataset.theme === "dark" && !isMotionMuted();
+    }
+
+    function syncVisibility() {
+      if (!canShow()) {
+        visible = false;
+        lamp.classList.remove("is-active");
+        lampSpring.stop();
+      }
+    }
+
+    function onPointerMove(e) {
+      if (e.pointerType === "touch" || !canShow()) {
+        if (visible) syncVisibility();
+        return;
+      }
+      if (!visible) {
+        visible = true;
+        lampSpring.set([e.clientX, e.clientY], true);
+        lamp.classList.add("is-active");
+      } else {
+        lampSpring.set([e.clientX, e.clientY]);
+      }
+    }
+
+    function onLeave() {
+      visible = false;
+      lamp.classList.remove("is-active");
+    }
+
+    var obs = new MutationObserver(syncVisibility);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-motion"] });
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerleave", onLeave, { passive: true });
+    window.addEventListener("blur", onLeave, { passive: true });
+
+    _studioLampInstance = {
+      destroy: function () {
+        obs.disconnect();
+        lampSpring.stop();
+        document.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("pointerleave", onLeave);
+        window.removeEventListener("blur", onLeave);
+        if (lamp.parentNode) lamp.remove();
+        _studioLampInstance = null;
+      }
+    };
+    return _studioLampInstance;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -4843,6 +5039,9 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-origami]")).forEach(function (el) {
       initOrigamiFold(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-eraser]")).forEach(function (el) {
+      initEraserStrike(el);
     });
   }
 
@@ -4889,6 +5088,8 @@
     initTubeSqueezeSlider: initTubeSqueezeSlider,
     initOrigamiFold: initOrigamiFold,
     initDeckFan: initDeckFan,
+    initEraserStrike: initEraserStrike,
+    initStudioLamp: initStudioLamp,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

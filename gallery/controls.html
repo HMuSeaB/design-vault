@@ -1057,6 +1057,21 @@ body {
           <div id="demoDeckFan"></div>
         </div>
       </article>
+
+      <!-- 34. Magnetic Eraser Todo Strike (v1.1) -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">34. 磁力橡皮擦涂掉待办</h2>
+            <span class="badge">Eraser Strike</span>
+          </div>
+          <p class="card-desc">完成一件事不是打勾，而是擦掉：在文字上左右涂抹或轻点即可手绘擦痕并飘落橡皮屑，再点复原。同时本页暗色模式已开启「夜间画室台灯光晕」。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 14px;">
+          <div data-dv-eraser>把顶栏动效钮做成 30×30 极简星芒圆钮</div>
+          <div data-dv-eraser>把颜料管滑块升级为连续弹簧与速度倾角</div>
+        </div>
+      </article>
     </section>
   </div>
 
@@ -2049,6 +2064,9 @@ body {
   }
   if (DVMicroControls.initDeckFan) {
     DVMicroControls.initDeckFan(document.getElementById("demoDeckFan"));
+  }
+  if (DVMicroControls.initStudioLamp) {
+    DVMicroControls.initStudioLamp();
   }
 })();
 </script>

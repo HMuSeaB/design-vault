@@ -330,8 +330,9 @@
       /* 1. Scroll-morphing topbar + reading progress line */
       DVMicroControls.initMorphTopbar(document.getElementById("blogTopbar"), { threshold: 64 });
 
-      /* 2. Selection Gouache Highlighter */
+      /* 2. Selection Gouache Highlighter & Night Studio Lamp */
       DVMicroControls.initSelectionHighlighter(document.getElementById("articleBody"));
+      if (DVMicroControls.initStudioLamp) DVMicroControls.initStudioLamp();
 
       /* 3. Stamp reaction + zero-reflow digit roll */
       var likeCountApi = DVMicroControls.initDigitRoll(document.getElementById("blogLikeCount"), { value: 42 });

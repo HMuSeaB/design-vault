@@ -155,6 +155,15 @@
           <blockquote>90% 的画面保持呼吸感，只在你真正伸手触碰的那 10% 交互点上，给出一笔温润的色彩和清脆的物理回弹。</blockquote>
           <p>你可以直接在这里编辑文字——一旦产生未保存改动，底部的灵动操作岛会平滑浮起提示保存；点击右上角「水粉」皮肤按钮可一键把这篇文稿切换成 Flexoki 暖纸、Butter 手账、Ceramic 软陶或 Spatial 暗色玻璃。</p>
         </div>
+
+        <section style="margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--dv-border);" aria-label="发布前橡皮擦清单">
+          <div style="font-size: 12px; font-weight: 700; color: var(--dv-fg-muted); margin-bottom: 10px; letter-spacing: 0.04em;">发布前清单 · 左右涂抹或点击擦除已完成项</div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div data-dv-eraser>核对文章配图与暗色模式下的对比度</div>
+            <div data-dv-eraser>给剧透段落贴上美纹纸胶带保护</div>
+            <div data-dv-eraser>终稿校对完毕，准备盖章发布</div>
+          </div>
+        </section>
       </article>
     </main>
   </div>
@@ -277,6 +286,8 @@
       });
 
       updateWordCount();
+      if (DVMicroControls.autoWire) DVMicroControls.autoWire(document);
+      if (DVMicroControls.initStudioLamp) DVMicroControls.initStudioLamp();
     })();
   </script>
 </body>
