@@ -12,8 +12,15 @@
   }
 
   /* Motion mute: [data-motion="off"] always mutes; [data-motion="full"] is an
-     explicit manual override; otherwise the system prefers-reduced-motion
-     preference decides, so reduced-motion users get instant springs. */
+     explicit manual override (persisted via localStorage "dv-motion"); otherwise
+     the system prefers-reduced-motion preference decides. */
+  try {
+    var savedMotion = localStorage.getItem("dv-motion");
+    if ((savedMotion === "full" || savedMotion === "off") && !document.documentElement.dataset.motion) {
+      document.documentElement.dataset.motion = savedMotion;
+    }
+  } catch (_) {}
+
   var reduceMotionQuery = null;
   function isMotionMuted() {
     var mode = document.documentElement.dataset.motion;

@@ -909,12 +909,24 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-panache-paper::before { content: ""; position: absolute; left: 6px; right: 6px; top: 8px; bottom: 8px; background: repeating-linear-gradient(to bottom, transparent 0, transparent 5px, #d6cfc5 5px, #d6cfc5 6px); }
 .mini-panache-paper::after { content: ""; position: absolute; left: 8px; right: 14px; top: 14px; height: 3px; background: #2d2928; border-radius: 2px; transform: rotate(-1deg); }
 
-/* ---------- reduced motion: no curtain, no brush-write, no card minis ---------- */
+/* ---------- reduced motion: no curtain, no brush-write, no card minis (unless data-motion="full") ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .curtain { display: none !important; }
-  .is-ready .tile, .is-ready .bubble { animation: none !important; }
-  .mini, .mini::before, .mini::after, .mini i, .mini i::before, .mini i::after,
-  .mini .heart, .mini .heart::before, .mini .heart::after { animation: none !important; }
+  html:not([data-motion="full"]) .curtain { display: none !important; }
+  html:not([data-motion="full"]) .is-ready .tile,
+  html:not([data-motion="full"]) .is-ready .bubble {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  html:not([data-motion="full"]) .mini,
+  html:not([data-motion="full"]) .mini::before,
+  html:not([data-motion="full"]) .mini::after,
+  html:not([data-motion="full"]) .mini i,
+  html:not([data-motion="full"]) .mini i::before,
+  html:not([data-motion="full"]) .mini i::after,
+  html:not([data-motion="full"]) .mini .heart,
+  html:not([data-motion="full"]) .mini .heart::before,
+  html:not([data-motion="full"]) .mini .heart::after { animation: none !important; }
 }
 
 /* pausing the card minis: same selector set as the reduced-motion rule */
@@ -1499,6 +1511,18 @@ const MINI = {
 
 const PICKED = new Set(new URLSearchParams(location.search).get("pick")?.split(",").filter(Boolean) || []);
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+try {
+  const savedMotion = localStorage.getItem("dv-motion");
+  if (savedMotion === "full" || savedMotion === "off") {
+    document.documentElement.dataset.motion = savedMotion;
+  }
+} catch (_) {}
+function isReducedMotion() {
+  const m = document.documentElement.dataset.motion;
+  if (m === "full") return false;
+  if (m === "off") return true;
+  return reduce.matches;
+}
 
 /* ---------- hero mosaic ---------- */
 (function mosaic() {
@@ -1519,7 +1543,7 @@ const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 })();
 
 /* ---------- reveal observers (rootMargin 0 0 -200px, once) ---------- */
-const canObserve = "IntersectionObserver" in window && !reduce.matches;
+const canObserve = "IntersectionObserver" in window && !isReducedMotion();
 const io = canObserve
   ? new IntersectionObserver((entries) => {
       entries.forEach(e => {
@@ -1897,7 +1921,7 @@ function ready() {
   booted = true;
   document.body.classList.add("is-ready");
 }
-if (curtain && !reduce.matches) {
+if (curtain && !isReducedMotion()) {
   const line = curtain.querySelector("i");
   if (line) line.addEventListener("animationend", () => setTimeout(ready, 80), { once: true });
   setTimeout(ready, 600);
@@ -1990,21 +2014,26 @@ if (window.DVMicroControls) {
   });
 }
 
-/* ---------- pause the card minis ---------- */
+/* ---------- global motion override (persisted full / off across vault) ---------- */
 (function motionToggle() {
   const btn = document.getElementById("motionToggle");
   if (!btn) return;
-  if (reduce.matches) { btn.style.display = "none"; return; }
   const sync = () => {
     const d = I18N[currentLang] || I18N.zh;
-    const paused = document.body.classList.contains("minis-paused");
+    const paused = isReducedMotion();
+    document.body.classList.toggle("minis-paused", paused);
     btn.setAttribute("aria-pressed", String(paused));
     btn.textContent = paused ? d.resumeMotion : d.pauseMotion;
     btn.setAttribute("aria-label", d.motionLabel);
   };
   btn.onclick = () => {
-    document.body.classList.toggle("minis-paused");
+    const next = isReducedMotion() ? "full" : "off";
+    document.documentElement.dataset.motion = next;
+    try { localStorage.setItem("dv-motion", next); } catch (_) {}
     sync();
+    if (next === "full" && typeof window.__dvReplayHeroBrush === "function") {
+      window.__dvReplayHeroBrush(40);
+    }
   };
   window.__dvSyncMotionToggle = sync;
   sync();
@@ -2189,7 +2218,7 @@ render();
 
     function playBrushWrite(startDelay) {
       cancelAnimationFrame(brushRaf);
-      if (reduce.matches) { finishStrokes(); return; }
+      if (isReducedMotion()) { finishStrokes(); return; }
       resetStrokes();
       const t0 = performance.now() + (startDelay || 0);
       let cursorTime = 0;
@@ -2253,6 +2282,7 @@ render();
     }
 
     replayBrushFn = playBrushWrite;
+    window.__dvReplayHeroBrush = playBrushWrite;
     titleWrap.addEventListener("click", () => playBrushWrite(0));
     /* Start right as the split-horn curtain parts (~0.85s) */
     playBrushWrite(curtain ? 850 : 120);
@@ -2261,13 +2291,13 @@ render();
 
 /* ---------- ink stamp on click ---------- */
 (function stamps() {
-  if (reduce.matches) return;
   const host = document.createElement("div");
   host.className = "stamps";
   host.setAttribute("aria-hidden", "true");
   document.querySelector(".page").appendChild(host);
   let turn = 0;
   document.addEventListener("click", (e) => {
+    if (isReducedMotion()) return;
     const el = document.createElement("div");
     el.className = "stamp s" + (turn++ % 4);
     el.style.left = e.clientX + "px";
