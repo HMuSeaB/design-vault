@@ -2358,25 +2358,35 @@
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-recipe" data-mixer-recipe>' +
-        '<div class="dv-mixer-recipe-info">' +
-          '<span class="dv-mixer-recipe-dots"><i data-dot-a></i><i data-dot-b></i></span>' +
-          '<span class="dv-mixer-recipe-name" data-recipe-name></span>' +
+        '<div class="dv-mixer-recipe-top">' +
+          '<div class="dv-mixer-recipe-info">' +
+            '<span class="dv-mixer-recipe-bar" data-recipe-bar></span>' +
+            '<span class="dv-mixer-recipe-name" data-recipe-name></span>' +
+          '</div>' +
+          '<span class="dv-mixer-recipe-hex" data-recipe-hex></span>' +
         '</div>' +
         '<div class="dv-mixer-recipe-btns">' +
-          '<button type="button" class="dv-mixer-mini-btn" data-mixer-save title="存为自定义混色预设（刷新不丢）">★ 存</button>' +
-          '<button type="button" class="dv-mixer-mini-btn" data-mixer-copy title="复制混色 CSS 变量">复制</button>' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-save title="存为自定义混色预设（刷新不丢）">★ 存为预设</button>' +
+          '<button type="button" class="dv-mixer-mini-btn" data-mixer-copy title="复制混色 CSS 变量">复制 CSS</button>' +
           '<button type="button" class="dv-mixer-mini-btn" data-mixer-reset title="还原为单色主题">↺</button>' +
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-list" data-mixer-list></div>' +
+      '<div class="dv-mixer-presets-wrap" data-mixer-presets-wrap>' +
+        '<div class="dv-mixer-section-label"><span>★ 已存混色预设</span><span data-presets-count></span></div>' +
+        '<div class="dv-mixer-presets-grid" data-mixer-presets-grid></div>' +
+      '</div>' +
       (opts.footerHtml ? '<div class="dv-mixer-footer">' + opts.footerHtml + '</div>' : '');
     document.body.appendChild(popover);
 
     var listEl = popover.querySelector("[data-mixer-list]");
+    var presetsWrapEl = popover.querySelector("[data-mixer-presets-wrap]");
+    var presetsGridEl = popover.querySelector("[data-mixer-presets-grid]");
+    var presetsCountEl = popover.querySelector("[data-presets-count]");
     var recipeEl = popover.querySelector("[data-mixer-recipe]");
     var recipeNameEl = popover.querySelector("[data-recipe-name]");
-    var dotAEl = popover.querySelector("[data-dot-a]");
-    var dotBEl = popover.querySelector("[data-dot-b]");
+    var recipeBarEl = popover.querySelector("[data-recipe-bar]");
+    var recipeHexEl = popover.querySelector("[data-recipe-hex]");
     var randomBtn = popover.querySelector("[data-mixer-random]");
     var saveBtn = popover.querySelector("[data-mixer-save]");
     var copyBtn = popover.querySelector("[data-mixer-copy]");
@@ -2472,7 +2482,7 @@
 
     function positionPopover() {
       var rect = trigger.getBoundingClientRect();
-      var popW = 248;
+      var popW = 276;
       var left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.right - popW));
       var top = rect.bottom + 8;
       popover.style.left = left.toFixed(1) + "px";
@@ -2541,6 +2551,16 @@
       });
     }
 
+    function mergeMixLabel(baseName, mixName) {
+      var parts = [];
+      String(baseName || "").split(/\s*[×+]\s*/).concat(String(mixName || "").split(/\s*[×+]\s*/))
+        .forEach(function (s) {
+          var t = s.trim();
+          if (t && parts.indexOf(t) === -1) parts.push(t);
+        });
+      return parts.slice(0, 3).join(" × ");
+    }
+
     function currentLabel() {
       var baseT = findTheme(state.activeId);
       if (state.customPresetId) {
@@ -2549,7 +2569,7 @@
       }
       var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
       return state.isMixed && mixT
-        ? (baseT.shortName || baseT.name) + " × " + (mixT.shortName || mixT.name)
+        ? mergeMixLabel(baseT.shortName || baseT.name, mixT.shortName || mixT.name)
         : (baseT.shortName || baseT.name);
     }
 
@@ -2564,9 +2584,13 @@
 
       if (state.isMixed && (mixT || state.customPresetId)) {
         recipeEl.classList.add("is-visible");
-        setAnimatedText(recipeNameEl, label + (state.mixCount > 1 ? " (" + (state.mixCount + 1) + "色)" : ""), !silent);
-        dotAEl.style.background = state.c1;
-        dotBEl.style.background = state.c2;
+        setAnimatedText(recipeNameEl, label, !silent);
+        if (recipeBarEl) {
+          recipeBarEl.style.background = "linear-gradient(90deg, " + state.c1 + " 0%, " + state.blended + " 52%, " + state.c2 + " 100%)";
+        }
+        if (recipeHexEl) {
+          recipeHexEl.textContent = String(state.blended || "").toUpperCase();
+        }
       } else {
         recipeEl.classList.remove("is-visible");
       }
@@ -2607,13 +2631,11 @@
       emitApply(!!silent);
     }
 
-    function renderRow(t, idx, isCustom) {
-      var isAct = isCustom
-        ? (state.customPresetId === t.id && state.isMixed)
-        : (t.id === state.activeId && !state.isMixed);
+    function renderRow(t, idx) {
+      var isAct = t.id === state.activeId && !state.isMixed;
       var row = document.createElement("div");
       row.className = "dv-mixer-row" + (isAct ? " is-active" : "");
-      row.style.setProperty("--row-delay", (idx * 28) + "ms");
+      row.style.setProperty("--row-delay", (idx * 24) + "ms");
 
       var pick = document.createElement("button");
       pick.type = "button";
@@ -2625,8 +2647,7 @@
           (t.sub ? '<span class="dv-mixer-row-sub">' + t.sub + '</span>' : '') +
         '</span>';
       pick.addEventListener("click", function () {
-        if (isCustom) applyCustomPreset(t, false);
-        else setTheme(t.id, false);
+        setTheme(t.id, false);
         setOpen(false);
       });
 
@@ -2646,37 +2667,58 @@
 
       row.appendChild(pick);
       row.appendChild(blendBtn);
-      if (isCustom) {
-        var delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "dv-mixer-del-btn";
-        delBtn.title = "删除该自定义预设";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", function (e) {
-          e.stopPropagation();
-          savedPresets = savedPresets.filter(function (p) { return p.id !== t.id; });
-          if (state.customPresetId === t.id) state.customPresetId = null;
-          savePersisted();
-          renderList();
-        });
-        row.appendChild(delBtn);
-      }
       return row;
     }
 
     function renderList() {
       listEl.innerHTML = "";
       themes.forEach(function (t, idx) {
-        listEl.appendChild(renderRow(t, idx, false));
+        listEl.appendChild(renderRow(t, idx));
       });
-      if (savedPresets.length) {
-        var sec = document.createElement("div");
-        sec.className = "dv-mixer-section-label";
-        sec.innerHTML = '<span>★ 已存混色预设</span><span>' + savedPresets.length + '/8</span>';
-        listEl.appendChild(sec);
-        savedPresets.forEach(function (p, idx) {
-          listEl.appendChild(renderRow(p, themes.length + idx, true));
-        });
+      if (presetsWrapEl && presetsGridEl) {
+        presetsGridEl.innerHTML = "";
+        if (savedPresets.length) {
+          presetsWrapEl.classList.add("is-visible");
+          if (presetsCountEl) presetsCountEl.textContent = savedPresets.length + "/8";
+          savedPresets.forEach(function (p) {
+            var chip = document.createElement("div");
+            chip.className = "dv-mixer-preset-chip" + (state.customPresetId === p.id && state.isMixed ? " is-active" : "");
+            chip.setAttribute("role", "button");
+            chip.tabIndex = 0;
+            chip.title = p.name + " · " + String(p.color || "").toUpperCase();
+            chip.innerHTML =
+              '<span class="dv-mixer-preset-swatch" style="background:linear-gradient(135deg, ' + (p.c1 || p.color) + ' 0%, ' + p.color + ' 52%, ' + (p.secondary || p.color) + ' 100%)"></span>' +
+              '<span class="dv-mixer-preset-name">' + p.name + '</span>';
+            chip.addEventListener("click", function () {
+              applyCustomPreset(p, false);
+              setOpen(false);
+            });
+            chip.addEventListener("keydown", function (e) {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                applyCustomPreset(p, false);
+                setOpen(false);
+              }
+            });
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "dv-mixer-del-btn";
+            delBtn.title = "删除该预设";
+            delBtn.textContent = "×";
+            delBtn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              savedPresets = savedPresets.filter(function (item) { return item.id !== p.id; });
+              if (state.customPresetId === p.id) state.customPresetId = null;
+              savePersisted();
+              renderList();
+            });
+            chip.appendChild(delBtn);
+            presetsGridEl.appendChild(chip);
+          });
+        } else {
+          presetsWrapEl.classList.remove("is-visible");
+        }
       }
     }
 
