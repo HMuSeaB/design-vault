@@ -3,11 +3,22 @@
 Collected 2026-12-15 from Ian (@ianneo_ai), Design Vocabulary on
 Topinspo: https://www.topinspo.design/vocabulary
 Verified on the live site that day: 105 terms (the site claims "about
-100"; the newest five are tagged 最新）. This file is a directory index
-only — term names and group tags. The interactive demos and the
-"对 AI 说" (Say to AI) prompt sentences stay on the original site and
-are not copied here; open the term there to use them. Nothing here
-enters `styles/index.tsv`.
+100"; the newest five are tagged "最新"). The term table below is a
+directory index — term names and group tags in site order. The
+sections around it (what it solves, how the site is organised, how to
+use it, relation to this vault) are original observations and usage
+notes written for this vault, not text copied from the site. The
+interactive demos and the "对 AI 说" (Say to AI) prompt sentences stay
+on the original site and are not copied here; open the term there to
+use them. Nothing here enters `styles/index.tsv`.
+
+Licence boundary: the term names and group tags are third-party
+material reproduced here only as a directory index for reference;
+rights in them remain with their author, and no permission to
+republish the site's prompts or demos is claimed or implied (none are
+copied). This file does not change the repository MIT licence as it
+applies to the vault's own content, and the third-party index material
+is not offered under that MIT licence.
 
 ## What it solves
 
