@@ -123,6 +123,10 @@ def main(argv) -> int:
     verbose = "-v" in argv
     rows = list(csv.DictReader((STYLES / "index.tsv").read_text(encoding="utf-8").splitlines(),
                                delimiter="\t"))
+    # Hand-built signature labs: the style slug differs from the demo file and
+    # the page is not painted from the generated-demo chassis, so token-drift
+    # checks do not apply. Existence and i18n coverage still do.
+    hand_built = {"gouache": "gouache-dab"}
     checked = drifted = 0
     non_archive_slugs = []
     for row in rows:
@@ -130,6 +134,15 @@ def main(argv) -> int:
         if row["kind"] == "archive":
             continue
         non_archive_slugs.append(slug)
+        if slug in hand_built:
+            if not (DEMOS / f"{hand_built[slug]}.html").exists():
+                print(f"MISSING demo: {slug} (hand-built {hand_built[slug]}.html)")
+                drifted += 1
+            else:
+                checked += 1
+                if verbose:
+                    print(f"ok  {slug} (hand-built {hand_built[slug]}.html, token check skipped)")
+            continue
         path = DEMOS / f"{slug}.html"
         if not path.exists():
             print(f"MISSING demo: {slug}")

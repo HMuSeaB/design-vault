@@ -8,16 +8,17 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 ## What is inside
 
-- 103 styles in 13 groups: Tamaken gradients (6), Flexoki Paper (1), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (59), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), ChocolateCake (4), returnSGD physics labs (6), Panache handwriting themes and paper (4), JonyChen95 grass Welcome (1), and Alex Cristache Mindful Palettes (1). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 38 demos in total), and 35 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82, #39, #50, #49, #51, #27, #26, #24, #25, #43, #47, #48, #45, #44, #52, #62, #63, #64, #65, #67, #68, #69, #76, #60, #59, #58, #57, #55, #53, #56, #28); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio. The returnSGD group is 6 physics labs rebuilt from the described principles of returnSGD's frontend-design-handbook (no licence file, so ideas only, original code): liquid fusion, rubber slider, magnetic button, Gaussian Dock, slide to archive, and black-titanium 3D card.
+- 104 styles in 13 groups (103 pickable plus one archive index): Tamaken gradients (6), Paper (2: Flexoki Paper and Gouache Atelier, the vault's first original style), Guanmo UI Moments 04 and 05 (36 monochrome micro-interactions each), yu1dot (59), yu1dot page layouts (9), Sakuga (1), stringers (8), twoclipping (1), ChocolateCake (4), returnSGD physics labs (6), Panache handwriting themes and paper (4), JonyChen95 grass Welcome (1), and Alex Cristache Mindful Palettes (1). The yu1dot group is one elastic UI set, 8 individual sets, one character-animation collection, one day/night scene inspired by yuidot.net, 12 collections from the author's own repo yui540/css-animations (2025-02-25 to 2026-06-09, 38 demos in total), and 35 ambient-loop styles rebuilt from yui540.com/motions (#40, #41, #32, #42, #82, #39, #50, #49, #51, #27, #26, #24, #25, #43, #47, #48, #45, #44, #52, #62, #63, #64, #65, #67, #68, #69, #76, #60, #59, #58, #57, #55, #53, #56, #28); its 24-post author collection is kept as an archive index only, not a pickable style. The ChocolateCake group is 4 collections from the author's 2018 repo yui540/ChocolateCake (36 works in total). The 9 layout styles are whole-page registers measured off the same portfolio. The returnSGD group is 6 physics labs rebuilt from the described principles of returnSGD's frontend-design-handbook (no licence file, so ideas only, original code): liquid fusion, rubber slider, magnetic button, Gaussian Dock, slide to archive, and black-titanium 3D card.
 - Tier means: S is a best starting point, A is a solid style, B is niche (a tool or a technique), C is archive.
 - `styles/index.tsv` - the compact index: slug, tier, mode, kind, mood, source, group.
 - `styles/<slug>/DESIGN.md` - the exact spec for one style: colours, type, spacing, radii, components, and a Never list.
-- `skills/design-vault/` - the skill: `SKILL.md` plus `references/design.md`, `references/motion-primitives.md` (source-extracted animation skeletons & curves), and `references/craft-floor.md`.
+- `skills/design-vault/` - the skill: `SKILL.md` plus 9 references (design, motion primitives, craft floor, design decisions, handbook checklist, principles from X, animation repos, design inspiration sites, CTA patterns) and production assets (`assets/themes/skins.css`, `assets/ui-micro-controls.css` / `.js`).
 - `skills/yui-blog-motion/` - standalone reusable blog UI & motion skill (`SKILL.md`, `references/blog-shell-tokens.md`, `references/motion-recipes.md`) with a zero-dependency drop-in starter kit (`assets/yui-motion.css` and `assets/yui-motion.js`).
 - `showcase/` - interactive zero-build blog & motion primitives showcase site (`showcase/index.html`) featuring the Split Horn Curtain, 62px masked header, alternating scroll reveals, blog card grid, and a 7-card playable/copyable primitives playground.
 - `clone/` - a five-page structural replica of [yui540.com](https://yui540.com/): the whole site first, then split into the styles below. See `clone/README.md`.
 - `study-remake/` - source-study remake pages (`index.html`, `motions.html`, `motion-40.html`, `buttons.html`, `learn.html`) and Playwright/unpacker tooling (`tools/anim-spec.md`, `unpack.mjs`, `anim-probe.mjs`, `m40-check.mjs`, etc.; raw `unpacked/` cache stays gitignored).
-- `gallery/index.html` - the visual picker and the live demo site. Click a card to open its demo, hover a card for the copy-prompt button, filter with the bar (`?f=<group>`), pre-select with `?pick=<slug1>,<slug2>`.
+- `gallery/index.html` - the visual picker and the live demo site. Click a card to open its demo, hover a card for the copy-prompt button, filter with the bar (`?f=<group>`), pre-select with `?pick=<slug1>,<slug2>`. The gallery itself wears the Gouache Gallery theme by default, with a pigment mixer that recolours the whole page from mixed paint.
+- Production UI kit (the vault's own layer, built 2026-12-14/15): 11 skins in `skills/design-vault/assets/themes/skins.css` (gouache is the flagship; spec in `styles/gouache/DESIGN.md`), spring-physics micro-controls in `assets/ui-micro-controls.js` / `.css` (pigment mixer, eyedropper, digit roll, opt-in foley, reduced-motion aware), 4 blueprints in `gallery/blueprints/` (ai-workspace, saas-console, creator-studio, blog-reader), the controls workbench at `gallery/controls.html`, and the material surfaces lab at `gallery/demo/material-surfaces.html`.
 
 ## Showcase & Reusable Blog Skill
 
@@ -47,11 +48,12 @@ To use it in Claude Code, Cursor, or Codex, copy `skills/design-vault/` into you
 | tamaken-05-deep-green-pink | deep green with cream and pink highlights |
 | tamaken-06-deep-purple-pink | deep purple with cream and pink highlights |
 
-### Flexoki (1)
+### Paper (2)
 
 | Slug | Mood |
 |---|---|
 | flexoki-paper | warm paper, calm, no AI purple-blue |
+| gouache | painterly gouache atelier, original flagship: pigment mixer, impasto dabs, tape peel |
 
 ### Guanmo (2)
 

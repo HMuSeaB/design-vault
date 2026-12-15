@@ -11,6 +11,7 @@
 | 风格 | 底色 (`bg`) | 卡片 (`card`) | 主墨 (`text`) | 次要 (`dim` / `line`) | 主点缀色 / 功能色 | 字体与圆角建议 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`flexoki-paper`** (light/dark) | `#FFFCF0` / `#100F0F` | — | `#100F0F` / `#CECDC3` | — | 红 `#AF3029` / `#D14D41` · 橙 `#BC5215` / `#DA702C` · 黄 `#AD8301` / `#D0A215` · 绿 `#66800B` / `#879A39` · 青 `#24837B` / `#3AA99F` · 蓝 `#205EA6` / `#4385BE` · 紫 `#5E409D` / `#8B7EC8` · 品红 `#A02F6F` / `#CE5D97` | `system sans` · 卡 `8px` · 钮 `6px` |
+| **`gouache`** (light/dark, original flagship) | `#FDFCF9` / `#1B1B19` | `#FFFFFF` / `#242421` | `#2D2D2B` / `#F4F1EA` | `#78756E` / `#A4A096` · `#E8E3D9` / `#383732` | 主空色 `#4996CA`（暗色主珊瑚 `#FEA182`）· 淡黄 `#F5D491` · 海色 `#607C80` / `#85A6AA` · 危险朱砂 `#B93A2E` / `#FF7A66` | display 宋体栈 · 卡 `20px` · 钮厚涂不规则圆角 |
 | **`panache-paper-ink`** | `#F8F5EB` | `#FFFDF7` | `#2D2928` | `#625D58` / `#D6CFC5` | `plum #644B65` · `leaf #42573C` · `gilt #B6A178` · `gold #C9A227` | 标题 `Playfair Display` · 卡 `32px` · 钮 `9999px` |
 | **`panache-celadon`** | `#F8F5EB` | `#FFFDF7` | `#2D2928` | `#625D58` / `#D6CFC5` | 主青瓷 `#27665D` · 辅 `#A28247` · `gold #C9A227` · `ivory #F5F0E1` | 标题 `Playfair Display` · 卡 `32px` · 钮 `9999px` |
 | **`panache-coral-rose`** | `#F8F5EB` | `#FFFDF7` | `#2D2928` | `#625D58` / `#D6CFC5` | 主枯玫瑰 `#924E56` · 辅 `#597C70` · `gold #C9A227` · `ivory #F5F0E1` | 标题 `Playfair Display` · 卡 `32px` · 钮 `9999px` |
