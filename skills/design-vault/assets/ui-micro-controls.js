@@ -2393,9 +2393,6 @@
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11.5 16.5l-4.2 1.2 1.2-4.2L18.4 3.6z"/><path d="M15.6 6.4l2 2"/></svg>' +
               '</button>'
             : '') +
-          '<button type="button" class="dv-mixer-icon-btn" data-mixer-random title="点击摇出随机混色 · 长按蓄力摇色" aria-label="随机混色">' +
-            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>' +
-          '</button>' +
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-recipe" data-mixer-recipe>' +
@@ -2418,7 +2415,12 @@
         '<div class="dv-mixer-section-label"><span>★ 已存混色预设</span><span data-presets-count></span></div>' +
         '<div class="dv-mixer-presets-grid" data-mixer-presets-grid></div>' +
       '</div>' +
-      (opts.footerHtml ? '<div class="dv-mixer-footer">' + opts.footerHtml + '</div>' : '');
+      (opts.footerHtml ? '<div class="dv-mixer-footer">' + opts.footerHtml + '</div>' : '') +
+      '<div class="dv-mixer-cord" data-mixer-cord role="button" tabindex="0" aria-label="下拉拉绳随机混色" title="向下轻拽松手，甩出随机混色">' +
+        '<span class="dv-mixer-cord-line" data-cord-line></span>' +
+        '<span class="dv-mixer-cord-bead" data-cord-bead>✦</span>' +
+        '<span class="dv-mixer-cord-tip" data-cord-tip>下拉随混</span>' +
+      '</div>';
     document.body.appendChild(popover);
 
     var listEl = popover.querySelector("[data-mixer-list]");
@@ -2432,7 +2434,10 @@
     var recipeNameEl = popover.querySelector("[data-recipe-name]");
     var recipeBarEl = popover.querySelector("[data-recipe-bar]");
     var recipeHexEl = popover.querySelector("[data-recipe-hex]");
-    var randomBtn = popover.querySelector("[data-mixer-random]");
+    var cordEl = popover.querySelector("[data-mixer-cord]");
+    var cordLineEl = popover.querySelector("[data-cord-line]");
+    var cordBeadEl = popover.querySelector("[data-cord-bead]");
+    var cordTipEl = popover.querySelector("[data-cord-tip]");
     var eyedropperBtn = popover.querySelector("[data-mixer-eyedropper]");
     var saveBtn = popover.querySelector("[data-mixer-save]");
     var copyBtn = popover.querySelector("[data-mixer-copy]");
@@ -3178,47 +3183,88 @@
       });
     }
 
-    if (randomBtn) {
-      var dieHoldTimer = 0;
-      var dieShaking = false;
-      function rollAndMix() {
-        randomBtn.classList.remove("is-shaking");
-        randomBtn.classList.remove("is-rolling");
-        void randomBtn.offsetWidth;
-        randomBtn.classList.add("is-rolling");
-        setTimeout(function () { randomBtn.classList.remove("is-rolling"); }, 480);
-        foley.detent();
-        var r = randomBtn.getBoundingClientRect();
-        triggerRandomMix({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    if (cordEl && cordLineEl && cordBeadEl) {
+      var cordDragging = false;
+      var cordArmed = false;
+      var cordStartX = 0, cordStartY = 0;
+      var cordPullY = 0;
+
+      var cordSpring = createSpring([0, 0], function (v) {
+        var py = Math.max(-6, v[0]);
+        var px = v[1];
+        var scaleY = Math.max(0.55, (18 + py) / 18);
+        cordLineEl.style.transform = "scaleY(" + scaleY.toFixed(3) + ")";
+        cordBeadEl.style.transform =
+          "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0) rotate(" + (px * 1.4).toFixed(1) + "deg)";
+      }, { k: 300, c: 14 });
+
+      function fireCordMix() {
+        var r = cordBeadEl.getBoundingClientRect();
+        var origin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        cordSpring.impulse([-12, (Math.random() - 0.5) * 6]);
+        cordSpring.set([0, 0]);
+        foley.stamp();
+        triggerRandomMix(origin);
       }
-      randomBtn.addEventListener("pointerdown", function (e) {
+
+      cordEl.addEventListener("pointerdown", function (e) {
         if (e.button !== 0) return;
         e.stopPropagation();
-        dieShaking = false;
-        clearTimeout(dieHoldTimer);
-        dieHoldTimer = setTimeout(function () {
-          dieShaking = true;
-          randomBtn.classList.add("is-shaking");
-          foley.tap();
-        }, 160);
+        cordDragging = true;
+        cordArmed = false;
+        cordPullY = 0;
+        cordStartX = e.clientX;
+        cordStartY = e.clientY;
+        if (cordEl.setPointerCapture) { try { cordEl.setPointerCapture(e.pointerId); } catch (_) {} }
       });
-      randomBtn.addEventListener("pointerup", function (e) {
-        e.stopPropagation();
-        clearTimeout(dieHoldTimer);
-        if (dieShaking) {
-          dieShaking = false;
-          rollAndMix();
+
+      cordEl.addEventListener("pointermove", function (e) {
+        if (!cordDragging) return;
+        var dy = Math.max(0, e.clientY - cordStartY);
+        var dx = e.clientX - cordStartX;
+        /* Nonlinear rubber resistance */
+        cordPullY = (dy * 54) / (dy + 42);
+        var swayX = (dx * 16) / (Math.abs(dx) + 26);
+        cordSpring.set([cordPullY, swayX], true);
+        var nowArmed = cordPullY >= 24;
+        if (nowArmed !== cordArmed) {
+          cordArmed = nowArmed;
+          cordEl.classList.toggle("is-armed", cordArmed);
+          if (cordTipEl) cordTipEl.textContent = cordArmed ? "松手甩出惊喜色 ✦" : "下拉随混";
+          if (cordArmed) foley.detent();
         }
       });
-      randomBtn.addEventListener("pointerleave", function () {
-        clearTimeout(dieHoldTimer);
-        dieShaking = false;
-        randomBtn.classList.remove("is-shaking");
+
+      function endCord(e) {
+        if (!cordDragging) return;
+        cordDragging = false;
+        var moved = Math.hypot((e.clientX || cordStartX) - cordStartX, (e.clientY || cordStartY) - cordStartY);
+        cordEl.classList.remove("is-armed");
+        if (cordTipEl) cordTipEl.textContent = "下拉随混";
+        if (cordArmed || moved < 6) {
+          cordArmed = false;
+          if (moved < 6) {
+            /* Gentle click tug animation before firing */
+            cordSpring.set([20, 0], true);
+          }
+          fireCordMix();
+        } else {
+          cordSpring.set([0, 0]);
+        }
+      }
+
+      cordEl.addEventListener("pointerup", endCord);
+      cordEl.addEventListener("pointercancel", function () {
+        cordDragging = false;
+        cordArmed = false;
+        cordEl.classList.remove("is-armed");
+        cordSpring.set([0, 0]);
       });
-      randomBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        if (dieShaking) return;
-        rollAndMix();
+      cordEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          fireCordMix();
+        }
       });
     }
 
@@ -4510,34 +4556,67 @@
       return Math.round(clamped / step) * step;
     }
 
-    function renderVal(v, silent) {
-      var frac = Math.max(0, Math.min(1, (v - min) / Math.max(0.0001, max - min)));
-      var col = blendPigmentHex(coolHex, warmHex, frac);
-      extrude.style.transform = "scaleX(" + Math.max(0.03, frac).toFixed(4) + ")";
-      extrude.style.background = "linear-gradient(90deg, " + coolHex + " 0%, " + col + " 100%)";
-      var bw = body.offsetWidth || 180;
-      thumb.style.transform = "translate3d(" + (frac * bw).toFixed(1) + "px,-50%,0)";
-      thumb.style.borderColor = col;
-      valEl.textContent = format(v);
-      track.setAttribute("aria-valuenow", String(v));
+    function fracOf(v) {
+      return Math.max(0, Math.min(1, (v - min) / Math.max(0.0001, max - min)));
+    }
 
-      var detent = Math.round(frac * 4);
-      if (!silent && detent !== lastDetent) {
-        lastDetent = detent;
-        foley.detent();
+    value = clampVal(value);
+    var curFrac = fracOf(value);
+
+    /* Continuous spring physics: [frac, rubberOverflowPx, pressScale] */
+    var tubeSpring = createSpring([curFrac, 0, 1], function (v, u) {
+      var f = Math.max(0, Math.min(1, v[0]));
+      var over = v[1];
+      var pScale = v[2];
+      var vel = u[0] || 0;
+      var tilt = Math.max(-18, Math.min(18, vel * 9));
+      var bulgeY = 1 + Math.min(0.26, Math.abs(vel) * 0.14);
+      var col = blendPigmentHex(coolHex, warmHex, f);
+
+      extrude.style.transform = "scaleX(" + Math.max(0.03, f).toFixed(4) + ") scaleY(" + bulgeY.toFixed(3) + ")";
+      extrude.style.background = "linear-gradient(90deg, " + coolHex + " 0%, " + col + " 100%)";
+
+      var bw = body.offsetWidth || 180;
+      thumb.style.transform =
+        "translate3d(" + (f * bw + over * 0.35).toFixed(1) + "px,-50%,0) rotate(" + tilt.toFixed(1) + "deg) scale(" + pScale.toFixed(3) + ")";
+      thumb.style.borderColor = col;
+
+      if (Math.abs(over) > 0.05) {
+        var stretchX = 1 + Math.min(0.045, Math.abs(over) * 0.003);
+        track.style.transform = "translate3d(" + (over * 0.45).toFixed(1) + "px,0,0) scaleX(" + stretchX.toFixed(4) + ")";
+      } else {
+        track.style.transform = "none";
       }
-      if (!silent && typeof opts.onChange === "function") opts.onChange(v, col);
-      if (!silent) el.dispatchEvent(new CustomEvent("dv:tube", { bubbles: true, detail: { value: v, color: col } }));
+    }, { k: 380, c: 24 });
+
+    function commitQuantized(rawFrac, silent) {
+      var col = blendPigmentHex(coolHex, warmHex, rawFrac);
+      var qVal = clampVal(min + rawFrac * (max - min));
+      valEl.textContent = format(qVal);
+      track.setAttribute("aria-valuenow", String(qVal));
+      if (qVal !== value) {
+        value = qVal;
+        var detent = Math.round(rawFrac * 4);
+        if (!silent && detent !== lastDetent) {
+          lastDetent = detent;
+          foley.detent();
+        }
+        if (!silent && typeof opts.onChange === "function") opts.onChange(value, col);
+        if (!silent) el.dispatchEvent(new CustomEvent("dv:tube", { bubbles: true, detail: { value: value, color: col } }));
+      }
     }
 
     function updateFromClientX(cx) {
       var r = body.getBoundingClientRect();
-      var frac = Math.max(0, Math.min(1, (cx - r.left) / Math.max(1, r.width)));
-      var next = clampVal(min + frac * (max - min));
-      if (next !== value) {
-        value = next;
-        renderVal(value, false);
-      }
+      var raw = (cx - r.left) / Math.max(1, r.width);
+      var clamped = Math.max(0, Math.min(1, raw));
+      var over = 0;
+      if (raw < 0) over = (raw * r.width * 14) / (Math.abs(raw * r.width) + 28);
+      else if (raw > 1) over = ((raw - 1) * r.width * 14) / (Math.abs((raw - 1) * r.width) + 28);
+
+      curFrac = clamped;
+      tubeSpring.set([curFrac, over, 0.88]);
+      commitQuantized(clamped, false);
     }
 
     var dragging = false;
@@ -4545,30 +4624,47 @@
       if (e.button !== 0) return;
       dragging = true;
       if (track.setPointerCapture) { try { track.setPointerCapture(e.pointerId); } catch (_) {} }
+      foley.tap();
       updateFromClientX(e.clientX);
     });
     track.addEventListener("pointermove", function (e) {
       if (!dragging) return;
       updateFromClientX(e.clientX);
     });
-    track.addEventListener("pointerup", function () { dragging = false; });
+    function releaseDrag() {
+      if (!dragging) return;
+      dragging = false;
+      tubeSpring.set([curFrac, 0, 1]);
+    }
+    track.addEventListener("pointerup", releaseDrag);
+    track.addEventListener("pointercancel", releaseDrag);
     track.addEventListener("keydown", function (e) {
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
-        value = clampVal(value + step);
-        renderVal(value, false);
+        var nextR = clampVal(value + step);
+        curFrac = fracOf(nextR);
+        tubeSpring.set([curFrac, 0, 1]);
+        commitQuantized(curFrac, false);
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
-        value = clampVal(value - step);
-        renderVal(value, false);
+        var nextL = clampVal(value - step);
+        curFrac = fracOf(nextL);
+        tubeSpring.set([curFrac, 0, 1]);
+        commitQuantized(curFrac, false);
       }
     });
 
-    value = clampVal(value);
-    requestAnimationFrame(function () { renderVal(value, true); });
+    valEl.textContent = format(value);
+    track.setAttribute("aria-valuenow", String(value));
+    requestAnimationFrame(function () { tubeSpring.set([curFrac, 0, 1], true); });
 
     var api = {
-      setValue: function (v) { value = clampVal(Number(v)); renderVal(value, false); },
+      setValue: function (v) {
+        var q = clampVal(Number(v));
+        curFrac = fracOf(q);
+        tubeSpring.set([curFrac, 0, 1]);
+        commitQuantized(curFrac, false);
+      },
       getValue: function () { return value; },
       destroy: function () { _wiredTube.delete(el); }
     };
