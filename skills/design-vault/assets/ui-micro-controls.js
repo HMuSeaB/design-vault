@@ -2291,7 +2291,8 @@
             c2: state.c2,
             blended: state.blended,
             mixCount: state.mixCount,
-            customPresetId: state.customPresetId || null
+            customPresetId: state.customPresetId || null,
+            customMixName: state.customMixName || null
           }
         }));
       } catch (_) {}
@@ -2354,6 +2355,7 @@
       '<div class="dv-mixer-head">' +
         '<span class="dv-mixer-title">' + (opts.title || "主题调色 · 点 + 飞入混搭") + '</span>' +
         '<div class="dv-mixer-head-actions">' +
+          (typeof opts.onEyedropper === "function" ? '<button type="button" class="dv-mixer-mini-btn" data-mixer-eyedropper title="点击卡片蘸取颜料飞入搅拌">🖌 蘸色</button>' : '') +
           '<button type="button" class="dv-mixer-mini-btn" data-mixer-random title="随机选一色飞入搅拌">🎲 随混</button>' +
         '</div>' +
       '</div>' +
@@ -2388,6 +2390,7 @@
     var recipeBarEl = popover.querySelector("[data-recipe-bar]");
     var recipeHexEl = popover.querySelector("[data-recipe-hex]");
     var randomBtn = popover.querySelector("[data-mixer-random]");
+    var eyedropperBtn = popover.querySelector("[data-mixer-eyedropper]");
     var saveBtn = popover.querySelector("[data-mixer-save]");
     var copyBtn = popover.querySelector("[data-mixer-copy]");
     var resetBtn = popover.querySelector("[data-mixer-reset]");
@@ -2568,8 +2571,9 @@
         if (cp && cp.isCustom) return cp.shortName || cp.name;
       }
       var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
-      return state.isMixed && mixT
-        ? mergeMixLabel(baseT.shortName || baseT.name, mixT.shortName || mixT.name)
+      var mixName = state.customMixName || (mixT ? (mixT.shortName || mixT.name) : null);
+      return state.isMixed && mixName
+        ? mergeMixLabel(baseT.shortName || baseT.name, mixName)
         : (baseT.shortName || baseT.name);
     }
 
@@ -2582,7 +2586,7 @@
       setAnimatedText(labelEl, label, !silent);
       trigger.classList.toggle("is-mixed", state.isMixed);
 
-      if (state.isMixed && (mixT || state.customPresetId)) {
+      if (state.isMixed && (mixT || state.customPresetId || state.customMixName)) {
         recipeEl.classList.add("is-visible");
         setAnimatedText(recipeNameEl, label, !silent);
         if (recipeBarEl) {
@@ -2929,6 +2933,7 @@
       state.activeId = t.id;
       state.mixWithId = null;
       state.customPresetId = null;
+      state.customMixName = null;
       state.isMixed = false;
       state.mixCount = 0;
       state.c1 = t.color;
@@ -2957,6 +2962,31 @@
 
       state.mixWithId = target.id;
       state.customPresetId = null;
+      state.customMixName = null;
+      state.isMixed = true;
+      state.mixCount += 1;
+      state.c1 = prevColor;
+      state.c2 = incomingColor;
+      state.blended = newBlended;
+
+      setOpen(false);
+      renderList();
+
+      launchFlyOrb(fromPt, incomingColor, function () {
+        foley.droplet();
+        runSwirlAnimation(prevColor, incomingColor, newBlended);
+      });
+    }
+
+    function mixCustomColor(hexColor, nameLabel, fromPt) {
+      if (!hexColor) return;
+      var prevColor = state.blended;
+      var incomingColor = hexColor;
+      var newBlended = blendPigmentHex(prevColor, incomingColor, 0.5);
+
+      state.mixWithId = null;
+      state.customPresetId = null;
+      state.customMixName = nameLabel || incomingColor.toUpperCase();
       state.isMixed = true;
       state.mixCount += 1;
       state.c1 = prevColor;
@@ -3062,6 +3092,15 @@
       if (isOpen) positionPopover();
     }, { passive: true });
 
+    if (eyedropperBtn && typeof opts.onEyedropper === "function") {
+      eyedropperBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        setOpen(false);
+        foley.tap();
+        opts.onEyedropper();
+      });
+    }
+
     if (randomBtn) {
       randomBtn.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -3136,6 +3175,7 @@
       state.activeId = persistedState.activeId || state.activeId;
       state.mixWithId = persistedState.mixWithId || null;
       state.customPresetId = persistedState.customPresetId || null;
+      state.customMixName = persistedState.customMixName || null;
       state.isMixed = true;
       state.mixCount = persistedState.mixCount || 1;
       state.c1 = persistedState.c1 || state.c1;
@@ -3153,6 +3193,7 @@
     return {
       setTheme: setTheme,
       mixWith: mixWith,
+      mixCustomColor: mixCustomColor,
       reset: function () { setTheme(state.activeId, false); },
       setOpen: setOpen,
       getState: function () { return Object.assign({}, state); },
@@ -3523,6 +3564,408 @@
     return api;
   }
 
+  /* ==========================================================================
+     28. Phase 4B: Zero-Reflow Micro-Type, Rinse Cup Reset & Eyedropper Mix
+     ========================================================================== */
+  var _wiredDigits = new WeakMap();
+  var _wiredSlot = new WeakMap();
+  var _wiredRinse = new WeakMap();
+
+  /* Zero-Reflow Tabular Digit Roll */
+  function initDigitRoll(el, opts) {
+    if (!el) return null;
+    if (_wiredDigits.has(el)) return _wiredDigits.get(el);
+    opts = opts || {};
+    el.classList.add("dv-digit-roll");
+
+    var initial = opts.value !== undefined ? Number(opts.value) : (parseInt(el.textContent, 10) || 0);
+    var cols = [];
+    var curVal = null;
+
+    function buildCol(d) {
+      var col = document.createElement("span");
+      col.className = "dv-digit-col";
+      var strip = document.createElement("span");
+      strip.className = "dv-digit-strip";
+      for (var i = 0; i <= 9; i++) {
+        var s = document.createElement("span");
+        s.textContent = String(i);
+        strip.appendChild(s);
+      }
+      col.appendChild(strip);
+      var sp = createSpring([d], function (v) {
+        strip.style.transform = "translate3d(0," + (-v[0] * 10).toFixed(3) + "%,0)";
+      }, { k: 340, c: 24 });
+      strip.style.transform = "translate3d(0," + (-d * 10) + "%,0)";
+      return { col: col, strip: strip, spring: sp, digit: d };
+    }
+
+    function setValue(nextVal, silent) {
+      var n = Math.max(0, Math.round(Number(nextVal) || 0));
+      if (n === curVal) return;
+      curVal = n;
+      var str = String(n);
+      while (cols.length < str.length) {
+        var c = buildCol(0);
+        el.insertBefore(c.col, cols.length ? cols[0].col : null);
+        cols.unshift(c);
+      }
+      while (cols.length > str.length) {
+        var removed = cols.shift();
+        if (removed && removed.col.parentNode) removed.col.remove();
+      }
+      for (var i = 0; i < str.length; i++) {
+        var target = parseInt(str.charAt(i), 10) || 0;
+        cols[i].digit = target;
+        if (silent || isMotionMuted()) {
+          cols[i].spring.snap([target]);
+          cols[i].strip.style.transform = "translate3d(0," + (-target * 10) + "%,0)";
+        } else {
+          cols[i].spring.set([target]);
+        }
+      }
+    }
+
+    el.textContent = "";
+    setValue(initial, true);
+
+    var api = {
+      setValue: function (v) { setValue(v, false); },
+      getValue: function () { return curVal; },
+      destroy: function () { _wiredDigits.delete(el); }
+    };
+    _wiredDigits.set(el, api);
+    return api;
+  }
+
+  /* Zero-Reflow Dual-Slot Label Flip (supports CJK / Latin seamlessly) */
+  function initSlotLabel(el, opts) {
+    if (!el) return null;
+    if (_wiredSlot.has(el)) return _wiredSlot.get(el);
+    opts = opts || {};
+    el.classList.add("dv-slot-label");
+    var curText = opts.text !== undefined ? String(opts.text) : String(el.textContent || "").trim();
+    el.textContent = "";
+
+    var slotA = document.createElement("span");
+    var slotB = document.createElement("span");
+    slotA.textContent = curText;
+    slotB.style.opacity = "0";
+    slotB.style.transform = "translate3d(0,110%,0)";
+    el.appendChild(slotA);
+    el.appendChild(slotB);
+
+    var activeSlot = slotA;
+    var idleSlot = slotB;
+    var animDir = 1;
+
+    var sp = createSpring([1], function (v) {
+      var p = v[0];
+      var outY = -p * 110 * animDir;
+      var inY = (1 - p) * 110 * animDir;
+      idleSlot.style.transform = "translate3d(0," + outY.toFixed(1) + "%,0)";
+      idleSlot.style.opacity = Math.max(0, 1 - p * 1.4).toFixed(3);
+      activeSlot.style.transform = "translate3d(0," + inY.toFixed(1) + "%,0)";
+      activeSlot.style.opacity = Math.min(1, p * 1.35).toFixed(3);
+    }, { k: 340, c: 24 });
+
+    function setText(nextText, dir) {
+      var next = String(nextText == null ? "" : nextText);
+      if (next === curText) return;
+      curText = next;
+      animDir = dir === -1 ? -1 : 1;
+      var prev = activeSlot;
+      activeSlot = idleSlot;
+      idleSlot = prev;
+      activeSlot.textContent = next;
+      if (isMotionMuted()) {
+        idleSlot.style.opacity = "0";
+        activeSlot.style.opacity = "1";
+        activeSlot.style.transform = "translate3d(0,0,0)";
+        return;
+      }
+      sp.snap([0]);
+      sp.set([1]);
+    }
+
+    var api = {
+      setText: setText,
+      getText: function () { return curText; },
+      destroy: function () { _wiredSlot.delete(el); }
+    };
+    _wiredSlot.set(el, api);
+    return api;
+  }
+
+  /* Rinse Brush Water Cup Reset Button (1D Spring Wave + Ink Cloud Clear) */
+  function initRinseReset(el, opts) {
+    if (!el) return null;
+    if (_wiredRinse.has(el)) return _wiredRinse.get(el);
+    opts = opts || {};
+    el.classList.add("dv-rinse-btn");
+    el.type = el.type || "button";
+    el.setAttribute("aria-label", opts.ariaLabel || "洗笔水杯 · 清空全部筛选");
+    el.title = opts.title || "洗笔水杯 · 点此清空全部筛选";
+    el.innerHTML = '<canvas class="dv-rinse-canvas" width="56" height="56" aria-hidden="true"></canvas>';
+
+    var canvas = el.querySelector("canvas");
+    var ctx = canvas.getContext("2d");
+    var N = 12;
+    var h = new Float32Array(N);
+    var v = new Float32Array(N);
+    var cloudAlpha = 0;
+    var cloudColor = { r: 73, g: 150, b: 202 };
+    var rafId = 0;
+
+    function getWaterColors() {
+      var cs = getComputedStyle(document.documentElement);
+      var accent = (cs.getPropertyValue("--dv-accent") || "#4996CA").trim();
+      var rgb = accent.charAt(0) === "#" ? hexToRgb(accent) : { r: 73, g: 150, b: 202 };
+      return rgb;
+    }
+
+    function drawCup() {
+      var w = 56, ch = 56, cx = 28, cy = 28, rad = 25;
+      ctx.clearRect(0, 0, w, ch);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.clip();
+
+      var baseRgb = getWaterColors();
+      var waterY = 30;
+      ctx.beginPath();
+      ctx.moveTo(0, ch);
+      for (var i = 0; i < N; i++) {
+        var x = (i / (N - 1)) * w;
+        var y = waterY + h[i];
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, ch);
+      ctx.closePath();
+
+      var waterGrad = ctx.createLinearGradient(0, waterY - 6, 0, ch);
+      waterGrad.addColorStop(0, "rgba(" + baseRgb.r + "," + baseRgb.g + "," + baseRgb.b + ",0.34)");
+      waterGrad.addColorStop(1, "rgba(" + baseRgb.r + "," + baseRgb.g + "," + baseRgb.b + ",0.62)");
+      ctx.fillStyle = waterGrad;
+      ctx.fill();
+
+      /* Ink cloud bloom when rinsing */
+      if (cloudAlpha > 0.01) {
+        var cg = ctx.createRadialGradient(cx, waterY + 6, 2, cx, waterY + 8, 22);
+        cg.addColorStop(0, "rgba(" + cloudColor.r + "," + cloudColor.g + "," + cloudColor.b + "," + (cloudAlpha * 0.78).toFixed(3) + ")");
+        cg.addColorStop(1, "rgba(" + cloudColor.r + "," + cloudColor.g + "," + cloudColor.b + ",0)");
+        ctx.fillStyle = cg;
+        ctx.fillRect(0, 0, w, ch);
+      }
+
+      /* Surface meniscus highlight */
+      ctx.beginPath();
+      for (var j = 0; j < N; j++) {
+        var sx = (j / (N - 1)) * w;
+        var sy = waterY + h[j];
+        if (j === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.72)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      /* Glass rim highlight */
+      ctx.beginPath();
+      ctx.arc(20, 17, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function step() {
+      var energy = cloudAlpha;
+      for (var i = 0; i < N; i++) {
+        var force = -0.18 * h[i];
+        if (i > 0) force += 0.22 * (h[i - 1] - h[i]);
+        if (i < N - 1) force += 0.22 * (h[i + 1] - h[i]);
+        v[i] = (v[i] + force) * 0.9;
+      }
+      for (var j = 0; j < N; j++) {
+        h[j] += v[j];
+        energy += Math.abs(h[j]) + Math.abs(v[j]);
+      }
+      if (cloudAlpha > 0) cloudAlpha = Math.max(0, cloudAlpha - 0.022);
+      drawCup();
+      if (energy > 0.04) {
+        rafId = requestAnimationFrame(step);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function wake() {
+      if (!rafId && !isMotionMuted()) rafId = requestAnimationFrame(step);
+    }
+
+    function splash(strength, hex) {
+      if (hex && hex.charAt(0) === "#") cloudColor = hexToRgb(hex);
+      else cloudColor = getWaterColors();
+      var mid = Math.floor(N / 2);
+      v[mid] += strength;
+      if (mid > 0) v[mid - 1] += strength * 0.55;
+      if (mid < N - 1) v[mid + 1] += strength * 0.55;
+      if (strength > 2.5) cloudAlpha = 1;
+      if (isMotionMuted()) {
+        drawCup();
+        return;
+      }
+      wake();
+    }
+
+    function spawnFallingDrops(colors) {
+      if (isMotionMuted()) return;
+      var rect = el.getBoundingClientRect();
+      var tx = rect.left + rect.width / 2;
+      var ty = rect.top + rect.height / 2;
+      var palette = Array.isArray(colors) && colors.length ? colors : ["#4996CA", "#FEA182", "#5F8D6B"];
+      palette.slice(0, 3).forEach(function (col, idx) {
+        var dot = document.createElement("span");
+        dot.className = "dv-rinse-drop";
+        dot.style.background = col;
+        var sx = tx + (idx - 1) * 16;
+        var sy = ty - 28 - idx * 6;
+        dot.style.left = sx.toFixed(1) + "px";
+        dot.style.top = sy.toFixed(1) + "px";
+        document.body.appendChild(dot);
+        var t0 = performance.now() + idx * 55;
+        var dur = 240;
+        function fall(now) {
+          if (now < t0) { requestAnimationFrame(fall); return; }
+          var p = Math.min(1, (now - t0) / dur);
+          var ease = p * p;
+          dot.style.transform = "translate3d(" + ((tx - sx) * ease).toFixed(1) + "px," + ((ty - sy) * ease).toFixed(1) + "px,0) scale(" + (1 - p * 0.4).toFixed(2) + ")";
+          dot.style.opacity = (1 - p * 0.6).toFixed(2);
+          if (p < 1) requestAnimationFrame(fall);
+          else {
+            dot.remove();
+            if (idx === 0) splash(6.2, col);
+          }
+        }
+        requestAnimationFrame(fall);
+      });
+    }
+
+    function onEnter() { splash(1.8); }
+    function onClick() {
+      foley.droplet();
+      var dropColors = typeof opts.getColors === "function" ? opts.getColors() : null;
+      spawnFallingDrops(dropColors);
+      if (isMotionMuted()) splash(4.5);
+      if (typeof opts.onReset === "function") opts.onReset();
+      el.dispatchEvent(new CustomEvent("dv:rinse", { bubbles: true }));
+    }
+
+    el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("click", onClick);
+    drawCup();
+
+    var api = {
+      setDirty: function (dirty) {
+        el.classList.toggle("is-dirty", !!dirty);
+        if (dirty) splash(1.6);
+      },
+      rinse: onClick,
+      destroy: function () {
+        cancelAnimationFrame(rafId);
+        el.removeEventListener("pointerenter", onEnter);
+        el.removeEventListener("click", onClick);
+        _wiredRinse.delete(el);
+      }
+    };
+    _wiredRinse.set(el, api);
+    return api;
+  }
+
+  /* Eyedropper Pigment Mix: Pick any [data-dv-pigment] card & fly orb into topbar mixer */
+  function initEyedropperMix(mixerApi, opts) {
+    if (!mixerApi || typeof mixerApi.mixCustomColor !== "function") return null;
+    opts = opts || {};
+    var selector = opts.selector || "[data-dv-pigment]";
+    var active = false;
+
+    var hud = document.createElement("div");
+    hud.className = "dv-eyedropper-hud";
+    hud.innerHTML =
+      '<span class="dv-eyedropper-dot" data-eye-dot></span>' +
+      '<span data-eye-text>画笔蘸色中：点击任意风格卡片蘸取主色</span>' +
+      '<button type="button" class="dv-eyedropper-cancel" data-eye-cancel>Esc 取消</button>';
+    document.body.appendChild(hud);
+
+    var dotEl = hud.querySelector("[data-eye-dot]");
+    var textEl = hud.querySelector("[data-eye-text]");
+    var cancelBtn = hud.querySelector("[data-eye-cancel]");
+
+    function setActive(next) {
+      active = !!next;
+      document.body.classList.toggle("dv-eyedropper-active", active);
+      hud.classList.toggle("is-open", active);
+      if (active) {
+        textEl.textContent = "画笔蘸色中：点击任意风格卡片蘸取主色";
+      }
+    }
+
+    function onPointerMove(e) {
+      if (!active) return;
+      var card = e.target && e.target.closest ? e.target.closest(selector) : null;
+      if (card) {
+        var col = card.getAttribute("data-dv-pigment");
+        var name = card.getAttribute("data-dv-pigment-name") || col;
+        if (col) {
+          dotEl.style.background = col;
+          textEl.textContent = "蘸取「" + name + "」(" + col.toUpperCase() + ")";
+        }
+      }
+    }
+
+    function onClickCapture(e) {
+      if (!active) return;
+      if (hud.contains(e.target)) return;
+      var card = e.target && e.target.closest ? e.target.closest(selector) : null;
+      if (!card) {
+        setActive(false);
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      var col = card.getAttribute("data-dv-pigment");
+      var name = card.getAttribute("data-dv-pigment-name") || col;
+      setActive(false);
+      if (col) {
+        mixerApi.mixCustomColor(col, name, { x: e.clientX, y: e.clientY });
+      }
+    }
+
+    function onKeyDown(e) {
+      if (active && e.key === "Escape") setActive(false);
+    }
+
+    cancelBtn.addEventListener("click", function () { setActive(false); });
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("click", onClickCapture, true);
+    document.addEventListener("keydown", onKeyDown);
+
+    return {
+      start: function () { setActive(true); },
+      stop: function () { setActive(false); },
+      isActive: function () { return active; },
+      destroy: function () {
+        setActive(false);
+        document.removeEventListener("pointermove", onPointerMove);
+        document.removeEventListener("click", onClickCapture, true);
+        document.removeEventListener("keydown", onKeyDown);
+        if (hud.parentNode) hud.remove();
+      }
+    };
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -3534,6 +3977,9 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-morph-icon]")).forEach(function (el) {
       initMorphIcon(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-digits]")).forEach(function (el) {
+      initDigitRoll(el);
     });
   }
 
@@ -3569,6 +4015,10 @@
     initHoldAction: initHoldAction,
     initCornerFold: initCornerFold,
     initMorphIcon: initMorphIcon,
+    initDigitRoll: initDigitRoll,
+    initSlotLabel: initSlotLabel,
+    initRinseReset: initRinseReset,
+    initEyedropperMix: initEyedropperMix,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

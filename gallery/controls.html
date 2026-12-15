@@ -924,6 +924,60 @@ body {
           <button type="button" class="dv-btn" id="btnToggleFoleyMute" style="font-size: 12px;">🔊 微音效已开启（点此静音）</button>
         </div>
       </article>
+
+      <!-- 26. Zero-Reflow Tabular Digit Roll -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">26. 零回流等宽数字滚筒</h2>
+            <span class="badge">Digit Roll</span>
+          </div>
+          <p class="card-desc">强制 <code>tabular-nums</code> 与固定行高，每位数字 0–9 纵向弹簧滚动，增减位数零抖动、零回流、静止 0% CPU。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; gap: 12px;">
+          <div style="font-size: 28px; font-weight: 700; letter-spacing: -0.02em;">
+            <span id="demoDigitRoll" data-dv-digits>101</span>
+            <span style="font-size: 13px; font-weight: 500; color: var(--dv-fg-muted); margin-left: 4px;">套样式</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="dv-btn" id="btnDigitDec" data-dv-ripple>-17</button>
+            <button type="button" class="dv-btn" id="btnDigitInc" data-dv-ripple>+23</button>
+            <button type="button" class="dv-btn dv-btn--primary" id="btnDigitRand" data-dv-ripple>随机跳变</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 27. Zero-Reflow Dual-Slot Label Flip -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">27. 零回流双槽翻牌标签</h2>
+            <span class="badge">Slot Label</span>
+          </div>
+          <p class="card-desc">不拆字符，上下双槽弹簧整行切换，天然兼容中/英/日文，适合状态切换、副标题与筛选摘要。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; gap: 12px;">
+          <div style="padding: 8px 16px; border-radius: 999px; border: 1px solid var(--dv-accent-border); background: var(--dv-accent-subtle); color: var(--dv-accent-ink); font-size: 13px; font-weight: 600;">
+            <span id="demoSlotLabel">GOUACHE · 夕阳海岸画室</span>
+          </div>
+          <button type="button" class="dv-btn" id="btnCycleSlot" data-dv-ripple>翻牌切换下一条</button>
+        </div>
+      </article>
+
+      <!-- 28. Rinse Brush Water Cup Reset -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">28. 洗笔水杯一键清空</h2>
+            <span class="badge">Rinse Cup</span>
+          </div>
+          <p class="card-desc">1D 弹簧波浪清水微缩成 32×32 圆形按钮；悬停轻晃，点击后彩点坠杯晕开墨云并 1 秒澄清，零依赖清空筛选。</p>
+        </div>
+        <div class="stage" style="gap: 14px;">
+          <button type="button" id="demoRinseCup"></button>
+          <span class="stage-note" id="demoRinseNote">悬停轻晃水面 · 点击坠滴清空</span>
+        </div>
+      </article>
     </section>
   </div>
 
@@ -1850,6 +1904,54 @@ body {
       }
     });
   });
+
+  /* Phase 4B Lab bindings */
+  var digitEl = document.getElementById("demoDigitRoll");
+  if (digitEl && DVMicroControls.initDigitRoll) {
+    var digitApi = DVMicroControls.initDigitRoll(digitEl, { value: 101 });
+    document.getElementById("btnDigitDec").addEventListener("click", function () {
+      digitApi.setValue(Math.max(0, digitApi.getValue() - 17));
+      if (DVMicroControls.foley) DVMicroControls.foley.detent();
+    });
+    document.getElementById("btnDigitInc").addEventListener("click", function () {
+      digitApi.setValue(digitApi.getValue() + 23);
+      if (DVMicroControls.foley) DVMicroControls.foley.detent();
+    });
+    document.getElementById("btnDigitRand").addEventListener("click", function () {
+      digitApi.setValue(Math.floor(Math.random() * 980) + 12);
+      if (DVMicroControls.foley) DVMicroControls.foley.tap();
+    });
+  }
+
+  var slotEl = document.getElementById("demoSlotLabel");
+  if (slotEl && DVMicroControls.initSlotLabel) {
+    var slotApi = DVMicroControls.initSlotLabel(slotEl);
+    var slotItems = [
+      "GOUACHE · 夕阳海岸画室",
+      "BOTANICAL · 抹茶春山草本",
+      "IMPRESSION · 莫奈睡莲晨雾",
+      "ATELIER · 暮色莓果工坊"
+    ];
+    var slotIdx = 0;
+    document.getElementById("btnCycleSlot").addEventListener("click", function () {
+      slotIdx = (slotIdx + 1) % slotItems.length;
+      slotApi.setText(slotItems[slotIdx], 1);
+      if (DVMicroControls.foley) DVMicroControls.foley.paper();
+    });
+  }
+
+  var rinseDemoEl = document.getElementById("demoRinseCup");
+  var rinseNoteEl = document.getElementById("demoRinseNote");
+  if (rinseDemoEl && DVMicroControls.initRinseReset) {
+    var rinseCount = 0;
+    var rinseApi = DVMicroControls.initRinseReset(rinseDemoEl, {
+      onReset: function () {
+        rinseCount += 1;
+        if (rinseNoteEl) rinseNoteEl.textContent = "已洗笔清空 " + rinseCount + " 次 · 水面正在澄清…";
+      }
+    });
+    rinseApi.setDirty(true);
+  }
 })();
 </script>
 </body>

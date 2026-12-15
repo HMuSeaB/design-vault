@@ -1058,7 +1058,8 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
 
     <div class="gallery-ctrl-bar" id="galleryCtrlBar">
       <div class="gallery-ctrl-left">
-        <span id="galleryCountInfo">共 103 套样式</span>
+        <span id="galleryCountInfo">当前展示 <b id="galleryCountNum">103</b> 套样式<span id="galleryCountExtra"></span></span>
+        <button id="galleryRinseBtn" type="button" title="洗笔水杯 · 一键清空筛选与搜索"></button>
         <label class="gallery-ctrl-switch">
           <button type="button" class="dv-drain-switch" id="galleryPagedSwitch" role="switch" aria-checked="false" aria-label="分页浏览模式">
             <span class="dv-drain-track"></span>
@@ -1515,9 +1516,32 @@ function miniMarkup(slug) {
   return '<span class="mini ' + cls + '">' + inner + '</span>';
 }
 
+function pickCardPigment(stops) {
+  if (!Array.isArray(stops) || !stops.length) return "#4996CA";
+  let best = stops[0];
+  let bestScore = -1;
+  stops.forEach(hex => {
+    if (typeof hex !== "string" || hex[0] !== "#") return;
+    const h = hex.length === 4
+      ? hex[1] + hex[1] + hex[2] + hex[2] + hex[3] + hex[3]
+      : hex.slice(1, 7);
+    const n = parseInt(h, 16);
+    if (isNaN(n)) return;
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const sat = max - min;
+    const lum = (r + g + b) / 3;
+    const score = sat - Math.abs(lum - 135) * 0.28;
+    if (score > bestScore) { bestScore = score; best = hex; }
+  });
+  return best;
+}
+
 function makeCard(s) {
   const card = document.createElement("div");
   card.className = "card" + (PICKED.has(s.slug) ? " picked" : "");
+  card.setAttribute("data-dv-pigment", pickCardPigment(s.stops));
+  card.setAttribute("data-dv-pigment-name", s.name);
   const live = !s.archive;
   const dict = I18N[currentLang] || I18N.zh;
   const kindText = (dict.kindMap && dict.kindMap[s.kind]) || s.kind;
@@ -1689,6 +1713,8 @@ let currentPage = 1;
 const GALLERY_PAGE_SIZE = 12;
 let galleryPagerApi = null;
 let galleryStepApi = null;
+let galleryDigitApi = null;
+let galleryRinseApi = null;
 
 function renderNav() {
   const nav = document.getElementById("filters");
@@ -1745,11 +1771,18 @@ function render(resetPage) {
   let ground = 0;
 
   const activeAll = STYLES.filter(s => !s.archive && (filter === "all" || s.group === filter) && matchesSearch(s));
-  const countEl = document.getElementById("galleryCountInfo");
-  if (countEl) {
-    countEl.textContent = searchQuery
-      ? `匹配 ${activeAll.length} 套样式（关键词: "${searchQuery}"）`
-      : `当前展示 ${activeAll.length} 套样式`;
+  const countNumEl = document.getElementById("galleryCountNum");
+  const countExtraEl = document.getElementById("galleryCountExtra");
+  if (galleryDigitApi) {
+    galleryDigitApi.setValue(activeAll.length);
+  } else if (countNumEl) {
+    countNumEl.textContent = String(activeAll.length);
+  }
+  if (countExtraEl) {
+    countExtraEl.textContent = searchQuery ? `（关键词: "${searchQuery}"）` : "";
+  }
+  if (galleryRinseApi) {
+    galleryRinseApi.setDirty(filter !== "all" || !!searchQuery);
   }
 
   const pagerWrap = document.getElementById("galleryPagerWrap");
@@ -1843,8 +1876,12 @@ if (themeBtnEl) {
   }
 }
 
-/* Wire native micro-controls into gallery: morph search + drain switch + bubble pager */
+/* Wire native micro-controls into gallery: morph search + drain switch + bubble pager + rinse cup + digit roll */
 if (window.DVMicroControls) {
+  const countNumEl = document.getElementById("galleryCountNum");
+  if (countNumEl && window.DVMicroControls.initDigitRoll) {
+    galleryDigitApi = window.DVMicroControls.initDigitRoll(countNumEl, { value: STYLES.filter(s => !s.archive).length });
+  }
   const searchApi = window.DVMicroControls.initMorphSearch(document.getElementById("gallerySearch"), {
     closedWidth: 30,
     openWidth: 188,
@@ -1853,6 +1890,26 @@ if (window.DVMicroControls) {
       render(true);
     }
   });
+  const rinseEl = document.getElementById("galleryRinseBtn");
+  if (rinseEl && window.DVMicroControls.initRinseReset) {
+    galleryRinseApi = window.DVMicroControls.initRinseReset(rinseEl, {
+      title: "洗笔水杯 · 清空分组筛选与搜索",
+      getColors: () => ["#4996CA", "#FEA182", "#5F8D6B"],
+      onReset: () => {
+        filter = "all";
+        searchQuery = "";
+        const searchInput = document.querySelector("#gallerySearch .dv-search-input");
+        if (searchInput) searchInput.value = "";
+        if (searchApi && typeof searchApi.close === "function") searchApi.close();
+        const nextParams = new URLSearchParams(location.search);
+        nextParams.delete("f");
+        const qs = nextParams.toString();
+        history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname);
+        renderNav();
+        render(true);
+      }
+    });
+  }
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "/" && !ev.ctrlKey && !ev.metaKey && document.activeElement.tagName !== "INPUT") {
       ev.preventDefault();
@@ -2003,14 +2060,23 @@ render();
 
   if (mixerMount && window.DVMicroControls && window.DVMicroControls.initPigmentMixer) {
     const savedStyle = document.documentElement.dataset.galleryStyle === "mono" ? "mono" : "gouache";
-    window.DVMicroControls.initPigmentMixer(mixerMount, {
+    let eyedropperApi = null;
+    const mixerApi = window.DVMicroControls.initPigmentMixer(mixerMount, {
       themes: GALLERY_THEMES,
       activeId: savedStyle,
       title: "画廊调色 · 点 + 飞入搅拌",
+      onEyedropper: () => {
+        if (eyedropperApi) eyedropperApi.start();
+      },
       onApply: (info) => {
         applyGalleryPalette(info);
       }
     });
+    if (mixerApi && window.DVMicroControls.initEyedropperMix) {
+      eyedropperApi = window.DVMicroControls.initEyedropperMix(mixerApi, {
+        selector: ".card[data-dv-pigment]"
+      });
+    }
   }
 
   if (titleWrap) {

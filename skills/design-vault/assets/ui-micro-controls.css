@@ -2693,6 +2693,182 @@
   transform: translate(-50%, -50%) scale(0);
 }
 
+/* ==========================================================================
+   Phase 4B: Zero-Reflow Micro-Type, Rinse Cup Reset & Eyedropper Pigment Mix
+   ========================================================================== */
+
+/* 1. Zero-Reflow Tabular Digit Roll */
+.dv-digit-roll {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
+
+.dv-digit-col {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  position: relative;
+}
+
+.dv-digit-strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.dv-digit-strip > span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+}
+
+/* 2. Zero-Reflow Dual-Slot Label Flip */
+.dv-slot-label {
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  height: 1.35em;
+  line-height: 1.35em;
+  vertical-align: middle;
+}
+
+.dv-slot-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* 3. Rinse Brush Water Cup Reset Button */
+.dv-rinse-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: var(--dv-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+  transition: transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1),
+              border-color 180ms ease,
+              opacity 200ms ease,
+              box-shadow 180ms ease;
+}
+
+.dv-rinse-btn:hover {
+  border-color: var(--dv-accent-border, var(--dv-border));
+  transform: scale(1.06);
+}
+
+.dv-rinse-btn:active {
+  transform: scale(0.93);
+}
+
+.dv-rinse-btn.is-dirty {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-rinse-canvas {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: block;
+  pointer-events: none;
+}
+
+.dv-rinse-drop {
+  position: fixed;
+  z-index: 9996;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 4. Eyedropper Pigment Mix Mode */
+body.dv-eyedropper-active {
+  cursor: crosshair !important;
+}
+
+body.dv-eyedropper-active [data-dv-pigment] {
+  cursor: crosshair !important;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease !important;
+}
+
+body.dv-eyedropper-active [data-dv-pigment]:hover {
+  transform: translateY(-3px) scale(1.015) !important;
+  box-shadow: 0 0 0 2.5px var(--dv-accent), 0 12px 28px rgba(0, 0, 0, 0.16) !important;
+}
+
+.dv-eyedropper-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 9995;
+  transform: translate3d(-50%, 16px, 0);
+  opacity: 0;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  border: 1px solid var(--dv-accent-border, var(--dv-border));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22), 0 0 0 3px var(--dv-accent-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 12px;
+  font-weight: 500;
+  transition: transform 240ms cubic-bezier(0.22, 1.25, 0.36, 1), opacity 180ms ease;
+}
+
+.dv-eyedropper-hud.is-open {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-eyedropper-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dv-accent);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.dv-eyedropper-cancel {
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dv-eyedropper-cancel:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border);
+}
+
 /* --------------------------------------------------------------------------
    Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
    -------------------------------------------------------------------------- */
