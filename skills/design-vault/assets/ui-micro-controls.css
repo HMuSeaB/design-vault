@@ -69,7 +69,7 @@
   --dv-danger: var(--danger, #D14D41);
 }
 
-/* Built-in 10 production design systems are loaded from ./themes/skins.css */
+/* Built-in 11 production design systems are loaded from ./themes/skins.css */
 
 /* --------------------------------------------------------------------------
    1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
@@ -3079,9 +3079,10 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   position: fixed;
   left: 50%;
   bottom: 22px;
-  z-index: 9995;
+  z-index: 10001;
   transform: translate3d(-50%, 16px, 0);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   display: inline-flex;
   align-items: center;
@@ -3102,6 +3103,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-eyedropper-hud.is-open {
   transform: translate3d(-50%, 0, 0);
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -3120,10 +3122,11 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   background: var(--dv-bg);
   color: var(--dv-fg-muted);
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 6px 12px;
+  min-height: 28px;
   font-family: inherit;
   font-size: 11px;
-  cursor: pointer;
+  cursor: pointer !important;
 }
 
 .dv-eyedropper-cancel:hover {
@@ -3213,10 +3216,11 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   background: var(--dv-bg);
   color: var(--dv-fg-muted);
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 6px 12px;
+  min-height: 28px;
   font-family: inherit;
   font-size: 11px;
-  cursor: pointer;
+  cursor: pointer !important;
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, color 140ms ease, border-color 140ms ease;

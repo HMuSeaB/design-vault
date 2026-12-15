@@ -4096,6 +4096,11 @@
         textEl.textContent = "画笔蘸色中：点击任意风格卡片蘸取主色";
       } else {
         cursorEl.classList.remove("is-picking");
+        /* Clear HUD text/dot so no stale eyedropper state lingers in the DOM
+           (visible on reopen / screen-reader) after exit or refresh. */
+        textEl.textContent = "";
+        dotEl.style.background = "";
+        curTipEl.style.background = "";
       }
     }
 
@@ -4135,13 +4140,24 @@
     }
 
     function onKeyDown(e) {
-      if (active && e.key === "Escape") setActive(false);
+      if (!active || e.key !== "Escape") return;
+      /* Capture phase + stopPropagation: Esc must exit eyedropper mode even
+         when focus sits in the mixer/search and other Esc handlers exist. */
+      e.preventDefault();
+      e.stopPropagation();
+      setActive(false);
     }
 
-    cancelBtn.addEventListener("click", function () { setActive(false); });
+    /* pointerdown (not click) so the cancel button responds before any
+       capture-phase click handling or overlay can swallow the tap. */
+    cancelBtn.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setActive(false);
+    });
     document.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("click", onClickCapture, true);
-    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("keydown", onKeyDown, true);
 
     return {
       start: function () { setActive(true); },
@@ -4151,7 +4167,7 @@
         setActive(false);
         document.removeEventListener("pointermove", onPointerMove);
         document.removeEventListener("click", onClickCapture, true);
-        document.removeEventListener("keydown", onKeyDown);
+        document.removeEventListener("keydown", onKeyDown, true);
         if (hud.parentNode) hud.remove();
         if (cursorEl.parentNode) cursorEl.remove();
       }

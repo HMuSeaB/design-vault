@@ -16,8 +16,8 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 | User intent | Load | Notes |
 |---|---|---|
 | Dropping reusable production micro-controls (refresh/sync button, copy-check button, sliding pill tabs, vertical dual-track sidebar nav, sun/moon toggle, elastic button, status dot) into a real web app or dashboard | [styles/UI-CONTROL-RECIPES.md](../../styles/UI-CONTROL-RECIPES.md) | Host-adaptive `--dv-*` CSS variables, strict yu1dot vs Guanmo separation, geometry dispatch rules (horizontal jelly pill vs vertical matte-plate + 3px rail), plus zero-dependency [assets/ui-micro-controls.css](assets/ui-micro-controls.css) & [assets/ui-micro-controls.js](assets/ui-micro-controls.js). |
-| Starting a full product page from a ready-made multi-skin blueprint (AI chat, SaaS console, creator editor) | `gallery/blueprints/` | 3 production blueprints (`ai-workspace.html`, `saas-console.html`, `creator-studio.html`) with collapsible panels & 11-skin hot-swap via `assets/themes/skins.css`. |
-| Quickly picking a colour palette / skin tokens (`:root` CSS vars) by scenario | [styles/THEME-TOKENS-INDEX.md](../../styles/THEME-TOKENS-INDEX.md) | Scene-grouped tokens (`flexoki`, `panache`, `tamaken`, `mint-clover`, `stompbox`, etc.) with copy-ready CSS variables. |
+| Starting a full product page from a ready-made multi-skin blueprint (AI chat, SaaS console, creator editor) | `gallery/blueprints/` | 4 production blueprints (`ai-workspace.html`, `saas-console.html`, `creator-studio.html`, `blog-reader.html`) with collapsible panels & 11-skin hot-swap via `assets/themes/skins.css`. |
+| Quickly picking a colour palette / skin tokens (`:root` CSS vars) by scenario | [styles/THEME-TOKENS-INDEX.md](../../styles/THEME-TOKENS-INDEX.md) | Scene-grouped tokens (`flexoki`, `panache`, `tamaken`, `mint`, `stompbox`, etc.) with copy-ready CSS variables. |
 | Designing a new web page, poster, or screen, redesigning an ugly or AI-looking page, choosing a visual style | [references/design.md](references/design.md) | Works from `styles/index.tsv` and the style's `DESIGN.md` only. |
 | Implementing or recreating motion, transitions, title reveals, or ambient loops | [references/motion-primitives.md](references/motion-primitives.md) | Exact DOM skeletons, `transform-origin` pivots, keyframe stops, `cubic-bezier`/`linear()` curves, and `useToggle` periods. |
 | Checking a page against the anti-AI-slop rules | [references/craft-floor.md](references/craft-floor.md) | Read silently before editing UI code. Never print the checklist to the user. |
@@ -95,6 +95,10 @@ Before building a new app page, pick **1 aesthetic family (`data-skin`) + 1 phys
 | Consumer productivity app, tactile soft UI | `ceramic` (Tactile Ceramic) | `light` · `bouncy` | `ai-workspace.html` or `creator-studio.html` |
 | Dark-first fintech / crypto / status hub | `mint` (Mint Clover) / `titanium` | `dark` · `heavy` | `saas-console.html` |
 | Bold campaign, music/event poster, indie tool | `stompbox` (Brutalist Print) | `light` · `bouncy` | `gallery/controls.html` |
+| Long-form reading, blog, editorial article | `gouache` / `flexoki` | `light` · `bouncy` | `gallery/blueprints/blog-reader.html` |
+| Warm editorial, beauty/lifestyle, dried-flower rose tones | `coral` (Panache 干花玫瑰) / `butter` | `light` · `bouncy` | `gallery/blueprints/creator-studio.html` |
+
+The 6 families above are scenario groupings for routing; they map onto the 11 skins in `assets/themes/skins.css` (butter, ceramic, coral, flexoki, glass, gouache, iris, mint, stompbox, swiss, titanium). Pick the family by scenario first, then the exact skin within it.
 
 ### Drop-in `DVMicroControls` Production API (`assets/ui-micro-controls.js`)
 - **Signature & Overlays**: `initActionIsland`, `initHoldConfirm`, `initCommandPalette`, `pushToast`, `initSpringSelect`
