@@ -2158,6 +2158,27 @@
     };
   }
 
+  function describePigmentHex(hex) {
+    var rgb = hexToRgb(hex);
+    var hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+    var h = hsl.h, s = hsl.s, l = hsl.l;
+    if (l < 0.16) return "玄墨";
+    if (l > 0.90 && s < 0.18) return "素白";
+    if (s < 0.12) return l > 0.62 ? "银灰" : "烟灰";
+    if (h < 12 || h >= 346) return l > 0.68 ? "绯粉" : "朱红";
+    if (h < 28) return l > 0.64 ? "珊瑚" : "陶红";
+    if (h < 44) return l > 0.66 ? "暖杏" : "琥珀";
+    if (h < 64) return l > 0.68 ? "鹅黄" : "姜黄";
+    if (h < 95) return "嫩芽";
+    if (h < 152) return l > 0.60 ? "薄荷" : "抹茶";
+    if (h < 188) return "青岚";
+    if (h < 222) return l > 0.62 ? "晴空" : "空蓝";
+    if (h < 252) return "靛青";
+    if (h < 286) return l > 0.64 ? "紫藤" : "鸢尾";
+    if (h < 322) return "梅紫";
+    return l > 0.64 ? "樱粉" : "玫瑰";
+  }
+
   function blendPigmentHex(hexA, hexB, ratio) {
     var t = ratio === undefined ? 0.5 : ratio;
     var a = hexToRgb(hexA);
@@ -3026,7 +3047,7 @@
 
       state.mixWithId = null;
       state.customPresetId = null;
-      state.customMixName = nameLabel || incomingColor.toUpperCase();
+      state.customMixName = describePigmentHex(incomingColor);
       state.isMixed = true;
       state.mixCount += 1;
       state.c1 = prevColor;
@@ -3215,7 +3236,9 @@
       state.activeId = persistedState.activeId || state.activeId;
       state.mixWithId = persistedState.mixWithId || null;
       state.customPresetId = persistedState.customPresetId || null;
-      state.customMixName = persistedState.customMixName || null;
+      state.customMixName = persistedState.customMixName
+        ? (persistedState.customMixName.length > 4 ? describePigmentHex(persistedState.c2 || persistedState.blended) : persistedState.customMixName)
+        : null;
       state.isMixed = true;
       state.mixCount = persistedState.mixCount || 1;
       state.c1 = persistedState.c1 || state.c1;
@@ -3938,29 +3961,49 @@
       '<button type="button" class="dv-eyedropper-cancel" data-eye-cancel>Esc 取消</button>';
     document.body.appendChild(hud);
 
+    var cursorEl = document.createElement("div");
+    cursorEl.className = "dv-eyedropper-cursor";
+    cursorEl.innerHTML =
+      '<span class="dv-eyedropper-cursor-tip" data-cur-tip></span>' +
+      '<svg class="dv-eyedropper-cursor-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11.5 16.5l-4.2 1.2 1.2-4.2L18.4 3.6z" fill="#fff" stroke="#222"/>' +
+        '<path d="M15.6 6.4l2 2" stroke="#222"/>' +
+        '<path d="M7.3 17.7c-1.5.4-2.8 1.5-3.3 2.8 1.6.1 3.4-.4 4.4-1.5" fill="var(--dv-accent)" stroke="#222"/>' +
+      '</svg>';
+    document.body.appendChild(cursorEl);
+
     var dotEl = hud.querySelector("[data-eye-dot]");
     var textEl = hud.querySelector("[data-eye-text]");
     var cancelBtn = hud.querySelector("[data-eye-cancel]");
+    var curTipEl = cursorEl.querySelector("[data-cur-tip]");
 
     function setActive(next) {
       active = !!next;
       document.body.classList.toggle("dv-eyedropper-active", active);
       hud.classList.toggle("is-open", active);
+      cursorEl.classList.toggle("is-visible", active);
       if (active) {
         textEl.textContent = "画笔蘸色中：点击任意风格卡片蘸取主色";
+      } else {
+        cursorEl.classList.remove("is-picking");
       }
     }
 
     function onPointerMove(e) {
       if (!active) return;
+      cursorEl.style.transform = "translate3d(" + e.clientX.toFixed(1) + "px," + e.clientY.toFixed(1) + "px,0)";
       var card = e.target && e.target.closest ? e.target.closest(selector) : null;
       if (card) {
         var col = card.getAttribute("data-dv-pigment");
-        var name = card.getAttribute("data-dv-pigment-name") || col;
         if (col) {
+          var zhColor = describePigmentHex(col);
           dotEl.style.background = col;
-          textEl.textContent = "蘸取「" + name + "」(" + col.toUpperCase() + ")";
+          curTipEl.style.background = col;
+          cursorEl.classList.add("is-picking");
+          textEl.textContent = "蘸取「" + zhColor + "」(" + col.toUpperCase() + ")";
         }
+      } else {
+        cursorEl.classList.remove("is-picking");
       }
     }
 
@@ -3975,10 +4018,9 @@
       e.preventDefault();
       e.stopPropagation();
       var col = card.getAttribute("data-dv-pigment");
-      var name = card.getAttribute("data-dv-pigment-name") || col;
       setActive(false);
       if (col) {
-        mixerApi.mixCustomColor(col, name, { x: e.clientX, y: e.clientY });
+        mixerApi.mixCustomColor(col, describePigmentHex(col), { x: e.clientX, y: e.clientY });
       }
     }
 
@@ -4001,6 +4043,7 @@
         document.removeEventListener("click", onClickCapture, true);
         document.removeEventListener("keydown", onKeyDown);
         if (hud.parentNode) hud.remove();
+        if (cursorEl.parentNode) cursorEl.remove();
       }
     };
   }

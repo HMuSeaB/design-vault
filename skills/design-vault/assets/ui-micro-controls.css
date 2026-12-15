@@ -2901,12 +2901,53 @@
 }
 
 /* 4. Eyedropper Pigment Mix Mode */
-body.dv-eyedropper-active {
-  cursor: crosshair !important;
+body.dv-eyedropper-active,
+body.dv-eyedropper-active * {
+  cursor: none !important;
+}
+
+.dv-eyedropper-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 140ms ease;
+}
+
+.dv-eyedropper-cursor.is-visible {
+  opacity: 1;
+}
+
+.dv-eyedropper-cursor-tip {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.16);
+  background: var(--dv-accent);
+  transition: background-color 120ms ease, transform 160ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-eyedropper-cursor.is-picking .dv-eyedropper-cursor-tip {
+  transform: scale(1.38);
+}
+
+.dv-eyedropper-cursor-brush {
+  position: absolute;
+  left: 2px;
+  top: -26px;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
 }
 
 body.dv-eyedropper-active [data-dv-pigment] {
-  cursor: crosshair !important;
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease !important;
 }
 
