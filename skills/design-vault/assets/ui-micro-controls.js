@@ -5050,11 +5050,46 @@
     return function () { if (raf) cancelAnimationFrame(raf); };
   }
 
-  function gaugeCenter(label, numText) {
-    return '<div class="dv-gauge-center">' +
-      '<span class="dv-gauge-num">' + numText + '</span>' +
-      (label ? '<span class="dv-gauge-label">' + label + '</span>' : '') +
-      '</div>';
+  /* Caller-supplied text (label / display / month / totals) only ever
+     enters the DOM via textContent or property assignment, never
+     string-concatenated into innerHTML. */
+  function gaugeEl(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function gaugeCenterEl(label, numText) {
+    var center = gaugeEl("div", "dv-gauge-center");
+    center.appendChild(gaugeEl("span", "dv-gauge-num", numText));
+    if (label) center.appendChild(gaugeEl("span", "dv-gauge-label", label));
+    return center;
+  }
+
+  /* Explicit opts.values (even []) wins over data-* defaults; entries
+     are coerced to finite numbers, non-finite ones dropped. An empty
+     result is a defined empty state, not a silent fallback. */
+  function gaugeValues(opts, el, fallback) {
+    if (opts.values != null) {
+      return (Array.isArray(opts.values) ? opts.values : [opts.values])
+        .map(function (v) { return Number(v); })
+        .filter(function (n) { return isFinite(n); });
+    }
+    return gaugeNums(el.dataset.values, fallback);
+  }
+
+  function gaugeEmpty(el, label) {
+    el.setAttribute("aria-label", label + "，暂无数据");
+    var box = gaugeEl("div", "dv-gauge-empty", "暂无数据");
+    box.setAttribute("aria-hidden", "true");
+    el.replaceChildren(box);
+  }
+
+  function gaugeMonthEl(cls, text) {
+    var span = gaugeEl("span", cls, text || "");
+    span.dataset.short = String(text || "").replace(/月$/, "");
+    return span;
   }
 
   function gaugeGradient(id) {
@@ -5081,7 +5116,8 @@
       '<path class="dv-gauge-track" stroke-width="14" pathLength="100" d="M20 120 A100 100 0 0 1 220 120"/>' +
       '<path class="dv-gauge-value-arc" stroke-width="14" pathLength="100" ' +
       'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="M20 120 A100 100 0 0 1 220 120"/>' +
-      '</svg>' + gaugeCenter(label, "0" + unit);
+      '</svg>';
+    el.appendChild(gaugeCenterEl(label, "0" + unit));
     var arc = el.querySelector(".dv-gauge-value-arc");
     var num = el.querySelector(".dv-gauge-num");
     var cancel = function () {};
@@ -5132,7 +5168,8 @@
       '<path class="dv-gauge-track" stroke-width="12" pathLength="100" d="' + d + '"/>' +
       '<path class="dv-gauge-value-arc" stroke-width="12" pathLength="100" ' +
       'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="' + d + '"/>' +
-      '</svg>' + gaugeCenter(label, display);
+      '</svg>';
+    el.appendChild(gaugeCenterEl(label, display));
     var arc = el.querySelector(".dv-gauge-value-arc");
     function render(v) {
       arc.setAttribute("stroke-dasharray", clamp(v, 0, 100).toFixed(1) + " 100");
@@ -5147,7 +5184,11 @@
     if (!isMotionMuted()) requestAnimationFrame(function () { render(value); });
     var api = {
       set: set,
-      replay: function () { render(0); requestAnimationFrame(function () { render(value); }); },
+      replay: function () {
+        if (isMotionMuted()) { render(value); return; }
+        render(0);
+        requestAnimationFrame(function () { render(value); });
+      },
       get value() { return value; },
       destroy: function () { _gauges.delete(el); }
     };
@@ -5156,34 +5197,56 @@
   }
 
   /* 37. Peak columns: thin bars with end caps; only the peak is coloured,
-     the current month gets an accent cap, future months stay unlit stubs */
+     the current month gets an accent cap, future months stay unlit stubs.
+     set(values | {values, labels, now, unit, label}) replaces the data
+     and aria-label; replay() only replays the entrance. */
   function initPeakColumns(el, opts) {
     if (!el) return null;
     if (_gauges.has(el)) return _gauges.get(el);
     opts = opts || {};
-    var values = opts.values || gaugeNums(el.dataset.values, [32, 41, 38, 52, 47, 71]);
-    var labels = opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean);
-    var now = opts.now != null ? opts.now
-      : (el.dataset.now != null ? parseInt(el.dataset.now, 10) : values.length - 1);
-    var unit = opts.unit != null ? opts.unit : (el.dataset.unit || "");
-    var label = opts.label != null ? opts.label : (el.dataset.label || "月度数据");
-    var max = Math.max.apply(null, values.concat([1]));
-    var peak = values.indexOf(max);
+    var state = {
+      values: gaugeValues(opts, el, [32, 41, 38, 52, 47, 71]),
+      labels: opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean),
+      now: opts.now != null ? opts.now
+        : (el.dataset.now != null ? parseInt(el.dataset.now, 10) : null),
+      unit: opts.unit != null ? opts.unit : (el.dataset.unit || ""),
+      label: opts.label != null ? opts.label : (el.dataset.label || "月度数据")
+    };
+    var bars = [];
     el.classList.add("dv-gauge");
     el.setAttribute("role", "img");
-    el.setAttribute("aria-label", label + "，峰值 " + (labels[peak] || "") + " " + max + unit +
-      "，当前 " + (labels[now] || "") + (now < values.length - 1 ? "，之后月份尚未到达" : ""));
-    var html = '<div class="dv-peak-cols" aria-hidden="true">';
-    values.forEach(function (v, i) {
-      var cls = "dv-peak-col" + (i === peak && i <= now ? " is-peak" : "") +
-        (i === now ? " is-now" : "") + (i > now ? " is-future" : "");
-      html += '<div class="' + cls + '" title="' + (labels[i] || "") + " " + v + unit + '">' +
-        '<div class="dv-peak-plot"><div class="dv-peak-bar" data-h="' +
-        (i > now ? 4 : Math.max(6, v / max * 100)) + '" style="height:7px"></div></div>' +
-        '<span class="dv-peak-month">' + (labels[i] || "") + '</span></div>';
-    });
-    el.innerHTML = html + '</div>';
-    var bars = Array.prototype.slice.call(el.querySelectorAll(".dv-peak-bar"));
+
+    function render() {
+      var values = state.values, labels = state.labels;
+      if (!values.length) { bars = []; gaugeEmpty(el, state.label); return; }
+      var now = state.now == null ? values.length - 1
+        : clamp(Math.round(state.now), 0, values.length - 1);
+      state.now = now;
+      var max = Math.max.apply(null, values.concat([1]));
+      var peak = values.indexOf(max);
+      el.setAttribute("aria-label", state.label + "，峰值 " + (labels[peak] || "") +
+        " " + max + state.unit + "，当前 " + (labels[now] || "") +
+        (now < values.length - 1 ? "，之后月份尚未到达" : ""));
+      var wrap = gaugeEl("div", "dv-peak-cols");
+      wrap.setAttribute("aria-hidden", "true");
+      bars = values.map(function (v, i) {
+        var cls = "dv-peak-col" + (i === peak && i <= now ? " is-peak" : "") +
+          (i === now ? " is-now" : "") + (i > now ? " is-future" : "");
+        var col = gaugeEl("div", cls);
+        col.title = (labels[i] || "") + " " + v + state.unit;
+        var plot = gaugeEl("div", "dv-peak-plot");
+        var bar = gaugeEl("div", "dv-peak-bar");
+        bar.dataset.h = i > now ? 4 : Math.max(6, Math.max(0, v) / max * 100);
+        bar.style.height = "7px";
+        plot.appendChild(bar);
+        col.appendChild(plot);
+        col.appendChild(gaugeMonthEl("dv-peak-month", labels[i] || ""));
+        wrap.appendChild(col);
+        return bar;
+      });
+      el.replaceChildren(wrap);
+    }
+
     function play() {
       bars.forEach(function (bar) { bar.style.height = "7px"; });
       if (isMotionMuted()) {
@@ -5197,11 +5260,27 @@
         });
       });
     }
+
+    function set(next) {
+      if (next == null) { play(); return; }
+      var patch = Array.isArray(next) ? { values: next } : next;
+      if (patch.values != null) state.values = gaugeValues(patch, el, []);
+      if (patch.labels != null) state.labels = patch.labels;
+      if (patch.now != null) state.now = patch.now;
+      if (patch.unit != null) state.unit = patch.unit;
+      if (patch.label != null) state.label = patch.label;
+      render();
+      play();
+    }
+
+    render();
     play();
     var api = {
-      set: function () { play(); },
+      set: set,
       replay: play,
-      get value() { return values[now]; },
+      get value() {
+        return state.values.length ? state.values[state.now] : null;
+      },
       destroy: function () { _gauges.delete(el); }
     };
     _gauges.set(el, api);
@@ -5246,7 +5325,8 @@
       '<path class="dv-gauge-track" stroke-width="15" pathLength="100" d="' + arcD + '"/>' +
       '<path class="dv-gauge-value-arc" stroke-width="15" pathLength="100" ' +
       'style="stroke:url(#' + gid + ')" stroke-dasharray="0 100" d="' + arcD + '"/>' +
-      '</svg>' + gaugeCenter(label, "0" + unit);
+      '</svg>';
+    el.appendChild(gaugeCenterEl(label, "0" + unit));
     var arc = el.querySelector(".dv-gauge-value-arc");
     var num = el.querySelector(".dv-gauge-num");
     var cancel = function () {};
@@ -5280,36 +5360,67 @@
   }
 
   /* 39. Stacked segment columns (after xCONEx .vr-blocos): dotted segments,
-     current column solid accent, earlier columns washed to 26% */
+     current column solid accent, earlier columns washed to 26% (deliberate
+     de-emphasis: colour only marks the current column, the aria-label and
+     totals carry the numbers). Segment counts are exact up to 16 and
+     scaled proportionally above that, so huge values cannot spawn
+     unbounded nodes. set(values | {values, labels, totals, current,
+     label}) replaces the data; replay() only replays the entrance. */
   function initStackColumns(el, opts) {
     if (!el) return null;
     if (_gauges.has(el)) return _gauges.get(el);
     opts = opts || {};
-    var values = opts.values || gaugeNums(el.dataset.values, [3, 5, 4, 6, 8, 7]);
-    var labels = opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean);
-    var totals = opts.totals || String(el.dataset.totals || "").split(",").filter(Boolean);
-    var current = opts.current != null ? opts.current
-      : (el.dataset.current != null ? parseInt(el.dataset.current, 10) : values.length - 1);
-    var label = opts.label != null ? opts.label : (el.dataset.label || "月度数据");
-    var maxSeg = Math.max.apply(null, values.concat([1]));
-    var segH = maxSeg > 8 ? 11 : 14;
+    var MAX_SEGS = 16;
+    var state = {
+      values: gaugeValues(opts, el, [3, 5, 4, 6, 8, 7]),
+      labels: opts.labels || String(el.dataset.labels || "").split(",").filter(Boolean),
+      totals: opts.totals || String(el.dataset.totals || "").split(",").filter(Boolean),
+      current: opts.current != null ? opts.current
+        : (el.dataset.current != null ? parseInt(el.dataset.current, 10) : null),
+      label: opts.label != null ? opts.label : (el.dataset.label || "月度数据")
+    };
+    var segsAll = [];
     el.classList.add("dv-gauge");
     el.setAttribute("role", "img");
-    el.setAttribute("aria-label", label + "，当前 " + (labels[current] || "") +
-      (totals[current] ? " " + totals[current] : ""));
-    var html = '<div class="dv-stack-cols" aria-hidden="true">';
-    values.forEach(function (v, i) {
-      var segs = "";
-      for (var s = 0; s < Math.round(v); s++) {
-        segs += '<span class="dv-stack-seg" style="height:' + segH + 'px"></span>';
-      }
-      html += '<div class="dv-stack-col' + (i === current ? " is-current" : "") + '">' +
-        '<span class="dv-stack-total">' + (totals[i] || "") + '</span>' +
-        '<div class="dv-stack-segs">' + segs + '</div>' +
-        '<span class="dv-stack-month">' + (labels[i] || "") + '</span></div>';
-    });
-    el.innerHTML = html + '</div>';
-    var segsAll = Array.prototype.slice.call(el.querySelectorAll(".dv-stack-seg"));
+
+    function segCount(v, maxSeg) {
+      if (!(v > 0)) return 0;
+      if (maxSeg <= MAX_SEGS) return Math.min(MAX_SEGS, Math.round(v));
+      return Math.max(1, Math.round(v / maxSeg * MAX_SEGS));
+    }
+
+    function render() {
+      var values = state.values, labels = state.labels, totals = state.totals;
+      if (!values.length) { segsAll = []; gaugeEmpty(el, state.label); return; }
+      var current = state.current == null ? values.length - 1
+        : clamp(Math.round(state.current), 0, values.length - 1);
+      state.current = current;
+      var maxSeg = Math.max.apply(null, values.concat([1]));
+      var shownMax = segCount(maxSeg, maxSeg);
+      var segH = shownMax > 8 ? 11 : 14;
+      el.setAttribute("aria-label", state.label + "，当前 " + (labels[current] || "") +
+        (totals[current] ? " " + totals[current] : "，数值 " + values[current]));
+      var wrap = gaugeEl("div", "dv-stack-cols");
+      wrap.setAttribute("aria-hidden", "true");
+      segsAll = [];
+      values.forEach(function (v, i) {
+        var col = gaugeEl("div", "dv-stack-col" + (i === current ? " is-current" : ""));
+        col.appendChild(gaugeEl("span", "dv-stack-total", totals[i] || ""));
+        var segs = gaugeEl("div", "dv-stack-segs");
+        var n = segCount(v, maxSeg);
+        for (var k = 0; k < n; k++) {
+          var seg = gaugeEl("span", "dv-stack-seg");
+          seg.style.height = segH + "px";
+          segs.appendChild(seg);
+          segsAll.push(seg);
+        }
+        col.appendChild(segs);
+        col.appendChild(gaugeMonthEl("dv-stack-month", labels[i] || ""));
+        wrap.appendChild(col);
+      });
+      el.replaceChildren(wrap);
+    }
+
     function play() {
       if (isMotionMuted()) {
         segsAll.forEach(function (seg) {
@@ -5326,11 +5437,27 @@
         });
       });
     }
+
+    function set(next) {
+      if (next == null) { play(); return; }
+      var patch = Array.isArray(next) ? { values: next } : next;
+      if (patch.values != null) state.values = gaugeValues(patch, el, []);
+      if (patch.labels != null) state.labels = patch.labels;
+      if (patch.totals != null) state.totals = patch.totals;
+      if (patch.current != null) state.current = patch.current;
+      if (patch.label != null) state.label = patch.label;
+      render();
+      play();
+    }
+
+    render();
     play();
     var api = {
-      set: function () { play(); },
+      set: set,
       replay: play,
-      get value() { return values[current]; },
+      get value() {
+        return state.values.length ? state.values[state.current] : null;
+      },
       destroy: function () { _gauges.delete(el); }
     };
     _gauges.set(el, api);
@@ -5347,8 +5474,8 @@
     var value = opts.value != null ? opts.value : (parseFloat(el.dataset.value) || 0);
     el.classList.add("dv-gauge", "dv-gauge--donut");
     el.setAttribute("role", "img");
-    el.innerHTML = '<div class="dv-donut-ring" aria-hidden="true"></div>' +
-      gaugeCenter(label, "0" + unit);
+    el.innerHTML = '<div class="dv-donut-ring" aria-hidden="true"></div>';
+    el.appendChild(gaugeCenterEl(label, "0" + unit));
     var ring = el.querySelector(".dv-donut-ring");
     var num = el.querySelector(".dv-gauge-num");
     var cancel = function () {};
