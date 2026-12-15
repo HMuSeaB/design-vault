@@ -1653,13 +1653,18 @@ body {
   DVMicroControls.bindThemeToggle(topToggle, function (d) { applyDarkState(d, topToggle); });
   DVMicroControls.bindThemeToggle(demoToggle, function (d) { applyDarkState(d, demoToggle); });
 
-  /* Motion mute toggle */
+  /* Motion mute toggle (initial state follows system reduced-motion) */
   var btnMute = document.getElementById("btnMuteMotion");
+  function syncMotionMuteBtn() {
+    var muted = DVMicroControls.isMotionMuted();
+    btnMute.setAttribute("aria-pressed", muted ? "true" : "false");
+    btnMute.textContent = muted ? "动效: 静音" : "动效: 开启";
+  }
+  syncMotionMuteBtn();
   btnMute.addEventListener("click", function () {
-    var nextMuted = document.documentElement.dataset.motion !== "off";
+    var nextMuted = !DVMicroControls.isMotionMuted();
     document.documentElement.dataset.motion = nextMuted ? "off" : "full";
-    btnMute.setAttribute("aria-pressed", nextMuted ? "true" : "false");
-    btnMute.textContent = nextMuted ? "动效: 静音" : "动效: 开启";
+    syncMotionMuteBtn();
   });
 
   /* ========================================================================

@@ -11,10 +11,18 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
-  /* Tiered motion mute: only explicit [data-motion="off"] mutes micro-springs.
-     System prefers-reduced-motion is handled gracefully in CSS for flourishes. */
+  /* Motion mute: [data-motion="off"] always mutes; [data-motion="full"] is an
+     explicit manual override; otherwise the system prefers-reduced-motion
+     preference decides, so reduced-motion users get instant springs. */
+  var reduceMotionQuery = null;
   function isMotionMuted() {
-    return document.documentElement.dataset.motion === "off";
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    if (!reduceMotionQuery && typeof window !== "undefined" && window.matchMedia) {
+      reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    }
+    return !!(reduceMotionQuery && reduceMotionQuery.matches);
   }
 
   /* Global physics feel multiplier: crisp | bouncy | heavy */
@@ -639,7 +647,7 @@
      trailing spring stiffness so the front edge stretches out like liquid
      mercury and the tail snaps neatly into place.
      -------------------------------------------------------------------------- */
-  function initVerticalNav(container) {
+  function initVerticalNav(container, onChange) {
     if (!container) return null;
     var items = Array.prototype.slice.call(container.querySelectorAll(".dv-nav-item"));
     if (!items.length) return null;
@@ -730,12 +738,14 @@
       });
       positionTo(btn, !wasSelected);
       if (emit !== false) {
+        var value = btn.dataset.value || btn.textContent.trim();
         container.dispatchEvent(
           new CustomEvent("dv:change", {
             bubbles: true,
-            detail: { value: btn.dataset.value || btn.textContent.trim(), button: btn }
+            detail: { value: value, button: btn }
           })
         );
+        if (typeof onChange === "function") onChange(value, btn);
       }
     };
 
@@ -2219,9 +2229,11 @@
      ========================================================================== */
   var foley = (function () {
     var ctx = null;
-    var muted = false;
+    /* Sound is opt-in: silent by default on every page; only an explicit
+       earlier enable (stored "0" via the controls-page toggle) unmutes. */
+    var muted = true;
     try {
-      muted = localStorage.getItem("dv-foley-muted") === "1";
+      muted = localStorage.getItem("dv-foley-muted") !== "0";
     } catch (_) {}
 
     function ensureCtx() {

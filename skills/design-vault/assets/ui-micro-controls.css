@@ -3310,11 +3310,23 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transition: none !important;
 }
 
-/* Tiered accessibility: prefers-reduced-motion keeps micro-feedback & glider positioning,
-   only suppressing non-essential pulse/ripple flourishes unless [data-motion="off"]. */
+/* System prefers-reduced-motion: same suppression as [data-motion="off"],
+   plus page-owned CSS animation/transition on host pages, unless the user
+   explicitly opted back in with [data-motion="full"]. JS springs snap to
+   their targets via isMotionMuted(). Durations collapse instead of being
+   removed so transitionend/animationend listeners still fire. */
 @media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
   html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
-  html:not([data-motion="full"]) .dv-status-text-roll {
-    animation: none;
+  html:not([data-motion="full"]) .dv-status-text-roll,
+  html:not([data-motion="full"]) .dv-ink-ripple {
+    animation: none !important;
   }
 }
