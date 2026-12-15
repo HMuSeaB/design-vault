@@ -211,7 +211,7 @@
       align-self: flex-start;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(18, 32, 50, 0.58);
       backdrop-filter: blur(6px);
       font-size: 11px;
       font-weight: 700;
@@ -221,12 +221,35 @@
       margin: 0 0 6px;
       font-size: 26px;
       line-height: 1.2;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.24);
+      text-shadow: 0 1px 3px rgba(12,22,36,0.75), 0 2px 14px rgba(12,22,36,0.55);
     }
     .fog-under p {
       margin: 0;
       font-size: 13px;
-      opacity: 0.92;
+      opacity: 0.96;
+      text-shadow: 0 1px 3px rgba(12,22,36,0.75), 0 2px 12px rgba(12,22,36,0.5);
+    }
+    /* Caption sits on the glass, above the fog canvas, so it stays readable
+       before any wiping; the fog still obscures the poster behind it. */
+    .fog-caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      z-index: 2;
+      padding: 44px 24px 22px;
+      color: #fff;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(14,26,42,0) 0%, rgba(14,26,42,0.62) 72%);
+    }
+    .fog-caption h3 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      line-height: 1.2;
+      text-shadow: 0 1px 3px rgba(12,22,36,0.8), 0 2px 14px rgba(12,22,36,0.6);
+    }
+    .fog-caption p {
+      margin: 0;
+      font-size: 13px;
+      text-shadow: 0 1px 3px rgba(12,22,36,0.8), 0 2px 12px rgba(12,22,36,0.55);
     }
     .fog-canvas {
       position: absolute;
@@ -456,12 +479,12 @@
         <div class="mat-stage" id="fogStage">
           <div class="fog-under">
             <span class="fog-under-tag">ATELIER EDITION · 2026</span>
-            <div>
-              <h3>雨后窗玻璃</h3>
-              <p>每一次轻拭，都是给数字界面留住一点真实的温度。</p>
-            </div>
           </div>
           <canvas class="fog-canvas" id="fogCanvas"></canvas>
+          <div class="fog-caption">
+            <h3>雨后窗玻璃</h3>
+            <p>每一次轻拭，都是给数字界面留住一点真实的温度。</p>
+          </div>
         </div>
         <div class="mat-foot">
           <div class="mat-tools">
@@ -591,7 +614,7 @@
 
         function fillFog(w, h) {
           ctx.globalCompositeOperation = "source-over";
-          ctx.fillStyle = "rgba(232, 238, 245, 0.92)";
+          ctx.fillStyle = "rgba(232, 238, 245, 0.84)";
           ctx.fillRect(0, 0, w, h);
           /* Subtle frosted droplets */
           for (var i = 0; i < 65; i++) {
