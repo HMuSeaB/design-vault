@@ -2035,7 +2035,76 @@
 .dv-mixer-head-actions {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+}
+
+.dv-mixer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 200ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-mixer-icon-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-mixer-icon-btn:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border, var(--dv-border));
+  background: var(--dv-surface-hover);
+}
+
+.dv-mixer-icon-btn:hover svg {
+  transform: rotate(-14deg) scale(1.08);
+}
+
+.dv-mixer-icon-btn:active {
+  transform: scale(0.9);
+}
+
+.dv-mixer-icon-btn.is-shaking {
+  border-color: var(--dv-accent);
+  color: var(--dv-accent);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-mixer-icon-btn.is-shaking svg {
+  animation: dv-die-shake 160ms linear infinite;
+}
+
+.dv-mixer-icon-btn.is-rolling svg {
+  animation: dv-die-roll 460ms cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+@keyframes dv-die-shake {
+  0%   { transform: translate(-1px, 0) rotate(-14deg); }
+  25%  { transform: translate(1px, -1px) rotate(14deg); }
+  50%  { transform: translate(-1px, 1px) rotate(-10deg); }
+  75%  { transform: translate(1px, 0) rotate(12deg); }
+  100% { transform: translate(0, 0) rotate(-14deg); }
+}
+
+@keyframes dv-die-roll {
+  0%   { transform: scale(1) rotate(0deg); }
+  30%  { transform: scale(1.24) rotate(165deg); }
+  70%  { transform: scale(0.92) rotate(330deg); }
+  100% { transform: scale(1) rotate(360deg); }
 }
 
 .dv-mixer-mini-btn {
@@ -3257,6 +3326,302 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transform: scaleX(0);
   will-change: transform;
   pointer-events: none;
+}
+
+/* ==========================================================================
+   Phase 5: Tube Squeeze Slider, 3D Origami Fold & Magnetic Deck Fan
+   ========================================================================== */
+
+/* 1. Paint Tube Squeeze Slider (initTubeSqueezeSlider) */
+.dv-tube-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.dv-tube-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.dv-tube-label {
+  font-weight: 600;
+  color: var(--dv-fg);
+}
+
+.dv-tube-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink, var(--dv-accent));
+  border: 1px solid var(--dv-accent-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-tube-track {
+  position: relative;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+}
+
+.dv-tube-body {
+  position: relative;
+  flex: 1;
+  height: 16px;
+  border-radius: 4px 10px 10px 4px;
+  background: linear-gradient(180deg, var(--dv-surface-hover) 0%, var(--dv-surface) 52%, var(--dv-border) 100%);
+  border: 1px solid var(--dv-border);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.dv-tube-extrude {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 100%;
+  border-radius: 3px 999px 999px 3px;
+  transform-origin: left center;
+  transform: scaleX(0.5);
+  will-change: transform;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.42), 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+
+.dv-tube-nozzle {
+  width: 10px;
+  height: 10px;
+  border-radius: 0 3px 3px 0;
+  background: var(--dv-border);
+  border: 1px solid var(--dv-border);
+  border-left: 0;
+  flex-shrink: 0;
+}
+
+.dv-tube-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 22px;
+  margin-left: -9px;
+  transform: translate3d(0, -50%, 0);
+  border-radius: 6px;
+  background: var(--dv-surface);
+  border: 1.5px solid var(--dv-accent);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-tube-thumb::after {
+  content: "";
+  width: 3px;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--dv-accent);
+  opacity: 0.7;
+}
+
+/* 2. 3D Origami Fold Accordion (initOrigamiFold) */
+.dv-origami {
+  border-radius: var(--dv-radius-sm, 12px);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  overflow: hidden;
+}
+
+.dv-origami-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.dv-origami-trigger:hover {
+  background: var(--dv-surface-hover);
+}
+
+.dv-origami-caret {
+  width: 14px;
+  height: 14px;
+  opacity: 0.65;
+  transition: transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.dv-origami.is-open .dv-origami-caret {
+  transform: rotate(180deg);
+}
+
+.dv-origami-stage {
+  perspective: 760px;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dv-origami.is-open .dv-origami-stage {
+  max-height: 420px;
+}
+
+.dv-origami-sheet {
+  position: relative;
+  transform-origin: top center;
+  transform: rotateX(-58deg);
+  opacity: 0;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--dv-border);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--dv-fg-muted);
+  transition: transform 360ms cubic-bezier(0.22, 1.18, 0.36, 1), opacity 240ms ease;
+  will-change: transform, opacity;
+}
+
+.dv-origami-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, transparent 45%);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 340ms ease;
+}
+
+.dv-origami.is-open .dv-origami-sheet {
+  transform: rotateX(0deg);
+  opacity: 1;
+}
+
+.dv-origami.is-open .dv-origami-sheet::before {
+  opacity: 0;
+}
+
+/* 3. Magnetic Fan Deck (initDeckFan) */
+.dv-deck-fan {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 112px;
+  margin: 10px auto 6px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dv-deck-card {
+  position: absolute;
+  inset: 0;
+  padding: 13px 15px;
+  border-radius: var(--dv-radius-sm, 13px);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  transition: transform 320ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 240ms ease,
+              border-color 180ms ease,
+              box-shadow 220ms ease;
+}
+
+.dv-deck-card[data-rank="0"] {
+  z-index: 4;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  border-color: var(--dv-accent-border, var(--dv-border));
+}
+
+.dv-deck-card[data-rank="1"] {
+  z-index: 3;
+  transform: translate3d(6px, 4px, 0) rotate(3.2deg) scale(0.97);
+  opacity: 0.92;
+}
+
+.dv-deck-card[data-rank="2"] {
+  z-index: 2;
+  transform: translate3d(-6px, 7px, 0) rotate(-3.5deg) scale(0.94);
+  opacity: 0.82;
+}
+
+.dv-deck-card[data-rank="3"] {
+  z-index: 1;
+  transform: translate3d(0, 10px, 0) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="0"] {
+  transform: translate3d(0, -4px, 0) rotate(0deg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.12);
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="1"] {
+  transform: translate3d(16px, 2px, 0) rotate(7deg) scale(0.97);
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="2"] {
+  transform: translate3d(-16px, 4px, 0) rotate(-7deg) scale(0.94);
+}
+
+.dv-deck-card.is-flying {
+  z-index: 5;
+  transform: translate3d(130px, -28px, 0) rotate(18deg) scale(0.92) !important;
+  opacity: 0 !important;
+}
+
+.dv-deck-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink, var(--dv-accent));
+}
+
+.dv-deck-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.dv-deck-foot {
+  font-size: 10.5px;
+  color: var(--dv-fg-muted);
+  display: flex;
+  justify-content: space-between;
 }
 
 /* --------------------------------------------------------------------------

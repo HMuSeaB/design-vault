@@ -2388,8 +2388,14 @@
           '<button type="button" class="dv-mixer-mode-btn" data-mode="mix">混色</button>' +
         '</div>' +
         '<div class="dv-mixer-head-actions">' +
-          (typeof opts.onEyedropper === "function" ? '<button type="button" class="dv-mixer-mini-btn" data-mixer-eyedropper title="点击卡片蘸取颜料飞入搅拌">🖌 蘸色</button>' : '') +
-          '<button type="button" class="dv-mixer-mini-btn" data-mixer-random title="随机选一色飞入搅拌">🎲 随混</button>' +
+          (typeof opts.onEyedropper === "function"
+            ? '<button type="button" class="dv-mixer-icon-btn" data-mixer-eyedropper title="画笔蘸色 · 点击任意卡片提取主色" aria-label="画笔蘸色">' +
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11.5 16.5l-4.2 1.2 1.2-4.2L18.4 3.6z"/><path d="M15.6 6.4l2 2"/></svg>' +
+              '</button>'
+            : '') +
+          '<button type="button" class="dv-mixer-icon-btn" data-mixer-random title="点击摇出随机混色 · 长按蓄力摇色" aria-label="随机混色">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg>' +
+          '</button>' +
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-recipe" data-mixer-recipe>' +
@@ -3120,6 +3126,16 @@
       setOpen(!isOpen);
     });
 
+    trigger.addEventListener("dblclick", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      cancelTriggerHold();
+      setOpen(false);
+      foley.detent();
+      var r = trigger.getBoundingClientRect();
+      triggerRandomMix({ x: r.left + r.width / 2, y: r.bottom + 64 });
+    });
+
     /* Hover wheel dial to step through themes like a camera mode wheel */
     var lastWheelAt = 0;
     trigger.addEventListener("wheel", function (e) {
@@ -3163,10 +3179,46 @@
     }
 
     if (randomBtn) {
-      randomBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
+      var dieHoldTimer = 0;
+      var dieShaking = false;
+      function rollAndMix() {
+        randomBtn.classList.remove("is-shaking");
+        randomBtn.classList.remove("is-rolling");
+        void randomBtn.offsetWidth;
+        randomBtn.classList.add("is-rolling");
+        setTimeout(function () { randomBtn.classList.remove("is-rolling"); }, 480);
+        foley.detent();
         var r = randomBtn.getBoundingClientRect();
         triggerRandomMix({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }
+      randomBtn.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        dieShaking = false;
+        clearTimeout(dieHoldTimer);
+        dieHoldTimer = setTimeout(function () {
+          dieShaking = true;
+          randomBtn.classList.add("is-shaking");
+          foley.tap();
+        }, 160);
+      });
+      randomBtn.addEventListener("pointerup", function (e) {
+        e.stopPropagation();
+        clearTimeout(dieHoldTimer);
+        if (dieShaking) {
+          dieShaking = false;
+          rollAndMix();
+        }
+      });
+      randomBtn.addEventListener("pointerleave", function () {
+        clearTimeout(dieHoldTimer);
+        dieShaking = false;
+        randomBtn.classList.remove("is-shaking");
+      });
+      randomBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (dieShaking) return;
+        rollAndMix();
       });
     }
 
@@ -4411,6 +4463,232 @@
     };
   }
 
+  /* ==========================================================================
+     30. Phase 5: Paint Tube Squeeze Slider, 3D Origami Fold & Magnetic Deck Fan
+     ========================================================================== */
+  var _wiredTube = new WeakMap();
+  var _wiredOrigami = new WeakMap();
+  var _wiredDeck = new WeakMap();
+
+  /* 1. Paint Tube Squeeze Slider (e.g. AI Temperature: Cool Sky -> Warm Coral) */
+  function initTubeSqueezeSlider(el, opts) {
+    if (!el) return null;
+    if (_wiredTube.has(el)) return _wiredTube.get(el);
+    opts = opts || {};
+    var min = opts.min !== undefined ? Number(opts.min) : 0;
+    var max = opts.max !== undefined ? Number(opts.max) : 1;
+    var step = opts.step !== undefined ? Number(opts.step) : 0.05;
+    var value = opts.value !== undefined ? Number(opts.value) : 0.7;
+    var label = opts.label || el.getAttribute("data-tube-label") || "Temperature";
+    var coolHex = opts.coolColor || "#4996CA";
+    var warmHex = opts.warmColor || "#FEA182";
+    var format = typeof opts.format === "function" ? opts.format : function (v) { return v.toFixed(2); };
+
+    el.classList.add("dv-tube-slider");
+    el.innerHTML =
+      '<div class="dv-tube-meta">' +
+        '<span class="dv-tube-label">' + label + '</span>' +
+        '<span class="dv-tube-val" data-tube-val></span>' +
+      '</div>' +
+      '<div class="dv-tube-track" role="slider" tabindex="0" aria-label="' + label + '" aria-valuemin="' + min + '" aria-valuemax="' + max + '">' +
+        '<div class="dv-tube-body">' +
+          '<div class="dv-tube-extrude" data-tube-extrude></div>' +
+        '</div>' +
+        '<div class="dv-tube-nozzle" aria-hidden="true"></div>' +
+        '<div class="dv-tube-thumb" data-tube-thumb aria-hidden="true"></div>' +
+      '</div>';
+
+    var track = el.querySelector(".dv-tube-track");
+    var body = el.querySelector(".dv-tube-body");
+    var extrude = el.querySelector("[data-tube-extrude]");
+    var thumb = el.querySelector("[data-tube-thumb]");
+    var valEl = el.querySelector("[data-tube-val]");
+    var lastDetent = -1;
+
+    function clampVal(v) {
+      var clamped = Math.max(min, Math.min(max, v));
+      return Math.round(clamped / step) * step;
+    }
+
+    function renderVal(v, silent) {
+      var frac = Math.max(0, Math.min(1, (v - min) / Math.max(0.0001, max - min)));
+      var col = blendPigmentHex(coolHex, warmHex, frac);
+      extrude.style.transform = "scaleX(" + Math.max(0.03, frac).toFixed(4) + ")";
+      extrude.style.background = "linear-gradient(90deg, " + coolHex + " 0%, " + col + " 100%)";
+      var bw = body.offsetWidth || 180;
+      thumb.style.transform = "translate3d(" + (frac * bw).toFixed(1) + "px,-50%,0)";
+      thumb.style.borderColor = col;
+      valEl.textContent = format(v);
+      track.setAttribute("aria-valuenow", String(v));
+
+      var detent = Math.round(frac * 4);
+      if (!silent && detent !== lastDetent) {
+        lastDetent = detent;
+        foley.detent();
+      }
+      if (!silent && typeof opts.onChange === "function") opts.onChange(v, col);
+      if (!silent) el.dispatchEvent(new CustomEvent("dv:tube", { bubbles: true, detail: { value: v, color: col } }));
+    }
+
+    function updateFromClientX(cx) {
+      var r = body.getBoundingClientRect();
+      var frac = Math.max(0, Math.min(1, (cx - r.left) / Math.max(1, r.width)));
+      var next = clampVal(min + frac * (max - min));
+      if (next !== value) {
+        value = next;
+        renderVal(value, false);
+      }
+    }
+
+    var dragging = false;
+    track.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      dragging = true;
+      if (track.setPointerCapture) { try { track.setPointerCapture(e.pointerId); } catch (_) {} }
+      updateFromClientX(e.clientX);
+    });
+    track.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      updateFromClientX(e.clientX);
+    });
+    track.addEventListener("pointerup", function () { dragging = false; });
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        value = clampVal(value + step);
+        renderVal(value, false);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        value = clampVal(value - step);
+        renderVal(value, false);
+      }
+    });
+
+    value = clampVal(value);
+    requestAnimationFrame(function () { renderVal(value, true); });
+
+    var api = {
+      setValue: function (v) { value = clampVal(Number(v)); renderVal(value, false); },
+      getValue: function () { return value; },
+      destroy: function () { _wiredTube.delete(el); }
+    };
+    _wiredTube.set(el, api);
+    return api;
+  }
+
+  /* 2. 3D Origami Fold Accordion (interruptible rotateX + crease shadow) */
+  function initOrigamiFold(el, opts) {
+    if (!el) return null;
+    if (_wiredOrigami.has(el)) return _wiredOrigami.get(el);
+    opts = opts || {};
+    var title = opts.title || el.getAttribute("data-origami-title") || "展开思考链";
+    var bodyHtml = el.innerHTML;
+    var open = el.getAttribute("data-open") === "true" || !!opts.open;
+
+    el.classList.add("dv-origami");
+    el.innerHTML =
+      '<button type="button" class="dv-origami-trigger" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span>' + title + '</span>' +
+        '<svg class="dv-origami-caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>' +
+      '</button>' +
+      '<div class="dv-origami-stage"><div class="dv-origami-sheet">' + bodyHtml + '</div></div>';
+
+    var trigger = el.querySelector(".dv-origami-trigger");
+    function setOpen(next, silent) {
+      open = !!next;
+      el.classList.toggle("is-open", open);
+      trigger.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!silent) {
+        foley.paper();
+        if (typeof opts.onChange === "function") opts.onChange(open);
+        el.dispatchEvent(new CustomEvent("dv:origami", { bubbles: true, detail: { open: open } }));
+      }
+    }
+    setOpen(open, true);
+
+    trigger.addEventListener("click", function () { setOpen(!open, false); });
+
+    var api = {
+      setOpen: function (v) { setOpen(v, false); },
+      isOpen: function () { return open; },
+      destroy: function () { _wiredOrigami.delete(el); }
+    };
+    _wiredOrigami.set(el, api);
+    return api;
+  }
+
+  /* 3. Magnetic Fan Deck (Stacked inspiration cards, hover fans out, click cycles) */
+  function initDeckFan(el, opts) {
+    if (!el) return null;
+    if (_wiredDeck.has(el)) return _wiredDeck.get(el);
+    opts = opts || {};
+    var cards = Array.isArray(opts.cards) && opts.cards.length ? opts.cards.slice() : [
+      { tag: "水粉画室", text: "给页面设计一组 90% 留白 + 10% 物理微机关的阅读页", meta: "点击换下一张 ↻" },
+      { tag: "动效工程", text: "用自休眠弹簧重写一个零回流的等宽数字滚筒", meta: "点击换下一张 ↻" },
+      { tag: "色彩系统", text: "把空蓝与珊瑚橘混出低饱和度暖纸配色令牌", meta: "点击换下一张 ↻" }
+    ];
+
+    el.classList.add("dv-deck-fan");
+    el.innerHTML = "";
+    var cardEls = cards.map(function (c, i) {
+      var div = document.createElement("div");
+      div.className = "dv-deck-card";
+      div.setAttribute("data-rank", String(Math.min(3, i)));
+      div.innerHTML =
+        '<div>' +
+          '<span class="dv-deck-tag">' + (c.tag || "灵感") + '</span>' +
+          '<div class="dv-deck-text">' + (c.text || "") + '</div>' +
+        '</div>' +
+        '<div class="dv-deck-foot"><span>' + (c.meta || "点击切下一张") + '</span><span>' + (i + 1) + '/' + cards.length + '</span></div>';
+      el.appendChild(div);
+      return { el: div, data: c };
+    });
+
+    var order = cardEls.map(function (_, i) { return i; });
+    var busy = false;
+
+    function syncRanks() {
+      order.forEach(function (cardIdx, rank) {
+        cardEls[cardIdx].el.setAttribute("data-rank", String(Math.min(3, rank)));
+      });
+    }
+
+    function nextCard() {
+      if (busy || order.length < 2) return;
+      busy = true;
+      var topIdx = order[0];
+      var topEl = cardEls[topIdx].el;
+      foley.paper();
+      if (typeof opts.onSelect === "function") opts.onSelect(cardEls[topIdx].data);
+      el.dispatchEvent(new CustomEvent("dv:deck", { bubbles: true, detail: cardEls[topIdx].data }));
+
+      if (isMotionMuted()) {
+        order.push(order.shift());
+        syncRanks();
+        busy = false;
+        return;
+      }
+
+      topEl.classList.add("is-flying");
+      setTimeout(function () {
+        topEl.classList.remove("is-flying");
+        order.push(order.shift());
+        syncRanks();
+        busy = false;
+      }, 260);
+    }
+
+    el.addEventListener("click", nextCard);
+
+    var api = {
+      next: nextCard,
+      getTop: function () { return cardEls[order[0]].data; },
+      destroy: function () { el.removeEventListener("click", nextCard); _wiredDeck.delete(el); }
+    };
+    _wiredDeck.set(el, api);
+    return api;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -4431,6 +4709,9 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-stamp]")).forEach(function (el) {
       initInkStampAction(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-origami]")).forEach(function (el) {
+      initOrigamiFold(el);
     });
   }
 
@@ -4474,6 +4755,9 @@
     initInkStampAction: initInkStampAction,
     initSelectionHighlighter: initSelectionHighlighter,
     initMorphTopbar: initMorphTopbar,
+    initTubeSqueezeSlider: initTubeSqueezeSlider,
+    initOrigamiFold: initOrigamiFold,
+    initDeckFan: initDeckFan,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

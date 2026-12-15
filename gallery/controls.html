@@ -1012,6 +1012,51 @@ body {
           <a class="dv-btn" href="./demo/material-surfaces.html" style="text-decoration: none;">物理材质实验室 ↗</a>
         </div>
       </article>
+
+      <!-- 31. Paint Tube Squeeze Slider -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">31. 颜料管挤出滑块</h2>
+            <span class="badge">Tube Slider</span>
+          </div>
+          <p class="card-desc">拖动软体颜料管挤出对应长度与色温的水粉条（冷静空蓝 → 热情珊瑚橘），自带 5 档卡点微音效。</p>
+        </div>
+        <div class="stage" style="padding: 16px 20px;">
+          <div id="demoTubeSlider"></div>
+        </div>
+      </article>
+
+      <!-- 32. 3D Origami Fold Accordion -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">32. 3D 折纸手风琴</h2>
+            <span class="badge">Origami Fold</span>
+          </div>
+          <p class="card-desc">展开时带克制的 3D <code>rotateX</code> 折痕与动态折缝阴影，半折变暗、摊平恢复纯平，随时可打断。</p>
+        </div>
+        <div class="stage" style="align-items: stretch; flex-direction: column; padding: 14px;">
+          <div data-dv-origami data-origami-title="展开 3D 折纸思考链 · 点击体验折缝光影">
+            步骤 1：收集 3 组基准色板并计算 WCAG 对比度；<br>
+            步骤 2：生成低饱和度暖纸与暗室画廊双态令牌，零回流同步到 DOM。
+          </div>
+        </div>
+      </article>
+
+      <!-- 33. Magnetic Fan Deck -->
+      <article class="control-card">
+        <div class="card-head">
+          <div class="card-title-row">
+            <h2 class="card-title">33. 磁吸扇形抽牌卡堆</h2>
+            <span class="badge">Deck Fan</span>
+          </div>
+          <p class="card-desc">平时叠成 1 张干净卡片仅露彩色纸角；悬停如折扇散开，点击顶层沿弧线飞出并滑回牌底。</p>
+        </div>
+        <div class="stage" style="flex-direction: column; gap: 6px;">
+          <div id="demoDeckFan"></div>
+        </div>
+      </article>
     </section>
   </div>
 
@@ -1985,6 +2030,20 @@ body {
       }
     });
     rinseApi.setDirty(true);
+  }
+
+  /* Phase 5 Lab bindings */
+  if (DVMicroControls.initTubeSqueezeSlider) {
+    DVMicroControls.initTubeSqueezeSlider(document.getElementById("demoTubeSlider"), {
+      label: "AI Temperature · 挤出颜料调温",
+      min: 0,
+      max: 1,
+      step: 0.05,
+      value: 0.65
+    });
+  }
+  if (DVMicroControls.initDeckFan) {
+    DVMicroControls.initDeckFan(document.getElementById("demoDeckFan"));
   }
 })();
 </script>

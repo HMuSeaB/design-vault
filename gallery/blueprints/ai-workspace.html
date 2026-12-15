@@ -228,6 +228,12 @@
               <span>· 耗时 1.2s</span>
             </div>
 
+            <!-- 3D Origami Fold Thinking Chain -->
+            <div data-dv-origami data-origami-title="深度思考过程 · 3D 折纸展开（2 步推理）" style="margin-bottom: 10px;">
+              1. 核对网关日志：东京节点 18:00 触发上游限流（429），同步重试放大了尾延迟。<br>
+              2. 结论收口：把单请求切换预算限制在 2 次，退避抖动 250ms–1.6s，熔断半开窗口仅放行 1 个探针。
+            </div>
+
             <!-- Secondary tool traces tucked cleanly inside collapsible accordion -->
             <div class="dv-accordion" id="traceAcc">
               <div class="dv-acc-item">
@@ -259,6 +265,11 @@
               </button>
             </div>
           </article>
+
+          <div style="margin-top: 22px;">
+            <div style="font-size: 11.5px; color: var(--dv-fg-muted); text-align: center; margin-bottom: 4px;">悬停散开扇形灵感卡 · 点击填入下一轮追问</div>
+            <div id="aiPromptDeck"></div>
+          </div>
         </div>
       </div>
 
@@ -270,6 +281,7 @@
             <div class="composer-tools">
               <button type="button" class="dv-btn" id="btnPlusTools" title="展开更多工具" style="padding:0 10px;">+</button>
               <div class="tool-menu" id="toolMenu">
+                <div id="aiTempTube" style="padding: 6px 8px 10px; border-bottom: 1px solid var(--dv-border); margin-bottom: 4px;"></div>
                 <button type="button" class="tool-menu-item" data-insert="请附带 TypeScript 类型定义"><span>附带代码片段</span><span>⌘1</span></button>
                 <button type="button" class="tool-menu-item" data-insert="请用表格对比优缺点"><span>表格对比输出</span><span>⌘2</span></button>
                 <button type="button" class="tool-menu-item" data-insert="开启联网核验最新文档"><span>联网核验</span><span>⌘3</span></button>
@@ -297,6 +309,33 @@
       "use strict";
       DVBlueprintShell.mount({ blueprint: "ai" });
       DVMicroControls.bindElasticButtons(document);
+      if (DVMicroControls.autoWire) DVMicroControls.autoWire(document);
+
+      if (DVMicroControls.initTubeSqueezeSlider) {
+        DVMicroControls.initTubeSqueezeSlider(document.getElementById("aiTempTube"), {
+          label: "Temperature · 颜料管",
+          min: 0,
+          max: 1,
+          step: 0.05,
+          value: 0.35
+        });
+      }
+      if (DVMicroControls.initDeckFan) {
+        DVMicroControls.initDeckFan(document.getElementById("aiPromptDeck"), {
+          cards: [
+            { tag: "熔断压测", text: "给出这套三层熔断策略的 k6 压测脚本骨架", meta: "点击填入追问" },
+            { tag: "监控指标", text: "需要暴露哪 4 个 Prometheus 核心指标来观测半开状态？", meta: "点击填入追问" },
+            { tag: "降级文案", text: "熔断触发时给前端返回什么错误码和优雅降级提示？", meta: "点击填入追问" }
+          ],
+          onSelect: function (card) {
+            var input = document.getElementById("composerInput");
+            if (input) {
+              input.value = card.text;
+              input.focus();
+            }
+          }
+        });
+      }
 
       var shell = document.getElementById("appShell");
       document.getElementById("btnToggleSidebar").addEventListener("click", function () {
