@@ -6750,6 +6750,372 @@
     return el ? (_dayNightScenes.get(el) || null) : null;
   }
 
+  /* 47. Pill Navigation (structure after @a1x45h via @noman_huge,
+     original rebuild, original SVG icons): black pill icon nav, menu
+     opens a floating panel above that blurs into focus, the chosen
+     item collapses back into the pill as a highlighted segment with
+     a close x. Esc closes / clears, focus is managed throughout.
+     Reduced motion: panel and segment appear/disappear directly. */
+  var _pillNavs = new WeakMap();
+  var _pillIcons = {
+    bell: "M8 2.2a4.3 4.3 0 0 1 4.3 4.3c0 3 .9 4 1.6 4.8H2.1c.7-.8 1.6-1.8 1.6-4.8A4.3 4.3 0 0 1 8 2.2ZM6.6 13.4a1.6 1.6 0 0 0 2.8 0",
+    chat: "M3 3.4h10a1.4 1.4 0 0 1 1.4 1.4v5.4a1.4 1.4 0 0 1-1.4 1.4H7l-3.4 2.6v-2.6H3A1.4 1.4 0 0 1 1.6 10.2V4.8A1.4 1.4 0 0 1 3 3.4Z",
+    note: "M4 2.4h5.2L12 5.2v8.4H4Zm5 .2v2.8h2.8M6 8h4M6 10.6h4",
+    menu: "M2.6 4.6h10.8M2.6 8h10.8M2.6 11.4h10.8",
+    x: "m4.4 4.4 7.2 7.2M11.6 4.4l-7.2 7.2",
+    user: "M8 8.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.8 13.8c.7-2.3 2.7-3.4 5.2-3.4s4.5 1.1 5.2 3.4",
+    gear: "M8 10.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8ZM8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4",
+    doc: "M4.4 2.2h4.4L12 5.4v8.4H4.4Zm4.2.2v3.2H12M6.4 8.6h3.2M6.4 11.2h3.2"
+  };
+  function _pillIcon(name) {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.55");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", _pillIcons[name] || _pillIcons.doc);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  function initPillNav(el, opts) {
+    if (!el) return null;
+    if (_pillNavs.has(el)) return _pillNavs.get(el);
+    opts = opts || {};
+    var items = (opts.items && opts.items.length ? opts.items : [
+      { id: "account", label: "账户详情", icon: "user" },
+      { id: "settings", label: "设置", icon: "gear" },
+      { id: "guide", label: "指南", icon: "doc" }
+    ]).slice(0, 6);
+    var open = false;
+    var active = null;
+
+    el.classList.add("dv-pillnav-wrap");
+    el.textContent = "";
+    var panel = document.createElement("div");
+    panel.className = "dv-pillnav-panel";
+    panel.setAttribute("role", "menu");
+    panel.setAttribute("aria-label", opts.menuLabel || "更多页面");
+    panel.hidden = true;
+    var itemBtns = {};
+    items.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-pillnav-item";
+      b.setAttribute("role", "menuitem");
+      b.appendChild(_pillIcon(item.icon));
+      var s = document.createElement("span");
+      s.textContent = item.label;
+      b.appendChild(s);
+      b.addEventListener("click", function () { select(item.id, true); });
+      panel.appendChild(b);
+      itemBtns[item.id] = b;
+    });
+    el.appendChild(panel);
+
+    var nav = document.createElement("nav");
+    nav.className = "dv-pillnav";
+    nav.setAttribute("aria-label", opts.label || "快捷导航");
+    [["bell", "通知"], ["chat", "消息"], ["note", "笔记"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-pillnav-btn";
+      b.setAttribute("aria-label", pair[1]);
+      b.appendChild(_pillIcon(pair[0]));
+      if (pair[0] === "bell") {
+        var dot = document.createElement("span");
+        dot.className = "dv-pillnav-dot";
+        dot.setAttribute("aria-hidden", "true");
+        b.appendChild(dot);
+      }
+      nav.appendChild(b);
+    });
+    var segment = document.createElement("span");
+    segment.className = "dv-pillnav-segment";
+    segment.hidden = true;
+    var segIcon = document.createElement("span");
+    segIcon.className = "dv-pillnav-seg-icon";
+    var segLabel = document.createElement("span");
+    segLabel.className = "dv-pillnav-seg-label";
+    var segClose = document.createElement("button");
+    segClose.type = "button";
+    segClose.className = "dv-pillnav-seg-close";
+    segClose.appendChild(_pillIcon("x"));
+    segClose.addEventListener("click", function () { clear(true); });
+    segment.appendChild(segIcon);
+    segment.appendChild(segLabel);
+    segment.appendChild(segClose);
+    nav.appendChild(segment);
+    var menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.className = "dv-pillnav-btn dv-pillnav-menu";
+    menuBtn.setAttribute("aria-label", "打开菜单");
+    menuBtn.setAttribute("aria-haspopup", "menu");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.appendChild(_pillIcon("menu"));
+    menuBtn.addEventListener("click", function () { open ? closePanel(false) : openPanel(true); });
+    nav.appendChild(menuBtn);
+    el.appendChild(nav);
+    var live = document.createElement("span");
+    live.className = "dv-swipe-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(live);
+
+    function render() {
+      panel.hidden = !open;
+      el.classList.toggle("is-open", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+      segment.hidden = !active;
+      if (active) {
+        segIcon.textContent = "";
+        segIcon.appendChild(_pillIcon(active.icon));
+        segLabel.textContent = active.label;
+        segClose.setAttribute("aria-label", "退出" + active.label);
+      }
+      items.forEach(function (item) {
+        itemBtns[item.id].classList.toggle("is-active", !!active && active.id === item.id);
+      });
+    }
+    function openPanel(focusFirst) {
+      open = true;
+      render();
+      if (focusFirst) {
+        var first = panel.querySelector(".dv-pillnav-item");
+        if (first && first.focus) first.focus();
+      }
+    }
+    function closePanel(refocus) {
+      open = false;
+      render();
+      if (refocus && menuBtn.focus) menuBtn.focus();
+    }
+    function select(id, focusSeg) {
+      var found = null;
+      items.forEach(function (item) { if (item.id === id) found = item; });
+      if (!found) return;
+      active = found;
+      open = false;
+      render();
+      live.textContent = "已打开" + found.label;
+      if (typeof opts.onSelect === "function") opts.onSelect(found.id);
+      if (focusSeg && segClose.focus) segClose.focus();
+    }
+    function clear(refocus) {
+      if (!active) return;
+      live.textContent = "已退出" + active.label;
+      active = null;
+      render();
+      if (typeof opts.onSelect === "function") opts.onSelect(null);
+      if (refocus && menuBtn.focus) menuBtn.focus();
+    }
+    el.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape" && ev.key !== "Esc") return;
+      if (open) { ev.preventDefault(); closePanel(true); }
+      else if (active) { ev.preventDefault(); clear(true); }
+    });
+    render();
+
+    var api = {
+      open: function () { openPanel(false); },
+      close: function () { closePanel(false); },
+      select: function (id) { select(id, false); },
+      clear: function () { clear(false); },
+      get isOpen() { return open; },
+      get activeId() { return active ? active.id : null; },
+      destroy: function () { _pillNavs.delete(el); }
+    };
+    _pillNavs.set(el, api);
+    return api;
+  }
+
+  function getPillNav(el) {
+    return el ? (_pillNavs.get(el) || null) : null;
+  }
+
+  /* 48. Liquid Filters (structure after @wtfdivyansh, original
+     rebuild): selected filter chips merge gooey-liquid into one
+     blob with the Filters pill, result count updates live,
+     deselecting splits a chip back out. Goo is an SVG filter on a
+     background shape layer only (text stays crisp); without filter
+     support the shapes degrade to plain rounded rects. Reduced
+     motion: chips settle in place, no liquid morph. Demo data. */
+  var _liquidFilters = new WeakMap();
+
+  function initLiquidFilters(el, opts) {
+    if (!el) return null;
+    if (_liquidFilters.has(el)) return _liquidFilters.get(el);
+    opts = opts || {};
+    var filters = (opts.filters && opts.filters.length ? opts.filters : [
+      { id: "wifi", label: "Wifi", factor: 0.82 },
+      { id: "pool", label: "Pool", factor: 0.78 },
+      { id: "pets", label: "Pets", factor: 0.86 },
+      { id: "kitchen", label: "Kitchen", factor: 0.75 },
+      { id: "parking", label: "Parking", factor: 0.7 },
+      { id: "gym", label: "Gym", factor: 0.8 }
+    ]).slice(0, 10);
+    var total = typeof opts.total === "number" && opts.total > 0 ? opts.total : 128;
+    var unit = opts.unit || "处住宿";
+    var selected = {};
+    var uid = "goo" + Math.floor(Math.random() * 1e9);
+
+    el.classList.add("dv-liquid");
+    el.textContent = "";
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "dv-liquid-defs");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    var defs = document.createElementNS(NS, "defs");
+    var filter = document.createElementNS(NS, "filter");
+    filter.setAttribute("id", uid);
+    var blur = document.createElementNS(NS, "feGaussianBlur");
+    blur.setAttribute("in", "SourceGraphic");
+    blur.setAttribute("stdDeviation", "6");
+    blur.setAttribute("result", "blur");
+    var matrix = document.createElementNS(NS, "feColorMatrix");
+    matrix.setAttribute("in", "blur");
+    matrix.setAttribute("mode", "matrix");
+    matrix.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10");
+    filter.appendChild(blur);
+    filter.appendChild(matrix);
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+    el.appendChild(svg);
+
+    var row = document.createElement("div");
+    row.className = "dv-liquid-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", opts.label || "筛选条件");
+    var goo = document.createElement("div");
+    goo.className = "dv-liquid-goo";
+    goo.setAttribute("aria-hidden", "true");
+    goo.style.filter = "url(#" + uid + ")";
+    row.appendChild(goo);
+    var head = document.createElement("span");
+    head.className = "dv-liquid-head";
+    head.textContent = opts.headLabel || "Filters";
+    row.appendChild(head);
+    var chipBtns = {};
+    filters.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-liquid-chip";
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = f.label;
+      b.addEventListener("click", function () { toggle(f.id); });
+      row.appendChild(b);
+      chipBtns[f.id] = b;
+    });
+    el.appendChild(row);
+    var count = document.createElement("p");
+    count.className = "dv-liquid-count";
+    count.setAttribute("aria-live", "polite");
+    el.appendChild(count);
+
+    function currentCount() {
+      var n = total;
+      filters.forEach(function (f) {
+        if (selected[f.id]) n *= (typeof f.factor === "number" ? f.factor : 0.85);
+      });
+      return Math.max(1, Math.round(n));
+    }
+    function syncShapes() {
+      goo.textContent = "";
+      var targets = [head];
+      filters.forEach(function (f) {
+        if (selected[f.id]) targets.push(chipBtns[f.id]);
+      });
+      targets.forEach(function (t) {
+        var s = document.createElement("span");
+        s.className = "dv-liquid-shape";
+        s.style.left = (t.offsetLeft || 0) + "px";
+        s.style.top = (t.offsetTop || 0) + "px";
+        s.style.width = (t.offsetWidth || 0) + "px";
+        s.style.height = (t.offsetHeight || 0) + "px";
+        goo.appendChild(s);
+      });
+    }
+    function render(animateFrom) {
+      filters.forEach(function (f) {
+        var on = !!selected[f.id];
+        chipBtns[f.id].setAttribute("aria-pressed", on ? "true" : "false");
+        chipBtns[f.id].classList.toggle("is-on", on);
+      });
+      var n = currentCount();
+      var picked = filters.filter(function (f) { return selected[f.id]; })
+        .map(function (f) { return f.label; });
+      count.textContent = n + " " + unit + "（演示数据）" +
+        (picked.length ? " · 已选 " + picked.join("、") : " · 未筛选");
+      if (animateFrom && !isMotionMuted()) {
+        filters.forEach(function (f) {
+          var b = chipBtns[f.id];
+          var from = animateFrom[f.id];
+          if (!from) return;
+          var dx = from.x - (b.offsetLeft || 0);
+          var dy = from.y - (b.offsetTop || 0);
+          if (!dx && !dy) return;
+          b.style.transition = "none";
+          b.style.transform = "translate(" + dx + "px," + dy + "px)";
+          requestAnimationFrame(function () {
+            b.style.transition = "";
+            b.style.transform = "";
+          });
+        });
+      }
+      syncShapes();
+      if (typeof requestAnimationFrame === "function") requestAnimationFrame(syncShapes);
+    }
+    function snapshot() {
+      var pos = {};
+      filters.forEach(function (f) {
+        pos[f.id] = { x: chipBtns[f.id].offsetLeft || 0, y: chipBtns[f.id].offsetTop || 0 };
+      });
+      return pos;
+    }
+    function toggle(id) {
+      if (!chipBtns[id]) return;
+      var from = snapshot();
+      selected[id] = !selected[id];
+      render(from);
+      if (typeof opts.onChange === "function") opts.onChange(api.selectedIds(), currentCount());
+    }
+    function clear() {
+      var from = snapshot();
+      selected = {};
+      render(from);
+      if (typeof opts.onChange === "function") opts.onChange([], currentCount());
+    }
+    if (typeof ResizeObserver === "function") {
+      var ro = new ResizeObserver(function () { syncShapes(); });
+      ro.observe(row);
+    }
+    render(null);
+
+    var api = {
+      toggle: toggle,
+      clear: clear,
+      selectedIds: function () {
+        return filters.filter(function (f) { return selected[f.id]; })
+          .map(function (f) { return f.id; });
+      },
+      get count() { return currentCount(); },
+      destroy: function () { _liquidFilters.delete(el); }
+    };
+    _liquidFilters.set(el, api);
+    return api;
+  }
+
+  function getLiquidFilters(el) {
+    return el ? (_liquidFilters.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -6802,6 +7168,12 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-daynight]")).forEach(function (el) {
       initDayNightScene(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-pillnav]")).forEach(function (el) {
+      initPillNav(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-liquid-filters]")).forEach(function (el) {
+      initLiquidFilters(el);
     });
   }
 
@@ -6869,6 +7241,10 @@
     getSwipeConfirm: getSwipeConfirm,
     initDayNightScene: initDayNightScene,
     getDayNightScene: getDayNightScene,
+    initPillNav: initPillNav,
+    getPillNav: getPillNav,
+    initLiquidFilters: initLiquidFilters,
+    getLiquidFilters: getLiquidFilters,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

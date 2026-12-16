@@ -86,3 +86,58 @@ One-line scene notes, as captioned on the posters:
 这套教了我什么：胶片感不在噪点和漏光，在四段式色温行程——高光带
 温度、近黑带色相，中间只放一个饱和色命名场景。渐变做不好通常是
 中段塞了两个饱和色互相打架。
+
+## Dark Horizon （暗夜弥散） — the night counterpart
+
+Collected 2026-12-16 from a second @guanmo_ai post
+(https://x.com/guanmo_ai/status/2132810019481776323, 2026-12-15):
+「怎一个『美』字了得，10 组暗夜弥散高级渐变」, a 16-second video
+cycling ten "Dark Horizon" colour-study cards. Hex values below are
+transcribed from the annotations shown under each card in the video
+frames, not sampled or guessed. Same discipline as above: scene
+palette only, no frames or artwork copied into the repo.
+
+### How it pairs with the film sets
+
+The film sets are light falling from above — near-white highlight at
+the top dissolving down into tinted near-black. Dark Horizon inverts
+the light source: the card is near-black overall and the glow rises
+from the bottom horizon edge, diffusing upward. In the video each
+card carries a percentage (7% → 99%) and the horizon glow climbs as
+the number grows — gradient intensity is a tunable parameter, not a
+fixed ramp. The four-stop anatomy is mirrored too: tinted near-black
+base, pale luminous tint, one saturated naming colour, deep partner
+hue. Use the film sets for day heroes, Dark Horizon for night heroes
+and dark-mode main visuals; do not mix stops across the two families
+on one page.
+
+### The ten sets
+
+| # | Name | Stops (near-black / pale tint / naming colour / deep partner) |
+|---|---|---|
+| 01 | Wonder Horizon | `#0D0614` `#D7B7A6` `#C64A9E` `#4F6A7E` |
+| 02 | Aurora Slate | `#060B10` `#BBE9F4` `#2B8B84` `#243D78` |
+| 03 | Keynote Solar | `#08080B` `#F4D5A6` `#D6652E` `#212D52` |
+| 04 | Velvet Eclipse | `#0A070A` `#CFA06A` `#9A2E4B` `#3E254D` |
+| 05 | Glacier Violet | `#080912` `#DDE4F4` `#7C6EB8` `#2A436E` |
+| 06 | Opera Rose | `#0D080B` `#F0D5D4` `#B55B72` `#493148` |
+| 07 | Copper Mirage | `#0B0807` `#EDD4BA` `#B5633A` `#472B24` |
+| 08 | Emerald Nocturne | `#060D0C` `#D4EAE0` `#2E7D6B` `#18364A` |
+| 09 | Kyoto Dusk | `#0A0D0E` `#E8D5B8` `#5B8A85` `#273852` |
+| 10 | Titanium Mist | `#07080A` `#E6E4DF` `#8E8B86` `#3A4654` |
+
+### Fit with this vault
+
+- **Kyoto Dusk (09)** and **Copper Mirage (07)** are the closest to
+  暮色纸船's night version: warm pale tint over deep blue-green /
+  bronze shadow is the same last light, after it has gone.
+- **Opera Rose (06)** is a ready-made dark ground for gouache's dark
+  coral (`#FEA182`): rose naming colour on a plum-black base.
+- **Titanium Mist (10)** is the monochrome night fallback, pairing
+  with Silver Gelatin on the day side.
+
+### Learned
+
+这套教了我什么：暗色渐变的高级感不在颜色多，在光源位置——光从
+底部地平线漫上来，画面就有了「夜幕之后」的叙事；辉光强度做成
+百分比参数，同一组色就能从微光调到满溢。

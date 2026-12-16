@@ -4879,3 +4879,226 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 [data-motion="off"] .dv-daynight .dn-boat { transition: none; }
 [data-motion="off"] .dv-swipe.is-returning .dv-swipe-thumb,
 [data-motion="off"] .dv-swipe.is-returning .dv-swipe-reveal { transition: none; }
+
+
+/* --------------------------------------------------------------------------
+   47. Pill Navigation (structure after @a1x45h via @noman_huge,
+   original rebuild, original SVG icons): the nav is the state
+   container — menu panel floats above and blurs into focus, the
+   chosen item collapses into the pill as a highlighted segment.
+   Reduced motion (system or [data-motion="off"]): direct show/hide.
+   -------------------------------------------------------------------------- */
+
+.dv-pillnav-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 158px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-pillnav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-fg);
+  color: var(--dv-bg);
+  border: var(--dv-border-w) solid var(--dv-border);
+  box-shadow: var(--dv-shadow);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-pillnav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  transition: background 180ms ease;
+}
+.dv-pillnav-btn svg { width: 19px; height: 19px; }
+.dv-pillnav-btn:hover { background: color-mix(in srgb, var(--dv-bg) 16%, transparent); }
+.dv-pillnav-btn:focus-visible,
+.dv-pillnav-item:focus-visible,
+.dv-pillnav-seg-close:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-pillnav-dot {
+  position: absolute;
+  top: 8px; right: 9px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--dv-danger);
+}
+.dv-pillnav-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 12px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-danger);
+  color: #FFF7ED;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: dv-pillnav-in 320ms var(--dv-gm-spring);
+}
+.dv-pillnav-segment[hidden] { display: none; }
+.dv-pillnav-seg-icon { display: inline-flex; }
+.dv-pillnav-seg-icon svg { width: 16px; height: 16px; }
+.dv-pillnav-seg-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.22);
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+}
+.dv-pillnav-seg-close svg { width: 12px; height: 12px; }
+@keyframes dv-pillnav-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+.dv-pillnav-panel {
+  position: absolute;
+  bottom: 64px;
+  right: 50%;
+  transform: translateX(88px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 188px;
+  max-width: calc(100% - 16px);
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--dv-fg);
+  color: var(--dv-bg);
+  border: var(--dv-border-w) solid var(--dv-border);
+  box-shadow: var(--dv-shadow);
+  box-sizing: border-box;
+  animation: dv-pillnav-panel-in 300ms var(--dv-gm-ease);
+}
+.dv-pillnav-panel[hidden] { display: none; }
+@keyframes dv-pillnav-panel-in {
+  from { opacity: 0; filter: blur(10px); transform: translateX(88px) translateY(10px) scale(0.94); }
+  to { opacity: 1; filter: blur(0); transform: translateX(88px) translateY(0) scale(1); }
+}
+.dv-pillnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.dv-pillnav-item svg { width: 17px; height: 17px; flex: none; }
+.dv-pillnav-item:hover,
+.dv-pillnav-item.is-active { background: color-mix(in srgb, var(--dv-bg) 15%, transparent); }
+@media (max-width: 480px) {
+  .dv-pillnav-panel { transform: translateX(50%); right: 50%; }
+  @keyframes dv-pillnav-panel-in {
+    from { opacity: 0; filter: blur(10px); transform: translateX(50%) translateY(10px) scale(0.94); }
+    to { opacity: 1; filter: blur(0); transform: translateX(50%) translateY(0) scale(1); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   48. Liquid Filters (structure after @wtfdivyansh, original
+   rebuild): selected chips merge gooey-liquid into one blob with
+   the Filters pill. The SVG goo filter sits on a background shape
+   layer only, so chip text stays crisp; no filter support degrades
+   to plain rounded shapes. Reduced motion: settle in place.
+   -------------------------------------------------------------------------- */
+
+.dv-liquid { max-width: 100%; box-sizing: border-box; color: var(--dv-fg); }
+.dv-liquid-defs { position: absolute; width: 0; height: 0; }
+.dv-liquid-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+}
+.dv-liquid-goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dv-liquid-shape {
+  position: absolute;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-fg);
+  transition: left 420ms var(--dv-gm-spring), top 420ms var(--dv-gm-spring),
+    width 420ms var(--dv-gm-spring), height 420ms var(--dv-gm-spring);
+}
+.dv-liquid-head,
+.dv-liquid-chip {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: var(--dv-radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dv-liquid-head { color: var(--dv-bg); order: -2; }
+.dv-liquid-chip {
+  border: var(--dv-border-w) solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 460ms var(--dv-gm-spring), color 200ms ease,
+    background 200ms ease, border-color 200ms ease;
+}
+.dv-liquid-chip:hover { background: var(--dv-surface-hover); color: var(--dv-fg); }
+.dv-liquid-chip:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-liquid-chip.is-on {
+  order: -1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--dv-bg);
+}
+.dv-liquid-count {
+  margin: 10px 2px 0;
+  font-size: 13px;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-pillnav-segment, .dv-pillnav-panel { animation: none; }
+  .dv-pillnav-btn, .dv-pillnav-item { transition: none; }
+  .dv-liquid-shape, .dv-liquid-chip { transition: none; }
+}
+[data-motion="off"] .dv-pillnav-segment,
+[data-motion="off"] .dv-pillnav-panel { animation: none; }
+[data-motion="off"] .dv-pillnav-btn,
+[data-motion="off"] .dv-pillnav-item { transition: none; }
+[data-motion="off"] .dv-liquid-shape,
+[data-motion="off"] .dv-liquid-chip { transition: none; }
