@@ -2078,12 +2078,16 @@ body {
   var taskCardApi = DVMicroControls.getTaskCard(document.getElementById("demoTaskCard"));
   var taskSteps = { thinking: "拆解计划", working: "正在跑验证",
     compacting: "压缩上下文", waiting: "等你确认是否合并", completed: "全部步骤完成" };
+  var taskStepIndex = { thinking: 1, working: 3, compacting: 3, waiting: 4, completed: 5 };
   document.querySelectorAll("[data-task-state]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       if (!taskCardApi) return;
       var s = btn.getAttribute("data-task-state");
-      taskCardApi.set({ status: s, step: taskSteps[s] || "",
-        stepIndex: s === "completed" ? 5 : taskCardApi.state.stepIndex });
+      var cur = taskCardApi.state;
+      /* leaving Completed resets to that state's step instead of keeping 5/5 */
+      var idx = s === "completed" ? 5
+        : (cur.status === "completed" ? taskStepIndex[s] : cur.stepIndex);
+      taskCardApi.set({ status: s, step: taskSteps[s] || "", stepIndex: idx });
     });
   });
   var btnTaskProgress = document.getElementById("btnTaskProgress");

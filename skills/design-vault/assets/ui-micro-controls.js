@@ -5529,6 +5529,17 @@
     waiting: "Waiting approval 等待确认",
     completed: "Completed 已完成"
   };
+  /* own-property check: "toString"/"constructor" are not valid states */
+  function isTaskState(v) {
+    return Object.prototype.hasOwnProperty.call(TASK_STATES, v);
+  }
+  /* step counts only when both are finite integers (total > 0, index >= 0);
+     Infinity/NaN/fractions fall back to progress and hide the step count */
+  function taskStepsValid(state) {
+    return isFinite(state.stepTotal) && isFinite(state.stepIndex) &&
+      Math.floor(state.stepTotal) === state.stepTotal && state.stepTotal > 0 &&
+      Math.floor(state.stepIndex) === state.stepIndex && state.stepIndex >= 0;
+  }
 
   function initTaskCard(el, opts) {
     if (!el) return null;
@@ -5536,8 +5547,8 @@
     opts = opts || {};
     var state = {
       title: opts.title != null ? opts.title : (el.dataset.title || "Agent 任务"),
-      status: TASK_STATES[opts.status] ? opts.status
-        : (TASK_STATES[el.dataset.state] ? el.dataset.state : "working"),
+      status: isTaskState(opts.status) ? opts.status
+        : (isTaskState(el.dataset.state) ? el.dataset.state : "working"),
       step: opts.step != null ? opts.step : (el.dataset.step || ""),
       stepIndex: opts.stepIndex != null ? opts.stepIndex
         : (el.dataset.stepIndex != null ? parseInt(el.dataset.stepIndex, 10) : null),
@@ -5577,7 +5588,7 @@
 
     function progressOf() {
       if (state.status === "completed") return 1;
-      if (state.stepTotal > 0 && state.stepIndex != null && isFinite(state.stepIndex)) {
+      if (taskStepsValid(state)) {
         return clamp(state.stepIndex / state.stepTotal, 0, 1);
       }
       return clamp(Number(state.progress) || 0, 0, 1);
@@ -5593,9 +5604,10 @@
       var b = gaugeEl("b", "", TASK_STATES[state.status]);
       stepEl.appendChild(b);
       var stepText = state.step ? " · " + state.step : "";
-      if (state.stepTotal > 0 && state.stepIndex != null && isFinite(state.stepIndex)) {
-        stepText += "（" + clamp(Math.round(state.stepIndex), 0, state.stepTotal) +
-          "/" + state.stepTotal + "）";
+      var stepsOk = taskStepsValid(state);
+      var shownIndex = stepsOk ? clamp(state.stepIndex, 0, state.stepTotal) : null;
+      if (stepsOk) {
+        stepText += "（" + shownIndex + "/" + state.stepTotal + "）";
       }
       stepEl.appendChild(document.createTextNode(stepText));
       metaEl.textContent = "";
@@ -5604,17 +5616,27 @@
        state.tokens ? state.tokens + " tokens" : ""]
         .filter(Boolean)
         .forEach(function (t) { metaEl.appendChild(gaugeEl("span", "", t)); });
+      /* body is aria-hidden under role="img", so the label must carry every
+         visible datum: step count, elapsed, rate and total tokens included */
       el.setAttribute("aria-label",
         state.title + "，" + TASK_STATES[state.status] +
         (state.step ? "，" + state.step : "") +
+        (stepsOk ? "，第 " + shownIndex + " 步，共 " + state.stepTotal + " 步" : "") +
         "，进度 " + Math.round(p * 100) + "%" +
         (state.focused ? "" : "，未聚焦") +
-        (state.model ? "，模型 " + state.model : ""));
-      if (animateShock && state.status === "completed" && !isMotionMuted()) {
+        (state.model ? "，模型 " + state.model : "") +
+        (state.elapsed ? "，耗时 " + state.elapsed : "") +
+        (state.rate ? "，" + state.rate + " tok/s" : "") +
+        (state.tokens ? "，总计 " + state.tokens + " tokens" : ""));
+      /* shockwave runs to completion: only leaving Completed or a fresh
+         Completed trigger clears/restarts it; ordinary set() must not */
+      if (animateShock && state.status === "completed") {
         el.classList.remove("is-shock");
-        void el.offsetWidth;
-        el.classList.add("is-shock");
-      } else {
+        if (!isMotionMuted()) {
+          void el.offsetWidth;
+          el.classList.add("is-shock");
+        }
+      } else if (state.status !== "completed") {
         el.classList.remove("is-shock");
       }
     }
@@ -5625,7 +5647,7 @@
       Object.keys(state).forEach(function (k) {
         if (patch[k] != null) state[k] = patch[k];
       });
-      if (!TASK_STATES[state.status]) state.status = was;
+      if (!isTaskState(state.status)) state.status = was;
       render(state.status === "completed" && was !== "completed");
     }
 
