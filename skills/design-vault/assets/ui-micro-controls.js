@@ -32,6 +32,55 @@
     return !!(reduceMotionQuery && reduceMotionQuery.matches);
   }
 
+  /* Finite-number guard: NaN/Infinity/blank/non-numeric fall back. */
+  function finiteNum(v, fallback) {
+    if (v == null || v === "" || typeof v === "boolean") return fallback;
+    var n = +v;
+    return isFinite(n) ? n : fallback;
+  }
+  function textOr(v, fallback) {
+    return typeof v === "string" && v ? v
+      : (typeof v === "number" && isFinite(v) ? String(v) : fallback);
+  }
+  /* Module-level monotonic ids: random ids can collide across instances. */
+  var _uidSeq = 0;
+  function nextUid(prefix) { _uidSeq += 1; return prefix + "-" + _uidSeq; }
+
+  /* Watch BOTH motion switches (system query + [data-motion] attribute).
+     Callback fires with the new muted state whenever it flips, so a
+     mid-flight animation can cancel and settle the moment motion is
+     muted. Returns an unsubscribe function for destroy(). */
+  function watchMotionChange(onChange) {
+    var last = isMotionMuted();
+    function check() {
+      var now = isMotionMuted();
+      if (now !== last) { last = now; onChange(now); }
+    }
+    var mq = null;
+    try {
+      if (typeof window !== "undefined" && window.matchMedia) {
+        mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (mq.addEventListener) mq.addEventListener("change", check);
+        else if (mq.addListener) mq.addListener(check);
+      }
+    } catch (_) { mq = null; }
+    var obs = null;
+    try {
+      if (typeof MutationObserver !== "undefined" && document.documentElement) {
+        obs = new MutationObserver(check);
+        obs.observe(document.documentElement,
+          { attributes: true, attributeFilter: ["data-motion"] });
+      }
+    } catch (_) { obs = null; }
+    return function unwatch() {
+      try {
+        if (mq && mq.removeEventListener) mq.removeEventListener("change", check);
+        else if (mq && mq.removeListener) mq.removeListener(check);
+      } catch (_) {}
+      if (obs) obs.disconnect();
+    };
+  }
+
   /* Global physics feel multiplier: crisp | bouncy | heavy */
   var FEEL_PROFILES = {
     crisp:  { kMul: 1.32, cMul: 1.24 },
@@ -5665,6 +5714,1894 @@
     return el ? (_taskCards.get(el) || null) : null;
   }
 
+  /* --------------------------------------------------------------------------
+     42. Text Size Preview (structure after @PostiauxCharles, original
+     rebuild). Slider drags a real paragraph through a continuous size morph
+     with reflow; meta row shows target px plus the consequence (estimated
+     pages / lines for a chapter of N chars). Reduced motion: direct settle,
+     no morph, no blur. Caller text enters only via textContent.
+     -------------------------------------------------------------------------- */
+  var _textSizes = new WeakMap();
+
+  function initTextSizePreview(el, opts) {
+    if (!el) return null;
+    if (_textSizes.has(el)) return _textSizes.get(el);
+    opts = opts || {};
+    /* Validate bounds: negative / NaN / Infinity / min>max fall back to
+       safe defaults instead of producing negative or Infinity pages. */
+    var min = finiteNum(opts.min != null ? opts.min : el.getAttribute("data-min"), 14);
+    var max = finiteNum(opts.max != null ? opts.max : el.getAttribute("data-max"), 36);
+    if (min <= 0) min = 14;
+    if (max <= 0) max = 36;
+    min = clamp(Math.round(min), 1, 500);
+    max = clamp(Math.round(max), 1, 500);
+    if (min > max) { min = 14; max = 36; }
+    var value = finiteNum(opts.value != null ? opts.value : el.getAttribute("data-value"), 18);
+    value = clamp(Math.round(value), min, max);
+    var chapterChars = finiteNum(
+      opts.chapterChars != null ? opts.chapterChars : el.getAttribute("data-chapter-chars"), 12000);
+    if (chapterChars <= 0) chapterChars = 12000;
+    chapterChars = Math.min(Math.round(chapterChars), 100000000);
+    var chapterLabel = textOr(opts.chapterLabel, null) ||
+      el.getAttribute("data-chapter-label") || "本章";
+    var text = textOr(opts.text, null) || el.getAttribute("data-text") ||
+      "盐道在第一个小时里沿着河走，然后爬进栓皮栎与岩蔷薇之间。正午时分，盐车停在 Martinlongo 下方的井边，Inês 数着剩下的东西：两袋细白的盐、一袋灰盐，还有那封她答应过不到 Mértola 不拆的信。";
+
+    el.classList.add("dv-textsize");
+    el.textContent = "";
+    var preview = document.createElement("p");
+    preview.className = "dv-textsize-preview";
+    preview.textContent = text;
+    var meta = document.createElement("div");
+    meta.className = "dv-textsize-meta";
+    var metaLeft = document.createElement("span");
+    var metaRight = document.createElement("span");
+    meta.appendChild(metaLeft);
+    meta.appendChild(metaRight);
+    var row = document.createElement("div");
+    row.className = "dv-textsize-row";
+    var aSm = document.createElement("span");
+    aSm.className = "dv-textsize-a dv-textsize-a--sm";
+    aSm.textContent = "A";
+    aSm.setAttribute("aria-hidden", "true");
+    var range = document.createElement("input");
+    range.type = "range";
+    range.className = "dv-textsize-range";
+    range.min = String(min);
+    range.max = String(max);
+    range.step = "1";
+    range.value = String(value);
+    range.setAttribute("aria-label", textOr(opts.label, null) || el.getAttribute("data-label") || "正文字号");
+    var aLg = document.createElement("span");
+    aLg.className = "dv-textsize-a dv-textsize-a--lg";
+    aLg.textContent = "A";
+    aLg.setAttribute("aria-hidden", "true");
+    row.appendChild(aSm);
+    row.appendChild(range);
+    row.appendChild(aLg);
+    var live = document.createElement("span");
+    live.className = "dv-textsize-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(preview);
+    el.appendChild(meta);
+    el.appendChild(row);
+    el.appendChild(live);
+
+    var shown = value;   /* currently rendered size (morphs toward value) */
+    var raf = 0;
+
+    function estimate(size) {
+      var charsPerLine = Math.max(6, Math.floor(560 / (size * 0.92)));
+      var lines = Math.ceil(chapterChars / charsPerLine);
+      var linesPerPage = Math.max(4, Math.floor(640 / (size * 1.55)));
+      return { lines: lines, pages: Math.ceil(lines / linesPerPage) };
+    }
+
+    function renderMeta() {
+      var est = estimate(value);
+      metaLeft.textContent = "正文 " + value + " px";
+      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页 · " + est.lines + " 行";
+      range.setAttribute("aria-valuetext",
+        value + " px，预计 " + est.pages + " 页");
+    }
+
+    function settle() {
+      shown = value;
+      preview.style.fontSize = shown + "px";
+      preview.classList.remove("is-morphing");
+    }
+
+    function morph() {
+      if (isMotionMuted()) { settle(); return; }
+      preview.classList.add("is-morphing");
+      if (raf) return;
+      var step = function () {
+        raf = 0;
+        shown += (value - shown) * 0.22;
+        if (Math.abs(value - shown) < 0.05) { settle(); return; }
+        preview.style.fontSize = shown.toFixed(2) + "px";
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    function set(size, announce) {
+      /* Finite check first, then clamp: set(0) lands on min (not the old
+         value); NaN/Infinity keep the current value. */
+      var n = finiteNum(size, NaN);
+      if (!isFinite(n)) return;
+      value = clamp(Math.round(n), min, max);
+      range.value = String(value);
+      renderMeta();
+      morph();
+      if (announce) {
+        var est = estimate(value);
+        live.textContent = "字号 " + value + " px，预计 " + est.pages + " 页";
+      }
+    }
+
+    function onInput() { set(+range.value, false); }
+    function onChange() { set(+range.value, true); }
+    range.addEventListener("input", onInput);
+    range.addEventListener("change", onChange);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      settle();
+    });
+
+    preview.style.fontSize = shown + "px";
+    renderMeta();
+
+    var api = {
+      set: function (size) { set(size, true); },
+      get value() { return value; },
+      destroy: function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        range.removeEventListener("input", onInput);
+        range.removeEventListener("change", onChange);
+        unwatchMotion();
+        _textSizes.delete(el);
+      }
+    };
+    _textSizes.set(el, api);
+    return api;
+  }
+
+  function getTextSizePreview(el) {
+    return el ? (_textSizes.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     43. Particle Distribution Chart (structure after @UXzadriel, original
+     rebuild). A particle cloud draws the distribution density under a
+     bright scenario curve; Downside/Base/Upside tabs flow particles to the
+     new distribution while stats sync; drag-brush labels the range and
+     zooms into it (axes rescale). Demo data only. Reduced motion: final
+     distribution rendered statically, no flow animation. Keyboard: native
+     buttons for scenarios/reset, canvas arrows pan the zoom window,
+     +/- zoom, 0 resets. No audio.
+     -------------------------------------------------------------------------- */
+  var _particleCharts = new WeakMap();
+  var PARTICLE_SCENARIOS = {
+    downside: { label: "Downside", a: 96, k: 0.34, floor: 34, growth: "3.0%" },
+    base:     { label: "Base",     a: 128, k: 0.30, floor: 42, growth: "6.4%" },
+    upside:   { label: "Upside",   a: 168, k: 0.26, floor: 52, growth: "9.1%" }
+  };
+
+  function initParticleChart(el, opts) {
+    if (!el) return null;
+    if (_particleCharts.has(el)) return _particleCharts.get(el);
+    opts = opts || {};
+    var COUNT = 900;
+    var FULL = { x0: 7, x1: 11, y0: 0, y1: 200 };
+    var view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
+    var scenario = PARTICLE_SCENARIOS[opts.scenario || el.getAttribute("data-scenario")]
+      ? (opts.scenario || el.getAttribute("data-scenario")) : "base";
+    var title = opts.title || el.getAttribute("data-title") || "估值分布（演示数据）";
+
+    el.classList.add("dv-particle");
+    el.textContent = "";
+    var bar = document.createElement("div");
+    bar.className = "dv-particle-bar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "切换情景");
+    var buttons = {};
+    var buttonHandlers = {};
+    Object.keys(PARTICLE_SCENARIOS).forEach(function (key) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-btn";
+      b.textContent = PARTICLE_SCENARIOS[key].label;
+      b.setAttribute("aria-pressed", key === scenario ? "true" : "false");
+      buttonHandlers[key] = function () { setScenario(key); };
+      b.addEventListener("click", buttonHandlers[key]);
+      buttons[key] = b;
+      bar.appendChild(b);
+    });
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "dv-btn dv-particle-reset";
+    resetBtn.textContent = "重置缩放";
+    function onResetClick() { resetView(); }
+    resetBtn.addEventListener("click", onResetClick);
+    bar.appendChild(resetBtn);
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "dv-particle-canvas";
+    canvas.tabIndex = 0;
+    /* Interactive widget, not a static image: roledescription +
+       describedby instructions + a polite live status below carry the
+       composite semantics a bare role="img" cannot. */
+    canvas.setAttribute("aria-roledescription", "交互式粒子分布图");
+    var uid = nextUid("dv-particle");
+    var instructions = document.createElement("span");
+    instructions.className = "dv-particle-live";
+    instructions.id = uid + "-help";
+    instructions.textContent =
+      "方向键平移缩放窗口，上下左右均可；加号放大，减号缩小，0 复位；也可拖拽框选放大。";
+    canvas.setAttribute("aria-describedby", instructions.id);
+    var fallback = document.createElement("div");
+    fallback.className = "dv-particle-fallback";
+    fallback.hidden = true;
+    var readout = document.createElement("div");
+    readout.className = "dv-particle-readout";
+    var live = document.createElement("span");
+    live.className = "dv-particle-live";
+    live.setAttribute("aria-live", "polite");
+    var stats = document.createElement("div");
+    stats.className = "dv-particle-stats";
+    el.appendChild(bar);
+    el.appendChild(canvas);
+    el.appendChild(fallback);
+    el.appendChild(readout);
+    el.appendChild(stats);
+    el.appendChild(instructions);
+    el.appendChild(live);
+
+    var ctx = null;
+    try { ctx = canvas.getContext ? canvas.getContext("2d") : null; }
+    catch (_) { ctx = null; }
+    if (!ctx) {
+      /* No 2d context: text/DOM fallback, never throw. Buttons, stats,
+         keyboard pan/zoom and announcements keep working. */
+      fallback.hidden = false;
+      canvas.classList.add("is-no-ctx");
+    }
+    /* Deterministic pseudo-random so the cloud is stable across redraws. */
+    var seed = 1234567;
+    function rand() {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    }
+    function curveY(key, x) {
+      var s = PARTICLE_SCENARIOS[key];
+      return s.a * Math.exp(-s.k * (x - FULL.x0)) + s.floor;
+    }
+    var particles = [];
+    for (var i = 0; i < COUNT; i++) {
+      var px = FULL.x0 + rand() * (FULL.x1 - FULL.x0);
+      var depth = Math.pow(rand(), 1.5); /* 0 at curve, 1 at floor: density hugs the edge */
+      particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: rand() * 0.35 });
+    }
+    function targetY(p, key) {
+      return curveY(key, p.x) * (1 - p.depth * 0.92);
+    }
+    particles.forEach(function (p) { p.y = p.ty = targetY(p, scenario); });
+
+    var raf = 0;
+    var animStart = 0;
+    var fromY = null;
+
+    function colors() {
+      var cs = getComputedStyle(el);
+      return {
+        accent: cs.getPropertyValue("--dv-accent").trim() || "#24837B",
+        muted: cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69",
+        border: cs.getPropertyValue("--dv-border").trim() || "#DAD4C3"
+      };
+    }
+
+    function resize() {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = canvas.clientWidth || 320;
+      var h = canvas.clientHeight || 240;
+      if (ctx) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      return { w: w, h: h };
+    }
+
+    var brush = null; /* {x0,y0,x1,y1} in css px while dragging */
+
+    function draw() {
+      var size = resize();
+      var w = size.w, h = size.h;
+      var padL = 34, padR = 10, padT = 12, padB = 22;
+      var iw = Math.max(10, w - padL - padR);
+      var ih = Math.max(10, h - padT - padB);
+      if (!ctx) {
+        return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
+      }
+      var c = colors();
+      ctx.clearRect(0, 0, w, h);
+      function X(x) { return padL + (x - view.x0) / (view.x1 - view.x0) * iw; }
+      function Y(y) { return padT + ih - (y - view.y0) / (view.y1 - view.y0) * ih; }
+
+      ctx.font = "10px sans-serif";
+      ctx.fillStyle = c.muted;
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 4; g++) {
+        var gy = view.y0 + (view.y1 - view.y0) * g / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, Y(gy));
+        ctx.lineTo(padL + iw, Y(gy));
+        ctx.globalAlpha = 0.5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillText("$" + Math.round(gy), 4, Y(gy) + 3);
+        var gx = view.x0 + (view.x1 - view.x0) * g / 4;
+        ctx.fillText(gx.toFixed(1) + "%", X(gx) - 10, h - 6);
+      }
+
+      ctx.fillStyle = c.accent;
+      particles.forEach(function (p) {
+        if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) return;
+        ctx.globalAlpha = 0.25 + (1 - p.depth) * 0.75;
+        ctx.fillRect(X(p.x), Y(p.y), 1.6, 1.6);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (var s = 0; s <= 60; s++) {
+        var cx = view.x0 + (view.x1 - view.x0) * s / 60;
+        var cy = curveY(scenario, cx);
+        if (s === 0) ctx.moveTo(X(cx), Y(cy)); else ctx.lineTo(X(cx), Y(cy));
+      }
+      ctx.stroke();
+
+      if (brush) {
+        ctx.strokeStyle = c.accent;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(
+          Math.min(brush.x0, brush.x1), Math.min(brush.y0, brush.y1),
+          Math.abs(brush.x1 - brush.x0), Math.abs(brush.y1 - brush.y0));
+        ctx.setLineDash([]);
+      }
+      return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
+    }
+
+    function summary() {
+      var mid = curveY(scenario, 9);
+      var zoomed = view.x0 !== FULL.x0 || view.x1 !== FULL.x1;
+      return title + "：" + PARTICLE_SCENARIOS[scenario].label +
+        " 情景，WACC 9% 处估值约 $" + Math.round(mid) +
+        "，粒子密度表示分布" + (zoomed
+          ? "，已放大到 WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) + "%"
+          : "，全区间 WACC 7%–11%") + "。演示数据。";
+    }
+
+    function renderStats() {
+      var s = PARTICLE_SCENARIOS[scenario];
+      var mid = curveY(scenario, 9);
+      var base = curveY("base", 9);
+      var upside = Math.round((mid / base - 1) * 1000) / 10;
+      stats.textContent = "";
+      [["情景", s.label], ["Growth", s.growth],
+       ["WACC 9% 估值", "$" + mid.toFixed(2)],
+       ["相对 Base", (upside >= 0 ? "+" : "") + upside.toFixed(1) + "%"]
+      ].forEach(function (pair) {
+        var span = document.createElement("span");
+        span.textContent = pair[0] + " ";
+        var b = document.createElement("b");
+        b.textContent = pair[1];
+        span.appendChild(b);
+        stats.appendChild(span);
+      });
+      canvas.setAttribute("aria-label", summary());
+      if (!ctx) fallback.textContent = summary();
+    }
+    function announce(msg) { live.textContent = msg; }
+
+    function settleParticles() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      particles.forEach(function (p) { p.y = p.ty; });
+      draw();
+    }
+    function animate() {
+      if (raf) cancelAnimationFrame(raf);
+      if (isMotionMuted()) { settleParticles(); return; }
+      fromY = particles.map(function (p) { return p.y; });
+      animStart = performance.now();
+      var frame = function (now) {
+        raf = 0;
+        if (isMotionMuted()) { settleParticles(); return; }
+        var t = (now - animStart) / 700;
+        var done = true;
+        particles.forEach(function (p, idx) {
+          var local = clamp((t - p.delay) / (1 - p.delay), 0, 1);
+          var eased = 1 - Math.pow(1 - local, 3);
+          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased;
+          if (local < 1) done = false;
+        });
+        draw();
+        if (!done) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    }
+
+    function setScenario(key) {
+      if (!PARTICLE_SCENARIOS[key]) return;
+      scenario = key;
+      Object.keys(buttons).forEach(function (k) {
+        buttons[k].setAttribute("aria-pressed", k === key ? "true" : "false");
+      });
+      particles.forEach(function (p) { p.ty = targetY(p, key); });
+      renderStats();
+      announce(summary());
+      animate();
+    }
+
+    function resetView() {
+      view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
+      readout.textContent = "";
+      renderStats();
+      announce("已复位。" + summary());
+      draw();
+    }
+
+    function toData(px, py, geom) {
+      return {
+        x: view.x0 + (px - geom.padL) / geom.iw * (view.x1 - view.x0),
+        y: view.y0 + (geom.padT + geom.ih - py) / geom.ih * (view.y1 - view.y0)
+      };
+    }
+
+    function onPointerDown(e) {
+      var rect = canvas.getBoundingClientRect();
+      brush = { x0: e.clientX - rect.left, y0: e.clientY - rect.top,
+                x1: e.clientX - rect.left, y1: e.clientY - rect.top };
+      try {
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+    canvas.addEventListener("pointerdown", onPointerDown);
+    function onPointerMove(e) {
+      if (!brush) return;
+      var rect = canvas.getBoundingClientRect();
+      brush.x1 = e.clientX - rect.left;
+      brush.y1 = e.clientY - rect.top;
+      var geom = draw();
+      var a = toData(brush.x0, brush.y0, geom);
+      var b = toData(brush.x1, brush.y1, geom);
+      readout.textContent =
+        "框选 WACC " + Math.min(a.x, b.x).toFixed(1) + "%–" + Math.max(a.x, b.x).toFixed(1) +
+        "% · $" + Math.round(Math.min(a.y, b.y)) + "–$" + Math.round(Math.max(a.y, b.y)) +
+        "（松开放大）";
+    }
+    canvas.addEventListener("pointermove", onPointerMove);
+    function onPointerUp() {
+      if (!brush) return;
+      var geom = draw();
+      var a = toData(brush.x0, brush.y0, geom);
+      var b = toData(brush.x1, brush.y1, geom);
+      brush = null;
+      var nx0 = clamp(Math.min(a.x, b.x), FULL.x0, FULL.x1);
+      var nx1 = clamp(Math.max(a.x, b.x), FULL.x0, FULL.x1);
+      var ny0 = clamp(Math.min(a.y, b.y), FULL.y0, FULL.y1);
+      var ny1 = clamp(Math.max(a.y, b.y), FULL.y0, FULL.y1);
+      if (nx1 - nx0 < 0.2 || ny1 - ny0 < 8) { readout.textContent = ""; draw(); return; }
+      view = { x0: nx0, x1: nx1, y0: ny0, y1: ny1 };
+      readout.textContent =
+        "已放大 WACC " + nx0.toFixed(1) + "%–" + nx1.toFixed(1) +
+        "% · $" + Math.round(ny0) + "–$" + Math.round(ny1);
+      renderStats();
+      announce(readout.textContent);
+      draw();
+    }
+    canvas.addEventListener("pointerup", onPointerUp);
+    function onPointerCancel() {
+      brush = null;
+      readout.textContent = "";
+      draw();
+    }
+    canvas.addEventListener("pointercancel", onPointerCancel);
+
+    function onKeydown(e) {
+      var spanX = view.x1 - view.x0;
+      var spanY = view.y1 - view.y0;
+      var handled = true;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        var d = spanX * 0.15 * (e.key === "ArrowLeft" ? -1 : 1);
+        var nx0 = clamp(view.x0 + d, FULL.x0, FULL.x1 - spanX);
+        view.x0 = nx0; view.x1 = nx0 + spanX;
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        var dy = spanY * 0.15 * (e.key === "ArrowUp" ? 1 : -1);
+        var ny0 = clamp(view.y0 + dy, FULL.y0, FULL.y1 - spanY);
+        view.y0 = ny0; view.y1 = ny0 + spanY;
+      } else if (e.key === "+" || e.key === "=" || e.key === "-") {
+        var f = (e.key === "-") ? 1.3 : 1 / 1.3;
+        var cxm = (view.x0 + view.x1) / 2;
+        var ns = clamp(spanX * f, 0.4, FULL.x1 - FULL.x0);
+        view.x0 = clamp(cxm - ns / 2, FULL.x0, FULL.x1 - ns);
+        view.x1 = view.x0 + ns;
+        var cym = (view.y0 + view.y1) / 2;
+        var nsy = clamp(spanY * f, 16, FULL.y1 - FULL.y0);
+        view.y0 = clamp(cym - nsy / 2, FULL.y0, FULL.y1 - nsy);
+        view.y1 = view.y0 + nsy;
+      } else if (e.key === "0") {
+        resetView();
+        return;
+      } else {
+        handled = false;
+      }
+      if (handled) {
+        e.preventDefault();
+        readout.textContent =
+          "WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) +
+          "% · $" + Math.round(view.y0) + "–$" + Math.round(view.y1);
+        renderStats();
+        announce(readout.textContent);
+        draw();
+      }
+    }
+    canvas.addEventListener("keydown", onKeydown);
+
+    var onResize = function () { draw(); };
+    window.addEventListener("resize", onResize);
+    var themeObserver = null;
+    if (typeof MutationObserver !== "undefined") {
+      themeObserver = new MutationObserver(function () { draw(); });
+      themeObserver.observe(document.documentElement,
+        { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-motion"] });
+    }
+
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (muted) settleParticles();
+    });
+
+    renderStats();
+    draw();
+
+    var api = {
+      setScenario: setScenario,
+      resetView: resetView,
+      get scenario() { return scenario; },
+      get view() { return { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 }; },
+      destroy: function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        window.removeEventListener("resize", onResize);
+        if (themeObserver) themeObserver.disconnect();
+        unwatchMotion();
+        Object.keys(buttons).forEach(function (k) {
+          buttons[k].removeEventListener("click", buttonHandlers[k]);
+        });
+        resetBtn.removeEventListener("click", onResetClick);
+        canvas.removeEventListener("pointerdown", onPointerDown);
+        canvas.removeEventListener("pointermove", onPointerMove);
+        canvas.removeEventListener("pointerup", onPointerUp);
+        canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("keydown", onKeydown);
+        _particleCharts.delete(el);
+      }
+    };
+    _particleCharts.set(el, api);
+    return api;
+  }
+
+  function getParticleChart(el) {
+    return el ? (_particleCharts.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     44. Feature Showcase Accordion + Stage (structure after @shlok776,
+     original rebuild; copy and scenes are generic/original). Left accordion
+     (native buttons, aria-expanded) drives a gradient stage whose hues echo
+     references/film-gradients.md; each item plays a small product scene
+     (typing / highlight-accept / chat / signature / health rings).
+     Auto-rotate pauses on hover, focus, and reduced motion; reduced motion
+     renders every scene complete and static. No audio. Caller text enters
+     only via textContent.
+     -------------------------------------------------------------------------- */
+  var _featureShowcases = new WeakMap();
+  var FEATURE_DEFAULTS = [
+    { title: "起草", scene: "typing", stage: ["#E08266", "#6A587B"],
+      desc: "从自己的模板出发，第一版几秒生成，剩下的时间留给判断。",
+      head: "合作备忘录", chip: "起草中",
+      body: "双方同意自签署之日起，按季度复盘合作范围与交付节奏……" },
+    { title: "审阅", scene: "highlight", stage: ["#B23532", "#265952"],
+      desc: "逐条对照你的标准检查，风险在你读到之前先被标出来。",
+      head: "服务协议 · 第 7 条", chip: "需注意",
+      body: "供应商在本协议下的责任上限为无上限，另有约定除外。",
+      mark: "无上限", accept: "接受修改建议" },
+    { title: "协商", scene: "chat", stage: ["#D47B9E", "#3A589C"],
+      desc: "还价、评论、定稿都在一条对话里，不用在十二封邮件之间找。",
+      head: "付款条款", chip: "进行中",
+      bubbles: ["付款周期能改到 60 天吗？", "45 天，设置费我们免掉。", "成交，我更新文本。"] },
+    { title: "签署", scene: "signature", stage: ["#9CB8C6", "#335B5E"],
+      desc: "双方谈妥的当下就发出签署，不用导出 PDF，也不用打印。",
+      head: "合作备忘录", chip: "待签署",
+      body: "签署即表示双方确认上述条款，自签署之日起生效。" },
+    { title: "追踪", scene: "rings", stage: ["#E2AF6F", "#9E5B34"],
+      desc: "续约、期限与义务自动浮出来，不靠谁记性好。",
+      head: "协议健康度", chip: "实时",
+      rings: [["续约", 77], ["义务", 78], ["合规", 56]] }
+  ];
+
+  function initFeatureShowcase(el, opts) {
+    if (!el) return null;
+    if (_featureShowcases.has(el)) return _featureShowcases.get(el);
+    opts = opts || {};
+    /* Validate caller items field by field; junk entries/fields drop to
+       safe strings/defaults instead of rendering "undefined"/NaN. */
+    var SCENES = { typing: 1, highlight: 1, chat: 1, signature: 1, rings: 1 };
+    function cleanItem(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      var title = textOr(raw.title, null);
+      if (!title) return null;
+      var item = {
+        title: title,
+        scene: SCENES[raw.scene] ? raw.scene : "typing",
+        desc: textOr(raw.desc, ""),
+        head: textOr(raw.head, title),
+        chip: textOr(raw.chip, ""),
+        body: textOr(raw.body, ""),
+        mark: textOr(raw.mark, ""),
+        accept: textOr(raw.accept, "")
+      };
+      if (Array.isArray(raw.stage) && raw.stage.length >= 2 &&
+          typeof raw.stage[0] === "string" && typeof raw.stage[1] === "string") {
+        item.stage = [raw.stage[0], raw.stage[1]];
+      }
+      item.bubbles = Array.isArray(raw.bubbles)
+        ? raw.bubbles.filter(function (b) { return typeof b === "string"; }) : [];
+      item.rings = Array.isArray(raw.rings)
+        ? raw.rings.filter(function (r) {
+            return Array.isArray(r) && typeof r[0] === "string" && isFinite(+r[1]);
+          }).map(function (r) { return [r[0], clamp(+r[1], 0, 100)]; })
+        : [];
+      return item;
+    }
+    var items = (Array.isArray(opts.items)
+      ? opts.items.map(cleanItem).filter(Boolean) : []);
+    if (!items.length) items = FEATURE_DEFAULTS;
+    var rotateMs = opts.rotateMs == null ? 4200 : finiteNum(opts.rotateMs, 4200);
+    if (rotateMs < 0) rotateMs = 4200;
+    var current = 0;
+    var timer = 0;
+    var typingTimer = 0;
+    var sceneRafs = [];
+    var hoverPaused = false;
+    var focusPaused = false;
+    function isPaused() { return hoverPaused || focusPaused; }
+    var uid = nextUid("dv-feature");
+
+    el.classList.add("dv-feature");
+    el.textContent = "";
+    var list = document.createElement("div");
+    list.className = "dv-feature-list";
+    var stage = document.createElement("div");
+    stage.className = "dv-feature-stage";
+    stage.setAttribute("role", "img");
+    var card = document.createElement("div");
+    card.className = "dv-feature-card";
+    card.setAttribute("aria-hidden", "true");
+    stage.appendChild(card);
+    el.appendChild(list);
+    el.appendChild(stage);
+
+    var buttons = [];
+    var panels = [];
+    var signs = [];
+    var clickHandlers = [];
+    items.forEach(function (item, idx) {
+      var wrap = document.createElement("div");
+      wrap.className = "dv-feature-item";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dv-feature-btn";
+      btn.id = uid + "-btn-" + idx;
+      btn.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
+      btn.setAttribute("aria-controls", uid + "-panel-" + idx);
+      var label = document.createElement("span");
+      label.textContent = item.title;
+      var sign = document.createElement("span");
+      sign.className = "dv-feature-sign";
+      sign.textContent = idx === 0 ? "−" : "+";
+      sign.setAttribute("aria-hidden", "true");
+      btn.appendChild(label);
+      btn.appendChild(sign);
+      var panel = document.createElement("div");
+      panel.className = "dv-feature-panel";
+      panel.id = uid + "-panel-" + idx;
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-labelledby", btn.id);
+      panel.textContent = item.desc || "";
+      if (idx !== 0) panel.hidden = true;
+      clickHandlers[idx] = function () { select(idx, true); };
+      btn.addEventListener("click", clickHandlers[idx]);
+      wrap.appendChild(btn);
+      wrap.appendChild(panel);
+      list.appendChild(wrap);
+      buttons.push(btn);
+      panels.push(panel);
+      signs.push(sign);
+    });
+
+    function head(item) {
+      var h = document.createElement("div");
+      h.className = "dv-feature-card-head";
+      var t = document.createElement("span");
+      t.textContent = item.head || item.title;
+      h.appendChild(t);
+      if (item.chip) {
+        var chip = document.createElement("span");
+        chip.className = "dv-feature-chip";
+        chip.textContent = item.chip;
+        h.appendChild(chip);
+      }
+      return h;
+    }
+    function lines(n) {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < n; i++) {
+        var d = document.createElement("div");
+        d.className = "dv-feature-line" + (i === n - 1 ? " dv-feature-line--short" : "");
+        frag.appendChild(d);
+      }
+      return frag;
+    }
+
+    function cancelSceneMotion() {
+      if (typingTimer) { clearInterval(typingTimer); typingTimer = 0; }
+      sceneRafs.forEach(function (id) { cancelAnimationFrame(id); });
+      sceneRafs = [];
+    }
+    function sceneRaf(fn) {
+      var id = requestAnimationFrame(function () {
+        sceneRafs = sceneRafs.filter(function (x) { return x !== id; });
+        fn();
+      });
+      sceneRafs.push(id);
+      return id;
+    }
+    function renderScene(item) {
+      cancelSceneMotion();
+      card.textContent = "";
+      card.appendChild(head(item));
+      var muted = isMotionMuted();
+      if (item.scene === "typing") {
+        var p = document.createElement("p");
+        p.className = "dv-feature-typing";
+        var span = document.createElement("span");
+        p.appendChild(span);
+        card.appendChild(p);
+        card.appendChild(lines(3));
+        var full = item.body || "";
+        if (muted) {
+          span.textContent = full;
+        } else {
+          var caret = document.createElement("span");
+          caret.className = "dv-feature-caret";
+          p.appendChild(caret);
+          var n = 0;
+          typingTimer = setInterval(function () {
+            if (isMotionMuted()) { settleScene(); return; }
+            n += 2;
+            span.textContent = full.slice(0, n);
+            if (n >= full.length) { clearInterval(typingTimer); typingTimer = 0; caret.remove(); }
+          }, 45);
+        }
+      } else if (item.scene === "highlight") {
+        var hp = document.createElement("p");
+        var body = item.body || "";
+        var at = item.mark ? body.indexOf(item.mark) : -1;
+        if (at >= 0) {
+          hp.appendChild(document.createTextNode(body.slice(0, at)));
+          var mark = document.createElement("mark");
+          mark.className = "dv-feature-mark";
+          mark.textContent = item.mark;
+          hp.appendChild(mark);
+          hp.appendChild(document.createTextNode(body.slice(at + item.mark.length)));
+        } else {
+          hp.textContent = body;
+        }
+        card.appendChild(hp);
+        if (item.accept) {
+          var acc = document.createElement("span");
+          acc.className = "dv-feature-accept";
+          acc.textContent = item.accept;
+          card.appendChild(acc);
+        }
+      } else if (item.scene === "chat") {
+        (item.bubbles || []).forEach(function (text, i) {
+          var b = document.createElement("div");
+          b.className = "dv-feature-bubble" + (i % 2 ? " dv-feature-bubble--me" : "");
+          b.textContent = text;
+          if (!muted) {
+            b.style.opacity = "0";
+            b.style.transition = "opacity 420ms ease " + (i * 380) + "ms, transform 420ms ease " + (i * 380) + "ms";
+            b.style.transform = "translateY(6px)";
+            sceneRaf(function () {
+              sceneRaf(function () {
+                b.style.opacity = "1";
+                b.style.transform = "none";
+              });
+            });
+          }
+          card.appendChild(b);
+        });
+      } else if (item.scene === "signature") {
+        var sp = document.createElement("p");
+        sp.textContent = item.body || "";
+        card.appendChild(sp);
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "dv-feature-sig");
+        svg.setAttribute("viewBox", "0 0 300 56");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M8 40 C 30 8, 44 52, 62 30 S 96 12, 112 34 S 150 50, 172 26 S 214 14, 236 36 L 292 30");
+        svg.appendChild(path);
+        card.appendChild(svg);
+        card.appendChild(lines(1));
+      } else if (item.scene === "rings") {
+        var wrap = document.createElement("div");
+        wrap.className = "dv-feature-rings";
+        (item.rings || []).forEach(function (ring) {
+          var cell = document.createElement("div");
+          var r = document.createElement("div");
+          r.className = "dv-feature-ring";
+          var target = clamp(+ring[1] || 0, 0, 100);
+          r.textContent = String(target);
+          r.style.setProperty("--dv-ring-p", String(muted ? target : 0));
+          if (!muted) {
+            r.style.transition = "--dv-ring-p 900ms ease";
+            sceneRaf(function () {
+              sceneRaf(function () {
+                r.style.setProperty("--dv-ring-p", String(target));
+              });
+            });
+          }
+          var lab = document.createElement("div");
+          lab.className = "dv-feature-ring-label";
+          lab.textContent = ring[0];
+          cell.appendChild(r);
+          cell.appendChild(lab);
+          wrap.appendChild(cell);
+        });
+        card.appendChild(wrap);
+      } else {
+        var dp = document.createElement("p");
+        dp.textContent = item.body || item.desc || "";
+        card.appendChild(dp);
+      }
+    }
+
+    /* Motion muted mid-scene: cancel typing/bubble/ring animation and
+       re-render the current scene complete and static. */
+    function settleScene() {
+      cancelSceneMotion();
+      card.classList.remove("is-enter");
+      renderScene(items[current]);
+    }
+    function select(idx, manual) {
+      var n = finiteNum(idx, current);
+      current = clamp(Math.round(n), 0, items.length - 1);
+      var item = items[current];
+      buttons.forEach(function (b, i) {
+        b.setAttribute("aria-expanded", i === current ? "true" : "false");
+        signs[i].textContent = i === current ? "−" : "+";
+        panels[i].hidden = i !== current;
+      });
+      if (item.stage && item.stage.length >= 2) {
+        stage.style.setProperty("--dv-stage-a", item.stage[0]);
+        stage.style.setProperty("--dv-stage-b", item.stage[1]);
+      }
+      stage.setAttribute("aria-label",
+        "功能演示：" + item.title + "。" + (item.desc || ""));
+      card.classList.remove("is-enter");
+      renderScene(item);
+      if (!isMotionMuted()) {
+        void card.offsetWidth;
+        card.classList.add("is-enter");
+      }
+      if (manual) restart();
+    }
+
+    function restart() {
+      if (timer) { clearInterval(timer); timer = 0; }
+      if (!rotateMs || isPaused() || isMotionMuted()) return;
+      timer = setInterval(function () {
+        if (isPaused() || isMotionMuted()) return;
+        select((current + 1) % items.length, false);
+      }, rotateMs);
+    }
+
+    /* Hover and focus pause independently: leaving one while the other
+       still holds must not restart rotation. */
+    function onPointerEnter() { hoverPaused = true; restart(); }
+    function onPointerLeave() { hoverPaused = false; restart(); }
+    function onFocusIn() { focusPaused = true; restart(); }
+    function onFocusOut(e) {
+      if (e && e.relatedTarget && el.contains && el.contains(e.relatedTarget)) return;
+      focusPaused = false; restart();
+    }
+    el.addEventListener("pointerenter", onPointerEnter);
+    el.addEventListener("pointerleave", onPointerLeave);
+    el.addEventListener("focusin", onFocusIn);
+    el.addEventListener("focusout", onFocusOut);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (muted) {
+        if (timer) { clearInterval(timer); timer = 0; }
+        settleScene();
+      } else {
+        restart();
+      }
+    });
+
+    select(0, false);
+    restart();
+
+    var api = {
+      select: function (idx) { select(idx, true); },
+      get current() { return current; },
+      destroy: function () {
+        if (timer) { clearInterval(timer); timer = 0; }
+        cancelSceneMotion();
+        el.removeEventListener("pointerenter", onPointerEnter);
+        el.removeEventListener("pointerleave", onPointerLeave);
+        el.removeEventListener("focusin", onFocusIn);
+        el.removeEventListener("focusout", onFocusOut);
+        buttons.forEach(function (b, i) {
+          b.removeEventListener("click", clickHandlers[i]);
+        });
+        unwatchMotion();
+        _featureShowcases.delete(el);
+      }
+    };
+    _featureShowcases.set(el, api);
+    return api;
+  }
+
+  function getFeatureShowcase(el) {
+    return el ? (_featureShowcases.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     45. Swipe Confirm, three material metaphors (structure after
+     @RaotoleAditya, original rebuild): zipper reveals CONFIRMED fabric,
+     coin slides into the slot (Paying -> Paid), eraser wipes the label
+     away with crumbs (-> Deleted). Drag past 75% to commit; release early
+     springs back. Keyboard: slider role, arrows step, Enter/Space commits.
+     Reduced motion: no crumbs, final state settles directly. No audio.
+     -------------------------------------------------------------------------- */
+  var _swipeConfirms = new WeakMap();
+  var SWIPE_VARIANTS = {
+    zipper: { label: "Swipe to confirm", done: "CONFIRMED", thumb: "⇥", aria: "滑动确认（拉链）" },
+    coin:   { label: "Swipe to pay ¥4.50", done: "Paid", mid: "Paying…", thumb: "¥", aria: "滑动付款（投币）" },
+    eraser: { label: "Swipe to delete", done: "Deleted", thumb: "oops", aria: "滑动删除（橡皮擦）" }
+  };
+
+  function initSwipeConfirm(el, opts) {
+    if (!el) return null;
+    if (_swipeConfirms.has(el)) return _swipeConfirms.get(el);
+    opts = opts || {};
+    var variant = SWIPE_VARIANTS[opts.variant || el.getAttribute("data-variant")]
+      ? (opts.variant || el.getAttribute("data-variant")) : "zipper";
+    var conf = SWIPE_VARIANTS[variant];
+    var label = textOr(opts.label, null) || el.getAttribute("data-label") || conf.label;
+    var doneLabel = textOr(opts.doneLabel, null) || el.getAttribute("data-done-label") || conf.done;
+    var progress = 0;
+    var state = "idle"; /* idle | dragging | done */
+    var dragStartX = 0;
+    var dragStartP = 0;
+    var timers = [];
+
+    /* Host is a plain wrapper; the slider is an inner track and the
+       reset button is its sibling, never a slider descendant, so
+       Enter/Space on reset cannot bubble into slider commit. */
+    el.classList.add("dv-swipe-host");
+    el.classList.add("dv-swipe-host--" + variant);
+    el.textContent = "";
+    var track = document.createElement("div");
+    track.className = "dv-swipe dv-swipe--" + variant;
+    track.tabIndex = 0;
+    track.setAttribute("role", "slider");
+    track.setAttribute("aria-label", conf.aria + "：" + label);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", "0");
+    track.setAttribute("aria-valuetext", "未确认");
+    el.appendChild(track);
+
+    var baseLabel = document.createElement("span");
+    baseLabel.className = "dv-swipe-label";
+    baseLabel.textContent = label;
+    track.appendChild(baseLabel);
+
+    var reveal = null;
+    if (variant === "zipper") {
+      reveal = document.createElement("div");
+      reveal.className = "dv-swipe-reveal";
+      var rl = document.createElement("span");
+      rl.className = "dv-swipe-label";
+      rl.textContent = doneLabel;
+      reveal.appendChild(rl);
+      track.appendChild(reveal);
+    }
+    if (variant === "coin") {
+      var slot = document.createElement("span");
+      slot.className = "dv-swipe-slot";
+      slot.setAttribute("aria-hidden", "true");
+      track.appendChild(slot);
+    }
+    var crumbs = [];
+    if (variant === "eraser") {
+      for (var i = 0; i < 26; i++) {
+        var c = document.createElement("span");
+        c.className = "dv-swipe-crumb";
+        c.style.left = (4 + (i * 37) % 88) + "%";
+        c.style.top = (18 + (i * 53) % 64) + "%";
+        track.appendChild(c);
+        crumbs.push(c);
+      }
+    }
+    var thumb = document.createElement("span");
+    thumb.className = "dv-swipe-thumb";
+    thumb.textContent = conf.thumb;
+    thumb.setAttribute("aria-hidden", "true");
+    track.appendChild(thumb);
+
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "dv-swipe-reset";
+    resetBtn.textContent = "重置";
+    resetBtn.hidden = true;
+    function onResetClick(e) {
+      e.stopPropagation();
+      reset();
+    }
+    resetBtn.addEventListener("click", onResetClick);
+    el.appendChild(resetBtn);
+
+    var live = document.createElement("span");
+    live.className = "dv-swipe-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(live);
+
+    function later(fn, ms) {
+      var id = setTimeout(function () {
+        timers = timers.filter(function (x) { return x !== id; });
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    }
+    function clearTimers() {
+      timers.forEach(function (id) { clearTimeout(id); });
+      timers = [];
+    }
+    function trackWidth() {
+      return Math.max(120, track.clientWidth || el.clientWidth || 320);
+    }
+    function render() {
+      var w = trackWidth();
+      var thumbW = thumb.offsetWidth || 42;
+      var x = 6 + progress * Math.max(0, w - thumbW - 16);
+      thumb.style.left = x + "px";
+      if (reveal) reveal.style.width = (progress * 100) + "%";
+      if (variant === "eraser" && state !== "done") {
+        baseLabel.style.clipPath =
+          "inset(0 0 0 " + (progress * 100) + "%)";
+        var showCrumbs = !isMotionMuted();
+        crumbs.forEach(function (c, idx) {
+          var at = (idx * 37 % 88) / 100;
+          c.style.opacity = (showCrumbs && progress > 0.05 && at < progress) ? "0.7" : "0";
+        });
+      }
+      track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+    }
+
+    function complete() {
+      if (state === "done") return; /* onComplete fires exactly once */
+      state = "done";
+      progress = 1;
+      track.classList.add("is-done");
+      track.classList.remove("is-returning");
+      if (variant === "coin" && conf.mid && !isMotionMuted()) {
+        baseLabel.textContent = conf.mid;
+        render();
+        later(function () {
+          if (state === "done") baseLabel.textContent = doneLabel;
+        }, 650);
+      } else {
+        baseLabel.textContent = doneLabel;
+      }
+      if (variant === "eraser") {
+        baseLabel.style.clipPath = "";
+        crumbs.forEach(function (c) { c.style.opacity = "0"; });
+      }
+      resetBtn.hidden = false;
+      track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+      live.textContent = doneLabel;
+      render();
+      if (typeof opts.onComplete === "function") opts.onComplete(variant);
+    }
+
+    function springBack() {
+      state = "idle";
+      progress = 0;
+      track.classList.add("is-returning");
+      render();
+      later(function () { track.classList.remove("is-returning"); }, 450);
+    }
+
+    function reset() {
+      clearTimers();
+      state = "idle";
+      progress = 0;
+      track.classList.remove("is-done");
+      track.classList.remove("is-returning");
+      baseLabel.textContent = label;
+      baseLabel.style.clipPath = "";
+      resetBtn.hidden = true;
+      track.setAttribute("aria-valuetext", "未确认");
+      live.textContent = "";
+      render();
+    }
+
+    function onPointerDown(e) {
+      if (state === "done") return;
+      if (e.target && e.target !== track && resetBtn === e.target) return;
+      state = "dragging";
+      dragStartX = e.clientX;
+      dragStartP = progress;
+      track.classList.remove("is-returning");
+      try {
+        if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+    function onPointerMove(e) {
+      if (state !== "dragging") return;
+      var w = trackWidth();
+      progress = clamp(dragStartP + (e.clientX - dragStartX) / Math.max(60, w - 60), 0, 1);
+      render();
+    }
+    function onPointerUp() {
+      if (state !== "dragging") return;
+      if (progress >= 0.75) complete();
+      else springBack();
+    }
+    function onPointerCancel() {
+      /* System interruption never commits, even past the threshold. */
+      if (state !== "dragging") return;
+      springBack();
+    }
+    track.addEventListener("pointerdown", onPointerDown);
+    track.addEventListener("pointermove", onPointerMove);
+    track.addEventListener("pointerup", onPointerUp);
+    track.addEventListener("pointercancel", onPointerCancel);
+
+    function onKeydown(e) {
+      /* Only the slider itself handles slider keys; keys from the reset
+         button (a sibling) or any other descendant must not commit. */
+      if (e.target !== track) return;
+      if (state === "done") return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        complete();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        progress = clamp(progress + 0.25, 0, 1);
+        if (progress >= 0.75) complete(); else render();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        progress = clamp(progress - 0.25, 0, 1);
+        render();
+      }
+    }
+    el.addEventListener("keydown", onKeydown);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      clearTimers();
+      track.classList.remove("is-returning");
+      if (state === "done") baseLabel.textContent = doneLabel;
+      render();
+    });
+
+    render();
+    var api = {
+      reset: reset,
+      complete: complete,
+      get state() { return state; },
+      get progress() { return progress; },
+      destroy: function () {
+        clearTimers();
+        track.removeEventListener("pointerdown", onPointerDown);
+        track.removeEventListener("pointermove", onPointerMove);
+        track.removeEventListener("pointerup", onPointerUp);
+        track.removeEventListener("pointercancel", onPointerCancel);
+        el.removeEventListener("keydown", onKeydown);
+        resetBtn.removeEventListener("click", onResetClick);
+        unwatchMotion();
+        _swipeConfirms.delete(el);
+      }
+    };
+    _swipeConfirms.set(el, api);
+    return api;
+  }
+
+  function getSwipeConfirm(el) {
+    return el ? (_swipeConfirms.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     46. Day/Night Scene Toggle (structure after @Palakonweb portfolio,
+     original procedural SVG scene: mountains, water, paper boat).
+     Switching changes the scene, not just the palette — same composition,
+     day and night cross-dissolve. Independent of the site data-theme and
+     data-motion switches (host may wire onToggle to its own theme);
+     reduced motion swaps instantly. Keyboard: native toggle button.
+     -------------------------------------------------------------------------- */
+  var _dayNightScenes = new WeakMap();
+
+  function initDayNightScene(el, opts) {
+    if (!el) return null;
+    if (_dayNightScenes.has(el)) return _dayNightScenes.get(el);
+    opts = opts || {};
+    var scene = (opts.scene || el.getAttribute("data-scene")) === "night" ? "night" : "day";
+    var NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      return n;
+    }
+
+    el.classList.add("dv-daynight");
+    el.textContent = "";
+    var stage = document.createElement("div");
+    stage.className = "dv-daynight-stage";
+    stage.setAttribute("role", "img");
+    var svg = svgEl("svg", { viewBox: "0 0 640 360", "aria-hidden": "true" });
+    var defs = svgEl("defs", {});
+    function gradient(id, stops) {
+      var g = svgEl("linearGradient", { id: id, x1: "0", y1: "0", x2: "0", y2: "1" });
+      stops.forEach(function (s) {
+        g.appendChild(svgEl("stop", { offset: s[0], "stop-color": s[1] }));
+      });
+      return g;
+    }
+    var uid = nextUid("dv-daynight");
+    defs.appendChild(gradient(uid + "-day", [["0", "#BFE3F2"], ["0.6", "#EAF6FB"], ["1", "#FCE3C4"]]));
+    defs.appendChild(gradient(uid + "-night", [["0", "#0B1116"], ["0.55", "#1B2A44"], ["1", "#3A4A6B"]]));
+    svg.appendChild(defs);
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-day)" }));
+    var skyNight = svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
+    svg.appendChild(skyNight);
+    var stars = svgEl("g", { "class": "dn-stars", fill: "#F4F1DE" });
+    for (var i = 0; i < 42; i++) {
+      stars.appendChild(svgEl("circle", {
+        cx: (i * 149) % 640, cy: (i * 67) % 170 + 12, r: (i % 3) * 0.5 + 0.8
+      }));
+    }
+    svg.appendChild(stars);
+    var sun = svgEl("circle", { cx: 512, cy: 78, r: 30, fill: "#F6C453", "class": "dn-sun" });
+    svg.appendChild(sun);
+    var moon = svgEl("g", { "class": "dn-moon" });
+    moon.appendChild(svgEl("circle", { cx: 512, cy: 72, r: 24, fill: "#F4F1DE" }));
+    moon.appendChild(svgEl("circle", { cx: 522, cy: 64, r: 20, fill: "#141F33" }));
+    svg.appendChild(moon);
+    svg.appendChild(svgEl("path", {
+      d: "M0 252 L120 150 L230 226 L340 132 L470 232 L560 168 L640 238 L640 360 L0 360 Z",
+      "class": "dn-mtn-far"
+    }));
+    svg.appendChild(svgEl("path", {
+      d: "M0 292 L150 208 L290 282 L430 198 L560 280 L640 240 L640 360 L0 360 Z",
+      "class": "dn-mtn-near"
+    }));
+    var lights = svgEl("g", { "class": "dn-lights", fill: "#FFD98A" });
+    [[96, 268], [188, 248], [318, 262], [452, 240], [548, 264], [250, 282], [398, 272]].forEach(function (p) {
+      lights.appendChild(svgEl("rect", { x: p[0], y: p[1], width: 7, height: 9, rx: 1.5 }));
+    });
+    svg.appendChild(lights);
+    svg.appendChild(svgEl("rect", { x: 0, y: 300, width: 640, height: 60, "class": "dn-water" }));
+    var boat = svgEl("g", { "class": "dn-boat" });
+    boat.appendChild(svgEl("path", { d: "M292 322 L348 322 L334 338 L306 338 Z" }));
+    boat.appendChild(svgEl("path", { d: "M320 322 L320 292 L342 322 Z" }));
+    boat.appendChild(svgEl("path", { d: "M320 322 L320 298 L302 322 Z" }));
+    svg.appendChild(boat);
+    stage.appendChild(svg);
+    el.appendChild(stage);
+
+    var bar = document.createElement("div");
+    bar.className = "dv-daynight-bar";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "dv-btn dv-daynight-toggle";
+    var caption = document.createElement("span");
+    bar.appendChild(toggle);
+    bar.appendChild(caption);
+    el.appendChild(bar);
+
+    function render() {
+      el.setAttribute("data-scene", scene);
+      var night = scene === "night";
+      toggle.setAttribute("aria-pressed", night ? "true" : "false");
+      toggle.textContent = night ? "☀ 切到白天" : "☾ 切到夜晚";
+      caption.textContent = night
+        ? "夜晚：月亮、星星与亮窗，纸船还在水面上。"
+        : "白天：蓝天与太阳，同一座山、同一艘纸船。";
+      stage.setAttribute("aria-label",
+        "昼夜场景演示，当前" + (night ? "夜晚" : "白天") +
+        "：山峦、水面与纸船的同一构图，明暗切换换的是场景。");
+    }
+    function setScene(next) {
+      scene = next === "night" ? "night" : "day";
+      render();
+      if (typeof opts.onToggle === "function") opts.onToggle(scene);
+    }
+    function onToggleClick() { setScene(scene === "night" ? "day" : "night"); }
+    toggle.addEventListener("click", onToggleClick);
+    render();
+
+    var api = {
+      setScene: setScene,
+      toggle: function () { setScene(scene === "night" ? "day" : "night"); },
+      get scene() { return scene; },
+      destroy: function () {
+        toggle.removeEventListener("click", onToggleClick);
+        _dayNightScenes.delete(el);
+      }
+    };
+    _dayNightScenes.set(el, api);
+    return api;
+  }
+
+  function getDayNightScene(el) {
+    return el ? (_dayNightScenes.get(el) || null) : null;
+  }
+
+  /* 47. Pill Navigation (structure after @a1x45h via @noman_huge,
+     original rebuild, original SVG icons): black pill icon nav, menu
+     opens a floating panel above that blurs into focus, the chosen
+     item collapses back into the pill as a highlighted segment with
+     a close x. Esc closes / clears, focus is managed throughout.
+     Reduced motion: panel and segment appear/disappear directly. */
+  var _pillNavs = new WeakMap();
+  var _pillIcons = {
+    bell: "M8 2.2a4.3 4.3 0 0 1 4.3 4.3c0 3 .9 4 1.6 4.8H2.1c.7-.8 1.6-1.8 1.6-4.8A4.3 4.3 0 0 1 8 2.2ZM6.6 13.4a1.6 1.6 0 0 0 2.8 0",
+    chat: "M3 3.4h10a1.4 1.4 0 0 1 1.4 1.4v5.4a1.4 1.4 0 0 1-1.4 1.4H7l-3.4 2.6v-2.6H3A1.4 1.4 0 0 1 1.6 10.2V4.8A1.4 1.4 0 0 1 3 3.4Z",
+    note: "M4 2.4h5.2L12 5.2v8.4H4Zm5 .2v2.8h2.8M6 8h4M6 10.6h4",
+    menu: "M2.6 4.6h10.8M2.6 8h10.8M2.6 11.4h10.8",
+    x: "m4.4 4.4 7.2 7.2M11.6 4.4l-7.2 7.2",
+    user: "M8 8.2a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2.8 13.8c.7-2.3 2.7-3.4 5.2-3.4s4.5 1.1 5.2 3.4",
+    gear: "M8 10.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8ZM8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4",
+    doc: "M4.4 2.2h4.4L12 5.4v8.4H4.4Zm4.2.2v3.2H12M6.4 8.6h3.2M6.4 11.2h3.2"
+  };
+  function _pillIcon(name) {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.55");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    var p = document.createElementNS(NS, "path");
+    p.setAttribute("d", _pillIcons[name] || _pillIcons.doc);
+    svg.appendChild(p);
+    return svg;
+  }
+
+  function initPillNav(el, opts) {
+    if (!el) return null;
+    if (_pillNavs.has(el)) return _pillNavs.get(el);
+    opts = opts || {};
+    var seenIds = {};
+    var items = (Array.isArray(opts.items) ? opts.items : [
+      { id: "account", label: "账户详情", icon: "user" },
+      { id: "settings", label: "设置", icon: "gear" },
+      { id: "guide", label: "指南", icon: "doc" }
+    ]).reduce(function (acc, item) {
+      if (!item || typeof item !== "object") return acc;
+      var id = typeof item.id === "string" ? item.id.trim() : "";
+      if (!id || seenIds[id]) return acc;
+      seenIds[id] = true;
+      acc.push({ id: id, label: textOr(item.label, id), icon: textOr(item.icon, "doc") });
+      return acc;
+    }, []).slice(0, 6);
+    if (!items.length) {
+      items = [{ id: "account", label: "账户详情", icon: "user" }];
+    }
+    var open = false;
+    var active = null;
+    var uid = nextUid("dv-pillnav");
+
+    el.classList.add("dv-pillnav-wrap");
+    el.textContent = "";
+    var panel = document.createElement("div");
+    panel.className = "dv-pillnav-panel";
+    panel.id = uid + "-menu";
+    panel.setAttribute("role", "menu");
+    panel.setAttribute("aria-label", textOr(opts.menuLabel, null) || "更多页面");
+    panel.hidden = true;
+    var itemBtns = {};
+    var itemHandlers = {};
+    items.forEach(function (item) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-pillnav-item";
+      b.setAttribute("role", "menuitem");
+      b.appendChild(_pillIcon(item.icon));
+      var s = document.createElement("span");
+      s.className = "dv-pillnav-item-label";
+      s.textContent = item.label;
+      b.appendChild(s);
+      itemHandlers[item.id] = function () { select(item.id, true); };
+      b.addEventListener("click", itemHandlers[item.id]);
+      panel.appendChild(b);
+      itemBtns[item.id] = b;
+    });
+    el.appendChild(panel);
+
+    var nav = document.createElement("nav");
+    nav.className = "dv-pillnav";
+    nav.setAttribute("aria-label", textOr(opts.label, null) || "快捷导航");
+    /* The three pill buttons are real toggles: pressed state, live
+       announcement, bell dot clears once notifications are opened. */
+    var pillBtns = {};
+    var pillHandlers = {};
+    var pressedId = null;
+    [["bell", "通知"], ["chat", "消息"], ["note", "笔记"]].forEach(function (pair) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-pillnav-btn";
+      b.setAttribute("aria-label", pair[1]);
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(_pillIcon(pair[0]));
+      if (pair[0] === "bell") {
+        var dot = document.createElement("span");
+        dot.className = "dv-pillnav-dot";
+        dot.setAttribute("aria-hidden", "true");
+        b.appendChild(dot);
+        b._dot = dot;
+      }
+      pillHandlers[pair[0]] = function () { togglePill(pair[0], pair[1]); };
+      b.addEventListener("click", pillHandlers[pair[0]]);
+      nav.appendChild(b);
+      pillBtns[pair[0]] = b;
+    });
+    var segment = document.createElement("span");
+    segment.className = "dv-pillnav-segment";
+    segment.hidden = true;
+    var segIcon = document.createElement("span");
+    segIcon.className = "dv-pillnav-seg-icon";
+    segIcon.setAttribute("aria-hidden", "true");
+    var segLabel = document.createElement("span");
+    segLabel.className = "dv-pillnav-seg-label";
+    var segClose = document.createElement("button");
+    segClose.type = "button";
+    segClose.className = "dv-pillnav-seg-close";
+    segClose.appendChild(_pillIcon("x"));
+    function onSegClose() { clear(true); }
+    segClose.addEventListener("click", onSegClose);
+    segment.appendChild(segIcon);
+    segment.appendChild(segLabel);
+    segment.appendChild(segClose);
+    nav.appendChild(segment);
+    var menuBtn = document.createElement("button");
+    menuBtn.type = "button";
+    menuBtn.className = "dv-pillnav-btn dv-pillnav-menu";
+    menuBtn.setAttribute("aria-label", "打开菜单");
+    menuBtn.setAttribute("aria-haspopup", "menu");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-controls", panel.id);
+    menuBtn.appendChild(_pillIcon("menu"));
+    function onMenuClick() { open ? closePanel(false) : openPanel(true); }
+    menuBtn.addEventListener("click", onMenuClick);
+    nav.appendChild(menuBtn);
+    el.appendChild(nav);
+    var live = document.createElement("span");
+    live.className = "dv-swipe-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(live);
+
+    function togglePill(id, label) {
+      pressedId = pressedId === id ? null : id;
+      Object.keys(pillBtns).forEach(function (k) {
+        var on = k === pressedId;
+        pillBtns[k].setAttribute("aria-pressed", on ? "true" : "false");
+        pillBtns[k].classList.toggle("is-active", on);
+      });
+      if (id === "bell" && pressedId === "bell" && pillBtns.bell._dot) {
+        pillBtns.bell._dot.hidden = true;
+      }
+      live.textContent = label + (pressedId === id ? "已打开" : "已关闭");
+      if (typeof opts.onAction === "function") opts.onAction(id, pressedId === id);
+    }
+    function render() {
+      panel.hidden = !open;
+      el.classList.toggle("is-open", open);
+      menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+      segment.hidden = !active;
+      if (active) {
+        segIcon.textContent = "";
+        segIcon.appendChild(_pillIcon(active.icon));
+        segLabel.textContent = active.label;
+        segLabel.title = active.label;
+        segClose.setAttribute("aria-label", "退出" + active.label);
+      }
+      items.forEach(function (item) {
+        var isActive = !!active && active.id === item.id;
+        itemBtns[item.id].classList.toggle("is-active", isActive);
+        if (isActive) itemBtns[item.id].setAttribute("aria-current", "page");
+        else itemBtns[item.id].removeAttribute("aria-current");
+      });
+    }
+    function focusItem(idx) {
+      var list = items.map(function (item) { return itemBtns[item.id]; });
+      if (!list.length) return;
+      var target = list[((idx % list.length) + list.length) % list.length];
+      if (target && target.focus) target.focus();
+    }
+    function openPanel(focusFirst) {
+      open = true;
+      render();
+      if (focusFirst) focusItem(0);
+    }
+    function closePanel(refocus) {
+      if (!open) { render(); return; }
+      open = false;
+      render();
+      if (refocus && menuBtn.focus) menuBtn.focus();
+    }
+    function select(id, focusSeg) {
+      var found = null;
+      items.forEach(function (item) { if (item.id === id) found = item; });
+      if (!found) return;
+      active = found;
+      open = false;
+      render();
+      live.textContent = "已打开" + found.label;
+      if (typeof opts.onSelect === "function") opts.onSelect(found.id);
+      if (focusSeg && segClose.focus) segClose.focus();
+    }
+    function clear(refocus) {
+      if (!active) return;
+      live.textContent = "已退出" + active.label;
+      active = null;
+      render();
+      if (typeof opts.onSelect === "function") opts.onSelect(null);
+      if (refocus && menuBtn.focus) menuBtn.focus();
+    }
+    function onKeydown(ev) {
+      if (ev.key === "Escape" || ev.key === "Esc") {
+        if (open) { ev.preventDefault(); closePanel(true); }
+        else if (active) { ev.preventDefault(); clear(true); }
+        return;
+      }
+      if (open && panel.contains && panel.contains(ev.target)) {
+        var list = items.map(function (item) { return itemBtns[item.id]; });
+        var idx = list.indexOf(ev.target);
+        if (ev.key === "ArrowDown") { ev.preventDefault(); focusItem(idx + 1); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); focusItem(idx - 1); }
+        else if (ev.key === "Home") { ev.preventDefault(); focusItem(0); }
+        else if (ev.key === "End") { ev.preventDefault(); focusItem(list.length - 1); }
+        else if (ev.key === "Tab") { closePanel(false); }
+        return;
+      }
+      if (ev.target === menuBtn && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
+        ev.preventDefault();
+        open = true;
+        render();
+        focusItem(ev.key === "ArrowDown" ? 0 : items.length - 1);
+      }
+    }
+    function onFocusOut(ev) {
+      if (!open) return;
+      if (ev && ev.relatedTarget && el.contains && el.contains(ev.relatedTarget)) return;
+      closePanel(false);
+    }
+    function onDocPointerDown(ev) {
+      if (!open) return;
+      if (ev && ev.target && el.contains && el.contains(ev.target)) return;
+      closePanel(false);
+    }
+    function onDocKeydown(ev) {
+      if (!open) return;
+      if (ev.key !== "Escape" && ev.key !== "Esc") return;
+      if (ev.target && el.contains && el.contains(ev.target)) return;
+      ev.preventDefault();
+      closePanel(false); /* focus stays wherever the user already is */
+    }
+    el.addEventListener("keydown", onKeydown);
+    el.addEventListener("focusout", onFocusOut);
+    document.addEventListener("pointerdown", onDocPointerDown);
+    document.addEventListener("keydown", onDocKeydown);
+    render();
+
+    var api = {
+      open: function () { openPanel(false); },
+      close: function () { closePanel(false); },
+      select: function (id) { select(id, false); },
+      clear: function () { clear(false); },
+      get isOpen() { return open; },
+      get activeId() { return active ? active.id : null; },
+      get pressedId() { return pressedId; },
+      destroy: function () {
+        el.removeEventListener("keydown", onKeydown);
+        el.removeEventListener("focusout", onFocusOut);
+        document.removeEventListener("pointerdown", onDocPointerDown);
+        document.removeEventListener("keydown", onDocKeydown);
+        items.forEach(function (item) {
+          itemBtns[item.id].removeEventListener("click", itemHandlers[item.id]);
+        });
+        Object.keys(pillBtns).forEach(function (k) {
+          pillBtns[k].removeEventListener("click", pillHandlers[k]);
+        });
+        segClose.removeEventListener("click", onSegClose);
+        menuBtn.removeEventListener("click", onMenuClick);
+        _pillNavs.delete(el);
+      }
+    };
+    _pillNavs.set(el, api);
+    return api;
+  }
+
+  function getPillNav(el) {
+    return el ? (_pillNavs.get(el) || null) : null;
+  }
+
+  /* 48. Liquid Filters (structure after @wtfdivyansh, original
+     rebuild): selected filter chips merge gooey-liquid into one
+     blob with the Filters pill, result count updates live,
+     deselecting splits a chip back out. Goo is an SVG filter on a
+     background shape layer only (text stays crisp); without filter
+     support the shapes degrade to plain rounded rects. Reduced
+     motion: chips settle in place, no liquid morph. Demo data. */
+  var _liquidFilters = new WeakMap();
+
+  function initLiquidFilters(el, opts) {
+    if (!el) return null;
+    if (_liquidFilters.has(el)) return _liquidFilters.get(el);
+    opts = opts || {};
+    /* Dedupe/blank filter ids are skipped (a duplicate would overwrite
+       the first chip's button/state); factor/total must be finite. */
+    var seenFilterIds = {};
+    var filters = (Array.isArray(opts.filters) ? opts.filters : [
+      { id: "wifi", label: "Wifi", factor: 0.82 },
+      { id: "pool", label: "Pool", factor: 0.78 },
+      { id: "pets", label: "Pets", factor: 0.86 },
+      { id: "kitchen", label: "Kitchen", factor: 0.75 },
+      { id: "parking", label: "Parking", factor: 0.7 },
+      { id: "gym", label: "Gym", factor: 0.8 }
+    ]).reduce(function (acc, f) {
+      if (!f || typeof f !== "object") return acc;
+      var id = typeof f.id === "string" ? f.id.trim() : "";
+      if (!id || seenFilterIds[id]) return acc;
+      seenFilterIds[id] = true;
+      var factor = finiteNum(f.factor, 0.85);
+      if (factor <= 0) factor = 0.85;
+      acc.push({
+        id: id,
+        label: textOr(f.label, id),
+        factor: clamp(factor, 0.01, 1)
+      });
+      return acc;
+    }, []).slice(0, 10);
+    if (!filters.length) {
+      filters = [{ id: "wifi", label: "Wifi", factor: 0.82 }];
+    }
+    var total = finiteNum(opts.total, 128);
+    if (total <= 0) total = 128;
+    total = Math.min(Math.round(total), 1000000000);
+    var unit = textOr(opts.unit, null) || "处住宿";
+    var selected = {};
+    var uid = nextUid("dv-goo");
+
+    el.classList.add("dv-liquid");
+    el.textContent = "";
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "dv-liquid-defs");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("width", "0");
+    svg.setAttribute("height", "0");
+    var defs = document.createElementNS(NS, "defs");
+    var filter = document.createElementNS(NS, "filter");
+    filter.setAttribute("id", uid);
+    var blur = document.createElementNS(NS, "feGaussianBlur");
+    blur.setAttribute("in", "SourceGraphic");
+    blur.setAttribute("stdDeviation", "6");
+    blur.setAttribute("result", "blur");
+    var matrix = document.createElementNS(NS, "feColorMatrix");
+    matrix.setAttribute("in", "blur");
+    matrix.setAttribute("mode", "matrix");
+    matrix.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10");
+    filter.appendChild(blur);
+    filter.appendChild(matrix);
+    defs.appendChild(filter);
+    svg.appendChild(defs);
+    el.appendChild(svg);
+
+    var row = document.createElement("div");
+    row.className = "dv-liquid-row";
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", textOr(opts.label, null) || "筛选条件");
+    var goo = document.createElement("div");
+    goo.className = "dv-liquid-goo";
+    goo.setAttribute("aria-hidden", "true");
+    /* Explicit SVG-filter support check; unsupported engines get plain
+       rounded shapes instead of a broken url() reference. */
+    var gooSupported = false;
+    try {
+      gooSupported = typeof SVGFilterElement !== "undefined" &&
+        typeof SVGFEGaussianBlurElement !== "undefined" &&
+        typeof CSS !== "undefined" && !!CSS.supports &&
+        CSS.supports("filter", "url(#" + uid + ")");
+    } catch (_) { gooSupported = false; }
+    if (gooSupported) goo.style.filter = "url(#" + uid + ")";
+    else goo.classList.add("is-plain");
+    row.appendChild(goo);
+    var head = document.createElement("span");
+    head.className = "dv-liquid-head";
+    head.textContent = textOr(opts.headLabel, null) || "Filters";
+    row.appendChild(head);
+    var chipBtns = {};
+    var chipHandlers = {};
+    filters.forEach(function (f) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-liquid-chip";
+      b.setAttribute("aria-pressed", "false");
+      b.textContent = f.label;
+      chipHandlers[f.id] = function () { toggle(f.id); };
+      b.addEventListener("click", chipHandlers[f.id]);
+      row.appendChild(b);
+      chipBtns[f.id] = b;
+    });
+    el.appendChild(row);
+    var count = document.createElement("p");
+    count.className = "dv-liquid-count";
+    count.setAttribute("aria-live", "polite");
+    el.appendChild(count);
+
+    function currentCount() {
+      var n = total;
+      filters.forEach(function (f) {
+        if (selected[f.id]) n *= f.factor; /* validated finite at init */
+      });
+      return Math.max(1, Math.round(n));
+    }
+    function syncShapes() {
+      goo.textContent = "";
+      var targets = [head];
+      filters.forEach(function (f) {
+        if (selected[f.id]) targets.push(chipBtns[f.id]);
+      });
+      targets.forEach(function (t) {
+        var s = document.createElement("span");
+        s.className = "dv-liquid-shape";
+        s.style.left = (t.offsetLeft || 0) + "px";
+        s.style.top = (t.offsetTop || 0) + "px";
+        s.style.width = (t.offsetWidth || 0) + "px";
+        s.style.height = (t.offsetHeight || 0) + "px";
+        goo.appendChild(s);
+      });
+    }
+    var pendingRafs = [];
+    function laterRaf(fn) {
+      if (typeof requestAnimationFrame !== "function") { fn(); return; }
+      var id = requestAnimationFrame(function () {
+        pendingRafs = pendingRafs.filter(function (x) { return x !== id; });
+        fn();
+      });
+      pendingRafs.push(id);
+    }
+    function cancelPendingRafs() {
+      pendingRafs.forEach(function (id) { cancelAnimationFrame(id); });
+      pendingRafs = [];
+    }
+    function render(animateFrom) {
+      filters.forEach(function (f) {
+        var on = !!selected[f.id];
+        chipBtns[f.id].setAttribute("aria-pressed", on ? "true" : "false");
+        chipBtns[f.id].classList.toggle("is-on", on);
+      });
+      var n = currentCount();
+      var picked = filters.filter(function (f) { return selected[f.id]; })
+        .map(function (f) { return f.label; });
+      count.textContent = n + " " + unit + "（演示数据）" +
+        (picked.length ? " · 已选 " + picked.join("、") : " · 未筛选");
+      if (animateFrom && !isMotionMuted()) {
+        filters.forEach(function (f) {
+          var b = chipBtns[f.id];
+          var from = animateFrom[f.id];
+          if (!from) return;
+          var dx = from.x - (b.offsetLeft || 0);
+          var dy = from.y - (b.offsetTop || 0);
+          if (!dx && !dy) return;
+          b.style.transition = "none";
+          b.style.transform = "translate(" + dx + "px," + dy + "px)";
+          laterRaf(function () {
+            b.style.transition = "";
+            b.style.transform = "";
+          });
+        });
+      }
+      syncShapes();
+      laterRaf(syncShapes);
+    }
+    function snapshot() {
+      var pos = {};
+      filters.forEach(function (f) {
+        pos[f.id] = { x: chipBtns[f.id].offsetLeft || 0, y: chipBtns[f.id].offsetTop || 0 };
+      });
+      return pos;
+    }
+    function toggle(id) {
+      if (!chipBtns[id]) return;
+      var from = snapshot();
+      selected[id] = !selected[id];
+      render(from);
+      if (typeof opts.onChange === "function") opts.onChange(api.selectedIds(), currentCount());
+    }
+    function clear() {
+      var from = snapshot();
+      selected = {};
+      render(from);
+      if (typeof opts.onChange === "function") opts.onChange([], currentCount());
+    }
+    var ro = null;
+    if (typeof ResizeObserver === "function") {
+      ro = new ResizeObserver(function () { syncShapes(); });
+      ro.observe(row);
+    }
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      cancelPendingRafs();
+      filters.forEach(function (f) {
+        chipBtns[f.id].style.transition = "";
+        chipBtns[f.id].style.transform = "";
+      });
+      syncShapes();
+    });
+    render(null);
+
+    var api = {
+      toggle: toggle,
+      clear: clear,
+      selectedIds: function () {
+        return filters.filter(function (f) { return selected[f.id]; })
+          .map(function (f) { return f.id; });
+      },
+      get count() { return currentCount(); },
+      get filterId() { return uid; },
+      destroy: function () {
+        cancelPendingRafs();
+        if (ro) { ro.disconnect(); ro = null; }
+        filters.forEach(function (f) {
+          chipBtns[f.id].removeEventListener("click", chipHandlers[f.id]);
+        });
+        unwatchMotion();
+        _liquidFilters.delete(el);
+      }
+    };
+    _liquidFilters.set(el, api);
+    return api;
+  }
+
+  function getLiquidFilters(el) {
+    return el ? (_liquidFilters.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -5702,6 +7639,27 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-task-card]")).forEach(function (el) {
       initTaskCard(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-text-size]")).forEach(function (el) {
+      initTextSizePreview(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-particle-chart]")).forEach(function (el) {
+      initParticleChart(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-feature-showcase]")).forEach(function (el) {
+      initFeatureShowcase(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-swipe-confirm]")).forEach(function (el) {
+      initSwipeConfirm(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-daynight]")).forEach(function (el) {
+      initDayNightScene(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-pillnav]")).forEach(function (el) {
+      initPillNav(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-liquid-filters]")).forEach(function (el) {
+      initLiquidFilters(el);
     });
   }
 
@@ -5759,6 +7717,20 @@
     getDataGauge: getDataGauge,
     initTaskCard: initTaskCard,
     getTaskCard: getTaskCard,
+    initTextSizePreview: initTextSizePreview,
+    getTextSizePreview: getTextSizePreview,
+    initParticleChart: initParticleChart,
+    getParticleChart: getParticleChart,
+    initFeatureShowcase: initFeatureShowcase,
+    getFeatureShowcase: getFeatureShowcase,
+    initSwipeConfirm: initSwipeConfirm,
+    getSwipeConfirm: getSwipeConfirm,
+    initDayNightScene: initDayNightScene,
+    getDayNightScene: getDayNightScene,
+    initPillNav: initPillNav,
+    getPillNav: getPillNav,
+    initLiquidFilters: initLiquidFilters,
+    getLiquidFilters: getLiquidFilters,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

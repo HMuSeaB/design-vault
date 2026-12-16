@@ -89,3 +89,76 @@ token（`--fundo` 与 `--k-fundo` 并存、数值近而不等）不要学，与�
 颜色换 vault `--dv-*` token（gouache 明版空色、暗版珊瑚 `#FEA182`）。
 整套样式未收：2.3 万行业务屏 CSS 与 vault 仪表盘类重叠，真有仪表盘
 项目要用时再装 skill 或抄 CSS，MIT 不拦。
+
+## Liquid-Glass-Design-Spec (token single-source engineering reference, collected 2026-12-16)
+
+- [github.com/Duoasa/Liquid-Glass-Design-Spec](https://github.com/Duoasa/Liquid-Glass-Design-Spec)
+  — FREE / MIT (Copyright (c) 2026 Duoasa). The design spec Duoasa
+  extracted from QuotaView's production UI (same author as the task
+  card, control 41) and open-sourced: a macOS 26+ native Liquid Glass
+  specification written for designers, engineers, and AI coding agents.
+  Read-only structure check 2026-12-16; no code cloned or run, skill
+  not installed.
+
+定位：只当 token 单一真源的工程参照，审美不学。玻璃长相、macOS
+原生路径（SwiftUI `.glassEffect` + AppKit）与 vault 的 web 栈无关；
+值得抄的是它的文件组织，正对 design-vault 收口剩下那条债——主题
+数据五份收敛一份真源。
+
+结构（四层，各管一件事）：
+
+1. `tokens.json` — 机器可读真源（W3C design-tokens 格式 `$schema`）。
+   顶层键：`color`、`auroraPresets`、`typography`（family + scale）、
+   `radius`（curve + xs…4xl + full）、`size`（controlHeight / icon /
+   window）、`space`、`glass`、`motion`（hover / press / disclosure /
+   stageTransition / numericSpring 等）。颜色、字阶、圆角、控件高、
+   间距、动效全在一份里，没有第二份数值表。
+2. `tokens.md` — 人读手册：同一批值的定义、同心圆角规则、多语言溢出
+   规则。手册解释真源，不另立数值。
+3. `liquid-glass.md` / `components.md` / `surfaces.md` — 规则层：
+   光学层与四档降级（原生玻璃 / material / 减透明实色 / 增对比强边）、
+   可复用组件、表面组装。规则引用 token，不复述数值。
+4. `AGENTS.md` + `skills/liquid-glass-design-spec/SKILL.md` — agent
+   入口：规定阅读顺序（tokens.json 先行），并明文禁止自创圆角、控件
+   高与语义色——「Use only converged tokens from tokens.json」。
+
+可迁移到 vault 收口的三条：
+
+- **一份 JSON 真源 + 人读手册分工**：数值只活在 `tokens.json`，
+  `tokens.md` 只写定义与规则；vault 现状是主题数据散在五份文件里
+  各写一份数值，正是它收敛掉的形态。
+- **AGENTS.md 当审查清单**：入口文件不讲审美，只列阅读顺序与禁令
+  （不许自创值、玻璃不叠玻璃、四档降级必做），agent 开工前先读；
+  vault 的 SKILL.md 路由表可以照此加一节硬禁令。
+- **同心圆角公式写进规格**：`R_inner = max(0, R_outer − inset)`，
+  一条公式替代逐组件记圆角——规则收敛与数值收敛是同一件事。
+
+不学：Liquid Glass 审美与 macOS 原生实现路径、aurora 预设色、
+`glass` 段的岛形参数；vault 的 gouache 体系与 `--dv-*` token 不受
+影响。MIT：引用结构与组织方式无须授权；若将来复制其 token 数值或
+文本进仓库，须保留版权声明与许可文本。
+
+## Palak portfolio (day/night scene switch, collected 2026-12-16)
+
+- [palakonweb.in](https://palakonweb.in) by @Palakonweb
+  (https://x.com/Palakonweb/status/2132815362798629076, 2026-12-15).
+  Read-only look at the post video; site code not cloned or run, no
+  assets copied.
+
+结构要点：签名全压在一张会变天的图上，其余克制。
+
+- 首屏只有一张宽幅场景图：花田、列车、蓝天白云。明暗切换换的不是
+  配色，是场景本身——同一构图切到月夜版：月亮升起、列车亮窗、花田
+  沉进紫色。构图不变、光线全变，这是它比普通 dark mode 高一档的
+  地方。
+- 图下方只有一行自我介绍 + 联系方式，排版安静到近乎没有设计；
+  Experience / Projects / Case studies 全是克制的列表与卡片，
+  视觉预算几乎全给了首图。
+- 悬浮 dock 导航（home / 文件夹 / 作品 / 设计 / 明暗开关）常驻
+  顶部居中，滚动时不消失；明暗开关就在 dock 里，和场景切换是同一
+  个动作。
+
+可迁移：作品集/个人站的签名时刻可以只做一处——一张会随明暗变天
+的场景图，其余页面退到纯排版。vault 已收控件 46 昼夜场景切换
+（CSS/SVG 程序化山峦水面纸船，原创场景不复制他的图；与站内
+data-theme / data-motion 开关相互独立，宿主可经 onToggle 联动）。
