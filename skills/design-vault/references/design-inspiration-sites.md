@@ -137,3 +137,28 @@ token（`--fundo` 与 `--k-fundo` 并存、数值近而不等）不要学，与�
 `glass` 段的岛形参数；vault 的 gouache 体系与 `--dv-*` token 不受
 影响。MIT：引用结构与组织方式无须授权；若将来复制其 token 数值或
 文本进仓库，须保留版权声明与许可文本。
+
+## Palak portfolio (day/night scene switch, collected 2026-12-16)
+
+- [palakonweb.in](https://palakonweb.in) by @Palakonweb
+  (https://x.com/Palakonweb/status/2132815362798629076, 2026-12-15).
+  Read-only look at the post video; site code not cloned or run, no
+  assets copied.
+
+结构要点：签名全压在一张会变天的图上，其余克制。
+
+- 首屏只有一张宽幅场景图：花田、列车、蓝天白云。明暗切换换的不是
+  配色，是场景本身——同一构图切到月夜版：月亮升起、列车亮窗、花田
+  沉进紫色。构图不变、光线全变，这是它比普通 dark mode 高一档的
+  地方。
+- 图下方只有一行自我介绍 + 联系方式，排版安静到近乎没有设计；
+  Experience / Projects / Case studies 全是克制的列表与卡片，
+  视觉预算几乎全给了首图。
+- 悬浮 dock 导航（home / 文件夹 / 作品 / 设计 / 明暗开关）常驻
+  顶部居中，滚动时不消失；明暗开关就在 dock 里，和场景切换是同一
+  个动作。
+
+可迁移：作品集/个人站的签名时刻可以只做一处——一张会随明暗变天
+的场景图，其余页面退到纯排版。vault 已收控件 46 昼夜场景切换
+（CSS/SVG 程序化山峦水面纸船，原创场景不复制他的图；与站内
+data-theme / data-motion 开关相互独立，宿主可经 onToggle 联动）。

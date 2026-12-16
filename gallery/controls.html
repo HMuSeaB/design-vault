@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI Micro-Controls - Design Vault 生产控件库</title>
-<meta name="description" content="44 件连续弹簧物理驱动的生产级即插即用微交互控件 + 11 套双明暗主题色板 + 真实组合应用工作台。">
+<meta name="description" content="46 件连续弹簧物理驱动的生产级即插即用微交互控件 + 11 套双明暗主题色板 + 真实组合应用工作台。">
 <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -502,7 +502,7 @@ body {
         </svg>
         <span>返回画廊</span>
       </a>
-      <h1 class="page-title">Design Vault UI Kit (44 件 · 11 大设计系统)</h1>
+      <h1 class="page-title">Design Vault UI Kit (46 件 · 11 大设计系统)</h1>
     </div>
 
     <div class="toolbar-controls">
@@ -828,7 +828,7 @@ body {
                 <span>弹簧手感档位如何生效？</span>
                 <span class="dv-pm-btn" data-mode="minus" style="width:24px;height:24px;border-radius:6px;"><span class="dv-pm-icon"><span class="dv-pm-bar"></span><span class="dv-pm-bar"></span></span></span>
               </button>
-              <div class="dv-acc-body"><div class="dv-acc-body-inner"><div class="dv-acc-content">调用 <code>DVMicroControls.setFeel("crisp" | "bouncy" | "heavy")</code>，全站所有 44 件控件的物理刚度与阻尼实时响应。</div></div></div>
+              <div class="dv-acc-body"><div class="dv-acc-body-inner"><div class="dv-acc-content">调用 <code>DVMicroControls.setFeel("crisp" | "bouncy" | "heavy")</code>，全站所有 46 件控件的物理刚度与阻尼实时响应。</div></div></div>
             </div>
           </div>
         </div>
@@ -1200,8 +1200,8 @@ body {
 
 
     <div class="section-label" style="margin-top: 28px;">
-      <h2 class="section-heading">阅读、分布与展示（Text Size · Particle Chart · Feature Showcase · 42–44）</h2>
-      <span class="section-sub">42 结构借 @PostiauxCharles 的字号预览、43 结构借 @UXzadriel 的粒子分布图、44 结构借 @shlok776 的 Feature 展示，代码均原创重建。开顶栏「动效: 静音」时 42 直接落定、43 静态呈现完整分布、44 场景静态完整且不轮播。</span>
+      <h2 class="section-heading">阅读、分布、展示与确认（42–46）</h2>
+      <span class="section-sub">42 字号预览（@PostiauxCharles）、43 粒子分布图（@UXzadriel）、44 Feature 展示（@shlok776）、45 滑动确认三变体（@RaotoleAditya）、46 昼夜场景切换（@Palakonweb），结构借鉴、代码均原创重建。开顶栏「动效: 静音」时 42 直接落定、43 静态完整分布、44 场景静态不轮播、45 无碎屑直接落终态、46 昼夜直接切换无过渡。</span>
     </div>
 
     <section class="bento-grid" aria-label="字号预览与粒子分布图控件实测区">
@@ -1240,6 +1240,32 @@ body {
         <p class="card-desc">左侧手风琴五项，右侧渐变舞台随选中项换色相并演对应小场景：打字生成、高亮接受、聊天气泡、签名书写、健康环。舞台色盘呼应本次收进 references 的胶片渐变（California Haze / Hong Kong 1962 / Seoul Afterglow / Nordic Winter / Arrakis Gold）。自动轮播，悬停与聚焦时暂停；减动效时场景静态完整呈现、无打字与书写动画、不轮播。文案与场景均为通用原创。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div id="demoFeatureShowcase" data-dv-feature-showcase></div>
+        </div>
+      </article>
+
+      <!-- 45. Swipe Confirm x3 (structure after @RaotoleAditya, original rebuild) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">45. 滑动确认三变体</h2>
+          <span class="sys-tag">Swipe Confirm</span>
+        </div>
+        <p class="card-desc">三种材质隐喻：拉链拉开露出 CONFIRMED 布面、金币滑入投币口 Paying→Paid、橡皮擦擦过文字带碎屑消失→Deleted。拖过 75% 触发、未达回弹；键盘聚焦后方向键推进、回车完成，aria 播报状态。减动效时无碎屑、直接落终态。完成后可重置。</p>
+        <div class="stage-box" style="flex-direction: column; align-items: stretch; gap: 12px;">
+          <div data-dv-swipe-confirm data-variant="zipper"></div>
+          <div data-dv-swipe-confirm data-variant="coin"></div>
+          <div data-dv-swipe-confirm data-variant="eraser"></div>
+        </div>
+      </article>
+
+      <!-- 46. Day/Night Scene (structure after @Palakonweb, original rebuild) -->
+      <article class="control-card">
+        <div class="card-head">
+          <h2 class="card-title">46. 昼夜场景切换</h2>
+          <span class="sys-tag">Day/Night Scene</span>
+        </div>
+        <p class="card-desc">明暗切换换场景不换配色：同一构图（山峦、水面、纸船，呼应暮色纸船）白天/夜晚两版交叉溶解，夜里月亮、星星与亮窗出现。CSS/SVG 程序化原创场景；与站内明暗/动效开关相互独立，宿主可经 onToggle 联动主题。减动效时直接切换无过渡，开关键盘可达、aria-pressed 标状态。</p>
+        <div class="stage-box" style="flex-direction: column; align-items: stretch;">
+          <div data-dv-daynight></div>
         </div>
       </article>
     </section>
@@ -1764,7 +1790,7 @@ body {
 
   <section class="import-box">
     <div class="import-head">
-      <h2 class="import-title">整包零构建接入 (两行引入全部 44 件控件 + 11 套设计系统)</h2>
+      <h2 class="import-title">整包零构建接入 (两行引入全部 46 件控件 + 11 套设计系统)</h2>
       <button type="button" class="dv-copy-btn" id="btnCopyBundleImport" data-copied-label="已复制引入标签">
         <span class="dv-copy-glyphs" aria-hidden="true">
           <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>

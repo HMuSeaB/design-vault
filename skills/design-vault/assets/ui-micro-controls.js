@@ -6412,6 +6412,344 @@
     return el ? (_featureShowcases.get(el) || null) : null;
   }
 
+  /* --------------------------------------------------------------------------
+     45. Swipe Confirm, three material metaphors (structure after
+     @RaotoleAditya, original rebuild): zipper reveals CONFIRMED fabric,
+     coin slides into the slot (Paying -> Paid), eraser wipes the label
+     away with crumbs (-> Deleted). Drag past 75% to commit; release early
+     springs back. Keyboard: slider role, arrows step, Enter/Space commits.
+     Reduced motion: no crumbs, final state settles directly. No audio.
+     -------------------------------------------------------------------------- */
+  var _swipeConfirms = new WeakMap();
+  var SWIPE_VARIANTS = {
+    zipper: { label: "Swipe to confirm", done: "CONFIRMED", thumb: "⇥", aria: "滑动确认（拉链）" },
+    coin:   { label: "Swipe to pay ¥4.50", done: "Paid", mid: "Paying…", thumb: "¥", aria: "滑动付款（投币）" },
+    eraser: { label: "Swipe to delete", done: "Deleted", thumb: "oops", aria: "滑动删除（橡皮擦）" }
+  };
+
+  function initSwipeConfirm(el, opts) {
+    if (!el) return null;
+    if (_swipeConfirms.has(el)) return _swipeConfirms.get(el);
+    opts = opts || {};
+    var variant = SWIPE_VARIANTS[opts.variant || el.getAttribute("data-variant")]
+      ? (opts.variant || el.getAttribute("data-variant")) : "zipper";
+    var conf = SWIPE_VARIANTS[variant];
+    var label = opts.label || el.getAttribute("data-label") || conf.label;
+    var doneLabel = opts.doneLabel || el.getAttribute("data-done-label") || conf.done;
+    var progress = 0;
+    var state = "idle"; /* idle | dragging | done */
+    var dragStartX = 0;
+    var dragStartP = 0;
+
+    el.classList.add("dv-swipe");
+    el.classList.add("dv-swipe--" + variant);
+    el.textContent = "";
+    el.tabIndex = 0;
+    el.setAttribute("role", "slider");
+    el.setAttribute("aria-label", conf.aria + "：" + label);
+    el.setAttribute("aria-valuemin", "0");
+    el.setAttribute("aria-valuemax", "100");
+    el.setAttribute("aria-valuenow", "0");
+    el.setAttribute("aria-valuetext", "未确认");
+
+    var baseLabel = document.createElement("span");
+    baseLabel.className = "dv-swipe-label";
+    baseLabel.textContent = label;
+    el.appendChild(baseLabel);
+
+    var reveal = null;
+    if (variant === "zipper") {
+      reveal = document.createElement("div");
+      reveal.className = "dv-swipe-reveal";
+      var rl = document.createElement("span");
+      rl.className = "dv-swipe-label";
+      rl.textContent = doneLabel;
+      reveal.appendChild(rl);
+      el.appendChild(reveal);
+    }
+    if (variant === "coin") {
+      var slot = document.createElement("span");
+      slot.className = "dv-swipe-slot";
+      slot.setAttribute("aria-hidden", "true");
+      el.appendChild(slot);
+    }
+    var crumbs = [];
+    if (variant === "eraser") {
+      for (var i = 0; i < 26; i++) {
+        var c = document.createElement("span");
+        c.className = "dv-swipe-crumb";
+        c.style.left = (4 + (i * 37) % 88) + "%";
+        c.style.top = (18 + (i * 53) % 64) + "%";
+        el.appendChild(c);
+        crumbs.push(c);
+      }
+    }
+    var thumb = document.createElement("span");
+    thumb.className = "dv-swipe-thumb";
+    thumb.textContent = conf.thumb;
+    thumb.setAttribute("aria-hidden", "true");
+    el.appendChild(thumb);
+
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "dv-swipe-reset";
+    resetBtn.textContent = "重置";
+    resetBtn.hidden = true;
+    resetBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      reset();
+    });
+    el.appendChild(resetBtn);
+
+    var live = document.createElement("span");
+    live.className = "dv-swipe-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(live);
+
+    function trackWidth() {
+      return Math.max(120, el.clientWidth || 320);
+    }
+    function render() {
+      var w = trackWidth();
+      var thumbW = thumb.offsetWidth || 42;
+      var x = 6 + progress * Math.max(0, w - thumbW - 16);
+      thumb.style.left = x + "px";
+      if (reveal) reveal.style.width = (progress * 100) + "%";
+      if (variant === "eraser" && state !== "done") {
+        baseLabel.style.clipPath =
+          "inset(0 0 0 " + (progress * 100) + "%)";
+        var showCrumbs = !isMotionMuted();
+        crumbs.forEach(function (c, idx) {
+          var at = (idx * 37 % 88) / 100;
+          c.style.opacity = (showCrumbs && progress > 0.05 && at < progress) ? "0.7" : "0";
+        });
+      }
+      el.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+    }
+
+    function complete() {
+      state = "done";
+      progress = 1;
+      el.classList.add("is-done");
+      el.classList.remove("is-returning");
+      if (variant === "coin" && conf.mid && !isMotionMuted()) {
+        baseLabel.textContent = conf.mid;
+        render();
+        setTimeout(function () {
+          if (state === "done") baseLabel.textContent = doneLabel;
+        }, 650);
+      } else {
+        baseLabel.textContent = doneLabel;
+      }
+      if (variant === "eraser") {
+        baseLabel.style.clipPath = "";
+        crumbs.forEach(function (c) { c.style.opacity = "0"; });
+      }
+      resetBtn.hidden = false;
+      el.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+      live.textContent = doneLabel;
+      render();
+      if (typeof opts.onComplete === "function") opts.onComplete(variant);
+    }
+
+    function springBack() {
+      state = "idle";
+      progress = 0;
+      el.classList.add("is-returning");
+      render();
+      setTimeout(function () { el.classList.remove("is-returning"); }, 450);
+    }
+
+    function reset() {
+      state = "idle";
+      progress = 0;
+      el.classList.remove("is-done");
+      baseLabel.textContent = label;
+      baseLabel.style.clipPath = "";
+      resetBtn.hidden = true;
+      el.setAttribute("aria-valuetext", "未确认");
+      live.textContent = "";
+      render();
+    }
+
+    el.addEventListener("pointerdown", function (e) {
+      if (state === "done") return;
+      state = "dragging";
+      dragStartX = e.clientX;
+      dragStartP = progress;
+      el.classList.remove("is-returning");
+      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (state !== "dragging") return;
+      var w = trackWidth();
+      progress = clamp(dragStartP + (e.clientX - dragStartX) / Math.max(60, w - 60), 0, 1);
+      render();
+    });
+    function endDrag() {
+      if (state !== "dragging") return;
+      if (progress >= 0.75) complete();
+      else springBack();
+    }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+
+    el.addEventListener("keydown", function (e) {
+      if (state === "done") return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        complete();
+      } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault();
+        progress = clamp(progress + 0.25, 0, 1);
+        if (progress >= 0.75) complete(); else render();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault();
+        progress = clamp(progress - 0.25, 0, 1);
+        render();
+      }
+    });
+
+    render();
+    var api = {
+      reset: reset,
+      complete: complete,
+      get state() { return state; },
+      get progress() { return progress; },
+      destroy: function () { _swipeConfirms.delete(el); }
+    };
+    _swipeConfirms.set(el, api);
+    return api;
+  }
+
+  function getSwipeConfirm(el) {
+    return el ? (_swipeConfirms.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     46. Day/Night Scene Toggle (structure after @Palakonweb portfolio,
+     original procedural SVG scene: mountains, water, paper boat).
+     Switching changes the scene, not just the palette — same composition,
+     day and night cross-dissolve. Independent of the site data-theme and
+     data-motion switches (host may wire onToggle to its own theme);
+     reduced motion swaps instantly. Keyboard: native toggle button.
+     -------------------------------------------------------------------------- */
+  var _dayNightScenes = new WeakMap();
+
+  function initDayNightScene(el, opts) {
+    if (!el) return null;
+    if (_dayNightScenes.has(el)) return _dayNightScenes.get(el);
+    opts = opts || {};
+    var scene = (opts.scene || el.getAttribute("data-scene")) === "night" ? "night" : "day";
+    var NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs) {
+      var n = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      return n;
+    }
+
+    el.classList.add("dv-daynight");
+    el.textContent = "";
+    var stage = document.createElement("div");
+    stage.className = "dv-daynight-stage";
+    stage.setAttribute("role", "img");
+    var svg = svgEl("svg", { viewBox: "0 0 640 360", "aria-hidden": "true" });
+    var defs = svgEl("defs", {});
+    function gradient(id, stops) {
+      var g = svgEl("linearGradient", { id: id, x1: "0", y1: "0", x2: "0", y2: "1" });
+      stops.forEach(function (s) {
+        g.appendChild(svgEl("stop", { offset: s[0], "stop-color": s[1] }));
+      });
+      return g;
+    }
+    var uid = "dn" + Math.floor(Math.random() * 1e9);
+    defs.appendChild(gradient(uid + "-day", [["0", "#BFE3F2"], ["0.6", "#EAF6FB"], ["1", "#FCE3C4"]]));
+    defs.appendChild(gradient(uid + "-night", [["0", "#0B1116"], ["0.55", "#1B2A44"], ["1", "#3A4A6B"]]));
+    svg.appendChild(defs);
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-day)" }));
+    var skyNight = svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
+    svg.appendChild(skyNight);
+    var stars = svgEl("g", { "class": "dn-stars", fill: "#F4F1DE" });
+    for (var i = 0; i < 42; i++) {
+      stars.appendChild(svgEl("circle", {
+        cx: (i * 149) % 640, cy: (i * 67) % 170 + 12, r: (i % 3) * 0.5 + 0.8
+      }));
+    }
+    svg.appendChild(stars);
+    var sun = svgEl("circle", { cx: 512, cy: 78, r: 30, fill: "#F6C453", "class": "dn-sun" });
+    svg.appendChild(sun);
+    var moon = svgEl("g", { "class": "dn-moon" });
+    moon.appendChild(svgEl("circle", { cx: 512, cy: 72, r: 24, fill: "#F4F1DE" }));
+    moon.appendChild(svgEl("circle", { cx: 522, cy: 64, r: 20, fill: "#141F33" }));
+    svg.appendChild(moon);
+    svg.appendChild(svgEl("path", {
+      d: "M0 252 L120 150 L230 226 L340 132 L470 232 L560 168 L640 238 L640 360 L0 360 Z",
+      "class": "dn-mtn-far"
+    }));
+    svg.appendChild(svgEl("path", {
+      d: "M0 292 L150 208 L290 282 L430 198 L560 280 L640 240 L640 360 L0 360 Z",
+      "class": "dn-mtn-near"
+    }));
+    var lights = svgEl("g", { "class": "dn-lights", fill: "#FFD98A" });
+    [[96, 268], [188, 248], [318, 262], [452, 240], [548, 264], [250, 282], [398, 272]].forEach(function (p) {
+      lights.appendChild(svgEl("rect", { x: p[0], y: p[1], width: 7, height: 9, rx: 1.5 }));
+    });
+    svg.appendChild(lights);
+    svg.appendChild(svgEl("rect", { x: 0, y: 300, width: 640, height: 60, "class": "dn-water" }));
+    var boat = svgEl("g", { "class": "dn-boat" });
+    boat.appendChild(svgEl("path", { d: "M292 322 L348 322 L334 338 L306 338 Z" }));
+    boat.appendChild(svgEl("path", { d: "M320 322 L320 292 L342 322 Z" }));
+    boat.appendChild(svgEl("path", { d: "M320 322 L320 298 L302 322 Z" }));
+    svg.appendChild(boat);
+    stage.appendChild(svg);
+    el.appendChild(stage);
+
+    var bar = document.createElement("div");
+    bar.className = "dv-daynight-bar";
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "dv-btn dv-daynight-toggle";
+    var caption = document.createElement("span");
+    bar.appendChild(toggle);
+    bar.appendChild(caption);
+    el.appendChild(bar);
+
+    function render() {
+      el.setAttribute("data-scene", scene);
+      var night = scene === "night";
+      toggle.setAttribute("aria-pressed", night ? "true" : "false");
+      toggle.textContent = night ? "☀ 切到白天" : "☾ 切到夜晚";
+      caption.textContent = night
+        ? "夜晚：月亮、星星与亮窗，纸船还在水面上。"
+        : "白天：蓝天与太阳，同一座山、同一艘纸船。";
+      stage.setAttribute("aria-label",
+        "昼夜场景演示，当前" + (night ? "夜晚" : "白天") +
+        "：山峦、水面与纸船的同一构图，明暗切换换的是场景。");
+    }
+    function setScene(next) {
+      scene = next === "night" ? "night" : "day";
+      render();
+      if (typeof opts.onToggle === "function") opts.onToggle(scene);
+    }
+    toggle.addEventListener("click", function () {
+      setScene(scene === "night" ? "day" : "night");
+    });
+    render();
+
+    var api = {
+      setScene: setScene,
+      toggle: function () { setScene(scene === "night" ? "day" : "night"); },
+      get scene() { return scene; },
+      destroy: function () { _dayNightScenes.delete(el); }
+    };
+    _dayNightScenes.set(el, api);
+    return api;
+  }
+
+  function getDayNightScene(el) {
+    return el ? (_dayNightScenes.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -6458,6 +6796,12 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-feature-showcase]")).forEach(function (el) {
       initFeatureShowcase(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-swipe-confirm]")).forEach(function (el) {
+      initSwipeConfirm(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-daynight]")).forEach(function (el) {
+      initDayNightScene(el);
     });
   }
 
@@ -6521,6 +6865,10 @@
     getParticleChart: getParticleChart,
     initFeatureShowcase: initFeatureShowcase,
     getFeatureShowcase: getFeatureShowcase,
+    initSwipeConfirm: initSwipeConfirm,
+    getSwipeConfirm: getSwipeConfirm,
+    initDayNightScene: initDayNightScene,
+    getDayNightScene: getDayNightScene,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);

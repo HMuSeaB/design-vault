@@ -4657,3 +4657,225 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 [data-motion="off"] .dv-feature-card.is-enter,
 [data-motion="off"] .dv-feature-card.is-enter .dv-feature-sig path,
 [data-motion="off"] .dv-feature-caret { animation: none; }
+
+/* --------------------------------------------------------------------------
+   45. Swipe Confirm, three material metaphors (structure after
+   @RaotoleAditya, original rebuild): zipper / coin slot / eraser.
+   Drag past threshold to commit, release early to spring back.
+   Reduced motion: no crumbs, no flow, final state settles directly.
+   -------------------------------------------------------------------------- */
+
+.dv-swipe {
+  position: relative;
+  height: 56px;
+  border-radius: var(--dv-radius-pill);
+  overflow: hidden;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.dv-swipe:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+}
+.dv-swipe-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dv-swipe-reveal {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dv-swipe-reveal .dv-swipe-label { width: 420px; max-width: none; }
+.dv-swipe-thumb {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.dv-swipe-thumb:active { cursor: grabbing; }
+.dv-swipe.is-returning .dv-swipe-thumb,
+.dv-swipe.is-returning .dv-swipe-reveal { transition: all 420ms var(--dv-gm-spring); }
+.dv-swipe-reset {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 6px;
+}
+/* zipper */
+.dv-swipe--zipper { background: var(--dv-danger); color: #FFF7ED; }
+.dv-swipe--zipper .dv-swipe-reveal {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.06) 3px 4px),
+    var(--dv-ok);
+  color: #F4F7E8;
+  letter-spacing: 0.14em;
+}
+.dv-swipe--zipper::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.85) 0 5px, transparent 5px 10px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.dv-swipe--zipper .dv-swipe-thumb {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #E8E8EC, #9A9AA4);
+  color: #3A3A42;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+/* coin */
+.dv-swipe--coin {
+  background: color-mix(in srgb, var(--dv-accent) 72%, #101828);
+  color: #F2F5FF;
+}
+.dv-swipe--coin .dv-swipe-thumb {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE9A8, #E3B341 55%, #B8860B);
+  color: #6B4E00;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 3px rgba(107,78,0,0.35), 0 2px 8px rgba(0,0,0,0.3);
+}
+.dv-swipe-slot {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px; height: 34px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.35);
+  pointer-events: none;
+}
+.dv-swipe--coin.is-done .dv-swipe-thumb { opacity: 0; }
+/* eraser */
+.dv-swipe--eraser {
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  border: var(--dv-border-w) solid var(--dv-border);
+}
+.dv-swipe--eraser .dv-swipe-thumb {
+  width: 48px; height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #F2A7BB, #DE7E97);
+  color: #7A2440;
+  font-size: 11px;
+  font-weight: 800;
+  transform: translateY(-50%) rotate(-4deg);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+}
+.dv-swipe-crumb {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--dv-fg-muted);
+  opacity: 0;
+  pointer-events: none;
+}
+.dv-swipe-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   46. Day/Night Scene Toggle (structure after @Palakonweb portfolio,
+   original procedural SVG scene). Theme switch changes the scene, not
+   just the palette: same composition, day and night versions cross-
+   dissolve. Independent of the site theme/motion switches; reduced
+   motion (system or [data-motion="off"]) swaps instantly.
+   -------------------------------------------------------------------------- */
+
+.dv-daynight { max-width: 100%; box-sizing: border-box; color: var(--dv-fg); }
+.dv-daynight-stage {
+  border-radius: 18px;
+  overflow: hidden;
+  border: var(--dv-border-w) solid var(--dv-border);
+  line-height: 0;
+}
+.dv-daynight-stage svg { width: 100%; height: auto; display: block; }
+.dv-daynight .dn-sky-night,
+.dv-daynight .dn-stars,
+.dv-daynight .dn-moon,
+.dv-daynight .dn-lights { opacity: 0; transition: opacity 900ms ease; }
+.dv-daynight .dn-sun { opacity: 1; transition: opacity 900ms ease, transform 900ms ease; }
+.dv-daynight .dn-mtn-far { fill: #9DB8C4; transition: fill 900ms ease; }
+.dv-daynight .dn-mtn-near { fill: #5E7E6B; transition: fill 900ms ease; }
+.dv-daynight .dn-water { fill: #7FB3C8; transition: fill 900ms ease; }
+.dv-daynight .dn-boat { fill: #FFFDF4; transition: fill 900ms ease; }
+.dv-daynight[data-scene="night"] .dn-sky-night,
+.dv-daynight[data-scene="night"] .dn-stars,
+.dv-daynight[data-scene="night"] .dn-moon,
+.dv-daynight[data-scene="night"] .dn-lights { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: translateY(26px); }
+.dv-daynight[data-scene="night"] .dn-mtn-far { fill: #33415E; }
+.dv-daynight[data-scene="night"] .dn-mtn-near { fill: #1E2A38; }
+.dv-daynight[data-scene="night"] .dn-water { fill: #16283E; }
+.dv-daynight[data-scene="night"] .dn-boat { fill: #E8E4D2; }
+.dv-daynight-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--dv-fg-muted);
+}
+.dv-daynight-toggle[aria-pressed="true"] {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-daynight .dn-sky-night, .dv-daynight .dn-stars, .dv-daynight .dn-moon,
+  .dv-daynight .dn-lights, .dv-daynight .dn-sun, .dv-daynight .dn-mtn-far,
+  .dv-daynight .dn-mtn-near, .dv-daynight .dn-water, .dv-daynight .dn-boat {
+    transition: none;
+  }
+  .dv-swipe.is-returning .dv-swipe-thumb,
+  .dv-swipe.is-returning .dv-swipe-reveal { transition: none; }
+}
+[data-motion="off"] .dv-daynight .dn-sky-night,
+[data-motion="off"] .dv-daynight .dn-stars,
+[data-motion="off"] .dv-daynight .dn-moon,
+[data-motion="off"] .dv-daynight .dn-lights,
+[data-motion="off"] .dv-daynight .dn-sun,
+[data-motion="off"] .dv-daynight .dn-mtn-far,
+[data-motion="off"] .dv-daynight .dn-mtn-near,
+[data-motion="off"] .dv-daynight .dn-water,
+[data-motion="off"] .dv-daynight .dn-boat { transition: none; }
+[data-motion="off"] .dv-swipe.is-returning .dv-swipe-thumb,
+[data-motion="off"] .dv-swipe.is-returning .dv-swipe-reveal { transition: none; }
