@@ -5643,6 +5643,775 @@
     return el ? (_taskCards.get(el) || null) : null;
   }
 
+  /* --------------------------------------------------------------------------
+     42. Text Size Preview (structure after @PostiauxCharles, original
+     rebuild). Slider drags a real paragraph through a continuous size morph
+     with reflow; meta row shows target px plus the consequence (estimated
+     pages / lines for a chapter of N chars). Reduced motion: direct settle,
+     no morph, no blur. Caller text enters only via textContent.
+     -------------------------------------------------------------------------- */
+  var _textSizes = new WeakMap();
+
+  function initTextSizePreview(el, opts) {
+    if (!el) return null;
+    if (_textSizes.has(el)) return _textSizes.get(el);
+    opts = opts || {};
+    var min = +(opts.min != null ? opts.min : el.getAttribute("data-min")) || 14;
+    var max = +(opts.max != null ? opts.max : el.getAttribute("data-max")) || 36;
+    var value = +(opts.value != null ? opts.value : el.getAttribute("data-value")) || 18;
+    value = clamp(value, min, max);
+    var chapterChars = +(opts.chapterChars || el.getAttribute("data-chapter-chars")) || 12000;
+    var chapterLabel = opts.chapterLabel || el.getAttribute("data-chapter-label") || "本章";
+    var text = opts.text || el.getAttribute("data-text") ||
+      "盐道在第一个小时里沿着河走，然后爬进栓皮栎与岩蔷薇之间。正午时分，盐车停在 Martinlongo 下方的井边，Inês 数着剩下的东西：两袋细白的盐、一袋灰盐，还有那封她答应过不到 Mértola 不拆的信。";
+
+    el.classList.add("dv-textsize");
+    el.textContent = "";
+    var preview = document.createElement("p");
+    preview.className = "dv-textsize-preview";
+    preview.textContent = text;
+    var meta = document.createElement("div");
+    meta.className = "dv-textsize-meta";
+    var metaLeft = document.createElement("span");
+    var metaRight = document.createElement("span");
+    meta.appendChild(metaLeft);
+    meta.appendChild(metaRight);
+    var row = document.createElement("div");
+    row.className = "dv-textsize-row";
+    var aSm = document.createElement("span");
+    aSm.className = "dv-textsize-a dv-textsize-a--sm";
+    aSm.textContent = "A";
+    aSm.setAttribute("aria-hidden", "true");
+    var range = document.createElement("input");
+    range.type = "range";
+    range.className = "dv-textsize-range";
+    range.min = String(min);
+    range.max = String(max);
+    range.step = "1";
+    range.value = String(value);
+    range.setAttribute("aria-label", opts.label || el.getAttribute("data-label") || "正文字号");
+    var aLg = document.createElement("span");
+    aLg.className = "dv-textsize-a dv-textsize-a--lg";
+    aLg.textContent = "A";
+    aLg.setAttribute("aria-hidden", "true");
+    row.appendChild(aSm);
+    row.appendChild(range);
+    row.appendChild(aLg);
+    var live = document.createElement("span");
+    live.className = "dv-textsize-live";
+    live.setAttribute("aria-live", "polite");
+    el.appendChild(preview);
+    el.appendChild(meta);
+    el.appendChild(row);
+    el.appendChild(live);
+
+    var shown = value;   /* currently rendered size (morphs toward value) */
+    var raf = 0;
+
+    function estimate(size) {
+      var charsPerLine = Math.max(6, Math.floor(560 / (size * 0.92)));
+      var lines = Math.ceil(chapterChars / charsPerLine);
+      var linesPerPage = Math.max(4, Math.floor(640 / (size * 1.55)));
+      return { lines: lines, pages: Math.ceil(lines / linesPerPage) };
+    }
+
+    function renderMeta() {
+      var est = estimate(value);
+      metaLeft.textContent = "正文 " + value + " px";
+      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页 · " + est.lines + " 行";
+      range.setAttribute("aria-valuetext",
+        value + " px，预计 " + est.pages + " 页");
+    }
+
+    function settle() {
+      shown = value;
+      preview.style.fontSize = shown + "px";
+      preview.classList.remove("is-morphing");
+    }
+
+    function morph() {
+      if (isMotionMuted()) { settle(); return; }
+      preview.classList.add("is-morphing");
+      if (raf) return;
+      var step = function () {
+        raf = 0;
+        shown += (value - shown) * 0.22;
+        if (Math.abs(value - shown) < 0.05) { settle(); return; }
+        preview.style.fontSize = shown.toFixed(2) + "px";
+        raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }
+
+    function set(size, announce) {
+      var next = clamp(Math.round(+size) || value, min, max);
+      value = next;
+      range.value = String(value);
+      renderMeta();
+      morph();
+      if (announce) {
+        var est = estimate(value);
+        live.textContent = "字号 " + value + " px，预计 " + est.pages + " 页";
+      }
+    }
+
+    range.addEventListener("input", function () { set(+range.value, false); });
+    range.addEventListener("change", function () { set(+range.value, true); });
+
+    preview.style.fontSize = shown + "px";
+    renderMeta();
+
+    var api = {
+      set: function (size) { set(size, true); },
+      get value() { return value; },
+      destroy: function () {
+        if (raf) cancelAnimationFrame(raf);
+        _textSizes.delete(el);
+      }
+    };
+    _textSizes.set(el, api);
+    return api;
+  }
+
+  function getTextSizePreview(el) {
+    return el ? (_textSizes.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     43. Particle Distribution Chart (structure after @UXzadriel, original
+     rebuild). A particle cloud draws the distribution density under a
+     bright scenario curve; Downside/Base/Upside tabs flow particles to the
+     new distribution while stats sync; drag-brush labels the range and
+     zooms into it (axes rescale). Demo data only. Reduced motion: final
+     distribution rendered statically, no flow animation. Keyboard: native
+     buttons for scenarios/reset, canvas arrows pan the zoom window,
+     +/- zoom, 0 resets. No audio.
+     -------------------------------------------------------------------------- */
+  var _particleCharts = new WeakMap();
+  var PARTICLE_SCENARIOS = {
+    downside: { label: "Downside", a: 96, k: 0.34, floor: 34, growth: "3.0%" },
+    base:     { label: "Base",     a: 128, k: 0.30, floor: 42, growth: "6.4%" },
+    upside:   { label: "Upside",   a: 168, k: 0.26, floor: 52, growth: "9.1%" }
+  };
+
+  function initParticleChart(el, opts) {
+    if (!el) return null;
+    if (_particleCharts.has(el)) return _particleCharts.get(el);
+    opts = opts || {};
+    var COUNT = 900;
+    var FULL = { x0: 7, x1: 11, y0: 0, y1: 200 };
+    var view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
+    var scenario = PARTICLE_SCENARIOS[opts.scenario || el.getAttribute("data-scenario")]
+      ? (opts.scenario || el.getAttribute("data-scenario")) : "base";
+    var title = opts.title || el.getAttribute("data-title") || "估值分布（演示数据）";
+
+    el.classList.add("dv-particle");
+    el.textContent = "";
+    var bar = document.createElement("div");
+    bar.className = "dv-particle-bar";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "切换情景");
+    var buttons = {};
+    Object.keys(PARTICLE_SCENARIOS).forEach(function (key) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dv-btn";
+      b.textContent = PARTICLE_SCENARIOS[key].label;
+      b.setAttribute("aria-pressed", key === scenario ? "true" : "false");
+      b.addEventListener("click", function () { setScenario(key); });
+      buttons[key] = b;
+      bar.appendChild(b);
+    });
+    var resetBtn = document.createElement("button");
+    resetBtn.type = "button";
+    resetBtn.className = "dv-btn dv-particle-reset";
+    resetBtn.textContent = "重置缩放";
+    resetBtn.addEventListener("click", function () { resetView(); });
+    bar.appendChild(resetBtn);
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "dv-particle-canvas";
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "img");
+    var readout = document.createElement("div");
+    readout.className = "dv-particle-readout";
+    var stats = document.createElement("div");
+    stats.className = "dv-particle-stats";
+    el.appendChild(bar);
+    el.appendChild(canvas);
+    el.appendChild(readout);
+    el.appendChild(stats);
+
+    var ctx = canvas.getContext("2d");
+    /* Deterministic pseudo-random so the cloud is stable across redraws. */
+    var seed = 1234567;
+    function rand() {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    }
+    function curveY(key, x) {
+      var s = PARTICLE_SCENARIOS[key];
+      return s.a * Math.exp(-s.k * (x - FULL.x0)) + s.floor;
+    }
+    var particles = [];
+    for (var i = 0; i < COUNT; i++) {
+      var px = FULL.x0 + rand() * (FULL.x1 - FULL.x0);
+      var depth = Math.pow(rand(), 1.5); /* 0 at curve, 1 at floor: density hugs the edge */
+      particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: rand() * 0.35 });
+    }
+    function targetY(p, key) {
+      return curveY(key, p.x) * (1 - p.depth * 0.92);
+    }
+    particles.forEach(function (p) { p.y = p.ty = targetY(p, scenario); });
+
+    var raf = 0;
+    var animStart = 0;
+    var fromY = null;
+
+    function colors() {
+      var cs = getComputedStyle(el);
+      return {
+        accent: cs.getPropertyValue("--dv-accent").trim() || "#24837B",
+        muted: cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69",
+        border: cs.getPropertyValue("--dv-border").trim() || "#DAD4C3"
+      };
+    }
+
+    function resize() {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var w = canvas.clientWidth || 320;
+      var h = canvas.clientHeight || 240;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { w: w, h: h };
+    }
+
+    var brush = null; /* {x0,y0,x1,y1} in css px while dragging */
+
+    function draw() {
+      var size = resize();
+      var w = size.w, h = size.h;
+      var padL = 34, padR = 10, padT = 12, padB = 22;
+      var iw = Math.max(10, w - padL - padR);
+      var ih = Math.max(10, h - padT - padB);
+      var c = colors();
+      ctx.clearRect(0, 0, w, h);
+      function X(x) { return padL + (x - view.x0) / (view.x1 - view.x0) * iw; }
+      function Y(y) { return padT + ih - (y - view.y0) / (view.y1 - view.y0) * ih; }
+
+      ctx.font = "10px sans-serif";
+      ctx.fillStyle = c.muted;
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1;
+      for (var g = 0; g <= 4; g++) {
+        var gy = view.y0 + (view.y1 - view.y0) * g / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, Y(gy));
+        ctx.lineTo(padL + iw, Y(gy));
+        ctx.globalAlpha = 0.5;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillText("$" + Math.round(gy), 4, Y(gy) + 3);
+        var gx = view.x0 + (view.x1 - view.x0) * g / 4;
+        ctx.fillText(gx.toFixed(1) + "%", X(gx) - 10, h - 6);
+      }
+
+      ctx.fillStyle = c.accent;
+      particles.forEach(function (p) {
+        if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) return;
+        ctx.globalAlpha = 0.25 + (1 - p.depth) * 0.75;
+        ctx.fillRect(X(p.x), Y(p.y), 1.6, 1.6);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = c.accent;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (var s = 0; s <= 60; s++) {
+        var cx = view.x0 + (view.x1 - view.x0) * s / 60;
+        var cy = curveY(scenario, cx);
+        if (s === 0) ctx.moveTo(X(cx), Y(cy)); else ctx.lineTo(X(cx), Y(cy));
+      }
+      ctx.stroke();
+
+      if (brush) {
+        ctx.strokeStyle = c.accent;
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(
+          Math.min(brush.x0, brush.x1), Math.min(brush.y0, brush.y1),
+          Math.abs(brush.x1 - brush.x0), Math.abs(brush.y1 - brush.y0));
+        ctx.setLineDash([]);
+      }
+      return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
+    }
+
+    function summary() {
+      var mid = curveY(scenario, 9);
+      var zoomed = view.x0 !== FULL.x0 || view.x1 !== FULL.x1;
+      return title + "：" + PARTICLE_SCENARIOS[scenario].label +
+        " 情景，WACC 9% 处估值约 $" + Math.round(mid) +
+        "，粒子密度表示分布" + (zoomed
+          ? "，已放大到 WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) + "%"
+          : "，全区间 WACC 7%–11%") + "。演示数据。";
+    }
+
+    function renderStats() {
+      var s = PARTICLE_SCENARIOS[scenario];
+      var mid = curveY(scenario, 9);
+      var base = curveY("base", 9);
+      var upside = Math.round((mid / base - 1) * 1000) / 10;
+      stats.textContent = "";
+      [["情景", s.label], ["Growth", s.growth],
+       ["WACC 9% 估值", "$" + mid.toFixed(2)],
+       ["相对 Base", (upside >= 0 ? "+" : "") + upside.toFixed(1) + "%"]
+      ].forEach(function (pair) {
+        var span = document.createElement("span");
+        span.textContent = pair[0] + " ";
+        var b = document.createElement("b");
+        b.textContent = pair[1];
+        span.appendChild(b);
+        stats.appendChild(span);
+      });
+      canvas.setAttribute("aria-label", summary());
+    }
+
+    function animate() {
+      if (raf) cancelAnimationFrame(raf);
+      if (isMotionMuted()) {
+        particles.forEach(function (p) { p.y = p.ty; });
+        draw();
+        return;
+      }
+      fromY = particles.map(function (p) { return p.y; });
+      animStart = performance.now();
+      var frame = function (now) {
+        raf = 0;
+        var t = (now - animStart) / 700;
+        var done = true;
+        particles.forEach(function (p, idx) {
+          var local = clamp((t - p.delay) / (1 - p.delay), 0, 1);
+          var eased = 1 - Math.pow(1 - local, 3);
+          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased;
+          if (local < 1) done = false;
+        });
+        draw();
+        if (!done) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    }
+
+    function setScenario(key) {
+      if (!PARTICLE_SCENARIOS[key]) return;
+      scenario = key;
+      Object.keys(buttons).forEach(function (k) {
+        buttons[k].setAttribute("aria-pressed", k === key ? "true" : "false");
+      });
+      particles.forEach(function (p) { p.ty = targetY(p, key); });
+      renderStats();
+      animate();
+    }
+
+    function resetView() {
+      view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
+      readout.textContent = "";
+      renderStats();
+      draw();
+    }
+
+    function toData(px, py, geom) {
+      return {
+        x: view.x0 + (px - geom.padL) / geom.iw * (view.x1 - view.x0),
+        y: view.y0 + (geom.padT + geom.ih - py) / geom.ih * (view.y1 - view.y0)
+      };
+    }
+
+    canvas.addEventListener("pointerdown", function (e) {
+      var rect = canvas.getBoundingClientRect();
+      brush = { x0: e.clientX - rect.left, y0: e.clientY - rect.top,
+                x1: e.clientX - rect.left, y1: e.clientY - rect.top };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!brush) return;
+      var rect = canvas.getBoundingClientRect();
+      brush.x1 = e.clientX - rect.left;
+      brush.y1 = e.clientY - rect.top;
+      var geom = draw();
+      var a = toData(brush.x0, brush.y0, geom);
+      var b = toData(brush.x1, brush.y1, geom);
+      readout.textContent =
+        "框选 WACC " + Math.min(a.x, b.x).toFixed(1) + "%–" + Math.max(a.x, b.x).toFixed(1) +
+        "% · $" + Math.round(Math.min(a.y, b.y)) + "–$" + Math.round(Math.max(a.y, b.y)) +
+        "（松开放大）";
+    });
+    canvas.addEventListener("pointerup", function () {
+      if (!brush) return;
+      var geom = draw();
+      var a = toData(brush.x0, brush.y0, geom);
+      var b = toData(brush.x1, brush.y1, geom);
+      brush = null;
+      var nx0 = clamp(Math.min(a.x, b.x), FULL.x0, FULL.x1);
+      var nx1 = clamp(Math.max(a.x, b.x), FULL.x0, FULL.x1);
+      var ny0 = clamp(Math.min(a.y, b.y), FULL.y0, FULL.y1);
+      var ny1 = clamp(Math.max(a.y, b.y), FULL.y0, FULL.y1);
+      if (nx1 - nx0 < 0.2 || ny1 - ny0 < 8) { readout.textContent = ""; draw(); return; }
+      view = { x0: nx0, x1: nx1, y0: ny0, y1: ny1 };
+      readout.textContent =
+        "已放大 WACC " + nx0.toFixed(1) + "%–" + nx1.toFixed(1) +
+        "% · $" + Math.round(ny0) + "–$" + Math.round(ny1);
+      renderStats();
+      draw();
+    });
+    canvas.addEventListener("pointercancel", function () {
+      brush = null;
+      readout.textContent = "";
+      draw();
+    });
+
+    canvas.addEventListener("keydown", function (e) {
+      var spanX = view.x1 - view.x0;
+      var handled = true;
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        var d = spanX * 0.15 * (e.key === "ArrowLeft" ? -1 : 1);
+        var nx0 = clamp(view.x0 + d, FULL.x0, FULL.x1 - spanX);
+        view.x0 = nx0; view.x1 = nx0 + spanX;
+      } else if (e.key === "+" || e.key === "=" || e.key === "-") {
+        var f = (e.key === "-") ? 1.3 : 1 / 1.3;
+        var cxm = (view.x0 + view.x1) / 2;
+        var ns = clamp(spanX * f, 0.4, FULL.x1 - FULL.x0);
+        view.x0 = clamp(cxm - ns / 2, FULL.x0, FULL.x1 - ns);
+        view.x1 = view.x0 + ns;
+      } else if (e.key === "0") {
+        resetView();
+        return;
+      } else {
+        handled = false;
+      }
+      if (handled) {
+        e.preventDefault();
+        readout.textContent =
+          "WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) + "%";
+        renderStats();
+        draw();
+      }
+    });
+
+    var onResize = function () { draw(); };
+    window.addEventListener("resize", onResize);
+    var themeObserver = null;
+    if (typeof MutationObserver !== "undefined") {
+      themeObserver = new MutationObserver(function () { draw(); });
+      themeObserver.observe(document.documentElement,
+        { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-motion"] });
+    }
+
+    renderStats();
+    draw();
+
+    var api = {
+      setScenario: setScenario,
+      resetView: resetView,
+      get scenario() { return scenario; },
+      get view() { return { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 }; },
+      destroy: function () {
+        if (raf) cancelAnimationFrame(raf);
+        window.removeEventListener("resize", onResize);
+        if (themeObserver) themeObserver.disconnect();
+        _particleCharts.delete(el);
+      }
+    };
+    _particleCharts.set(el, api);
+    return api;
+  }
+
+  function getParticleChart(el) {
+    return el ? (_particleCharts.get(el) || null) : null;
+  }
+
+  /* --------------------------------------------------------------------------
+     44. Feature Showcase Accordion + Stage (structure after @shlok776,
+     original rebuild; copy and scenes are generic/original). Left accordion
+     (native buttons, aria-expanded) drives a gradient stage whose hues echo
+     references/film-gradients.md; each item plays a small product scene
+     (typing / highlight-accept / chat / signature / health rings).
+     Auto-rotate pauses on hover, focus, and reduced motion; reduced motion
+     renders every scene complete and static. No audio. Caller text enters
+     only via textContent.
+     -------------------------------------------------------------------------- */
+  var _featureShowcases = new WeakMap();
+  var FEATURE_DEFAULTS = [
+    { title: "起草", scene: "typing", stage: ["#E08266", "#6A587B"],
+      desc: "从自己的模板出发，第一版几秒生成，剩下的时间留给判断。",
+      head: "合作备忘录", chip: "起草中",
+      body: "双方同意自签署之日起，按季度复盘合作范围与交付节奏……" },
+    { title: "审阅", scene: "highlight", stage: ["#B23532", "#265952"],
+      desc: "逐条对照你的标准检查，风险在你读到之前先被标出来。",
+      head: "服务协议 · 第 7 条", chip: "需注意",
+      body: "供应商在本协议下的责任上限为无上限，另有约定除外。",
+      mark: "无上限", accept: "接受修改建议" },
+    { title: "协商", scene: "chat", stage: ["#D47B9E", "#3A589C"],
+      desc: "还价、评论、定稿都在一条对话里，不用在十二封邮件之间找。",
+      head: "付款条款", chip: "进行中",
+      bubbles: ["付款周期能改到 60 天吗？", "45 天，设置费我们免掉。", "成交，我更新文本。"] },
+    { title: "签署", scene: "signature", stage: ["#9CB8C6", "#335B5E"],
+      desc: "双方谈妥的当下就发出签署，不用导出 PDF，也不用打印。",
+      head: "合作备忘录", chip: "待签署",
+      body: "签署即表示双方确认上述条款，自签署之日起生效。" },
+    { title: "追踪", scene: "rings", stage: ["#E2AF6F", "#9E5B34"],
+      desc: "续约、期限与义务自动浮出来，不靠谁记性好。",
+      head: "协议健康度", chip: "实时",
+      rings: [["续约", 77], ["义务", 78], ["合规", 56]] }
+  ];
+
+  function initFeatureShowcase(el, opts) {
+    if (!el) return null;
+    if (_featureShowcases.has(el)) return _featureShowcases.get(el);
+    opts = opts || {};
+    var items = (opts.items && opts.items.length) ? opts.items : FEATURE_DEFAULTS;
+    var rotateMs = opts.rotateMs != null ? opts.rotateMs : 4200;
+    var current = 0;
+    var timer = 0;
+    var typingTimer = 0;
+    var paused = false;
+
+    el.classList.add("dv-feature");
+    el.textContent = "";
+    var list = document.createElement("div");
+    list.className = "dv-feature-list";
+    var stage = document.createElement("div");
+    stage.className = "dv-feature-stage";
+    stage.setAttribute("role", "img");
+    var card = document.createElement("div");
+    card.className = "dv-feature-card";
+    card.setAttribute("aria-hidden", "true");
+    stage.appendChild(card);
+    el.appendChild(list);
+    el.appendChild(stage);
+
+    var buttons = [];
+    var panels = [];
+    var signs = [];
+    items.forEach(function (item, idx) {
+      var wrap = document.createElement("div");
+      wrap.className = "dv-feature-item";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dv-feature-btn";
+      btn.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
+      var label = document.createElement("span");
+      label.textContent = item.title;
+      var sign = document.createElement("span");
+      sign.className = "dv-feature-sign";
+      sign.textContent = idx === 0 ? "−" : "+";
+      sign.setAttribute("aria-hidden", "true");
+      btn.appendChild(label);
+      btn.appendChild(sign);
+      var panel = document.createElement("div");
+      panel.className = "dv-feature-panel";
+      panel.textContent = item.desc || "";
+      if (idx !== 0) panel.hidden = true;
+      btn.addEventListener("click", function () { select(idx, true); });
+      wrap.appendChild(btn);
+      wrap.appendChild(panel);
+      list.appendChild(wrap);
+      buttons.push(btn);
+      panels.push(panel);
+      signs.push(sign);
+    });
+
+    function head(item) {
+      var h = document.createElement("div");
+      h.className = "dv-feature-card-head";
+      var t = document.createElement("span");
+      t.textContent = item.head || item.title;
+      h.appendChild(t);
+      if (item.chip) {
+        var chip = document.createElement("span");
+        chip.className = "dv-feature-chip";
+        chip.textContent = item.chip;
+        h.appendChild(chip);
+      }
+      return h;
+    }
+    function lines(n) {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < n; i++) {
+        var d = document.createElement("div");
+        d.className = "dv-feature-line" + (i === n - 1 ? " dv-feature-line--short" : "");
+        frag.appendChild(d);
+      }
+      return frag;
+    }
+
+    function renderScene(item) {
+      if (typingTimer) { clearInterval(typingTimer); typingTimer = 0; }
+      card.textContent = "";
+      card.appendChild(head(item));
+      var muted = isMotionMuted();
+      if (item.scene === "typing") {
+        var p = document.createElement("p");
+        p.className = "dv-feature-typing";
+        var span = document.createElement("span");
+        p.appendChild(span);
+        card.appendChild(p);
+        card.appendChild(lines(3));
+        var full = item.body || "";
+        if (muted) {
+          span.textContent = full;
+        } else {
+          var caret = document.createElement("span");
+          caret.className = "dv-feature-caret";
+          p.appendChild(caret);
+          var n = 0;
+          typingTimer = setInterval(function () {
+            n += 2;
+            span.textContent = full.slice(0, n);
+            if (n >= full.length) { clearInterval(typingTimer); typingTimer = 0; caret.remove(); }
+          }, 45);
+        }
+      } else if (item.scene === "highlight") {
+        var hp = document.createElement("p");
+        var body = item.body || "";
+        var at = item.mark ? body.indexOf(item.mark) : -1;
+        if (at >= 0) {
+          hp.appendChild(document.createTextNode(body.slice(0, at)));
+          var mark = document.createElement("mark");
+          mark.className = "dv-feature-mark";
+          mark.textContent = item.mark;
+          hp.appendChild(mark);
+          hp.appendChild(document.createTextNode(body.slice(at + item.mark.length)));
+        } else {
+          hp.textContent = body;
+        }
+        card.appendChild(hp);
+        if (item.accept) {
+          var acc = document.createElement("span");
+          acc.className = "dv-feature-accept";
+          acc.textContent = item.accept;
+          card.appendChild(acc);
+        }
+      } else if (item.scene === "chat") {
+        (item.bubbles || []).forEach(function (text, i) {
+          var b = document.createElement("div");
+          b.className = "dv-feature-bubble" + (i % 2 ? " dv-feature-bubble--me" : "");
+          b.textContent = text;
+          if (!muted) {
+            b.style.opacity = "0";
+            b.style.transition = "opacity 420ms ease " + (i * 380) + "ms, transform 420ms ease " + (i * 380) + "ms";
+            b.style.transform = "translateY(6px)";
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                b.style.opacity = "1";
+                b.style.transform = "none";
+              });
+            });
+          }
+          card.appendChild(b);
+        });
+      } else if (item.scene === "signature") {
+        var sp = document.createElement("p");
+        sp.textContent = item.body || "";
+        card.appendChild(sp);
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "dv-feature-sig");
+        svg.setAttribute("viewBox", "0 0 300 56");
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", "M8 40 C 30 8, 44 52, 62 30 S 96 12, 112 34 S 150 50, 172 26 S 214 14, 236 36 L 292 30");
+        svg.appendChild(path);
+        card.appendChild(svg);
+        card.appendChild(lines(1));
+      } else if (item.scene === "rings") {
+        var wrap = document.createElement("div");
+        wrap.className = "dv-feature-rings";
+        (item.rings || []).forEach(function (ring) {
+          var cell = document.createElement("div");
+          var r = document.createElement("div");
+          r.className = "dv-feature-ring";
+          var target = clamp(+ring[1] || 0, 0, 100);
+          r.textContent = String(target);
+          r.style.setProperty("--dv-ring-p", String(muted ? target : 0));
+          if (!muted) {
+            r.style.transition = "--dv-ring-p 900ms ease";
+            requestAnimationFrame(function () {
+              requestAnimationFrame(function () {
+                r.style.setProperty("--dv-ring-p", String(target));
+              });
+            });
+          }
+          var lab = document.createElement("div");
+          lab.className = "dv-feature-ring-label";
+          lab.textContent = ring[0];
+          cell.appendChild(r);
+          cell.appendChild(lab);
+          wrap.appendChild(cell);
+        });
+        card.appendChild(wrap);
+      } else {
+        var dp = document.createElement("p");
+        dp.textContent = item.body || item.desc || "";
+        card.appendChild(dp);
+      }
+    }
+
+    function select(idx, manual) {
+      current = clamp(idx, 0, items.length - 1);
+      var item = items[current];
+      buttons.forEach(function (b, i) {
+        b.setAttribute("aria-expanded", i === current ? "true" : "false");
+        signs[i].textContent = i === current ? "−" : "+";
+        panels[i].hidden = i !== current;
+      });
+      if (item.stage && item.stage.length >= 2) {
+        stage.style.setProperty("--dv-stage-a", item.stage[0]);
+        stage.style.setProperty("--dv-stage-b", item.stage[1]);
+      }
+      stage.setAttribute("aria-label",
+        "功能演示：" + item.title + "。" + (item.desc || ""));
+      card.classList.remove("is-enter");
+      renderScene(item);
+      if (!isMotionMuted()) {
+        void card.offsetWidth;
+        card.classList.add("is-enter");
+      }
+      if (manual) restart();
+    }
+
+    function restart() {
+      if (timer) { clearInterval(timer); timer = 0; }
+      if (!rotateMs || paused || isMotionMuted()) return;
+      timer = setInterval(function () {
+        if (paused || isMotionMuted()) return;
+        select((current + 1) % items.length, false);
+      }, rotateMs);
+    }
+
+    el.addEventListener("pointerenter", function () { paused = true; restart(); });
+    el.addEventListener("pointerleave", function () { paused = false; restart(); });
+    el.addEventListener("focusin", function () { paused = true; restart(); });
+    el.addEventListener("focusout", function () { paused = false; restart(); });
+
+    select(0, false);
+    restart();
+
+    var api = {
+      select: function (idx) { select(idx, true); },
+      get current() { return current; },
+      destroy: function () {
+        if (timer) clearInterval(timer);
+        if (typingTimer) clearInterval(typingTimer);
+        _featureShowcases.delete(el);
+      }
+    };
+    _featureShowcases.set(el, api);
+    return api;
+  }
+
+  function getFeatureShowcase(el) {
+    return el ? (_featureShowcases.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -5680,6 +6449,15 @@
     });
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-task-card]")).forEach(function (el) {
       initTaskCard(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-text-size]")).forEach(function (el) {
+      initTextSizePreview(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-particle-chart]")).forEach(function (el) {
+      initParticleChart(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-feature-showcase]")).forEach(function (el) {
+      initFeatureShowcase(el);
     });
   }
 
@@ -5737,6 +6515,12 @@
     getDataGauge: getDataGauge,
     initTaskCard: initTaskCard,
     getTaskCard: getTaskCard,
+    initTextSizePreview: initTextSizePreview,
+    getTextSizePreview: getTextSizePreview,
+    initParticleChart: initParticleChart,
+    getParticleChart: getParticleChart,
+    initFeatureShowcase: initFeatureShowcase,
+    getFeatureShowcase: getFeatureShowcase,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);
