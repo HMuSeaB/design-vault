@@ -5833,7 +5833,7 @@
     function renderMeta() {
       var est = estimate(value);
       metaLeft.textContent = "正文 " + value + " px";
-      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页 · " + est.lines + " 行";
+      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页";
       range.setAttribute("aria-valuetext",
         value + " px，预计 " + est.pages + " 页");
     }
@@ -6052,11 +6052,11 @@
     var particles = [];
     for (var i = 0; i < COUNT; i++) {
       var px = FULL.x0 + rand() * (FULL.x1 - FULL.x0);
-      var depth = Math.pow(rand(), 1.5); /* 0 at curve, 1 at floor: density hugs the edge */
+      var depth = Math.pow(rand(), 2.4); /* 0 at curve, 1 at floor: density hugs the edge */
       particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: (px - FULL.x0) / (FULL.x1 - FULL.x0) * 0.38 + rand() * 0.18, r: 0.7 + rand() * 1.1, drift: (rand() - 0.5) * 0.14 });
     }
     function targetY(p, key) {
-      return curveY(key, p.x) * (1 - p.depth * 0.92);
+      return 36 + (curveY(key, p.x) - 36) * Math.pow(1 - p.depth, 1.15);
     }
     particles.forEach(function (p) { p.y = p.ty = targetY(p, scenario); });
 
@@ -6858,9 +6858,9 @@
      -------------------------------------------------------------------------- */
   var _swipeConfirms = new WeakMap();
   var SWIPE_VARIANTS = {
-    zipper: { label: "Swipe to confirm", done: "CONFIRMED", thumb: "⇥", aria: "滑动确认（拉链）" },
-    coin:   { label: "Swipe to pay ¥4.50", done: "Paid", mid: "Paying…", thumb: "¥", aria: "滑动付款（投币）" },
-    eraser: { label: "Swipe to delete", done: "Deleted", thumb: "oops", aria: "滑动删除（橡皮擦）" }
+    zipper: { label: "滑动确认", done: "已确认", thumb: "⇥", aria: "滑动确认（拉链）" },
+    coin:   { label: "滑动付款 ¥4.50", done: "已付款", mid: "付款中…", thumb: "¥", aria: "滑动付款（投币）" },
+    eraser: { label: "滑动删除", done: "已删除", thumb: "擦", aria: "滑动删除（橡皮擦）" }
   };
 
   function initSwipeConfirm(el, opts) {
@@ -7056,7 +7056,10 @@
 
     function onPointerDown(e) {
       if (state === "done") return;
-      if (e.target && e.target !== track && resetBtn === e.target) return;
+      /* Grab the thumb itself (with a little slack), not anywhere on
+         the track, so finger and thumb stay glued together. */
+      var tr = thumb.getBoundingClientRect();
+      if (e.clientX < tr.left - 10 || e.clientX > tr.right + 10) return;
       state = "dragging";
       dragStartX = e.clientX;
       dragStartP = progress;
@@ -7079,8 +7082,9 @@
     }
     function onPointerUp() {
       if (state !== "dragging") return;
-      /* A fast fling commits from 55%; a slow drag needs 75%. */
-      if (progress >= 0.75 || (progress >= 0.55 && dragVel > 0.55)) complete();
+      /* A fast fling commits from 65%; a slow drag must reach 88%,
+         so the remaining travel visibly slides home. */
+      if (progress >= 0.88 || (progress >= 0.65 && dragVel > 0.55)) complete();
       else springBack();
       dragVel = 0; lastMoveT = 0;
     }
@@ -7105,7 +7109,7 @@
       } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
         progress = clamp(progress + 0.25, 0, 1);
-        if (progress >= 0.75) complete(); else render();
+        if (progress >= 0.88) complete(); else render();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
         progress = clamp(progress - 0.25, 0, 1);

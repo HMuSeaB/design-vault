@@ -5244,7 +5244,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-particle .dv-btn[aria-pressed="true"] {
   background: #D9F7B8; color: #12351C; border-color: transparent; font-weight: 700;
 }
-.dv-particle-canvas { height: 264px; cursor: crosshair; touch-action: none; background: #0D120E; border-radius: 12px; }
+.dv-particle-canvas { height: 264px; cursor: crosshair; touch-action: pan-y; background: #0D120E; border-radius: 12px; }
 .dv-particle-stats, .dv-particle-readout { color: #9DB8A4; }
 .dv-particle-stats b { color: #E9FBD9; }
 
@@ -5528,3 +5528,16 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transition: none !important; animation: none !important;
 }
 .dv-liquid, .dv-particle, .dv-textsize, .dv-daynight { overflow: hidden; }
+
+@property --dv-ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.dv-swipe-host { padding-bottom: 30px; }
+.dv-swipe-reset {
+  top: auto; bottom: 0; right: 2px; transform: none;
+  color: var(--dv-fg-muted); font-size: 12.5px; padding: 4px 6px;
+}
+.dv-swipe-host--zipper .dv-swipe-reset,
+.dv-swipe-host--coin .dv-swipe-reset { color: var(--dv-fg-muted); }
+.dv-swipe--zipper .dv-swipe-reveal .dv-swipe-label {
+  font-size: clamp(21px, 6vw, 30px); font-weight: 800; letter-spacing: .08em;
+}
+.dv-feature-ring { border-width: 0; }
