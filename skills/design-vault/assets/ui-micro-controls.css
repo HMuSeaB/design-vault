@@ -4106,6 +4106,186 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   .dv-stack-cols { gap: 4px; padding: 0 2px; }
 }
 
+/* --------------------------------------------------------------------------
+   41. Agent Task Card (original rebuild; structure after @double_asa
+   QuotaView "Designing QuotaView 01 | The Task Card" — the whole card is
+   the progress bar, state is material/colour. No original assets copied.)
+   Focused: fill sweeps the card background with a particle-noise frontier.
+   Unfocused: fill collapses to a left status orb. Completed: one shockwave
+   ring + breathing edge glow. Reduced motion / [data-motion="off"]:
+   static full state, particles/shockwave/breathing fully suppressed.
+   -------------------------------------------------------------------------- */
+.dv-task-card {
+  --dv-task-c: var(--dv-accent);
+  --dv-task-p: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--dv-border-w) solid var(--dv-border);
+  border-radius: var(--dv-radius-card);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  padding: 12px 14px 12px 16px;
+  text-align: left;
+  font: inherit;
+}
+.dv-task-card[data-state="thinking"] { --dv-task-c: var(--purple, #7C5CBF); }
+.dv-task-card[data-state="working"] { --dv-task-c: var(--cyan, var(--dv-accent)); }
+.dv-task-card[data-state="compacting"] { --dv-task-c: var(--dv-fg-muted); }
+.dv-task-card[data-state="waiting"] { --dv-task-c: var(--dv-warn); }
+.dv-task-card[data-state="completed"] { --dv-task-c: var(--dv-ok); }
+[data-theme="dark"] .dv-task-card[data-state="thinking"] { --dv-task-c: var(--purple, #A58BD8); }
+
+.dv-task-fill {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--dv-task-p));
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--dv-task-c) 26%, transparent),
+    color-mix(in srgb, var(--dv-task-c) 14%, transparent));
+  transition: transform 700ms var(--dv-yui-out), background 300ms ease;
+}
+/* particle-noise frontier riding the fill edge */
+.dv-task-frontier {
+  position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none;
+  left: calc(var(--dv-task-p) * 100%);
+  width: 26px; margin-left: -13px;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dv-task-c) 85%, transparent) 1.1px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--dv-task-c) 55%, transparent) 0.9px, transparent 1.4px);
+  background-size: 7px 9px, 11px 13px;
+  background-position: 0 0, 3px 5px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent);
+  transition: left 700ms var(--dv-yui-out);
+  animation: dv-task-drift 1.6s linear infinite;
+}
+@keyframes dv-task-drift {
+  from { background-position: 0 0, 3px 5px; }
+  to { background-position: 0 -18px, 3px -21px; }
+}
+/* compacting: grey-white noise washes the whole filled area */
+.dv-task-card[data-state="compacting"] .dv-task-fill {
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dv-fg) 28%, transparent) 1px, transparent 1.5px),
+    linear-gradient(90deg, color-mix(in srgb, var(--dv-fg-muted) 22%, transparent),
+      color-mix(in srgb, var(--dv-fg-muted) 10%, transparent));
+  background-size: 6px 6px, 100% 100%;
+  animation: dv-task-compact 1.1s steps(3) infinite;
+}
+@keyframes dv-task-compact {
+  0% { background-position: 0 0, 0 0; }
+  50% { background-position: 3px 2px, 0 0; }
+  100% { background-position: -2px 4px, 0 0; }
+}
+/* waiting: fill holds still, frontier pulses gently instead of drifting */
+.dv-task-card[data-state="waiting"] .dv-task-frontier {
+  animation: dv-task-wait 1.8s ease-in-out infinite;
+}
+@keyframes dv-task-wait { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+
+/* completed: one shockwave ring, then a breathing edge glow */
+.dv-task-shock {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--dv-task-c);
+}
+.dv-task-card.is-shock .dv-task-shock { animation: dv-task-shock 720ms var(--dv-yui-out) 1; }
+@keyframes dv-task-shock {
+  0% { opacity: 0.9; transform: scale(0.985); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+.dv-task-card[data-state="completed"] {
+  animation: dv-task-breathe 2.6s ease-in-out infinite;
+}
+@keyframes dv-task-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 35%, transparent); }
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 70%, transparent),
+        0 0 14px color-mix(in srgb, var(--dv-ok) 28%, transparent); }
+}
+
+.dv-task-body { position: relative; z-index: 3; display: flex; gap: 10px; min-width: 0; }
+.dv-task-orb {
+  flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%;
+  background: var(--dv-task-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-task-c) 22%, transparent);
+}
+.dv-task-main { flex: 1 1 auto; min-width: 0; }
+.dv-task-title {
+  font-weight: 650; font-size: 13.5px; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Text never takes the state colour (e.g. gouache --yellow #F5D491 on a
+   white card is ~1.3:1): status text uses --dv-fg, secondary text an 88%
+   fg mix — both >=4.5:1 over surface + worst-case 26% fill wash in every
+   skin, light and dark. State colour stays on orb/fill/frontier/shock
+   and as the status underline below. */
+.dv-task-step {
+  margin-top: 2px; font-size: 12px;
+  color: color-mix(in srgb, var(--dv-fg) 88%, var(--dv-surface));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dv-task-step b {
+  color: var(--dv-fg); font-weight: 650;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--dv-task-c) 65%, transparent);
+}
+.dv-task-meta {
+  margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 12px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--dv-fg) 88%, var(--dv-surface));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+/* unfocused: no card-wide fill, status collapses to the left orb */
+.dv-task-card[data-focus="unfocused"] .dv-task-fill,
+.dv-task-card[data-focus="unfocused"] .dv-task-frontier { display: none; }
+.dv-task-card[data-focus="unfocused"] .dv-task-orb {
+  width: 16px; height: 16px; margin-top: 2px;
+  background: conic-gradient(var(--dv-task-c) calc(var(--dv-task-p) * 1turn),
+    color-mix(in srgb, var(--dv-task-c) 18%, transparent) 0);
+  box-shadow: none;
+}
+.dv-task-card[data-focus="unfocused"] { padding-top: 10px; padding-bottom: 10px; }
+
+@media (max-width: 480px) {
+  .dv-task-card { padding: 10px 11px 10px 12px; }
+  .dv-task-meta { gap: 3px 9px; font-size: 10.5px; }
+}
+
+/* reduced motion: static full state — no drift, noise, shock or breathing */
+[data-motion="off"] .dv-task-card,
+[data-motion="off"] .dv-task-fill,
+[data-motion="off"] .dv-task-frontier,
+[data-motion="off"] .dv-task-shock {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion="off"] .dv-task-frontier,
+[data-motion="off"] .dv-task-shock { display: none !important; }
+[data-motion="off"] .dv-task-card[data-state="completed"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .dv-task-card,
+  html:not([data-motion="full"]) .dv-task-fill,
+  html:not([data-motion="full"]) .dv-task-frontier,
+  html:not([data-motion="full"]) .dv-task-shock {
+    animation: none !important;
+    transition: none !important;
+  }
+  html:not([data-motion="full"]) .dv-task-frontier,
+  html:not([data-motion="full"]) .dv-task-shock { display: none !important; }
+  html:not([data-motion="full"]) .dv-task-card[data-state="completed"] {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 55%, transparent);
+  }
+}
+
 [data-motion="off"] .dv-gauge-value-arc,
 [data-motion="off"] .dv-peak-bar,
 [data-motion="off"] .dv-stack-seg {

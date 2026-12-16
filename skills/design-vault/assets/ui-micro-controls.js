@@ -5511,6 +5511,160 @@
     return el ? (_gauges.get(el) || null) : null;
   }
 
+
+  /* --------------------------------------------------------------------------
+     41. Agent Task Card (original rebuild; structure after @double_asa
+     QuotaView task card — whole card is the progress bar, state is colour/
+     material: thinking purple, working cyan/accent, compacting grey-white
+     noise, waiting approval warn, completed green + shockwave + breathing
+     edge. Focused fills the card; unfocused collapses to a left orb.
+     No audio. Reduced motion: static full state, no particles/shock/glow
+     animation. Caller text only via textContent.
+     -------------------------------------------------------------------------- */
+  var _taskCards = new WeakMap();
+  var TASK_STATES = {
+    thinking: "Thinking 思考中",
+    working: "Working 执行中",
+    compacting: "Compacting Context 压缩上下文",
+    waiting: "Waiting approval 等待确认",
+    completed: "Completed 已完成"
+  };
+  /* own-property check: "toString"/"constructor" are not valid states */
+  function isTaskState(v) {
+    return Object.prototype.hasOwnProperty.call(TASK_STATES, v);
+  }
+  /* step counts only when both are finite integers (total > 0, index >= 0);
+     Infinity/NaN/fractions fall back to progress and hide the step count */
+  function taskStepsValid(state) {
+    return isFinite(state.stepTotal) && isFinite(state.stepIndex) &&
+      Math.floor(state.stepTotal) === state.stepTotal && state.stepTotal > 0 &&
+      Math.floor(state.stepIndex) === state.stepIndex && state.stepIndex >= 0;
+  }
+
+  function initTaskCard(el, opts) {
+    if (!el) return null;
+    if (_taskCards.has(el)) return _taskCards.get(el);
+    opts = opts || {};
+    var state = {
+      title: opts.title != null ? opts.title : (el.dataset.title || "Agent 任务"),
+      status: isTaskState(opts.status) ? opts.status
+        : (isTaskState(el.dataset.state) ? el.dataset.state : "working"),
+      step: opts.step != null ? opts.step : (el.dataset.step || ""),
+      stepIndex: opts.stepIndex != null ? opts.stepIndex
+        : (el.dataset.stepIndex != null ? parseInt(el.dataset.stepIndex, 10) : null),
+      stepTotal: opts.stepTotal != null ? opts.stepTotal
+        : (el.dataset.stepTotal != null ? parseInt(el.dataset.stepTotal, 10) : null),
+      progress: opts.progress != null ? opts.progress
+        : (parseFloat(el.dataset.progress) || 0),
+      model: opts.model != null ? opts.model : (el.dataset.model || ""),
+      elapsed: opts.elapsed != null ? opts.elapsed : (el.dataset.elapsed || ""),
+      rate: opts.rate != null ? opts.rate : (el.dataset.rate || ""),
+      tokens: opts.tokens != null ? opts.tokens : (el.dataset.tokens || ""),
+      focused: opts.focused != null ? !!opts.focused
+        : el.dataset.focus !== "unfocused"
+    };
+    el.classList.add("dv-task-card");
+    el.setAttribute("role", "img");
+
+    var fill = gaugeEl("span", "dv-task-fill");
+    var frontier = gaugeEl("span", "dv-task-frontier");
+    var shock = gaugeEl("span", "dv-task-shock");
+    [fill, frontier, shock].forEach(function (n) { n.setAttribute("aria-hidden", "true"); });
+    var body = gaugeEl("span", "dv-task-body");
+    body.setAttribute("aria-hidden", "true");
+    var orb = gaugeEl("span", "dv-task-orb");
+    var main = gaugeEl("span", "dv-task-main");
+    var titleEl = gaugeEl("span", "dv-task-title");
+    titleEl.style.display = "block";
+    var stepEl = gaugeEl("span", "dv-task-step");
+    stepEl.style.display = "block";
+    var metaEl = gaugeEl("span", "dv-task-meta");
+    main.appendChild(titleEl);
+    main.appendChild(stepEl);
+    main.appendChild(metaEl);
+    body.appendChild(orb);
+    body.appendChild(main);
+    el.replaceChildren(fill, frontier, shock, body);
+
+    function progressOf() {
+      if (state.status === "completed") return 1;
+      if (taskStepsValid(state)) {
+        return clamp(state.stepIndex / state.stepTotal, 0, 1);
+      }
+      return clamp(Number(state.progress) || 0, 0, 1);
+    }
+
+    function render(animateShock) {
+      var p = progressOf();
+      el.dataset.state = state.status;
+      el.dataset.focus = state.focused ? "focused" : "unfocused";
+      el.style.setProperty("--dv-task-p", p.toFixed(3));
+      titleEl.textContent = state.title;
+      stepEl.textContent = "";
+      var b = gaugeEl("b", "", TASK_STATES[state.status]);
+      stepEl.appendChild(b);
+      var stepText = state.step ? " · " + state.step : "";
+      var stepsOk = taskStepsValid(state);
+      var shownIndex = stepsOk ? clamp(state.stepIndex, 0, state.stepTotal) : null;
+      if (stepsOk) {
+        stepText += "（" + shownIndex + "/" + state.stepTotal + "）";
+      }
+      stepEl.appendChild(document.createTextNode(stepText));
+      metaEl.textContent = "";
+      [state.model, state.elapsed,
+       state.rate ? state.rate + " tok/s" : "",
+       state.tokens ? state.tokens + " tokens" : ""]
+        .filter(Boolean)
+        .forEach(function (t) { metaEl.appendChild(gaugeEl("span", "", t)); });
+      /* body is aria-hidden under role="img", so the label must carry every
+         visible datum: step count, elapsed, rate and total tokens included */
+      el.setAttribute("aria-label",
+        state.title + "，" + TASK_STATES[state.status] +
+        (state.step ? "，" + state.step : "") +
+        (stepsOk ? "，第 " + shownIndex + " 步，共 " + state.stepTotal + " 步" : "") +
+        "，进度 " + Math.round(p * 100) + "%" +
+        (state.focused ? "" : "，未聚焦") +
+        (state.model ? "，模型 " + state.model : "") +
+        (state.elapsed ? "，耗时 " + state.elapsed : "") +
+        (state.rate ? "，" + state.rate + " tok/s" : "") +
+        (state.tokens ? "，总计 " + state.tokens + " tokens" : ""));
+      /* shockwave runs to completion: only leaving Completed or a fresh
+         Completed trigger clears/restarts it; ordinary set() must not */
+      if (animateShock && state.status === "completed") {
+        el.classList.remove("is-shock");
+        if (!isMotionMuted()) {
+          void el.offsetWidth;
+          el.classList.add("is-shock");
+        }
+      } else if (state.status !== "completed") {
+        el.classList.remove("is-shock");
+      }
+    }
+
+    function set(patch) {
+      if (!patch || typeof patch !== "object") { render(false); return; }
+      var was = state.status;
+      Object.keys(state).forEach(function (k) {
+        if (patch[k] != null) state[k] = patch[k];
+      });
+      if (!isTaskState(state.status)) state.status = was;
+      render(state.status === "completed" && was !== "completed");
+    }
+
+    render(false);
+    var api = {
+      set: set,
+      get state() { return Object.assign({}, state, { progress: progressOf() }); },
+      destroy: function () { _taskCards.delete(el); }
+    };
+    _taskCards.set(el, api);
+    return api;
+  }
+
+  function getTaskCard(el) {
+    return el ? (_taskCards.get(el) || null) : null;
+  }
+
   function autoWire(root) {
     var scope = root || document;
     bindInkRipple(scope);
@@ -5545,6 +5699,9 @@
     Array.prototype.slice.call(scope.querySelectorAll("[data-dv-gauge]")).forEach(function (el) {
       var init = gaugeInits[el.getAttribute("data-dv-gauge")];
       if (init) init(el);
+    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-task-card]")).forEach(function (el) {
+      initTaskCard(el);
     });
   }
 
@@ -5600,6 +5757,8 @@
     initStackColumns: initStackColumns,
     initDonutRing: initDonutRing,
     getDataGauge: getDataGauge,
+    initTaskCard: initTaskCard,
+    getTaskCard: getTaskCard,
     autoWire: autoWire
   };
 })(typeof window !== "undefined" ? window : this);
