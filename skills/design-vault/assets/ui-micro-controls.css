@@ -4474,6 +4474,24 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   font-variant-numeric: tabular-nums;
 }
 .dv-particle-stats b { color: var(--dv-fg); font-weight: 600; }
+.dv-particle-canvas.is-no-ctx { display: none; }
+.dv-particle-fallback {
+  border: var(--dv-border-w) dashed var(--dv-border);
+  border-radius: var(--dv-radius-md);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  padding: 18px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.dv-particle-fallback[hidden] { display: none; }
+.dv-particle-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
 @media (max-width: 480px) {
   .dv-textsize, .dv-particle { padding: 12px; }
   .dv-particle-canvas { height: 200px; }
@@ -4665,12 +4683,17 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
    Reduced motion: no crumbs, no flow, final state settles directly.
    -------------------------------------------------------------------------- */
 
+.dv-swipe-host {
+  position: relative;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+}
 .dv-swipe {
   position: relative;
   height: 56px;
   border-radius: var(--dv-radius-pill);
   overflow: hidden;
-  max-width: 420px;
   width: 100%;
   box-sizing: border-box;
   touch-action: none;
@@ -4722,18 +4745,28 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   z-index: 4;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: var(--dv-fg);
   font: inherit;
+  font-weight: 600;
   font-size: 12px;
   cursor: pointer;
   padding: 6px;
 }
+.dv-swipe-reset:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-swipe-host--zipper .dv-swipe-reset,
+.dv-swipe-host--coin .dv-swipe-reset { color: #FFF7ED; }
 /* zipper */
-.dv-swipe--zipper { background: var(--dv-danger); color: #FFF7ED; }
+.dv-swipe--zipper {
+  background: color-mix(in srgb, var(--dv-danger) 80%, #000);
+  color: #FFF7ED;
+}
 .dv-swipe--zipper .dv-swipe-reveal {
   background:
     repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.06) 3px 4px),
-    var(--dv-ok);
+    color-mix(in srgb, var(--dv-ok) 70%, #000);
   color: #F4F7E8;
   letter-spacing: 0.14em;
 }
@@ -4750,21 +4783,21 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-swipe--zipper .dv-swipe-thumb {
   width: 34px; height: 34px;
   border-radius: 10px;
-  background: linear-gradient(160deg, #E8E8EC, #9A9AA4);
-  color: #3A3A42;
+  background: linear-gradient(160deg, #E8E8EC, #B4B4BE);
+  color: #26262E;
   font-size: 15px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.28);
 }
 /* coin */
 .dv-swipe--coin {
-  background: color-mix(in srgb, var(--dv-accent) 72%, #101828);
+  background: color-mix(in srgb, var(--dv-accent) 55%, #101828);
   color: #F2F5FF;
 }
 .dv-swipe--coin .dv-swipe-thumb {
   width: 42px; height: 42px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #FFE9A8, #E3B341 55%, #B8860B);
-  color: #6B4E00;
+  background: radial-gradient(circle at 35% 30%, #FFE9A8, #EBC25E 55%, #C9971C);
+  color: #3A2800;
   font-weight: 800;
   box-shadow: inset 0 0 0 3px rgba(107,78,0,0.35), 0 2px 8px rgba(0,0,0,0.3);
 }
@@ -4789,8 +4822,8 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-swipe--eraser .dv-swipe-thumb {
   width: 48px; height: 30px;
   border-radius: 7px;
-  background: linear-gradient(160deg, #F2A7BB, #DE7E97);
-  color: #7A2440;
+  background: linear-gradient(160deg, #F2A7BB, #E79DB2);
+  color: #4A1025;
   font-size: 11px;
   font-weight: 800;
   transform: translateY(-50%) rotate(-4deg);
@@ -4900,6 +4933,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-pillnav {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: 4px;
   padding: 7px 9px;
   border-radius: var(--dv-radius-pill);
@@ -4939,21 +4973,34 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   border-radius: 50%;
   background: var(--dv-danger);
 }
+.dv-pillnav-btn.is-active {
+  background: color-mix(in srgb, var(--dv-bg) 24%, transparent);
+}
 .dv-pillnav-segment {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 6px 5px 12px;
   border-radius: var(--dv-radius-pill);
-  background: var(--dv-danger);
+  background: color-mix(in srgb, var(--dv-danger) 80%, #000);
   color: #FFF7ED;
   font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  box-sizing: border-box;
   animation: dv-pillnav-in 320ms var(--dv-gm-spring);
 }
 .dv-pillnav-segment[hidden] { display: none; }
-.dv-pillnav-seg-icon { display: inline-flex; }
+.dv-pillnav-seg-icon { display: inline-flex; flex: none; }
+.dv-pillnav-seg-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dv-pillnav-seg-icon svg { width: 16px; height: 16px; }
 .dv-pillnav-seg-close {
   display: inline-flex;
@@ -4962,7 +5009,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   width: 24px; height: 24px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255,255,255,0.22);
+  background: rgba(0,0,0,0.28);
   color: inherit;
   cursor: pointer;
   flex: none;
@@ -5012,6 +5059,12 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transition: background 160ms ease;
 }
 .dv-pillnav-item svg { width: 17px; height: 17px; flex: none; }
+.dv-pillnav-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .dv-pillnav-item:hover,
 .dv-pillnav-item.is-active { background: color-mix(in srgb, var(--dv-bg) 15%, transparent); }
 @media (max-width: 480px) {

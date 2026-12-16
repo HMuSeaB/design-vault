@@ -32,6 +32,55 @@
     return !!(reduceMotionQuery && reduceMotionQuery.matches);
   }
 
+  /* Finite-number guard: NaN/Infinity/blank/non-numeric fall back. */
+  function finiteNum(v, fallback) {
+    if (v == null || v === "" || typeof v === "boolean") return fallback;
+    var n = +v;
+    return isFinite(n) ? n : fallback;
+  }
+  function textOr(v, fallback) {
+    return typeof v === "string" && v ? v
+      : (typeof v === "number" && isFinite(v) ? String(v) : fallback);
+  }
+  /* Module-level monotonic ids: random ids can collide across instances. */
+  var _uidSeq = 0;
+  function nextUid(prefix) { _uidSeq += 1; return prefix + "-" + _uidSeq; }
+
+  /* Watch BOTH motion switches (system query + [data-motion] attribute).
+     Callback fires with the new muted state whenever it flips, so a
+     mid-flight animation can cancel and settle the moment motion is
+     muted. Returns an unsubscribe function for destroy(). */
+  function watchMotionChange(onChange) {
+    var last = isMotionMuted();
+    function check() {
+      var now = isMotionMuted();
+      if (now !== last) { last = now; onChange(now); }
+    }
+    var mq = null;
+    try {
+      if (typeof window !== "undefined" && window.matchMedia) {
+        mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (mq.addEventListener) mq.addEventListener("change", check);
+        else if (mq.addListener) mq.addListener(check);
+      }
+    } catch (_) { mq = null; }
+    var obs = null;
+    try {
+      if (typeof MutationObserver !== "undefined" && document.documentElement) {
+        obs = new MutationObserver(check);
+        obs.observe(document.documentElement,
+          { attributes: true, attributeFilter: ["data-motion"] });
+      }
+    } catch (_) { obs = null; }
+    return function unwatch() {
+      try {
+        if (mq && mq.removeEventListener) mq.removeEventListener("change", check);
+        else if (mq && mq.removeListener) mq.removeListener(check);
+      } catch (_) {}
+      if (obs) obs.disconnect();
+    };
+  }
+
   /* Global physics feel multiplier: crisp | bouncy | heavy */
   var FEEL_PROFILES = {
     crisp:  { kMul: 1.32, cMul: 1.24 },
@@ -5656,13 +5705,24 @@
     if (!el) return null;
     if (_textSizes.has(el)) return _textSizes.get(el);
     opts = opts || {};
-    var min = +(opts.min != null ? opts.min : el.getAttribute("data-min")) || 14;
-    var max = +(opts.max != null ? opts.max : el.getAttribute("data-max")) || 36;
-    var value = +(opts.value != null ? opts.value : el.getAttribute("data-value")) || 18;
-    value = clamp(value, min, max);
-    var chapterChars = +(opts.chapterChars || el.getAttribute("data-chapter-chars")) || 12000;
-    var chapterLabel = opts.chapterLabel || el.getAttribute("data-chapter-label") || "本章";
-    var text = opts.text || el.getAttribute("data-text") ||
+    /* Validate bounds: negative / NaN / Infinity / min>max fall back to
+       safe defaults instead of producing negative or Infinity pages. */
+    var min = finiteNum(opts.min != null ? opts.min : el.getAttribute("data-min"), 14);
+    var max = finiteNum(opts.max != null ? opts.max : el.getAttribute("data-max"), 36);
+    if (min <= 0) min = 14;
+    if (max <= 0) max = 36;
+    min = clamp(Math.round(min), 1, 500);
+    max = clamp(Math.round(max), 1, 500);
+    if (min > max) { min = 14; max = 36; }
+    var value = finiteNum(opts.value != null ? opts.value : el.getAttribute("data-value"), 18);
+    value = clamp(Math.round(value), min, max);
+    var chapterChars = finiteNum(
+      opts.chapterChars != null ? opts.chapterChars : el.getAttribute("data-chapter-chars"), 12000);
+    if (chapterChars <= 0) chapterChars = 12000;
+    chapterChars = Math.min(Math.round(chapterChars), 100000000);
+    var chapterLabel = textOr(opts.chapterLabel, null) ||
+      el.getAttribute("data-chapter-label") || "本章";
+    var text = textOr(opts.text, null) || el.getAttribute("data-text") ||
       "盐道在第一个小时里沿着河走，然后爬进栓皮栎与岩蔷薇之间。正午时分，盐车停在 Martinlongo 下方的井边，Inês 数着剩下的东西：两袋细白的盐、一袋灰盐，还有那封她答应过不到 Mértola 不拆的信。";
 
     el.classList.add("dv-textsize");
@@ -5689,7 +5749,7 @@
     range.max = String(max);
     range.step = "1";
     range.value = String(value);
-    range.setAttribute("aria-label", opts.label || el.getAttribute("data-label") || "正文字号");
+    range.setAttribute("aria-label", textOr(opts.label, null) || el.getAttribute("data-label") || "正文字号");
     var aLg = document.createElement("span");
     aLg.className = "dv-textsize-a dv-textsize-a--lg";
     aLg.textContent = "A";
@@ -5744,8 +5804,11 @@
     }
 
     function set(size, announce) {
-      var next = clamp(Math.round(+size) || value, min, max);
-      value = next;
+      /* Finite check first, then clamp: set(0) lands on min (not the old
+         value); NaN/Infinity keep the current value. */
+      var n = finiteNum(size, NaN);
+      if (!isFinite(n)) return;
+      value = clamp(Math.round(n), min, max);
       range.value = String(value);
       renderMeta();
       morph();
@@ -5755,8 +5818,15 @@
       }
     }
 
-    range.addEventListener("input", function () { set(+range.value, false); });
-    range.addEventListener("change", function () { set(+range.value, true); });
+    function onInput() { set(+range.value, false); }
+    function onChange() { set(+range.value, true); }
+    range.addEventListener("input", onInput);
+    range.addEventListener("change", onChange);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      settle();
+    });
 
     preview.style.fontSize = shown + "px";
     renderMeta();
@@ -5765,7 +5835,10 @@
       set: function (size) { set(size, true); },
       get value() { return value; },
       destroy: function () {
-        if (raf) cancelAnimationFrame(raf);
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        range.removeEventListener("input", onInput);
+        range.removeEventListener("change", onChange);
+        unwatchMotion();
         _textSizes.delete(el);
       }
     };
@@ -5812,13 +5885,15 @@
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "切换情景");
     var buttons = {};
+    var buttonHandlers = {};
     Object.keys(PARTICLE_SCENARIOS).forEach(function (key) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "dv-btn";
       b.textContent = PARTICLE_SCENARIOS[key].label;
       b.setAttribute("aria-pressed", key === scenario ? "true" : "false");
-      b.addEventListener("click", function () { setScenario(key); });
+      buttonHandlers[key] = function () { setScenario(key); };
+      b.addEventListener("click", buttonHandlers[key]);
       buttons[key] = b;
       bar.appendChild(b);
     });
@@ -5826,23 +5901,51 @@
     resetBtn.type = "button";
     resetBtn.className = "dv-btn dv-particle-reset";
     resetBtn.textContent = "重置缩放";
-    resetBtn.addEventListener("click", function () { resetView(); });
+    function onResetClick() { resetView(); }
+    resetBtn.addEventListener("click", onResetClick);
     bar.appendChild(resetBtn);
 
     var canvas = document.createElement("canvas");
     canvas.className = "dv-particle-canvas";
     canvas.tabIndex = 0;
-    canvas.setAttribute("role", "img");
+    /* Interactive widget, not a static image: roledescription +
+       describedby instructions + a polite live status below carry the
+       composite semantics a bare role="img" cannot. */
+    canvas.setAttribute("aria-roledescription", "交互式粒子分布图");
+    var uid = nextUid("dv-particle");
+    var instructions = document.createElement("span");
+    instructions.className = "dv-particle-live";
+    instructions.id = uid + "-help";
+    instructions.textContent =
+      "方向键平移缩放窗口，上下左右均可；加号放大，减号缩小，0 复位；也可拖拽框选放大。";
+    canvas.setAttribute("aria-describedby", instructions.id);
+    var fallback = document.createElement("div");
+    fallback.className = "dv-particle-fallback";
+    fallback.hidden = true;
     var readout = document.createElement("div");
     readout.className = "dv-particle-readout";
+    var live = document.createElement("span");
+    live.className = "dv-particle-live";
+    live.setAttribute("aria-live", "polite");
     var stats = document.createElement("div");
     stats.className = "dv-particle-stats";
     el.appendChild(bar);
     el.appendChild(canvas);
+    el.appendChild(fallback);
     el.appendChild(readout);
     el.appendChild(stats);
+    el.appendChild(instructions);
+    el.appendChild(live);
 
-    var ctx = canvas.getContext("2d");
+    var ctx = null;
+    try { ctx = canvas.getContext ? canvas.getContext("2d") : null; }
+    catch (_) { ctx = null; }
+    if (!ctx) {
+      /* No 2d context: text/DOM fallback, never throw. Buttons, stats,
+         keyboard pan/zoom and announcements keep working. */
+      fallback.hidden = false;
+      canvas.classList.add("is-no-ctx");
+    }
     /* Deterministic pseudo-random so the cloud is stable across redraws. */
     var seed = 1234567;
     function rand() {
@@ -5881,9 +5984,11 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       var w = canvas.clientWidth || 320;
       var h = canvas.clientHeight || 240;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (ctx) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
       return { w: w, h: h };
     }
 
@@ -5895,6 +6000,9 @@
       var padL = 34, padR = 10, padT = 12, padB = 22;
       var iw = Math.max(10, w - padL - padR);
       var ih = Math.max(10, h - padT - padB);
+      if (!ctx) {
+        return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
+      }
       var c = colors();
       ctx.clearRect(0, 0, w, h);
       function X(x) { return padL + (x - view.x0) / (view.x1 - view.x0) * iw; }
@@ -5975,19 +6083,23 @@
         stats.appendChild(span);
       });
       canvas.setAttribute("aria-label", summary());
+      if (!ctx) fallback.textContent = summary();
     }
+    function announce(msg) { live.textContent = msg; }
 
+    function settleParticles() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      particles.forEach(function (p) { p.y = p.ty; });
+      draw();
+    }
     function animate() {
       if (raf) cancelAnimationFrame(raf);
-      if (isMotionMuted()) {
-        particles.forEach(function (p) { p.y = p.ty; });
-        draw();
-        return;
-      }
+      if (isMotionMuted()) { settleParticles(); return; }
       fromY = particles.map(function (p) { return p.y; });
       animStart = performance.now();
       var frame = function (now) {
         raf = 0;
+        if (isMotionMuted()) { settleParticles(); return; }
         var t = (now - animStart) / 700;
         var done = true;
         particles.forEach(function (p, idx) {
@@ -6010,6 +6122,7 @@
       });
       particles.forEach(function (p) { p.ty = targetY(p, key); });
       renderStats();
+      announce(summary());
       animate();
     }
 
@@ -6017,6 +6130,7 @@
       view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
       readout.textContent = "";
       renderStats();
+      announce("已复位。" + summary());
       draw();
     }
 
@@ -6027,13 +6141,16 @@
       };
     }
 
-    canvas.addEventListener("pointerdown", function (e) {
+    function onPointerDown(e) {
       var rect = canvas.getBoundingClientRect();
       brush = { x0: e.clientX - rect.left, y0: e.clientY - rect.top,
                 x1: e.clientX - rect.left, y1: e.clientY - rect.top };
-      canvas.setPointerCapture(e.pointerId);
-    });
-    canvas.addEventListener("pointermove", function (e) {
+      try {
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+    canvas.addEventListener("pointerdown", onPointerDown);
+    function onPointerMove(e) {
       if (!brush) return;
       var rect = canvas.getBoundingClientRect();
       brush.x1 = e.clientX - rect.left;
@@ -6045,8 +6162,9 @@
         "框选 WACC " + Math.min(a.x, b.x).toFixed(1) + "%–" + Math.max(a.x, b.x).toFixed(1) +
         "% · $" + Math.round(Math.min(a.y, b.y)) + "–$" + Math.round(Math.max(a.y, b.y)) +
         "（松开放大）";
-    });
-    canvas.addEventListener("pointerup", function () {
+    }
+    canvas.addEventListener("pointermove", onPointerMove);
+    function onPointerUp() {
       if (!brush) return;
       var geom = draw();
       var a = toData(brush.x0, brush.y0, geom);
@@ -6062,27 +6180,39 @@
         "已放大 WACC " + nx0.toFixed(1) + "%–" + nx1.toFixed(1) +
         "% · $" + Math.round(ny0) + "–$" + Math.round(ny1);
       renderStats();
+      announce(readout.textContent);
       draw();
-    });
-    canvas.addEventListener("pointercancel", function () {
+    }
+    canvas.addEventListener("pointerup", onPointerUp);
+    function onPointerCancel() {
       brush = null;
       readout.textContent = "";
       draw();
-    });
+    }
+    canvas.addEventListener("pointercancel", onPointerCancel);
 
-    canvas.addEventListener("keydown", function (e) {
+    function onKeydown(e) {
       var spanX = view.x1 - view.x0;
+      var spanY = view.y1 - view.y0;
       var handled = true;
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         var d = spanX * 0.15 * (e.key === "ArrowLeft" ? -1 : 1);
         var nx0 = clamp(view.x0 + d, FULL.x0, FULL.x1 - spanX);
         view.x0 = nx0; view.x1 = nx0 + spanX;
+      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        var dy = spanY * 0.15 * (e.key === "ArrowUp" ? 1 : -1);
+        var ny0 = clamp(view.y0 + dy, FULL.y0, FULL.y1 - spanY);
+        view.y0 = ny0; view.y1 = ny0 + spanY;
       } else if (e.key === "+" || e.key === "=" || e.key === "-") {
         var f = (e.key === "-") ? 1.3 : 1 / 1.3;
         var cxm = (view.x0 + view.x1) / 2;
         var ns = clamp(spanX * f, 0.4, FULL.x1 - FULL.x0);
         view.x0 = clamp(cxm - ns / 2, FULL.x0, FULL.x1 - ns);
         view.x1 = view.x0 + ns;
+        var cym = (view.y0 + view.y1) / 2;
+        var nsy = clamp(spanY * f, 16, FULL.y1 - FULL.y0);
+        view.y0 = clamp(cym - nsy / 2, FULL.y0, FULL.y1 - nsy);
+        view.y1 = view.y0 + nsy;
       } else if (e.key === "0") {
         resetView();
         return;
@@ -6092,11 +6222,14 @@
       if (handled) {
         e.preventDefault();
         readout.textContent =
-          "WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) + "%";
+          "WACC " + view.x0.toFixed(1) + "%–" + view.x1.toFixed(1) +
+          "% · $" + Math.round(view.y0) + "–$" + Math.round(view.y1);
         renderStats();
+        announce(readout.textContent);
         draw();
       }
-    });
+    }
+    canvas.addEventListener("keydown", onKeydown);
 
     var onResize = function () { draw(); };
     window.addEventListener("resize", onResize);
@@ -6107,6 +6240,10 @@
         { attributes: true, attributeFilter: ["data-theme", "data-skin", "data-motion"] });
     }
 
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (muted) settleParticles();
+    });
+
     renderStats();
     draw();
 
@@ -6116,9 +6253,19 @@
       get scenario() { return scenario; },
       get view() { return { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 }; },
       destroy: function () {
-        if (raf) cancelAnimationFrame(raf);
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
         window.removeEventListener("resize", onResize);
         if (themeObserver) themeObserver.disconnect();
+        unwatchMotion();
+        Object.keys(buttons).forEach(function (k) {
+          buttons[k].removeEventListener("click", buttonHandlers[k]);
+        });
+        resetBtn.removeEventListener("click", onResetClick);
+        canvas.removeEventListener("pointerdown", onPointerDown);
+        canvas.removeEventListener("pointermove", onPointerMove);
+        canvas.removeEventListener("pointerup", onPointerUp);
+        canvas.removeEventListener("pointercancel", onPointerCancel);
+        canvas.removeEventListener("keydown", onKeydown);
         _particleCharts.delete(el);
       }
     };
@@ -6169,12 +6316,49 @@
     if (!el) return null;
     if (_featureShowcases.has(el)) return _featureShowcases.get(el);
     opts = opts || {};
-    var items = (opts.items && opts.items.length) ? opts.items : FEATURE_DEFAULTS;
-    var rotateMs = opts.rotateMs != null ? opts.rotateMs : 4200;
+    /* Validate caller items field by field; junk entries/fields drop to
+       safe strings/defaults instead of rendering "undefined"/NaN. */
+    var SCENES = { typing: 1, highlight: 1, chat: 1, signature: 1, rings: 1 };
+    function cleanItem(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      var title = textOr(raw.title, null);
+      if (!title) return null;
+      var item = {
+        title: title,
+        scene: SCENES[raw.scene] ? raw.scene : "typing",
+        desc: textOr(raw.desc, ""),
+        head: textOr(raw.head, title),
+        chip: textOr(raw.chip, ""),
+        body: textOr(raw.body, ""),
+        mark: textOr(raw.mark, ""),
+        accept: textOr(raw.accept, "")
+      };
+      if (Array.isArray(raw.stage) && raw.stage.length >= 2 &&
+          typeof raw.stage[0] === "string" && typeof raw.stage[1] === "string") {
+        item.stage = [raw.stage[0], raw.stage[1]];
+      }
+      item.bubbles = Array.isArray(raw.bubbles)
+        ? raw.bubbles.filter(function (b) { return typeof b === "string"; }) : [];
+      item.rings = Array.isArray(raw.rings)
+        ? raw.rings.filter(function (r) {
+            return Array.isArray(r) && typeof r[0] === "string" && isFinite(+r[1]);
+          }).map(function (r) { return [r[0], clamp(+r[1], 0, 100)]; })
+        : [];
+      return item;
+    }
+    var items = (Array.isArray(opts.items)
+      ? opts.items.map(cleanItem).filter(Boolean) : []);
+    if (!items.length) items = FEATURE_DEFAULTS;
+    var rotateMs = opts.rotateMs == null ? 4200 : finiteNum(opts.rotateMs, 4200);
+    if (rotateMs < 0) rotateMs = 4200;
     var current = 0;
     var timer = 0;
     var typingTimer = 0;
-    var paused = false;
+    var sceneRafs = [];
+    var hoverPaused = false;
+    var focusPaused = false;
+    function isPaused() { return hoverPaused || focusPaused; }
+    var uid = nextUid("dv-feature");
 
     el.classList.add("dv-feature");
     el.textContent = "";
@@ -6193,13 +6377,16 @@
     var buttons = [];
     var panels = [];
     var signs = [];
+    var clickHandlers = [];
     items.forEach(function (item, idx) {
       var wrap = document.createElement("div");
       wrap.className = "dv-feature-item";
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "dv-feature-btn";
+      btn.id = uid + "-btn-" + idx;
       btn.setAttribute("aria-expanded", idx === 0 ? "true" : "false");
+      btn.setAttribute("aria-controls", uid + "-panel-" + idx);
       var label = document.createElement("span");
       label.textContent = item.title;
       var sign = document.createElement("span");
@@ -6210,9 +6397,13 @@
       btn.appendChild(sign);
       var panel = document.createElement("div");
       panel.className = "dv-feature-panel";
+      panel.id = uid + "-panel-" + idx;
+      panel.setAttribute("role", "region");
+      panel.setAttribute("aria-labelledby", btn.id);
       panel.textContent = item.desc || "";
       if (idx !== 0) panel.hidden = true;
-      btn.addEventListener("click", function () { select(idx, true); });
+      clickHandlers[idx] = function () { select(idx, true); };
+      btn.addEventListener("click", clickHandlers[idx]);
       wrap.appendChild(btn);
       wrap.appendChild(panel);
       list.appendChild(wrap);
@@ -6245,8 +6436,21 @@
       return frag;
     }
 
-    function renderScene(item) {
+    function cancelSceneMotion() {
       if (typingTimer) { clearInterval(typingTimer); typingTimer = 0; }
+      sceneRafs.forEach(function (id) { cancelAnimationFrame(id); });
+      sceneRafs = [];
+    }
+    function sceneRaf(fn) {
+      var id = requestAnimationFrame(function () {
+        sceneRafs = sceneRafs.filter(function (x) { return x !== id; });
+        fn();
+      });
+      sceneRafs.push(id);
+      return id;
+    }
+    function renderScene(item) {
+      cancelSceneMotion();
       card.textContent = "";
       card.appendChild(head(item));
       var muted = isMotionMuted();
@@ -6266,6 +6470,7 @@
           p.appendChild(caret);
           var n = 0;
           typingTimer = setInterval(function () {
+            if (isMotionMuted()) { settleScene(); return; }
             n += 2;
             span.textContent = full.slice(0, n);
             if (n >= full.length) { clearInterval(typingTimer); typingTimer = 0; caret.remove(); }
@@ -6301,8 +6506,8 @@
             b.style.opacity = "0";
             b.style.transition = "opacity 420ms ease " + (i * 380) + "ms, transform 420ms ease " + (i * 380) + "ms";
             b.style.transform = "translateY(6px)";
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
+            sceneRaf(function () {
+              sceneRaf(function () {
                 b.style.opacity = "1";
                 b.style.transform = "none";
               });
@@ -6334,8 +6539,8 @@
           r.style.setProperty("--dv-ring-p", String(muted ? target : 0));
           if (!muted) {
             r.style.transition = "--dv-ring-p 900ms ease";
-            requestAnimationFrame(function () {
-              requestAnimationFrame(function () {
+            sceneRaf(function () {
+              sceneRaf(function () {
                 r.style.setProperty("--dv-ring-p", String(target));
               });
             });
@@ -6355,8 +6560,16 @@
       }
     }
 
+    /* Motion muted mid-scene: cancel typing/bubble/ring animation and
+       re-render the current scene complete and static. */
+    function settleScene() {
+      cancelSceneMotion();
+      card.classList.remove("is-enter");
+      renderScene(items[current]);
+    }
     function select(idx, manual) {
-      current = clamp(idx, 0, items.length - 1);
+      var n = finiteNum(idx, current);
+      current = clamp(Math.round(n), 0, items.length - 1);
       var item = items[current];
       buttons.forEach(function (b, i) {
         b.setAttribute("aria-expanded", i === current ? "true" : "false");
@@ -6380,17 +6593,34 @@
 
     function restart() {
       if (timer) { clearInterval(timer); timer = 0; }
-      if (!rotateMs || paused || isMotionMuted()) return;
+      if (!rotateMs || isPaused() || isMotionMuted()) return;
       timer = setInterval(function () {
-        if (paused || isMotionMuted()) return;
+        if (isPaused() || isMotionMuted()) return;
         select((current + 1) % items.length, false);
       }, rotateMs);
     }
 
-    el.addEventListener("pointerenter", function () { paused = true; restart(); });
-    el.addEventListener("pointerleave", function () { paused = false; restart(); });
-    el.addEventListener("focusin", function () { paused = true; restart(); });
-    el.addEventListener("focusout", function () { paused = false; restart(); });
+    /* Hover and focus pause independently: leaving one while the other
+       still holds must not restart rotation. */
+    function onPointerEnter() { hoverPaused = true; restart(); }
+    function onPointerLeave() { hoverPaused = false; restart(); }
+    function onFocusIn() { focusPaused = true; restart(); }
+    function onFocusOut(e) {
+      if (e && e.relatedTarget && el.contains && el.contains(e.relatedTarget)) return;
+      focusPaused = false; restart();
+    }
+    el.addEventListener("pointerenter", onPointerEnter);
+    el.addEventListener("pointerleave", onPointerLeave);
+    el.addEventListener("focusin", onFocusIn);
+    el.addEventListener("focusout", onFocusOut);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (muted) {
+        if (timer) { clearInterval(timer); timer = 0; }
+        settleScene();
+      } else {
+        restart();
+      }
+    });
 
     select(0, false);
     restart();
@@ -6399,8 +6629,16 @@
       select: function (idx) { select(idx, true); },
       get current() { return current; },
       destroy: function () {
-        if (timer) clearInterval(timer);
-        if (typingTimer) clearInterval(typingTimer);
+        if (timer) { clearInterval(timer); timer = 0; }
+        cancelSceneMotion();
+        el.removeEventListener("pointerenter", onPointerEnter);
+        el.removeEventListener("pointerleave", onPointerLeave);
+        el.removeEventListener("focusin", onFocusIn);
+        el.removeEventListener("focusout", onFocusOut);
+        buttons.forEach(function (b, i) {
+          b.removeEventListener("click", clickHandlers[i]);
+        });
+        unwatchMotion();
         _featureShowcases.delete(el);
       }
     };
@@ -6434,28 +6672,35 @@
     var variant = SWIPE_VARIANTS[opts.variant || el.getAttribute("data-variant")]
       ? (opts.variant || el.getAttribute("data-variant")) : "zipper";
     var conf = SWIPE_VARIANTS[variant];
-    var label = opts.label || el.getAttribute("data-label") || conf.label;
-    var doneLabel = opts.doneLabel || el.getAttribute("data-done-label") || conf.done;
+    var label = textOr(opts.label, null) || el.getAttribute("data-label") || conf.label;
+    var doneLabel = textOr(opts.doneLabel, null) || el.getAttribute("data-done-label") || conf.done;
     var progress = 0;
     var state = "idle"; /* idle | dragging | done */
     var dragStartX = 0;
     var dragStartP = 0;
+    var timers = [];
 
-    el.classList.add("dv-swipe");
-    el.classList.add("dv-swipe--" + variant);
+    /* Host is a plain wrapper; the slider is an inner track and the
+       reset button is its sibling, never a slider descendant, so
+       Enter/Space on reset cannot bubble into slider commit. */
+    el.classList.add("dv-swipe-host");
+    el.classList.add("dv-swipe-host--" + variant);
     el.textContent = "";
-    el.tabIndex = 0;
-    el.setAttribute("role", "slider");
-    el.setAttribute("aria-label", conf.aria + "：" + label);
-    el.setAttribute("aria-valuemin", "0");
-    el.setAttribute("aria-valuemax", "100");
-    el.setAttribute("aria-valuenow", "0");
-    el.setAttribute("aria-valuetext", "未确认");
+    var track = document.createElement("div");
+    track.className = "dv-swipe dv-swipe--" + variant;
+    track.tabIndex = 0;
+    track.setAttribute("role", "slider");
+    track.setAttribute("aria-label", conf.aria + "：" + label);
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", "0");
+    track.setAttribute("aria-valuetext", "未确认");
+    el.appendChild(track);
 
     var baseLabel = document.createElement("span");
     baseLabel.className = "dv-swipe-label";
     baseLabel.textContent = label;
-    el.appendChild(baseLabel);
+    track.appendChild(baseLabel);
 
     var reveal = null;
     if (variant === "zipper") {
@@ -6465,13 +6710,13 @@
       rl.className = "dv-swipe-label";
       rl.textContent = doneLabel;
       reveal.appendChild(rl);
-      el.appendChild(reveal);
+      track.appendChild(reveal);
     }
     if (variant === "coin") {
       var slot = document.createElement("span");
       slot.className = "dv-swipe-slot";
       slot.setAttribute("aria-hidden", "true");
-      el.appendChild(slot);
+      track.appendChild(slot);
     }
     var crumbs = [];
     if (variant === "eraser") {
@@ -6480,7 +6725,7 @@
         c.className = "dv-swipe-crumb";
         c.style.left = (4 + (i * 37) % 88) + "%";
         c.style.top = (18 + (i * 53) % 64) + "%";
-        el.appendChild(c);
+        track.appendChild(c);
         crumbs.push(c);
       }
     }
@@ -6488,17 +6733,18 @@
     thumb.className = "dv-swipe-thumb";
     thumb.textContent = conf.thumb;
     thumb.setAttribute("aria-hidden", "true");
-    el.appendChild(thumb);
+    track.appendChild(thumb);
 
     var resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "dv-swipe-reset";
     resetBtn.textContent = "重置";
     resetBtn.hidden = true;
-    resetBtn.addEventListener("click", function (e) {
+    function onResetClick(e) {
       e.stopPropagation();
       reset();
-    });
+    }
+    resetBtn.addEventListener("click", onResetClick);
     el.appendChild(resetBtn);
 
     var live = document.createElement("span");
@@ -6506,8 +6752,20 @@
     live.setAttribute("aria-live", "polite");
     el.appendChild(live);
 
+    function later(fn, ms) {
+      var id = setTimeout(function () {
+        timers = timers.filter(function (x) { return x !== id; });
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    }
+    function clearTimers() {
+      timers.forEach(function (id) { clearTimeout(id); });
+      timers = [];
+    }
     function trackWidth() {
-      return Math.max(120, el.clientWidth || 320);
+      return Math.max(120, track.clientWidth || el.clientWidth || 320);
     }
     function render() {
       var w = trackWidth();
@@ -6524,18 +6782,19 @@
           c.style.opacity = (showCrumbs && progress > 0.05 && at < progress) ? "0.7" : "0";
         });
       }
-      el.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+      track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     }
 
     function complete() {
+      if (state === "done") return; /* onComplete fires exactly once */
       state = "done";
       progress = 1;
-      el.classList.add("is-done");
-      el.classList.remove("is-returning");
+      track.classList.add("is-done");
+      track.classList.remove("is-returning");
       if (variant === "coin" && conf.mid && !isMotionMuted()) {
         baseLabel.textContent = conf.mid;
         render();
-        setTimeout(function () {
+        later(function () {
           if (state === "done") baseLabel.textContent = doneLabel;
         }, 650);
       } else {
@@ -6546,7 +6805,7 @@
         crumbs.forEach(function (c) { c.style.opacity = "0"; });
       }
       resetBtn.hidden = false;
-      el.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+      track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
       live.textContent = doneLabel;
       render();
       if (typeof opts.onComplete === "function") opts.onComplete(variant);
@@ -6555,46 +6814,61 @@
     function springBack() {
       state = "idle";
       progress = 0;
-      el.classList.add("is-returning");
+      track.classList.add("is-returning");
       render();
-      setTimeout(function () { el.classList.remove("is-returning"); }, 450);
+      later(function () { track.classList.remove("is-returning"); }, 450);
     }
 
     function reset() {
+      clearTimers();
       state = "idle";
       progress = 0;
-      el.classList.remove("is-done");
+      track.classList.remove("is-done");
+      track.classList.remove("is-returning");
       baseLabel.textContent = label;
       baseLabel.style.clipPath = "";
       resetBtn.hidden = true;
-      el.setAttribute("aria-valuetext", "未确认");
+      track.setAttribute("aria-valuetext", "未确认");
       live.textContent = "";
       render();
     }
 
-    el.addEventListener("pointerdown", function (e) {
+    function onPointerDown(e) {
       if (state === "done") return;
+      if (e.target && e.target !== track && resetBtn === e.target) return;
       state = "dragging";
       dragStartX = e.clientX;
       dragStartP = progress;
-      el.classList.remove("is-returning");
-      if (el.setPointerCapture) el.setPointerCapture(e.pointerId);
-    });
-    el.addEventListener("pointermove", function (e) {
+      track.classList.remove("is-returning");
+      try {
+        if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    }
+    function onPointerMove(e) {
       if (state !== "dragging") return;
       var w = trackWidth();
       progress = clamp(dragStartP + (e.clientX - dragStartX) / Math.max(60, w - 60), 0, 1);
       render();
-    });
-    function endDrag() {
+    }
+    function onPointerUp() {
       if (state !== "dragging") return;
       if (progress >= 0.75) complete();
       else springBack();
     }
-    el.addEventListener("pointerup", endDrag);
-    el.addEventListener("pointercancel", endDrag);
+    function onPointerCancel() {
+      /* System interruption never commits, even past the threshold. */
+      if (state !== "dragging") return;
+      springBack();
+    }
+    track.addEventListener("pointerdown", onPointerDown);
+    track.addEventListener("pointermove", onPointerMove);
+    track.addEventListener("pointerup", onPointerUp);
+    track.addEventListener("pointercancel", onPointerCancel);
 
-    el.addEventListener("keydown", function (e) {
+    function onKeydown(e) {
+      /* Only the slider itself handles slider keys; keys from the reset
+         button (a sibling) or any other descendant must not commit. */
+      if (e.target !== track) return;
       if (state === "done") return;
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -6608,6 +6882,14 @@
         progress = clamp(progress - 0.25, 0, 1);
         render();
       }
+    }
+    el.addEventListener("keydown", onKeydown);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      clearTimers();
+      track.classList.remove("is-returning");
+      if (state === "done") baseLabel.textContent = doneLabel;
+      render();
     });
 
     render();
@@ -6616,7 +6898,17 @@
       complete: complete,
       get state() { return state; },
       get progress() { return progress; },
-      destroy: function () { _swipeConfirms.delete(el); }
+      destroy: function () {
+        clearTimers();
+        track.removeEventListener("pointerdown", onPointerDown);
+        track.removeEventListener("pointermove", onPointerMove);
+        track.removeEventListener("pointerup", onPointerUp);
+        track.removeEventListener("pointercancel", onPointerCancel);
+        el.removeEventListener("keydown", onKeydown);
+        resetBtn.removeEventListener("click", onResetClick);
+        unwatchMotion();
+        _swipeConfirms.delete(el);
+      }
     };
     _swipeConfirms.set(el, api);
     return api;
@@ -6662,7 +6954,7 @@
       });
       return g;
     }
-    var uid = "dn" + Math.floor(Math.random() * 1e9);
+    var uid = nextUid("dv-daynight");
     defs.appendChild(gradient(uid + "-day", [["0", "#BFE3F2"], ["0.6", "#EAF6FB"], ["1", "#FCE3C4"]]));
     defs.appendChild(gradient(uid + "-night", [["0", "#0B1116"], ["0.55", "#1B2A44"], ["1", "#3A4A6B"]]));
     svg.appendChild(defs);
@@ -6731,16 +7023,18 @@
       render();
       if (typeof opts.onToggle === "function") opts.onToggle(scene);
     }
-    toggle.addEventListener("click", function () {
-      setScene(scene === "night" ? "day" : "night");
-    });
+    function onToggleClick() { setScene(scene === "night" ? "day" : "night"); }
+    toggle.addEventListener("click", onToggleClick);
     render();
 
     var api = {
       setScene: setScene,
       toggle: function () { setScene(scene === "night" ? "day" : "night"); },
       get scene() { return scene; },
-      destroy: function () { _dayNightScenes.delete(el); }
+      destroy: function () {
+        toggle.removeEventListener("click", onToggleClick);
+        _dayNightScenes.delete(el);
+      }
     };
     _dayNightScenes.set(el, api);
     return api;
@@ -6787,22 +7081,36 @@
     if (!el) return null;
     if (_pillNavs.has(el)) return _pillNavs.get(el);
     opts = opts || {};
-    var items = (opts.items && opts.items.length ? opts.items : [
+    var seenIds = {};
+    var items = (Array.isArray(opts.items) ? opts.items : [
       { id: "account", label: "账户详情", icon: "user" },
       { id: "settings", label: "设置", icon: "gear" },
       { id: "guide", label: "指南", icon: "doc" }
-    ]).slice(0, 6);
+    ]).reduce(function (acc, item) {
+      if (!item || typeof item !== "object") return acc;
+      var id = typeof item.id === "string" ? item.id.trim() : "";
+      if (!id || seenIds[id]) return acc;
+      seenIds[id] = true;
+      acc.push({ id: id, label: textOr(item.label, id), icon: textOr(item.icon, "doc") });
+      return acc;
+    }, []).slice(0, 6);
+    if (!items.length) {
+      items = [{ id: "account", label: "账户详情", icon: "user" }];
+    }
     var open = false;
     var active = null;
+    var uid = nextUid("dv-pillnav");
 
     el.classList.add("dv-pillnav-wrap");
     el.textContent = "";
     var panel = document.createElement("div");
     panel.className = "dv-pillnav-panel";
+    panel.id = uid + "-menu";
     panel.setAttribute("role", "menu");
-    panel.setAttribute("aria-label", opts.menuLabel || "更多页面");
+    panel.setAttribute("aria-label", textOr(opts.menuLabel, null) || "更多页面");
     panel.hidden = true;
     var itemBtns = {};
+    var itemHandlers = {};
     items.forEach(function (item) {
       var b = document.createElement("button");
       b.type = "button";
@@ -6810,9 +7118,11 @@
       b.setAttribute("role", "menuitem");
       b.appendChild(_pillIcon(item.icon));
       var s = document.createElement("span");
+      s.className = "dv-pillnav-item-label";
       s.textContent = item.label;
       b.appendChild(s);
-      b.addEventListener("click", function () { select(item.id, true); });
+      itemHandlers[item.id] = function () { select(item.id, true); };
+      b.addEventListener("click", itemHandlers[item.id]);
       panel.appendChild(b);
       itemBtns[item.id] = b;
     });
@@ -6820,33 +7130,45 @@
 
     var nav = document.createElement("nav");
     nav.className = "dv-pillnav";
-    nav.setAttribute("aria-label", opts.label || "快捷导航");
+    nav.setAttribute("aria-label", textOr(opts.label, null) || "快捷导航");
+    /* The three pill buttons are real toggles: pressed state, live
+       announcement, bell dot clears once notifications are opened. */
+    var pillBtns = {};
+    var pillHandlers = {};
+    var pressedId = null;
     [["bell", "通知"], ["chat", "消息"], ["note", "笔记"]].forEach(function (pair) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "dv-pillnav-btn";
       b.setAttribute("aria-label", pair[1]);
+      b.setAttribute("aria-pressed", "false");
       b.appendChild(_pillIcon(pair[0]));
       if (pair[0] === "bell") {
         var dot = document.createElement("span");
         dot.className = "dv-pillnav-dot";
         dot.setAttribute("aria-hidden", "true");
         b.appendChild(dot);
+        b._dot = dot;
       }
+      pillHandlers[pair[0]] = function () { togglePill(pair[0], pair[1]); };
+      b.addEventListener("click", pillHandlers[pair[0]]);
       nav.appendChild(b);
+      pillBtns[pair[0]] = b;
     });
     var segment = document.createElement("span");
     segment.className = "dv-pillnav-segment";
     segment.hidden = true;
     var segIcon = document.createElement("span");
     segIcon.className = "dv-pillnav-seg-icon";
+    segIcon.setAttribute("aria-hidden", "true");
     var segLabel = document.createElement("span");
     segLabel.className = "dv-pillnav-seg-label";
     var segClose = document.createElement("button");
     segClose.type = "button";
     segClose.className = "dv-pillnav-seg-close";
     segClose.appendChild(_pillIcon("x"));
-    segClose.addEventListener("click", function () { clear(true); });
+    function onSegClose() { clear(true); }
+    segClose.addEventListener("click", onSegClose);
     segment.appendChild(segIcon);
     segment.appendChild(segLabel);
     segment.appendChild(segClose);
@@ -6857,8 +7179,10 @@
     menuBtn.setAttribute("aria-label", "打开菜单");
     menuBtn.setAttribute("aria-haspopup", "menu");
     menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-controls", panel.id);
     menuBtn.appendChild(_pillIcon("menu"));
-    menuBtn.addEventListener("click", function () { open ? closePanel(false) : openPanel(true); });
+    function onMenuClick() { open ? closePanel(false) : openPanel(true); }
+    menuBtn.addEventListener("click", onMenuClick);
     nav.appendChild(menuBtn);
     el.appendChild(nav);
     var live = document.createElement("span");
@@ -6866,6 +7190,19 @@
     live.setAttribute("aria-live", "polite");
     el.appendChild(live);
 
+    function togglePill(id, label) {
+      pressedId = pressedId === id ? null : id;
+      Object.keys(pillBtns).forEach(function (k) {
+        var on = k === pressedId;
+        pillBtns[k].setAttribute("aria-pressed", on ? "true" : "false");
+        pillBtns[k].classList.toggle("is-active", on);
+      });
+      if (id === "bell" && pressedId === "bell" && pillBtns.bell._dot) {
+        pillBtns.bell._dot.hidden = true;
+      }
+      live.textContent = label + (pressedId === id ? "已打开" : "已关闭");
+      if (typeof opts.onAction === "function") opts.onAction(id, pressedId === id);
+    }
     function render() {
       panel.hidden = !open;
       el.classList.toggle("is-open", open);
@@ -6876,21 +7213,29 @@
         segIcon.textContent = "";
         segIcon.appendChild(_pillIcon(active.icon));
         segLabel.textContent = active.label;
+        segLabel.title = active.label;
         segClose.setAttribute("aria-label", "退出" + active.label);
       }
       items.forEach(function (item) {
-        itemBtns[item.id].classList.toggle("is-active", !!active && active.id === item.id);
+        var isActive = !!active && active.id === item.id;
+        itemBtns[item.id].classList.toggle("is-active", isActive);
+        if (isActive) itemBtns[item.id].setAttribute("aria-current", "page");
+        else itemBtns[item.id].removeAttribute("aria-current");
       });
+    }
+    function focusItem(idx) {
+      var list = items.map(function (item) { return itemBtns[item.id]; });
+      if (!list.length) return;
+      var target = list[((idx % list.length) + list.length) % list.length];
+      if (target && target.focus) target.focus();
     }
     function openPanel(focusFirst) {
       open = true;
       render();
-      if (focusFirst) {
-        var first = panel.querySelector(".dv-pillnav-item");
-        if (first && first.focus) first.focus();
-      }
+      if (focusFirst) focusItem(0);
     }
     function closePanel(refocus) {
+      if (!open) { render(); return; }
       open = false;
       render();
       if (refocus && menuBtn.focus) menuBtn.focus();
@@ -6914,11 +7259,50 @@
       if (typeof opts.onSelect === "function") opts.onSelect(null);
       if (refocus && menuBtn.focus) menuBtn.focus();
     }
-    el.addEventListener("keydown", function (ev) {
+    function onKeydown(ev) {
+      if (ev.key === "Escape" || ev.key === "Esc") {
+        if (open) { ev.preventDefault(); closePanel(true); }
+        else if (active) { ev.preventDefault(); clear(true); }
+        return;
+      }
+      if (open && panel.contains && panel.contains(ev.target)) {
+        var list = items.map(function (item) { return itemBtns[item.id]; });
+        var idx = list.indexOf(ev.target);
+        if (ev.key === "ArrowDown") { ev.preventDefault(); focusItem(idx + 1); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); focusItem(idx - 1); }
+        else if (ev.key === "Home") { ev.preventDefault(); focusItem(0); }
+        else if (ev.key === "End") { ev.preventDefault(); focusItem(list.length - 1); }
+        else if (ev.key === "Tab") { closePanel(false); }
+        return;
+      }
+      if (ev.target === menuBtn && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
+        ev.preventDefault();
+        open = true;
+        render();
+        focusItem(ev.key === "ArrowDown" ? 0 : items.length - 1);
+      }
+    }
+    function onFocusOut(ev) {
+      if (!open) return;
+      if (ev && ev.relatedTarget && el.contains && el.contains(ev.relatedTarget)) return;
+      closePanel(false);
+    }
+    function onDocPointerDown(ev) {
+      if (!open) return;
+      if (ev && ev.target && el.contains && el.contains(ev.target)) return;
+      closePanel(false);
+    }
+    function onDocKeydown(ev) {
+      if (!open) return;
       if (ev.key !== "Escape" && ev.key !== "Esc") return;
-      if (open) { ev.preventDefault(); closePanel(true); }
-      else if (active) { ev.preventDefault(); clear(true); }
-    });
+      if (ev.target && el.contains && el.contains(ev.target)) return;
+      ev.preventDefault();
+      closePanel(false); /* focus stays wherever the user already is */
+    }
+    el.addEventListener("keydown", onKeydown);
+    el.addEventListener("focusout", onFocusOut);
+    document.addEventListener("pointerdown", onDocPointerDown);
+    document.addEventListener("keydown", onDocKeydown);
     render();
 
     var api = {
@@ -6928,7 +7312,22 @@
       clear: function () { clear(false); },
       get isOpen() { return open; },
       get activeId() { return active ? active.id : null; },
-      destroy: function () { _pillNavs.delete(el); }
+      get pressedId() { return pressedId; },
+      destroy: function () {
+        el.removeEventListener("keydown", onKeydown);
+        el.removeEventListener("focusout", onFocusOut);
+        document.removeEventListener("pointerdown", onDocPointerDown);
+        document.removeEventListener("keydown", onDocKeydown);
+        items.forEach(function (item) {
+          itemBtns[item.id].removeEventListener("click", itemHandlers[item.id]);
+        });
+        Object.keys(pillBtns).forEach(function (k) {
+          pillBtns[k].removeEventListener("click", pillHandlers[k]);
+        });
+        segClose.removeEventListener("click", onSegClose);
+        menuBtn.removeEventListener("click", onMenuClick);
+        _pillNavs.delete(el);
+      }
     };
     _pillNavs.set(el, api);
     return api;
@@ -6951,18 +7350,39 @@
     if (!el) return null;
     if (_liquidFilters.has(el)) return _liquidFilters.get(el);
     opts = opts || {};
-    var filters = (opts.filters && opts.filters.length ? opts.filters : [
+    /* Dedupe/blank filter ids are skipped (a duplicate would overwrite
+       the first chip's button/state); factor/total must be finite. */
+    var seenFilterIds = {};
+    var filters = (Array.isArray(opts.filters) ? opts.filters : [
       { id: "wifi", label: "Wifi", factor: 0.82 },
       { id: "pool", label: "Pool", factor: 0.78 },
       { id: "pets", label: "Pets", factor: 0.86 },
       { id: "kitchen", label: "Kitchen", factor: 0.75 },
       { id: "parking", label: "Parking", factor: 0.7 },
       { id: "gym", label: "Gym", factor: 0.8 }
-    ]).slice(0, 10);
-    var total = typeof opts.total === "number" && opts.total > 0 ? opts.total : 128;
-    var unit = opts.unit || "处住宿";
+    ]).reduce(function (acc, f) {
+      if (!f || typeof f !== "object") return acc;
+      var id = typeof f.id === "string" ? f.id.trim() : "";
+      if (!id || seenFilterIds[id]) return acc;
+      seenFilterIds[id] = true;
+      var factor = finiteNum(f.factor, 0.85);
+      if (factor <= 0) factor = 0.85;
+      acc.push({
+        id: id,
+        label: textOr(f.label, id),
+        factor: clamp(factor, 0.01, 1)
+      });
+      return acc;
+    }, []).slice(0, 10);
+    if (!filters.length) {
+      filters = [{ id: "wifi", label: "Wifi", factor: 0.82 }];
+    }
+    var total = finiteNum(opts.total, 128);
+    if (total <= 0) total = 128;
+    total = Math.min(Math.round(total), 1000000000);
+    var unit = textOr(opts.unit, null) || "处住宿";
     var selected = {};
-    var uid = "goo" + Math.floor(Math.random() * 1e9);
+    var uid = nextUid("dv-goo");
 
     el.classList.add("dv-liquid");
     el.textContent = "";
@@ -6992,24 +7412,36 @@
     var row = document.createElement("div");
     row.className = "dv-liquid-row";
     row.setAttribute("role", "group");
-    row.setAttribute("aria-label", opts.label || "筛选条件");
+    row.setAttribute("aria-label", textOr(opts.label, null) || "筛选条件");
     var goo = document.createElement("div");
     goo.className = "dv-liquid-goo";
     goo.setAttribute("aria-hidden", "true");
-    goo.style.filter = "url(#" + uid + ")";
+    /* Explicit SVG-filter support check; unsupported engines get plain
+       rounded shapes instead of a broken url() reference. */
+    var gooSupported = false;
+    try {
+      gooSupported = typeof SVGFilterElement !== "undefined" &&
+        typeof SVGFEGaussianBlurElement !== "undefined" &&
+        typeof CSS !== "undefined" && !!CSS.supports &&
+        CSS.supports("filter", "url(#" + uid + ")");
+    } catch (_) { gooSupported = false; }
+    if (gooSupported) goo.style.filter = "url(#" + uid + ")";
+    else goo.classList.add("is-plain");
     row.appendChild(goo);
     var head = document.createElement("span");
     head.className = "dv-liquid-head";
-    head.textContent = opts.headLabel || "Filters";
+    head.textContent = textOr(opts.headLabel, null) || "Filters";
     row.appendChild(head);
     var chipBtns = {};
+    var chipHandlers = {};
     filters.forEach(function (f) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "dv-liquid-chip";
       b.setAttribute("aria-pressed", "false");
       b.textContent = f.label;
-      b.addEventListener("click", function () { toggle(f.id); });
+      chipHandlers[f.id] = function () { toggle(f.id); };
+      b.addEventListener("click", chipHandlers[f.id]);
       row.appendChild(b);
       chipBtns[f.id] = b;
     });
@@ -7022,7 +7454,7 @@
     function currentCount() {
       var n = total;
       filters.forEach(function (f) {
-        if (selected[f.id]) n *= (typeof f.factor === "number" ? f.factor : 0.85);
+        if (selected[f.id]) n *= f.factor; /* validated finite at init */
       });
       return Math.max(1, Math.round(n));
     }
@@ -7041,6 +7473,19 @@
         s.style.height = (t.offsetHeight || 0) + "px";
         goo.appendChild(s);
       });
+    }
+    var pendingRafs = [];
+    function laterRaf(fn) {
+      if (typeof requestAnimationFrame !== "function") { fn(); return; }
+      var id = requestAnimationFrame(function () {
+        pendingRafs = pendingRafs.filter(function (x) { return x !== id; });
+        fn();
+      });
+      pendingRafs.push(id);
+    }
+    function cancelPendingRafs() {
+      pendingRafs.forEach(function (id) { cancelAnimationFrame(id); });
+      pendingRafs = [];
     }
     function render(animateFrom) {
       filters.forEach(function (f) {
@@ -7063,14 +7508,14 @@
           if (!dx && !dy) return;
           b.style.transition = "none";
           b.style.transform = "translate(" + dx + "px," + dy + "px)";
-          requestAnimationFrame(function () {
+          laterRaf(function () {
             b.style.transition = "";
             b.style.transform = "";
           });
         });
       }
       syncShapes();
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(syncShapes);
+      laterRaf(syncShapes);
     }
     function snapshot() {
       var pos = {};
@@ -7092,10 +7537,20 @@
       render(from);
       if (typeof opts.onChange === "function") opts.onChange([], currentCount());
     }
+    var ro = null;
     if (typeof ResizeObserver === "function") {
-      var ro = new ResizeObserver(function () { syncShapes(); });
+      ro = new ResizeObserver(function () { syncShapes(); });
       ro.observe(row);
     }
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      cancelPendingRafs();
+      filters.forEach(function (f) {
+        chipBtns[f.id].style.transition = "";
+        chipBtns[f.id].style.transform = "";
+      });
+      syncShapes();
+    });
     render(null);
 
     var api = {
@@ -7106,7 +7561,16 @@
           .map(function (f) { return f.id; });
       },
       get count() { return currentCount(); },
-      destroy: function () { _liquidFilters.delete(el); }
+      get filterId() { return uid; },
+      destroy: function () {
+        cancelPendingRafs();
+        if (ro) { ro.disconnect(); ro = null; }
+        filters.forEach(function (f) {
+          chipBtns[f.id].removeEventListener("click", chipHandlers[f.id]);
+        });
+        unwatchMotion();
+        _liquidFilters.delete(el);
+      }
     };
     _liquidFilters.set(el, api);
     return api;
