@@ -1,9 +1,10 @@
 # Principles from X
 
 Collected 2026-12-10 from eight X posts, fetched via the fxtwitter light
-route (main post only, no replies). Entry 9 added 2026-12-17 the same way. Each entry is a transferable principle
-or method, not a style. Values are recorded only where the source verified
-them; anything unverified is flagged as such in its entry.
+route (main post only, no replies). Entry 9 added 2026-12-17 the
+same way. Each entry is a transferable principle or method, not a style.
+Values are recorded only where the source verified them; anything
+unverified is flagged as such in its entry.
 
 ## How to use this file
 
@@ -256,17 +257,22 @@ it; the eye has nothing to follow and loses its place. `block: 'nearest'`
 scrolls only when the row reaches the edge, and then only by the minimum
 needed to keep it visible.
 
-Rule: any keyboard-navigable list — command palette, custom dropdown,
-search results — uses `scrollIntoView({ block: 'nearest' })`, never the
-default. The highlight travels inside the viewport; the list moves only at
-the boundary. When the list has a sticky header or footer bar, add
+Rule: for a vertical menu where the highlight should travel with keyboard
+selection — command palette, custom dropdown, search results — default to
+`scrollIntoView({ block: 'nearest' })` rather than the `block: 'start'`
+default. The highlight moves inside the viewport; the list scrolls only at
+the boundary. A deliberately pinned highlight, row fixed while the list
+slides under it, is a legitimate choice in some menus, but it is the
+exception: record why, so it reads as a decision and not as a default
+nobody chose. When the list has a sticky header or footer bar, add
 `scroll-margin` on the rows so the highlighted row does not land flush
 under the chrome.
 
 Vault use: interaction check for controls with keyboard paths (menus,
 dropdowns, palettes), alongside the handbook checklist's keyboard QA.
-The symptom to name in review: "the list jumps on every arrow press" means
-`block: 'start'` (or a manual `scrollTop` reset) is pinning the row.
+The symptom to name in review: "the list jumps on every arrow press"
+usually means `block: 'start'` (or a manual `scrollTop` reset) is pinning
+the row by accident rather than by design.
 
 Not verified: recorded from the post text; the attached demo video was not
 frame-checked. The `scrollIntoView` semantics themselves are standard.
