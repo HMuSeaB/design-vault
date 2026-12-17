@@ -4746,7 +4746,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 }
 .dv-swipe-thumb:active { cursor: grabbing; }
 .dv-swipe.is-returning .dv-swipe-thumb,
-.dv-swipe.is-returning .dv-swipe-reveal { transition: all 420ms var(--dv-gm-spring); }
+.dv-swipe.is-returning .dv-swipe-reveal { transition: left 180ms cubic-bezier(.22,1,.36,1), width 180ms cubic-bezier(.22,1,.36,1), transform 180ms cubic-bezier(.22,1,.36,1); }
 .dv-swipe-reset {
   position: absolute;
   right: 10px;
@@ -5266,10 +5266,15 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 }
 .dv-feature-mark {
   background: linear-gradient(90deg, #FFE08A, #FFC46B);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   border-radius: 4px; padding: 0 3px; color: inherit;
-  animation: dv-feature-sweep 700ms ease-out 1;
+  /* Sweep left-to-right starting ~500ms after the scene lands. */
+  animation: dv-feature-sweep 450ms ease-out 500ms backwards;
 }
 @keyframes dv-feature-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .dv-feature-mark { animation: none; } }
+[data-motion="off"] .dv-feature-mark { animation: none; }
 .dv-feature-accept {
   display: inline-block; margin-top: 12px; padding: 7px 14px; border-radius: 999px;
   background: #14663C; color: #fff; font-weight: 650;
@@ -5358,7 +5363,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   font-size: 13px; font-weight: 800; color: #7A5A14;
   text-shadow: 0 1px 0 rgba(255,246,214,.85), 0 -1px 1px rgba(70,48,0,.65);
 }
-.dv-swipe.is-returning .dv-coin { transition: transform 420ms var(--dv-gm-spring); }
+.dv-swipe.is-returning .dv-coin { transition: transform 180ms cubic-bezier(.22,1,.36,1); }
 .dv-swipe--coin.is-done .dv-swipe-label {
   /* Paying... / paid: small gold, as in the video */
   color: #EBCB7E; font-size: 13px; letter-spacing: .05em;
@@ -5402,7 +5407,12 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-daynight .dn-track { fill: #4A4238; transition: fill 560ms ease 160ms; }
 .dv-daynight .dn-window { fill: #A9CCC4; transition: fill 380ms ease; }
 .dv-daynight .dn-field { fill: #5E8F52; transition: fill 560ms ease 180ms; }
-.dv-daynight .dn-flower { transition: fill 560ms ease 200ms; }
+/* One group filter transition instead of 1100 per-flower fill
+   transitions: pink/red/white rotate to violet at night. */
+.dv-daynight .dn-flowers { transition: filter 560ms ease 200ms; }
+.dv-daynight[data-scene="night"] .dn-flowers {
+  filter: hue-rotate(-55deg) saturate(.75) brightness(.85);
+}
 .dv-daynight .dn-flower--0 { fill: #F2A7C3; }
 .dv-daynight .dn-flower--1 { fill: #E56B9F; }
 .dv-daynight .dn-flower--2 { fill: #FFF6EE; }
@@ -5415,14 +5425,16 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-daynight[data-scene="night"] .dn-train-body { fill: #101820; }
 .dv-daynight[data-scene="night"] .dn-train-roof { fill: #0A0F16; }
 .dv-daynight[data-scene="night"] .dn-track { fill: #05070C; }
-.dv-daynight[data-scene="night"] .dn-window {
-  fill: #FFC46B;
-  filter: drop-shadow(0 0 5px rgba(255,196,107,.9));
+.dv-daynight[data-scene="night"] .dn-window { fill: #FFC46B; }
+/* Glow once on the train group, not 24 per-window drop-shadows. */
+.dv-daynight .dn-train { transition: filter 560ms ease; }
+.dv-daynight[data-scene="night"] .dn-train {
+  filter: drop-shadow(0 0 6px rgba(255,196,107,.45));
 }
 .dv-daynight[data-scene="night"] .dn-field { fill: #2E3B4E; }
-.dv-daynight[data-scene="night"] .dn-flower--0 { fill: #8B7BC7; }
-.dv-daynight[data-scene="night"] .dn-flower--1 { fill: #5E4B9E; }
-.dv-daynight[data-scene="night"] .dn-flower--2 { fill: #B9AEE0; }
+
+
+
 .dv-daynight-toggle {
   position: absolute; top: 12px; right: 12px; z-index: 2;
   width: 54px; height: 32px; padding: 3px; border: 0; border-radius: 999px;
@@ -5760,9 +5772,11 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-daynight .dn-sky-night, .dv-daynight .dn-stars, .dv-daynight .dn-moon,
 .dv-daynight .dn-clouds, .dv-daynight .dn-sun, .dv-daynight .dn-hills,
 .dv-daynight .dn-train-body, .dv-daynight .dn-train-roof, .dv-daynight .dn-track,
-.dv-daynight .dn-window, .dv-daynight .dn-field, .dv-daynight .dn-flower {
+.dv-daynight .dn-window, .dv-daynight .dn-field {
   transition: opacity 600ms ease-in-out 120ms, fill 600ms ease-in-out 120ms;
 }
+/* Flowers: one group filter crossfade, no per-flower transitions. */
+.dv-daynight .dn-flowers { transition: filter 600ms ease-in-out 120ms; }
 .dv-daynight .dn-sun { transform: none; }
 .dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: none; }
 .dv-daynight .dn-moon { transform: none; }
@@ -5901,3 +5915,14 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transition: none !important; animation: none !important;
 }
 [data-motion="off"] .dv-feature-mark { background-size: 100% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-daynight .dn-flowers, .dv-daynight .dn-train { transition: none; }
+}
+[data-motion="off"] .dv-daynight .dn-flowers,
+[data-motion="off"] .dv-daynight .dn-train { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-feature-mark { animation: none; background-size: 100% 100%; }
+}
+[data-motion="off"] .dv-feature-mark { animation: none; background-size: 100% 100%; }

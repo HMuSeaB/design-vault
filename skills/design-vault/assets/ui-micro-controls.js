@@ -5861,6 +5861,7 @@
     var targetPos = nearestDetent(value);
     var shownPos = targetPos;
     var snapAnim = 0;
+    var snapTarget = null;
     function sizeAt(pos) {
       var i = clamp(Math.floor(pos), 0, DETENTS.length - 2);
       var f = clamp(pos - i, 0, 1);
@@ -5902,6 +5903,7 @@
     }
     function snapTo(idx, announce) {
       idx = clamp(Math.round(idx), 0, DETENTS.length - 1);
+      snapTarget = idx;
       if (snapAnim) clearInterval(snapAnim);
       if (isMotionMuted()) {
         targetPos = idx; range.value = String(idx);
@@ -5916,7 +5918,7 @@
           range.value = String(targetPos);
           renderMeta(); scrubLoop();
           if (t >= 1) {
-            clearInterval(snapAnim); snapAnim = 0;
+            clearInterval(snapAnim); snapAnim = 0; snapTarget = null;
             targetPos = idx; renderMeta();
           }
         }, 16);
@@ -5945,9 +5947,19 @@
         e.preventDefault(); snapTo(Math.round(targetPos) - 1, true);
       }
     }
+    /* System interruption (pointercancel) or focus loss mid-scrub can
+       skip the change event; force the thumb back to the nearest
+       detent so it never rests at a fractional position. */
+    function onScrubAbort() {
+      if (Math.abs(targetPos - Math.round(targetPos)) > 0.001 || snapAnim) {
+        snapTo(Math.round(targetPos), false);
+      }
+    }
     range.addEventListener("keydown", onRangeKey);
     range.addEventListener("input", onInput);
     range.addEventListener("change", onChange);
+    range.addEventListener("pointercancel", onScrubAbort);
+    range.addEventListener("blur", onScrubAbort);
     function onDone() {
       var est = estimate(value);
       live.textContent = "已应用字号 " + value + " px，预计 " + est.pages + " 页";
@@ -5957,7 +5969,15 @@
     doneBtn.addEventListener("click", onDone);
     var unwatchMotion = watchMotionChange(function (muted) {
       if (!muted) return;
+      /* Cancel the snap animation too, or it keeps fighting settle()
+         and drags the thumb after motion is muted. Land on detent. */
+      if (snapAnim) { clearInterval(snapAnim); snapAnim = 0; }
       if (raf) { clearInterval(raf); raf = 0; }
+      targetPos = snapTarget != null ? snapTarget
+        : clamp(Math.round(targetPos), 0, DETENTS.length - 1);
+      snapTarget = null;
+      range.value = String(targetPos);
+      renderMeta();
       settle();
     });
 
@@ -5972,6 +5992,8 @@
         range.removeEventListener("input", onInput);
         range.removeEventListener("change", onChange);
         range.removeEventListener("keydown", onRangeKey);
+        range.removeEventListener("pointercancel", onScrubAbort);
+        range.removeEventListener("blur", onScrubAbort);
         if (snapAnim) clearInterval(snapAnim);
         doneBtn.removeEventListener("click", onDone);
         unwatchMotion();
@@ -6051,6 +6073,7 @@
     /* Interactive widget, not a static image: roledescription +
        describedby instructions + a polite live status below carry the
        composite semantics a bare role="img" cannot. */
+    canvas.setAttribute("role", "application");
     canvas.setAttribute("aria-roledescription", "交互式粒子分布图");
     var uid = nextUid("dv-particle");
     var instructions = document.createElement("span");
@@ -6468,7 +6491,9 @@
       };
     }
 
+    var activePointerId = null;
     function onPointerDown(e) {
+      activePointerId = e.pointerId;
       var rect = canvas.getBoundingClientRect();
       brush = { x0: e.clientX - rect.left, y0: e.clientY - rect.top,
                 x1: e.clientX - rect.left, y1: e.clientY - rect.top };
@@ -6500,6 +6525,7 @@
     function onPointerLeave() { hover = null; draw(); }
     canvas.addEventListener("pointerleave", onPointerLeave);
     function onPointerUp() {
+      activePointerId = null;
       if (!brush) return;
       var geom = draw();
       var a = toData(brush.x0, brush.y0, geom);
@@ -6519,6 +6545,7 @@
     }
     canvas.addEventListener("pointerup", onPointerUp);
     function onPointerCancel() {
+      activePointerId = null;
       brush = null;
       readout.textContent = "";
       draw();
@@ -6596,6 +6623,16 @@
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
         if (statsRaf) { cancelAnimationFrame(statsRaf); statsRaf = 0; }
+        /* Clear interaction state too: a destroy mid-brush or mid-hover
+           must not leak hover/brush/capture into the next instance. */
+        hover = null;
+        brush = null;
+        ghostView = null; ghostAlpha = 0; scatterEnv = 0;
+        readout.textContent = "";
+        if (activePointerId != null && canvas.releasePointerCapture) {
+          try { canvas.releasePointerCapture(activePointerId); } catch (_) {}
+        }
+        activePointerId = null;
         window.removeEventListener("resize", onResize);
         if (themeObserver) themeObserver.disconnect();
         unwatchMotion();
@@ -6715,14 +6752,15 @@
     list.className = "dv-feature-list";
     var stage = document.createElement("div");
     stage.className = "dv-feature-stage";
-    stage.setAttribute("role", "img");
+    stage.setAttribute("role", "group");
     var stageBg = document.createElement("div");
     stageBg.className = "dv-feature-stage-bg";
     stageBg.setAttribute("aria-hidden", "true");
     stage.appendChild(stageBg);
     var card = document.createElement("div");
     card.className = "dv-feature-card";
-    card.setAttribute("aria-hidden", "true");
+    /* Card content is real text (bubbles, ring values): readable by
+       screen readers; only decorative layers are aria-hidden. */
     stage.appendChild(card);
     el.appendChild(list);
     el.appendChild(stage);
@@ -6920,6 +6958,7 @@
           tag.textContent = "在此签署";
           var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
           svg.setAttribute("class", "dv-feature-sig");
+          svg.setAttribute("aria-hidden", "true");
           svg.setAttribute("viewBox", "0 0 300 56");
           var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
           path.setAttribute("d", sg.d);
@@ -7094,6 +7133,15 @@
         if (timer) { clearTimeout(timer); timer = 0; }
         settleScene();
       } else {
+        /* Motion back on: re-render the current scene so its internal
+           typing/bubble/signature/ring animation actually replays,
+           then restart rotation. */
+        renderScene(items[current]);
+        if (!isMotionMuted()) {
+          card.classList.remove("is-enter");
+          void card.offsetWidth;
+          card.classList.add("is-enter");
+        }
         restart();
       }
     });
@@ -7323,6 +7371,22 @@
     }
 
     var lastMoveX = 0, lastMoveT = 0, dragVel = 0;
+    /* Velocity in px/ms averaged over a trailing 120ms window, so the
+       fling threshold does not hinge on the final frame's duration. */
+    var velSamples = [];
+    function resetVelocity() {
+      dragVel = 0; lastMoveX = 0; lastMoveT = 0; velSamples = [];
+    }
+    function sampleVelocity(x, now) {
+      velSamples.push({ x: x, t: now });
+      while (velSamples.length > 1 && now - velSamples[0].t > 120) {
+        velSamples.shift();
+      }
+      var first = velSamples[0];
+      var dt = now - first.t;
+      dragVel = dt > 0 ? (x - first.x) / dt : 0;
+      lastMoveX = x; lastMoveT = now;
+    }
     var completeRaf = 0;
     function complete() {
       if (state === "done") return; /* onComplete fires exactly once */
@@ -7384,13 +7448,17 @@
     function springBack() {
       state = "idle";
       progress = 0;
+      resetVelocity();
+      /* ~180ms return, zero overshoot: JS class lifetime matches the
+         CSS transition duration exactly. */
       track.classList.add("is-returning");
       render();
-      later(function () { track.classList.remove("is-returning"); }, 200);
+      later(function () { track.classList.remove("is-returning"); }, 190);
     }
 
     function reset() {
       clearTimers();
+      resetVelocity();
       if (completeRaf) { cancelAnimationFrame(completeRaf); completeRaf = 0; }
       state = "idle";
       progress = 0;
@@ -7420,6 +7488,8 @@
       var tr = thumb.getBoundingClientRect();
       if (e.clientX < tr.left - 10 || e.clientX > tr.right + 10) return;
       state = "dragging";
+      resetVelocity();
+      sampleVelocity(e.clientX, performance.now());
       dragStartX = e.clientX;
       dragStartP = progress;
       track.classList.remove("is-returning");
@@ -7430,11 +7500,7 @@
     function onPointerMove(e) {
       if (state !== "dragging") return;
       var w = trackWidth();
-      var now = performance.now();
-      if (lastMoveT) {
-        dragVel = 0.7 * dragVel + 0.3 * (e.clientX - lastMoveX) / Math.max(1, now - lastMoveT);
-      }
-      lastMoveX = e.clientX; lastMoveT = now;
+      sampleVelocity(e.clientX, performance.now());
       progress = clamp(dragStartP + (e.clientX - dragStartX) / Math.max(60, w - 60), 0, 1);
       render();
     }
@@ -7445,12 +7511,12 @@
          mid-track. A hard fling past 60% is the only shortcut. */
       if (progress >= 0.92 || (progress >= 0.6 && dragVel > 1.1)) complete();
       else springBack();
-      dragVel = 0; lastMoveT = 0;
+      resetVelocity();
     }
     function onPointerCancel() {
       /* System interruption never commits, even past the threshold. */
       if (state !== "dragging") return;
-      springBack();
+      springBack(); /* also resets velocity state */
     }
     track.addEventListener("pointerdown", onPointerDown);
     track.addEventListener("pointermove", onPointerMove);
@@ -8014,7 +8080,12 @@
         else if (ev.key === "ArrowUp") { ev.preventDefault(); focusItem(idx - 1); }
         else if (ev.key === "Home") { ev.preventDefault(); focusItem(0); }
         else if (ev.key === "End") { ev.preventDefault(); focusItem(list.length - 1); }
-        else if (ev.key === "Tab") { closePanel(false); }
+        else if (ev.key === "Tab") {
+          /* Move focus out of the panel before it goes inert; the
+             browser's default Tab then proceeds from the menu button. */
+          if (menuBtn.focus) menuBtn.focus();
+          closePanel(false);
+        }
         return;
       }
       if (ev.target === menuBtn && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
@@ -8332,6 +8403,8 @@
     }
     var shownCount = total;
     var countRaf = 0;
+    var countGen = 0;
+    var countFallback = 0;
     function render(animateFrom) {
       filters.forEach(function (f, fi) {
         var on = !!selected[f.id];
@@ -8352,6 +8425,8 @@
       count.setAttribute("aria-label",
         n + " " + unit + (picked.length ? "，已选 " + picked.join("、") : ""));
       if (animateFrom && !isMotionMuted() && shownCount !== n) {
+        var gen = ++countGen;
+        if (countFallback) { clearTimeout(countFallback); countFallback = 0; }
         var fromN = shownCount;
         var t0 = performance.now();
         if (countRaf) cancelAnimationFrame(countRaf);
@@ -8364,7 +8439,11 @@
           if (t >= 1) { shownCount = n; count.style.filter = ""; }
         };
         countRaf = requestAnimationFrame(tick);
-        setTimeout(function () {
+        countFallback = setTimeout(function () {
+          countFallback = 0;
+          /* Generation guard: a stale fallback from an earlier toggle
+             must never write the old number back. */
+          if (gen !== countGen) return;
           if (shownCount !== n) {
             shownCount = n;
             count.textContent = n + suffix;
@@ -8372,8 +8451,11 @@
           }
         }, 520);
       } else {
+        countGen++;
+        if (countFallback) { clearTimeout(countFallback); countFallback = 0; }
         shownCount = n;
         count.textContent = n + suffix;
+        count.style.filter = "";
       }
       if (animateFrom && !isMotionMuted()) {
         filters.forEach(function (f) {
@@ -8429,10 +8511,14 @@
     var unwatchMotion = watchMotionChange(function (muted) {
       if (!muted) return;
       cancelPendingRafs();
+      countGen++;
+      if (countFallback) { clearTimeout(countFallback); countFallback = 0; }
       if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
+      count.style.filter = "";
       filters.forEach(function (f) {
         chipBtns[f.id].style.transition = "";
         chipBtns[f.id].style.transform = "";
+        chipBtns[f.id].style.filter = "";
       });
       goo.querySelectorAll(".is-leaving").forEach(function (s) { s.remove(); });
       shownCount = currentCount();
@@ -8450,6 +8536,8 @@
       get filterId() { return uid; },
       destroy: function () {
         cancelPendingRafs();
+        countGen++;
+        if (countFallback) { clearTimeout(countFallback); countFallback = 0; }
         if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
         if (ro) { ro.disconnect(); ro = null; }
         filters.forEach(function (f) {
