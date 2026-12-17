@@ -5744,6 +5744,18 @@
     chapterChars = Math.min(Math.round(chapterChars), 100000000);
     var chapterLabel = textOr(opts.chapterLabel, null) ||
       el.getAttribute("data-chapter-label") || "本章";
+    /* Source detents (video): 7 stops, thumb spacing equal by index,
+       not by px value. Page counts measured from the video; the 20px
+       count was never shown, so 12 is our own estimate. */
+    var DETENTS = [20, 22, 24, 26, 29, 32, 36];
+    var DETENT_PAGES = [12, 15, 18, 21, 27, 32, 41];
+    function nearestDetent(px) {
+      var best = 0;
+      DETENTS.forEach(function (d, i) {
+        if (Math.abs(d - px) < Math.abs(DETENTS[best] - px)) best = i;
+      });
+      return best;
+    }
     var text = textOr(opts.text, null) || el.getAttribute("data-text") ||
       "盐道在第一个小时里沿着河走，然后爬进栓皮栎与岩蔷薇之间。正午时分，盐车停在 Martinlongo 下方的井边，Inês 数着剩下的东西：两袋细白的盐、一袋灰盐，还有那封她答应过不到 Mértola 不拆的信。";
 
@@ -5783,6 +5795,20 @@
     meta.className = "dv-textsize-meta";
     var metaLeft = document.createElement("span");
     var metaRight = document.createElement("span");
+    function metaPair(labelText) {
+      var wrap = document.createElement("span");
+      var lab = document.createElement("span");
+      lab.className = "dv-textsize-meta-lab";
+      lab.textContent = labelText + " ";
+      var val = document.createElement("b");
+      val.className = "dv-textsize-meta-val";
+      wrap.appendChild(lab); wrap.appendChild(val);
+      return { wrap: wrap, lab: lab, val: val };
+    }
+    var metaL = metaPair("正文");
+    var metaR = metaPair(chapterLabel + " ·");
+    metaLeft.appendChild(metaL.wrap);
+    metaRight.appendChild(metaR.wrap);
     meta.appendChild(metaLeft);
     meta.appendChild(metaRight);
     var row = document.createElement("div");
@@ -5794,10 +5820,10 @@
     var range = document.createElement("input");
     range.type = "range";
     range.className = "dv-textsize-range";
-    range.min = String(min);
-    range.max = String(max);
-    range.step = "1";
-    range.value = String(value);
+    range.min = "0";
+    range.max = String(DETENTS.length - 1);
+    range.step = "0.01";
+    range.value = String(nearestDetent(value));
     range.setAttribute("aria-label", textOr(opts.label, null) || el.getAttribute("data-label") || "正文字号");
     var aLg = document.createElement("span");
     aLg.className = "dv-textsize-a dv-textsize-a--lg";
@@ -5819,91 +5845,107 @@
     el.appendChild(doneBtn);
     el.appendChild(live);
 
-    var shown = value;   /* currently rendered size (morphs toward value) */
     var raf = 0;
 
     function estimate(size) {
+      var idx = nearestDetent(size);
       var charsPerLine = Math.max(6, Math.floor(560 / (size * 0.92)));
-      var lines = Math.ceil(chapterChars / charsPerLine);
-      var pages = Math.max(1, Math.round(
-        15 * (chapterChars / 12000) * Math.pow(size / 22, 2.05)));
-      return { lines: lines, pages: pages };
+      return { lines: Math.ceil(chapterChars / charsPerLine),
+               pages: Math.max(1, Math.round(DETENT_PAGES[idx] * chapterChars / 12000)) };
     }
-
+    /* Continuous scrub: thumb position is fractional between detents;
+       preview font-size interpolates between the neighbouring detent
+       layouts (words re-wrap live, sharp, no blur/ghost), while the
+       label and page count jump discretely at the nearest detent.
+       Release snaps thumb + words to the detent over ~480ms. */
+    var targetPos = nearestDetent(value);
+    var shownPos = targetPos;
+    var snapAnim = 0;
+    function sizeAt(pos) {
+      var i = clamp(Math.floor(pos), 0, DETENTS.length - 2);
+      var f = clamp(pos - i, 0, 1);
+      return DETENTS[i] + (DETENTS[i + 1] - DETENTS[i]) * f;
+    }
     function renderMeta() {
+      value = DETENTS[clamp(Math.round(targetPos), 0, DETENTS.length - 1)];
       var est = estimate(value);
-      metaLeft.textContent = "正文 " + value + " px";
-      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页";
+      metaL.val.textContent = value + " px";
+      metaR.val.textContent = est.pages + " 页";
       range.setAttribute("aria-valuetext",
         value + " px，预计 " + est.pages + " 页");
+      range.style.setProperty("--ts-fill",
+        (targetPos / (DETENTS.length - 1) * 100) + "%");
     }
-
+    function paint() {
+      preview.style.fontSize = sizeAt(shownPos).toFixed(2) + "px";
+    }
     function settle() {
-      shown = value;
-      preview.style.fontSize = shown + "px";
+      shownPos = targetPos;
+      paint();
       preview.classList.remove("is-morphing");
-      wordSpans.forEach(function (w) {
-        w.style.transition = ""; w.style.transform = "";
-      });
     }
-
-    var morphTimer = 0;
-    function morph() {
-      if (isMotionMuted()) { settle(); return; }
-      if (shown === value) { settle(); return; }
-      /* FLIP: record word rects, jump layout to the new size, invert
-         each word back to where it was (scaled), then release with a
-         stagger so words visibly travel and re-wrap like the video. */
-      var base = preview.getBoundingClientRect();
-      var first = wordSpans.map(function (w) {
-        var r = w.getBoundingClientRect();
-        return { x: r.left - base.left, y: r.top - base.top };
-      });
-      var ratio = shown / value;
-      shown = value;
-      preview.style.fontSize = shown + "px";
-      preview.classList.add("is-morphing");
-      var base2 = preview.getBoundingClientRect();
-      wordSpans.forEach(function (w, i) {
-        var r = w.getBoundingClientRect();
-        var dx = first[i].x - (r.left - base2.left);
-        var dy = first[i].y - (r.top - base2.top);
-        w.style.transition = "none";
-        w.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + ratio + ")";
-      });
-      void preview.offsetWidth;
-      wordSpans.forEach(function (w, i) {
-        w.style.transition = "transform 460ms cubic-bezier(.22,1,.36,1) " +
-          Math.min(i * 3, 130) + "ms";
-        w.style.transform = "none";
-      });
-      if (morphTimer) clearTimeout(morphTimer);
-      morphTimer = setTimeout(function () {
-        morphTimer = 0;
-        preview.classList.remove("is-morphing");
-        wordSpans.forEach(function (w) {
-          w.style.transition = ""; w.style.transform = "";
-        });
-      }, 640);
+    function scrubLoop() {
+      if (raf) return;
+      var lastT = performance.now();
+      raf = setInterval(function () {
+        if (isMotionMuted()) { clearInterval(raf); raf = 0; settle(); return; }
+        /* Words trail the thumb by ~120ms: exponential follow. */
+        var nowT = performance.now();
+        var k = 1 - Math.exp(-Math.max(1, nowT - lastT) / 70);
+        lastT = nowT;
+        shownPos += (targetPos - shownPos) * Math.max(k, 0.35);
+        if (Math.abs(targetPos - shownPos) < 0.002) {
+          clearInterval(raf); raf = 0; settle(); return;
+        }
+        paint();
+      }, 16);
     }
-
-    function set(size, announce) {
-      /* Finite check first, then clamp: set(0) lands on min (not the old
-         value); NaN/Infinity keep the current value. */
-      var n = finiteNum(size, NaN);
-      if (!isFinite(n)) return;
-      value = clamp(Math.round(n), min, max);
-      range.value = String(value);
-      renderMeta();
-      morph();
+    function snapTo(idx, announce) {
+      idx = clamp(Math.round(idx), 0, DETENTS.length - 1);
+      if (snapAnim) clearInterval(snapAnim);
+      if (isMotionMuted()) {
+        targetPos = idx; range.value = String(idx);
+        renderMeta(); settle();
+      } else {
+        var from = +range.value;
+        var t0 = performance.now();
+        snapAnim = setInterval(function () {
+          var t = Math.min(1, (performance.now() - t0) / 480);
+          var e = 1 - Math.pow(1 - t, 3);
+          targetPos = from + (idx - from) * e;
+          range.value = String(targetPos);
+          renderMeta(); scrubLoop();
+          if (t >= 1) {
+            clearInterval(snapAnim); snapAnim = 0;
+            targetPos = idx; renderMeta();
+          }
+        }, 16);
+      }
       if (announce) {
-        var est = estimate(value);
-        live.textContent = "字号 " + value + " px，预计 " + est.pages + " 页";
+        var px = DETENTS[idx];
+        live.textContent = "字号 " + px + " px，预计 " + estimate(px).pages + " 页";
       }
     }
+    function set(size, announce) {
+      var n = finiteNum(size, NaN);
+      if (!isFinite(n)) return;
+      snapTo(nearestDetent(clamp(n, min, max)), announce);
+    }
 
-    function onInput() { set(+range.value, false); }
-    function onChange() { set(+range.value, true); }
+    function onInput() {
+      if (snapAnim) { clearInterval(snapAnim); snapAnim = 0; }
+      targetPos = clamp(+range.value, 0, DETENTS.length - 1);
+      renderMeta(); scrubLoop();
+    }
+    function onChange() { snapTo(Math.round(+range.value), true); }
+    function onRangeKey(e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+        e.preventDefault(); snapTo(Math.round(targetPos) + 1, true);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+        e.preventDefault(); snapTo(Math.round(targetPos) - 1, true);
+      }
+    }
+    range.addEventListener("keydown", onRangeKey);
     range.addEventListener("input", onInput);
     range.addEventListener("change", onChange);
     function onDone() {
@@ -5915,22 +5957,23 @@
     doneBtn.addEventListener("click", onDone);
     var unwatchMotion = watchMotionChange(function (muted) {
       if (!muted) return;
-      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (raf) { clearInterval(raf); raf = 0; }
       settle();
     });
 
-    preview.style.fontSize = shown + "px";
+    paint();
     renderMeta();
 
     var api = {
       set: function (size) { set(size, true); },
       get value() { return value; },
       destroy: function () {
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (raf) { clearInterval(raf); raf = 0; }
         range.removeEventListener("input", onInput);
         range.removeEventListener("change", onChange);
+        range.removeEventListener("keydown", onRangeKey);
+        if (snapAnim) clearInterval(snapAnim);
         doneBtn.removeEventListener("click", onDone);
-        if (morphTimer) clearTimeout(morphTimer);
         unwatchMotion();
         _textSizes.delete(el);
       }
@@ -5964,7 +6007,7 @@
     if (!el) return null;
     if (_particleCharts.has(el)) return _particleCharts.get(el);
     opts = opts || {};
-    var COUNT = 2600;
+    var COUNT = 2200;
     var FULL = { x0: 7, x1: 11, y0: 0, y1: 200 };
     var view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
     var scenario = PARTICLE_SCENARIOS[opts.scenario || el.getAttribute("data-scenario")]
@@ -5977,6 +6020,10 @@
     bar.className = "dv-particle-bar";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "切换情景");
+    var headTitle = document.createElement("span");
+    headTitle.className = "dv-particle-title";
+    headTitle.textContent = title;
+    bar.appendChild(headTitle);
     var buttons = {};
     var buttonHandlers = {};
     Object.keys(PARTICLE_SCENARIOS).forEach(function (key) {
@@ -6053,12 +6100,14 @@
     for (var i = 0; i < COUNT; i++) {
       var px = FULL.x0 + rand() * (FULL.x1 - FULL.x0);
       var depth = Math.pow(rand(), 2.4); /* 0 at curve, 1 at floor: density hugs the edge */
-      particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: (px - FULL.x0) / (FULL.x1 - FULL.x0) * 0.38 + rand() * 0.18, r: 0.7 + rand() * 1.1, drift: (rand() - 0.5) * 0.14 });
+      particles.push({ x: px, depth: depth, y: 0, ty: 0,
+        delay: rand() * 0.15, r: 0.6 + rand() * 0.7,
+        sx: (rand() - 0.5) * 0.55, sy: (rand() - 0.25) * 46 });
     }
     function targetY(p, key) {
       return 36 + (curveY(key, p.x) - 36) * Math.pow(1 - p.depth, 1.15);
     }
-    particles.forEach(function (p) { p.y = p.ty = targetY(p, scenario); });
+    particles.forEach(function (p) { p.ty = targetY(p, scenario); p.y = 42 + p.depth * 8; });
 
     var raf = 0;
     var animStart = 0;
@@ -6086,6 +6135,9 @@
     }
 
     var brush = null; /* {x0,y0,x1,y1} in css px while dragging */
+    var scatterEnv = 0; /* 0 settled, 1 fully scattered mid-transition */
+    var hover = null;   /* {px} probe position in css px */
+    var ghostView = null; var ghostAlpha = 0; /* axis crossfade on zoom */
 
     function draw() {
       var size = resize();
@@ -6102,34 +6154,67 @@
       function Y(y) { return padT + ih - (y - view.y0) / (view.y1 - view.y0) * ih; }
 
       ctx.font = "10px sans-serif";
-      ctx.fillStyle = c.muted;
-      ctx.strokeStyle = c.border;
-      ctx.lineWidth = 1;
-      for (var g = 0; g <= 4; g++) {
-        var gy = view.y0 + (view.y1 - view.y0) * g / 4;
-        ctx.beginPath();
-        ctx.moveTo(padL, Y(gy));
-        ctx.lineTo(padL + iw, Y(gy));
-        ctx.globalAlpha = 0.5;
-        ctx.stroke();
+      function axisLabels(v, alpha) {
+        ctx.fillStyle = c.muted;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        for (var g = 0; g <= 4; g++) {
+          var gy = v.y0 + (v.y1 - v.y0) * g / 4;
+          var yy = padT + ih - (gy - view.y0) / (view.y1 - view.y0) * ih;
+          if (alpha > 0.6) {
+            ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL + iw, yy);
+            ctx.globalAlpha = 0.35; ctx.stroke();
+          }
+          ctx.globalAlpha = alpha;
+          ctx.fillText("$" + Math.round(gy), 4, yy + 3);
+          var gx = v.x0 + (v.x1 - v.x0) * g / 4;
+          ctx.fillText(gx.toFixed(1) + "%", X(gx) - 10, h - 6);
+        }
         ctx.globalAlpha = 1;
-        ctx.fillText("$" + Math.round(gy), 4, Y(gy) + 3);
-        var gx = view.x0 + (view.x1 - view.x0) * g / 4;
-        ctx.fillText(gx.toFixed(1) + "%", X(gx) - 10, h - 6);
       }
+      if (ghostView && ghostAlpha > 0.02) axisLabels(ghostView, ghostAlpha);
+      axisLabels(view, 1 - ghostAlpha * 0.7);
+      /* Faint dotted curves for the two non-active scenarios. */
+      Object.keys(PARTICLE_SCENARIOS).forEach(function (key) {
+        if (key === scenario) return;
+        ctx.fillStyle = "rgba(200,205,200,.4)";
+        for (var s2 = 0; s2 <= 70; s2++) {
+          var fx = view.x0 + (view.x1 - view.x0) * s2 / 70;
+          ctx.globalAlpha = 0.28;
+          ctx.beginPath();
+          ctx.arc(X(fx), Y(curveY(key, fx)), 0.9, 0, 6.2832);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      });
 
+      var brushRect = brush ? {
+        x: Math.min(brush.x0, brush.x1), y: Math.min(brush.y0, brush.y1),
+        w: Math.abs(brush.x1 - brush.x0), h: Math.abs(brush.y1 - brush.y0)
+      } : null;
       particles.forEach(function (p) {
-        if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) return;
-        ctx.globalAlpha = 0.16 + (1 - p.depth) * 0.84;
-        ctx.fillStyle = p.depth < 0.22 ? "#D9F7B8" : (p.depth < 0.55 ? "#8FE388" : "#4E9A5F");
+        var rx = p.x + p.sx * scatterEnv;
+        var ry = p.y + p.sy * scatterEnv;
+        if (rx < view.x0 || rx > view.x1 || ry < view.y0 || ry > view.y1) return;
+        var alpha = 0.08 + Math.pow(1 - p.depth, 1.6) * 0.82;
+        alpha = Math.min(1, alpha * (1 + scatterEnv * 0.7));
+        var cxp = X(rx), cyp = Y(ry);
+        if (brushRect) {
+          var inside = cxp >= brushRect.x && cxp <= brushRect.x + brushRect.w &&
+                       cyp >= brushRect.y && cyp <= brushRect.y + brushRect.h;
+          alpha *= inside ? 1.5 : 0.32;
+        }
+        ctx.globalAlpha = Math.min(1, alpha);
+        ctx.fillStyle = p.depth < 0.18 ? "#E8F7A8" : (p.depth < 0.5 ? "#C6E86B" : "#6E7F3E");
         ctx.beginPath();
-        ctx.arc(X(p.x), Y(p.y), p.r, 0, 6.2832);
+        ctx.arc(cxp, cyp, p.r * (1 + scatterEnv * 0.55), 0, 6.2832);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      ctx.strokeStyle = "#C6F7A8";
-      ctx.lineWidth = 2.2;
+      ctx.globalAlpha = 1 - scatterEnv * 0.92; /* bright edge dissolves first, re-forms last */
+      ctx.strokeStyle = "#E8F7A8";
+      ctx.lineWidth = 1.8;
       ctx.shadowColor = "rgba(140,240,150,.75)";
       ctx.shadowBlur = 8;
       ctx.beginPath();
@@ -6140,28 +6225,86 @@
       }
       ctx.stroke();
       ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+      /* 9.0% marker capsule riding the x axis. */
+      if (9 >= view.x0 && 9 <= view.x1) {
+        var mx = X(9);
+        ctx.fillStyle = "#2E2E2E";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(mx - 17, h - 21, 34, 15, 7); else ctx.rect(mx - 17, h - 21, 34, 15);
+        ctx.fill();
+        ctx.fillStyle = "#EDEDE8";
+        ctx.font = "600 9.5px sans-serif";
+        ctx.fillText("9.0%", mx - 11, h - 10);
+        ctx.font = "10px sans-serif";
+      }
+      /* Hover probe: guide line, dot on the bright edge, tooltip. */
+      if (hover && !brush) {
+        var hx = clamp(hover.px, padL, padL + iw);
+        var dataX = view.x0 + (hx - padL) / iw * (view.x1 - view.x0);
+        var dataY = curveY(scenario, dataX);
+        var baseY = curveY("base", dataX);
+        ctx.strokeStyle = "rgba(220,225,220,.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + ih); ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.strokeStyle = "#222";
+        ctx.beginPath(); ctx.arc(hx, Y(dataY), 4, 0, 6.2832); ctx.fill(); ctx.stroke();
+        var tip1 = PARTICLE_SCENARIOS[scenario].label + " · " + dataX.toFixed(2) + "%";
+        var tip2 = "$" + dataY.toFixed(2);
+        var tip3 = (dataY / baseY - 1 >= 0 ? "+" : "") +
+          ((dataY / baseY - 1) * 100).toFixed(1) + "%";
+        ctx.font = "10.5px sans-serif";
+        var tw2 = Math.max(ctx.measureText(tip1).width,
+          ctx.measureText(tip2 + "  " + tip3).width) + 18;
+        var tx = clamp(hx + 10, padL, Math.max(padL, w - tw2 - 4));
+        ctx.fillStyle = "rgba(28,28,28,.94)";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(tx, padT + 4, tw2, 38, 8); else ctx.rect(tx, padT + 4, tw2, 38);
+        ctx.fill();
+        ctx.fillStyle = "#9A9A94";
+        ctx.fillText(tip1, tx + 9, padT + 19);
+        ctx.fillStyle = "#fff";
+        ctx.font = "600 12px sans-serif";
+        ctx.fillText(tip2, tx + 9, padT + 35);
+        ctx.fillStyle = "#9A9A94";
+        ctx.font = "10.5px sans-serif";
+        ctx.fillText(tip3, tx + 15 + ctx.measureText(tip2).width, padT + 35);
+        ctx.font = "10px sans-serif";
+      }
 
       if (brush) {
         var bx = Math.min(brush.x0, brush.x1), by = Math.min(brush.y0, brush.y1);
         var bw = Math.abs(brush.x1 - brush.x0), bh = Math.abs(brush.y1 - brush.y0);
-        ctx.fillStyle = "rgba(160,240,170,.14)";
+        ctx.fillStyle = "rgba(198,232,107,.04)";
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = "#C6F7A8";
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "#C6E86B";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
         ctx.strokeRect(bx, by, bw, bh);
+        ctx.setLineDash([]);
+        ctx.lineWidth = 2.4;
+        [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]]
+          .forEach(function (cn) {
+            ctx.beginPath();
+            ctx.moveTo(cn[0] + cn[2] * 11, cn[1]);
+            ctx.lineTo(cn[0], cn[1]);
+            ctx.lineTo(cn[0], cn[1] + cn[3] * 11);
+            ctx.stroke();
+          });
         var d0 = toData(bx, by + bh, { padL: padL, padT: padT, iw: iw, ih: ih });
         var d1 = toData(bx + bw, by, { padL: padL, padT: padT, iw: iw, ih: ih });
         var label = d0.x.toFixed(1) + "%–" + d1.x.toFixed(1) + "% · $" +
           Math.round(d0.y) + "–$" + Math.round(d1.y);
         ctx.font = "600 11px sans-serif";
         var tw = ctx.measureText(label).width + 16;
-        var lx = clamp(bx, padL, Math.max(padL, w - tw - 4));
-        var ly = Math.max(4, by - 26);
-        ctx.fillStyle = "#E9FBD9";
+        var lx = clamp(bx + bw / 2 - tw / 2, padL, Math.max(padL, w - tw - 4));
+        var ly = Math.max(2, by - 10); /* label rides the top edge */
+        ctx.fillStyle = "#2A2A2A";
         ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(lx, ly, tw, 20, 10); else ctx.rect(lx, ly, tw, 20);
         ctx.fill();
-        ctx.fillStyle = "#12351C";
+        ctx.fillStyle = "#F2F2EE";
         ctx.fillText(label, lx + 8, ly + 14);
       }
       return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
@@ -6178,70 +6321,97 @@
     }
 
     var statsRaf = 0;
-    function renderStats(fromMid) {
+    var statsTimer = 0;
+    function statCards() {
       var s = PARTICLE_SCENARIOS[scenario];
       var mid = curveY(scenario, 9);
       var base = curveY("base", 9);
-      var upside = Math.round((mid / base - 1) * 1000) / 10;
+      var upside = (mid / base - 1) * 100;
+      return {
+        labels: ["WACC", "Growth", s.label + " value", "Upside"],
+        values: ["9.0%", s.growth, "$" + mid.toFixed(2),
+                 (upside >= 0 ? "+" : "") + upside.toFixed(1) + "%"],
+        mid: mid
+      };
+    }
+    function renderStats(fromMid) {
+      var data = statCards();
       stats.textContent = "";
-      [["情景", s.label], ["Growth", s.growth],
-       ["WACC 9% 估值", "$" + mid.toFixed(2)],
-       ["相对 Base", (upside >= 0 ? "+" : "") + upside.toFixed(1) + "%"]
-      ].forEach(function (pair) {
-        var span = document.createElement("span");
-        span.textContent = pair[0] + " ";
+      var valueEls = data.labels.map(function (lab, i) {
+        var card = document.createElement("span");
+        card.className = "dv-particle-stat";
+        var l = document.createElement("span");
+        l.className = "dv-particle-stat-lab";
+        l.textContent = lab;
         var b = document.createElement("b");
-        b.textContent = pair[1];
-        span.appendChild(b);
-        stats.appendChild(span);
+        b.textContent = data.values[i];
+        card.appendChild(l); card.appendChild(b);
+        stats.appendChild(card);
+        return b;
       });
       canvas.setAttribute("aria-label", summary());
       if (!ctx) fallback.textContent = summary();
-      if (fromMid != null && !isMotionMuted() && Math.abs(fromMid - mid) > 0.01) {
-        var bs = stats.querySelectorAll("b");
-        var base0 = curveY("base", 9);
+      if (fromMid != null && !isMotionMuted() && Math.abs(fromMid - data.mid) > 0.01) {
+        /* Scramble, not tween: random values every ~100ms (money at
+           3 decimals), converging to the final values in the last
+           ~300ms. All four cards run together. */
+        if (statsTimer) clearInterval(statsTimer);
         var t0 = performance.now();
-        if (statsRaf) cancelAnimationFrame(statsRaf);
-        var tick = function (now) {
-          var t = Math.min(1, (now - t0) / 800);
-          var e = 1 - Math.pow(1 - t, 3);
-          var cur = fromMid + (mid - fromMid) * e;
-          if (bs[2]) bs[2].textContent = "$" + cur.toFixed(2);
-          if (bs[3]) {
-            var up = Math.round((cur / base0 - 1) * 1000) / 10;
-            bs[3].textContent = (up >= 0 ? "+" : "") + up.toFixed(1) + "%";
+        var finals = data.values.slice();
+        statsTimer = setInterval(function () {
+          var el2 = performance.now() - t0;
+          if (el2 >= 1000 || isMotionMuted()) {
+            clearInterval(statsTimer); statsTimer = 0;
+            valueEls.forEach(function (b, i) { b.textContent = finals[i]; });
+            return;
           }
-          statsRaf = t < 1 ? requestAnimationFrame(tick) : 0;
-        };
-        statsRaf = requestAnimationFrame(tick);
+          var settle = el2 > 700;
+          valueEls[0].textContent = settle ? finals[0] :
+            (7 + Math.random() * 4).toFixed(1) + "%";
+          valueEls[1].textContent = settle ? finals[1] :
+            (Math.random() * 10).toFixed(1) + "%";
+          valueEls[2].textContent = settle ? finals[2] :
+            "$" + (30 + Math.random() * 140).toFixed(3);
+          valueEls[3].textContent = settle ? finals[3] :
+            "+" + (Math.random() * 90).toFixed(1) + "%";
+        }, 100);
       }
     }
     function announce(msg) { live.textContent = msg; }
 
     function settleParticles() {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      scatterEnv = 0;
       particles.forEach(function (p) { p.y = p.ty; });
       draw();
     }
-    function animate() {
+    /* Signature motion: scatter-condense. The bright edge dissolves,
+       the whole field blows apart with per-particle noise (bigger,
+       brighter), then condenses onto the new curve and the edge
+       re-forms last. Entrance, scenario switch and zoom all reuse it;
+       entrance adds a left-to-right fan frontier via delayByX. */
+    function animate(delayByX) {
       if (raf) cancelAnimationFrame(raf);
       if (isMotionMuted()) { settleParticles(); return; }
       fromY = particles.map(function (p) { return p.y; });
       animStart = performance.now();
-      var frame = function (now) {
+      var frame = function () {
         raf = 0;
         if (isMotionMuted()) { settleParticles(); return; }
-        var t = (now - animStart) / 950;
+        var t = (performance.now() - animStart) / 1000;
+        scatterEnv = Math.sin(clamp(t, 0, 1) * 3.1416);
         var done = true;
         particles.forEach(function (p, idx) {
-          var local = clamp((t - p.delay) / (1 - p.delay), 0, 1);
+          var d = delayByX
+            ? (p.x - FULL.x0) / (FULL.x1 - FULL.x0) * 0.45 : p.delay;
+          var local = clamp((t - d) / (1 - d), 0, 1);
           var eased = 1 - Math.pow(1 - local, 3);
-          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased +
-            Math.sin(local * 3.1416) * p.drift * 22;
+          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased;
           if (local < 1) done = false;
         });
         draw();
         if (!done) raf = requestAnimationFrame(frame);
+        else { scatterEnv = 0; draw(); }
       };
       raf = requestAnimationFrame(frame);
     }
@@ -6265,9 +6435,12 @@
       if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
       if (isMotionMuted()) { view = target; draw(); return; }
       var from = { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 };
+      ghostView = from;
+      animate(false); /* domain change re-scatters the field */
       var t0 = performance.now();
-      var frame = function (now) {
-        var t = Math.min(1, (now - t0) / 680);
+      var frame = function () {
+        var t = Math.min(1, (performance.now() - t0) / 1100);
+        ghostAlpha = Math.sin(t * 3.1416) * 0.55;
         var e = 1 - Math.pow(1 - t, 3);
         view = {
           x0: from.x0 + (target.x0 - from.x0) * e,
@@ -6277,6 +6450,7 @@
         };
         draw();
         viewRaf = t < 1 ? requestAnimationFrame(frame) : 0;
+        if (t >= 1) { ghostView = null; ghostAlpha = 0; draw(); }
       };
       viewRaf = requestAnimationFrame(frame);
     }
@@ -6304,7 +6478,13 @@
     }
     canvas.addEventListener("pointerdown", onPointerDown);
     function onPointerMove(e) {
-      if (!brush) return;
+      if (!brush) {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        var r0 = canvas.getBoundingClientRect();
+        hover = { px: e.clientX - r0.left };
+        draw();
+        return;
+      }
       var rect = canvas.getBoundingClientRect();
       brush.x1 = e.clientX - rect.left;
       brush.y1 = e.clientY - rect.top;
@@ -6317,6 +6497,8 @@
         "（松开放大）";
     }
     canvas.addEventListener("pointermove", onPointerMove);
+    function onPointerLeave() { hover = null; draw(); }
+    canvas.addEventListener("pointerleave", onPointerLeave);
     function onPointerUp() {
       if (!brush) return;
       var geom = draw();
@@ -6396,12 +6578,14 @@
       if (muted) {
         settleParticles();
         if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; draw(); }
-        if (statsRaf) { cancelAnimationFrame(statsRaf); statsRaf = 0; renderStats(); }
+        if (statsTimer) { clearInterval(statsTimer); statsTimer = 0; renderStats(); }
+        ghostView = null; ghostAlpha = 0; hover = null;
       }
     });
 
     renderStats();
     draw();
+    animate(true); /* fan entrance from the compressed lower-left cluster */
 
     var api = {
       setScenario: setScenario,
@@ -6421,6 +6605,8 @@
         resetBtn.removeEventListener("click", onResetClick);
         canvas.removeEventListener("pointerdown", onPointerDown);
         canvas.removeEventListener("pointermove", onPointerMove);
+        canvas.removeEventListener("pointerleave", onPointerLeave);
+        if (statsTimer) clearInterval(statsTimer);
         canvas.removeEventListener("pointerup", onPointerUp);
         canvas.removeEventListener("pointercancel", onPointerCancel);
         canvas.removeEventListener("keydown", onKeydown);
@@ -6447,27 +6633,27 @@
      -------------------------------------------------------------------------- */
   var _featureShowcases = new WeakMap();
   var FEATURE_DEFAULTS = [
-    { title: "起草", scene: "typing", stage: ["#E08266", "#6A587B"],
+    { title: "起草", scene: "typing", stage: ["#C0D3F8", "#D9C8F2"],
       desc: "从自己的模板出发，第一版几秒生成，剩下的时间留给判断。",
       head: "合作备忘录", chip: "起草中",
       body: "双方同意自签署之日起，按季度复盘合作范围与交付节奏……" },
-    { title: "审阅", scene: "highlight", stage: ["#B23532", "#265952"],
+    { title: "审阅", scene: "highlight", stage: ["#F7CFBF", "#F5D98B"],
       desc: "逐条对照你的标准检查，风险在你读到之前先被标出来。",
       head: "服务协议 · 第 7 条", chip: "需注意",
       body: "供应商在本协议下的责任上限为无上限，另有约定除外。",
       mark: "无上限", accept: "接受修改建议" },
-    { title: "协商", scene: "chat", stage: ["#D47B9E", "#3A589C"],
+    { title: "协商", scene: "chat", stage: ["#E7E0F4", "#F2C4D8"],
       desc: "还价、评论、定稿都在一条对话里，不用在十二封邮件之间找。",
       head: "付款条款", chip: "进行中",
-      bubbles: ["付款周期能改到 60 天吗？", "45 天，设置费我们免掉。", "成交，我更新文本。"] },
-    { title: "签署", scene: "signature", stage: ["#9CB8C6", "#335B5E"],
+      bubbles: ["付款周期能改到 60 天吗？", "45 天，设置费我们免掉。", "成交，我更新文本。", "✓ 修改已接受 · 60 天 → 45 天"] },
+    { title: "签署", scene: "signature", stage: ["#C0E9D4", "#B8D4F0"],
       desc: "双方谈妥的当下就发出签署，不用导出 PDF，也不用打印。",
       head: "合作备忘录", chip: "待签署",
       body: "签署即表示双方确认上述条款，自签署之日起生效。" },
-    { title: "追踪", scene: "rings", stage: ["#E2AF6F", "#9E5B34"],
+    { title: "追踪", scene: "rings", stage: ["#F5E6B8", "#F7CFBF"],
       desc: "续约、期限与义务自动浮出来，不靠谁记性好。",
       head: "协议健康度", chip: "实时",
-      rings: [["续约", 77], ["义务", 78], ["合规", 56]] }
+      rings: [["续约", 88], ["义务", 100], ["合规", 93]] }
   ];
 
   function initFeatureShowcase(el, opts) {
@@ -6507,8 +6693,13 @@
     var items = (Array.isArray(opts.items)
       ? opts.items.map(cleanItem).filter(Boolean) : []);
     if (!items.length) items = FEATURE_DEFAULTS;
-    var rotateMs = opts.rotateMs == null ? 4200 : finiteNum(opts.rotateMs, 4200);
-    if (rotateMs < 0) rotateMs = 4200;
+    var rotateMs = opts.rotateMs == null ? 0 : finiteNum(opts.rotateMs, 0);
+    if (rotateMs < 0) rotateMs = 0;
+    /* Source has no auto-rotate; scenes have very unequal internal
+       timelines, so rotation dwell is per-scene (typing/highlight/
+       chat/signature/rings), never one equal interval. */
+    var SCENE_DWELL = { typing: 2400, highlight: 1800, chat: 3400,
+                        signature: 4000, rings: 2100 };
     var current = 0;
     var timer = 0;
     var typingTimer = 0;
@@ -6598,8 +6789,11 @@
       return frag;
     }
 
+    var sceneTimers = [];
     function cancelSceneMotion() {
       if (typingTimer) { clearInterval(typingTimer); typingTimer = 0; }
+      sceneTimers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+      sceneTimers = [];
       sceneRafs.forEach(function (id) { cancelAnimationFrame(id); });
       sceneRafs = [];
     }
@@ -6624,19 +6818,30 @@
         card.appendChild(p);
         card.appendChild(lines(3));
         var full = item.body || "";
+        var defLine = document.createElement("div");
+        defLine.className = "dv-feature-defline";
+        defLine.textContent = "✓ 定义与范围 · 标准条款";
         if (muted) {
           span.textContent = full;
+          card.appendChild(defLine);
         } else {
-          var caret = document.createElement("span");
-          caret.className = "dv-feature-caret";
-          p.appendChild(caret);
+          defLine.style.opacity = "0";
+          card.appendChild(defLine);
           var n = 0;
-          typingTimer = setInterval(function () {
-            if (isMotionMuted()) { settleScene(); return; }
-            n += 1;
-            span.textContent = full.slice(0, n);
-            if (n >= full.length) { clearInterval(typingTimer); typingTimer = 0; caret.remove(); }
-          }, 26);
+          var startTyping = setTimeout(function () {
+            typingTimer = setInterval(function () {
+              if (isMotionMuted()) { settleScene(); return; }
+              n += 1;
+              span.textContent = full.slice(0, n);
+              if (n >= full.length) {
+                clearInterval(typingTimer); typingTimer = 0;
+                defLine.style.transition = "opacity 240ms ease, filter 240ms ease";
+                defLine.style.filter = "blur(0)";
+                defLine.style.opacity = "1";
+              }
+            }, 26);
+          }, 330);
+          sceneTimers.push(startTyping);
         }
       } else if (item.scene === "highlight") {
         var hp = document.createElement("p");
@@ -6654,24 +6859,39 @@
         }
         card.appendChild(hp);
         if (item.accept) {
+          var panel2 = document.createElement("div");
+          panel2.className = "dv-feature-accept-panel";
+          var accTitle = document.createElement("strong");
+          accTitle.textContent = "责任无上限";
+          var accDesc = document.createElement("span");
+          accDesc.textContent = "你的标准把责任上限设为 12 个月费用。";
           var acc = document.createElement("span");
           acc.className = "dv-feature-accept";
           acc.textContent = item.accept;
-          card.appendChild(acc);
+          panel2.appendChild(accTitle);
+          panel2.appendChild(accDesc);
+          panel2.appendChild(acc);
+          card.appendChild(panel2);
         }
       } else if (item.scene === "chat") {
         (item.bubbles || []).forEach(function (text, i) {
           var b = document.createElement("div");
-          b.className = "dv-feature-bubble" + (i % 2 ? " dv-feature-bubble--me" : "");
+          b.className = "dv-feature-bubble" +
+            (i === 3 ? " dv-feature-bubble--done" : (i % 2 ? " dv-feature-bubble--me" : ""));
           b.textContent = text;
           if (!muted) {
             b.style.opacity = "0";
-            b.style.transition = "opacity 420ms ease " + (i * 380) + "ms, transform 420ms ease " + (i * 380) + "ms";
-            b.style.transform = "translateY(6px)";
+            var delays = [430, 1030, 1830, 2330];
+            var dly = delays[i] != null ? delays[i] : 430 + i * 600;
+            b.style.transition = "opacity 200ms ease " + dly + "ms, transform 200ms ease " + dly +
+              "ms, filter 200ms ease " + dly + "ms";
+            b.style.transform = "translateY(8px)";
+            b.style.filter = "blur(6px)";
             sceneRaf(function () {
               sceneRaf(function () {
                 b.style.opacity = "1";
                 b.style.transform = "none";
+                b.style.filter = "blur(0)";
               });
             });
           }
@@ -6681,36 +6901,91 @@
         var sp = document.createElement("p");
         sp.textContent = item.body || "";
         card.appendChild(sp);
-        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("class", "dv-feature-sig");
-        svg.setAttribute("viewBox", "0 0 300 56");
-        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M8 40 C 30 8, 44 52, 62 30 S 96 12, 112 34 S 150 50, 172 26 S 214 14, 236 36 L 292 30");
-        svg.appendChild(path);
-        card.appendChild(svg);
-        card.appendChild(lines(1));
+        var signers = [
+          { name: "林梅", org: "甲公司", d: "M8 40 C 30 8, 44 52, 62 30 S 96 12, 112 34 S 130 44, 150 38 L 196 34" },
+          { name: "周宁", org: "乙公司", d: "M8 34 C 26 52, 48 10, 70 36 S 110 50, 132 24 S 168 16, 196 30" }
+        ];
+        var sigPaths = [];
+        signers.forEach(function (sg) {
+          var row2 = document.createElement("div");
+          row2.className = "dv-feature-signer";
+          var who = document.createElement("span");
+          who.className = "dv-feature-signer-who";
+          who.textContent = sg.name;
+          var sub = document.createElement("span");
+          sub.className = "dv-feature-signer-sub";
+          sub.textContent = sg.org;
+          var tag = document.createElement("span");
+          tag.className = "dv-feature-sign-tag";
+          tag.textContent = "在此签署";
+          var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("class", "dv-feature-sig");
+          svg.setAttribute("viewBox", "0 0 300 56");
+          var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute("d", sg.d);
+          svg.appendChild(path);
+          row2.appendChild(who); row2.appendChild(sub);
+          row2.appendChild(tag); row2.appendChild(svg);
+          card.appendChild(row2);
+          sigPaths.push({ path: path, tag: tag, sub: sub });
+        });
+        if (!muted) {
+          sigPaths.forEach(function (sp2) {
+            sp2.path.style.strokeDasharray = "420";
+            sp2.path.style.strokeDashoffset = "420";
+          });
+          var drawOne = function (idx, delay) {
+            var id = setTimeout(function () {
+              if (isMotionMuted()) return;
+              var sp2 = sigPaths[idx];
+              sp2.tag.style.opacity = "0";
+              sp2.path.style.transition = "stroke-dashoffset 1000ms linear";
+              sp2.path.style.strokeDashoffset = "0";
+              var doneId = setTimeout(function () {
+                if (idx === 0) {
+                  sp2.sub.textContent = "已签署 · 10:42";
+                  sp2.sub.classList.add("is-signed");
+                  var chipEl = card.querySelector(".dv-feature-chip");
+                  if (chipEl) chipEl.textContent = "1 / 2 已签署";
+                }
+                /* Source video ends with the badge still at 1 of 2
+                   even after the second signature draws; kept as-is. */
+              }, 1200);
+              sceneTimers.push(doneId);
+            }, delay);
+            sceneTimers.push(id);
+          };
+          drawOne(0, 450);
+          drawOne(1, 2050);
+        } else {
+          sigPaths[0].sub.textContent = "已签署 · 10:42";
+          sigPaths[0].sub.classList.add("is-signed");
+        }
       } else if (item.scene === "rings") {
         var wrap = document.createElement("div");
         wrap.className = "dv-feature-rings";
-        (item.rings || []).forEach(function (ring) {
+        (item.rings || []).forEach(function (ring, ri) {
           var cell = document.createElement("div");
           var r = document.createElement("div");
           r.className = "dv-feature-ring";
           var target = clamp(+ring[1] || 0, 0, 100);
           r.textContent = String(muted ? target : 0);
           if (!muted) {
-            var t0 = performance.now();
-            var countTick = function (now) {
-              var t = Math.min(1, (now - t0) / 900);
-              r.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
-              if (t < 1 && !isMotionMuted()) sceneRaf(function () { countTick(performance.now()); });
-              else r.textContent = String(target);
-            };
-            sceneRaf(function () { countTick(performance.now()); });
+            var t0 = performance.now() + 300 + ri * 100;
+            var ringTimer = setInterval(function () {
+              var t = clamp((performance.now() - t0) / 850, 0, 1);
+              r.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4))));
+              if (t >= 1 || isMotionMuted()) {
+                clearInterval(ringTimer);
+                r.textContent = String(target);
+              }
+            }, 30);
+            sceneTimers.push(ringTimer);
           }
           r.style.setProperty("--dv-ring-p", String(muted ? target : 0));
           if (!muted) {
-            r.style.transition = "--dv-ring-p 900ms ease";
+            r.style.transition = "--dv-ring-p 850ms cubic-bezier(.16,1,.3,1) " +
+              (300 + ri * 100) + "ms";
             sceneRaf(function () {
               sceneRaf(function () {
                 r.style.setProperty("--dv-ring-p", String(target));
@@ -6746,13 +7021,13 @@
       buttons.forEach(function (b, i) {
         b.setAttribute("aria-expanded", i === current ? "true" : "false");
         b.classList.toggle("is-current", i === current);
-        signs[i].textContent = i === current ? "−" : "+";
+        signs[i].textContent = "+";
         if (i === current) {
           panels[i].hidden = false;
           if (!isMotionMuted() && panels[i].animate) {
             panels[i].animate(
               [{ height: "0px", opacity: 0 }, { height: panels[i].scrollHeight + "px", opacity: 1 }],
-              { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
+              { duration: 250, easing: "cubic-bezier(.22,1,.36,1)" });
           }
         } else {
           panels[i].hidden = true;
@@ -6762,14 +7037,14 @@
         /* Crossfade: paint the new gradient on the bg layer and fade
            it in over the old stage colour instead of hard-swapping. */
         stageBg.style.background =
-          "linear-gradient(140deg, color-mix(in srgb," + item.stage[0] +
-          " 46%, var(--dv-surface)), color-mix(in srgb," + item.stage[1] +
-          " 46%, var(--dv-surface)))";
+          "radial-gradient(60% 55% at 12% 8%, " + item.stage[0] + " 0%, transparent 70%)," +
+          "radial-gradient(55% 50% at 92% 18%, " + item.stage[1] + " 0%, transparent 70%)," +
+          "linear-gradient(160deg, #F0EFF3, #E9E8EE)";
         if (!isMotionMuted()) {
           stageBg.style.transition = "none";
           stageBg.style.opacity = "0";
           void stageBg.offsetWidth;
-          stageBg.style.transition = "opacity 720ms ease";
+          stageBg.style.transition = "opacity 380ms ease 60ms";
           stageBg.style.opacity = "1";
         } else {
           stageBg.style.transition = "none";
@@ -6790,12 +7065,15 @@
     }
 
     function restart() {
-      if (timer) { clearInterval(timer); timer = 0; }
-      if (!rotateMs || isPaused() || isMotionMuted()) return;
-      timer = setInterval(function () {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (isPaused() || isMotionMuted()) return;
+      var dwell = rotateMs || SCENE_DWELL[items[current].scene] || 2600;
+      timer = setTimeout(function () {
+        timer = 0;
         if (isPaused() || isMotionMuted()) return;
         select((current + 1) % items.length, false);
-      }, rotateMs);
+        restart();
+      }, dwell);
     }
 
     /* Hover and focus pause independently: leaving one while the other
@@ -6813,7 +7091,7 @@
     el.addEventListener("focusout", onFocusOut);
     var unwatchMotion = watchMotionChange(function (muted) {
       if (muted) {
-        if (timer) { clearInterval(timer); timer = 0; }
+        if (timer) { clearTimeout(timer); timer = 0; }
         settleScene();
       } else {
         restart();
@@ -6827,7 +7105,7 @@
       select: function (idx) { select(idx, true); },
       get current() { return current; },
       destroy: function () {
-        if (timer) { clearInterval(timer); timer = 0; }
+        if (timer) { clearTimeout(timer); timer = 0; }
         cancelSceneMotion();
         el.removeEventListener("pointerenter", onPointerEnter);
         el.removeEventListener("pointerleave", onPointerLeave);
@@ -6978,8 +7256,10 @@
     function trackWidth() {
       return Math.max(120, track.clientWidth || el.clientWidth || 320);
     }
+    var crumbMax = 0;
     function render() {
       var w = trackWidth();
+      track.style.setProperty("--p", String(progress));
       var thumbW = thumb.offsetWidth || 42;
       var x = 6 + progress * Math.max(0, w - thumbW - 16);
       thumb.style.left = x + "px";
@@ -7005,23 +7285,44 @@
         }
       }
       if (reveal) {
+        /* Green fabric covers the red lining by clipping, never by
+           fading: the red label is cropped away as the mouth closes. */
         reveal.style.width = (progress * 100) + "%";
         var rl2 = reveal.firstChild;
         if (rl2) rl2.style.width = w + "px";
-        baseLabel.style.opacity = String(Math.max(0, 1 - progress * 1.6));
+      }
+      if (variant === "coin" && state !== "done") {
+        /* Gold fill front follows the coin across the label text. */
+        var fillPct = clamp(progress * 118 - 4, 0, 100);
+        baseLabel.style.backgroundImage =
+          "linear-gradient(90deg,#F7E3A1 " + fillPct + "%,#EDF1FF " + fillPct + "%)";
+        baseLabel.style.webkitBackgroundClip = "text";
+        baseLabel.style.backgroundClip = "text";
+        baseLabel.style.color = "transparent";
       }
       if (variant === "eraser" && state !== "done") {
-        baseLabel.style.clipPath =
-          "inset(0 0 0 " + (progress * 100) + "%)";
+        /* Pencil dissolve: soft irregular front, not a clean clip.
+           Crumbs accumulate and survive a failed spring-back; only
+           completion (or reset) clears them. */
+        crumbMax = Math.max(crumbMax, progress);
+        var front = progress * 100;
+        var mask = "linear-gradient(90deg, transparent " +
+          Math.max(0, front - 7) + "%, rgba(0,0,0,.35) " + front +
+          "%, #000 " + Math.min(100, front + 3) + "%)";
+        baseLabel.style.webkitMaskImage = mask;
+        baseLabel.style.maskImage = mask;
+        var tilt = clamp(-dragVel * 9, -10, 10);
+        thumb.style.transform = "translateY(-50%) rotate(" + tilt.toFixed(1) + "deg)";
         var showCrumbs = !isMotionMuted();
         crumbs.forEach(function (c, idx) {
           var at = (idx * 37 % 88) / 100;
-          c.style.opacity = (showCrumbs && progress > 0.05 && at < progress) ? "0.7" : "0";
+          c.style.opacity = (showCrumbs && crumbMax > 0.05 && at < crumbMax) ? "0.75" : "0";
         });
       }
       track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     }
 
+    var lastMoveX = 0, lastMoveT = 0, dragVel = 0;
     var completeRaf = 0;
     function complete() {
       if (state === "done") return; /* onComplete fires exactly once */
@@ -7032,7 +7333,7 @@
         var fromP = progress;
         var t0 = performance.now();
         var stepFn = function (now) {
-          var t = Math.min(1, (now - t0) / 380);
+          var t = Math.min(1, (now - t0) / 200);
           var e = 1 - Math.pow(1 - t, 3);
           progress = fromP + (1 - fromP) * e;
           render();
@@ -7056,7 +7357,7 @@
           baseLabel.textContent = doneLabel;
           track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
           live.textContent = doneLabel;
-        }, 920);
+        }, 600);
       } else {
         baseLabel.textContent = doneLabel;
         track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
@@ -7064,7 +7365,16 @@
       }
       if (variant === "eraser") {
         baseLabel.style.clipPath = "";
+        baseLabel.style.webkitMaskImage = "";
+        baseLabel.style.maskImage = "";
+        baseLabel.classList.add("is-revealing");
         crumbs.forEach(function (c) { c.style.opacity = "0"; });
+        crumbMax = 0;
+      }
+      if (variant === "coin") {
+        baseLabel.style.backgroundImage = "";
+        baseLabel.style.color = "";
+        baseLabel.classList.add("is-rising");
       }
       resetBtn.hidden = false;
       render();
@@ -7076,7 +7386,7 @@
       progress = 0;
       track.classList.add("is-returning");
       render();
-      later(function () { track.classList.remove("is-returning"); }, 450);
+      later(function () { track.classList.remove("is-returning"); }, 200);
     }
 
     function reset() {
@@ -7089,6 +7399,14 @@
       baseLabel.textContent = label;
       baseLabel.style.clipPath = "";
       baseLabel.style.opacity = "";
+      baseLabel.style.webkitMaskImage = "";
+      baseLabel.style.maskImage = "";
+      baseLabel.style.backgroundImage = "";
+      baseLabel.style.color = "";
+      baseLabel.classList.remove("is-revealing");
+      baseLabel.classList.remove("is-rising");
+      crumbMax = 0;
+      crumbs.forEach(function (c) { c.style.opacity = "0"; });
       resetBtn.hidden = true;
       track.setAttribute("aria-valuetext", "未确认");
       live.textContent = "";
@@ -7109,7 +7427,6 @@
         if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
       } catch (_) {}
     }
-    var lastMoveX = 0, lastMoveT = 0, dragVel = 0;
     function onPointerMove(e) {
       if (state !== "dragging") return;
       var w = trackWidth();
@@ -7123,9 +7440,10 @@
     }
     function onPointerUp() {
       if (state !== "dragging") return;
-      /* A fast fling commits from 65%; a slow drag must reach 88%,
-         so the remaining travel visibly slides home. */
-      if (progress >= 0.88 || (progress >= 0.65 && dragVel > 0.55)) complete();
+      /* Source evidence: completion only near the end (>=92% of
+         travel); no frame shows the thumb finishing on its own from
+         mid-track. A hard fling past 60% is the only shortcut. */
+      if (progress >= 0.92 || (progress >= 0.6 && dragVel > 1.1)) complete();
       else springBack();
       dragVel = 0; lastMoveT = 0;
     }
@@ -7150,7 +7468,7 @@
       } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
         progress = clamp(progress + 0.25, 0, 1);
-        if (progress >= 0.88) complete(); else render();
+        if (progress >= 0.92) complete(); else render();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
         progress = clamp(progress - 0.25, 0, 1);
@@ -7280,19 +7598,21 @@
     var train = svgEl("g", { "class": "dn-train" });
     train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 34, rx: 7, "class": "dn-train-body" }));
     train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 7, "class": "dn-train-roof" }));
-    for (var wi = 0; wi < 18; wi++) {
-      var winEl = svgEl("rect", {
-        x: 26 + wi * 43, y: 177, width: 27, height: 15, rx: 3, "class": "dn-window"
-      });
-      winEl.style.transitionDelay = (240 + wi * 22) + "ms";
-      train.appendChild(winEl);
+    for (var wi = 0; wi < 24; wi++) {
+      /* Whole row lights together with the crossfade; a few windows
+         stay dark at night, as in the source still. */
+      var darkWin = (wi === 5 || wi === 13 || wi === 20);
+      train.appendChild(svgEl("rect", {
+        x: 18 + wi * 33, y: 177, width: 22, height: 15, rx: 3,
+        "class": "dn-window" + (darkWin ? " dn-window--dark" : "")
+      }));
     }
     train.appendChild(svgEl("rect", { x: -10, y: 200, width: 820, height: 4, "class": "dn-track" }));
     svg.appendChild(train);
     /* Flower field: deterministic dots, pink by day, violet by night. */
     svg.appendChild(svgEl("rect", { x: 0, y: 204, width: 800, height: 96, "class": "dn-field" }));
     var flowers = svgEl("g", { "class": "dn-flowers" });
-    for (var fi = 0; fi < 240; fi++) {
+    for (var fi = 0; fi < 1100; fi++) {
       var fy = 210 + Math.pow(srand(), 1.4) * 84;
       flowers.appendChild(svgEl("circle", {
         cx: Math.round(srand() * 800), cy: Math.round(fy),
@@ -7302,6 +7622,22 @@
     }
     svg.appendChild(flowers);
     stage.appendChild(svg);
+    /* Source switch is a sun/moon icon at the end of a floating nav
+       pill, swapped instantly, with a Dark/Light tooltip below.
+       No sliding knob, no rotation. */
+    var navPill = document.createElement("div");
+    navPill.className = "dv-daynight-nav";
+    ["⌂", "▤", "▦", "✎"].forEach(function (g, gi) {
+      var giEl = document.createElement("span");
+      giEl.className = "dv-daynight-nav-icon" + (gi === 0 ? " is-home" : "");
+      giEl.textContent = g;
+      giEl.setAttribute("aria-hidden", "true");
+      navPill.appendChild(giEl);
+    });
+    var sep = document.createElement("span");
+    sep.className = "dv-daynight-nav-sep";
+    sep.setAttribute("aria-hidden", "true");
+    navPill.appendChild(sep);
     var toggle = document.createElement("button");
     toggle.type = "button";
     toggle.className = "dv-daynight-toggle";
@@ -7309,7 +7645,17 @@
     knob.className = "dv-daynight-knob";
     knob.setAttribute("aria-hidden", "true");
     toggle.appendChild(knob);
-    stage.appendChild(toggle);
+    var tip = document.createElement("span");
+    tip.className = "dv-daynight-tip";
+    tip.setAttribute("aria-hidden", "true");
+    toggle.appendChild(tip);
+    navPill.appendChild(toggle);
+    stage.appendChild(navPill);
+    var speaker = document.createElement("span");
+    speaker.className = "dv-daynight-speaker";
+    speaker.textContent = "♪";
+    speaker.setAttribute("aria-hidden", "true");
+    stage.appendChild(speaker);
     var caption = document.createElement("span");
     caption.className = "dv-daynight-caption";
     stage.appendChild(caption);
@@ -7321,8 +7667,9 @@
       toggle.setAttribute("aria-pressed", night ? "true" : "false");
       toggle.setAttribute("aria-label", night ? "切到白天" : "切到夜晚");
       knob.textContent = night ? "☾" : "☀";
+      tip.textContent = night ? "Light" : "Dark";
       caption.textContent = night
-        ? "夜晚：月亮升起，车窗一扇扇亮起，花田转紫。"
+        ? "夜晚：同一构图整图淡入，车窗整排暖光，花田转紫。"
         : "白天：蓝天积云，列车穿过花田。";
       stage.setAttribute("aria-label",
         "昼夜场景演示，当前" + (night ? "夜晚" : "白天") +
@@ -7536,6 +7883,7 @@
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
       segment.hidden = !active;
+      menuBtn.hidden = !!active;
       if (active) {
         segIcon.textContent = "";
         segIcon.appendChild(_pillIcon(active.icon));
@@ -7558,21 +7906,22 @@
     }
     function openPanel(focusFirst) {
       cancelPanelAnims();
+      items.forEach(function (item) { itemBtns[item.id].style.opacity = ""; });
       open = true;
       render();
       panel.removeAttribute("inert");
       if (!isMotionMuted() && panel.animate) {
+        /* Droplet seed: a detached ellipse above the pill's right end
+           swells into the panel (~350ms); the whole content then
+           condenses from blur together (~450ms, delayed 150ms).
+           No per-item stagger in the source. */
         panelAnims.push(panel.animate([
-          { transform: "scale(.45,.35) translateY(10px)", opacity: 0, filter: "blur(14px)", borderRadius: "28px" },
-          { transform: "scale(1,1) translateY(0)", opacity: 1, filter: "blur(0)", borderRadius: "20px" }
-        ], { duration: 420, easing: "cubic-bezier(.3,1.35,.45,1)" }));
-        items.forEach(function (item, i) {
-          var b = itemBtns[item.id];
-          if (b.animate) panelAnims.push(b.animate([
-            { opacity: 0, transform: "translateY(6px)", filter: "blur(8px)" },
-            { opacity: 1, transform: "none", filter: "blur(0)" }
-          ], { duration: 340, delay: 90 + i * 40, easing: "ease-out", fill: "backwards" }));
-        });
+          { transform: "scale(.42,.3) translateY(14px)", opacity: 0, borderRadius: "999px" },
+          { transform: "scale(1,1) translateY(0)", opacity: 1, borderRadius: "20px" }
+        ], { duration: 350, easing: "cubic-bezier(.3,1.2,.45,1)" }));
+        panelAnims.push(panel.animate([
+          { filter: "blur(12px)" }, { filter: "blur(0)" }
+        ], { duration: 450, delay: 150, easing: "ease-out", fill: "backwards" }));
       }
       if (focusFirst) focusItem(0);
     }
@@ -7582,10 +7931,15 @@
       render();
       if (!isMotionMuted() && panel.animate) {
         panel.setAttribute("inert", "");
+        /* Exit: text vanishes on frame one, the empty shell shrinks
+           back and is swallowed by the pill. No blur exit. */
+        items.forEach(function (item) {
+          itemBtns[item.id].style.opacity = "0";
+        });
         panelAnims.push(panel.animate([
-          { transform: "scale(1,1)", opacity: 1, filter: "blur(0)" },
-          { transform: "scale(.5,.4) translateY(8px)", opacity: 0, filter: "blur(10px)" }
-        ], { duration: 300, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }));
+          { transform: "scale(1,1)", opacity: 1 },
+          { transform: "scale(.4,.3) translateY(10px)", opacity: 0 }
+        ], { duration: 280, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }));
         closeTimer = setTimeout(function () {
           closeTimer = 0;
           if (!open) { panel.hidden = true; panel.removeAttribute("inert"); }
@@ -7622,18 +7976,18 @@
         var anim = clone.animate([
           { left: panelRect.left + "px", top: panelRect.top + "px",
             width: panelRect.width + "px", height: panelRect.height + "px",
-            borderRadius: "20px", filter: "blur(0)" },
+            borderRadius: "20px" },
           { left: segRect.left + "px", top: segRect.top + "px",
             width: segRect.width + "px", height: segRect.height + "px",
-            borderRadius: "999px", filter: "blur(2px)" }
-        ], { duration: 460, easing: "cubic-bezier(.3,1.2,.45,1)", fill: "forwards" });
+            borderRadius: "999px" }
+        ], { duration: 330, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" });
         panelAnims.push(anim);
         segment.animate([{ opacity: 0 }, { opacity: 1 }],
           { duration: 300, delay: 150, easing: "ease-out", fill: "backwards" });
         setTimeout(function () {
           clone.remove();
           segment.style.opacity = "";
-        }, 500);
+        }, 360);
       }
       live.textContent = "已打开" + found.label;
       if (typeof opts.onSelect === "function") opts.onSelect(found.id);
@@ -7754,12 +8108,12 @@
        the first chip's button/state); factor/total must be finite. */
     var seenFilterIds = {};
     var filters = (Array.isArray(opts.filters) ? opts.filters : [
-      { id: "pets", label: "Pets", factor: 0.82 },
       { id: "wifi", label: "Wifi", factor: 0.86 },
+      { id: "pool", label: "Pool", factor: 0.82 },
+      { id: "pets", label: "Pets", factor: 0.82 },
       { id: "kitchen", label: "Kitchen", factor: 0.77 },
       { id: "parking", label: "Parking", factor: 0.71 },
-      { id: "pool", label: "Pool", factor: 0.82 },
-      { id: "gym", label: "Gym", factor: 0.64 }
+      { id: "gym", label: "Gym", factor: 0.66 }
     ]).reduce(function (acc, f) {
       if (!f || typeof f !== "object") return acc;
       var id = typeof f.id === "string" ? f.id.trim() : "";
@@ -7780,7 +8134,7 @@
     var total = finiteNum(opts.total, 128);
     if (total <= 0) total = 128;
     total = Math.min(Math.round(total), 1000000000);
-    var unit = textOr(opts.unit, null) || "处住宿";
+    var unit = textOr(opts.unit, null) || "stays";
     var selected = {};
     var uid = nextUid("dv-goo");
 
@@ -7830,7 +8184,12 @@
     row.appendChild(goo);
     var head = document.createElement("span");
     head.className = "dv-liquid-head";
-    head.textContent = textOr(opts.headLabel, null) || "Filters";
+    var headIcon = document.createElement("span");
+    headIcon.className = "dv-liquid-head-icon";
+    headIcon.textContent = "⧩";
+    headIcon.setAttribute("aria-hidden", "true");
+    head.appendChild(headIcon);
+    head.appendChild(document.createTextNode(textOr(opts.headLabel, null) || "Filters"));
     row.appendChild(head);
     var chipBtns = {};
     var chipHandlers = {};
@@ -7862,6 +8221,20 @@
       b.appendChild(blabel);
       chipHandlers[f.id] = function () { toggle(f.id); };
       b.addEventListener("click", chipHandlers[f.id]);
+      b.addEventListener("pointerenter", function () {
+        if (selected[f.id] || isMotionMuted()) return;
+        var hs = document.createElement("span");
+        hs.className = "dv-liquid-shape is-hover-neck";
+        hs.style.left = ((b.offsetLeft || 0) - 7) + "px";
+        hs.style.top = (b.offsetTop || 0) + "px";
+        hs.style.width = ((b.offsetWidth || 0) + 14) + "px";
+        hs.style.height = (b.offsetHeight || 0) + "px";
+        goo.appendChild(hs);
+        b._hoverShape = hs;
+      });
+      b.addEventListener("pointerleave", function () {
+        if (b._hoverShape) { b._hoverShape.remove(); b._hoverShape = null; }
+      });
       row.appendChild(b);
       chipBtns[f.id] = b;
     });
@@ -7906,12 +8279,17 @@
           shapeById[t.id] = s;
           goo.appendChild(s);
           var from = fromPos && fromPos[t.id];
-          if (from && !isMotionMuted()) {
+          if (from && !isMotionMuted() && t.id !== "__head") {
+            /* Newborn droplet: the segment is born at the blob's
+               right end as a small separated ellipse, then stretches
+               and fuses. The old chip never travels. */
+            var tw = t.el.offsetWidth || 60;
+            var th = t.el.offsetHeight || 32;
             s.style.transition = "none";
-            s.style.left = from.x + "px";
-            s.style.top = from.y + "px";
-            s.style.width = (t.el.offsetWidth || 0) + "px";
-            s.style.height = (t.el.offsetHeight || 0) + "px";
+            s.style.left = ((t.el.offsetLeft || 0) + tw * 0.2 + 8) + "px";
+            s.style.top = ((t.el.offsetTop || 0) + th * 0.05) + "px";
+            s.style.width = (tw * 0.6) + "px";
+            s.style.height = (th * 0.9) + "px";
             void s.offsetWidth;
             s.style.transition = "";
           }
@@ -7924,9 +8302,19 @@
         var s = shapeById[id];
         delete shapeById[id];
         if (isMotionMuted() || !chipBtns[id]) { s.remove(); return; }
+        /* Cancelling a middle segment breaks the blob in two: the
+           right-hand shapes gap away, then slide back and re-fuse. */
+        var cutX = parseFloat(s.style.left) || 0;
+        Object.keys(shapeById).forEach(function (otherId) {
+          var os = shapeById[otherId];
+          if ((parseFloat(os.style.left) || 0) > cutX + 4) {
+            os.style.transform = "translateX(14px)";
+            setTimeout(function () { os.style.transform = ""; }, 190);
+          }
+        });
         s.classList.add("is-leaving");
         placeShape(s, chipBtns[id], 0);
-        setTimeout(function () { s.remove(); }, 580);
+        setTimeout(function () { s.remove(); }, 520);
       });
     }
     var pendingRafs = [];
@@ -7960,19 +8348,29 @@
           var f = filters.filter(function (x) { return x.id === id; })[0];
           return f ? f.label : id;
         });
-      var suffix = " " + unit + (picked.length ? " · 已选 " + picked.join("、") : "");
+      var suffix = " " + unit;
+      count.setAttribute("aria-label",
+        n + " " + unit + (picked.length ? "，已选 " + picked.join("、") : ""));
       if (animateFrom && !isMotionMuted() && shownCount !== n) {
         var fromN = shownCount;
         var t0 = performance.now();
         if (countRaf) cancelAnimationFrame(countRaf);
-        var tick = function (now) {
-          var t = Math.min(1, (now - t0) / 450);
+        count.style.filter = "blur(1.6px)";
+        var tick = function () {
+          var t = clamp((performance.now() - t0) / 400, 0, 1);
           var cur = Math.round(fromN + (n - fromN) * (1 - Math.pow(1 - t, 3)));
           count.textContent = cur + suffix;
           countRaf = t < 1 ? requestAnimationFrame(tick) : 0;
-          if (t >= 1) shownCount = n;
+          if (t >= 1) { shownCount = n; count.style.filter = ""; }
         };
         countRaf = requestAnimationFrame(tick);
+        setTimeout(function () {
+          if (shownCount !== n) {
+            shownCount = n;
+            count.textContent = n + suffix;
+            count.style.filter = "";
+          }
+        }, 520);
       } else {
         shownCount = n;
         count.textContent = n + suffix;
@@ -7987,10 +8385,14 @@
           if (!dx && !dy) return;
           b.style.transition = "none";
           b.style.transform = "translate(" + dx + "px," + dy + "px)";
+          /* Motion blur proportional to travel, sharp at rest. */
+          b.style.filter = "blur(" + Math.min(3, Math.abs(dx) / 26).toFixed(1) + "px)";
           laterRaf(function () {
             b.style.transition = "";
             b.style.transform = "";
+            b.style.filter = "";
           });
+          setTimeout(function () { b.style.filter = ""; }, 620);
         });
       }
       syncShapes(animateFrom);
