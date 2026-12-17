@@ -1,9 +1,10 @@
 # Principles from X
 
 Collected 2026-12-10 from eight X posts, fetched via the fxtwitter light
-route (main post only, no replies). Each entry is a transferable principle
-or method, not a style. Values are recorded only where the source verified
-them; anything unverified is flagged as such in its entry.
+route (main post only, no replies). Entry 9 added 2026-12-17 the
+same way. Each entry is a transferable principle or method, not a style.
+Values are recorded only where the source verified them; anything
+unverified is flagged as such in its entry.
 
 ## How to use this file
 
@@ -12,8 +13,8 @@ it. Read the interface first, then use the principle to judge what is
 already there. Rebuilding an interface so it fits a rule is the failure
 mode, not the goal. Consult the one entry that matches the decision in front
 of you (material, brand, spec discipline, mascot, colour, template, theme,
-typography);
-do not apply all eight at once.
+typography, keyboard navigation);
+do not apply all nine at once.
 
 The three strongest entries are Volkan (material tokens), Komako (brand
 method plus two verified palettes), and Yunn (DESIGN.md discipline). The
@@ -243,3 +244,35 @@ Not verified: Isaac's two original guides were not fetched directly; the
 16 prompts are recorded from Kxians' summary text only. The post itself is
 small (72 likes), but its source is Isaac's guides, which are the
 authority here.
+
+## 9. In a command menu the highlight moves, not the list — Gabriell (@gabriell_lab)
+
+Source: https://x.com/gabriell_lab/status/2133562172168962364
+
+Principle: in a ⌘K menu, keyboard navigation should move the highlight
+through a still list, not slide the list under a pinned highlight.
+`scrollIntoView()` defaults to `block: 'start'`, so every arrow press pins
+the selected row to the top of the viewport and the whole list shifts under
+it; the eye has nothing to follow and loses its place. `block: 'nearest'`
+scrolls only when the row reaches the edge, and then only by the minimum
+needed to keep it visible.
+
+Rule: for a vertical menu where the highlight should travel with keyboard
+selection — command palette, custom dropdown, search results — default to
+`scrollIntoView({ block: 'nearest' })` rather than the `block: 'start'`
+default. The highlight moves inside the viewport; the list scrolls only at
+the boundary. A deliberately pinned highlight, row fixed while the list
+slides under it, is a legitimate choice in some menus, but it is the
+exception: record why, so it reads as a decision and not as a default
+nobody chose. When the list has a sticky header or footer bar, add
+`scroll-margin` on the rows so the highlighted row does not land flush
+under the chrome.
+
+Vault use: interaction check for controls with keyboard paths (menus,
+dropdowns, palettes), alongside the handbook checklist's keyboard QA.
+The symptom to name in review: "the list jumps on every arrow press"
+usually means `block: 'start'` (or a manual `scrollTop` reset) is pinning
+the row by accident rather than by design.
+
+Not verified: recorded from the post text; the attached demo video was not
+frame-checked. The `scrollIntoView` semantics themselves are standard.
