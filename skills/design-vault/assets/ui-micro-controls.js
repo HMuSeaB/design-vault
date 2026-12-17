@@ -7612,7 +7612,7 @@
     var stage = document.createElement("div");
     stage.className = "dv-daynight-stage";
     stage.setAttribute("role", "img");
-    var svg = svgEl("svg", { viewBox: "0 0 800 300", "aria-hidden": "true", preserveAspectRatio: "xMidYMid slice" });
+    var svg = svgEl("svg", { viewBox: "0 0 800 340", "aria-hidden": "true", preserveAspectRatio: "xMidYMid slice" });
     var defs = svgEl("defs", {});
     function gradient(id, stops) {
       var g = svgEl("linearGradient", { id: id, x1: "0", y1: "0", x2: "0", y2: "1" });
@@ -7625,31 +7625,29 @@
     defs.appendChild(gradient(uid + "-day", [["0", "#7EC3E8"], ["0.55", "#CFEAF6"], ["1", "#FCE3C4"]]));
     defs.appendChild(gradient(uid + "-night", [["0", "#070D1D"], ["0.55", "#16233F"], ["1", "#2C3A5E"]]));
     svg.appendChild(defs);
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 800, height: 300, fill: "url(#" + uid + "-day)" }));
-    var skyNight = svgEl("rect", { x: 0, y: 0, width: 800, height: 300, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 800, height: 340, fill: "url(#" + uid + "-day)" }));
+    var skyNight = svgEl("rect", { x: 0, y: 0, width: 800, height: 340, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
     svg.appendChild(skyNight);
     var stars = svgEl("g", { "class": "dn-stars", fill: "#F4F1DE" });
     var seed = 987654;
     function srand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
-    for (var i = 0; i < 70; i++) {
+    for (var i = 0; i < 45; i++) {
       stars.appendChild(svgEl("circle", {
         cx: Math.round(srand() * 800), cy: Math.round(srand() * 140 + 8),
         r: (0.7 + srand() * 1.3).toFixed(1), opacity: (0.35 + srand() * 0.65).toFixed(2)
       }));
     }
     svg.appendChild(stars);
-    var sun = svgEl("g", { "class": "dn-sun" });
-    sun.appendChild(svgEl("circle", { cx: 648, cy: 62, r: 42, fill: "#FFE9A8", opacity: "0.45" }));
-    sun.appendChild(svgEl("circle", { cx: 648, cy: 62, r: 27, fill: "#F6C453" }));
-    svg.appendChild(sun);
+    /* No sun disc: the source day hero is blue sky + cumulus only;
+       the sun/moon glyph lives in the nav pill. */
     var moon = svgEl("g", { "class": "dn-moon" });
-    moon.appendChild(svgEl("circle", { cx: 144, cy: 66, r: 38, fill: "#E8EDF7", opacity: "0.22" }));
-    moon.appendChild(svgEl("circle", { cx: 144, cy: 66, r: 23, fill: "#F4F1DE" }));
-    moon.appendChild(svgEl("circle", { cx: 136, cy: 58, r: 4.5, fill: "#DAD3B8" }));
-    moon.appendChild(svgEl("circle", { cx: 152, cy: 76, r: 3.2, fill: "#DAD3B8" }));
+    moon.appendChild(svgEl("circle", { cx: 108, cy: 56, r: 30, fill: "#E8EDF7", opacity: "0.22" }));
+    moon.appendChild(svgEl("circle", { cx: 108, cy: 56, r: 16, fill: "#F4F1DE" }));
+    moon.appendChild(svgEl("circle", { cx: 102, cy: 50, r: 3.2, fill: "#DAD3B8" }));
+    moon.appendChild(svgEl("circle", { cx: 114, cy: 63, r: 2.4, fill: "#DAD3B8" }));
     svg.appendChild(moon);
     var clouds = svgEl("g", { "class": "dn-clouds" });
-    [[120, 58, 1], [330, 40, 0.75], [520, 74, 0.9], [700, 44, 0.65], [230, 96, 0.55]].forEach(function (c) {
+    [[150, 66, 1.15], [360, 48, 1.35], [580, 78, 1.05], [720, 52, 0.7], [250, 112, 0.6]].forEach(function (c) {
       var g = svgEl("g", { transform: "translate(" + c[0] + " " + c[1] + ") scale(" + c[2] + ")" });
       [[0, 0, 46, 17], [34, -9, 36, 15], [66, 1, 42, 14], [30, 8, 52, 13]].forEach(function (e) {
         g.appendChild(svgEl("ellipse", { cx: e[0], cy: e[1], rx: e[2], ry: e[3] }));
@@ -7658,31 +7656,31 @@
     });
     svg.appendChild(clouds);
     svg.appendChild(svgEl("path", {
-      d: "M0 178 Q140 128 300 162 T800 150 L800 300 L0 300 Z", "class": "dn-hills"
+      d: "M0 196 Q160 158 340 184 T800 176 L800 340 L0 340 Z", "class": "dn-hills"
     }));
     /* Train band with a row of windows that light one by one at night. */
     var train = svgEl("g", { "class": "dn-train" });
-    train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 34, rx: 7, "class": "dn-train-body" }));
-    train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 7, "class": "dn-train-roof" }));
+    train.appendChild(svgEl("rect", { x: -10, y: 188, width: 820, height: 27, rx: 7, "class": "dn-train-body" }));
+    train.appendChild(svgEl("rect", { x: -10, y: 188, width: 820, height: 6, "class": "dn-train-roof" }));
     for (var wi = 0; wi < 24; wi++) {
       /* Whole row lights together with the crossfade; a few windows
          stay dark at night, as in the source still. */
       var darkWin = (wi === 5 || wi === 13 || wi === 20);
       train.appendChild(svgEl("rect", {
-        x: 18 + wi * 33, y: 177, width: 22, height: 15, rx: 3,
+        x: 20 + wi * 33, y: 197, width: 20, height: 11, rx: 3,
         "class": "dn-window" + (darkWin ? " dn-window--dark" : "")
       }));
     }
-    train.appendChild(svgEl("rect", { x: -10, y: 200, width: 820, height: 4, "class": "dn-track" }));
+    train.appendChild(svgEl("rect", { x: -10, y: 215, width: 820, height: 4, "class": "dn-track" }));
     svg.appendChild(train);
     /* Flower field: deterministic dots, pink by day, violet by night. */
-    svg.appendChild(svgEl("rect", { x: 0, y: 204, width: 800, height: 96, "class": "dn-field" }));
+    svg.appendChild(svgEl("rect", { x: 0, y: 219, width: 800, height: 121, "class": "dn-field" }));
     var flowers = svgEl("g", { "class": "dn-flowers" });
-    for (var fi = 0; fi < 1100; fi++) {
-      var fy = 210 + Math.pow(srand(), 1.4) * 84;
+    for (var fi = 0; fi < 450; fi++) {
+      var fy = 226 + Math.pow(srand(), 1.35) * 106;
       flowers.appendChild(svgEl("circle", {
         cx: Math.round(srand() * 800), cy: Math.round(fy),
-        r: (1.6 + (fy - 210) / 84 * 3.4 + srand() * 1.2).toFixed(1),
+        r: (1.3 + (fy - 226) / 106 * 2.8 + srand()).toFixed(1),
         "class": "dn-flower dn-flower--" + (fi % 3)
       }));
     }
@@ -7716,16 +7714,18 @@
     tip.setAttribute("aria-hidden", "true");
     toggle.appendChild(tip);
     navPill.appendChild(toggle);
-    stage.appendChild(navPill);
     var speaker = document.createElement("span");
     speaker.className = "dv-daynight-speaker";
     speaker.textContent = "♪";
     speaker.setAttribute("aria-hidden", "true");
     stage.appendChild(speaker);
-    var caption = document.createElement("span");
+    var caption = document.createElement("p");
     caption.className = "dv-daynight-caption";
-    stage.appendChild(caption);
+    /* Source layout: floating dock sits ABOVE the hero, caption
+       text lives outside the scene, nothing overlays the field. */
+    el.appendChild(navPill);
     el.appendChild(stage);
+    el.appendChild(caption);
 
     function render() {
       el.setAttribute("data-scene", scene);
