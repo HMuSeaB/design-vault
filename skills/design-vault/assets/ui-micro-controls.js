@@ -7045,21 +7045,28 @@
       track.classList.add("is-done");
       track.classList.remove("is-returning");
       if (variant === "coin" && conf.mid && !isMotionMuted()) {
+        /* Visual and announced state stay in step: "付款中…" first,
+           then "已付款" when the timer lands. */
         baseLabel.textContent = conf.mid;
+        track.setAttribute("aria-valuetext", conf.mid);
+        live.textContent = conf.mid;
         render();
         later(function () {
-          if (state === "done") baseLabel.textContent = doneLabel;
+          if (state !== "done") return;
+          baseLabel.textContent = doneLabel;
+          track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+          live.textContent = doneLabel;
         }, 920);
       } else {
         baseLabel.textContent = doneLabel;
+        track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+        live.textContent = doneLabel;
       }
       if (variant === "eraser") {
         baseLabel.style.clipPath = "";
         crumbs.forEach(function (c) { c.style.opacity = "0"; });
       }
       resetBtn.hidden = false;
-      track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
-      live.textContent = doneLabel;
       render();
       if (typeof opts.onComplete === "function") opts.onComplete(variant);
     }
@@ -7155,7 +7162,15 @@
       if (!muted) return;
       clearTimers();
       track.classList.remove("is-returning");
-      if (state === "done") baseLabel.textContent = doneLabel;
+      if (state === "done") {
+        /* Land immediately: cancel the 380ms completion travel and
+           settle at the final progress/label instead of drifting on. */
+        if (completeRaf) { cancelAnimationFrame(completeRaf); completeRaf = 0; }
+        progress = 1;
+        baseLabel.textContent = doneLabel;
+        track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+        live.textContent = doneLabel;
+      }
       render();
     });
 
@@ -7650,8 +7665,10 @@
       }
       if (ev.target === menuBtn && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
         ev.preventDefault();
-        open = true;
-        render();
+        /* Reuse openPanel cleanup: reopening during the 300ms close
+           animation must cancel it and drop the inert it set, or the
+           panel shows but focus can never enter the items. */
+        openPanel(false);
         focusItem(ev.key === "ArrowDown" ? 0 : items.length - 1);
       }
     }
