@@ -6929,8 +6929,21 @@
     }
     var thumb = document.createElement("span");
     thumb.className = "dv-swipe-thumb";
-    thumb.textContent = conf.thumb;
     thumb.setAttribute("aria-hidden", "true");
+    var coinFace = null;
+    if (variant === "coin") {
+      /* Embossed coin: reeded rim + inner ring are CSS, the small
+         raised mark sits on a face that rolls as it travels. */
+      coinFace = document.createElement("span");
+      coinFace.className = "dv-coin";
+      var coinMark = document.createElement("span");
+      coinMark.className = "dv-coin-mark";
+      coinMark.textContent = conf.thumb;
+      coinFace.appendChild(coinMark);
+      thumb.appendChild(coinFace);
+    } else {
+      thumb.textContent = conf.thumb;
+    }
     track.appendChild(thumb);
 
     var resetBtn = document.createElement("button");
@@ -6970,6 +6983,27 @@
       var thumbW = thumb.offsetWidth || 42;
       var x = 6 + progress * Math.max(0, w - thumbW - 16);
       thumb.style.left = x + "px";
+      if (variant === "coin" && coinFace) {
+        /* Roll: face rotation proportional to travel (x / radius). */
+        var rollDeg = (x - 6) / Math.max(10, thumbW / 2) * 57.2958;
+        coinFace.style.transform = "rotate(" + rollDeg.toFixed(1) + "deg)";
+        if (isMotionMuted()) {
+          /* Reduced motion: no squeeze animation, coin simply gone
+             in the final state, whole again everywhere else. */
+          thumb.style.transform = "translateY(-50%)";
+          thumb.style.opacity = state === "done" ? "0" : "1";
+        } else {
+          /* Swallow: past 86% the coin thins horizontally and its
+             centre slides onto the slot, so the slot eats it
+             instead of the coin stopping beside it. */
+          var swallow = clamp((progress - 0.86) / 0.14, 0, 1);
+          var slotShift = swallow * Math.max(0, thumbW / 2 - 14);
+          thumb.style.transform = "translateY(-50%) translateX(" +
+            slotShift.toFixed(1) + "px) scaleX(" +
+            (1 - swallow * 0.88).toFixed(3) + ")";
+          thumb.style.opacity = progress > 0.985 ? "0" : "1";
+        }
+      }
       if (reveal) {
         reveal.style.width = (progress * 100) + "%";
         var rl2 = reveal.firstChild;
@@ -7011,21 +7045,28 @@
       track.classList.add("is-done");
       track.classList.remove("is-returning");
       if (variant === "coin" && conf.mid && !isMotionMuted()) {
+        /* Visual and announced state stay in step: "付款中…" first,
+           then "已付款" when the timer lands. */
         baseLabel.textContent = conf.mid;
+        track.setAttribute("aria-valuetext", conf.mid);
+        live.textContent = conf.mid;
         render();
         later(function () {
-          if (state === "done") baseLabel.textContent = doneLabel;
-        }, 650);
+          if (state !== "done") return;
+          baseLabel.textContent = doneLabel;
+          track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+          live.textContent = doneLabel;
+        }, 920);
       } else {
         baseLabel.textContent = doneLabel;
+        track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+        live.textContent = doneLabel;
       }
       if (variant === "eraser") {
         baseLabel.style.clipPath = "";
         crumbs.forEach(function (c) { c.style.opacity = "0"; });
       }
       resetBtn.hidden = false;
-      track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
-      live.textContent = doneLabel;
       render();
       if (typeof opts.onComplete === "function") opts.onComplete(variant);
     }
@@ -7121,7 +7162,15 @@
       if (!muted) return;
       clearTimers();
       track.classList.remove("is-returning");
-      if (state === "done") baseLabel.textContent = doneLabel;
+      if (state === "done") {
+        /* Land immediately: cancel the 380ms completion travel and
+           settle at the final progress/label instead of drifting on. */
+        if (completeRaf) { cancelAnimationFrame(completeRaf); completeRaf = 0; }
+        progress = 1;
+        baseLabel.textContent = doneLabel;
+        track.setAttribute("aria-valuetext", "已完成：" + doneLabel);
+        live.textContent = doneLabel;
+      }
       render();
     });
 
@@ -7387,7 +7436,8 @@
       panel.appendChild(b);
       itemBtns[item.id] = b;
     });
-    el.appendChild(panel);
+    /* Panel is appended to the nav below so bottom:calc(100% + 10px)
+       anchors it directly above the pill, not above the padded wrap. */
 
     var nav = document.createElement("nav");
     nav.className = "dv-pillnav";
@@ -7452,6 +7502,7 @@
     }
     menuBtn.addEventListener("click", onMenuClick);
     nav.appendChild(menuBtn);
+    nav.appendChild(panel);
     el.appendChild(nav);
     var live = document.createElement("span");
     live.className = "dv-swipe-live";
@@ -7614,8 +7665,10 @@
       }
       if (ev.target === menuBtn && (ev.key === "ArrowDown" || ev.key === "ArrowUp")) {
         ev.preventDefault();
-        open = true;
-        render();
+        /* Reuse openPanel cleanup: reopening during the 300ms close
+           animation must cancel it and drop the inert it set, or the
+           panel shows but focus can never enter the items. */
+        openPanel(false);
         focusItem(ev.key === "ArrowDown" ? 0 : items.length - 1);
       }
     }
