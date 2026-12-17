@@ -5280,7 +5280,9 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 .dv-feature-bubble--me { margin-left: auto; background: #1C4ED8; color: #fff; }
 @media (max-width: 640px) { .dv-feature-card { width: min(340px, 92%); } }
 
-/* 45 — skeuomorphic materials */
+/* 45 — skeuomorphic materials; coin: small embossed antique-gold
+   coin inset in the track, rolls while dragging, thins and is
+   swallowed by the slot at the end (after @RaotoleAditya video). */
 .dv-swipe-host { margin-inline: auto; }
 .dv-swipe { height: 52px; box-shadow: 0 10px 24px rgba(20,16,8,.18), inset 0 1px 0 rgba(255,255,255,.35); }
 .dv-swipe--zipper {
@@ -5311,14 +5313,60 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   background: linear-gradient(180deg, #2B3FA0, #1D2C7E 55%, #16225F);
   color: #EDF1FF;
 }
-.dv-swipe--coin .dv-swipe-thumb {
-  width: 44px; height: 44px;
-  background: radial-gradient(circle at 34% 28%, #FFF0B8, #F0C75E 52%, #C9971C 82%, #9A7110);
-  box-shadow: inset 0 0 0 3px rgba(122,84,0,.45), inset 0 -3px 6px rgba(122,84,0,.5), 0 4px 10px rgba(0,0,0,.4);
-  transition: transform 300ms ease, opacity 300ms ease;
+.dv-swipe--coin {
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.18), 0 10px 24px rgba(20,16,8,.18);
 }
-.dv-swipe--coin.is-done .dv-swipe-thumb { transform: translateY(-50%) scale(.25); opacity: 0; }
-.dv-swipe-slot { right: 20px; width: 8px; height: 38px; background: #05070F; }
+.dv-swipe--coin .dv-swipe-thumb {
+  /* Inset in the 52px track: 38px coin, 7px breathing room a side,
+     never proud of the track like a sticker. Transform is driven
+     per-frame by render() (roll + slot swallow), so no transition
+     lag while dragging. */
+  width: 38px; height: 38px;
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+.dv-coin {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,248,220,.95), rgba(255,248,220,0) 44%),
+    radial-gradient(circle at 50% 50%, #DCC078 0%, #C6A24E 58%, #A37F30 84%, #7E5F1E 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(94,66,12,.6),
+    inset 0 2px 3px rgba(255,255,255,.65),
+    inset 0 -5px 8px rgba(94,66,12,.6),
+    0 2px 5px rgba(0,0,0,.45);
+  will-change: transform;
+}
+.dv-coin::before {
+  /* reeded edge */
+  content: ""; position: absolute; inset: 1px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(94,66,12,.55) 0deg 2deg, rgba(255,242,205,.4) 2deg 4deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 80%, #000 82%);
+  mask: radial-gradient(circle, transparent 0 80%, #000 82%);
+}
+.dv-coin::after {
+  /* embossed inner ring */
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  border: 1.5px solid rgba(94,66,12,.5);
+  box-shadow: inset 0 1px 1px rgba(255,246,214,.75), 0 1px 1px rgba(255,246,214,.45);
+}
+.dv-coin-mark {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #7A5A14;
+  text-shadow: 0 1px 0 rgba(255,246,214,.85), 0 -1px 1px rgba(70,48,0,.65);
+}
+.dv-swipe.is-returning .dv-coin { transition: transform 420ms var(--dv-gm-spring); }
+.dv-swipe--coin.is-done .dv-swipe-label {
+  /* Paying... / paid: small gold, as in the video */
+  color: #EBCB7E; font-size: 13px; letter-spacing: .05em;
+}
+.dv-swipe-slot {
+  right: 20px; width: 7px; height: 36px; background: linear-gradient(90deg, #0B0E1C, #04060E);
+  box-shadow: inset 0 0 0 1.5px #C9A44C, inset 2px 0 3px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.35);
+}
 .dv-swipe--eraser {
   background: linear-gradient(180deg, #FFFFFF, #F1EEE6);
   color: #33302A; border-color: rgba(0,0,0,.08);
@@ -5405,7 +5453,7 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 
 /* 47 — continuous morph pill */
 .dv-pillnav-wrap { padding-top: 150px; }
-.dv-pillnav {
+.dv-pillnav { position: relative; }
   background: #141414; color: #fff; border-color: rgba(255,255,255,.1);
   padding: 5px; gap: 2px; box-shadow: 0 16px 38px rgba(0,0,0,.3);
 }
