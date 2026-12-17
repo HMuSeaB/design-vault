@@ -1267,7 +1267,7 @@ body {
           <h2 class="card-title">46. 昼夜场景切换</h2>
           <span class="sys-tag">Day/Night Scene</span>
         </div>
-        <p class="card-desc">明暗换场景：同一构图（积云、列车、花田）整图交叉淡化约 600ms，UI 铬层先行 180ms 翻色，导航药丸末端太阳/月牙图标瞬时互换并带 Dark/Light tooltip；月亮原地淡入、车窗整排同亮（个别暗窗）、元素零位移。宽幅羽化舞台，减动效直接切换，键盘可达。</p>
+        <p class="card-desc">明暗换场景：悬浮 dock 在 hero 上方，同一构图（积云、列车、花田）整图交叉淡化约 600ms，容器底色先行翻色，dock 末端太阳/月牙图标瞬时互换并带 Dark/Light tooltip；月亮小而偏左、车窗整排同亮（个别暗窗）、元素零位移，说明文字在场景外。减动效直接切换，键盘可达。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div data-dv-daynight></div>
         </div>
@@ -1291,7 +1291,7 @@ body {
           <h2 class="card-title">48. Liquid Filters</h2>
           <span class="sys-tag">Liquid Filters</span>
         </div>
-        <p class="card-desc">黑底整行居中：未选 chip 深灰无图标，选中时旧 chip 原地消失、其余带运动模糊滑移补位，白团右端新生液滴扩张融合（段间凹腰、纵向渐变），取消中间项白团断成两截再合拢；hover 未选 chip 与邻居拉出粘连颈。已选按点击序、未选保持原序，计数滚动模糊。goo 只在背景层，减动效直接归位。演示数据。</p>
+        <p class="card-desc">黑底整行居中、小芯片：未选深灰无图标，选中融入白团（图标只在选中时出现、团内无深色叠影），其余带运动模糊滑移补位，白团右端新生液滴扩张融合，取消中间项白团断成两截再合拢；hover 拉出粘连颈，focus 环与选中态分明。已选按点击序、未选保持原序，计数滚动模糊。goo 只在背景层，减动效直接归位。演示数据。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div data-dv-liquid-filters></div>
         </div>
