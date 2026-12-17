@@ -5926,3 +5926,85 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   .dv-feature-mark { animation: none; background-size: 100% 100%; }
 }
 [data-motion="off"] .dv-feature-mark { animation: none; background-size: 100% 100%; }
+
+/* ==========================================================================
+   46/48 overflow fix (2026-12-17): user screenshots showed both
+   controls spilling past their frame. 48's centred nowrap row was
+   wider than the black stage at desktop card width and got clipped
+   on both sides; its min-content also stretched the whole 42-48
+   grid column to 464px on phones. 46's feathered stage bled to the
+   frame edge with the nav pill / sun / speaker crowding the border,
+   and the fixed-size nav pill overflowed the stage at phone widths.
+   ========================================================================== */
+
+/* 48 — row stays inside the black stage: chips tighten with the
+   container (cqw) so the full row fits at desktop card width, and
+   the row scrolls horizontally (safe-centred) when it cannot fit,
+   instead of clipping the first/last chip outside the frame. */
+.dv-liquid {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  overflow: hidden; container-type: inline-size;
+  padding-inline: clamp(8px, 3cqw, 18px);
+}
+.dv-liquid-row {
+  max-width: 100%; box-sizing: border-box;
+  overflow-x: auto; overflow-y: hidden;
+  justify-content: safe center;
+  gap: clamp(3px, 1.1cqw, 6px);
+  padding: 6px 8px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dv-liquid-row::-webkit-scrollbar { display: none; }
+.dv-liquid-head, .dv-liquid-chip {
+  padding-inline: clamp(7px, 1.6cqw, 12px);
+  font-size: clamp(11px, 2.7cqw, 13px);
+}
+
+/* 46 — stage inset inside its frame, feather kept inside the
+   border, chrome scaled down with the container so the nav pill,
+   sun/moon and speaker stay fully visible at phone widths. */
+.dv-daynight {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  container-type: inline-size;
+}
+.dv-daynight-stage {
+  width: calc(100% - 4px); max-width: 100%;
+  margin-inline: auto; box-sizing: border-box;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent),
+    linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent),
+    linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent);
+}
+.dv-daynight-nav { max-width: calc(100% - 88px); box-sizing: border-box; }
+.dv-daynight-caption { max-width: calc(100% - 20px); box-sizing: border-box; }
+@container (max-width: 360px) {
+  .dv-daynight { padding: 10px; }
+  .dv-daynight-nav {
+    left: 8px; transform: none; gap: 2px; padding: 4px 6px;
+    max-width: calc(100% - 52px);
+  }
+  .dv-daynight-nav-icon, .dv-daynight-toggle, .dv-daynight-knob {
+    width: 22px; height: 22px; font-size: 12px;
+  }
+  .dv-daynight-speaker { top: 8px; right: 8px; width: 26px; height: 26px; }
+  .dv-daynight-caption { display: none; }
+}
+
+/* 42/44 narrow-width spill found in the same sweep: the text-size
+   sheet's min-content and the feature card/chip pushed past the
+   stage at 320-390px once the grid column stopped masking it. */
+.dv-textsize { width: 100%; max-width: min(430px, 100%); box-sizing: border-box; }
+.dv-feature { min-width: 0; }
+.dv-feature-stage { max-width: 100%; box-sizing: border-box; }
+.dv-feature-card { max-width: 100%; box-sizing: border-box; }
+.dv-feature-chip { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+/* 44's deep-layer two-column grid (minmax(170px,.82fr) 1.45fr)
+   overrode the earlier single-column phone rule by source order,
+   squeezing the stage past the frame at 320px. */
+@media (max-width: 640px) {
+  .dv-feature { grid-template-columns: minmax(0, 1fr); }
+  .dv-feature-list, .dv-feature-stage { min-width: 0; }
+}

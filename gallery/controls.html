@@ -361,7 +361,11 @@ body {
 }
 
 @media (max-width: 780px) {
-  .bento-grid { grid-template-columns: 1fr; }
+  /* minmax(0,1fr): a plain 1fr column is sized by the widest
+     card's min-content (48's nowrap chip row), which pushed the
+     whole 42-48 section to 464px on phones. */
+  .bento-grid { grid-template-columns: minmax(0, 1fr); }
+  .control-card { min-width: 0; }
 }
 
 .control-card {
