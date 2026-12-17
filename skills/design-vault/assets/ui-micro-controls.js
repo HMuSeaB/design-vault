@@ -5749,9 +5749,36 @@
 
     el.classList.add("dv-textsize");
     el.textContent = "";
+    var grabber = document.createElement("span");
+    grabber.className = "dv-textsize-grabber";
+    grabber.setAttribute("aria-hidden", "true");
+    el.appendChild(grabber);
+    var sheetHead = document.createElement("div");
+    sheetHead.className = "dv-textsize-head";
+    var sheetTitle = document.createElement("strong");
+    sheetTitle.textContent = "字号";
+    var sheetSub = document.createElement("span");
+    sheetSub.textContent = chapterLabel;
+    sheetHead.appendChild(sheetTitle);
+    sheetHead.appendChild(sheetSub);
+    el.appendChild(sheetHead);
+    var win = document.createElement("div");
+    win.className = "dv-textsize-window";
     var preview = document.createElement("p");
     preview.className = "dv-textsize-preview";
-    preview.textContent = text;
+    /* Word-level spans so size changes FLIP each word to its new
+       position (the source video's signature reflow), instead of the
+       whole paragraph scaling as one block. */
+    var wordSpans = [];
+    (text.match(/[A-Za-z\u00C0-\u024F']+|\s+|./g) || []).forEach(function (tok) {
+      if (/^\s+$/.test(tok)) { preview.appendChild(document.createTextNode(" ")); return; }
+      var w = document.createElement("span");
+      w.className = "dv-ts-w";
+      w.textContent = tok;
+      preview.appendChild(w);
+      wordSpans.push(w);
+    });
+    win.appendChild(preview);
     var meta = document.createElement("div");
     meta.className = "dv-textsize-meta";
     var metaLeft = document.createElement("span");
@@ -5779,12 +5806,17 @@
     row.appendChild(aSm);
     row.appendChild(range);
     row.appendChild(aLg);
+    var doneBtn = document.createElement("button");
+    doneBtn.type = "button";
+    doneBtn.className = "dv-textsize-done";
+    doneBtn.textContent = "完成";
     var live = document.createElement("span");
     live.className = "dv-textsize-live";
     live.setAttribute("aria-live", "polite");
-    el.appendChild(preview);
+    el.appendChild(win);
     el.appendChild(meta);
     el.appendChild(row);
+    el.appendChild(doneBtn);
     el.appendChild(live);
 
     var shown = value;   /* currently rendered size (morphs toward value) */
@@ -5793,14 +5825,15 @@
     function estimate(size) {
       var charsPerLine = Math.max(6, Math.floor(560 / (size * 0.92)));
       var lines = Math.ceil(chapterChars / charsPerLine);
-      var linesPerPage = Math.max(4, Math.floor(640 / (size * 1.55)));
-      return { lines: lines, pages: Math.ceil(lines / linesPerPage) };
+      var pages = Math.max(1, Math.round(
+        15 * (chapterChars / 12000) * Math.pow(size / 22, 2.05)));
+      return { lines: lines, pages: pages };
     }
 
     function renderMeta() {
       var est = estimate(value);
       metaLeft.textContent = "正文 " + value + " px";
-      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页 · " + est.lines + " 行";
+      metaRight.textContent = chapterLabel + " · 预计 " + est.pages + " 页";
       range.setAttribute("aria-valuetext",
         value + " px，预计 " + est.pages + " 页");
     }
@@ -5809,20 +5842,49 @@
       shown = value;
       preview.style.fontSize = shown + "px";
       preview.classList.remove("is-morphing");
+      wordSpans.forEach(function (w) {
+        w.style.transition = ""; w.style.transform = "";
+      });
     }
 
+    var morphTimer = 0;
     function morph() {
       if (isMotionMuted()) { settle(); return; }
+      if (shown === value) { settle(); return; }
+      /* FLIP: record word rects, jump layout to the new size, invert
+         each word back to where it was (scaled), then release with a
+         stagger so words visibly travel and re-wrap like the video. */
+      var base = preview.getBoundingClientRect();
+      var first = wordSpans.map(function (w) {
+        var r = w.getBoundingClientRect();
+        return { x: r.left - base.left, y: r.top - base.top };
+      });
+      var ratio = shown / value;
+      shown = value;
+      preview.style.fontSize = shown + "px";
       preview.classList.add("is-morphing");
-      if (raf) return;
-      var step = function () {
-        raf = 0;
-        shown += (value - shown) * 0.22;
-        if (Math.abs(value - shown) < 0.05) { settle(); return; }
-        preview.style.fontSize = shown.toFixed(2) + "px";
-        raf = requestAnimationFrame(step);
-      };
-      raf = requestAnimationFrame(step);
+      var base2 = preview.getBoundingClientRect();
+      wordSpans.forEach(function (w, i) {
+        var r = w.getBoundingClientRect();
+        var dx = first[i].x - (r.left - base2.left);
+        var dy = first[i].y - (r.top - base2.top);
+        w.style.transition = "none";
+        w.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + ratio + ")";
+      });
+      void preview.offsetWidth;
+      wordSpans.forEach(function (w, i) {
+        w.style.transition = "transform 460ms cubic-bezier(.22,1,.36,1) " +
+          Math.min(i * 3, 130) + "ms";
+        w.style.transform = "none";
+      });
+      if (morphTimer) clearTimeout(morphTimer);
+      morphTimer = setTimeout(function () {
+        morphTimer = 0;
+        preview.classList.remove("is-morphing");
+        wordSpans.forEach(function (w) {
+          w.style.transition = ""; w.style.transform = "";
+        });
+      }, 640);
     }
 
     function set(size, announce) {
@@ -5844,6 +5906,13 @@
     function onChange() { set(+range.value, true); }
     range.addEventListener("input", onInput);
     range.addEventListener("change", onChange);
+    function onDone() {
+      var est = estimate(value);
+      live.textContent = "已应用字号 " + value + " px，预计 " + est.pages + " 页";
+      doneBtn.classList.add("is-applied");
+      setTimeout(function () { doneBtn.classList.remove("is-applied"); }, 900);
+    }
+    doneBtn.addEventListener("click", onDone);
     var unwatchMotion = watchMotionChange(function (muted) {
       if (!muted) return;
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -5860,6 +5929,8 @@
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
         range.removeEventListener("input", onInput);
         range.removeEventListener("change", onChange);
+        doneBtn.removeEventListener("click", onDone);
+        if (morphTimer) clearTimeout(morphTimer);
         unwatchMotion();
         _textSizes.delete(el);
       }
@@ -5893,7 +5964,7 @@
     if (!el) return null;
     if (_particleCharts.has(el)) return _particleCharts.get(el);
     opts = opts || {};
-    var COUNT = 900;
+    var COUNT = 2600;
     var FULL = { x0: 7, x1: 11, y0: 0, y1: 200 };
     var view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
     var scenario = PARTICLE_SCENARIOS[opts.scenario || el.getAttribute("data-scenario")]
@@ -5981,11 +6052,11 @@
     var particles = [];
     for (var i = 0; i < COUNT; i++) {
       var px = FULL.x0 + rand() * (FULL.x1 - FULL.x0);
-      var depth = Math.pow(rand(), 1.5); /* 0 at curve, 1 at floor: density hugs the edge */
-      particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: rand() * 0.35 });
+      var depth = Math.pow(rand(), 2.4); /* 0 at curve, 1 at floor: density hugs the edge */
+      particles.push({ x: px, depth: depth, y: 0, ty: 0, delay: (px - FULL.x0) / (FULL.x1 - FULL.x0) * 0.38 + rand() * 0.18, r: 0.7 + rand() * 1.1, drift: (rand() - 0.5) * 0.14 });
     }
     function targetY(p, key) {
-      return curveY(key, p.x) * (1 - p.depth * 0.92);
+      return 36 + (curveY(key, p.x) - 36) * Math.pow(1 - p.depth, 1.15);
     }
     particles.forEach(function (p) { p.y = p.ty = targetY(p, scenario); });
 
@@ -5996,9 +6067,9 @@
     function colors() {
       var cs = getComputedStyle(el);
       return {
-        accent: cs.getPropertyValue("--dv-accent").trim() || "#24837B",
-        muted: cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69",
-        border: cs.getPropertyValue("--dv-border").trim() || "#DAD4C3"
+        accent: "#8FE388",
+        muted: "#9DB8A4",
+        border: "rgba(180,220,190,.16)"
       };
     }
 
@@ -6047,16 +6118,20 @@
         ctx.fillText(gx.toFixed(1) + "%", X(gx) - 10, h - 6);
       }
 
-      ctx.fillStyle = c.accent;
       particles.forEach(function (p) {
         if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) return;
-        ctx.globalAlpha = 0.25 + (1 - p.depth) * 0.75;
-        ctx.fillRect(X(p.x), Y(p.y), 1.6, 1.6);
+        ctx.globalAlpha = 0.16 + (1 - p.depth) * 0.84;
+        ctx.fillStyle = p.depth < 0.22 ? "#D9F7B8" : (p.depth < 0.55 ? "#8FE388" : "#4E9A5F");
+        ctx.beginPath();
+        ctx.arc(X(p.x), Y(p.y), p.r, 0, 6.2832);
+        ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      ctx.strokeStyle = c.accent;
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#C6F7A8";
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = "rgba(140,240,150,.75)";
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       for (var s = 0; s <= 60; s++) {
         var cx = view.x0 + (view.x1 - view.x0) * s / 60;
@@ -6064,15 +6139,30 @@
         if (s === 0) ctx.moveTo(X(cx), Y(cy)); else ctx.lineTo(X(cx), Y(cy));
       }
       ctx.stroke();
+      ctx.shadowBlur = 0;
 
       if (brush) {
-        ctx.strokeStyle = c.accent;
-        ctx.setLineDash([4, 3]);
-        ctx.lineWidth = 1;
-        ctx.strokeRect(
-          Math.min(brush.x0, brush.x1), Math.min(brush.y0, brush.y1),
-          Math.abs(brush.x1 - brush.x0), Math.abs(brush.y1 - brush.y0));
-        ctx.setLineDash([]);
+        var bx = Math.min(brush.x0, brush.x1), by = Math.min(brush.y0, brush.y1);
+        var bw = Math.abs(brush.x1 - brush.x0), bh = Math.abs(brush.y1 - brush.y0);
+        ctx.fillStyle = "rgba(160,240,170,.14)";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = "#C6F7A8";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+        var d0 = toData(bx, by + bh, { padL: padL, padT: padT, iw: iw, ih: ih });
+        var d1 = toData(bx + bw, by, { padL: padL, padT: padT, iw: iw, ih: ih });
+        var label = d0.x.toFixed(1) + "%–" + d1.x.toFixed(1) + "% · $" +
+          Math.round(d0.y) + "–$" + Math.round(d1.y);
+        ctx.font = "600 11px sans-serif";
+        var tw = ctx.measureText(label).width + 16;
+        var lx = clamp(bx, padL, Math.max(padL, w - tw - 4));
+        var ly = Math.max(4, by - 26);
+        ctx.fillStyle = "#E9FBD9";
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(lx, ly, tw, 20, 10); else ctx.rect(lx, ly, tw, 20);
+        ctx.fill();
+        ctx.fillStyle = "#12351C";
+        ctx.fillText(label, lx + 8, ly + 14);
       }
       return { padL: padL, padR: padR, padT: padT, padB: padB, iw: iw, ih: ih, w: w, h: h };
     }
@@ -6087,7 +6177,8 @@
           : "，全区间 WACC 7%–11%") + "。演示数据。";
     }
 
-    function renderStats() {
+    var statsRaf = 0;
+    function renderStats(fromMid) {
       var s = PARTICLE_SCENARIOS[scenario];
       var mid = curveY(scenario, 9);
       var base = curveY("base", 9);
@@ -6106,6 +6197,24 @@
       });
       canvas.setAttribute("aria-label", summary());
       if (!ctx) fallback.textContent = summary();
+      if (fromMid != null && !isMotionMuted() && Math.abs(fromMid - mid) > 0.01) {
+        var bs = stats.querySelectorAll("b");
+        var base0 = curveY("base", 9);
+        var t0 = performance.now();
+        if (statsRaf) cancelAnimationFrame(statsRaf);
+        var tick = function (now) {
+          var t = Math.min(1, (now - t0) / 800);
+          var e = 1 - Math.pow(1 - t, 3);
+          var cur = fromMid + (mid - fromMid) * e;
+          if (bs[2]) bs[2].textContent = "$" + cur.toFixed(2);
+          if (bs[3]) {
+            var up = Math.round((cur / base0 - 1) * 1000) / 10;
+            bs[3].textContent = (up >= 0 ? "+" : "") + up.toFixed(1) + "%";
+          }
+          statsRaf = t < 1 ? requestAnimationFrame(tick) : 0;
+        };
+        statsRaf = requestAnimationFrame(tick);
+      }
     }
     function announce(msg) { live.textContent = msg; }
 
@@ -6122,12 +6231,13 @@
       var frame = function (now) {
         raf = 0;
         if (isMotionMuted()) { settleParticles(); return; }
-        var t = (now - animStart) / 700;
+        var t = (now - animStart) / 950;
         var done = true;
         particles.forEach(function (p, idx) {
           var local = clamp((t - p.delay) / (1 - p.delay), 0, 1);
           var eased = 1 - Math.pow(1 - local, 3);
-          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased;
+          p.y = fromY[idx] + (p.ty - fromY[idx]) * eased +
+            Math.sin(local * 3.1416) * p.drift * 22;
           if (local < 1) done = false;
         });
         draw();
@@ -6138,22 +6248,43 @@
 
     function setScenario(key) {
       if (!PARTICLE_SCENARIOS[key]) return;
+      var prevScenario = scenario;
       scenario = key;
       Object.keys(buttons).forEach(function (k) {
         buttons[k].setAttribute("aria-pressed", k === key ? "true" : "false");
       });
+      var prevMid = curveY(prevScenario, 9);
       particles.forEach(function (p) { p.ty = targetY(p, key); });
-      renderStats();
+      renderStats(prevMid);
       announce(summary());
       animate();
     }
 
+    var viewRaf = 0;
+    function animateView(target) {
+      if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
+      if (isMotionMuted()) { view = target; draw(); return; }
+      var from = { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 };
+      var t0 = performance.now();
+      var frame = function (now) {
+        var t = Math.min(1, (now - t0) / 680);
+        var e = 1 - Math.pow(1 - t, 3);
+        view = {
+          x0: from.x0 + (target.x0 - from.x0) * e,
+          x1: from.x1 + (target.x1 - from.x1) * e,
+          y0: from.y0 + (target.y0 - from.y0) * e,
+          y1: from.y1 + (target.y1 - from.y1) * e
+        };
+        draw();
+        viewRaf = t < 1 ? requestAnimationFrame(frame) : 0;
+      };
+      viewRaf = requestAnimationFrame(frame);
+    }
     function resetView() {
-      view = { x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 };
       readout.textContent = "";
+      animateView({ x0: FULL.x0, x1: FULL.x1, y0: FULL.y0, y1: FULL.y1 });
       renderStats();
       announce("已复位。" + summary());
-      draw();
     }
 
     function toData(px, py, geom) {
@@ -6197,13 +6328,12 @@
       var ny0 = clamp(Math.min(a.y, b.y), FULL.y0, FULL.y1);
       var ny1 = clamp(Math.max(a.y, b.y), FULL.y0, FULL.y1);
       if (nx1 - nx0 < 0.2 || ny1 - ny0 < 8) { readout.textContent = ""; draw(); return; }
-      view = { x0: nx0, x1: nx1, y0: ny0, y1: ny1 };
+      animateView({ x0: nx0, x1: nx1, y0: ny0, y1: ny1 });
       readout.textContent =
         "已放大 WACC " + nx0.toFixed(1) + "%–" + nx1.toFixed(1) +
         "% · $" + Math.round(ny0) + "–$" + Math.round(ny1);
       renderStats();
       announce(readout.textContent);
-      draw();
     }
     canvas.addEventListener("pointerup", onPointerUp);
     function onPointerCancel() {
@@ -6263,7 +6393,11 @@
     }
 
     var unwatchMotion = watchMotionChange(function (muted) {
-      if (muted) settleParticles();
+      if (muted) {
+        settleParticles();
+        if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; draw(); }
+        if (statsRaf) { cancelAnimationFrame(statsRaf); statsRaf = 0; renderStats(); }
+      }
     });
 
     renderStats();
@@ -6276,6 +6410,8 @@
       get view() { return { x0: view.x0, x1: view.x1, y0: view.y0, y1: view.y1 }; },
       destroy: function () {
         if (raf) { cancelAnimationFrame(raf); raf = 0; }
+        if (viewRaf) { cancelAnimationFrame(viewRaf); viewRaf = 0; }
+        if (statsRaf) { cancelAnimationFrame(statsRaf); statsRaf = 0; }
         window.removeEventListener("resize", onResize);
         if (themeObserver) themeObserver.disconnect();
         unwatchMotion();
@@ -6389,6 +6525,10 @@
     var stage = document.createElement("div");
     stage.className = "dv-feature-stage";
     stage.setAttribute("role", "img");
+    var stageBg = document.createElement("div");
+    stageBg.className = "dv-feature-stage-bg";
+    stageBg.setAttribute("aria-hidden", "true");
+    stage.appendChild(stageBg);
     var card = document.createElement("div");
     card.className = "dv-feature-card";
     card.setAttribute("aria-hidden", "true");
@@ -6493,10 +6633,10 @@
           var n = 0;
           typingTimer = setInterval(function () {
             if (isMotionMuted()) { settleScene(); return; }
-            n += 2;
+            n += 1;
             span.textContent = full.slice(0, n);
             if (n >= full.length) { clearInterval(typingTimer); typingTimer = 0; caret.remove(); }
-          }, 45);
+          }, 26);
         }
       } else if (item.scene === "highlight") {
         var hp = document.createElement("p");
@@ -6557,7 +6697,17 @@
           var r = document.createElement("div");
           r.className = "dv-feature-ring";
           var target = clamp(+ring[1] || 0, 0, 100);
-          r.textContent = String(target);
+          r.textContent = String(muted ? target : 0);
+          if (!muted) {
+            var t0 = performance.now();
+            var countTick = function (now) {
+              var t = Math.min(1, (now - t0) / 900);
+              r.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+              if (t < 1 && !isMotionMuted()) sceneRaf(function () { countTick(performance.now()); });
+              else r.textContent = String(target);
+            };
+            sceneRaf(function () { countTick(performance.now()); });
+          }
           r.style.setProperty("--dv-ring-p", String(muted ? target : 0));
           if (!muted) {
             r.style.transition = "--dv-ring-p 900ms ease";
@@ -6595,10 +6745,36 @@
       var item = items[current];
       buttons.forEach(function (b, i) {
         b.setAttribute("aria-expanded", i === current ? "true" : "false");
+        b.classList.toggle("is-current", i === current);
         signs[i].textContent = i === current ? "−" : "+";
-        panels[i].hidden = i !== current;
+        if (i === current) {
+          panels[i].hidden = false;
+          if (!isMotionMuted() && panels[i].animate) {
+            panels[i].animate(
+              [{ height: "0px", opacity: 0 }, { height: panels[i].scrollHeight + "px", opacity: 1 }],
+              { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" });
+          }
+        } else {
+          panels[i].hidden = true;
+        }
       });
       if (item.stage && item.stage.length >= 2) {
+        /* Crossfade: paint the new gradient on the bg layer and fade
+           it in over the old stage colour instead of hard-swapping. */
+        stageBg.style.background =
+          "linear-gradient(140deg, color-mix(in srgb," + item.stage[0] +
+          " 46%, var(--dv-surface)), color-mix(in srgb," + item.stage[1] +
+          " 46%, var(--dv-surface)))";
+        if (!isMotionMuted()) {
+          stageBg.style.transition = "none";
+          stageBg.style.opacity = "0";
+          void stageBg.offsetWidth;
+          stageBg.style.transition = "opacity 720ms ease";
+          stageBg.style.opacity = "1";
+        } else {
+          stageBg.style.transition = "none";
+          stageBg.style.opacity = "1";
+        }
         stage.style.setProperty("--dv-stage-a", item.stage[0]);
         stage.style.setProperty("--dv-stage-b", item.stage[1]);
       }
@@ -6682,9 +6858,9 @@
      -------------------------------------------------------------------------- */
   var _swipeConfirms = new WeakMap();
   var SWIPE_VARIANTS = {
-    zipper: { label: "Swipe to confirm", done: "CONFIRMED", thumb: "⇥", aria: "滑动确认（拉链）" },
-    coin:   { label: "Swipe to pay ¥4.50", done: "Paid", mid: "Paying…", thumb: "¥", aria: "滑动付款（投币）" },
-    eraser: { label: "Swipe to delete", done: "Deleted", thumb: "oops", aria: "滑动删除（橡皮擦）" }
+    zipper: { label: "滑动确认", done: "已确认", thumb: "⇥", aria: "滑动确认（拉链）" },
+    coin:   { label: "滑动付款 ¥4.50", done: "已付款", mid: "付款中…", thumb: "¥", aria: "滑动付款（投币）" },
+    eraser: { label: "滑动删除", done: "已删除", thumb: "擦", aria: "滑动删除（橡皮擦）" }
   };
 
   function initSwipeConfirm(el, opts) {
@@ -6794,7 +6970,12 @@
       var thumbW = thumb.offsetWidth || 42;
       var x = 6 + progress * Math.max(0, w - thumbW - 16);
       thumb.style.left = x + "px";
-      if (reveal) reveal.style.width = (progress * 100) + "%";
+      if (reveal) {
+        reveal.style.width = (progress * 100) + "%";
+        var rl2 = reveal.firstChild;
+        if (rl2) rl2.style.width = w + "px";
+        baseLabel.style.opacity = String(Math.max(0, 1 - progress * 1.6));
+      }
       if (variant === "eraser" && state !== "done") {
         baseLabel.style.clipPath =
           "inset(0 0 0 " + (progress * 100) + "%)";
@@ -6807,10 +6988,26 @@
       track.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
     }
 
+    var completeRaf = 0;
     function complete() {
       if (state === "done") return; /* onComplete fires exactly once */
       state = "done";
-      progress = 1;
+      if (!isMotionMuted() && progress < 1) {
+        /* Travel the remaining distance instead of teleporting: the
+           thumb keeps its momentum into the end stop. */
+        var fromP = progress;
+        var t0 = performance.now();
+        var stepFn = function (now) {
+          var t = Math.min(1, (now - t0) / 380);
+          var e = 1 - Math.pow(1 - t, 3);
+          progress = fromP + (1 - fromP) * e;
+          render();
+          completeRaf = t < 1 ? requestAnimationFrame(stepFn) : 0;
+        };
+        completeRaf = requestAnimationFrame(stepFn);
+      } else {
+        progress = 1;
+      }
       track.classList.add("is-done");
       track.classList.remove("is-returning");
       if (variant === "coin" && conf.mid && !isMotionMuted()) {
@@ -6843,12 +7040,14 @@
 
     function reset() {
       clearTimers();
+      if (completeRaf) { cancelAnimationFrame(completeRaf); completeRaf = 0; }
       state = "idle";
       progress = 0;
       track.classList.remove("is-done");
       track.classList.remove("is-returning");
       baseLabel.textContent = label;
       baseLabel.style.clipPath = "";
+      baseLabel.style.opacity = "";
       resetBtn.hidden = true;
       track.setAttribute("aria-valuetext", "未确认");
       live.textContent = "";
@@ -6857,7 +7056,10 @@
 
     function onPointerDown(e) {
       if (state === "done") return;
-      if (e.target && e.target !== track && resetBtn === e.target) return;
+      /* Grab the thumb itself (with a little slack), not anywhere on
+         the track, so finger and thumb stay glued together. */
+      var tr = thumb.getBoundingClientRect();
+      if (e.clientX < tr.left - 10 || e.clientX > tr.right + 10) return;
       state = "dragging";
       dragStartX = e.clientX;
       dragStartP = progress;
@@ -6866,16 +7068,25 @@
         if (track.setPointerCapture) track.setPointerCapture(e.pointerId);
       } catch (_) {}
     }
+    var lastMoveX = 0, lastMoveT = 0, dragVel = 0;
     function onPointerMove(e) {
       if (state !== "dragging") return;
       var w = trackWidth();
+      var now = performance.now();
+      if (lastMoveT) {
+        dragVel = 0.7 * dragVel + 0.3 * (e.clientX - lastMoveX) / Math.max(1, now - lastMoveT);
+      }
+      lastMoveX = e.clientX; lastMoveT = now;
       progress = clamp(dragStartP + (e.clientX - dragStartX) / Math.max(60, w - 60), 0, 1);
       render();
     }
     function onPointerUp() {
       if (state !== "dragging") return;
-      if (progress >= 0.75) complete();
+      /* A fast fling commits from 65%; a slow drag must reach 88%,
+         so the remaining travel visibly slides home. */
+      if (progress >= 0.88 || (progress >= 0.65 && dragVel > 0.55)) complete();
       else springBack();
+      dragVel = 0; lastMoveT = 0;
     }
     function onPointerCancel() {
       /* System interruption never commits, even past the threshold. */
@@ -6898,7 +7109,7 @@
       } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
         progress = clamp(progress + 0.25, 0, 1);
-        if (progress >= 0.75) complete(); else render();
+        if (progress >= 0.88) complete(); else render();
       } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
         e.preventDefault();
         progress = clamp(progress - 0.25, 0, 1);
@@ -6922,6 +7133,7 @@
       get progress() { return progress; },
       destroy: function () {
         clearTimers();
+        if (completeRaf) { cancelAnimationFrame(completeRaf); completeRaf = 0; }
         track.removeEventListener("pointerdown", onPointerDown);
         track.removeEventListener("pointermove", onPointerMove);
         track.removeEventListener("pointerup", onPointerUp);
@@ -6967,7 +7179,7 @@
     var stage = document.createElement("div");
     stage.className = "dv-daynight-stage";
     stage.setAttribute("role", "img");
-    var svg = svgEl("svg", { viewBox: "0 0 640 360", "aria-hidden": "true" });
+    var svg = svgEl("svg", { viewBox: "0 0 800 300", "aria-hidden": "true", preserveAspectRatio: "xMidYMid slice" });
     var defs = svgEl("defs", {});
     function gradient(id, stops) {
       var g = svgEl("linearGradient", { id: id, x1: "0", y1: "0", x2: "0", y2: "1" });
@@ -6977,68 +7189,95 @@
       return g;
     }
     var uid = nextUid("dv-daynight");
-    defs.appendChild(gradient(uid + "-day", [["0", "#BFE3F2"], ["0.6", "#EAF6FB"], ["1", "#FCE3C4"]]));
-    defs.appendChild(gradient(uid + "-night", [["0", "#0B1116"], ["0.55", "#1B2A44"], ["1", "#3A4A6B"]]));
+    defs.appendChild(gradient(uid + "-day", [["0", "#7EC3E8"], ["0.55", "#CFEAF6"], ["1", "#FCE3C4"]]));
+    defs.appendChild(gradient(uid + "-night", [["0", "#070D1D"], ["0.55", "#16233F"], ["1", "#2C3A5E"]]));
     svg.appendChild(defs);
-    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-day)" }));
-    var skyNight = svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 800, height: 300, fill: "url(#" + uid + "-day)" }));
+    var skyNight = svgEl("rect", { x: 0, y: 0, width: 800, height: 300, fill: "url(#" + uid + "-night)", "class": "dn-sky-night" });
     svg.appendChild(skyNight);
     var stars = svgEl("g", { "class": "dn-stars", fill: "#F4F1DE" });
-    for (var i = 0; i < 42; i++) {
+    var seed = 987654;
+    function srand() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+    for (var i = 0; i < 70; i++) {
       stars.appendChild(svgEl("circle", {
-        cx: (i * 149) % 640, cy: (i * 67) % 170 + 12, r: (i % 3) * 0.5 + 0.8
+        cx: Math.round(srand() * 800), cy: Math.round(srand() * 140 + 8),
+        r: (0.7 + srand() * 1.3).toFixed(1), opacity: (0.35 + srand() * 0.65).toFixed(2)
       }));
     }
     svg.appendChild(stars);
-    var sun = svgEl("circle", { cx: 512, cy: 78, r: 30, fill: "#F6C453", "class": "dn-sun" });
+    var sun = svgEl("g", { "class": "dn-sun" });
+    sun.appendChild(svgEl("circle", { cx: 648, cy: 62, r: 42, fill: "#FFE9A8", opacity: "0.45" }));
+    sun.appendChild(svgEl("circle", { cx: 648, cy: 62, r: 27, fill: "#F6C453" }));
     svg.appendChild(sun);
     var moon = svgEl("g", { "class": "dn-moon" });
-    moon.appendChild(svgEl("circle", { cx: 512, cy: 72, r: 24, fill: "#F4F1DE" }));
-    moon.appendChild(svgEl("circle", { cx: 522, cy: 64, r: 20, fill: "#141F33" }));
+    moon.appendChild(svgEl("circle", { cx: 144, cy: 66, r: 38, fill: "#E8EDF7", opacity: "0.22" }));
+    moon.appendChild(svgEl("circle", { cx: 144, cy: 66, r: 23, fill: "#F4F1DE" }));
+    moon.appendChild(svgEl("circle", { cx: 136, cy: 58, r: 4.5, fill: "#DAD3B8" }));
+    moon.appendChild(svgEl("circle", { cx: 152, cy: 76, r: 3.2, fill: "#DAD3B8" }));
     svg.appendChild(moon);
-    svg.appendChild(svgEl("path", {
-      d: "M0 252 L120 150 L230 226 L340 132 L470 232 L560 168 L640 238 L640 360 L0 360 Z",
-      "class": "dn-mtn-far"
-    }));
-    svg.appendChild(svgEl("path", {
-      d: "M0 292 L150 208 L290 282 L430 198 L560 280 L640 240 L640 360 L0 360 Z",
-      "class": "dn-mtn-near"
-    }));
-    var lights = svgEl("g", { "class": "dn-lights", fill: "#FFD98A" });
-    [[96, 268], [188, 248], [318, 262], [452, 240], [548, 264], [250, 282], [398, 272]].forEach(function (p) {
-      lights.appendChild(svgEl("rect", { x: p[0], y: p[1], width: 7, height: 9, rx: 1.5 }));
+    var clouds = svgEl("g", { "class": "dn-clouds" });
+    [[120, 58, 1], [330, 40, 0.75], [520, 74, 0.9], [700, 44, 0.65], [230, 96, 0.55]].forEach(function (c) {
+      var g = svgEl("g", { transform: "translate(" + c[0] + " " + c[1] + ") scale(" + c[2] + ")" });
+      [[0, 0, 46, 17], [34, -9, 36, 15], [66, 1, 42, 14], [30, 8, 52, 13]].forEach(function (e) {
+        g.appendChild(svgEl("ellipse", { cx: e[0], cy: e[1], rx: e[2], ry: e[3] }));
+      });
+      clouds.appendChild(g);
     });
-    svg.appendChild(lights);
-    svg.appendChild(svgEl("rect", { x: 0, y: 300, width: 640, height: 60, "class": "dn-water" }));
-    var boat = svgEl("g", { "class": "dn-boat" });
-    boat.appendChild(svgEl("path", { d: "M292 322 L348 322 L334 338 L306 338 Z" }));
-    boat.appendChild(svgEl("path", { d: "M320 322 L320 292 L342 322 Z" }));
-    boat.appendChild(svgEl("path", { d: "M320 322 L320 298 L302 322 Z" }));
-    svg.appendChild(boat);
+    svg.appendChild(clouds);
+    svg.appendChild(svgEl("path", {
+      d: "M0 178 Q140 128 300 162 T800 150 L800 300 L0 300 Z", "class": "dn-hills"
+    }));
+    /* Train band with a row of windows that light one by one at night. */
+    var train = svgEl("g", { "class": "dn-train" });
+    train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 34, rx: 7, "class": "dn-train-body" }));
+    train.appendChild(svgEl("rect", { x: -10, y: 166, width: 820, height: 7, "class": "dn-train-roof" }));
+    for (var wi = 0; wi < 18; wi++) {
+      var winEl = svgEl("rect", {
+        x: 26 + wi * 43, y: 177, width: 27, height: 15, rx: 3, "class": "dn-window"
+      });
+      winEl.style.transitionDelay = (240 + wi * 22) + "ms";
+      train.appendChild(winEl);
+    }
+    train.appendChild(svgEl("rect", { x: -10, y: 200, width: 820, height: 4, "class": "dn-track" }));
+    svg.appendChild(train);
+    /* Flower field: deterministic dots, pink by day, violet by night. */
+    svg.appendChild(svgEl("rect", { x: 0, y: 204, width: 800, height: 96, "class": "dn-field" }));
+    var flowers = svgEl("g", { "class": "dn-flowers" });
+    for (var fi = 0; fi < 240; fi++) {
+      var fy = 210 + Math.pow(srand(), 1.4) * 84;
+      flowers.appendChild(svgEl("circle", {
+        cx: Math.round(srand() * 800), cy: Math.round(fy),
+        r: (1.6 + (fy - 210) / 84 * 3.4 + srand() * 1.2).toFixed(1),
+        "class": "dn-flower dn-flower--" + (fi % 3)
+      }));
+    }
+    svg.appendChild(flowers);
     stage.appendChild(svg);
-    el.appendChild(stage);
-
-    var bar = document.createElement("div");
-    bar.className = "dv-daynight-bar";
     var toggle = document.createElement("button");
     toggle.type = "button";
-    toggle.className = "dv-btn dv-daynight-toggle";
+    toggle.className = "dv-daynight-toggle";
+    var knob = document.createElement("span");
+    knob.className = "dv-daynight-knob";
+    knob.setAttribute("aria-hidden", "true");
+    toggle.appendChild(knob);
+    stage.appendChild(toggle);
     var caption = document.createElement("span");
-    bar.appendChild(toggle);
-    bar.appendChild(caption);
-    el.appendChild(bar);
+    caption.className = "dv-daynight-caption";
+    stage.appendChild(caption);
+    el.appendChild(stage);
 
     function render() {
       el.setAttribute("data-scene", scene);
       var night = scene === "night";
       toggle.setAttribute("aria-pressed", night ? "true" : "false");
-      toggle.textContent = night ? "☀ 切到白天" : "☾ 切到夜晚";
+      toggle.setAttribute("aria-label", night ? "切到白天" : "切到夜晚");
+      knob.textContent = night ? "☾" : "☀";
       caption.textContent = night
-        ? "夜晚：月亮、星星与亮窗，纸船还在水面上。"
-        : "白天：蓝天与太阳，同一座山、同一艘纸船。";
+        ? "夜晚：月亮升起，车窗一扇扇亮起，花田转紫。"
+        : "白天：蓝天积云，列车穿过花田。";
       stage.setAttribute("aria-label",
         "昼夜场景演示，当前" + (night ? "夜晚" : "白天") +
-        "：山峦、水面与纸船的同一构图，明暗切换换的是场景。");
+        "：同一构图——天空、列车与花田，明暗切换换的是场景。");
     }
     function setScene(next) {
       scene = next === "night" ? "night" : "day";
@@ -7202,8 +7441,15 @@
     menuBtn.setAttribute("aria-haspopup", "menu");
     menuBtn.setAttribute("aria-expanded", "false");
     menuBtn.setAttribute("aria-controls", panel.id);
-    menuBtn.appendChild(_pillIcon("menu"));
-    function onMenuClick() { open ? closePanel(false) : openPanel(true); }
+    var burger = document.createElement("span");
+    burger.className = "dv-pillnav-burger";
+    burger.setAttribute("aria-hidden", "true");
+    for (var bi = 0; bi < 3; bi++) burger.appendChild(document.createElement("i"));
+    menuBtn.appendChild(burger);
+    function onMenuClick(e) {
+      /* Mouse opens without stealing focus; keyboard (detail 0) focuses. */
+      open ? closePanel(false) : openPanel(!e || e.detail === 0);
+    }
     menuBtn.addEventListener("click", onMenuClick);
     nav.appendChild(menuBtn);
     el.appendChild(nav);
@@ -7225,9 +7471,17 @@
       live.textContent = label + (pressedId === id ? "已打开" : "已关闭");
       if (typeof opts.onAction === "function") opts.onAction(id, pressedId === id);
     }
+    var panelAnims = [];
+    var closeTimer = 0;
+    function cancelPanelAnims() {
+      panelAnims.forEach(function (a) { try { a.cancel(); } catch (_) {} });
+      panelAnims = [];
+      if (closeTimer) { clearTimeout(closeTimer); closeTimer = 0; }
+    }
     function render() {
-      panel.hidden = !open;
+      if (open) panel.hidden = false;
       el.classList.toggle("is-open", open);
+      menuBtn.classList.toggle("is-open", open);
       menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
       menuBtn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
       segment.hidden = !active;
@@ -7252,23 +7506,84 @@
       if (target && target.focus) target.focus();
     }
     function openPanel(focusFirst) {
+      cancelPanelAnims();
       open = true;
       render();
+      panel.removeAttribute("inert");
+      if (!isMotionMuted() && panel.animate) {
+        panelAnims.push(panel.animate([
+          { transform: "scale(.45,.35) translateY(10px)", opacity: 0, filter: "blur(14px)", borderRadius: "28px" },
+          { transform: "scale(1,1) translateY(0)", opacity: 1, filter: "blur(0)", borderRadius: "20px" }
+        ], { duration: 420, easing: "cubic-bezier(.3,1.35,.45,1)" }));
+        items.forEach(function (item, i) {
+          var b = itemBtns[item.id];
+          if (b.animate) panelAnims.push(b.animate([
+            { opacity: 0, transform: "translateY(6px)", filter: "blur(8px)" },
+            { opacity: 1, transform: "none", filter: "blur(0)" }
+          ], { duration: 340, delay: 90 + i * 40, easing: "ease-out", fill: "backwards" }));
+        });
+      }
       if (focusFirst) focusItem(0);
     }
     function closePanel(refocus) {
       if (!open) { render(); return; }
       open = false;
       render();
+      if (!isMotionMuted() && panel.animate) {
+        panel.setAttribute("inert", "");
+        panelAnims.push(panel.animate([
+          { transform: "scale(1,1)", opacity: 1, filter: "blur(0)" },
+          { transform: "scale(.5,.4) translateY(8px)", opacity: 0, filter: "blur(10px)" }
+        ], { duration: 300, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }));
+        closeTimer = setTimeout(function () {
+          closeTimer = 0;
+          if (!open) { panel.hidden = true; panel.removeAttribute("inert"); }
+        }, 310);
+      } else {
+        panel.hidden = true;
+      }
       if (refocus && menuBtn.focus) menuBtn.focus();
     }
     function select(id, focusSeg) {
       var found = null;
       items.forEach(function (item) { if (item.id === id) found = item; });
       if (!found) return;
+      var panelRect = (!isMotionMuted() && open && panel.getBoundingClientRect)
+        ? panel.getBoundingClientRect() : null;
+      cancelPanelAnims();
       active = found;
       open = false;
       render();
+      panel.hidden = true;
+      if (panelRect && segment.animate && segment.getBoundingClientRect) {
+        /* Shared-element morph: a clone of the panel shrinks into the
+           segment slot while the real segment fades in underneath. */
+        var segRect = segment.getBoundingClientRect();
+        var clone = document.createElement("div");
+        clone.className = "dv-pillnav-morph";
+        clone.setAttribute("aria-hidden", "true");
+        clone.style.left = panelRect.left + "px";
+        clone.style.top = panelRect.top + "px";
+        clone.style.width = panelRect.width + "px";
+        clone.style.height = panelRect.height + "px";
+        document.body.appendChild(clone);
+        segment.style.opacity = "0";
+        var anim = clone.animate([
+          { left: panelRect.left + "px", top: panelRect.top + "px",
+            width: panelRect.width + "px", height: panelRect.height + "px",
+            borderRadius: "20px", filter: "blur(0)" },
+          { left: segRect.left + "px", top: segRect.top + "px",
+            width: segRect.width + "px", height: segRect.height + "px",
+            borderRadius: "999px", filter: "blur(2px)" }
+        ], { duration: 460, easing: "cubic-bezier(.3,1.2,.45,1)", fill: "forwards" });
+        panelAnims.push(anim);
+        segment.animate([{ opacity: 0 }, { opacity: 1 }],
+          { duration: 300, delay: 150, easing: "ease-out", fill: "backwards" });
+        setTimeout(function () {
+          clone.remove();
+          segment.style.opacity = "";
+        }, 500);
+      }
       live.textContent = "已打开" + found.label;
       if (typeof opts.onSelect === "function") opts.onSelect(found.id);
       if (focusSeg && segClose.focus) segClose.focus();
@@ -7325,6 +7640,14 @@
     el.addEventListener("focusout", onFocusOut);
     document.addEventListener("pointerdown", onDocPointerDown);
     document.addEventListener("keydown", onDocKeydown);
+    var unwatchMotion = watchMotionChange(function (muted) {
+      if (!muted) return;
+      cancelPanelAnims();
+      panel.hidden = !open;
+      panel.removeAttribute("inert");
+      segment.style.opacity = "";
+      document.querySelectorAll(".dv-pillnav-morph").forEach(function (c) { c.remove(); });
+    });
     render();
 
     var api = {
@@ -7336,6 +7659,8 @@
       get activeId() { return active ? active.id : null; },
       get pressedId() { return pressedId; },
       destroy: function () {
+        cancelPanelAnims();
+        unwatchMotion();
         el.removeEventListener("keydown", onKeydown);
         el.removeEventListener("focusout", onFocusOut);
         document.removeEventListener("pointerdown", onDocPointerDown);
@@ -7376,12 +7701,12 @@
        the first chip's button/state); factor/total must be finite. */
     var seenFilterIds = {};
     var filters = (Array.isArray(opts.filters) ? opts.filters : [
-      { id: "wifi", label: "Wifi", factor: 0.82 },
-      { id: "pool", label: "Pool", factor: 0.78 },
-      { id: "pets", label: "Pets", factor: 0.86 },
-      { id: "kitchen", label: "Kitchen", factor: 0.75 },
-      { id: "parking", label: "Parking", factor: 0.7 },
-      { id: "gym", label: "Gym", factor: 0.8 }
+      { id: "pets", label: "Pets", factor: 0.82 },
+      { id: "wifi", label: "Wifi", factor: 0.86 },
+      { id: "kitchen", label: "Kitchen", factor: 0.77 },
+      { id: "parking", label: "Parking", factor: 0.71 },
+      { id: "pool", label: "Pool", factor: 0.82 },
+      { id: "gym", label: "Gym", factor: 0.64 }
     ]).reduce(function (acc, f) {
       if (!f || typeof f !== "object") return acc;
       var id = typeof f.id === "string" ? f.id.trim() : "";
@@ -7419,12 +7744,12 @@
     filter.setAttribute("id", uid);
     var blur = document.createElementNS(NS, "feGaussianBlur");
     blur.setAttribute("in", "SourceGraphic");
-    blur.setAttribute("stdDeviation", "6");
+    blur.setAttribute("stdDeviation", "7");
     blur.setAttribute("result", "blur");
     var matrix = document.createElementNS(NS, "feColorMatrix");
     matrix.setAttribute("in", "blur");
     matrix.setAttribute("mode", "matrix");
-    matrix.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10");
+    matrix.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11");
     filter.appendChild(blur);
     filter.appendChild(matrix);
     defs.appendChild(filter);
@@ -7461,7 +7786,27 @@
       b.type = "button";
       b.className = "dv-liquid-chip";
       b.setAttribute("aria-pressed", "false");
-      b.textContent = f.label;
+      var iconPaths = {
+        pets: "M5 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM11 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 13.5c2.4 0 4-1.5 4-3.2 0-1.2-1-2.3-2.2-2.3-.7 0-1.1.3-1.8.3S6.9 8 6.2 8C5 8 4 9.1 4 10.3c0 1.7 1.6 3.2 4 3.2Z",
+        wifi: "M2.5 6.5a8 8 0 0 1 11 0M5 9.5a4.6 4.6 0 0 1 6 0M8 12.6h.01",
+        kitchen: "M5 2v5M3.5 2v3a1.5 1.5 0 0 0 3 0V2M5 7v7M11 2c-1.2 1.6-1.6 4 0 5.5V14",
+        parking: "M5.5 14V2.5h3.4a3.4 3.4 0 0 1 0 6.8H5.5",
+        pool: "M2 10c2-1.6 4-1.6 6 0s4 1.6 6 0M2 13.5c2-1.6 4-1.6 6 0s4 1.6 6 0M6 3v5M11 3v5",
+        gym: "M3 6v4M5.5 4.5v7M10.5 4.5v7M13 6v4M5.5 8h5"
+      };
+      if (iconPaths[f.id]) {
+        var isvg = document.createElementNS(NS, "svg");
+        isvg.setAttribute("class", "dv-liquid-icon");
+        isvg.setAttribute("viewBox", "0 0 16 16");
+        isvg.setAttribute("aria-hidden", "true");
+        var ipath = document.createElementNS(NS, "path");
+        ipath.setAttribute("d", iconPaths[f.id]);
+        isvg.appendChild(ipath);
+        b.appendChild(isvg);
+      }
+      var blabel = document.createElement("span");
+      blabel.textContent = f.label;
+      b.appendChild(blabel);
       chipHandlers[f.id] = function () { toggle(f.id); };
       b.addEventListener("click", chipHandlers[f.id]);
       row.appendChild(b);
@@ -7480,20 +7825,55 @@
       });
       return Math.max(1, Math.round(n));
     }
-    function syncShapes() {
-      goo.textContent = "";
-      var targets = [head];
-      filters.forEach(function (f) {
-        if (selected[f.id]) targets.push(chipBtns[f.id]);
+    /* Shapes persist per chip (never rebuilt): a newly selected chip's
+       shape starts at the chip's old rect and transitions to the blob,
+       so the goo layer actually flows and stretches. Selected members
+       overlap by 5px each side so the goo filter bridges them with a
+       concave waist. */
+    var shapeById = {};
+    var selectedOrder = [];
+    function placeShape(s, t, expand) {
+      s.style.left = ((t.offsetLeft || 0) - expand) + "px";
+      s.style.top = (t.offsetTop || 0) + "px";
+      s.style.width = ((t.offsetWidth || 0) + expand * 2) + "px";
+      s.style.height = (t.offsetHeight || 0) + "px";
+    }
+    function syncShapes(fromPos) {
+      var targets = [{ id: "__head", el: head }];
+      selectedOrder.forEach(function (id) {
+        if (selected[id]) targets.push({ id: id, el: chipBtns[id] });
       });
+      var alive = {};
       targets.forEach(function (t) {
-        var s = document.createElement("span");
-        s.className = "dv-liquid-shape";
-        s.style.left = (t.offsetLeft || 0) + "px";
-        s.style.top = (t.offsetTop || 0) + "px";
-        s.style.width = (t.offsetWidth || 0) + "px";
-        s.style.height = (t.offsetHeight || 0) + "px";
-        goo.appendChild(s);
+        alive[t.id] = true;
+        var s = shapeById[t.id];
+        if (!s) {
+          s = document.createElement("span");
+          s.className = "dv-liquid-shape";
+          shapeById[t.id] = s;
+          goo.appendChild(s);
+          var from = fromPos && fromPos[t.id];
+          if (from && !isMotionMuted()) {
+            s.style.transition = "none";
+            s.style.left = from.x + "px";
+            s.style.top = from.y + "px";
+            s.style.width = (t.el.offsetWidth || 0) + "px";
+            s.style.height = (t.el.offsetHeight || 0) + "px";
+            void s.offsetWidth;
+            s.style.transition = "";
+          }
+        }
+        s.classList.remove("is-leaving");
+        placeShape(s, t.el, 5);
+      });
+      Object.keys(shapeById).forEach(function (id) {
+        if (alive[id]) return;
+        var s = shapeById[id];
+        delete shapeById[id];
+        if (isMotionMuted() || !chipBtns[id]) { s.remove(); return; }
+        s.classList.add("is-leaving");
+        placeShape(s, chipBtns[id], 0);
+        setTimeout(function () { s.remove(); }, 580);
       });
     }
     var pendingRafs = [];
@@ -7509,17 +7889,41 @@
       pendingRafs.forEach(function (id) { cancelAnimationFrame(id); });
       pendingRafs = [];
     }
+    var shownCount = total;
+    var countRaf = 0;
     function render(animateFrom) {
-      filters.forEach(function (f) {
+      filters.forEach(function (f, fi) {
         var on = !!selected[f.id];
         chipBtns[f.id].setAttribute("aria-pressed", on ? "true" : "false");
         chipBtns[f.id].classList.toggle("is-on", on);
+        chipBtns[f.id].style.order = on
+          ? String(selectedOrder.indexOf(f.id) + 1)
+          : String(100 + fi);
       });
+      head.style.order = "0";
       var n = currentCount();
-      var picked = filters.filter(function (f) { return selected[f.id]; })
-        .map(function (f) { return f.label; });
-      count.textContent = n + " " + unit + "（演示数据）" +
-        (picked.length ? " · 已选 " + picked.join("、") : " · 未筛选");
+      var picked = selectedOrder.filter(function (id) { return selected[id]; })
+        .map(function (id) {
+          var f = filters.filter(function (x) { return x.id === id; })[0];
+          return f ? f.label : id;
+        });
+      var suffix = " " + unit + (picked.length ? " · 已选 " + picked.join("、") : "");
+      if (animateFrom && !isMotionMuted() && shownCount !== n) {
+        var fromN = shownCount;
+        var t0 = performance.now();
+        if (countRaf) cancelAnimationFrame(countRaf);
+        var tick = function (now) {
+          var t = Math.min(1, (now - t0) / 450);
+          var cur = Math.round(fromN + (n - fromN) * (1 - Math.pow(1 - t, 3)));
+          count.textContent = cur + suffix;
+          countRaf = t < 1 ? requestAnimationFrame(tick) : 0;
+          if (t >= 1) shownCount = n;
+        };
+        countRaf = requestAnimationFrame(tick);
+      } else {
+        shownCount = n;
+        count.textContent = n + suffix;
+      }
       if (animateFrom && !isMotionMuted()) {
         filters.forEach(function (f) {
           var b = chipBtns[f.id];
@@ -7536,8 +7940,8 @@
           });
         });
       }
-      syncShapes();
-      laterRaf(syncShapes);
+      syncShapes(animateFrom);
+      laterRaf(function () { syncShapes(null); });
     }
     function snapshot() {
       var pos = {};
@@ -7550,12 +7954,15 @@
       if (!chipBtns[id]) return;
       var from = snapshot();
       selected[id] = !selected[id];
+      if (selected[id]) selectedOrder.push(id);
+      else selectedOrder = selectedOrder.filter(function (x) { return x !== id; });
       render(from);
       if (typeof opts.onChange === "function") opts.onChange(api.selectedIds(), currentCount());
     }
     function clear() {
       var from = snapshot();
       selected = {};
+      selectedOrder = [];
       render(from);
       if (typeof opts.onChange === "function") opts.onChange([], currentCount());
     }
@@ -7567,11 +7974,14 @@
     var unwatchMotion = watchMotionChange(function (muted) {
       if (!muted) return;
       cancelPendingRafs();
+      if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
       filters.forEach(function (f) {
         chipBtns[f.id].style.transition = "";
         chipBtns[f.id].style.transform = "";
       });
-      syncShapes();
+      goo.querySelectorAll(".is-leaving").forEach(function (s) { s.remove(); });
+      shownCount = currentCount();
+      render(null);
     });
     render(null);
 
@@ -7579,13 +7989,13 @@
       toggle: toggle,
       clear: clear,
       selectedIds: function () {
-        return filters.filter(function (f) { return selected[f.id]; })
-          .map(function (f) { return f.id; });
+        return selectedOrder.filter(function (id) { return selected[id]; });
       },
       get count() { return currentCount(); },
       get filterId() { return uid; },
       destroy: function () {
         cancelPendingRafs();
+        if (countRaf) { cancelAnimationFrame(countRaf); countRaf = 0; }
         if (ro) { ro.disconnect(); ro = null; }
         filters.forEach(function (f) {
           chipBtns[f.id].removeEventListener("click", chipHandlers[f.id]);

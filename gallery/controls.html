@@ -1211,9 +1211,9 @@ body {
           <h2 class="card-title">42. 字号预览</h2>
           <span class="sys-tag">Text Size</span>
         </div>
-        <p class="card-desc">拖滑杆时真实段落连续形变并重排，不是跳变；下方实时显示字号与后果——本章预计页数与行数随字号涨落。原生 range 键盘可达，aria 播报当前值与页数；减动效时直接落定无形变。</p>
+        <p class="card-desc">手机底栏式字号面板：固定高预览窗末行渐隐，拖滑杆时每个词飞到新位置重新排版（词级 FLIP），下方实时显示字号与后果——本章预计页数随字号从 15 涨到 41。原生 range 键盘可达，aria 播报当前值与页数；减动效时直接落定无形变。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
-          <div id="demoTextSize" data-dv-text-size data-value="18" data-min="14" data-max="36"
+          <div id="demoTextSize" data-dv-text-size data-value="22" data-min="22" data-max="36"
                data-chapter-label="第三章" data-chapter-chars="12000" data-label="正文字号"></div>
         </div>
       </article>
@@ -1224,7 +1224,7 @@ body {
           <h2 class="card-title">43. 粒子分布图</h2>
           <span class="sys-tag">Particle Chart</span>
         </div>
-        <p class="card-desc">粒子云密度即分布、亮边是情景曲线；Downside / Base / Upside 切换时粒子流动重组、统计数同步。拖拽框选标出 WACC 与估值范围，松开放大、坐标重排；键盘可用按钮切情景与重置，画布方向键平移、+/- 缩放、0 复位。演示数据，无音频，减动效时静态呈现。</p>
+        <p class="card-desc">暗底石灰粒子云：密度即分布、亮边是发光情景曲线；Downside / Base / Upside 切换时粒子整团波浪式流动重组、统计数滚动同步。拖拽框选带范围标签，松手平滑放大、坐标重排；键盘可用按钮切情景与重置，画布方向键平移、+/- 缩放、0 复位。演示数据，无音频，减动效时静态呈现。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div id="demoParticleChart" data-dv-particle-chart data-scenario="base"
                data-title="Shopify DCF 式估值分布（演示数据）"></div>
@@ -1237,7 +1237,7 @@ body {
           <h2 class="card-title">44. Feature 展示舞台</h2>
           <span class="sys-tag">Feature Showcase</span>
         </div>
-        <p class="card-desc">左侧手风琴五项，右侧渐变舞台随选中项换色相并演对应小场景：打字生成、高亮接受、聊天气泡、签名书写、健康环。舞台色盘呼应本次收进 references 的胶片渐变（California Haze / Hong Kong 1962 / Seoul Afterglow / Nordic Winter / Arrakis Gold）。自动轮播，悬停与聚焦时暂停；减动效时场景静态完整呈现、无打字与书写动画、不轮播。文案与场景均为通用原创。</p>
+        <p class="card-desc">左侧手风琴五项（选中加粗、未选灰字），右侧粉彩渐变舞台交叉淡入换色相，产品卡居中演对应小场景：打字生成、高亮接受、聊天气泡、签名书写、健康环。舞台色盘呼应本次收进 references 的胶片渐变（California Haze / Hong Kong 1962 / Seoul Afterglow / Nordic Winter / Arrakis Gold）。自动轮播，悬停与聚焦时暂停；减动效时场景静态完整呈现、无打字与书写动画、不轮播。文案与场景均为通用原创。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div id="demoFeatureShowcase" data-dv-feature-showcase></div>
         </div>
@@ -1249,7 +1249,7 @@ body {
           <h2 class="card-title">45. 滑动确认三变体</h2>
           <span class="sys-tag">Swipe Confirm</span>
         </div>
-        <p class="card-desc">三种材质隐喻：拉链拉开露出 CONFIRMED 布面、金币滑入投币口 Paying→Paid、橡皮擦擦过文字带碎屑消失→Deleted。拖过 75% 触发、未达回弹；键盘聚焦后方向键推进、回车完成，aria 播报状态。减动效时无碎屑、直接落终态。完成后可重置。</p>
+        <p class="card-desc">三种拟物材质：红布拉链拉开露出绿色 CONFIRMED 布面、金币滑入投币口 Paying→Paid、粉橡皮擦擦过文字带碎屑消失→Deleted。拖拽 1:1 跟手，快甩 65% 或慢拖 88% 触发，完成时滑块带惯性走完剩余行程，未达弹簧回弹；键盘聚焦后方向键推进、回车完成，aria 播报状态。减动效时无碎屑、直接落终态。完成后可重置。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch; gap: 12px;">
           <div data-dv-swipe-confirm data-variant="zipper"></div>
           <div data-dv-swipe-confirm data-variant="coin"></div>
@@ -1263,7 +1263,7 @@ body {
           <h2 class="card-title">46. 昼夜场景切换</h2>
           <span class="sys-tag">Day/Night Scene</span>
         </div>
-        <p class="card-desc">明暗切换换场景不换配色：同一构图（山峦、水面、纸船，呼应暮色纸船）白天/夜晚两版交叉溶解，夜里月亮、星星与亮窗出现。CSS/SVG 程序化原创场景；与站内明暗/动效开关相互独立，宿主可经 onToggle 联动主题。减动效时直接切换无过渡，开关键盘可达、aria-pressed 标状态。</p>
+        <p class="card-desc">明暗切换换场景不换配色：同一构图（蓝天积云、列车、花田）白天→夜晚分层过渡——天先暗、月亮升起、车窗一扇扇亮起暖光、花田转紫，容器底色同步翻黑。CSS/SVG 程序化原创场景，右上悬浮药丸开关；与站内明暗/动效开关相互独立，宿主可经 onToggle 联动主题。减动效时直接切换无过渡，开关键盘可达、aria-pressed 标状态。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div data-dv-daynight></div>
         </div>
@@ -1275,7 +1275,7 @@ body {
           <h2 class="card-title">47. Pill 导航</h2>
           <span class="sys-tag">Pill Navigation</span>
         </div>
-        <p class="card-desc">导航本身是状态容器：黑色药丸里四个图标，点汉堡菜单上方浮出面板、模糊着凝实；选中一项后面板收回，药丸里多出一个高亮段（图标 + 名称 + ×），当前页就住在导航里，点 × 或 Esc 退出。图标为原创 SVG；键盘可达、aria-expanded 标菜单状态、焦点全程管理。减动效时面板与高亮段直接显隐、无模糊形变。</p>
+        <p class="card-desc">导航本身是状态容器：黑色药丸里四个图标，点汉堡（变 ×）上方浮出面板、模糊着凝实；选中一项后面板连续收缩 morph 成药丸里的图标段（静止深灰、悬停变红，带 ×），当前页就住在导航里，点 × 或 Esc 退出。图标为原创 SVG；键盘可达、aria-expanded 标菜单状态、焦点全程管理。减动效时面板与高亮段直接显隐、无模糊形变。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div data-dv-pillnav></div>
         </div>
@@ -1287,7 +1287,7 @@ body {
           <h2 class="card-title">48. Liquid Filters</h2>
           <span class="sys-tag">Liquid Filters</span>
         </div>
-        <p class="card-desc">筛选 chip 选中后不是变色，是像液体一样流过去和 Filters 粘成一团，选得越多团越大，下方结果数实时变少；取消时再从团里分裂回原位。已选集合的形状就是筛选状态。goo 粘连只作用于背景形状层、文字保持清晰，不支持滤镜时降级为普通圆角块。chip 为原生 button + aria-pressed，计数 aria-live 播报；减动效时直接归位无液体形变。演示数据。</p>
+        <p class="card-desc">黑底舞台：筛选 chip 选中后像液体一样拉长流过去和 Filters 粘成一团白（段间凹腰），按选中先后排列，选得越多团越长，下方结果数滚动变少；取消时从团里分裂流回原位。已选集合的形状就是筛选状态。goo 粘连只作用于背景形状层、文字保持清晰，不支持滤镜时降级为普通圆角块。chip 为原生 button + aria-pressed，计数 aria-live 播报；减动效时直接归位无液体形变。演示数据。</p>
         <div class="stage-box" style="flex-direction: column; align-items: stretch;">
           <div data-dv-liquid-filters></div>
         </div>

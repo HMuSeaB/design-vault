@@ -5165,3 +5165,379 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
 [data-motion="off"] .dv-pillnav-item { transition: none; }
 [data-motion="off"] .dv-liquid-shape,
 [data-motion="off"] .dv-liquid-chip { transition: none; }
+
+/* ==========================================================================
+   42–48 feel refinement (2026-12-16): user reported the hands-on feel
+   did not match the source videos. These overrides restore each
+   control's signature material/motion: 42 bottom-sheet + word FLIP,
+   43 dark particle stage, 44 gradient crossfade stage, 45 skeuomorphic
+   materials, 46 layered day/night scene, 47 continuous pill morph,
+   48 persistent goo shapes on a dark stage. Reduced-motion rules at
+   the end keep every new animation suppressible.
+   ========================================================================== */
+
+/* 42 — sheet */
+.dv-textsize {
+  border-radius: 28px;
+  padding: 10px 20px 18px;
+  background: var(--dv-surface);
+  box-shadow: 0 24px 60px rgba(0,0,0,.14);
+  max-width: 430px;
+  margin-inline: auto;
+  position: relative;
+}
+.dv-textsize-grabber {
+  display: block; width: 42px; height: 5px; border-radius: 999px;
+  background: var(--dv-border); margin: 2px auto 12px;
+}
+.dv-textsize-head { text-align: center; margin-bottom: 14px; }
+.dv-textsize-head strong { display: block; font-size: 17px; letter-spacing: .01em; }
+.dv-textsize-head span { font-size: 12px; color: var(--dv-fg-muted); }
+.dv-textsize-window {
+  height: 208px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 76%, transparent 99%);
+  mask-image: linear-gradient(#000 76%, transparent 99%);
+}
+.dv-textsize-preview { min-height: 0; line-height: 1.5; text-align: justify; }
+.dv-ts-w { display: inline-block; will-change: transform; }
+.dv-textsize-preview.is-morphing { filter: blur(.4px); }
+.dv-textsize-range {
+  -webkit-appearance: none; appearance: none; height: 30px; background: transparent;
+}
+.dv-textsize-range::-webkit-slider-runnable-track {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--dv-fg-muted) 0 1.5px, transparent 1.5px 9.09%) center / 100% 9px no-repeat,
+    linear-gradient(var(--dv-border), var(--dv-border)) center / 100% 2px no-repeat;
+}
+.dv-textsize-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 27px; height: 27px; margin-top: -2.5px;
+  border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.14);
+  box-shadow: 0 2px 9px rgba(0,0,0,.24); cursor: grab;
+}
+.dv-textsize-range::-moz-range-track {
+  height: 2px; background: var(--dv-border);
+}
+.dv-textsize-range::-moz-range-thumb {
+  width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  border: 1px solid rgba(0,0,0,.14); box-shadow: 0 2px 9px rgba(0,0,0,.24); cursor: grab;
+}
+.dv-textsize-done {
+  display: block; width: 100%; margin-top: 14px; padding: 14px;
+  border: 0; border-radius: 999px; background: #111; color: #fff;
+  font: inherit; font-weight: 650; font-size: 15px; cursor: pointer;
+  transition: transform 160ms ease, background 200ms ease;
+}
+.dv-textsize-done:active { transform: scale(.985); }
+.dv-textsize-done.is-applied { background: #1E6B3A; }
+.dv-textsize-done:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+
+/* 43 — dark particle stage */
+.dv-particle {
+  background: #0A0E0B; color: #E8F5E4; border-color: rgba(180,220,190,.16);
+  border-radius: 20px; padding: 16px;
+}
+.dv-particle .dv-btn {
+  background: rgba(255,255,255,.06); color: #CDE8C8;
+  border-color: rgba(180,220,190,.22); border-radius: 999px;
+}
+.dv-particle .dv-btn[aria-pressed="true"] {
+  background: #D9F7B8; color: #12351C; border-color: transparent; font-weight: 700;
+}
+.dv-particle-canvas { height: 264px; cursor: crosshair; touch-action: pan-y; background: #0D120E; border-radius: 12px; }
+.dv-particle-stats, .dv-particle-readout { color: #9DB8A4; }
+.dv-particle-stats b { color: #E9FBD9; }
+
+/* 44 — stage crossfade + accordion weight */
+.dv-feature { grid-template-columns: minmax(170px,.82fr) 1.45fr; }
+.dv-feature-item { border-top-color: transparent; }
+.dv-feature-btn { color: var(--dv-fg-muted); font-weight: 550; padding: 13px 2px; }
+.dv-feature-btn.is-current { color: var(--dv-fg); font-weight: 750; }
+.dv-feature-stage { position: relative; overflow: hidden; min-height: 340px; border-radius: 22px; }
+.dv-feature-stage-bg { position: absolute; inset: 0; pointer-events: none; }
+.dv-feature-card {
+  position: relative; width: min(360px, 72%); border: 0; border-radius: 18px;
+  box-shadow: 0 26px 55px rgba(30,20,40,.24); padding: 20px;
+}
+.dv-feature-card.is-enter { animation: dv-feature-enter2 560ms cubic-bezier(.22,1,.36,1) 1; }
+@keyframes dv-feature-enter2 {
+  from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.dv-feature-mark {
+  background: linear-gradient(90deg, #FFE08A, #FFC46B);
+  border-radius: 4px; padding: 0 3px; color: inherit;
+  animation: dv-feature-sweep 700ms ease-out 1;
+}
+@keyframes dv-feature-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+.dv-feature-accept {
+  display: inline-block; margin-top: 12px; padding: 7px 14px; border-radius: 999px;
+  background: #14663C; color: #fff; font-weight: 650;
+  animation: dv-feature-pop 480ms cubic-bezier(.3,1.45,.5,1) 420ms backwards;
+}
+@keyframes dv-feature-pop { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+.dv-feature-bubble { border-radius: 16px; padding: 9px 13px; margin: 7px 0; max-width: 82%; background: var(--dv-surface-hover, #F0EBDD); }
+.dv-feature-bubble--me { margin-left: auto; background: #1C4ED8; color: #fff; }
+@media (max-width: 640px) { .dv-feature-card { width: min(340px, 92%); } }
+
+/* 45 — skeuomorphic materials */
+.dv-swipe-host { margin-inline: auto; }
+.dv-swipe { height: 52px; box-shadow: 0 10px 24px rgba(20,16,8,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+.dv-swipe--zipper {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg, #F0562E, #D93A17 55%, #B92E10);
+  color: #FFF3E8;
+}
+.dv-swipe--zipper .dv-swipe-reveal {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg, #6E7F4A, #55663A 55%, #43522C);
+  color: #F2F5DF;
+}
+.dv-swipe--zipper::after {
+  height: 9px; opacity: .9;
+  background: repeating-linear-gradient(90deg, #D8D8DE 0 4px, #8E8E98 4px 6px, transparent 6px 11px);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.45));
+}
+.dv-swipe--zipper .dv-swipe-thumb {
+  width: 30px; height: 38px; border-radius: 8px 8px 13px 13px;
+  background: linear-gradient(155deg, #F2F2F6, #B9B9C4 60%, #8E8E9C);
+  box-shadow: 0 4px 10px rgba(0,0,0,.38), inset 0 1px 0 #fff;
+}
+.dv-swipe--coin {
+  background: linear-gradient(180deg, #2B3FA0, #1D2C7E 55%, #16225F);
+  color: #EDF1FF;
+}
+.dv-swipe--coin .dv-swipe-thumb {
+  width: 44px; height: 44px;
+  background: radial-gradient(circle at 34% 28%, #FFF0B8, #F0C75E 52%, #C9971C 82%, #9A7110);
+  box-shadow: inset 0 0 0 3px rgba(122,84,0,.45), inset 0 -3px 6px rgba(122,84,0,.5), 0 4px 10px rgba(0,0,0,.4);
+  transition: transform 300ms ease, opacity 300ms ease;
+}
+.dv-swipe--coin.is-done .dv-swipe-thumb { transform: translateY(-50%) scale(.25); opacity: 0; }
+.dv-swipe-slot { right: 20px; width: 8px; height: 38px; background: #05070F; }
+.dv-swipe--eraser {
+  background: linear-gradient(180deg, #FFFFFF, #F1EEE6);
+  color: #33302A; border-color: rgba(0,0,0,.08);
+}
+.dv-swipe--eraser .dv-swipe-thumb {
+  width: 52px; height: 32px; border-radius: 6px;
+  background: linear-gradient(165deg, #F6B8C9, #EE93AC 60%, #DE7B98);
+  box-shadow: 0 5px 10px rgba(120,40,60,.32), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.dv-swipe-crumb { width: 3.5px; height: 3.5px; background: #C9A0AC; }
+
+/* 46 — layered scene */
+.dv-daynight {
+  border-radius: 22px; padding: 14px; background: #FAF7F0;
+  transition: background 640ms ease;
+}
+.dv-daynight[data-scene="night"] { background: #0A0A0B; }
+.dv-daynight-stage {
+  position: relative; border: 0; border-radius: 16px; overflow: hidden;
+  aspect-ratio: 8 / 3; line-height: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
+}
+.dv-daynight-stage svg { width: 100%; height: 100%; display: block; }
+.dv-daynight .dn-sky-night { opacity: 0; transition: opacity 560ms ease; }
+.dv-daynight .dn-stars { opacity: 0; transition: opacity 420ms ease 300ms; }
+.dv-daynight .dn-clouds { fill: rgba(255,255,255,.88); filter: blur(5px); transition: fill 560ms ease 80ms, opacity 560ms ease 80ms; }
+.dv-daynight .dn-sun { opacity: 1; transform: none; transition: opacity 520ms ease, transform 640ms cubic-bezier(.22,1,.36,1); }
+.dv-daynight .dn-moon { opacity: 0; transform: translateY(34px); transition: opacity 520ms ease 120ms, transform 680ms cubic-bezier(.22,1,.36,1) 60ms; }
+.dv-daynight .dn-hills { fill: #6E9A78; transition: fill 560ms ease 140ms; }
+.dv-daynight .dn-train-body { fill: #5F7A72; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-train-roof { fill: #47615A; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-track { fill: #4A4238; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-window { fill: #A9CCC4; transition: fill 380ms ease; }
+.dv-daynight .dn-field { fill: #5E8F52; transition: fill 560ms ease 180ms; }
+.dv-daynight .dn-flower { transition: fill 560ms ease 200ms; }
+.dv-daynight .dn-flower--0 { fill: #F2A7C3; }
+.dv-daynight .dn-flower--1 { fill: #E56B9F; }
+.dv-daynight .dn-flower--2 { fill: #FFF6EE; }
+.dv-daynight[data-scene="night"] .dn-sky-night { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-stars { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-clouds { fill: rgba(46,62,96,.75); }
+.dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: translateY(46px); }
+.dv-daynight[data-scene="night"] .dn-moon { opacity: 1; transform: none; }
+.dv-daynight[data-scene="night"] .dn-hills { fill: #22304A; }
+.dv-daynight[data-scene="night"] .dn-train-body { fill: #101820; }
+.dv-daynight[data-scene="night"] .dn-train-roof { fill: #0A0F16; }
+.dv-daynight[data-scene="night"] .dn-track { fill: #05070C; }
+.dv-daynight[data-scene="night"] .dn-window {
+  fill: #FFC46B;
+  filter: drop-shadow(0 0 5px rgba(255,196,107,.9));
+}
+.dv-daynight[data-scene="night"] .dn-field { fill: #2E3B4E; }
+.dv-daynight[data-scene="night"] .dn-flower--0 { fill: #8B7BC7; }
+.dv-daynight[data-scene="night"] .dn-flower--1 { fill: #5E4B9E; }
+.dv-daynight[data-scene="night"] .dn-flower--2 { fill: #B9AEE0; }
+.dv-daynight-toggle {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 54px; height: 32px; padding: 3px; border: 0; border-radius: 999px;
+  background: rgba(18,20,26,.72); cursor: pointer; line-height: 1;
+  backdrop-filter: blur(6px);
+}
+.dv-daynight-knob {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #FFF3D6; color: #8A5A00; font-size: 14px;
+  transition: transform 460ms cubic-bezier(.3,1.3,.45,1), background 300ms ease, color 300ms ease;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-knob {
+  transform: translateX(22px) rotate(360deg);
+  background: #232B3D; color: #F4F1DE;
+}
+.dv-daynight-toggle:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+.dv-daynight-caption {
+  position: absolute; left: 14px; bottom: 10px; z-index: 2;
+  font-size: 12px; line-height: 1.4; color: #243028;
+  background: rgba(250,247,240,.78); padding: 3px 9px; border-radius: 999px;
+  transition: background 500ms ease, color 500ms ease;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-caption {
+  background: rgba(10,12,18,.66); color: #E8E4D2;
+}
+@media (max-width: 560px) { .dv-daynight-stage { aspect-ratio: 4 / 3; } }
+
+/* 47 — continuous morph pill */
+.dv-pillnav-wrap { padding-top: 150px; }
+.dv-pillnav {
+  background: #141414; color: #fff; border-color: rgba(255,255,255,.1);
+  padding: 5px; gap: 2px; box-shadow: 0 16px 38px rgba(0,0,0,.3);
+}
+.dv-pillnav-btn { width: 36px; height: 36px; }
+.dv-pillnav-btn svg { width: 18px; height: 18px; }
+.dv-pillnav-btn:hover, .dv-pillnav-btn.is-active { background: rgba(255,255,255,.14); }
+.dv-pillnav-burger { position: relative; width: 17px; height: 13px; display: block; }
+.dv-pillnav-burger i {
+  position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px;
+  background: currentColor; transition: transform 260ms ease, opacity 200ms ease, top 260ms ease;
+}
+.dv-pillnav-burger i:nth-child(1) { top: 0; }
+.dv-pillnav-burger i:nth-child(2) { top: 5.5px; }
+.dv-pillnav-burger i:nth-child(3) { top: 11px; }
+.dv-pillnav-menu.is-open { background: #333; }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(1) { top: 5.5px; transform: rotate(45deg); }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(2) { opacity: 0; }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(3) { top: 5.5px; transform: rotate(-45deg); }
+.dv-pillnav-panel {
+  bottom: calc(100% + 10px); right: 0; transform: none;
+  transform-origin: calc(100% - 24px) 100%;
+  width: 196px; min-width: 0; max-width: calc(100vw - 24px);
+  padding: 6px; border-radius: 20px;
+  background: #141414; color: #fff; border-color: rgba(255,255,255,.1);
+  animation: none;
+}
+.dv-pillnav-item { height: 40px; padding: 0 12px; border-radius: 13px; }
+.dv-pillnav-item:hover, .dv-pillnav-item.is-active { background: rgba(255,255,255,.13); }
+.dv-pillnav-segment {
+  background: #2E2E2E; color: #fff; height: 36px; padding: 0 5px 0 11px;
+  gap: 4px; animation: none; transition: background 180ms ease;
+}
+.dv-pillnav-segment:hover, .dv-pillnav-segment:active { background: #D92323; }
+.dv-pillnav-seg-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.dv-pillnav-seg-close { background: transparent; width: 26px; height: 26px; }
+.dv-pillnav-morph {
+  position: fixed; z-index: 999; pointer-events: none;
+  background: #141414; border-radius: 20px;
+  box-shadow: 0 16px 38px rgba(0,0,0,.3);
+}
+@media (max-width: 480px) {
+  .dv-pillnav-panel { transform: none; right: 0; }
+}
+
+/* 48 — dark liquid stage */
+.dv-liquid {
+  background: #141414; border-radius: 20px; padding: 18px; color: #EDEDE8;
+}
+.dv-liquid-row {
+  flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+.dv-liquid-row::-webkit-scrollbar { display: none; }
+.dv-liquid-goo { inset: 0 auto 0 0; width: 1200px; }
+.dv-liquid-shape {
+  background: #fff;
+  transition: left 540ms cubic-bezier(.22,1,.36,1), top 540ms cubic-bezier(.22,1,.36,1),
+    width 540ms cubic-bezier(.22,1,.36,1), height 540ms cubic-bezier(.22,1,.36,1),
+    opacity 300ms ease;
+}
+.dv-liquid-shape.is-leaving { opacity: 0; }
+.dv-liquid-head, .dv-liquid-chip { height: 32px; padding: 0 13px; font-size: 13px; gap: 6px; flex: none; }
+.dv-liquid-head { color: #111; }
+.dv-liquid-chip {
+  background: #2A2A2A; color: #D8D8D8; border-color: transparent;
+  transition: transform 540ms cubic-bezier(.22,1,.36,1), color 240ms ease, background 200ms ease;
+}
+.dv-liquid-chip:hover { background: #383838; color: #fff; }
+.dv-liquid-chip.is-on { background: transparent; color: #111; }
+.dv-liquid-icon {
+  width: 14px; height: 14px; flex: none; fill: none;
+  stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.dv-liquid-count { color: #B9B9B2; margin-top: 8px; }
+
+/* reduced motion: every refinement above settles instantly */
+@media (prefers-reduced-motion: reduce) {
+  .dv-ts-w, .dv-textsize-done, .dv-feature-stage-bg, .dv-feature-card.is-enter,
+  .dv-feature-mark, .dv-feature-accept, .dv-daynight, .dv-daynight .dn-sky-night,
+  .dv-daynight .dn-stars, .dv-daynight .dn-clouds, .dv-daynight .dn-sun,
+  .dv-daynight .dn-moon, .dv-daynight .dn-hills, .dv-daynight .dn-train-body,
+  .dv-daynight .dn-train-roof, .dv-daynight .dn-track, .dv-daynight .dn-window,
+  .dv-daynight .dn-field, .dv-daynight .dn-flower, .dv-daynight-knob,
+  .dv-daynight-caption, .dv-pillnav-burger i, .dv-pillnav-segment,
+  .dv-liquid-shape, .dv-liquid-chip, .dv-swipe--coin .dv-swipe-thumb {
+    transition: none !important; animation: none !important;
+  }
+}
+[data-motion="off"] .dv-ts-w,
+[data-motion="off"] .dv-textsize-done,
+[data-motion="off"] .dv-feature-stage-bg,
+[data-motion="off"] .dv-feature-card.is-enter,
+[data-motion="off"] .dv-feature-mark,
+[data-motion="off"] .dv-feature-accept,
+[data-motion="off"] .dv-daynight,
+[data-motion="off"] .dv-daynight .dn-sky-night,
+[data-motion="off"] .dv-daynight .dn-stars,
+[data-motion="off"] .dv-daynight .dn-clouds,
+[data-motion="off"] .dv-daynight .dn-sun,
+[data-motion="off"] .dv-daynight .dn-moon,
+[data-motion="off"] .dv-daynight .dn-hills,
+[data-motion="off"] .dv-daynight .dn-train-body,
+[data-motion="off"] .dv-daynight .dn-train-roof,
+[data-motion="off"] .dv-daynight .dn-track,
+[data-motion="off"] .dv-daynight .dn-window,
+[data-motion="off"] .dv-daynight .dn-field,
+[data-motion="off"] .dv-daynight .dn-flower,
+[data-motion="off"] .dv-daynight-knob,
+[data-motion="off"] .dv-daynight-caption,
+[data-motion="off"] .dv-pillnav-burger i,
+[data-motion="off"] .dv-pillnav-segment,
+[data-motion="off"] .dv-liquid-shape,
+[data-motion="off"] .dv-liquid-chip,
+[data-motion="off"] .dv-swipe--coin .dv-swipe-thumb {
+  transition: none !important; animation: none !important;
+}
+.dv-liquid, .dv-particle, .dv-textsize, .dv-daynight { overflow: hidden; }
+
+@property --dv-ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.dv-swipe-host { padding-bottom: 30px; }
+.dv-swipe-reset {
+  top: auto; bottom: 0; right: 2px; transform: none;
+  color: var(--dv-fg-muted); font-size: 12.5px; padding: 4px 6px;
+}
+.dv-swipe-host--zipper .dv-swipe-reset,
+.dv-swipe-host--coin .dv-swipe-reset { color: var(--dv-fg-muted); }
+.dv-swipe--zipper .dv-swipe-reveal .dv-swipe-label {
+  font-size: clamp(21px, 6vw, 30px); font-weight: 800; letter-spacing: .08em;
+}
+.dv-feature-ring { border-width: 0; }
