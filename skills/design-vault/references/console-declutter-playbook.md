@@ -1,6 +1,6 @@
 # 高密度控制台表现层降噪实战手册 (Console Declutter Playbook)
 
-> **实战来源**：2026-12-18 真实落地于 ZeroGravity AGY Control Center（`#tab-sessions` 项目会话档案 + `#tab-prompts` 提示词与规则，Flexoki 纸面基底，提交 `c6639ff` ~ `5881b6a`）。
+> **实战来源**：2026-12-18 真实落地于 ZeroGravity AGY Control Center（`#tab-sessions` 项目会话档案 + `#tab-prompts` 提示词与规则 + `#tab-accounts` 账号与节点 + `#tab-storage` 存储体检与清理 + `#tab-operations` 维护与同步 + 全站同步按钮完成 Morph，Flexoki 纸面基底，提交 `c6639ff` ~ `dd19088`）。
 > **适用场景**：数据逻辑与接口已齐全，但界面堆满同等重量的文字条按钮、多色大胶囊、重复行尾操作与顶部大通知条的工具型页面 / SaaS 控制台。
 
 ---
@@ -43,7 +43,8 @@
 | **5. 滑轨变形开关**<br>（蓄力 + 速度拉伸） | `[thumbX, pressScale]` | `k: [300, 440]`<br>`c: [20, 26]` | 滑块位移速度耦合 `scaleX/scaleY` 果冻拉伸；内部 SVG 图标（圆点 ↔ 状态符）原位形变，不写「开/关」文字。 |
 | **6. 卡片展开 + 邻行让路**<br>（高度余震 + 层次推开） | 箭头 `[deg]`<br>高度 `[h, progress]`<br>邻行 `[ty]` | 箭头 `k: 310, c: 19`<br>高度 `k: [220, 260], c: [20, 22]`<br>邻行 `k: 210, c: 19` | 内部用 `padding-top` 替代 `margin-top` 防 margin collapse 末尾跳帧；展开落定切 `height: auto`；收起落定再切 `display: none`；对下方最多 4 张卡注入 `105 * 0.58^(n-1)` 衰减脉冲让路。 |
 | **7. 底部批量条**<br>（上浮余震 + 计数脉冲） | `[ty, scale, opacity]`<br>计数 `[ty, scale]` | 批量条 `k: [270, 340, 320], c: [18, 22, 26]`<br>计数 `k: [360, 400], c: [20, 22]` | 出现从 `22px` 上浮带余震，消失收敛后才 `display: none`；勾选数变动时仅给计数注入微脉冲。 |
-| **8. 右下角小 Toast 堆叠**<br>（配角克制，完成即退场） | `[ty, scale, opacity]` | `k: [290, 340, 320]`<br>`c: [19, 22, 26]` | 放弃顶部居中大条幅；右下角小条最多堆 4 条，同类消息按 `type::msg` 合并显示 `×N` 并脉冲刷新倒计时，常规通知 **2 秒自动消失**。 |
+| **8. 右下角小 Toast 堆叠**<br>（配角克制，完成即退场） | `[ty, scale, opacity]` | `k: [290, 340, 320]`<br>`c: [19, 22, 26]` | 放弃顶部居中大条幅；右下角小条最多堆 4 条，同类消息按 `type::msg` 合并显示 `×N` 并脉冲刷新倒计时，常规通知 **2 秒自动消失**；有就地按钮完成动画时成功不弹 toast，仅失败时弹。 |
+| **9. 同步/更新按钮完成 Morph**<br>（转圈 → 对勾描边 / 失败抖动） | 成功 `[scale]`<br>失败 `[tx]` | 成功 `k: 360, c: 19`<br>失败 `k: 540, c: 16` | 同图标槽（`13×13 inline-grid`）叠放刷新圈/对勾/叉号；点击切进行时文案并旋转，完成时刷新圈缩退、对勾 `stroke-dashoffset: 22→0` 300ms 画出 + 绿底 + 微余震，停留 **1000ms** 淡回原态；失败变叉 + 红底 + `impulse([320])` 左右阻尼抖动。 |
 
 ---
 
@@ -64,3 +65,5 @@
 2. **减动效双兜底**：`isReduced()` 同时检查 `document.documentElement.dataset.motion === 'off'` 与 `matchMedia('(prefers-reduced-motion: reduce)')`，为真时所有弹簧走 `instant = true` 直接落终态。
 3. **跨 Tab 复用防重复造轮子**：弹簧核心、全局真 Tooltip、`attachMorphSearch`、`attachPillNav`、`attachMorphSwitch` 一律沉淀在公共 `ui.js`，各业务 Tab 只声明 DOM 结构并一行绑定。
 4. **切 Tab 隐藏态尺寸同步**：切到新 Tab 时通过 `requestAnimationFrame` 调用统一 `syncAllSlidingIndicators()`，避免原本 `display: none` 下 `offsetWidth === 0` 导致胶囊指示器隐身或偏位。
+5. **就地反馈优先于 Toast & 防止重绘吞掉完成态**：带同步图标的按钮成功时只在按钮原地演完 1s 对勾退场、不额外弹右下角成功 toast（失败才弹错误 toast）；如果操作完成后需要重绘父容器（如版本同步卡），通过 `waitOutcome: true` 等按钮完成态播完后再静默刷新 DOM。
+6. **列表行降噪统一模板**：项目行、账号快照行、存储清理行、单条对话行统一按「左身份 + 中右对齐 `tabular-nums` 信息列 + 右 `hover/focus-within` 浮现图标钮组（预留固定占位防抖动）」处理；多卡运维页仅保留 1 处实心 accent，其余次级主动作统一用沉稳墨底 `.btn-solid-ink`。
