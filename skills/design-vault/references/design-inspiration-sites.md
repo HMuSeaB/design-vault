@@ -167,7 +167,7 @@ data-theme / data-motion 开关相互独立，宿主可经 onToggle 联动）。
 
 - @guanmo_ai (https://x.com/guanmo_ai/status/2133781803530067988,
   2026-12-18):「克制的微交互，能让繁琐的后期流程也变得从容优雅」。
-  视频抽帧核对，未复制素材。
+  整理者下载视频抽帧观察（1/4/7/10s 四帧），描述为观察记录，未复制素材进仓库。
 
 结构要点：全程一个橙色 accent，状态变化不抢戏。
 
@@ -186,7 +186,7 @@ tooltip / pill 的克制路数一致。
 
 - @putrikarunian (https://x.com/putrikarunian/status/2133619347646239157,
   2026-12-17): footer explorations on light & water effects，三段
-  视频抽帧核对，未复制素材。
+  整理者下载三段视频各抽一帧观察，描述为观察记录，未复制素材进仓库。
 
 结构要点：视觉重量全压底部一处。
 
@@ -204,7 +204,7 @@ tooltip / pill 的克制路数一致。
 
 - @Ahtasham_Design (https://x.com/Ahtasham_Design/status/2133621389513126070,
   2026-12-17):「You will always find beauty in minimalism」，
-  量子计算品牌 KODOR 四张竖版卡，视频抽帧核对。
+  量子计算品牌 KODOR 四张竖版卡，整理者下载视频抽帧观察，描述为观察记录。
 
 结构要点：单锚点 + 大留白。
 
