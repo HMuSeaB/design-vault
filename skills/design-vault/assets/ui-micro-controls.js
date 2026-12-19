@@ -1257,7 +1257,11 @@
   }
 
   /* --------------------------------------------------------------------------
-     13. Wheel Digit Counter (Per-Digit Roll + Boundary Rubber-Band Nudge)
+     13. Elastic Split & Odometer Counter (yu1dot 5-Stage Choreography)
+     - 0-state single '+' orb -> rolling -180°/+90° split into '− N +'
+     - Squash on pointerdown -> 1.19x overshoot bloom + sheen + halo on release
+     - Dual-node spring odometer with overshoot & aftershock + neighbor yield
+     - 1 -> 0 two-beat merge: roll '0' into view (~115ms), then roll orbs back
      -------------------------------------------------------------------------- */
   function initWheelCounter(container, opts) {
     if (!container) return null;
@@ -1265,7 +1269,7 @@
     var decBtn = container.querySelector('[data-action="dec"]');
     var incBtn = container.querySelector('[data-action="inc"]');
     var readout = container.querySelector(".dv-counter-readout");
-    if (!readout) return null;
+    if (!readout || !decBtn || !incBtn) return null;
 
     var min = options.min !== undefined ? options.min : Number(container.dataset.min || 0);
     var max = options.max !== undefined ? options.max : Number(container.dataset.max || 99);
@@ -1275,49 +1279,436 @@
       min,
       max
     );
-    var prevStr = "";
+    var canCollapseZero =
+      min <= 0 &&
+      options.collapseZero !== false &&
+      container.dataset.collapseZero !== "false";
 
-    /* Rubber-band shake spring on boundary hit */
-    var shakeSp = createSpring(
-      [0],
-      function (v) {
-        container.style.transform =
-          Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
-      },
-      { k: 540, c: 20, epsV: 0.03, epsU: 0.2 }
+    /* Upgrade button interiors to center-pivoted rounded SVGs + sheen overlay */
+    function upgradeOrb(btn, isInc) {
+      var paths = isInc
+        ? '<line x1="4.3" y1="8" x2="11.7" y2="8"/><line x1="8" y1="4.3" x2="8" y2="11.7"/>'
+        : '<line x1="4.3" y1="8" x2="11.7" y2="8"/>';
+      btn.innerHTML =
+        '<span class="dv-counter-sheen" aria-hidden="true"></span>' +
+        '<span class="dv-counter-glyph" aria-hidden="true">' +
+          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round">' +
+            paths +
+          "</svg>" +
+        "</span>";
+      return {
+        sheen: btn.querySelector(".dv-counter-sheen"),
+        glyph: btn.querySelector(".dv-counter-glyph")
+      };
+    }
+
+    var decParts = upgradeOrb(decBtn, false);
+    var incParts = upgradeOrb(incBtn, true);
+
+    /* Insert lagging ambient shadows + click halo ring behind buttons */
+    var shadowDec = document.createElement("span");
+    shadowDec.className = "dv-counter-shadow";
+    shadowDec.setAttribute("aria-hidden", "true");
+    var shadowInc = document.createElement("span");
+    shadowInc.className = "dv-counter-shadow";
+    shadowInc.setAttribute("aria-hidden", "true");
+    var haloEl = document.createElement("span");
+    haloEl.className = "dv-counter-halo";
+    haloEl.setAttribute("aria-hidden", "true");
+    container.insertBefore(haloEl, container.firstChild);
+    container.insertBefore(shadowInc, haloEl);
+    container.insertBefore(shadowDec, shadowInc);
+
+    /* Screen-reader live value node + visual slot track inside readout */
+    readout.innerHTML = "";
+    var srNode = document.createElement("span");
+    srNode.className = "dv-counter-sr";
+    var trackNode = document.createElement("span");
+    trackNode.setAttribute("aria-hidden", "true");
+    trackNode.style.display = "inline-flex";
+    trackNode.style.alignItems = "center";
+    readout.appendChild(srNode);
+    readout.appendChild(trackNode);
+
+    function readMetrics() {
+      var cs = window.getComputedStyle(container);
+      var bSize = parseFloat(cs.getPropertyValue("--dv-counter-size")) || 38;
+      var gap = parseFloat(cs.getPropertyValue("--dv-counter-gap")) || 10;
+      var fSize = parseFloat(cs.getPropertyValue("--dv-counter-font")) || 17;
+      return { btnSize: bSize, gap: gap, fontSize: fSize };
+    }
+
+    var metrics = readMetrics();
+
+    function calcHalfSpan(valNum) {
+      metrics = readMetrics();
+      var digits = Math.max(1, String(valNum).length);
+      var digitTrackW = Math.round(metrics.fontSize * 0.64 * digits) + 6;
+      return metrics.btnSize * 0.5 + metrics.gap + digitTrackW * 0.5 + 2;
+    }
+
+    var initOpen = canCollapseZero && value === 0 ? 0 : 1;
+    var initHalf = calcHalfSpan(value);
+    var prevSplitP = initOpen;
+    var mergeTimer = 0;
+
+    /* Spring 1: Stage [splitP, halfSpan, shakeX, centerJelly] */
+    var stageSp = createSpring(
+      [initOpen, initHalf, 0, 0],
+      paintFrame,
+      { k: 240, c: 17.5, epsV: 0.0015, epsU: 0.015 }
     );
+    stageSp.setConfig([235, 280, 520, 380], [17.5, 22, 18, 15.5]);
+
+    /* Spring 2 & 3: Orb dynamics [scale, pressY, nudgeX, rotPulse] */
+    var decSp = createSpring(
+      [1, 0, 0, 0],
+      paintFrame,
+      { k: 330, c: 16.5, epsV: 0.001, epsU: 0.015 }
+    );
+    decSp.setConfig([330, 360, 255, 300], [16.5, 20, 18, 16.5]);
+
+    var incSp = createSpring(
+      [1, 0, 0, 0],
+      paintFrame,
+      { k: 330, c: 16.5, epsV: 0.001, epsU: 0.015 }
+    );
+    incSp.setConfig([330, 360, 255, 300], [16.5, 20, 18, 16.5]);
+
+    /* Spring 4: Readout neighbor yield [nudgeX, scale] */
+    var readoutSp = createSpring(
+      [0, 1],
+      paintFrame,
+      { k: 270, c: 19, epsV: 0.002, epsU: 0.02 }
+    );
+    readoutSp.setConfig([265, 320], [18.5, 20]);
+
+    /* Spring 5: Lagging shadow [decX, incX, decScale, incScale] */
+    var shadowSp = createSpring(
+      [-initOpen * initHalf, initOpen * initHalf, 1, 1],
+      paintShadow,
+      { k: 130, c: 15, epsV: 0.02, epsU: 0.08 }
+    );
+    shadowSp.setConfig([130, 130, 160, 160], [15, 15, 16, 16]);
+
+    function paintShadow() {
+      var sv = shadowSp.v;
+      var splitT = stageSp.t[0];
+      var splitV = stageSp.v[0];
+      var decHidden = splitT === 0 && Math.abs(splitV) < 0.02;
+      var dScale = sv[2];
+      var iScale = sv[3];
+      var dY = 3.5 + clamp((dScale - 1) * 14, -1, 4.5);
+      var iY = 3.5 + clamp((iScale - 1) * 14, -1, 4.5);
+
+      shadowDec.style.opacity = decHidden ? "0" : clamp(0.14 * clamp(splitV * 1.5, 0, 1), 0, 0.18).toFixed(3);
+      shadowDec.style.transform =
+        "translate3d(" + sv[0].toFixed(2) + "px," + dY.toFixed(2) + "px,0) scale(" + (dScale * 0.98).toFixed(3) + ")";
+
+      shadowInc.style.opacity = (0.15 + clamp((iScale - 1) * 0.22, -0.03, 0.06)).toFixed(3);
+      shadowInc.style.transform =
+        "translate3d(" + sv[1].toFixed(2) + "px," + iY.toFixed(2) + "px,0) scale(" + (iScale * 0.98).toFixed(3) + ")";
+    }
+
+    function syncShadowTargets(instant) {
+      var targetSplit = stageSp.t[0];
+      var targetHalf = stageSp.t[1];
+      shadowSp.set(
+        [
+          -targetSplit * targetHalf,
+          targetSplit * targetHalf,
+          decSp.t[0],
+          incSp.t[0]
+        ],
+        !!instant
+      );
+    }
+
+    function paintFrame() {
+      var splitP = stageSp.v[0];
+      var halfSpan = stageSp.v[1];
+      var shakeX = stageSp.v[2];
+      var jelly = stageSp.v[3];
+
+      /* Collision jelly kick right as the two rolling orbs meet at center */
+      if (stageSp.t[0] === 0 && prevSplitP > 0.14 && splitP <= 0.14 && !isMotionMuted()) {
+        stageSp.impulse([0, 0, 0, -2.55]);
+      }
+      prevSplitP = splitP;
+
+      var outerW = metrics.btnSize + 2 * Math.max(0, splitP) * halfSpan;
+      container.style.width = outerW.toFixed(2) + "px";
+      container.style.transform =
+        Math.abs(shakeX) < 0.03 ? "" : "translate3d(" + shakeX.toFixed(2) + "px,0,0)";
+
+      var decX = -splitP * halfSpan + decSp.v[2];
+      var incX = splitP * halfSpan + incSp.v[2];
+
+      /* Merge jelly applies mainly when collapsed near center */
+      var mergeWeight = 1 - clamp(splitP * 2.4, 0, 1);
+      var jx = 1 + jelly * 0.085 * mergeWeight;
+      var jy = 1 - jelly * 0.068 * mergeWeight;
+
+      /* Slight volume-conserving stretch during fast button scale velocity */
+      var incStretch = clamp(incSp.u[0] * 0.012, -0.03, 0.045);
+      var decStretch = clamp(decSp.u[0] * 0.012, -0.03, 0.045);
+
+      var sInc = incSp.v[0];
+      var incSx = sInc * jx * (1 + incStretch * 0.5);
+      var incSy = sInc * jy * (1 - incStretch * 0.35);
+      incBtn.style.transform =
+        "translate3d(" + incX.toFixed(2) + "px," + incSp.v[1].toFixed(2) + "px,0) scale(" +
+        incSx.toFixed(4) + "," + incSy.toFixed(4) + ")";
+      var incRot = splitP * 90 + incSp.v[3];
+      incParts.glyph.style.transform =
+        Math.abs(incRot) < 0.05 ? "" : "rotate(" + incRot.toFixed(2) + "deg)";
+      incParts.sheen.style.opacity = clamp((sInc - 1.01) * 1.15, 0, 0.22).toFixed(3);
+
+      var isCollapsedRest = stageSp.t[0] === 0 && Math.abs(splitP) < 0.015;
+      if (isCollapsedRest) {
+        decBtn.style.opacity = "0";
+        decBtn.style.pointerEvents = "none";
+      } else {
+        decBtn.style.opacity = "";
+        decBtn.style.pointerEvents = stageSp.t[0] === 0 ? "none" : "auto";
+      }
+
+      var sDec = decSp.v[0];
+      var decSx = sDec * (1 + decStretch * 0.5);
+      var decSy = sDec * (1 - decStretch * 0.35);
+      decBtn.style.transform =
+        "translate3d(" + decX.toFixed(2) + "px," + decSp.v[1].toFixed(2) + "px,0) scale(" +
+        decSx.toFixed(4) + "," + decSy.toFixed(4) + ")";
+      var decRot = -splitP * 180 + decSp.v[3];
+      decParts.glyph.style.transform =
+        Math.abs(decRot) < 0.05 ? "" : "rotate(" + decRot.toFixed(2) + "deg)";
+      decParts.sheen.style.opacity = clamp((sDec - 1.01) * 1.15, 0, 0.22).toFixed(3);
+
+      var roVis = clamp((splitP - 0.1) / 0.56, 0, 1);
+      var roScale = (0.52 + 0.48 * roVis) * readoutSp.v[1];
+      readout.style.opacity = roVis.toFixed(3);
+      readout.style.transform =
+        "translate3d(" + readoutSp.v[0].toFixed(2) + "px,0,0) scale(" + roScale.toFixed(4) + ")";
+    }
+
+    function popHalo(atX) {
+      if (isMotionMuted()) return;
+      haloEl.classList.remove("is-burst");
+      haloEl.style.setProperty("--halo-x", atX.toFixed(1) + "px");
+      void haloEl.offsetWidth;
+      haloEl.classList.add("is-burst");
+    }
+
+    /* Per-digit dual-node spring odometer (right-aligned by place value) */
+    var slots = [];
+
+    function createDigitSlot(initialChar) {
+      var slotEl = document.createElement("span");
+      slotEl.className = "dv-digit-slot";
+      var currEl = document.createElement("span");
+      currEl.className = "dv-digit-val";
+      currEl.textContent = initialChar;
+      slotEl.appendChild(currEl);
+
+      var slotObj = {
+        el: slotEl,
+        ch: initialChar,
+        currEl: currEl,
+        prevEl: null,
+        dir: 1,
+        sp: null
+      };
+
+      slotObj.sp = createSpring(
+        [1],
+        function (v) {
+          var p = v[0];
+          var d = slotObj.dir;
+          if (slotObj.prevEl) {
+            /* +1 (inc): old rolls UP (-108%), new surges from BELOW (+108%) */
+            /* -1 (dec): old drops DOWN (+108%), new slams from ABOVE (-108%) */
+            var outY = (d > 0 ? -1 : 1) * p * 108;
+            var outOp = clamp(1 - p * 1.18, 0, 1);
+            var outSc = clamp(1 - p * 0.18, 0.75, 1);
+            slotObj.prevEl.style.opacity = outOp.toFixed(3);
+            slotObj.prevEl.style.transform =
+              "translate3d(0," + outY.toFixed(2) + "%,0) scale(" + outSc.toFixed(3) + ")";
+          }
+          var rem = 1 - p;
+          var inY = (d > 0 ? 1 : -1) * rem * 108;
+          var inRot = (d > 0 ? 1 : -1) * rem * 9;
+          var inOp = clamp(0.15 + p * 1.05, 0, 1);
+          var inSc = 0.84 + 0.16 * clamp(p, 0, 1.16);
+          slotObj.currEl.style.opacity = inOp.toFixed(3);
+          slotObj.currEl.style.transform =
+            Math.abs(rem) < 0.002 && !slotObj.prevEl
+              ? ""
+              : "translate3d(0," + inY.toFixed(2) + "%,0) rotate(" + inRot.toFixed(2) + "deg) scale(" + inSc.toFixed(3) + ")";
+
+          /* Clean up exited node once spring settles at target 1 */
+          if (slotObj.prevEl && Math.abs(1 - p) < 0.003 && Math.abs(slotObj.sp.u[0]) < 0.02) {
+            if (slotObj.prevEl.parentNode === slotObj.el) {
+              slotObj.el.removeChild(slotObj.prevEl);
+            }
+            slotObj.prevEl = null;
+            slotObj.currEl.style.transform = "";
+            slotObj.currEl.style.opacity = "1";
+          }
+        },
+        { k: 270, c: 17, epsV: 0.002, epsU: 0.015 }
+      );
+
+      return slotObj;
+    }
+
+    function rollSlotTo(slotObj, nextChar, dir) {
+      if (slotObj.ch === nextChar) return;
+      slotObj.ch = nextChar;
+      if (dir === 0 || isMotionMuted()) {
+        if (slotObj.prevEl && slotObj.prevEl.parentNode === slotObj.el) {
+          slotObj.el.removeChild(slotObj.prevEl);
+        }
+        slotObj.prevEl = null;
+        slotObj.currEl.textContent = nextChar;
+        slotObj.currEl.style.transform = "";
+        slotObj.currEl.style.opacity = "1";
+        slotObj.sp.snap([1]);
+        return;
+      }
+
+      if (slotObj.prevEl && slotObj.prevEl.parentNode === slotObj.el) {
+        slotObj.el.removeChild(slotObj.prevEl);
+      }
+      slotObj.prevEl = slotObj.currEl;
+
+      var nextEl = document.createElement("span");
+      nextEl.className = "dv-digit-val";
+      nextEl.textContent = nextChar;
+      slotObj.el.appendChild(nextEl);
+      slotObj.currEl = nextEl;
+      slotObj.dir = dir;
+
+      slotObj.sp.snap([0]);
+      slotObj.sp.set([1]);
+    }
 
     function renderDigits(nextVal, dir) {
       var str = String(nextVal);
-      var oldPadded = prevStr.padStart(str.length, " ");
-      readout.innerHTML = "";
+      srNode.textContent = str;
+
+      /* Right-align slots so ones/tens places stay paired across 9 <-> 10 */
+      while (slots.length < str.length) {
+        var leadSlot = createDigitSlot("");
+        trackNode.insertBefore(leadSlot.el, trackNode.firstChild);
+        slots.unshift(leadSlot);
+      }
+      while (slots.length > str.length) {
+        var dropped = slots.shift();
+        dropped.sp.stop();
+        if (dropped.el.parentNode === trackNode) {
+          trackNode.removeChild(dropped.el);
+        }
+      }
 
       for (var i = 0; i < str.length; i++) {
-        var slot = document.createElement("span");
-        slot.className = "dv-digit-slot";
-        var span = document.createElement("span");
-        span.className = "dv-digit-val";
-        span.textContent = str[i];
-        if (prevStr && oldPadded[i] !== str[i] && dir !== 0 && !isMotionMuted()) {
-          span.classList.add(dir > 0 ? "is-up" : "is-down");
-        }
-        slot.appendChild(span);
-        readout.appendChild(slot);
+        rollSlotTo(slots[i], str[i], dir);
       }
-      prevStr = str;
     }
 
-    function setValue(nextVal, emit) {
+    function syncAriaAndBounds() {
+      var collapseNow = canCollapseZero && value === 0;
+      container.classList.toggle("is-collapsed", collapseNow);
+      if (collapseNow) {
+        decBtn.setAttribute("tabindex", "-1");
+        decBtn.setAttribute("aria-hidden", "true");
+        if (document.activeElement === decBtn) {
+          incBtn.focus();
+        }
+      } else {
+        decBtn.removeAttribute("tabindex");
+        decBtn.removeAttribute("aria-hidden");
+      }
+      decBtn.setAttribute("aria-disabled", !collapseNow && value <= min ? "true" : "false");
+      incBtn.setAttribute("aria-disabled", value >= max ? "true" : "false");
+    }
+
+    function triggerBurst(isInc) {
+      var activeSp = isInc ? incSp : decSp;
+      var otherSp = isInc ? decSp : incSp;
+      /* Restore underdamped bloom config after tight pointerdown squash */
+      activeSp.setConfig([330, 360, 255, 300], [16.5, 20, 18, 16.5]);
+      activeSp.set([1, 0, 0, 0]);
+
+      if (isMotionMuted()) return;
+
+      /* 1.19x overshoot inflation + upward hop + glyph spin kick */
+      activeSp.impulse([4.15, -22, isInc ? 32 : -32, isInc ? 320 : -280]);
+
+      /* Neighbor yielding: shockwave nudges readout & opposite orb away */
+      if (stageSp.v[0] > 0.4) {
+        var pushSign = isInc ? -1 : 1;
+        readoutSp.impulse([pushSign * 62, 0.45]);
+        otherSp.impulse([-0.85, 0, pushSign * 92, pushSign * 95]);
+      }
+
+      var haloX = (isInc ? 1 : -1) * stageSp.v[0] * stageSp.v[1];
+      popHalo(haloX);
+      shadowSp.impulse([0, 0, isInc ? 0 : 2.2, isInc ? 2.2 : 0]);
+    }
+
+    function setValue(nextVal, emit, instant) {
       var clamped = clamp(Number(nextVal) || 0, min, max);
       var dir = clamped > value ? 1 : clamped < value ? -1 : 0;
+
       if (clamped === value && nextVal !== value) {
-        /* Hit min/max boundary: tactile rubber-band kick */
-        shakeSp.impulse([nextVal > max ? 95 : -95]);
+        /* Boundary rubber-band kick + crisp button rebound */
+        var hitInc = nextVal > max;
+        var hitSp = hitInc ? incSp : decSp;
+        hitSp.setConfig([420, 380, 280, 320], [20, 22, 19, 18]);
+        hitSp.set([1, 0, 0, 0]);
+        stageSp.impulse([0, 0, hitInc ? 115 : -115, 0]);
+        syncShadowTargets(false);
         return;
       }
+
+      if (mergeTimer) {
+        clearTimeout(mergeTimer);
+        mergeTimer = 0;
+      }
+
+      var wasZeroCollapsed = canCollapseZero && value === 0;
       value = clamped;
       container.dataset.value = String(value);
-      renderDigits(value, dir);
+      var nextHalf = calcHalfSpan(value);
+      var willCollapse = canCollapseZero && value === 0;
+
+      renderDigits(value, instant ? 0 : dir);
+      syncAriaAndBounds();
+
+      if (instant || isMotionMuted()) {
+        stageSp.snap([willCollapse ? 0 : 1, nextHalf, 0, 0]);
+        syncShadowTargets(true);
+      } else if (willCollapse && dir < 0) {
+        /* Two-beat 1 -> 0 choreography: let '0' slam into view first (~115ms),
+           then roll both orbs back together to swallow '0' at center. */
+        stageSp.set([1, nextHalf, 0, 0]);
+        syncShadowTargets(false);
+        mergeTimer = setTimeout(function () {
+          mergeTimer = 0;
+          if (canCollapseZero && value === 0) {
+            stageSp.set([0, nextHalf, 0, 0]);
+            syncShadowTargets(false);
+          }
+        }, 115);
+      } else {
+        stageSp.set([willCollapse ? 0 : 1, nextHalf, 0, 0]);
+        if (wasZeroCollapsed && !willCollapse) {
+          /* Extra outward rolling momentum on 0 -> 1 split */
+          stageSp.impulse([1.35, 0, 0, 0]);
+        }
+        syncShadowTargets(false);
+      }
+
       if (emit !== false && dir !== 0) {
         if (typeof options.onChange === "function") options.onChange(value);
         container.dispatchEvent(
@@ -1326,38 +1717,99 @@
       }
     }
 
-    function wireHold(btn, delta) {
-      if (!btn) return;
+    function wireOrb(btn, isInc, delta) {
+      var btnSp = isInc ? incSp : decSp;
       var holdTimer = 0;
       var repeatTimer = 0;
+      var pressing = false;
+      var firedInHold = false;
 
-      function stopHold() {
+      function clearTimers() {
         if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
         if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = 0; }
       }
 
+      function stepOnce() {
+        var before = value;
+        setValue(value + delta, true, false);
+        if (value !== before) {
+          triggerBurst(isInc);
+        }
+      }
+
       btn.addEventListener("pointerdown", function (ev) {
         if (ev.button !== 0) return;
-        setValue(value + delta, true);
-        stopHold();
+        if (canCollapseZero && value === 0 && !isInc) return;
+        pressing = true;
+        firedInHold = false;
+        clearTimers();
+
+        /* Stage 1: Squash anticipation on press */
+        if (!isMotionMuted()) {
+          btnSp.setConfig([540, 500, 255, 320], [32, 30, 18, 22]);
+          btnSp.set([0.85, 1.6, 0, isInc ? -10 : 10]);
+          syncShadowTargets(false);
+        }
+
+        /* Long-press auto-repeat kicks in if held >= 340ms */
         holdTimer = setTimeout(function () {
+          if (!pressing) return;
+          firedInHold = true;
+          stepOnce();
           repeatTimer = setInterval(function () {
-            setValue(value + delta, true);
-          }, 85);
-        }, 360);
+            if (!pressing || (canCollapseZero && value === 0 && !isInc)) {
+              clearTimers();
+              return;
+            }
+            stepOnce();
+          }, 95);
+        }, 340);
       });
 
-      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
-        btn.addEventListener(evName, stopHold);
+      btn.addEventListener("pointerup", function (ev) {
+        if (ev.button !== 0 || !pressing) return;
+        pressing = false;
+        clearTimers();
+        if (!firedInHold) {
+          /* Stage 2-5: Release energy -> burst, overshoot, aftershock, settle */
+          stepOnce();
+        } else {
+          btnSp.setConfig([330, 360, 255, 300], [16.5, 20, 18, 16.5]);
+          btnSp.set([1, 0, 0, 0]);
+          syncShadowTargets(false);
+        }
+      });
+
+      function cancelPress() {
+        if (!pressing) return;
+        pressing = false;
+        clearTimers();
+        btnSp.setConfig([360, 360, 255, 300], [22, 22, 18, 18]);
+        btnSp.set([1, 0, 0, 0]);
+        syncShadowTargets(false);
+      }
+
+      btn.addEventListener("pointerleave", cancelPress);
+      btn.addEventListener("pointercancel", cancelPress);
+
+      /* Keyboard Enter / Space support (detail === 0) */
+      btn.addEventListener("click", function (ev) {
+        if (ev.detail === 0) {
+          stepOnce();
+        }
       });
     }
 
-    wireHold(decBtn, -step);
-    wireHold(incBtn, step);
+    wireOrb(decBtn, false, -step);
+    wireOrb(incBtn, true, step);
+
     renderDigits(value, 0);
+    syncAriaAndBounds();
+    paintFrame();
+    paintShadow();
 
     return {
-      setValue: function (v) { setValue(v, false); },
+      setValue: function (v) { setValue(v, false, false); },
       getValue: function () { return value; }
     };
   }

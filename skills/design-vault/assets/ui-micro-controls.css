@@ -1025,106 +1025,198 @@
 }
 
 /* --------------------------------------------------------------------------
-   13. Wheel Digit Counter (Per-Digit Odometer Roll + Boundary Rubber-Band)
+   13. Elastic Split & Odometer Counter (yu1dot 5-Stage Choreography)
    -------------------------------------------------------------------------- */
 
 .dv-counter {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px;
-  border-radius: var(--dv-radius-md);
-  border: var(--dv-border-w) solid var(--dv-border);
-  background-color: var(--dv-surface);
-  box-shadow: var(--dv-shadow);
-  user-select: none;
-  will-change: transform;
-}
-
-.dv-counter-btn {
+  --dv-counter-size: 38px;
+  --dv-counter-gap: 10px;
+  --dv-counter-font: 17px;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  user-select: none;
+  vertical-align: middle;
+  will-change: width, transform;
+}
+
+.wb-toolbar .dv-counter,
+.dv-counter--compact {
+  --dv-counter-size: 28px;
+  --dv-counter-gap: 6px;
+  --dv-counter-font: 13.5px;
+}
+
+.dv-counter-shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
+  border-radius: 50%;
+  background-color: var(--dv-fg);
+  opacity: 0.14;
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.dv-counter-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
+  border-radius: 50%;
+  border: 1.5px solid var(--dv-fg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+
+.dv-counter-halo.is-burst {
+  animation: dv-counter-halo-pop 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dv-counter-halo-pop {
+  0%   { opacity: 0.28; transform: translate3d(var(--halo-x, 0px), 0, 0) scale(0.88); }
+  100% { opacity: 0;    transform: translate3d(var(--halo-x, 0px), 0, 0) scale(1.82); }
+}
+
+.dv-counter-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
   padding: 0;
   border: 0;
-  border-radius: var(--dv-radius-sm);
-  background-color: var(--dv-bg);
-  color: var(--dv-fg);
+  border-radius: 50%;
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
   font-size: 15px;
   font-weight: 700;
   line-height: 1;
   cursor: pointer;
   outline: none;
-  will-change: transform;
+  overflow: hidden;
+  will-change: transform, opacity;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: opacity 140ms ease;
 }
 
-.dv-counter-btn:hover:not(:disabled) {
-  background-color: var(--dv-accent-subtle);
-  color: var(--dv-accent-ink);
+.dv-counter-btn[data-action="dec"] {
+  z-index: 2;
+}
+
+.dv-counter-btn[data-action="inc"] {
+  z-index: 3;
+}
+
+.dv-counter-btn[aria-disabled="true"] {
+  opacity: 0.42;
 }
 
 .dv-counter-btn:focus-visible {
   outline: 2px solid var(--dv-accent);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
-.dv-counter-btn:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
+.dv-counter-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--dv-bg);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
 }
 
-.dv-counter-readout {
+.dv-counter-glyph {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 24px;
-  padding: 0 4px;
-  overflow: hidden;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 14px;
-  font-weight: 700;
+  width: 44%;
+  height: 44%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dv-counter-glyph svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.dv-counter-readout {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: calc(var(--dv-counter-size) * 1.15);
+  padding: 0 2px;
+  font-family: "Inter", "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--dv-counter-font);
+  font-weight: 750;
+  letter-spacing: -0.02em;
   color: var(--dv-fg);
   font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-counter-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .dv-digit-slot {
   position: relative;
   display: inline-block;
-  width: 0.66em;
-  height: 24px;
-  line-height: 24px;
+  width: 0.64em;
+  height: 1.55em;
+  line-height: 1.55em;
   text-align: center;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 
 .dv-digit-val {
-  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
-  height: 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   will-change: transform, opacity;
-}
-
-@keyframes dv-digit-in-up {
-  0%   { opacity: 0; transform: translate3d(0, 75%, 0) scale(0.86); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-@keyframes dv-digit-in-down {
-  0%   { opacity: 0; transform: translate3d(0, -75%, 0) scale(0.86); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-}
-
-.dv-digit-val.is-up {
-  animation: dv-digit-in-up 240ms var(--dv-gm-spring) both;
-}
-
-.dv-digit-val.is-down {
-  animation: dv-digit-in-down 240ms var(--dv-gm-spring) both;
 }
 
 /* --------------------------------------------------------------------------

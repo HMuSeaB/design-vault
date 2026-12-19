@@ -1544,22 +1544,22 @@ body {
       <pre class="code-drawer" data-drawer="search"></pre>
     </article>
 
-    <!-- 13. Wheel Digit Counter -->
-    <article class="control-card" data-recipe="counter">
+    <!-- 13. Elastic Split & Odometer Counter -->
+    <article class="control-card" id="card-counter" data-recipe="counter">
       <div>
         <div class="card-head">
-          <h2 class="card-title">13. 滚轮进位计数器</h2>
-          <span class="sys-tag">Odometer · 长按连发</span>
+          <h2 class="card-title">13. 弹性分裂滚轮计数器</h2>
+          <span class="sys-tag">5-Stage · 旋转分裂 + 余震</span>
         </div>
-        <p class="card-desc">仅发生变化的数位独立垂直滚动（试试从 9 点到 10），支持按住不放自动连发，撞击上下边界时触发水平橡皮筋阻力反馈。</p>
+        <p class="card-desc">零态聚合为单颗 + 墨球；按下先压扁蓄力，松手左右自转滚开分裂为 − N +，被点圆球充气膨大过冲并推让邻居；新旧数字同屏滚轮回摆，减回 0 时先亮 0 再对滚合体。</p>
       </div>
       <div class="stage-box">
-        <div class="dv-counter" id="demoCounter" data-min="0" data-max="15" data-value="9">
+        <div class="dv-counter" id="demoCounter" data-min="0" data-max="15" data-value="0">
           <button type="button" class="dv-counter-btn" data-action="dec" aria-label="减 1">−</button>
-          <span class="dv-counter-readout" aria-live="polite">9</span>
+          <span class="dv-counter-readout" aria-live="polite">0</span>
           <button type="button" class="dv-counter-btn" data-action="inc" aria-label="加 1">+</button>
         </div>
-        <span class="stage-note">范围 0–15 · 支持长按</span>
+        <span class="stage-note" id="demoCounterNote">点 + 体验分裂 · 减回 0 合体（范围 0–15）</span>
       </div>
       <div class="card-foot">
         <button type="button" class="dv-btn" data-toggle-code="counter">查看代码</button>
@@ -2118,7 +2118,7 @@ body {
     onSearch: function (q) { demoSearchNote.textContent = q ? '正在搜索: "' + q + '"' : "点击放大镜展开"; }
   });
 
-  DVMicroControls.initWheelCounter(document.getElementById("demoCounter"), { min: 0, max: 15, value: 9 });
+  DVMicroControls.initWheelCounter(document.getElementById("demoCounter"), { min: 0, max: 15, value: 0 });
 
   demoSegApi = DVMicroControls.initSegmented(document.getElementById("demoSegmented"));
   demoSideApi = DVMicroControls.initVerticalNav(document.getElementById("demoSidebarNav"));
