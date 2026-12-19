@@ -1,4 +1,5 @@
 @import url("./themes/skins.css");
+/* GENERATED FILE — DO NOT EDIT DIRECTLY. Edit `skills/design-vault/src/*.css` and run `python scripts/build_controls.py`. */
 
 /* ==========================================================================
    Design Vault - Production UI Micro-Controls (Zero-dependency Drop-in Kit)
@@ -71,65 +72,6 @@
 
 /* Built-in 11 production design systems are loaded from ./themes/skins.css */
 
-/* --------------------------------------------------------------------------
-   1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
-   85ms uniform press-in + 210ms single volume-conserving release overshoot.
-   -------------------------------------------------------------------------- */
-
-.dv-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--dv-radius-sm);
-  border: var(--dv-border-w) solid var(--dv-border);
-  background-color: var(--dv-surface);
-  box-shadow: var(--dv-shadow);
-  color: var(--dv-fg);
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 550;
-  line-height: 1;
-  cursor: pointer;
-  user-select: none;
-  outline: none;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    box-shadow 180ms ease;
-  will-change: transform;
-}
-
-.dv-btn:hover:not(:disabled) {
-  background-color: var(--dv-surface-hover);
-  border-color: var(--dv-fg-muted);
-}
-
-.dv-btn:focus-visible {
-  outline: 2px solid var(--dv-accent);
-  outline-offset: 2px;
-}
-
-.dv-btn:disabled {
-  opacity: 0.52;
-  cursor: not-allowed;
-}
-
-.dv-btn-primary {
-  background-color: var(--dv-cta-bg);
-  border-color: var(--dv-cta-border);
-  color: var(--dv-cta-fg);
-}
-
-.dv-btn-primary:hover:not(:disabled) {
-  background-color: var(--dv-cta-hover-bg);
-  border-color: var(--dv-cta-hover-bg);
-  color: var(--dv-cta-hover-fg);
-}
 
 /* --------------------------------------------------------------------------
    0. Shared 5-Stage Choreography Primitives (Halo Pool, Lag Shadow, Slot Roll)
@@ -200,6 +142,140 @@
   right: 0;
   bottom: 0;
 }
+
+
+/* --------------------------------------------------------------------------
+   Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
+   -------------------------------------------------------------------------- */
+
+[data-motion="off"] .dv-btn,
+[data-motion="off"] .dv-refresh-icon,
+[data-motion="off"] .dv-copy-btn,
+[data-motion="off"] .dv-copy-glyphs svg,
+[data-motion="off"] .dv-copy-svg-check path,
+[data-motion="off"] .dv-seg-btn,
+[data-motion="off"] .dv-seg-glider,
+[data-motion="off"] .dv-nav-item,
+[data-motion="off"] .dv-nav-icon,
+[data-motion="off"] .dv-nav-glider,
+[data-motion="off"] .dv-nav-rail,
+[data-motion="off"] .dv-theme-toggle,
+[data-motion="off"] .dv-theme-thumb,
+[data-motion="off"] .dv-theme-svg .dv-sun-core,
+[data-motion="off"] .dv-theme-svg .dv-sun-rays,
+[data-motion="off"] .dv-theme-svg .dv-moon-crescent {
+  transition: none !important;
+}
+
+[data-motion="off"] .dv-btn:active:not(:disabled),
+[data-motion="off"] .dv-copy-btn:active:not(:disabled),
+[data-motion="off"] .dv-seg-btn:active,
+[data-motion="off"] .dv-nav-item:active .dv-nav-icon,
+[data-motion="off"] .dv-btn:hover .dv-refresh-icon {
+  transform: none !important;
+}
+
+[data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
+[data-motion="off"] .dv-status-dot.is-pulsing,
+[data-motion="off"] .dv-status-dot.is-pulsing::after,
+[data-motion="off"] .dv-status-text-roll,
+[data-motion="off"] .dv-ink-ripple,
+[data-motion="off"] .dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
+  animation: none !important;
+}
+
+[data-motion="off"] .dv-hold-action,
+[data-motion="off"] .dv-corner-fold-flap,
+[data-motion="off"] .dv-corner-fold-under,
+[data-motion="off"] .dv-morph-svg--menu line,
+[data-motion="off"] .dv-morph-svg--lock .l-shackle,
+[data-motion="off"] .dv-morph-svg--lock .l-body,
+[data-motion="off"] .dv-morph-svg--bookmark .bm-ribbon,
+[data-motion="off"] .dv-morph-svg--plane .p-craft {
+  transition: none !important;
+}
+
+/* System prefers-reduced-motion: same suppression as [data-motion="off"],
+   plus page-owned CSS animation/transition on host pages, unless the user
+   explicitly opted back in with [data-motion="full"]. JS springs snap to
+   their targets via isMotionMuted(). Durations collapse instead of being
+   removed so transitionend/animationend listeners still fire. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
+  html:not([data-motion="full"]) .dv-status-text-roll,
+  html:not([data-motion="full"]) .dv-ink-ripple {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
+   85ms uniform press-in + 210ms single volume-conserving release overshoot.
+   -------------------------------------------------------------------------- */
+
+.dv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--dv-radius-sm);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
+}
+
+.dv-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.dv-btn-primary {
+  background-color: var(--dv-cta-bg);
+  border-color: var(--dv-cta-border);
+  color: var(--dv-cta-fg);
+}
+
+.dv-btn-primary:hover:not(:disabled) {
+  background-color: var(--dv-cta-hover-bg);
+  border-color: var(--dv-cta-hover-bg);
+  color: var(--dv-cta-hover-fg);
+}
+
 
 /* Fallback CSS press when JS spring binder is not attached */
 .dv-btn:not([data-dv-spring]):active:not(:disabled):not(.is-refreshing) {
@@ -4455,77 +4531,6 @@ body.dv-eyedropper-active [data-dv-pigment]:hover {
   transition: none !important;
 }
 
-/* --------------------------------------------------------------------------
-   Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
-   -------------------------------------------------------------------------- */
-
-[data-motion="off"] .dv-btn,
-[data-motion="off"] .dv-refresh-icon,
-[data-motion="off"] .dv-copy-btn,
-[data-motion="off"] .dv-copy-glyphs svg,
-[data-motion="off"] .dv-copy-svg-check path,
-[data-motion="off"] .dv-seg-btn,
-[data-motion="off"] .dv-seg-glider,
-[data-motion="off"] .dv-nav-item,
-[data-motion="off"] .dv-nav-icon,
-[data-motion="off"] .dv-nav-glider,
-[data-motion="off"] .dv-nav-rail,
-[data-motion="off"] .dv-theme-toggle,
-[data-motion="off"] .dv-theme-thumb,
-[data-motion="off"] .dv-theme-svg .dv-sun-core,
-[data-motion="off"] .dv-theme-svg .dv-sun-rays,
-[data-motion="off"] .dv-theme-svg .dv-moon-crescent {
-  transition: none !important;
-}
-
-[data-motion="off"] .dv-btn:active:not(:disabled),
-[data-motion="off"] .dv-copy-btn:active:not(:disabled),
-[data-motion="off"] .dv-seg-btn:active,
-[data-motion="off"] .dv-nav-item:active .dv-nav-icon,
-[data-motion="off"] .dv-btn:hover .dv-refresh-icon {
-  transform: none !important;
-}
-
-[data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
-[data-motion="off"] .dv-status-dot.is-pulsing,
-[data-motion="off"] .dv-status-dot.is-pulsing::after,
-[data-motion="off"] .dv-status-text-roll,
-[data-motion="off"] .dv-ink-ripple,
-[data-motion="off"] .dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
-  animation: none !important;
-}
-
-[data-motion="off"] .dv-hold-action,
-[data-motion="off"] .dv-corner-fold-flap,
-[data-motion="off"] .dv-corner-fold-under,
-[data-motion="off"] .dv-morph-svg--menu line,
-[data-motion="off"] .dv-morph-svg--lock .l-shackle,
-[data-motion="off"] .dv-morph-svg--lock .l-body,
-[data-motion="off"] .dv-morph-svg--bookmark .bm-ribbon,
-[data-motion="off"] .dv-morph-svg--plane .p-craft {
-  transition: none !important;
-}
-
-/* System prefers-reduced-motion: same suppression as [data-motion="off"],
-   plus page-owned CSS animation/transition on host pages, unless the user
-   explicitly opted back in with [data-motion="full"]. JS springs snap to
-   their targets via isMotionMuted(). Durations collapse instead of being
-   removed so transitionend/animationend listeners still fire. */
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion="full"]) *,
-  html:not([data-motion="full"]) *::before,
-  html:not([data-motion="full"]) *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
-  html:not([data-motion="full"]) .dv-status-text-roll,
-  html:not([data-motion="full"]) .dv-ink-ripple {
-    animation: none !important;
-  }
-}
 
 /* --------------------------------------------------------------------------
    42. Text Size Preview (structure after @PostiauxCharles, original rebuild)

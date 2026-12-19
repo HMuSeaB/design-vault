@@ -1,0 +1,216 @@
+@import url("./themes/skins.css");
+
+/* ==========================================================================
+   Design Vault - Production UI Micro-Controls (Zero-dependency Drop-in Kit)
+   Host-adaptive via CSS custom properties (--dv-*), falling back to Flexoki
+   warm paper (light/dark) and currentColor.
+
+   Motion architecture (v2 · Continuous Spring & Velocity-Deform):
+   - Transform and opacity only (zero layout-thrashing width/shadow anims).
+   - Continuous rAF spring integrator with auto-sleep (0% idle CPU).
+   - Interruptible mid-flight: rapid clicks inherit real velocity, zero jump.
+   ========================================================================== */
+
+:root {
+  /* Host theme bridge: override --dv-* or map from your app's own tokens */
+  --dv-bg: var(--bg, #FFFCF0);
+  --dv-surface: var(--card, #F7F3E3);
+  --dv-surface-hover: var(--bg-hover, #EFEAD6);
+  --dv-fg: var(--text, #100F0F);
+  --dv-fg-muted: var(--text-muted, #6F6E69);
+  --dv-border: var(--border, #DAD4C3);
+  --dv-accent: var(--accent, #24837B);
+  --dv-accent-ink: var(--accent-ink, #1D6B65);
+  --dv-accent-subtle: var(--accent-subtle, rgba(36, 131, 123, 0.11));
+  --dv-accent-border: var(--accent-border, rgba(36, 131, 123, 0.34));
+  --dv-ok: var(--green, #66800B);
+  --dv-warn: var(--yellow, #AD8301);
+  --dv-danger: var(--danger, #AF3029);
+  --dv-border-w: 1px;
+  --dv-radius-sm: 6px;
+  --dv-radius-md: 8px;
+  --dv-radius-card: 10px;
+  --dv-radius-pill: 999px;
+  --dv-shadow: none;
+  --dv-card-shadow: none;
+  --dv-backdrop: none;
+  --dv-cta-bg: var(--dv-accent-subtle);
+  --dv-cta-fg: var(--dv-accent-ink);
+  --dv-cta-border: var(--dv-accent-border);
+  --dv-cta-hover-bg: var(--dv-accent);
+  --dv-cta-hover-fg: var(--dv-bg);
+  --dv-font-display: inherit;
+
+  /* System A: yu1dot CSS Timeline curves */
+  --dv-yui-snap: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+  --dv-yui-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dv-yui-settle: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  /* System B: Guanmo Spring & Split Press curves (second point <= 1.45) */
+  --dv-gm-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --dv-gm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dv-gm-press-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dv-gm-press-out: cubic-bezier(0.2, 0.9, 0.34, 1.16);
+}
+
+[data-theme="dark"] {
+  --dv-bg: var(--bg, #100F0F);
+  --dv-surface: var(--card, #1C1B1A);
+  --dv-surface-hover: var(--bg-hover, #282726);
+  --dv-fg: var(--text, #CECDC3);
+  --dv-fg-muted: var(--text-muted, #878580);
+  --dv-border: var(--border, #343331);
+  --dv-accent: var(--accent, #3AA99F);
+  --dv-accent-ink: var(--accent-ink, #5ABDAC);
+  --dv-accent-subtle: var(--accent-subtle, rgba(58, 169, 159, 0.14));
+  --dv-accent-border: var(--accent-border, rgba(58, 169, 159, 0.38));
+  --dv-ok: var(--green, #879A39);
+  --dv-warn: var(--yellow, #D0A215);
+  --dv-danger: var(--danger, #D14D41);
+}
+
+/* Built-in 11 production design systems are loaded from ./themes/skins.css */
+
+
+/* --------------------------------------------------------------------------
+   0. Shared 5-Stage Choreography Primitives (Halo Pool, Lag Shadow, Slot Roll)
+   -------------------------------------------------------------------------- */
+
+.dv-global-halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--dv-fg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.dv-global-halo.is-active {
+  animation: dv-global-halo-burst 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dv-global-halo-burst {
+  0%   { opacity: 0.24; transform: translate3d(var(--gh-x, 0px), var(--gh-y, 0px), 0) scale(0.92, 0.92); }
+  100% { opacity: 0;    transform: translate3d(var(--gh-x, 0px), var(--gh-y, 0px), 0) scale(var(--gh-sx, 1.45), var(--gh-sy, 1.55)); }
+}
+
+.dv-lag-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background-color: var(--dv-fg);
+  opacity: 0;
+  filter: blur(5px);
+  transform-origin: 50% 50%;
+  will-change: transform, width, height, opacity;
+}
+
+.dv-slot-roller {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.45em;
+  vertical-align: middle;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  will-change: width;
+}
+
+.dv-slot-roller-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.dv-slot-roller-item.is-prev {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+
+/* --------------------------------------------------------------------------
+   Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
+   -------------------------------------------------------------------------- */
+
+[data-motion="off"] .dv-btn,
+[data-motion="off"] .dv-refresh-icon,
+[data-motion="off"] .dv-copy-btn,
+[data-motion="off"] .dv-copy-glyphs svg,
+[data-motion="off"] .dv-copy-svg-check path,
+[data-motion="off"] .dv-seg-btn,
+[data-motion="off"] .dv-seg-glider,
+[data-motion="off"] .dv-nav-item,
+[data-motion="off"] .dv-nav-icon,
+[data-motion="off"] .dv-nav-glider,
+[data-motion="off"] .dv-nav-rail,
+[data-motion="off"] .dv-theme-toggle,
+[data-motion="off"] .dv-theme-thumb,
+[data-motion="off"] .dv-theme-svg .dv-sun-core,
+[data-motion="off"] .dv-theme-svg .dv-sun-rays,
+[data-motion="off"] .dv-theme-svg .dv-moon-crescent {
+  transition: none !important;
+}
+
+[data-motion="off"] .dv-btn:active:not(:disabled),
+[data-motion="off"] .dv-copy-btn:active:not(:disabled),
+[data-motion="off"] .dv-seg-btn:active,
+[data-motion="off"] .dv-nav-item:active .dv-nav-icon,
+[data-motion="off"] .dv-btn:hover .dv-refresh-icon {
+  transform: none !important;
+}
+
+[data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
+[data-motion="off"] .dv-status-dot.is-pulsing,
+[data-motion="off"] .dv-status-dot.is-pulsing::after,
+[data-motion="off"] .dv-status-text-roll,
+[data-motion="off"] .dv-ink-ripple,
+[data-motion="off"] .dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
+  animation: none !important;
+}
+
+[data-motion="off"] .dv-hold-action,
+[data-motion="off"] .dv-corner-fold-flap,
+[data-motion="off"] .dv-corner-fold-under,
+[data-motion="off"] .dv-morph-svg--menu line,
+[data-motion="off"] .dv-morph-svg--lock .l-shackle,
+[data-motion="off"] .dv-morph-svg--lock .l-body,
+[data-motion="off"] .dv-morph-svg--bookmark .bm-ribbon,
+[data-motion="off"] .dv-morph-svg--plane .p-craft {
+  transition: none !important;
+}
+
+/* System prefers-reduced-motion: same suppression as [data-motion="off"],
+   plus page-owned CSS animation/transition on host pages, unless the user
+   explicitly opted back in with [data-motion="full"]. JS springs snap to
+   their targets via isMotionMuted(). Durations collapse instead of being
+   removed so transitionend/animationend listeners still fire. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
+  html:not([data-motion="full"]) .dv-status-text-roll,
+  html:not([data-motion="full"]) .dv-ink-ripple {
+    animation: none !important;
+  }
+}

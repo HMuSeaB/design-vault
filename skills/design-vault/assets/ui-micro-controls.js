@@ -1,11 +1,13 @@
 /* ==========================================================================
-   Design Vault - Production UI Micro-Controls Runtime (v2 · Spring Physics)
-   Zero-dependency, auto-sleeping rAF spring physics (0% idle CPU).
-   Exposes window.DVMicroControls for drop-in wiring or standalone snippet copy.
+   Design Vault - Production UI Micro-Controls Runtime (v2 · Full 48-Control Suite)
+   GENERATED FILE — DO NOT EDIT DIRECTLY.
+   Edit layered sources in `skills/design-vault/src/` and run:
+     python scripts/build_controls.py
    ========================================================================== */
 
 (function (global) {
   "use strict";
+
 
   function clamp(v, lo, hi) {
     return v < lo ? lo : v > hi ? hi : v;
@@ -516,6 +518,96 @@
     el.addEventListener("pointercancel", cancel);
     return sp;
   }
+
+
+  /* ==========================================================================
+     26. DVSoundFoley — 40-Line Zero-Dependency Web Audio Procedural Foley
+     ========================================================================== */
+  var foley = (function () {
+    var ctx = null;
+    /* Sound is opt-in: silent by default on every page; only an explicit
+       earlier enable (stored "0" via the controls-page toggle) unmutes. */
+    var muted = true;
+    try {
+      muted = localStorage.getItem("dv-foley-muted") !== "0";
+    } catch (_) {}
+
+    function ensureCtx() {
+      if (muted || isMotionMuted()) return null;
+      if (typeof window === "undefined") return null;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!ctx) ctx = new AC();
+      if (ctx.state === "suspended") ctx.resume().catch(function () {});
+      return ctx;
+    }
+
+    function tone(f0, f1, dur, vol, type) {
+      var c = ensureCtx();
+      if (!c) return;
+      var now = c.currentTime;
+      var osc = c.createOscillator();
+      var gain = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(f0, now);
+      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function noise(dur, freq, q, vol) {
+      var c = ensureCtx();
+      if (!c) return;
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource();
+      src.buffer = buf;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.value = freq;
+      flt.Q.value = q;
+      var gain = c.createGain();
+      gain.gain.value = vol;
+      src.connect(flt);
+      flt.connect(gain);
+      gain.connect(c.destination);
+      src.start();
+    }
+
+    return {
+      isMuted: function () { return muted; },
+      setMuted: function (v) {
+        muted = !!v;
+        try { localStorage.setItem("dv-foley-muted", muted ? "1" : "0"); } catch (_) {}
+      },
+      tap: function () { tone(520, 240, 0.045, 0.05, "triangle"); },
+      detent: function () { tone(960, 420, 0.028, 0.04, "sine"); },
+      droplet: function () { tone(310, 740, 0.11, 0.055, "sine"); },
+      stamp: function () { tone(165, 58, 0.14, 0.09, "triangle"); noise(0.05, 900, 1.4, 0.03); },
+      paper: function () { noise(0.085, 2200, 1.1, 0.045); }
+    };
+  })();
+
+
+  var autoWireHooks = [];
+  var exportsObj = {
+    isMotionMuted: isMotionMuted,
+    setFeel: setFeel,
+    createSpring: createSpring,
+    spawnBloomHalo: spawnBloomHalo,
+    attachPressBloom: attachPressBloom,
+    nudgeNeighbors: nudgeNeighbors,
+    attachLagShadow: attachLagShadow,
+    rollTextSlot: rollTextSlot,
+    foley: foley
+  };
 
   /* --------------------------------------------------------------------------
      1. Spring Press & Elastic Release Button (interruptible continuous physics)
@@ -3283,6 +3375,31 @@
     return { items: items };
   }
 
+
+  /* Register Layer 01 (Controls 01-21) exports */
+  exportsObj.bindElasticButtons = bindElasticButtons;
+  exportsObj.runRefreshFlywheel = runRefreshFlywheel;
+  exportsObj.triggerCopyConfirm = triggerCopyConfirm;
+  exportsObj.initSegmented = initSegmented;
+  exportsObj.initVerticalNav = initVerticalNav;
+  exportsObj.bindThemeToggle = bindThemeToggle;
+  exportsObj.syncThemeToggle = syncThemeToggle;
+  exportsObj.setStatusDot = setStatusDot;
+  exportsObj.initBubblePagination = initBubblePagination;
+  exportsObj.initStepNav = initStepNav;
+  exportsObj.initDrainSwitch = initDrainSwitch;
+  exportsObj.initPlusMinus = initPlusMinus;
+  exportsObj.initMorphSearch = initMorphSearch;
+  exportsObj.initWheelCounter = initWheelCounter;
+  exportsObj.initActionIsland = initActionIsland;
+  exportsObj.initHoldConfirm = initHoldConfirm;
+  exportsObj.initCommandPalette = initCommandPalette;
+  exportsObj.pushToast = pushToast;
+  exportsObj.initSpringSelect = initSpringSelect;
+  exportsObj.initRubberSlider = initRubberSlider;
+  exportsObj.initTagInput = initTagInput;
+  exportsObj.initAccordion = initAccordion;
+
   /* ==========================================================================
      22. Pigment Mixer (Fly-Up Orb + Dynamic Swirl Blend Theme Icon)
      ========================================================================== */
@@ -3395,80 +3512,6 @@
     };
   }
 
-  /* ==========================================================================
-     26. DVSoundFoley — 40-Line Zero-Dependency Web Audio Procedural Foley
-     ========================================================================== */
-  var foley = (function () {
-    var ctx = null;
-    /* Sound is opt-in: silent by default on every page; only an explicit
-       earlier enable (stored "0" via the controls-page toggle) unmutes. */
-    var muted = true;
-    try {
-      muted = localStorage.getItem("dv-foley-muted") !== "0";
-    } catch (_) {}
-
-    function ensureCtx() {
-      if (muted || isMotionMuted()) return null;
-      if (typeof window === "undefined") return null;
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!ctx) ctx = new AC();
-      if (ctx.state === "suspended") ctx.resume().catch(function () {});
-      return ctx;
-    }
-
-    function tone(f0, f1, dur, vol, type) {
-      var c = ensureCtx();
-      if (!c) return;
-      var now = c.currentTime;
-      var osc = c.createOscillator();
-      var gain = c.createGain();
-      osc.type = type || "sine";
-      osc.frequency.setValueAtTime(f0, now);
-      if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f1), now + dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.006);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
-    }
-
-    function noise(dur, freq, q, vol) {
-      var c = ensureCtx();
-      if (!c) return;
-      var len = Math.max(1, Math.floor(c.sampleRate * dur));
-      var buf = c.createBuffer(1, len, c.sampleRate);
-      var data = buf.getChannelData(0);
-      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-      var src = c.createBufferSource();
-      src.buffer = buf;
-      var flt = c.createBiquadFilter();
-      flt.type = "bandpass";
-      flt.frequency.value = freq;
-      flt.Q.value = q;
-      var gain = c.createGain();
-      gain.gain.value = vol;
-      src.connect(flt);
-      flt.connect(gain);
-      gain.connect(c.destination);
-      src.start();
-    }
-
-    return {
-      isMuted: function () { return muted; },
-      setMuted: function (v) {
-        muted = !!v;
-        try { localStorage.setItem("dv-foley-muted", muted ? "1" : "0"); } catch (_) {}
-      },
-      tap: function () { tone(520, 240, 0.045, 0.05, "triangle"); },
-      detent: function () { tone(960, 420, 0.028, 0.04, "sine"); },
-      droplet: function () { tone(310, 740, 0.11, 0.055, "sine"); },
-      stamp: function () { tone(165, 58, 0.14, 0.09, "triangle"); noise(0.05, 900, 1.4, 0.03); },
-      paper: function () { noise(0.085, 2200, 1.1, 0.045); }
-    };
-  })();
 
   function initPigmentMixer(mount, opts) {
     if (!mount) return null;
@@ -6179,6 +6222,38 @@
     };
     return _studioLampInstance;
   }
+
+
+  /* Register Layer 02 (Controls 22-34) exports & autoWire hooks */
+  autoWireHooks.push(function (scope) {
+    bindInkRipple(scope);
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-hold]")).forEach(function (el) { initHoldAction(el); });
+    Array.prototype.slice.call(scope.querySelectorAll('[data-dv-border="corner-fold"]')).forEach(function (el) { initCornerFold(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-morph-icon]")).forEach(function (el) { initMorphIcon(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-digits]")).forEach(function (el) { initDigitRoll(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-peel]")).forEach(function (el) { initPeelReveal(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-stamp]")).forEach(function (el) { initInkStampAction(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-origami]")).forEach(function (el) { initOrigamiFold(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-eraser]")).forEach(function (el) { initEraserStrike(el); });
+  });
+  exportsObj.initPigmentMixer = initPigmentMixer;
+  exportsObj.bindInkRipple = bindInkRipple;
+  exportsObj.initHoldAction = initHoldAction;
+  exportsObj.initCornerFold = initCornerFold;
+  exportsObj.initMorphIcon = initMorphIcon;
+  exportsObj.initDigitRoll = initDigitRoll;
+  exportsObj.initSlotLabel = initSlotLabel;
+  exportsObj.initRinseReset = initRinseReset;
+  exportsObj.initEyedropperMix = initEyedropperMix;
+  exportsObj.initPeelReveal = initPeelReveal;
+  exportsObj.initInkStampAction = initInkStampAction;
+  exportsObj.initSelectionHighlighter = initSelectionHighlighter;
+  exportsObj.initMorphTopbar = initMorphTopbar;
+  exportsObj.initTubeSqueezeSlider = initTubeSqueezeSlider;
+  exportsObj.initOrigamiFold = initOrigamiFold;
+  exportsObj.initDeckFan = initDeckFan;
+  exportsObj.initEraserStrike = initEraserStrike;
+  exportsObj.initStudioLamp = initStudioLamp;
 
   /* --------------------------------------------------------------------------
      35–40. Data Gauges (original rebuilds; structure after estilo-mongarde —
@@ -9670,33 +9745,9 @@
     return el ? (_liquidFilters.get(el) || null) : null;
   }
 
-  function autoWire(root) {
-    var scope = root || document;
-    bindInkRipple(scope);
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-hold]")).forEach(function (el) {
-      initHoldAction(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll('[data-dv-border="corner-fold"]')).forEach(function (el) {
-      initCornerFold(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-morph-icon]")).forEach(function (el) {
-      initMorphIcon(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-digits]")).forEach(function (el) {
-      initDigitRoll(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-peel]")).forEach(function (el) {
-      initPeelReveal(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-stamp]")).forEach(function (el) {
-      initInkStampAction(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-origami]")).forEach(function (el) {
-      initOrigamiFold(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-eraser]")).forEach(function (el) {
-      initEraserStrike(el);
-    });
+
+  /* Register Layer 03 (Controls 35-48) exports & autoWire hooks */
+  autoWireHooks.push(function (scope) {
     var gaugeInits = {
       semi: initSemiGauge, track: initTrackRing, peak: initPeakColumns,
       clock: initTickClock, stack: initStackColumns, donut: initDonutRing
@@ -9705,105 +9756,47 @@
       var init = gaugeInits[el.getAttribute("data-dv-gauge")];
       if (init) init(el);
     });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-task-card]")).forEach(function (el) {
-      initTaskCard(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-text-size]")).forEach(function (el) {
-      initTextSizePreview(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-particle-chart]")).forEach(function (el) {
-      initParticleChart(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-feature-showcase]")).forEach(function (el) {
-      initFeatureShowcase(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-swipe-confirm]")).forEach(function (el) {
-      initSwipeConfirm(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-daynight]")).forEach(function (el) {
-      initDayNightScene(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-pillnav]")).forEach(function (el) {
-      initPillNav(el);
-    });
-    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-liquid-filters]")).forEach(function (el) {
-      initLiquidFilters(el);
-    });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-task-card]")).forEach(function (el) { initTaskCard(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-text-size]")).forEach(function (el) { initTextSizePreview(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-particle-chart]")).forEach(function (el) { initParticleChart(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-feature-showcase]")).forEach(function (el) { initFeatureShowcase(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-swipe-confirm]")).forEach(function (el) { initSwipeConfirm(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-daynight]")).forEach(function (el) { initDayNightScene(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-pillnav]")).forEach(function (el) { initPillNav(el); });
+    Array.prototype.slice.call(scope.querySelectorAll("[data-dv-liquid-filters]")).forEach(function (el) { initLiquidFilters(el); });
+  });
+  exportsObj.initSemiGauge = initSemiGauge;
+  exportsObj.initTrackRing = initTrackRing;
+  exportsObj.initPeakColumns = initPeakColumns;
+  exportsObj.initTickClock = initTickClock;
+  exportsObj.initStackColumns = initStackColumns;
+  exportsObj.initDonutRing = initDonutRing;
+  exportsObj.getDataGauge = getDataGauge;
+  exportsObj.initTaskCard = initTaskCard;
+  exportsObj.getTaskCard = getTaskCard;
+  exportsObj.initTextSizePreview = initTextSizePreview;
+  exportsObj.getTextSizePreview = getTextSizePreview;
+  exportsObj.initParticleChart = initParticleChart;
+  exportsObj.getParticleChart = getParticleChart;
+  exportsObj.initFeatureShowcase = initFeatureShowcase;
+  exportsObj.getFeatureShowcase = getFeatureShowcase;
+  exportsObj.initSwipeConfirm = initSwipeConfirm;
+  exportsObj.getSwipeConfirm = getSwipeConfirm;
+  exportsObj.initDayNightScene = initDayNightScene;
+  exportsObj.getDayNightScene = getDayNightScene;
+  exportsObj.initPillNav = initPillNav;
+  exportsObj.getPillNav = getPillNav;
+  exportsObj.initLiquidFilters = initLiquidFilters;
+  exportsObj.getLiquidFilters = getLiquidFilters;
+
+
+  function autoWire(root) {
+    var scope = root || document;
+    for (var i = 0; i < autoWireHooks.length; i++) {
+      autoWireHooks[i](scope);
+    }
   }
 
-  global.DVMicroControls = {
-    isMotionMuted: isMotionMuted,
-    setFeel: setFeel,
-    createSpring: createSpring,
-    spawnBloomHalo: spawnBloomHalo,
-    attachPressBloom: attachPressBloom,
-    nudgeNeighbors: nudgeNeighbors,
-    attachLagShadow: attachLagShadow,
-    rollTextSlot: rollTextSlot,
-    foley: foley,
-    bindElasticButtons: bindElasticButtons,
-    runRefreshFlywheel: runRefreshFlywheel,
-    triggerCopyConfirm: triggerCopyConfirm,
-    initSegmented: initSegmented,
-    initVerticalNav: initVerticalNav,
-    bindThemeToggle: bindThemeToggle,
-    syncThemeToggle: syncThemeToggle,
-    setStatusDot: setStatusDot,
-    initBubblePagination: initBubblePagination,
-    initStepNav: initStepNav,
-    initDrainSwitch: initDrainSwitch,
-    initPlusMinus: initPlusMinus,
-    initMorphSearch: initMorphSearch,
-    initWheelCounter: initWheelCounter,
-    initActionIsland: initActionIsland,
-    initHoldConfirm: initHoldConfirm,
-    initCommandPalette: initCommandPalette,
-    pushToast: pushToast,
-    initSpringSelect: initSpringSelect,
-    initRubberSlider: initRubberSlider,
-    initTagInput: initTagInput,
-    initAccordion: initAccordion,
-    initPigmentMixer: initPigmentMixer,
-    bindInkRipple: bindInkRipple,
-    initHoldAction: initHoldAction,
-    initCornerFold: initCornerFold,
-    initMorphIcon: initMorphIcon,
-    initDigitRoll: initDigitRoll,
-    initSlotLabel: initSlotLabel,
-    initRinseReset: initRinseReset,
-    initEyedropperMix: initEyedropperMix,
-    initPeelReveal: initPeelReveal,
-    initInkStampAction: initInkStampAction,
-    initSelectionHighlighter: initSelectionHighlighter,
-    initMorphTopbar: initMorphTopbar,
-    initTubeSqueezeSlider: initTubeSqueezeSlider,
-    initOrigamiFold: initOrigamiFold,
-    initDeckFan: initDeckFan,
-    initEraserStrike: initEraserStrike,
-    initStudioLamp: initStudioLamp,
-    initSemiGauge: initSemiGauge,
-    initTrackRing: initTrackRing,
-    initPeakColumns: initPeakColumns,
-    initTickClock: initTickClock,
-    initStackColumns: initStackColumns,
-    initDonutRing: initDonutRing,
-    getDataGauge: getDataGauge,
-    initTaskCard: initTaskCard,
-    getTaskCard: getTaskCard,
-    initTextSizePreview: initTextSizePreview,
-    getTextSizePreview: getTextSizePreview,
-    initParticleChart: initParticleChart,
-    getParticleChart: getParticleChart,
-    initFeatureShowcase: initFeatureShowcase,
-    getFeatureShowcase: getFeatureShowcase,
-    initSwipeConfirm: initSwipeConfirm,
-    getSwipeConfirm: getSwipeConfirm,
-    initDayNightScene: initDayNightScene,
-    getDayNightScene: getDayNightScene,
-    initPillNav: initPillNav,
-    getPillNav: getPillNav,
-    initLiquidFilters: initLiquidFilters,
-    getLiquidFilters: getLiquidFilters,
-    autoWire: autoWire
-  };
+  exportsObj.autoWire = autoWire;
+  global.DVMicroControls = exportsObj;
 })(typeof window !== "undefined" ? window : this);

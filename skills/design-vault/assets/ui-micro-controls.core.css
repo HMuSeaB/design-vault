@@ -1,0 +1,2051 @@
+@import url("./themes/skins.css");
+/* GENERATED FILE — DO NOT EDIT DIRECTLY. Edit `skills/design-vault/src/*.css` and run `python scripts/build_controls.py`. */
+
+/* ==========================================================================
+   Design Vault - Production UI Micro-Controls (Zero-dependency Drop-in Kit)
+   Host-adaptive via CSS custom properties (--dv-*), falling back to Flexoki
+   warm paper (light/dark) and currentColor.
+
+   Motion architecture (v2 · Continuous Spring & Velocity-Deform):
+   - Transform and opacity only (zero layout-thrashing width/shadow anims).
+   - Continuous rAF spring integrator with auto-sleep (0% idle CPU).
+   - Interruptible mid-flight: rapid clicks inherit real velocity, zero jump.
+   ========================================================================== */
+
+:root {
+  /* Host theme bridge: override --dv-* or map from your app's own tokens */
+  --dv-bg: var(--bg, #FFFCF0);
+  --dv-surface: var(--card, #F7F3E3);
+  --dv-surface-hover: var(--bg-hover, #EFEAD6);
+  --dv-fg: var(--text, #100F0F);
+  --dv-fg-muted: var(--text-muted, #6F6E69);
+  --dv-border: var(--border, #DAD4C3);
+  --dv-accent: var(--accent, #24837B);
+  --dv-accent-ink: var(--accent-ink, #1D6B65);
+  --dv-accent-subtle: var(--accent-subtle, rgba(36, 131, 123, 0.11));
+  --dv-accent-border: var(--accent-border, rgba(36, 131, 123, 0.34));
+  --dv-ok: var(--green, #66800B);
+  --dv-warn: var(--yellow, #AD8301);
+  --dv-danger: var(--danger, #AF3029);
+  --dv-border-w: 1px;
+  --dv-radius-sm: 6px;
+  --dv-radius-md: 8px;
+  --dv-radius-card: 10px;
+  --dv-radius-pill: 999px;
+  --dv-shadow: none;
+  --dv-card-shadow: none;
+  --dv-backdrop: none;
+  --dv-cta-bg: var(--dv-accent-subtle);
+  --dv-cta-fg: var(--dv-accent-ink);
+  --dv-cta-border: var(--dv-accent-border);
+  --dv-cta-hover-bg: var(--dv-accent);
+  --dv-cta-hover-fg: var(--dv-bg);
+  --dv-font-display: inherit;
+
+  /* System A: yu1dot CSS Timeline curves */
+  --dv-yui-snap: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+  --dv-yui-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dv-yui-settle: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  /* System B: Guanmo Spring & Split Press curves (second point <= 1.45) */
+  --dv-gm-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --dv-gm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dv-gm-press-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dv-gm-press-out: cubic-bezier(0.2, 0.9, 0.34, 1.16);
+}
+
+[data-theme="dark"] {
+  --dv-bg: var(--bg, #100F0F);
+  --dv-surface: var(--card, #1C1B1A);
+  --dv-surface-hover: var(--bg-hover, #282726);
+  --dv-fg: var(--text, #CECDC3);
+  --dv-fg-muted: var(--text-muted, #878580);
+  --dv-border: var(--border, #343331);
+  --dv-accent: var(--accent, #3AA99F);
+  --dv-accent-ink: var(--accent-ink, #5ABDAC);
+  --dv-accent-subtle: var(--accent-subtle, rgba(58, 169, 159, 0.14));
+  --dv-accent-border: var(--accent-border, rgba(58, 169, 159, 0.38));
+  --dv-ok: var(--green, #879A39);
+  --dv-warn: var(--yellow, #D0A215);
+  --dv-danger: var(--danger, #D14D41);
+}
+
+/* Built-in 11 production design systems are loaded from ./themes/skins.css */
+
+
+/* --------------------------------------------------------------------------
+   0. Shared 5-Stage Choreography Primitives (Halo Pool, Lag Shadow, Slot Roll)
+   -------------------------------------------------------------------------- */
+
+.dv-global-halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--dv-fg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9998;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.dv-global-halo.is-active {
+  animation: dv-global-halo-burst 460ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dv-global-halo-burst {
+  0%   { opacity: 0.24; transform: translate3d(var(--gh-x, 0px), var(--gh-y, 0px), 0) scale(0.92, 0.92); }
+  100% { opacity: 0;    transform: translate3d(var(--gh-x, 0px), var(--gh-y, 0px), 0) scale(var(--gh-sx, 1.45), var(--gh-sy, 1.55)); }
+}
+
+.dv-lag-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background-color: var(--dv-fg);
+  opacity: 0;
+  filter: blur(5px);
+  transform-origin: 50% 50%;
+  will-change: transform, width, height, opacity;
+}
+
+.dv-slot-roller {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.45em;
+  vertical-align: middle;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  will-change: width;
+}
+
+.dv-slot-roller-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+.dv-slot-roller-item.is-prev {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+
+/* --------------------------------------------------------------------------
+   Tiered Accessibility & Explicit Mute Hook ([data-motion="off"])
+   -------------------------------------------------------------------------- */
+
+[data-motion="off"] .dv-btn,
+[data-motion="off"] .dv-refresh-icon,
+[data-motion="off"] .dv-copy-btn,
+[data-motion="off"] .dv-copy-glyphs svg,
+[data-motion="off"] .dv-copy-svg-check path,
+[data-motion="off"] .dv-seg-btn,
+[data-motion="off"] .dv-seg-glider,
+[data-motion="off"] .dv-nav-item,
+[data-motion="off"] .dv-nav-icon,
+[data-motion="off"] .dv-nav-glider,
+[data-motion="off"] .dv-nav-rail,
+[data-motion="off"] .dv-theme-toggle,
+[data-motion="off"] .dv-theme-thumb,
+[data-motion="off"] .dv-theme-svg .dv-sun-core,
+[data-motion="off"] .dv-theme-svg .dv-sun-rays,
+[data-motion="off"] .dv-theme-svg .dv-moon-crescent {
+  transition: none !important;
+}
+
+[data-motion="off"] .dv-btn:active:not(:disabled),
+[data-motion="off"] .dv-copy-btn:active:not(:disabled),
+[data-motion="off"] .dv-seg-btn:active,
+[data-motion="off"] .dv-nav-item:active .dv-nav-icon,
+[data-motion="off"] .dv-btn:hover .dv-refresh-icon {
+  transform: none !important;
+}
+
+[data-motion="off"] .dv-copy-btn [data-copy-label].is-swapping,
+[data-motion="off"] .dv-status-dot.is-pulsing,
+[data-motion="off"] .dv-status-dot.is-pulsing::after,
+[data-motion="off"] .dv-status-text-roll,
+[data-motion="off"] .dv-ink-ripple,
+[data-motion="off"] .dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
+  animation: none !important;
+}
+
+[data-motion="off"] .dv-hold-action,
+[data-motion="off"] .dv-corner-fold-flap,
+[data-motion="off"] .dv-corner-fold-under,
+[data-motion="off"] .dv-morph-svg--menu line,
+[data-motion="off"] .dv-morph-svg--lock .l-shackle,
+[data-motion="off"] .dv-morph-svg--lock .l-body,
+[data-motion="off"] .dv-morph-svg--bookmark .bm-ribbon,
+[data-motion="off"] .dv-morph-svg--plane .p-craft {
+  transition: none !important;
+}
+
+/* System prefers-reduced-motion: same suppression as [data-motion="off"],
+   plus page-owned CSS animation/transition on host pages, unless the user
+   explicitly opted back in with [data-motion="full"]. JS springs snap to
+   their targets via isMotionMuted(). Durations collapse instead of being
+   removed so transitionend/animationend listeners still fire. */
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html:not([data-motion="full"]) .dv-status-dot.is-pulsing::after,
+  html:not([data-motion="full"]) .dv-status-text-roll,
+  html:not([data-motion="full"]) .dv-ink-ripple {
+    animation: none !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   1. Press & Release Overshoot Button (System: yu1dot CSS Timeline)
+   85ms uniform press-in + 210ms single volume-conserving release overshoot.
+   -------------------------------------------------------------------------- */
+
+.dv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--dv-radius-sm);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms ease;
+  will-change: transform;
+}
+
+.dv-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.dv-btn-primary {
+  background-color: var(--dv-cta-bg);
+  border-color: var(--dv-cta-border);
+  color: var(--dv-cta-fg);
+}
+
+.dv-btn-primary:hover:not(:disabled) {
+  background-color: var(--dv-cta-hover-bg);
+  border-color: var(--dv-cta-hover-bg);
+  color: var(--dv-cta-hover-fg);
+}
+
+
+/* Fallback CSS press when JS spring binder is not attached */
+.dv-btn:not([data-dv-spring]):active:not(:disabled):not(.is-refreshing) {
+  transition: transform 75ms var(--dv-gm-press-in);
+  transform: scale(0.935) translateY(1px);
+}
+
+/* --------------------------------------------------------------------------
+   2. Flywheel Refresh Icon Button (System: yu1dot + Decel Settle)
+   Rigid 30x30 frame, +30deg hover prime, full-turn guarantee, zero jump.
+   -------------------------------------------------------------------------- */
+
+.dv-btn.dv-refresh-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.dv-btn.dv-sync-btn {
+  min-width: 0;
+}
+
+.dv-btn.dv-sync-btn .dv-btn-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-btn.is-refreshing {
+  pointer-events: none;
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink);
+}
+
+.dv-refresh-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: color 160ms ease;
+}
+
+.dv-btn.dv-sync-btn .dv-refresh-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* Pure-CSS fallback hover prime when JS flywheel hasn't initialized yet */
+.dv-btn:not([data-dv-flywheel]):hover:not(:disabled):not(.is-refreshing) .dv-refresh-icon {
+  transition: transform 280ms var(--dv-yui-out), color 160ms ease;
+  transform: rotate(36deg);
+}
+
+/* --------------------------------------------------------------------------
+   3. Copy -> Check Confirm Button (System: Guanmo Split Press & Spring Swap)
+   45ms press-in (scale 0.955, opacity 0.78), 130ms return, dual-glyph spring.
+   -------------------------------------------------------------------------- */
+
+.dv-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--dv-radius-sm);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  transition:
+    opacity 140ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    background-color 220ms ease;
+}
+
+.dv-copy-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-copy-btn:not([data-dv-spring]):active:not(:disabled) {
+  transition: transform 45ms var(--dv-gm-press-in), opacity 45ms ease;
+  transform: scale(0.945);
+  opacity: 0.82;
+}
+
+.dv-copy-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-copy-btn[data-copied="true"] {
+  border-color: var(--dv-ok);
+  background-color: color-mix(in srgb, var(--dv-ok) 9%, var(--dv-surface));
+  color: var(--dv-ok);
+}
+
+.dv-copy-glyphs {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.dv-copy-glyphs svg {
+  grid-area: 1 / 1;
+  width: 15px;
+  height: 15px;
+  display: block;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.dv-copy-svg-clip {
+  transition:
+    transform 260ms var(--dv-gm-ease),
+    opacity 180ms ease;
+}
+
+.dv-copy-svg-check {
+  opacity: 0;
+  transform: scale(0.6) rotate(-14deg);
+  transition:
+    transform 340ms var(--dv-gm-spring),
+    opacity 160ms ease;
+}
+
+.dv-copy-svg-check path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 260ms var(--dv-yui-out) 40ms;
+}
+
+.dv-copy-btn[data-copied="true"] .dv-copy-svg-clip {
+  opacity: 0;
+  transform: scale(0.45) rotate(18deg);
+}
+
+.dv-copy-btn[data-copied="true"] .dv-copy-svg-check {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.dv-copy-btn[data-copied="true"] .dv-copy-svg-check path {
+  stroke-dashoffset: 0;
+}
+
+.dv-copy-btn [data-copy-label] {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+@keyframes dv-label-swap {
+  0%   { opacity: 0; transform: translate3d(0, 5px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.dv-copy-btn [data-copy-label].is-swapping {
+  animation: dv-label-swap 240ms var(--dv-yui-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   4. Dual-Layer Sliding Pill Segmented Control (System: yu1dot CSS Timeline)
+   Outer glider moves with translate3d + scaleX (zero width transition!).
+   Inner body executes volume-conserving jelly stretch along travel axis.
+   -------------------------------------------------------------------------- */
+
+.dv-segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-bg);
+  box-shadow: var(--dv-shadow);
+}
+
+.dv-seg-btn {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--dv-radius-sm);
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+
+.dv-seg-btn:hover {
+  color: var(--dv-fg);
+}
+
+.dv-seg-btn:not([data-dv-seg-wired]):active {
+  transform: scale(0.94);
+}
+
+.dv-seg-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 1px;
+}
+
+.dv-seg-btn[aria-selected="true"],
+.dv-seg-btn.is-active {
+  color: var(--dv-fg);
+}
+
+.dv-seg-glider {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 0;
+  height: 26px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, width, opacity;
+  transition: opacity 150ms ease;
+}
+
+.dv-seg-glider-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--dv-radius-sm);
+  background-color: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   5. Sun / Moon Morph Toggle (System: yu1dot CSS Timeline)
+   Single shared SVG morphing rays/core into crescent + jelly thumb travel.
+   -------------------------------------------------------------------------- */
+
+.dv-theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.dv-theme-toggle[aria-checked="true"] {
+  background-color: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+}
+
+.dv-theme-toggle:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-theme-thumb {
+  display: block;
+  width: 20px;
+  height: 20px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+/* CSS fallback if JS spring hasn't bound yet */
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-thumb {
+  transition: transform 340ms var(--dv-yui-snap);
+  transform: translate3d(24px, 0, 0);
+}
+
+.dv-theme-thumb-inner {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.dv-theme-svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+  overflow: visible;
+}
+
+.dv-theme-svg .dv-sun-core,
+.dv-theme-svg .dv-sun-rays,
+.dv-theme-svg .dv-moon-crescent {
+  transform-box: fill-box;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.dv-theme-svg .dv-sun-core { opacity: 1; transform: scale(1); }
+.dv-theme-svg .dv-sun-rays { opacity: 1; transform: scale(1) rotate(0deg); }
+.dv-theme-svg .dv-moon-crescent { opacity: 0; transform: scale(0.35) rotate(-55deg); }
+
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-sun-core,
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-sun-rays,
+.dv-theme-toggle:not([data-dv-toggle-spring]) .dv-theme-svg .dv-moon-crescent {
+  transition: transform 320ms var(--dv-yui-snap), opacity 200ms ease;
+}
+
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-sun-core {
+  opacity: 0;
+  transform: scale(0.3);
+}
+
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-sun-rays {
+  opacity: 0;
+  transform: scale(0.25) rotate(55deg);
+}
+
+.dv-theme-toggle:not([data-dv-toggle-spring])[aria-checked="true"] .dv-theme-svg .dv-moon-crescent {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* --------------------------------------------------------------------------
+   6. Restrained Status Dot (System: yu1dot Signal Downscale Rule)
+   <=10px dots NEVER animate border-radius or box-shadow; pure scale pulse
+   only when state class changes explicitly.
+   -------------------------------------------------------------------------- */
+
+.dv-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.dv-status-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--dv-fg-muted);
+  transform-origin: 50% 50%;
+  will-change: transform;
+  transition: background-color 220ms ease;
+}
+
+.dv-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(1);
+  will-change: transform, opacity;
+}
+
+.dv-status-dot[data-status="ok"] { background-color: var(--dv-ok); }
+.dv-status-dot[data-status="warn"] { background-color: var(--dv-warn); }
+.dv-status-dot[data-status="danger"] { background-color: var(--dv-danger); }
+
+@keyframes dv-dot-pulse-once {
+  0%   { transform: scale(0.75); animation-timing-function: var(--dv-gm-spring); }
+  45%  { transform: scale(1.42); animation-timing-function: var(--dv-yui-settle); }
+  78%  { transform: scale(0.92); animation-timing-function: ease-out; }
+  100% { transform: scale(1); }
+}
+
+@keyframes dv-dot-ripple-once {
+  0%   { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.9); opacity: 0; }
+}
+
+.dv-status-dot.is-pulsing {
+  animation: dv-dot-pulse-once 460ms both;
+}
+
+.dv-status-dot.is-pulsing::after {
+  animation: dv-dot-ripple-once 520ms var(--dv-yui-out) both;
+}
+
+@keyframes dv-status-text-roll {
+  0%   { opacity: 0; transform: translate3d(0, 6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.dv-status-text-roll {
+  display: inline-block;
+  animation: dv-status-text-roll 260ms var(--dv-yui-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   7. Vertical Dual-Track Sidebar Nav (Geometry Dispatch · System A)
+   Wide vertical rows (>5:1 aspect) NEVER squash/jelly the full row or border.
+   Track 1: borderless matte plate slides cleanly on Y (translate3d only).
+   Track 2: 3px left accent rail executes single-axis scaleY inertia glide.
+   -------------------------------------------------------------------------- */
+
+.dv-nav-list {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.dv-nav-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dv-nav-item:hover {
+  background-color: var(--dv-surface-hover);
+  color: var(--dv-fg);
+}
+
+.dv-nav-item:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--dv-accent);
+}
+
+.dv-nav-item.is-active,
+.dv-nav-item[aria-current="page"] {
+  color: var(--dv-fg);
+  font-weight: 600;
+}
+
+.dv-nav-list:not(.has-glider) .dv-nav-item.is-active,
+.dv-nav-list:not(.has-glider) .dv-nav-item[aria-current="page"] {
+  background-color: var(--dv-accent-subtle);
+}
+
+.dv-nav-list.has-glider .dv-nav-item.is-active,
+.dv-nav-list.has-glider .dv-nav-item[aria-current="page"],
+.dv-nav-list.has-glider .dv-nav-item.is-active:hover,
+.dv-nav-list.has-glider .dv-nav-item[aria-current="page"]:hover {
+  background-color: transparent;
+}
+
+.dv-nav-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--dv-fg-muted);
+  transition: color 150ms ease, transform 160ms var(--dv-yui-out);
+}
+
+.dv-nav-item.is-active .dv-nav-icon,
+.dv-nav-item[aria-current="page"] .dv-nav-icon {
+  color: var(--dv-accent);
+}
+
+.dv-nav-item:active .dv-nav-icon {
+  transform: scale(0.90);
+}
+
+.dv-nav-glider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 140ms ease;
+}
+
+.dv-nav-glider-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--dv-radius-md);
+  background-color: var(--dv-accent-subtle);
+}
+
+[data-theme="dark"] .dv-nav-glider-body {
+  background-color: rgba(255, 255, 255, 0.062);
+}
+
+/* Liquid dual-spring vertical rail (top & bottom edges spring independently) */
+.dv-nav-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 3px;
+  height: 16px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-accent);
+  transform-origin: 50% 0;
+  will-change: transform, height, opacity;
+  transition: opacity 140ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   8. Bubble Peek Pagination (yu1dot Mechanical Rise + Neighbor Lift)
+   -------------------------------------------------------------------------- */
+
+.dv-pager {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 10px 8px 6px;
+  user-select: none;
+}
+
+.dv-pager::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-fg);
+  opacity: 0.85;
+}
+
+.dv-pager-btn {
+  position: relative;
+  z-index: 1;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--dv-border);
+  border-radius: 14px 14px 6px 6px;
+  background-color: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pager-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pager-btn.is-active,
+.dv-pager-btn[aria-current="page"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: var(--dv-bg);
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
+   -------------------------------------------------------------------------- */
+
+.dv-step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dv-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.dv-step-btn[data-dir="-1"] {
+  border-radius: var(--dv-radius-sm) 3px 3px var(--dv-radius-sm);
+}
+
+.dv-step-btn[data-dir="1"] {
+  border-radius: 3px var(--dv-radius-sm) var(--dv-radius-sm) 3px;
+}
+
+.dv-step-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-step-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dv-step-arrow {
+  display: block;
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-drain-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dv-drain-switch:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+  border-radius: var(--dv-radius-pill);
+}
+
+.dv-drain-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-border);
+  transform-origin: 50% 50%;
+  will-change: transform, background-color;
+  transition: background-color 220ms ease;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-track {
+  background-color: var(--dv-accent);
+}
+
+.dv-drain-knob {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background-color: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  will-change: transform;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-knob {
+  border-color: var(--dv-accent);
+}
+
+/* --------------------------------------------------------------------------
+   11. Plus / Minus Morph Mechanism (Expand / Collapse / Close Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pm-btn[aria-expanded="true"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+}
+
+.dv-pm-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pm-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.dv-pm-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 2.2px;
+  margin-left: -7px;
+  margin-top: -1.1px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+   -------------------------------------------------------------------------- */
+
+.dv-search-morph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  width: 34px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  overflow: hidden;
+  transform-origin: 17px 50%;
+  will-change: width, transform;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dv-search-morph.is-open {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-search-trigger {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-search-trigger svg {
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+.dv-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dv-search-morph.is-open .dv-search-input {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-search-input::placeholder {
+  color: var(--dv-fg-muted);
+}
+
+.dv-search-clear {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 200ms var(--dv-gm-spring), background-color 140ms ease;
+}
+
+.dv-search-morph.has-value .dv-search-clear {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.dv-search-clear:hover {
+  background-color: var(--dv-surface-hover);
+  color: var(--dv-fg);
+}
+
+/* --------------------------------------------------------------------------
+   13. Elastic Split & Odometer Counter (yu1dot 5-Stage Choreography)
+   -------------------------------------------------------------------------- */
+
+.dv-counter {
+  --dv-counter-size: 38px;
+  --dv-counter-gap: 10px;
+  --dv-counter-font: 17px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  user-select: none;
+  vertical-align: middle;
+  will-change: width, transform;
+}
+
+.wb-toolbar .dv-counter,
+.dv-counter--compact {
+  --dv-counter-size: 28px;
+  --dv-counter-gap: 6px;
+  --dv-counter-font: 13.5px;
+}
+
+.dv-counter-shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
+  border-radius: 50%;
+  background-color: var(--dv-fg);
+  opacity: 0.14;
+  filter: blur(5px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.dv-counter-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
+  border-radius: 50%;
+  border: 1.5px solid var(--dv-fg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform, opacity;
+}
+
+.dv-counter-halo.is-burst {
+  animation: dv-counter-halo-pop 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dv-counter-halo-pop {
+  0%   { opacity: 0.28; transform: translate3d(var(--halo-x, 0px), 0, 0) scale(0.88); }
+  100% { opacity: 0;    transform: translate3d(var(--halo-x, 0px), 0, 0) scale(1.82); }
+}
+
+.dv-counter-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--dv-counter-size);
+  height: var(--dv-counter-size);
+  margin-left: calc(var(--dv-counter-size) * -0.5);
+  margin-top: calc(var(--dv-counter-size) * -0.5);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 140ms ease;
+}
+
+.dv-counter-btn[data-action="dec"] {
+  z-index: 2;
+}
+
+.dv-counter-btn[data-action="inc"] {
+  z-index: 3;
+}
+
+.dv-counter-btn[aria-disabled="true"] {
+  opacity: 0.42;
+}
+
+.dv-counter-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-counter-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--dv-bg);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.dv-counter-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44%;
+  height: 44%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dv-counter-glyph svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.dv-counter-readout {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: calc(var(--dv-counter-size) * 1.15);
+  padding: 0 2px;
+  font-family: "Inter", "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--dv-counter-font);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--dv-fg);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-counter-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dv-digit-slot {
+  position: relative;
+  display: inline-block;
+  width: 0.64em;
+  height: 1.55em;
+  line-height: 1.55em;
+  text-align: center;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.dv-digit-val {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   14. Dynamic Action Island (Signature · Morphing State Capsule)
+   -------------------------------------------------------------------------- */
+
+.dv-island {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--dv-radius-pill);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), var(--dv-shadow);
+  overflow: hidden;
+  will-change: width, transform;
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+
+.dv-island[data-state="done"] {
+  background-color: var(--dv-ok);
+  border-color: var(--dv-ok);
+  color: #FFFFFF;
+}
+
+.dv-island-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dv-island-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--dv-accent);
+  flex-shrink: 0;
+}
+
+.dv-island-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dv-island-btn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.dv-island-btn:hover { background: rgba(128, 128, 128, 0.22); }
+.dv-island-btn:active { transform: scale(0.94); }
+
+.dv-island-btn.is-primary {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: #FFFFFF;
+}
+
+.dv-island-btn.is-primary:hover { filter: brightness(1.08); }
+
+.dv-island-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dv-island-spin 650ms linear infinite;
+}
+
+@keyframes dv-island-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   15. Hold-to-Confirm Danger Button (Signature · Liquid Charge + Tension)
+   -------------------------------------------------------------------------- */
+
+.dv-hold-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: var(--dv-radius-sm);
+  border: var(--dv-border-w) solid color-mix(in srgb, var(--dv-danger) 55%, var(--dv-border));
+  background-color: var(--dv-surface);
+  color: var(--dv-danger);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  outline: none;
+  box-shadow: var(--dv-shadow);
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+
+.dv-hold-btn:focus-visible {
+  outline: 2px solid var(--dv-danger);
+  outline-offset: 2px;
+}
+
+.dv-hold-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--dv-danger);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  opacity: 0.22;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-hold-btn.is-holding .dv-hold-fill {
+  opacity: 0.28;
+}
+
+.dv-hold-btn.is-confirmed {
+  border-color: var(--dv-ok);
+  background-color: var(--dv-ok);
+  color: #FFFFFF;
+}
+
+.dv-hold-btn.is-confirmed .dv-hold-fill {
+  opacity: 0;
+}
+
+.dv-hold-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   16. Cmd+K Spring Command Palette (Block · Fuzzy Filter + Keyboard Nav)
+   -------------------------------------------------------------------------- */
+
+.dv-cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 13vh 16px 24px;
+  background-color: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.dv-cmdk-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-cmdk-dialog {
+  width: 100%;
+  max-width: 520px;
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28), var(--dv-card-shadow);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.dv-cmdk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--dv-border);
+}
+
+.dv-cmdk-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.dv-cmdk-input::placeholder { color: var(--dv-fg-muted); }
+
+.dv-cmdk-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.dv-cmdk-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.dv-cmdk-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: var(--dv-radius-sm);
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 100ms ease, color 100ms ease;
+}
+
+.dv-cmdk-item.is-active,
+.dv-cmdk-item:hover {
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+}
+
+.dv-cmdk-item-group {
+  font-size: 11px;
+  color: var(--dv-fg-muted);
+  margin-left: 8px;
+}
+
+.dv-cmdk-empty {
+  padding: 26px 12px;
+  text-align: center;
+  color: var(--dv-fg-muted);
+  font-size: 12.5px;
+}
+
+/* --------------------------------------------------------------------------
+   17. Stackable Spring Toast Queue (Block · Sonner-style Stack & Expand)
+   -------------------------------------------------------------------------- */
+
+.dv-toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 950;
+  width: min(340px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.dv-toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), var(--dv-shadow);
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  transition: transform 320ms var(--dv-yui-out), opacity 220ms ease;
+}
+
+.dv-toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+.dv-toast-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: var(--dv-accent);
+}
+
+.dv-toast[data-tone="ok"] .dv-toast-dot { background-color: var(--dv-ok); }
+.dv-toast[data-tone="warn"] .dv-toast-dot { background-color: var(--dv-warn); }
+.dv-toast[data-tone="danger"] .dv-toast-dot { background-color: var(--dv-danger); }
+
+.dv-toast-title {
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.dv-toast-desc {
+  font-size: 11.5px;
+  color: var(--dv-fg-muted);
+  margin-top: 2px;
+}
+
+.dv-toast-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dv-toast-act {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--dv-radius-sm);
+  border: 1px solid var(--dv-accent-border);
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dv-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+}
+
+.dv-toast-close:hover { background-color: var(--dv-surface-hover); color: var(--dv-fg); }
+
+/* --------------------------------------------------------------------------
+   18. Spring Custom Select (Block · Replace Native <select>)
+   -------------------------------------------------------------------------- */
+
+.dv-select {
+  position: relative;
+  display: inline-block;
+  min-width: 172px;
+}
+
+.dv-select-trigger {
+  width: 100%;
+  height: 34px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: var(--dv-radius-sm);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  outline: none;
+  box-shadow: var(--dv-shadow);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.dv-select-trigger:hover { background-color: var(--dv-surface-hover); }
+.dv-select-trigger:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+.dv-select.is-open .dv-select-trigger { border-color: var(--dv-accent); }
+
+.dv-select-chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--dv-fg-muted);
+  transition: transform 240ms var(--dv-gm-spring);
+}
+
+.dv-select.is-open .dv-select-chevron {
+  transform: rotate(180deg);
+}
+
+.dv-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 80;
+  padding: 4px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.16), var(--dv-card-shadow);
+  transform-origin: 50% 0;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-select.is-open .dv-select-menu {
+  pointer-events: auto;
+}
+
+.dv-select-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--dv-radius-sm);
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 110ms ease, color 110ms ease;
+}
+
+.dv-select-option:hover,
+.dv-select-option.is-focused {
+  background-color: var(--dv-surface-hover);
+}
+
+.dv-select-option[aria-selected="true"] {
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+  font-weight: 650;
+}
+
+/* --------------------------------------------------------------------------
+   19. Rubber-Band Value Slider (Block · Overdrag Elasticity + Live Bubble)
+   -------------------------------------------------------------------------- */
+
+.dv-slider {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 240px;
+  max-width: 100%;
+  height: 36px;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-slider:focus-visible .dv-slider-track {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+}
+
+.dv-slider-track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--dv-radius-pill);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  overflow: hidden;
+  box-shadow: var(--dv-shadow);
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.dv-slider-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+  background-color: var(--dv-accent);
+  border-radius: var(--dv-radius-pill);
+  will-change: width;
+}
+
+.dv-slider-bubble {
+  position: absolute;
+  top: -26px;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: var(--dv-radius-sm);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 4px, 0) scale(0.9);
+  transition: opacity 140ms ease, transform 180ms var(--dv-yui-out);
+}
+
+.dv-slider.is-dragging .dv-slider-bubble,
+.dv-slider:focus-visible .dv-slider-bubble {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+/* --------------------------------------------------------------------------
+   20. Spring Tag Input (Block · Multi-Tag Chip Entry & Removal)
+   -------------------------------------------------------------------------- */
+
+.dv-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 38px;
+  padding: 5px 8px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  cursor: text;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dv-tags:focus-within {
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+@keyframes dv-chip-pop {
+  0%   { opacity: 0; transform: scale(0.68); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.dv-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 7px 0 9px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-accent-border);
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  animation: dv-chip-pop 240ms var(--dv-gm-spring) both;
+}
+
+.dv-tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.dv-tag-remove:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.2);
+}
+
+.dv-tags-input {
+  flex: 1 1 80px;
+  min-width: 72px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.dv-tags-input::placeholder { color: var(--dv-fg-muted); }
+
+/* --------------------------------------------------------------------------
+   21. Spring Accordion Group (Block · Smooth Grid Collapse + Morph Icon)
+   -------------------------------------------------------------------------- */
+
+.dv-accordion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dv-acc-item {
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  overflow: hidden;
+  transition: border-color 180ms ease;
+}
+
+.dv-acc-item.is-open {
+  border-color: var(--dv-accent-border);
+}
+
+.dv-acc-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-acc-trigger:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--dv-accent);
+}
+
+.dv-acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 280ms var(--dv-yui-out), opacity 200ms ease;
+}
+
+.dv-acc-item.is-open .dv-acc-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dv-acc-body-inner {
+  overflow: hidden;
+}
+
+.dv-acc-content {
+  padding: 0 13px 12px;
+  font-size: 12.5px;
+  color: var(--dv-fg-muted);
+  line-height: 1.55;
+}

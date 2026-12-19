@@ -1,0 +1,2242 @@
+/* --------------------------------------------------------------------------
+   35–40. Data Gauges (original rebuilds, structure after estilo-mongarde)
+   Colour discipline: the accent appears only inside the data itself —
+   progress, peak, current column. Tracks and non-peak data stay grey.
+   Skin-adaptive via --dv-* tokens: on gouache the data colour is sky in
+   light mode and coral #FEA182 in dark mode (the DESIGN.md pair swap);
+   vermilion danger is never used as a data/brand colour here.
+   -------------------------------------------------------------------------- */
+
+.dv-gauge {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  color: var(--dv-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-gauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dv-gauge-track {
+  fill: none;
+  stroke: var(--dv-border);
+  stroke-linecap: round;
+}
+
+.dv-gauge-value-arc {
+  fill: none;
+  stroke: var(--dv-accent);
+  stroke-linecap: round;
+  transition: stroke-dasharray 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dv-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.dv-gauge-center .dv-gauge-num {
+  font-size: 26px;
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--dv-fg);
+}
+
+.dv-gauge-center .dv-gauge-label {
+  font-size: 11.5px;
+  color: var(--dv-fg-muted);
+}
+
+.dv-gauge--semi .dv-gauge-center {
+  justify-content: flex-end;
+  padding-bottom: 6%;
+}
+
+.dv-gauge--track {
+  max-width: 340px;
+}
+
+.dv-gauge--track .dv-gauge-value-arc {
+  vector-effect: non-scaling-stroke;
+}
+
+.dv-gauge--track .dv-gauge-track {
+  vector-effect: non-scaling-stroke;
+}
+
+.dv-gauge-tick {
+  stroke: var(--dv-fg-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.dv-gauge-tick.is-major {
+  stroke-width: 2.2;
+  opacity: 0.85;
+}
+
+.dv-gauge-scale-label {
+  font-size: 10px;
+  fill: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 37. Peak columns: only the peak column carries the accent */
+.dv-peak-cols {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 168px;
+  padding: 0 2px;
+}
+
+.dv-peak-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dv-peak-plot {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dv-peak-bar {
+  position: relative;
+  width: 5px;
+  min-height: 7px;
+  border-radius: 999px;
+  background: var(--dv-fg-muted);
+  opacity: 0.5;
+  transform-origin: 50% 100%;
+  transition: height 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dv-peak-bar::before,
+.dv-peak-bar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: inherit;
+  transform: translateX(-50%);
+}
+
+.dv-peak-bar::before { top: -3px; }
+.dv-peak-bar::after { bottom: -3px; }
+
+.dv-peak-col.is-peak .dv-peak-bar {
+  /* gradient stays between two opaque accent stops: the data-bearing
+     peak column must not fade into the translucent border tint */
+  background: linear-gradient(180deg, var(--dv-accent-ink), var(--dv-accent));
+  opacity: 1;
+}
+
+.dv-peak-col.is-now .dv-peak-bar::before {
+  background: var(--dv-accent);
+  box-shadow: 0 0 0 2px var(--dv-surface), 0 0 0 3.5px var(--dv-accent-border);
+  opacity: 1;
+}
+
+.dv-peak-col.is-future {
+  opacity: 0.45;
+}
+
+.dv-peak-col.is-future .dv-peak-bar {
+  background: var(--dv-border);
+  opacity: 1;
+}
+
+.dv-peak-month {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--dv-fg-muted);
+  white-space: nowrap;
+}
+
+.dv-peak-col.is-peak .dv-peak-month,
+.dv-peak-col.is-now .dv-peak-month {
+  color: var(--dv-fg);
+  font-weight: 650;
+}
+
+/* 39. Stacked segment columns: current column solid, the rest washed */
+.dv-stack-cols {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 190px;
+  padding: 0 6px;
+}
+
+.dv-stack-cols::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  border-top: 1px solid var(--dv-border);
+}
+
+.dv-stack-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dv-stack-segs {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 3px;
+  width: 100%;
+  max-width: 44px;
+}
+
+.dv-stack-seg {
+  height: 14px;
+  border-radius: 5px;
+  background-color: var(--dv-accent);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+  opacity: 0.26;
+  transform-origin: 50% 100%;
+  transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 520ms ease;
+}
+
+.dv-stack-col.is-current .dv-stack-seg {
+  opacity: 1;
+}
+
+.dv-stack-month {
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--dv-fg-muted);
+  white-space: nowrap;
+}
+
+.dv-stack-col.is-current .dv-stack-month {
+  color: var(--dv-fg);
+  font-weight: 650;
+}
+
+.dv-stack-total {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--dv-fg);
+  min-height: 14px;
+}
+
+/* 40. Donut ring: conic-gradient share, radial mask hollows the centre */
+.dv-gauge--donut {
+  max-width: 196px;
+  aspect-ratio: 1;
+}
+
+.dv-donut-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--dv-accent) calc(var(--dv-donut-p, 0) * 1%), var(--dv-border) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 67%, #000 68%);
+  mask: radial-gradient(closest-side, transparent 67%, #000 68%);
+}
+
+.dv-gauge--donut .dv-gauge-num {
+  font-size: 40px;
+  font-weight: 650;
+}
+
+.dv-gauge-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+  font-size: 12px;
+  color: var(--dv-fg-muted);
+}
+
+@media (max-width: 480px) {
+  .dv-peak-cols { height: 144px; gap: 2px; }
+  .dv-peak-month { font-size: 9.5px; letter-spacing: -0.02em; }
+  .dv-stack-cols { height: 168px; gap: 6px; }
+  .dv-gauge-center .dv-gauge-num { font-size: 22px; }
+  .dv-gauge--donut .dv-gauge-num { font-size: 34px; }
+}
+
+/* very narrow cards: month labels drop the 月 suffix (JS sets
+   data-short) so 12 columns never squeeze or overlap at 320px */
+@media (max-width: 360px) {
+  .dv-peak-month, .dv-stack-month { font-size: 0; }
+  .dv-peak-month::after, .dv-stack-month::after {
+    content: attr(data-short);
+    font-size: 9px;
+    letter-spacing: -0.02em;
+  }
+  .dv-stack-cols { gap: 4px; padding: 0 2px; }
+}
+
+/* --------------------------------------------------------------------------
+   41. Agent Task Card (original rebuild; structure after @double_asa
+   QuotaView "Designing QuotaView 01 | The Task Card" — the whole card is
+   the progress bar, state is material/colour. No original assets copied.)
+   Focused: fill sweeps the card background with a particle-noise frontier.
+   Unfocused: fill collapses to a left status orb. Completed: one shockwave
+   ring + breathing edge glow. Reduced motion / [data-motion="off"]:
+   static full state, particles/shockwave/breathing fully suppressed.
+   -------------------------------------------------------------------------- */
+.dv-task-card {
+  --dv-task-c: var(--dv-accent);
+  --dv-task-p: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--dv-border-w) solid var(--dv-border);
+  border-radius: var(--dv-radius-card);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  padding: 12px 14px 12px 16px;
+  text-align: left;
+  font: inherit;
+}
+.dv-task-card[data-state="thinking"] { --dv-task-c: var(--purple, #7C5CBF); }
+.dv-task-card[data-state="working"] { --dv-task-c: var(--cyan, var(--dv-accent)); }
+.dv-task-card[data-state="compacting"] { --dv-task-c: var(--dv-fg-muted); }
+.dv-task-card[data-state="waiting"] { --dv-task-c: var(--dv-warn); }
+.dv-task-card[data-state="completed"] { --dv-task-c: var(--dv-ok); }
+[data-theme="dark"] .dv-task-card[data-state="thinking"] { --dv-task-c: var(--purple, #A58BD8); }
+
+.dv-task-fill {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--dv-task-p));
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--dv-task-c) 26%, transparent),
+    color-mix(in srgb, var(--dv-task-c) 14%, transparent));
+  transition: transform 700ms var(--dv-yui-out), background 300ms ease;
+}
+/* particle-noise frontier riding the fill edge */
+.dv-task-frontier {
+  position: absolute; top: 0; bottom: 0; z-index: 1; pointer-events: none;
+  left: calc(var(--dv-task-p) * 100%);
+  width: 26px; margin-left: -13px;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dv-task-c) 85%, transparent) 1.1px, transparent 1.6px),
+    radial-gradient(circle, color-mix(in srgb, var(--dv-task-c) 55%, transparent) 0.9px, transparent 1.4px);
+  background-size: 7px 9px, 11px 13px;
+  background-position: 0 0, 3px 5px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45%, #000 60%, transparent);
+  transition: left 700ms var(--dv-yui-out);
+  animation: dv-task-drift 1.6s linear infinite;
+}
+@keyframes dv-task-drift {
+  from { background-position: 0 0, 3px 5px; }
+  to { background-position: 0 -18px, 3px -21px; }
+}
+/* compacting: grey-white noise washes the whole filled area */
+.dv-task-card[data-state="compacting"] .dv-task-fill {
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dv-fg) 28%, transparent) 1px, transparent 1.5px),
+    linear-gradient(90deg, color-mix(in srgb, var(--dv-fg-muted) 22%, transparent),
+      color-mix(in srgb, var(--dv-fg-muted) 10%, transparent));
+  background-size: 6px 6px, 100% 100%;
+  animation: dv-task-compact 1.1s steps(3) infinite;
+}
+@keyframes dv-task-compact {
+  0% { background-position: 0 0, 0 0; }
+  50% { background-position: 3px 2px, 0 0; }
+  100% { background-position: -2px 4px, 0 0; }
+}
+/* waiting: fill holds still, frontier pulses gently instead of drifting */
+.dv-task-card[data-state="waiting"] .dv-task-frontier {
+  animation: dv-task-wait 1.8s ease-in-out infinite;
+}
+@keyframes dv-task-wait { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+
+/* completed: one shockwave ring, then a breathing edge glow */
+.dv-task-shock {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  border-radius: inherit; opacity: 0;
+  box-shadow: inset 0 0 0 2px var(--dv-task-c);
+}
+.dv-task-card.is-shock .dv-task-shock { animation: dv-task-shock 720ms var(--dv-yui-out) 1; }
+@keyframes dv-task-shock {
+  0% { opacity: 0.9; transform: scale(0.985); }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+.dv-task-card[data-state="completed"] {
+  animation: dv-task-breathe 2.6s ease-in-out infinite;
+}
+@keyframes dv-task-breathe {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 35%, transparent); }
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 70%, transparent),
+        0 0 14px color-mix(in srgb, var(--dv-ok) 28%, transparent); }
+}
+
+.dv-task-body { position: relative; z-index: 3; display: flex; gap: 10px; min-width: 0; }
+.dv-task-orb {
+  flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%;
+  background: var(--dv-task-c);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dv-task-c) 22%, transparent);
+}
+.dv-task-main { flex: 1 1 auto; min-width: 0; }
+.dv-task-title {
+  font-weight: 650; font-size: 13.5px; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Text never takes the state colour (e.g. gouache --yellow #F5D491 on a
+   white card is ~1.3:1): status text uses --dv-fg, secondary text an 88%
+   fg mix — both >=4.5:1 over surface + worst-case 26% fill wash in every
+   skin, light and dark. State colour stays on orb/fill/frontier/shock
+   and as the status underline below. */
+.dv-task-step {
+  margin-top: 2px; font-size: 12px;
+  color: color-mix(in srgb, var(--dv-fg) 88%, var(--dv-surface));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dv-task-step b {
+  color: var(--dv-fg); font-weight: 650;
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--dv-task-c) 65%, transparent);
+}
+.dv-task-meta {
+  margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 12px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--dv-fg) 88%, var(--dv-surface));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+/* unfocused: no card-wide fill, status collapses to the left orb */
+.dv-task-card[data-focus="unfocused"] .dv-task-fill,
+.dv-task-card[data-focus="unfocused"] .dv-task-frontier { display: none; }
+.dv-task-card[data-focus="unfocused"] .dv-task-orb {
+  width: 16px; height: 16px; margin-top: 2px;
+  background: conic-gradient(var(--dv-task-c) calc(var(--dv-task-p) * 1turn),
+    color-mix(in srgb, var(--dv-task-c) 18%, transparent) 0);
+  box-shadow: none;
+}
+.dv-task-card[data-focus="unfocused"] { padding-top: 10px; padding-bottom: 10px; }
+
+@media (max-width: 480px) {
+  .dv-task-card { padding: 10px 11px 10px 12px; }
+  .dv-task-meta { gap: 3px 9px; font-size: 10.5px; }
+}
+
+/* reduced motion: static full state — no drift, noise, shock or breathing */
+[data-motion="off"] .dv-task-card,
+[data-motion="off"] .dv-task-fill,
+[data-motion="off"] .dv-task-frontier,
+[data-motion="off"] .dv-task-shock {
+  animation: none !important;
+  transition: none !important;
+}
+[data-motion="off"] .dv-task-frontier,
+[data-motion="off"] .dv-task-shock { display: none !important; }
+[data-motion="off"] .dv-task-card[data-state="completed"] {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .dv-task-card,
+  html:not([data-motion="full"]) .dv-task-fill,
+  html:not([data-motion="full"]) .dv-task-frontier,
+  html:not([data-motion="full"]) .dv-task-shock {
+    animation: none !important;
+    transition: none !important;
+  }
+  html:not([data-motion="full"]) .dv-task-frontier,
+  html:not([data-motion="full"]) .dv-task-shock { display: none !important; }
+  html:not([data-motion="full"]) .dv-task-card[data-state="completed"] {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--dv-ok) 55%, transparent);
+  }
+}
+
+[data-motion="off"] .dv-gauge-value-arc,
+[data-motion="off"] .dv-peak-bar,
+[data-motion="off"] .dv-stack-seg {
+  transition: none !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   42. Text Size Preview (structure after @PostiauxCharles, original rebuild)
+   Real paragraph morphs continuously while the slider drags; the meta row
+   shows the consequence (estimated pages / lines) at the target size.
+   -------------------------------------------------------------------------- */
+
+.dv-textsize {
+  border: var(--dv-border-w) solid var(--dv-border);
+  background: var(--dv-surface);
+  border-radius: var(--dv-radius-card);
+  padding: 16px;
+  color: var(--dv-fg);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-textsize-preview {
+  margin: 0;
+  line-height: 1.55;
+  min-height: 7.8em;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.dv-textsize-preview.is-morphing { filter: blur(0.6px); }
+.dv-textsize-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dv-textsize-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.dv-textsize-a { color: var(--dv-fg-muted); line-height: 1; }
+.dv-textsize-a--sm { font-size: 13px; }
+.dv-textsize-a--lg { font-size: 22px; }
+.dv-textsize-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  accent-color: var(--dv-accent);
+  height: 28px;
+  cursor: pointer;
+}
+.dv-textsize-range:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-textsize-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   43. Particle Distribution Chart (structure after @UXzadriel, original
+   rebuild). Particle density is the distribution; bright edge is the
+   scenario curve. Brush to zoom, scenario tabs flow particles to the new
+   distribution. Reduced motion renders the final distribution statically.
+   -------------------------------------------------------------------------- */
+
+.dv-particle {
+  border: var(--dv-border-w) solid var(--dv-border);
+  background: var(--dv-surface);
+  border-radius: var(--dv-radius-card);
+  padding: 14px;
+  color: var(--dv-fg);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-particle-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.dv-particle-bar .dv-btn[aria-pressed="true"] {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink);
+}
+.dv-particle-reset { margin-left: auto; }
+.dv-particle-canvas {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border-radius: var(--dv-radius-md);
+  background: var(--dv-bg);
+  touch-action: none;
+  cursor: crosshair;
+}
+.dv-particle-canvas:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-particle-readout {
+  min-height: 1.4em;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dv-particle-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.dv-particle-stats b { color: var(--dv-fg); font-weight: 600; }
+.dv-particle-canvas.is-no-ctx { display: none; }
+.dv-particle-fallback {
+  border: var(--dv-border-w) dashed var(--dv-border);
+  border-radius: var(--dv-radius-md);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  padding: 18px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.dv-particle-fallback[hidden] { display: none; }
+.dv-particle-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .dv-textsize, .dv-particle { padding: 12px; }
+  .dv-particle-canvas { height: 200px; }
+}
+
+/* --------------------------------------------------------------------------
+   44. Feature Showcase Accordion + Stage (structure after @shlok776,
+   original rebuild). Left accordion drives a gradient stage on the right;
+   stage hues echo references/film-gradients.md palettes. Reduced motion:
+   scenes render complete and static, no typing/drawing, no auto-rotate.
+   -------------------------------------------------------------------------- */
+
+.dv-feature {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 1.5fr;
+  gap: 18px;
+  max-width: 100%;
+  box-sizing: border-box;
+  color: var(--dv-fg);
+}
+.dv-feature-list { display: flex; flex-direction: column; }
+.dv-feature-item { border-top: var(--dv-border-w) solid var(--dv-border); }
+.dv-feature-item:last-child { border-bottom: var(--dv-border-w) solid var(--dv-border); }
+.dv-feature-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 12px 2px;
+  background: none;
+  border: 0;
+  color: var(--dv-fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.dv-feature-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-feature-sign { color: var(--dv-fg-muted); font-weight: 400; }
+.dv-feature-panel {
+  padding: 0 2px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--dv-fg-muted);
+}
+.dv-feature-stage {
+  border-radius: 18px;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--dv-stage-a, #E08266) 42%, var(--dv-surface)),
+    color-mix(in srgb, var(--dv-stage-b, #6A587B) 42%, var(--dv-surface)));
+}
+.dv-feature-card {
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  border: var(--dv-border-w) solid var(--dv-border);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+  padding: 18px;
+  width: min(340px, 100%);
+  box-sizing: border-box;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.dv-feature-card.is-enter { animation: dv-feature-enter 480ms var(--dv-gm-ease) 1; }
+@keyframes dv-feature-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.dv-feature-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.dv-feature-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+  white-space: nowrap;
+}
+.dv-feature-line {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--dv-surface-hover);
+  margin-top: 10px;
+}
+.dv-feature-line--short { width: 62%; }
+.dv-feature-typing { min-height: 1.6em; }
+.dv-feature-caret {
+  display: inline-block;
+  width: 2px; height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.12em;
+  background: var(--dv-accent);
+  animation: dv-feature-blink 900ms steps(1) infinite;
+}
+@keyframes dv-feature-blink { 50% { opacity: 0; } }
+.dv-feature-mark {
+  background: color-mix(in srgb, var(--dv-warn) 38%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.dv-feature-accept {
+  margin-top: 12px;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-accent);
+  color: var(--dv-cta-hover-fg);
+}
+.dv-feature-bubble {
+  max-width: 82%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  margin-top: 8px;
+  background: var(--dv-surface-hover);
+}
+.dv-feature-bubble--me {
+  margin-left: auto;
+  background: var(--dv-accent);
+  color: var(--dv-cta-hover-fg);
+}
+.dv-feature-sig { width: 100%; height: 56px; display: block; }
+.dv-feature-sig path {
+  fill: none;
+  stroke: var(--dv-fg);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 0;
+}
+.dv-feature-card.is-enter .dv-feature-sig path {
+  animation: dv-feature-draw 1400ms var(--dv-gm-ease) 1;
+}
+@keyframes dv-feature-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+.dv-feature-rings {
+  display: flex;
+  justify-content: space-around;
+  gap: 10px;
+  text-align: center;
+}
+.dv-feature-ring {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(closest-side, var(--dv-surface) 72%, transparent 73%),
+    conic-gradient(var(--dv-accent) calc(var(--dv-ring-p, 0) * 1%), var(--dv-surface-hover) 0);
+}
+.dv-feature-ring-label { font-size: 11.5px; color: var(--dv-fg-muted); margin-top: 6px; }
+@media (max-width: 640px) {
+  .dv-feature { grid-template-columns: 1fr; }
+  .dv-feature-stage { min-height: 240px; padding: 20px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-feature-card.is-enter,
+  .dv-feature-card.is-enter .dv-feature-sig path,
+  .dv-feature-caret { animation: none; }
+}
+[data-motion="off"] .dv-feature-card.is-enter,
+[data-motion="off"] .dv-feature-card.is-enter .dv-feature-sig path,
+[data-motion="off"] .dv-feature-caret { animation: none; }
+
+/* --------------------------------------------------------------------------
+   45. Swipe Confirm, three material metaphors (structure after
+   @RaotoleAditya, original rebuild): zipper / coin slot / eraser.
+   Drag past threshold to commit, release early to spring back.
+   Reduced motion: no crumbs, no flow, final state settles directly.
+   -------------------------------------------------------------------------- */
+
+.dv-swipe-host {
+  position: relative;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.dv-swipe {
+  position: relative;
+  height: 56px;
+  border-radius: var(--dv-radius-pill);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.dv-swipe:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+}
+.dv-swipe-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.dv-swipe-reveal {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dv-swipe-reveal .dv-swipe-label { width: 420px; max-width: none; }
+.dv-swipe-thumb {
+  position: absolute;
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+}
+.dv-swipe-thumb:active { cursor: grabbing; }
+.dv-swipe.is-returning .dv-swipe-thumb,
+.dv-swipe.is-returning .dv-swipe-reveal { transition: left 180ms cubic-bezier(.22,1,.36,1), width 180ms cubic-bezier(.22,1,.36,1), transform 180ms cubic-bezier(.22,1,.36,1); }
+.dv-swipe-reset {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font: inherit;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 6px;
+}
+.dv-swipe-reset:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-swipe-host--zipper .dv-swipe-reset,
+.dv-swipe-host--coin .dv-swipe-reset { color: #FFF7ED; }
+/* zipper */
+.dv-swipe--zipper {
+  background: color-mix(in srgb, var(--dv-danger) 80%, #000);
+  color: #FFF7ED;
+}
+.dv-swipe--zipper .dv-swipe-reveal {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0,0,0,0.06) 3px 4px),
+    color-mix(in srgb, var(--dv-ok) 70%, #000);
+  color: #F4F7E8;
+  letter-spacing: 0.14em;
+}
+.dv-swipe--zipper::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 6px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.85) 0 5px, transparent 5px 10px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.dv-swipe--zipper .dv-swipe-thumb {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #E8E8EC, #B4B4BE);
+  color: #26262E;
+  font-size: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+/* coin */
+.dv-swipe--coin {
+  background: color-mix(in srgb, var(--dv-accent) 55%, #101828);
+  color: #F2F5FF;
+}
+.dv-swipe--coin .dv-swipe-thumb {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFE9A8, #EBC25E 55%, #C9971C);
+  color: #3A2800;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 3px rgba(107,78,0,0.35), 0 2px 8px rgba(0,0,0,0.3);
+}
+.dv-swipe-slot {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 7px; height: 34px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.55);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.35);
+  pointer-events: none;
+}
+.dv-swipe--coin.is-done .dv-swipe-thumb { opacity: 0; }
+/* eraser */
+.dv-swipe--eraser {
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  border: var(--dv-border-w) solid var(--dv-border);
+}
+.dv-swipe--eraser .dv-swipe-thumb {
+  width: 48px; height: 30px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #F2A7BB, #E79DB2);
+  color: #4A1025;
+  font-size: 11px;
+  font-weight: 800;
+  transform: translateY(-50%) rotate(-4deg);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.18);
+}
+.dv-swipe-crumb {
+  position: absolute;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--dv-fg-muted);
+  opacity: 0;
+  pointer-events: none;
+}
+.dv-swipe-live {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   46. Day/Night Scene Toggle (structure after @Palakonweb portfolio,
+   original procedural SVG scene). Theme switch changes the scene, not
+   just the palette: same composition, day and night versions cross-
+   dissolve. Independent of the site theme/motion switches; reduced
+   motion (system or [data-motion="off"]) swaps instantly.
+   -------------------------------------------------------------------------- */
+
+.dv-daynight { max-width: 100%; box-sizing: border-box; color: var(--dv-fg); }
+.dv-daynight-stage {
+  border-radius: 18px;
+  overflow: hidden;
+  border: var(--dv-border-w) solid var(--dv-border);
+  line-height: 0;
+}
+.dv-daynight-stage svg { width: 100%; height: auto; display: block; }
+.dv-daynight .dn-sky-night,
+.dv-daynight .dn-stars,
+.dv-daynight .dn-moon,
+.dv-daynight .dn-lights { opacity: 0; transition: opacity 900ms ease; }
+.dv-daynight .dn-sun { opacity: 1; transition: opacity 900ms ease, transform 900ms ease; }
+.dv-daynight .dn-mtn-far { fill: #9DB8C4; transition: fill 900ms ease; }
+.dv-daynight .dn-mtn-near { fill: #5E7E6B; transition: fill 900ms ease; }
+.dv-daynight .dn-water { fill: #7FB3C8; transition: fill 900ms ease; }
+.dv-daynight .dn-boat { fill: #FFFDF4; transition: fill 900ms ease; }
+.dv-daynight[data-scene="night"] .dn-sky-night,
+.dv-daynight[data-scene="night"] .dn-stars,
+.dv-daynight[data-scene="night"] .dn-moon,
+.dv-daynight[data-scene="night"] .dn-lights { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: translateY(26px); }
+.dv-daynight[data-scene="night"] .dn-mtn-far { fill: #33415E; }
+.dv-daynight[data-scene="night"] .dn-mtn-near { fill: #1E2A38; }
+.dv-daynight[data-scene="night"] .dn-water { fill: #16283E; }
+.dv-daynight[data-scene="night"] .dn-boat { fill: #E8E4D2; }
+.dv-daynight-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--dv-fg-muted);
+}
+.dv-daynight-toggle[aria-pressed="true"] {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-daynight .dn-sky-night, .dv-daynight .dn-stars, .dv-daynight .dn-moon,
+  .dv-daynight .dn-lights, .dv-daynight .dn-sun, .dv-daynight .dn-mtn-far,
+  .dv-daynight .dn-mtn-near, .dv-daynight .dn-water, .dv-daynight .dn-boat {
+    transition: none;
+  }
+  .dv-swipe.is-returning .dv-swipe-thumb,
+  .dv-swipe.is-returning .dv-swipe-reveal { transition: none; }
+}
+[data-motion="off"] .dv-daynight .dn-sky-night,
+[data-motion="off"] .dv-daynight .dn-stars,
+[data-motion="off"] .dv-daynight .dn-moon,
+[data-motion="off"] .dv-daynight .dn-lights,
+[data-motion="off"] .dv-daynight .dn-sun,
+[data-motion="off"] .dv-daynight .dn-mtn-far,
+[data-motion="off"] .dv-daynight .dn-mtn-near,
+[data-motion="off"] .dv-daynight .dn-water,
+[data-motion="off"] .dv-daynight .dn-boat { transition: none; }
+[data-motion="off"] .dv-swipe.is-returning .dv-swipe-thumb,
+[data-motion="off"] .dv-swipe.is-returning .dv-swipe-reveal { transition: none; }
+
+
+/* --------------------------------------------------------------------------
+   47. Pill Navigation (structure after @a1x45h via @noman_huge,
+   original rebuild, original SVG icons): the nav is the state
+   container — menu panel floats above and blurs into focus, the
+   chosen item collapses into the pill as a highlighted segment.
+   Reduced motion (system or [data-motion="off"]): direct show/hide.
+   -------------------------------------------------------------------------- */
+
+.dv-pillnav-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-top: 158px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-pillnav {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+  padding: 7px 9px;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-fg);
+  color: var(--dv-bg);
+  border: var(--dv-border-w) solid var(--dv-border);
+  box-shadow: var(--dv-shadow);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.dv-pillnav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px; height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+  transition: background 180ms ease;
+}
+.dv-pillnav-btn svg { width: 19px; height: 19px; }
+.dv-pillnav-btn:hover { background: color-mix(in srgb, var(--dv-bg) 16%, transparent); }
+.dv-pillnav-btn:focus-visible,
+.dv-pillnav-item:focus-visible,
+.dv-pillnav-seg-close:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-pillnav-dot {
+  position: absolute;
+  top: 8px; right: 9px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--dv-danger);
+}
+.dv-pillnav-btn.is-active {
+  background: color-mix(in srgb, var(--dv-bg) 24%, transparent);
+}
+.dv-pillnav-segment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 12px;
+  border-radius: var(--dv-radius-pill);
+  background: color-mix(in srgb, var(--dv-danger) 80%, #000);
+  color: #FFF7ED;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+  animation: dv-pillnav-in 320ms var(--dv-gm-spring);
+}
+.dv-pillnav-segment[hidden] { display: none; }
+.dv-pillnav-seg-icon { display: inline-flex; flex: none; }
+.dv-pillnav-seg-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dv-pillnav-seg-icon svg { width: 16px; height: 16px; }
+.dv-pillnav-seg-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.28);
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+}
+.dv-pillnav-seg-close svg { width: 12px; height: 12px; }
+@keyframes dv-pillnav-in {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+.dv-pillnav-panel {
+  position: absolute;
+  bottom: 64px;
+  right: 50%;
+  transform: translateX(88px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 188px;
+  max-width: calc(100% - 16px);
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--dv-fg);
+  color: var(--dv-bg);
+  border: var(--dv-border-w) solid var(--dv-border);
+  box-shadow: var(--dv-shadow);
+  box-sizing: border-box;
+  animation: dv-pillnav-panel-in 300ms var(--dv-gm-ease);
+}
+.dv-pillnav-panel[hidden] { display: none; }
+@keyframes dv-pillnav-panel-in {
+  from { opacity: 0; filter: blur(10px); transform: translateX(88px) translateY(10px) scale(0.94); }
+  to { opacity: 1; filter: blur(0); transform: translateX(88px) translateY(0) scale(1); }
+}
+.dv-pillnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+.dv-pillnav-item svg { width: 17px; height: 17px; flex: none; }
+.dv-pillnav-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dv-pillnav-item:hover,
+.dv-pillnav-item.is-active { background: color-mix(in srgb, var(--dv-bg) 15%, transparent); }
+@media (max-width: 480px) {
+  .dv-pillnav-panel { transform: translateX(50%); right: 50%; }
+  @keyframes dv-pillnav-panel-in {
+    from { opacity: 0; filter: blur(10px); transform: translateX(50%) translateY(10px) scale(0.94); }
+    to { opacity: 1; filter: blur(0); transform: translateX(50%) translateY(0) scale(1); }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   48. Liquid Filters (structure after @wtfdivyansh, original
+   rebuild): selected chips merge gooey-liquid into one blob with
+   the Filters pill. The SVG goo filter sits on a background shape
+   layer only, so chip text stays crisp; no filter support degrades
+   to plain rounded shapes. Reduced motion: settle in place.
+   -------------------------------------------------------------------------- */
+
+.dv-liquid { max-width: 100%; box-sizing: border-box; color: var(--dv-fg); }
+.dv-liquid-defs { position: absolute; width: 0; height: 0; }
+.dv-liquid-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 2px;
+}
+.dv-liquid-goo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.dv-liquid-shape {
+  position: absolute;
+  border-radius: var(--dv-radius-pill);
+  background: var(--dv-fg);
+  transition: left 420ms var(--dv-gm-spring), top 420ms var(--dv-gm-spring),
+    width 420ms var(--dv-gm-spring), height 420ms var(--dv-gm-spring);
+}
+.dv-liquid-head,
+.dv-liquid-chip {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: var(--dv-radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dv-liquid-head { color: var(--dv-bg); order: -2; }
+.dv-liquid-chip {
+  border: var(--dv-border-w) solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 460ms var(--dv-gm-spring), color 200ms ease,
+    background 200ms ease, border-color 200ms ease;
+}
+.dv-liquid-chip:hover { background: var(--dv-surface-hover); color: var(--dv-fg); }
+.dv-liquid-chip:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+.dv-liquid-chip.is-on {
+  order: -1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--dv-bg);
+}
+.dv-liquid-count {
+  margin: 10px 2px 0;
+  font-size: 13px;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-pillnav-segment, .dv-pillnav-panel { animation: none; }
+  .dv-pillnav-btn, .dv-pillnav-item { transition: none; }
+  .dv-liquid-shape, .dv-liquid-chip { transition: none; }
+}
+[data-motion="off"] .dv-pillnav-segment,
+[data-motion="off"] .dv-pillnav-panel { animation: none; }
+[data-motion="off"] .dv-pillnav-btn,
+[data-motion="off"] .dv-pillnav-item { transition: none; }
+[data-motion="off"] .dv-liquid-shape,
+[data-motion="off"] .dv-liquid-chip { transition: none; }
+
+/* ==========================================================================
+   42–48 feel refinement (2026-12-16): user reported the hands-on feel
+   did not match the source videos. These overrides restore each
+   control's signature material/motion: 42 bottom-sheet + word FLIP,
+   43 dark particle stage, 44 gradient crossfade stage, 45 skeuomorphic
+   materials, 46 layered day/night scene, 47 continuous pill morph,
+   48 persistent goo shapes on a dark stage. Reduced-motion rules at
+   the end keep every new animation suppressible.
+   ========================================================================== */
+
+/* 42 — sheet */
+.dv-textsize {
+  border-radius: 28px;
+  padding: 10px 20px 18px;
+  background: var(--dv-surface);
+  box-shadow: 0 24px 60px rgba(0,0,0,.14);
+  max-width: 430px;
+  margin-inline: auto;
+  position: relative;
+}
+.dv-textsize-grabber {
+  display: block; width: 42px; height: 5px; border-radius: 999px;
+  background: var(--dv-border); margin: 2px auto 12px;
+}
+.dv-textsize-head { text-align: center; margin-bottom: 14px; }
+.dv-textsize-head strong { display: block; font-size: 17px; letter-spacing: .01em; }
+.dv-textsize-head span { font-size: 12px; color: var(--dv-fg-muted); }
+.dv-textsize-window {
+  height: 208px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 76%, transparent 99%);
+  mask-image: linear-gradient(#000 76%, transparent 99%);
+}
+.dv-textsize-preview { min-height: 0; line-height: 1.5; text-align: justify; }
+.dv-ts-w { display: inline-block; will-change: transform; }
+.dv-textsize-preview.is-morphing { filter: blur(.4px); }
+.dv-textsize-range {
+  -webkit-appearance: none; appearance: none; height: 30px; background: transparent;
+}
+.dv-textsize-range::-webkit-slider-runnable-track {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--dv-fg-muted) 0 1.5px, transparent 1.5px 9.09%) center / 100% 9px no-repeat,
+    linear-gradient(var(--dv-border), var(--dv-border)) center / 100% 2px no-repeat;
+}
+.dv-textsize-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 27px; height: 27px; margin-top: -2.5px;
+  border-radius: 50%; background: #fff; border: 1px solid rgba(0,0,0,.14);
+  box-shadow: 0 2px 9px rgba(0,0,0,.24); cursor: grab;
+}
+.dv-textsize-range::-moz-range-track {
+  height: 2px; background: var(--dv-border);
+}
+.dv-textsize-range::-moz-range-thumb {
+  width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  border: 1px solid rgba(0,0,0,.14); box-shadow: 0 2px 9px rgba(0,0,0,.24); cursor: grab;
+}
+.dv-textsize-done {
+  display: block; width: 100%; margin-top: 14px; padding: 14px;
+  border: 0; border-radius: 999px; background: #111; color: #fff;
+  font: inherit; font-weight: 650; font-size: 15px; cursor: pointer;
+  transition: transform 160ms ease, background 200ms ease;
+}
+.dv-textsize-done:active { transform: scale(.985); }
+.dv-textsize-done.is-applied { background: #1E6B3A; }
+.dv-textsize-done:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+
+/* 43 — dark particle stage */
+.dv-particle {
+  background: #0A0E0B; color: #E8F5E4; border-color: rgba(180,220,190,.16);
+  border-radius: 20px; padding: 16px;
+}
+.dv-particle .dv-btn {
+  background: rgba(255,255,255,.06); color: #CDE8C8;
+  border-color: rgba(180,220,190,.22); border-radius: 999px;
+}
+.dv-particle .dv-btn[aria-pressed="true"] {
+  background: #D9F7B8; color: #12351C; border-color: transparent; font-weight: 700;
+}
+.dv-particle-canvas { height: 264px; cursor: crosshair; touch-action: pan-y; background: #0D120E; border-radius: 12px; }
+.dv-particle-stats, .dv-particle-readout { color: #9DB8A4; }
+.dv-particle-stats b { color: #E9FBD9; }
+
+/* 44 — stage crossfade + accordion weight */
+.dv-feature { grid-template-columns: minmax(170px,.82fr) 1.45fr; }
+.dv-feature-item { border-top-color: transparent; }
+.dv-feature-btn { color: var(--dv-fg-muted); font-weight: 550; padding: 13px 2px; }
+.dv-feature-btn.is-current { color: var(--dv-fg); font-weight: 750; }
+.dv-feature-stage { position: relative; overflow: hidden; min-height: 340px; border-radius: 22px; }
+.dv-feature-stage-bg { position: absolute; inset: 0; pointer-events: none; }
+.dv-feature-card {
+  position: relative; width: min(360px, 72%); border: 0; border-radius: 18px;
+  box-shadow: 0 26px 55px rgba(30,20,40,.24); padding: 20px;
+}
+.dv-feature-card.is-enter { animation: dv-feature-enter2 560ms cubic-bezier(.22,1,.36,1) 1; }
+@keyframes dv-feature-enter2 {
+  from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.dv-feature-mark {
+  background: linear-gradient(90deg, #FFE08A, #FFC46B);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 4px; padding: 0 3px; color: inherit;
+  /* Sweep left-to-right starting ~500ms after the scene lands. */
+  animation: dv-feature-sweep 450ms ease-out 500ms backwards;
+}
+@keyframes dv-feature-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .dv-feature-mark { animation: none; } }
+[data-motion="off"] .dv-feature-mark { animation: none; }
+.dv-feature-accept {
+  display: inline-block; margin-top: 12px; padding: 7px 14px; border-radius: 999px;
+  background: #14663C; color: #fff; font-weight: 650;
+  animation: dv-feature-pop 480ms cubic-bezier(.3,1.45,.5,1) 420ms backwards;
+}
+@keyframes dv-feature-pop { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+.dv-feature-bubble { border-radius: 16px; padding: 9px 13px; margin: 7px 0; max-width: 82%; background: var(--dv-surface-hover, #F0EBDD); }
+.dv-feature-bubble--me { margin-left: auto; background: #1C4ED8; color: #fff; }
+@media (max-width: 640px) { .dv-feature-card { width: min(340px, 92%); } }
+
+/* 45 — skeuomorphic materials; coin: small embossed antique-gold
+   coin inset in the track, rolls while dragging, thins and is
+   swallowed by the slot at the end (after @RaotoleAditya video). */
+.dv-swipe-host { margin-inline: auto; }
+.dv-swipe { height: 52px; box-shadow: 0 10px 24px rgba(20,16,8,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+.dv-swipe--zipper {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg, #F0562E, #D93A17 55%, #B92E10);
+  color: #FFF3E8;
+}
+.dv-swipe--zipper .dv-swipe-reveal {
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.10) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 3px, transparent 3px 6px),
+    linear-gradient(180deg, #6E7F4A, #55663A 55%, #43522C);
+  color: #F2F5DF;
+}
+.dv-swipe--zipper::after {
+  height: 9px; opacity: .9;
+  background: repeating-linear-gradient(90deg, #D8D8DE 0 4px, #8E8E98 4px 6px, transparent 6px 11px);
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.45));
+}
+.dv-swipe--zipper .dv-swipe-thumb {
+  width: 30px; height: 38px; border-radius: 8px 8px 13px 13px;
+  background: linear-gradient(155deg, #F2F2F6, #B9B9C4 60%, #8E8E9C);
+  box-shadow: 0 4px 10px rgba(0,0,0,.38), inset 0 1px 0 #fff;
+}
+.dv-swipe--coin {
+  background: linear-gradient(180deg, #2B3FA0, #1D2C7E 55%, #16225F);
+  color: #EDF1FF;
+}
+.dv-swipe--coin {
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.45), inset 0 -1px 0 rgba(255,255,255,.18), 0 10px 24px rgba(20,16,8,.18);
+}
+.dv-swipe--coin .dv-swipe-thumb {
+  /* Inset in the 52px track: 38px coin, 7px breathing room a side,
+     never proud of the track like a sticker. Transform is driven
+     per-frame by render() (roll + slot swallow), so no transition
+     lag while dragging. */
+  width: 38px; height: 38px;
+  background: none;
+  box-shadow: none;
+  transition: none;
+}
+.dv-coin {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,248,220,.95), rgba(255,248,220,0) 44%),
+    radial-gradient(circle at 50% 50%, #DCC078 0%, #C6A24E 58%, #A37F30 84%, #7E5F1E 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(94,66,12,.6),
+    inset 0 2px 3px rgba(255,255,255,.65),
+    inset 0 -5px 8px rgba(94,66,12,.6),
+    0 2px 5px rgba(0,0,0,.45);
+  will-change: transform;
+}
+.dv-coin::before {
+  /* reeded edge */
+  content: ""; position: absolute; inset: 1px; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(94,66,12,.55) 0deg 2deg, rgba(255,242,205,.4) 2deg 4deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 80%, #000 82%);
+  mask: radial-gradient(circle, transparent 0 80%, #000 82%);
+}
+.dv-coin::after {
+  /* embossed inner ring */
+  content: ""; position: absolute; inset: 6px; border-radius: 50%;
+  border: 1.5px solid rgba(94,66,12,.5);
+  box-shadow: inset 0 1px 1px rgba(255,246,214,.75), 0 1px 1px rgba(255,246,214,.45);
+}
+.dv-coin-mark {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 800; color: #7A5A14;
+  text-shadow: 0 1px 0 rgba(255,246,214,.85), 0 -1px 1px rgba(70,48,0,.65);
+}
+.dv-swipe.is-returning .dv-coin { transition: transform 180ms cubic-bezier(.22,1,.36,1); }
+.dv-swipe--coin.is-done .dv-swipe-label {
+  /* Paying... / paid: small gold, as in the video */
+  color: #EBCB7E; font-size: 13px; letter-spacing: .05em;
+}
+.dv-swipe-slot {
+  right: 20px; width: 7px; height: 36px; background: linear-gradient(90deg, #0B0E1C, #04060E);
+  box-shadow: inset 0 0 0 1.5px #C9A44C, inset 2px 0 3px rgba(0,0,0,.8), 0 0 0 1px rgba(0,0,0,.35);
+}
+.dv-swipe--eraser {
+  background: linear-gradient(180deg, #FFFFFF, #F1EEE6);
+  color: #33302A; border-color: rgba(0,0,0,.08);
+}
+.dv-swipe--eraser .dv-swipe-thumb {
+  width: 52px; height: 32px; border-radius: 6px;
+  background: linear-gradient(165deg, #F6B8C9, #EE93AC 60%, #DE7B98);
+  box-shadow: 0 5px 10px rgba(120,40,60,.32), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.dv-swipe-crumb { width: 3.5px; height: 3.5px; background: #C9A0AC; }
+
+/* 46 — layered scene */
+.dv-daynight {
+  border-radius: 22px; padding: 14px; background: #FAF7F0;
+  transition: background 640ms ease;
+}
+.dv-daynight[data-scene="night"] { background: #0A0A0B; }
+.dv-daynight-stage {
+  position: relative; border: 0; border-radius: 16px; overflow: hidden;
+  aspect-ratio: 8 / 3; line-height: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 3.5%, #000 96.5%, transparent);
+}
+.dv-daynight-stage svg { width: 100%; height: 100%; display: block; }
+.dv-daynight .dn-sky-night { opacity: 0; transition: opacity 560ms ease; }
+.dv-daynight .dn-stars { opacity: 0; transition: opacity 420ms ease 300ms; }
+.dv-daynight .dn-clouds { fill: rgba(255,255,255,.88); filter: blur(5px); transition: fill 560ms ease 80ms, opacity 560ms ease 80ms; }
+.dv-daynight .dn-sun { opacity: 1; transform: none; transition: opacity 520ms ease, transform 640ms cubic-bezier(.22,1,.36,1); }
+.dv-daynight .dn-moon { opacity: 0; transform: translateY(34px); transition: opacity 520ms ease 120ms, transform 680ms cubic-bezier(.22,1,.36,1) 60ms; }
+.dv-daynight .dn-hills { fill: #6E9A78; transition: fill 560ms ease 140ms; }
+.dv-daynight .dn-train-body { fill: #5F7A72; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-train-roof { fill: #47615A; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-track { fill: #4A4238; transition: fill 560ms ease 160ms; }
+.dv-daynight .dn-window { fill: #A9CCC4; transition: fill 380ms ease; }
+.dv-daynight .dn-field { fill: #5E8F52; transition: fill 560ms ease 180ms; }
+/* One group filter transition instead of 1100 per-flower fill
+   transitions: pink/red/white rotate to violet at night. */
+.dv-daynight .dn-flowers { transition: filter 560ms ease 200ms; }
+.dv-daynight[data-scene="night"] .dn-flowers {
+  filter: hue-rotate(-55deg) saturate(.75) brightness(.85);
+}
+.dv-daynight .dn-flower--0 { fill: #F2A7C3; }
+.dv-daynight .dn-flower--1 { fill: #E56B9F; }
+.dv-daynight .dn-flower--2 { fill: #FFF6EE; }
+.dv-daynight[data-scene="night"] .dn-sky-night { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-stars { opacity: 1; }
+.dv-daynight[data-scene="night"] .dn-clouds { fill: rgba(46,62,96,.75); }
+.dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: translateY(46px); }
+.dv-daynight[data-scene="night"] .dn-moon { opacity: 1; transform: none; }
+.dv-daynight[data-scene="night"] .dn-hills { fill: #22304A; }
+.dv-daynight[data-scene="night"] .dn-train-body { fill: #101820; }
+.dv-daynight[data-scene="night"] .dn-train-roof { fill: #0A0F16; }
+.dv-daynight[data-scene="night"] .dn-track { fill: #05070C; }
+.dv-daynight[data-scene="night"] .dn-window { fill: #FFC46B; }
+/* Glow once on the train group, not 24 per-window drop-shadows. */
+.dv-daynight .dn-train { transition: filter 560ms ease; }
+.dv-daynight[data-scene="night"] .dn-train {
+  filter: drop-shadow(0 0 6px rgba(255,196,107,.45));
+}
+.dv-daynight[data-scene="night"] .dn-field { fill: #2E3B4E; }
+
+
+
+.dv-daynight-toggle {
+  position: absolute; top: 12px; right: 12px; z-index: 2;
+  width: 54px; height: 32px; padding: 3px; border: 0; border-radius: 999px;
+  background: rgba(18,20,26,.72); cursor: pointer; line-height: 1;
+  backdrop-filter: blur(6px);
+}
+.dv-daynight-knob {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #FFF3D6; color: #8A5A00; font-size: 14px;
+  transition: transform 460ms cubic-bezier(.3,1.3,.45,1), background 300ms ease, color 300ms ease;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-knob {
+  transform: translateX(22px) rotate(360deg);
+  background: #232B3D; color: #F4F1DE;
+}
+.dv-daynight-toggle:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+.dv-daynight-caption {
+  position: absolute; left: 14px; bottom: 10px; z-index: 2;
+  font-size: 12px; line-height: 1.4; color: #243028;
+  background: rgba(250,247,240,.78); padding: 3px 9px; border-radius: 999px;
+  transition: background 500ms ease, color 500ms ease;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-caption {
+  background: rgba(10,12,18,.66); color: #E8E4D2;
+}
+@media (max-width: 560px) { .dv-daynight-stage { aspect-ratio: 4 / 3; } }
+
+/* 47 — continuous morph pill */
+.dv-pillnav-wrap { padding-top: 150px; }
+.dv-pillnav {
+  position: relative;
+  background: #141414; color: #fff; border-color: rgba(255,255,255,.1);
+  padding: 5px; gap: 2px; box-shadow: 0 16px 38px rgba(0,0,0,.3);
+}
+.dv-pillnav-btn { width: 36px; height: 36px; }
+.dv-pillnav-btn svg { width: 18px; height: 18px; }
+.dv-pillnav-btn:hover, .dv-pillnav-btn.is-active { background: rgba(255,255,255,.14); }
+.dv-pillnav-burger { position: relative; width: 17px; height: 13px; display: block; }
+.dv-pillnav-burger i {
+  position: absolute; left: 0; width: 100%; height: 2px; border-radius: 2px;
+  background: currentColor; transition: transform 260ms ease, opacity 200ms ease, top 260ms ease;
+}
+.dv-pillnav-burger i:nth-child(1) { top: 0; }
+.dv-pillnav-burger i:nth-child(2) { top: 5.5px; }
+.dv-pillnav-burger i:nth-child(3) { top: 11px; }
+.dv-pillnav-menu.is-open { background: #333; }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(1) { top: 5.5px; transform: rotate(45deg); }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(2) { opacity: 0; }
+.dv-pillnav-menu.is-open .dv-pillnav-burger i:nth-child(3) { top: 5.5px; transform: rotate(-45deg); }
+.dv-pillnav-panel {
+  bottom: calc(100% + 10px); right: 0; transform: none;
+  transform-origin: calc(100% - 24px) 100%;
+  width: 196px; min-width: 0; max-width: calc(100vw - 24px);
+  padding: 6px; border-radius: 20px;
+  background: #141414; color: #fff; border-color: rgba(255,255,255,.1);
+  animation: none;
+}
+.dv-pillnav-item { height: 40px; padding: 0 12px; border-radius: 13px; }
+.dv-pillnav-item:hover, .dv-pillnav-item.is-active { background: rgba(255,255,255,.13); }
+.dv-pillnav-segment {
+  background: #2E2E2E; color: #fff; height: 36px; padding: 0 5px 0 11px;
+  gap: 4px; animation: none; transition: background 180ms ease;
+}
+.dv-pillnav-segment:hover, .dv-pillnav-segment:active { background: #D92323; }
+.dv-pillnav-seg-label {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.dv-pillnav-seg-close { background: transparent; width: 26px; height: 26px; }
+.dv-pillnav-morph {
+  position: fixed; z-index: 999; pointer-events: none;
+  background: #141414; border-radius: 20px;
+  box-shadow: 0 16px 38px rgba(0,0,0,.3);
+}
+@media (max-width: 480px) {
+  .dv-pillnav-panel { transform: none; right: 0; }
+}
+
+/* 48 — dark liquid stage */
+.dv-liquid {
+  background: #141414; border-radius: 20px; padding: 18px; color: #EDEDE8;
+}
+.dv-liquid-row {
+  flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 4px 2px 8px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+.dv-liquid-row::-webkit-scrollbar { display: none; }
+.dv-liquid-goo { inset: 0 auto 0 0; width: 1200px; }
+.dv-liquid-shape {
+  background: #fff;
+  transition: left 540ms cubic-bezier(.22,1,.36,1), top 540ms cubic-bezier(.22,1,.36,1),
+    width 540ms cubic-bezier(.22,1,.36,1), height 540ms cubic-bezier(.22,1,.36,1),
+    opacity 300ms ease;
+}
+.dv-liquid-shape.is-leaving { opacity: 0; }
+.dv-liquid-head, .dv-liquid-chip { height: 32px; padding: 0 13px; font-size: 13px; gap: 6px; flex: none; }
+.dv-liquid-head { color: #111; }
+.dv-liquid-chip {
+  background: #2A2A2A; color: #D8D8D8; border-color: transparent;
+  transition: transform 540ms cubic-bezier(.22,1,.36,1), color 240ms ease, background 200ms ease;
+}
+.dv-liquid-chip:hover { background: #383838; color: #fff; }
+.dv-liquid-chip.is-on { background: transparent; color: #111; }
+.dv-liquid-icon {
+  width: 14px; height: 14px; flex: none; fill: none;
+  stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.dv-liquid-count { color: #B9B9B2; margin-top: 8px; }
+
+/* reduced motion: every refinement above settles instantly */
+@media (prefers-reduced-motion: reduce) {
+  .dv-ts-w, .dv-textsize-done, .dv-feature-stage-bg, .dv-feature-card.is-enter,
+  .dv-feature-mark, .dv-feature-accept, .dv-daynight, .dv-daynight .dn-sky-night,
+  .dv-daynight .dn-stars, .dv-daynight .dn-clouds, .dv-daynight .dn-sun,
+  .dv-daynight .dn-moon, .dv-daynight .dn-hills, .dv-daynight .dn-train-body,
+  .dv-daynight .dn-train-roof, .dv-daynight .dn-track, .dv-daynight .dn-window,
+  .dv-daynight .dn-field, .dv-daynight .dn-flower, .dv-daynight-knob,
+  .dv-daynight-caption, .dv-pillnav-burger i, .dv-pillnav-segment,
+  .dv-liquid-shape, .dv-liquid-chip, .dv-swipe--coin .dv-swipe-thumb {
+    transition: none !important; animation: none !important;
+  }
+}
+[data-motion="off"] .dv-ts-w,
+[data-motion="off"] .dv-textsize-done,
+[data-motion="off"] .dv-feature-stage-bg,
+[data-motion="off"] .dv-feature-card.is-enter,
+[data-motion="off"] .dv-feature-mark,
+[data-motion="off"] .dv-feature-accept,
+[data-motion="off"] .dv-daynight,
+[data-motion="off"] .dv-daynight .dn-sky-night,
+[data-motion="off"] .dv-daynight .dn-stars,
+[data-motion="off"] .dv-daynight .dn-clouds,
+[data-motion="off"] .dv-daynight .dn-sun,
+[data-motion="off"] .dv-daynight .dn-moon,
+[data-motion="off"] .dv-daynight .dn-hills,
+[data-motion="off"] .dv-daynight .dn-train-body,
+[data-motion="off"] .dv-daynight .dn-train-roof,
+[data-motion="off"] .dv-daynight .dn-track,
+[data-motion="off"] .dv-daynight .dn-window,
+[data-motion="off"] .dv-daynight .dn-field,
+[data-motion="off"] .dv-daynight .dn-flower,
+[data-motion="off"] .dv-daynight-knob,
+[data-motion="off"] .dv-daynight-caption,
+[data-motion="off"] .dv-pillnav-burger i,
+[data-motion="off"] .dv-pillnav-segment,
+[data-motion="off"] .dv-liquid-shape,
+[data-motion="off"] .dv-liquid-chip,
+[data-motion="off"] .dv-swipe--coin .dv-swipe-thumb {
+  transition: none !important; animation: none !important;
+}
+.dv-liquid, .dv-particle, .dv-textsize, .dv-daynight { overflow: hidden; }
+
+@property --dv-ring-p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.dv-swipe-host { padding-bottom: 30px; }
+.dv-swipe-reset {
+  top: auto; bottom: 0; right: 2px; transform: none;
+  color: var(--dv-fg-muted); font-size: 12.5px; padding: 4px 6px;
+}
+.dv-swipe-host--zipper .dv-swipe-reset,
+.dv-swipe-host--coin .dv-swipe-reset { color: var(--dv-fg-muted); }
+.dv-swipe--zipper .dv-swipe-reveal .dv-swipe-label {
+  font-size: clamp(21px, 6vw, 30px); font-weight: 800; letter-spacing: .08em;
+}
+.dv-feature-ring { border-width: 0; }
+
+/* ==========================================================================
+   42–48 deep frame analysis (2026-12-17): user said the earlier pass
+   missed most details. Source videos re-measured at 4–20fps; these
+   overrides align geometry, timing and material with the frames.
+   ========================================================================== */
+
+/* 42 — sheet, three-side mask, detent slider with black fill */
+.dv-textsize { border: 0; border-radius: 28px; }
+.dv-textsize-grabber { width: 28px; background: #D8D8DC; }
+.dv-textsize-window {
+  height: 232px; padding-inline: 4px;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(#000 84%, transparent 99%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(#000 84%, transparent 99%);
+  mask-composite: intersect;
+}
+.dv-textsize-preview { line-height: 1.45; text-align: left; }
+.dv-textsize-preview.is-morphing { filter: none; }
+.dv-ts-w { display: inline; will-change: auto; }
+.dv-textsize-meta { font-size: 13px; margin-top: 14px; }
+.dv-textsize-meta-lab { color: var(--dv-fg-muted); }
+.dv-textsize-meta-val { color: var(--dv-fg); font-weight: 650; }
+.dv-textsize-a { color: var(--dv-fg); }
+.dv-textsize-a--sm { font-size: 13px; }
+.dv-textsize-a--lg { font-size: 20px; }
+.dv-textsize-range { cursor: grab; }
+.dv-textsize-range:active { cursor: grabbing; }
+.dv-textsize-range::-webkit-slider-runnable-track {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, #B9B9C0 0 1.5px, transparent 1.5px 16.666%) center / 100% 7px no-repeat,
+    linear-gradient(90deg, #111 var(--ts-fill, 16.6%), #D8D8DC var(--ts-fill, 16.6%)) center / 100% 2px no-repeat;
+}
+.dv-textsize-range::-moz-range-track { height: 2px; background: #D8D8DC; }
+.dv-textsize-range::-moz-range-progress { height: 2px; background: #111; }
+
+/* 43 — near-black card, inner chart panel, stat cards, probe */
+.dv-particle { background: #202020; border: 1px solid #333; border-radius: 21px; color: #F2F2EE; }
+.dv-particle-title { font-weight: 650; font-size: 15px; margin-right: auto; }
+.dv-particle .dv-btn { background: transparent; color: #9A9A94; border-color: #3A3A3A; }
+.dv-particle .dv-btn[aria-pressed="true"] { background: #333; color: #fff; border-color: #333; font-weight: 600; }
+.dv-particle-canvas { background: #1A1A1A; border-radius: 16px; cursor: default; height: 250px; }
+.dv-particle-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 10px; }
+.dv-particle-stat {
+  display: flex; flex-direction: column; gap: 2px;
+  background: #262626; border-radius: 14px; padding: 9px 11px;
+}
+.dv-particle-stat-lab { font-size: 11px; color: #9A9A94; }
+.dv-particle-stats b { color: #fff; font-size: 16px; font-weight: 650; }
+@media (max-width: 560px) { .dv-particle-stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* 44 — pale corner-glow stage, fixed card, soft entrances */
+.dv-feature-stage { min-height: 360px; border-radius: 32px; background: #ECEBF0; }
+.dv-feature-card {
+  width: min(440px, 78%); min-height: 300px; border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(20,16,40,.08); padding: 28px;
+}
+.dv-feature-card.is-enter { animation: dv-feature-enter3 260ms cubic-bezier(.22,1,.36,1) 1; }
+@keyframes dv-feature-enter3 {
+  from { opacity: 0; transform: translateY(6px) scale(.98); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.dv-feature-sign { display: inline-block; transition: transform 250ms ease; }
+.dv-feature-btn.is-current .dv-feature-sign { transform: rotate(45deg); }
+.dv-feature-btn { font-weight: 500; }
+.dv-feature-btn.is-current { font-weight: 650; }
+.dv-feature-mark {
+  background: linear-gradient(90deg, #FBE3B9, #FBE3B9) left / 0% 100% no-repeat;
+  animation: dv-feature-sweep2 200ms ease-out 500ms 1 forwards;
+}
+@keyframes dv-feature-sweep2 { to { background-size: 100% 100%; } }
+.dv-feature-accept-panel {
+  margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+  background: var(--dv-surface-hover, #F1F1F4);
+  display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  animation: dv-feature-panel-in 200ms ease-out 1000ms backwards;
+}
+@keyframes dv-feature-panel-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(6px); }
+}
+.dv-feature-accept { animation: none; margin-top: 7px; background: #1673E6; }
+.dv-feature-bubble { background: #F1F1F4; color: #1C1C22; }
+.dv-feature-bubble--me { background: #1673E6; color: #fff; }
+.dv-feature-bubble--done {
+  max-width: 100%; background: #E7F6EC; color: #14663C; font-weight: 600;
+}
+.dv-feature-defline { margin-top: 12px; font-size: 13px; color: var(--dv-fg-muted); filter: blur(4px); }
+.dv-feature-signer { margin-top: 14px; position: relative; }
+.dv-feature-signer-who { font-weight: 650; margin-right: 8px; }
+.dv-feature-signer-sub { color: var(--dv-fg-muted); font-size: 12.5px; }
+.dv-feature-signer-sub.is-signed { color: #14663C; font-weight: 600; }
+.dv-feature-sign-tag {
+  position: absolute; right: 0; top: 0; font-size: 11px; font-weight: 650;
+  background: #F5D98B; color: #5A4300; padding: 2px 8px; border-radius: 6px;
+  transition: opacity 150ms ease;
+}
+.dv-feature-sig { height: 48px; }
+.dv-feature-sig path { stroke: #1E2A5A; animation: none; }
+.dv-feature-card.is-enter .dv-feature-sig path { animation: none; }
+.dv-feature-ring { width: 76px; height: 76px; font-size: 20px; }
+@media (max-width: 640px) { .dv-feature-card { width: min(440px, 94%); min-height: 260px; } }
+
+/* 45 — 5.24:1 pill, label centre 43.5%, fast spring-back, materials */
+.dv-swipe { height: 68px; font-size: 15px; }
+.dv-swipe-label {
+  inset: auto; left: 43.5%; top: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content; max-width: 92%;
+}
+.dv-swipe-reveal .dv-swipe-label { width: max-content; }
+.dv-swipe-reveal {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+}
+.dv-swipe--zipper { background: linear-gradient(180deg, #E4572A, #D84C1E 55%, #BE3E14); }
+.dv-swipe--zipper .dv-swipe-reveal { color: #E8EAD8; }
+.dv-swipe--zipper .dv-swipe-reveal .dv-swipe-label {
+  font-size: 21px; letter-spacing: .12em; font-weight: 800;
+}
+.dv-swipe--zipper::after { height: 7px; }
+.dv-swipe--zipper .dv-swipe-thumb { width: 36px; height: 44px; }
+.dv-swipe--coin .dv-swipe-thumb { width: 50px; height: 50px; }
+.dv-swipe-slot { right: 26px; width: 8px; height: 42px; }
+.dv-swipe--eraser .dv-swipe-thumb {
+  width: 48px; height: 30px; transform: translateY(-50%);
+  background: linear-gradient(165deg, #E58A97, #D5747E 60%, #BE5A68);
+  color: #5A1E2A;
+}
+.dv-swipe.is-returning .dv-swipe-thumb,
+.dv-swipe.is-returning .dv-swipe-reveal,
+.dv-swipe.is-returning .dv-coin {
+  transition: all 180ms cubic-bezier(.22,1,.36,1);
+}
+.dv-swipe-label.is-rising { animation: dv-swipe-rise 260ms ease-out 1; }
+@keyframes dv-swipe-rise {
+  from { opacity: 0; transform: translate(-50%, -18%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+.dv-swipe-label.is-revealing {
+  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent 75%);
+  mask-image: linear-gradient(90deg, #000 55%, transparent 75%);
+  -webkit-mask-size: 220% 100%; mask-size: 220% 100%;
+  animation: dv-swipe-reveal-text 280ms ease-out 1 forwards;
+}
+@keyframes dv-swipe-reveal-text {
+  from { -webkit-mask-position: 115% 0; mask-position: 115% 0; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* 46 — one whole-scene crossfade; chrome flips first; nav pill switch */
+.dv-daynight { background: #FCFAF8; transition: background 180ms ease-out; }
+.dv-daynight[data-scene="night"] { background: #0B0A0D; }
+.dv-daynight-stage {
+  aspect-ratio: 2.9 / 1; border-radius: 30px 38px 34px 26px;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent),
+    linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
+  mask-composite: intersect;
+}
+.dv-daynight .dn-sky-night, .dv-daynight .dn-stars, .dv-daynight .dn-moon,
+.dv-daynight .dn-clouds, .dv-daynight .dn-sun, .dv-daynight .dn-hills,
+.dv-daynight .dn-train-body, .dv-daynight .dn-train-roof, .dv-daynight .dn-track,
+.dv-daynight .dn-window, .dv-daynight .dn-field {
+  transition: opacity 600ms ease-in-out 120ms, fill 600ms ease-in-out 120ms;
+}
+/* Flowers: one group filter crossfade, no per-flower transitions. */
+.dv-daynight .dn-flowers { transition: filter 600ms ease-in-out 120ms; }
+.dv-daynight .dn-sun { transform: none; }
+.dv-daynight[data-scene="night"] .dn-sun { opacity: 0; transform: none; }
+.dv-daynight .dn-moon { transform: none; }
+.dv-daynight[data-scene="night"] .dn-moon { transform: none; }
+.dv-daynight[data-scene="night"] .dn-window--dark { fill: #2A3448; filter: none; }
+.dv-daynight-nav {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 3; display: flex; align-items: center; gap: 4px;
+  padding: 5px 8px; border-radius: 999px;
+  background: rgba(255,255,255,.92); color: #22242A;
+  box-shadow: 0 8px 24px rgba(20,20,40,.16);
+  transition: background 180ms ease-out, color 180ms ease-out;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-nav {
+  background: rgba(16,16,20,.88); color: #F2F2EE;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 8px 24px rgba(0,0,0,.4);
+}
+.dv-daynight-nav-icon {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+.dv-daynight-nav-icon.is-home { background: rgba(0,0,0,.07); }
+.dv-daynight[data-scene="night"] .dv-daynight-nav-icon.is-home {
+  background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7);
+}
+.dv-daynight-nav-sep { width: 1px; height: 18px; background: currentColor; opacity: .25; margin-inline: 3px; }
+.dv-daynight-toggle {
+  position: relative; width: 26px; height: 26px; padding: 0;
+  background: transparent; border-radius: 50%;
+}
+.dv-daynight-toggle:hover { background: rgba(127,127,140,.18); }
+.dv-daynight-knob {
+  width: 26px; height: 26px; background: transparent; color: inherit;
+  font-size: 15px; transition: none;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-knob { transform: none; background: transparent; color: inherit; }
+.dv-daynight-tip {
+  position: absolute; top: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%) translateY(-2px);
+  font-size: 11px; font-weight: 600; line-height: 1;
+  padding: 5px 9px; border-radius: 999px; white-space: nowrap;
+  background: #ECECF0; color: #22242A; opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease, background 180ms ease, color 180ms ease;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-tip { background: #1C1C22; color: #F2F2EE; }
+.dv-daynight-toggle:hover .dv-daynight-tip,
+.dv-daynight-toggle:focus-visible .dv-daynight-tip {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+.dv-daynight-speaker {
+  position: absolute; top: 12px; right: 14px; z-index: 3;
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.75); color: #22242A; font-size: 14px;
+  transition: background 180ms ease-out, color 180ms ease-out;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-speaker {
+  background: rgba(16,16,20,.8); color: #F2F2EE;
+}
+@media (max-width: 560px) { .dv-daynight-stage { aspect-ratio: 2.2 / 1; } }
+
+/* 47 — panel offset right of pill, droplet geometry, red hover fade */
+.dv-pillnav-wrap { padding-top: 158px; }
+.dv-pillnav-panel {
+  bottom: calc(100% + 7px);
+  left: 90%; right: auto;
+  width: 100%; min-width: 188px;
+  transform-origin: 12% 100%;
+  background: #292929; border-radius: 18px; padding: 7px;
+}
+.dv-pillnav-item { height: 42px; border-radius: 12px; margin-inline: 2px; }
+.dv-pillnav-item:hover, .dv-pillnav-item.is-active { background: #3A3A3A; }
+.dv-pillnav-segment { background: #555; transition: background 250ms ease; }
+.dv-pillnav-segment:hover, .dv-pillnav-segment:active { background: #C60826; }
+.dv-pillnav-burger i { transition: transform 150ms ease, opacity 120ms ease, top 150ms ease; }
+@media (max-width: 640px) {
+  .dv-pillnav-panel { left: auto; right: 0; width: 196px; transform-origin: calc(100% - 24px) 100%; }
+}
+
+/* 48 — centred row, white gradient blob, icons only when selected */
+.dv-liquid { background: #0F0F0F; }
+.dv-liquid-row {
+  flex-wrap: nowrap; overflow: visible; justify-content: center;
+  gap: 7px; padding: 6px 0 10px;
+  -webkit-mask-image: none; mask-image: none;
+}
+.dv-liquid-goo { inset: 0; width: auto; }
+.dv-liquid-shape {
+  background: linear-gradient(180deg, #FFFFFF, #DDDCE3);
+  transition: left 500ms cubic-bezier(.3,1.25,.45,1), top 500ms cubic-bezier(.3,1.25,.45,1),
+    width 500ms cubic-bezier(.3,1.25,.45,1), height 500ms cubic-bezier(.3,1.25,.45,1),
+    transform 220ms ease, opacity 260ms ease;
+}
+.dv-liquid-shape.is-hover-neck { background: #2C2C2C; }
+.dv-liquid-head, .dv-liquid-chip { height: 40px; padding: 0 14px; font-size: 13px; }
+.dv-liquid-head { color: #111; gap: 6px; }
+.dv-liquid-head-icon { font-size: 14px; }
+.dv-liquid-chip { background: #2C2C2C; color: #C9C9C9; }
+.dv-liquid-chip:hover { background: #363636; color: #fff; transform: scale(1.04); }
+.dv-liquid-chip.is-on { color: #111; }
+.dv-liquid-chip.is-on:hover { transform: none; }
+.dv-liquid-icon { display: none; }
+.dv-liquid-chip.is-on .dv-liquid-icon { display: block; }
+.dv-liquid-count { text-align: center; color: #8E8E88; transition: filter 200ms ease; }
+@media (max-width: 640px) {
+  .dv-liquid { padding: 14px 8px; }
+  .dv-liquid-head, .dv-liquid-chip { height: 34px; padding: 0 8px; font-size: 11.5px; gap: 4px; }
+  .dv-liquid-row { gap: 4px; }
+}
+
+/* reduced motion for the deep-analysis layer */
+@media (prefers-reduced-motion: reduce) {
+  .dv-feature-card.is-enter, .dv-feature-mark, .dv-feature-accept-panel,
+  .dv-feature-sign, .dv-swipe-label.is-rising, .dv-swipe-label.is-revealing,
+  .dv-daynight, .dv-daynight-nav, .dv-daynight-tip, .dv-daynight-speaker,
+  .dv-pillnav-segment, .dv-liquid-shape, .dv-liquid-chip, .dv-liquid-count {
+    transition: none !important; animation: none !important;
+  }
+  .dv-feature-mark { background-size: 100% 100%; }
+  .dv-feature-accept-panel { opacity: 1; }
+}
+[data-motion="off"] .dv-feature-card.is-enter,
+[data-motion="off"] .dv-feature-mark,
+[data-motion="off"] .dv-feature-accept-panel,
+[data-motion="off"] .dv-feature-sign,
+[data-motion="off"] .dv-swipe-label.is-rising,
+[data-motion="off"] .dv-swipe-label.is-revealing,
+[data-motion="off"] .dv-daynight,
+[data-motion="off"] .dv-daynight-nav,
+[data-motion="off"] .dv-daynight-tip,
+[data-motion="off"] .dv-daynight-speaker,
+[data-motion="off"] .dv-pillnav-segment,
+[data-motion="off"] .dv-liquid-shape,
+[data-motion="off"] .dv-liquid-chip,
+[data-motion="off"] .dv-liquid-count {
+  transition: none !important; animation: none !important;
+}
+[data-motion="off"] .dv-feature-mark { background-size: 100% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-daynight .dn-flowers, .dv-daynight .dn-train { transition: none; }
+}
+[data-motion="off"] .dv-daynight .dn-flowers,
+[data-motion="off"] .dv-daynight .dn-train { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-feature-mark { animation: none; background-size: 100% 100%; }
+}
+[data-motion="off"] .dv-feature-mark { animation: none; background-size: 100% 100%; }
+
+/* ==========================================================================
+   46/48 overflow fix (2026-12-17): user screenshots showed both
+   controls spilling past their frame. 48's centred nowrap row was
+   wider than the black stage at desktop card width and got clipped
+   on both sides; its min-content also stretched the whole 42-48
+   grid column to 464px on phones. 46's feathered stage bled to the
+   frame edge with the nav pill / sun / speaker crowding the border,
+   and the fixed-size nav pill overflowed the stage at phone widths.
+   ========================================================================== */
+
+/* 48 — row stays inside the black stage: chips tighten with the
+   container (cqw) so the full row fits at desktop card width, and
+   the row scrolls horizontally (safe-centred) when it cannot fit,
+   instead of clipping the first/last chip outside the frame. */
+.dv-liquid {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  overflow: hidden; container-type: inline-size;
+  padding-inline: clamp(8px, 3cqw, 18px);
+}
+.dv-liquid-row {
+  max-width: 100%; box-sizing: border-box;
+  overflow-x: auto; overflow-y: hidden;
+  justify-content: safe center;
+  gap: clamp(3px, 1.1cqw, 6px);
+  padding: 6px 8px 10px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.dv-liquid-row::-webkit-scrollbar { display: none; }
+.dv-liquid-head, .dv-liquid-chip {
+  padding-inline: clamp(7px, 1.6cqw, 12px);
+  font-size: clamp(11px, 2.7cqw, 13px);
+}
+
+/* 46 — stage inset inside its frame, feather kept inside the
+   border, chrome scaled down with the container so the nav pill,
+   sun/moon and speaker stay fully visible at phone widths. */
+.dv-daynight {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  container-type: inline-size;
+}
+.dv-daynight-stage {
+  width: calc(100% - 4px); max-width: 100%;
+  margin-inline: auto; box-sizing: border-box;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent),
+    linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent);
+  mask-image:
+    linear-gradient(90deg, transparent, #000 1.5%, #000 98.5%, transparent),
+    linear-gradient(180deg, transparent, #000 3%, #000 97%, transparent);
+}
+.dv-daynight-nav { max-width: calc(100% - 88px); box-sizing: border-box; }
+.dv-daynight-caption { max-width: calc(100% - 20px); box-sizing: border-box; }
+@container (max-width: 360px) {
+  .dv-daynight { padding: 10px; }
+  .dv-daynight-nav {
+    left: 8px; transform: none; gap: 2px; padding: 4px 6px;
+    max-width: calc(100% - 52px);
+  }
+  .dv-daynight-nav-icon, .dv-daynight-toggle, .dv-daynight-knob {
+    width: 22px; height: 22px; font-size: 12px;
+  }
+  .dv-daynight-speaker { top: 8px; right: 8px; width: 26px; height: 26px; }
+  .dv-daynight-caption { display: none; }
+}
+
+/* 42/44 narrow-width spill found in the same sweep: the text-size
+   sheet's min-content and the feature card/chip pushed past the
+   stage at 320-390px once the grid column stopped masking it. */
+.dv-textsize { width: 100%; max-width: min(430px, 100%); box-sizing: border-box; }
+.dv-feature { min-width: 0; }
+.dv-feature-stage { max-width: 100%; box-sizing: border-box; }
+.dv-feature-card { max-width: 100%; box-sizing: border-box; }
+.dv-feature-chip { max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+/* 44's deep-layer two-column grid (minmax(170px,.82fr) 1.45fr)
+   overrode the earlier single-column phone rule by source order,
+   squeezing the stage past the frame at 320px. */
+@media (max-width: 640px) {
+  .dv-feature { grid-template-columns: minmax(0, 1fr); }
+  .dv-feature-list, .dv-feature-stage { min-width: 0; }
+}
+
+/* ==========================================================================
+   46/48 visual redo (2026-12-17): user screenshots still felt wrong.
+   46: scene was a wide flat strip with the nav pill dark inside the
+   night sky, moon overlapping it, and a caption bar pressed onto the
+   flower field. Source layout is a page: floating dock ABOVE the
+   hero, hero ~2.35:1 with sky/train/field layers, nothing overlaid.
+   48: chips were 40px (source ~28px at this scale) so the row
+   crowded/clipped, and .is-on:hover repainted a selected chip dark
+   on top of the white blob. Chips shrink to source proportions and
+   selected state can never repaint.
+   ========================================================================== */
+
+/* 46 — page layout: dock above hero, caption below */
+.dv-daynight { padding: 18px 18px 14px; border-radius: 22px; }
+.dv-daynight-nav {
+  position: static; transform: none;
+  width: max-content; max-width: 100%;
+  margin: 0 auto; padding: 5px 7px; gap: 3px;
+  background: rgba(255,255,255,.96); color: #22242A;
+  box-shadow: 0 6px 20px rgba(20,20,40,.14), inset 0 0 0 1px rgba(20,20,40,.06);
+}
+.dv-daynight[data-scene="night"] .dv-daynight-nav {
+  background: #17181D; color: #F2F2EE;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 6px 20px rgba(0,0,0,.45);
+}
+.dv-daynight-stage {
+  aspect-ratio: 800 / 340; width: 100%; margin: 14px auto 0;
+  border-radius: 18px;
+  -webkit-mask-image: none; mask-image: none;
+}
+.dv-daynight-speaker {
+  top: 10px; right: 10px; width: 28px; height: 28px; font-size: 13px;
+  background: rgba(255,255,255,.82); color: #22242A;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-speaker {
+  background: rgba(10,12,18,.72); color: #F2F2EE;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+}
+.dv-daynight-caption {
+  position: static; display: block; max-width: none;
+  margin: 10px 2px 0; padding: 0; background: none;
+  font-size: 12px; line-height: 1.5; text-align: center;
+  color: #5A5E66;
+}
+.dv-daynight[data-scene="night"] .dv-daynight-caption {
+  background: none; color: #A8ABB5;
+}
+@container (max-width: 360px) {
+  .dv-daynight { padding: 12px 12px 10px; }
+  .dv-daynight-nav { left: auto; margin-inline: auto; max-width: 100%; }
+  .dv-daynight-caption { display: block; font-size: 11.5px; }
+  .dv-daynight-stage { aspect-ratio: 800 / 380; }
+}
+
+/* 48 — source-proportioned chips, selected never repaints dark */
+.dv-liquid { padding: 26px 14px 20px; border-radius: 20px; }
+.dv-liquid-row {
+  gap: clamp(3px, 1cqw, 5px);
+  padding: 4px 2px 6px;
+}
+.dv-liquid-head, .dv-liquid-chip {
+  height: clamp(26px, 7cqw, 30px);
+  padding-inline: clamp(6px, 1.8cqw, 10px);
+  font-size: clamp(10.5px, 2.6cqw, 12px);
+  gap: 4px; font-weight: 600;
+}
+.dv-liquid-icon { width: 11px; height: 11px; }
+.dv-liquid-head-icon { font-size: 11px; }
+.dv-liquid-chip.is-on,
+.dv-liquid-chip.is-on:hover,
+.dv-liquid-chip.is-on:focus-visible {
+  background: transparent; border-color: transparent; color: #111;
+}
+.dv-liquid-chip:hover { transform: none; background: #363636; }
+.dv-liquid-chip:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #0F0F0F, 0 0 0 4px #7DD3FC;
+}
+.dv-liquid-chip.is-on:focus-visible {
+  box-shadow: inset 0 0 0 2px #111;
+}
+.dv-liquid-count { margin-top: 12px; font-size: 12px; color: #9A9A94; }
+/* Scroll hint only when the row actually cannot fit. */
+@container (max-width: 430px) {
+  .dv-liquid-row {
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+}
+/* 46/48 redo pass 2: knob centred in pill, row fits when full */
+.dv-daynight-toggle { display: inline-flex; align-items: center; justify-content: center; }
+.dv-daynight-knob { display: flex; align-items: center; justify-content: center; margin: 0; }
+.dv-daynight[data-scene="night"] .dn-clouds { fill: rgba(52,68,102,.5); }
+.dv-liquid-row { gap: clamp(2px, .8cqw, 4px); }
+.dv-liquid-head, .dv-liquid-chip {
+  padding-inline: clamp(5px, 1.5cqw, 8px);
+  font-size: clamp(10px, 2.4cqw, 11.5px);
+}
+.dv-liquid-icon { width: 10px; height: 10px; }
+.dv-daynight-toggle { border: 0; box-sizing: border-box; flex: none; }
+.dv-daynight-knob { width: 100%; height: 100%; }
+.dv-daynight-nav { align-items: center; }
+.dv-daynight-toggle { align-self: center; margin: 0; }
+.dv-daynight-tip { position: absolute; }
+.dv-daynight-toggle { top: auto; right: auto; }

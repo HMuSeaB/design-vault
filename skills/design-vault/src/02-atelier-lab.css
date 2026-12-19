@@ -1,0 +1,1989 @@
+/* ==========================================================================
+   22. Pigment Mixer (Compact Topbar Theme Swirl & Fly-Up Blender)
+   ========================================================================== */
+
+.dv-mixer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dv-mixer-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 9px 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  box-shadow: var(--dv-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.05));
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dv-mixer-trigger:hover {
+  border-color: var(--dv-accent-border, var(--dv-border));
+  background: var(--dv-surface-hover);
+}
+
+.dv-mixer-trigger:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.dv-mixer .dv-mixer-trigger:focus-visible,
+[data-theme="dark"] .dv-mixer .dv-mixer-trigger:focus-visible {
+  outline: none;
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-mixer-trigger.is-mixed {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-mixer-orb-wrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  transform-origin: center;
+}
+
+.dv-mixer-canvas {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: block;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.dv-mixer-label {
+  display: inline-flex;
+  align-items: center;
+  max-width: 112px;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+
+.dv-mixer-char {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: dv-mixer-char-pop 520ms cubic-bezier(0.22, 1.35, 0.36, 1) both;
+  animation-delay: var(--char-delay, 0ms);
+}
+
+.dv-mixer-char-x {
+  display: inline-block;
+  margin: 0 2px;
+  color: var(--dv-accent);
+  font-weight: 700;
+  will-change: transform, opacity;
+  animation: dv-mixer-x-spin 640ms cubic-bezier(0.22, 1.3, 0.36, 1) both;
+  animation-delay: var(--char-delay, 0ms);
+}
+
+@keyframes dv-mixer-char-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.72) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2.5px) scale(1.1) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes dv-mixer-x-spin {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-180deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.28) rotate(18deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.dv-mixer-row {
+  animation: dv-mixer-row-in 380ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+  animation-delay: var(--row-delay, 0ms);
+}
+
+@keyframes dv-mixer-row-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dv-mixer-blend-btn .dv-mixer-plus {
+  display: inline-block;
+  transition: transform 280ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-mixer-blend-btn:hover .dv-mixer-plus {
+  transform: rotate(90deg) scale(1.15);
+}
+
+.dv-mixer-trail {
+  position: fixed;
+  z-index: 9997;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-mixer-caret {
+  width: 10px;
+  height: 10px;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+}
+
+.dv-mixer-trigger[aria-expanded="true"] .dv-mixer-caret {
+  transform: rotate(180deg);
+  opacity: 0.9;
+}
+
+.dv-mixer-popover {
+  position: fixed;
+  z-index: 950;
+  width: 276px;
+  padding: 12px;
+  border-radius: var(--dv-radius-card, 16px);
+  background: var(--dv-surface);
+  border: var(--dv-border-w, 1px) solid var(--dv-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 48px rgba(0, 0, 0, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.08);
+  backdrop-filter: var(--dv-backdrop, blur(18px));
+  -webkit-backdrop-filter: var(--dv-backdrop, blur(18px));
+  color: var(--dv-fg);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  transform-origin: top right;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-mixer-popover.is-open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.dv-mixer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 7px;
+  border-bottom: 1px solid var(--dv-border);
+}
+
+.dv-mixer-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dv-fg-muted);
+  letter-spacing: 0.03em;
+}
+
+.dv-mixer-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dv-mixer-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 200ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-mixer-icon-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 240ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-mixer-icon-btn:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border, var(--dv-border));
+  background: var(--dv-surface-hover);
+}
+
+.dv-mixer-icon-btn:hover svg {
+  transform: rotate(-14deg) scale(1.08);
+}
+
+.dv-mixer-icon-btn:active {
+  transform: scale(0.9);
+}
+
+/* Pull-Cord Random Mix Switch hanging cleanly below popover */
+.dv-mixer-cord {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 18px 10px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.dv-mixer-cord:active {
+  cursor: grabbing;
+}
+
+.dv-mixer-cord-line {
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--dv-border) 0%, var(--dv-accent-border, var(--dv-border)) 100%);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.dv-mixer-cord-bead {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  margin-top: -1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dv-border);
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.72) 0%, var(--dv-accent) 55%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  will-change: transform;
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.dv-mixer-cord:hover .dv-mixer-cord-bead {
+  border-color: var(--dv-accent);
+  box-shadow: 0 6px 16px var(--dv-accent-subtle), 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-mixer-cord.is-armed .dv-mixer-cord-bead {
+  border-color: #fff;
+  box-shadow: 0 0 0 4px var(--dv-accent-border), 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.dv-mixer-cord-tip {
+  position: absolute;
+  top: 100%;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  color: var(--dv-fg-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 180ms ease;
+}
+
+.dv-mixer-cord:hover .dv-mixer-cord-tip,
+.dv-mixer-cord.is-armed .dv-mixer-cord-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dv-mixer-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.dv-mixer-mini-btn:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border, var(--dv-border));
+  background: var(--dv-surface-hover);
+}
+
+.dv-mixer-mini-btn:active {
+  transform: scale(0.94);
+}
+
+.dv-mixer-recipe {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: var(--dv-radius-sm, 11px);
+  background: var(--dv-accent-subtle);
+  border: 1px solid var(--dv-accent-border);
+  font-size: 11px;
+}
+
+.dv-mixer-recipe.is-visible {
+  display: flex;
+}
+
+.dv-mixer-recipe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dv-mixer-recipe-info {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dv-mixer-recipe-bar {
+  width: 28px;
+  height: 12px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.35), 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+
+.dv-mixer-recipe-name {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--dv-accent-ink, var(--dv-fg));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-mixer-recipe-hex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  color: var(--dv-fg-muted);
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  flex-shrink: 0;
+}
+
+.dv-mixer-recipe-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 5px;
+}
+
+.dv-mixer-recipe-btns .dv-mixer-mini-btn {
+  height: 25px;
+  border-radius: 8px;
+  background: var(--dv-surface);
+}
+
+.dv-mixer-mode {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--dv-bg);
+  border: 1px solid var(--dv-border);
+  gap: 2px;
+}
+
+.dv-mixer-mode-btn {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.dv-mixer-mode-btn.is-active {
+  background: var(--dv-accent);
+  color: #fff;
+}
+
+.dv-mixer-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 1px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(128, 128, 128, 0.28) transparent;
+}
+
+.dv-mixer-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.dv-mixer-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dv-mixer-list::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 128, 0.26);
+  border-radius: 999px;
+}
+
+.dv-mixer-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 128, 0.48);
+}
+
+.dv-mixer-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1),
+              background-color 140ms ease,
+              border-color 140ms ease,
+              box-shadow 160ms ease;
+}
+
+.dv-mixer-card:hover {
+  background: var(--dv-surface-hover);
+  border-color: var(--dv-accent-border, var(--dv-border));
+  transform: translateY(-1px);
+}
+
+.dv-mixer-card:active {
+  transform: scale(0.96);
+}
+
+.dv-mixer-card.is-active {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 2px 10px var(--dv-accent-subtle);
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card {
+  border-style: dashed;
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card:hover {
+  border-style: solid;
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-mixer-card-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dv-accent);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  pointer-events: none;
+}
+
+.dv-mixer-popover.is-mix-mode .dv-mixer-card:hover .dv-mixer-card-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dv-mixer-hint {
+  font-size: 10px;
+  color: var(--dv-fg-muted);
+  text-align: center;
+  opacity: 0.78;
+  padding-top: 2px;
+}
+
+.dv-mixer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: var(--dv-radius-sm, 9px);
+  border: 1px solid transparent;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.dv-mixer-row:hover {
+  background: var(--dv-surface-hover);
+}
+
+.dv-mixer-row.is-active {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+}
+
+.dv-mixer-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dv-mixer-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.dv-mixer-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dv-mixer-row-name {
+  font-weight: 500;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-mixer-row.is-active .dv-mixer-row-name {
+  font-weight: 600;
+  color: var(--dv-accent-ink, var(--dv-fg));
+}
+
+.dv-mixer-row-sub {
+  font-size: 10px;
+  color: var(--dv-fg-muted);
+  line-height: 1.2;
+  margin-top: 1px;
+}
+
+.dv-mixer-blend-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dv-mixer-blend-btn:hover {
+  background: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.dv-mixer-blend-btn:active {
+  transform: scale(0.92);
+}
+
+.dv-mixer-footer {
+  padding-top: 6px;
+  border-top: 1px solid var(--dv-border);
+}
+
+.dv-mixer-presets-wrap {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--dv-border);
+}
+
+.dv-mixer-presets-wrap.is-visible {
+  display: flex;
+}
+
+.dv-mixer-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--dv-fg-muted);
+  padding: 0 2px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dv-mixer-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.dv-mixer-preset-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 22px 5px 7px;
+  border-radius: 9px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.dv-mixer-preset-chip:hover {
+  background: var(--dv-surface-hover);
+  border-color: var(--dv-accent-border, var(--dv-border));
+}
+
+.dv-mixer-preset-chip.is-active {
+  background: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink, var(--dv-fg));
+  font-weight: 600;
+}
+
+.dv-mixer-preset-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.dv-mixer-preset-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dv-mixer-del-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.dv-mixer-preset-chip:hover .dv-mixer-del-btn,
+.dv-mixer-preset-chip:focus-within .dv-mixer-del-btn {
+  opacity: 0.85;
+}
+
+.dv-mixer-del-btn:hover {
+  opacity: 1 !important;
+  background: var(--dv-danger-subtle, rgba(220, 38, 38, 0.14));
+  color: var(--dv-danger, #dc2626);
+}
+
+.dv-mixer-trigger.is-charging {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 2px var(--dv-accent-border, rgba(73, 150, 202, 0.45));
+}
+
+/* ==========================================================================
+   Phase 4A: Engineering Micro-Interaction Primitives
+   ========================================================================== */
+
+/* 1. Multi-stage Hold Action (Press Duration · Perimeter Stroke Progress) */
+.dv-hold-action {
+  position: relative;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              letter-spacing 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease,
+              box-shadow 180ms ease;
+}
+
+.dv-hold-action[data-pressing="true"] {
+  letter-spacing: -0.015em;
+}
+
+.dv-hold-action[data-hold-stage="charging"] {
+  transform: scale(0.96);
+  border-color: var(--dv-accent-border);
+}
+
+.dv-hold-action[data-hold-stage="triggered"] {
+  border-color: var(--dv-accent);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-hold-ring {
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.dv-hold-action[data-hold-stage="charging"] .dv-hold-ring,
+.dv-hold-action[data-hold-stage="triggered"] .dv-hold-ring {
+  opacity: 1;
+}
+
+.dv-hold-ring rect {
+  fill: none;
+  stroke: var(--dv-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 2. Contact-Point Ink Ripple (Compositor-Only) */
+.dv-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+
+.dv-ink-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--dv-accent-border, rgba(73, 150, 202, 0.36)) 0%, var(--dv-accent-subtle, rgba(73, 150, 202, 0.14)) 55%, transparent 74%);
+  transform: translate(-50%, -50%) scale(0);
+  opacity: 0.9;
+  will-change: transform, opacity;
+  animation: dv-ink-ripple-spread 520ms cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+}
+
+@keyframes dv-ink-ripple-spread {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* 3. Paper Corner Fold (Border Geometry Morph) */
+.dv-corner-fold {
+  position: relative;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.dv-corner-fold-btn {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+  border-top-right-radius: inherit;
+  overflow: hidden;
+}
+
+.dv-corner-fold-flap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 0 0 0;
+  border-color: transparent var(--dv-bg, #fdfcf9) transparent transparent;
+  transition: border-width 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              filter 240ms ease;
+  pointer-events: none;
+}
+
+.dv-corner-fold-under {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 0;
+  height: 0;
+  background: linear-gradient(225deg, var(--dv-accent) 0%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+  border-bottom-left-radius: 6px;
+  box-shadow: -2px 2px 6px rgba(15, 23, 42, 0.14);
+  transform-origin: top right;
+  opacity: 0;
+  transition: width 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              height 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 180ms ease;
+  pointer-events: none;
+}
+
+.dv-corner-fold:hover .dv-corner-fold-flap {
+  border-width: 0 11px 11px 0;
+}
+
+.dv-corner-fold:hover .dv-corner-fold-under {
+  width: 11px;
+  height: 11px;
+  opacity: 0.72;
+}
+
+.dv-corner-fold[data-folded="true"] {
+  border-color: var(--dv-accent-border);
+}
+
+.dv-corner-fold[data-folded="true"] .dv-corner-fold-flap {
+  border-width: 0 22px 22px 0;
+}
+
+.dv-corner-fold[data-folded="true"] .dv-corner-fold-under {
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+}
+
+/* 4. Continuous Morph SVG Icons (Menu / Lock / Bookmark / Plane) */
+.dv-morph-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.dv-morph-svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  overflow: visible;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 4a. Menu <-> Back <-> Close */
+.dv-morph-svg--menu line {
+  transform-origin: 12px 12px;
+  transition: transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 180ms ease;
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-top {
+  transform: translate(-3.5px, 2.2px) rotate(-38deg) scaleX(0.58);
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-mid {
+  transform: translateX(0.5px) scaleX(0.92);
+}
+
+.dv-morph-btn[data-morph-state="back"] .dv-morph-svg--menu .m-bot {
+  transform: translate(-3.5px, -2.2px) rotate(38deg) scaleX(0.58);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-top {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-mid {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+.dv-morph-btn[data-morph-state="close"] .dv-morph-svg--menu .m-bot {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+/* 4b. Peeking Lock Shackle */
+.dv-morph-svg--lock .l-shackle {
+  transform-origin: 15px 10px;
+  transition: transform 260ms cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+
+.dv-morph-svg--lock .l-body {
+  transform-origin: 12px 15px;
+  transition: transform 220ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              fill 200ms ease,
+              stroke 200ms ease;
+}
+
+.dv-morph-btn[data-morph-state="locked"]:hover .dv-morph-svg--lock .l-shackle {
+  transform: translateY(-1.8px);
+}
+
+.dv-morph-btn[data-morph-state="unlocked"] .dv-morph-svg--lock .l-shackle {
+  transform: translate(1.2px, -3.2px) rotate(24deg);
+}
+
+.dv-morph-btn[data-morph-state="locked"] .dv-morph-svg--lock .l-body {
+  fill: var(--dv-accent-subtle);
+  stroke: var(--dv-accent);
+}
+
+/* 4c. Elastic Taffy Bookmark */
+.dv-morph-svg--bookmark .bm-ribbon {
+  transform-origin: 12px 4px;
+  transition: transform 320ms cubic-bezier(0.22, 1.38, 0.36, 1),
+              fill 200ms ease,
+              stroke 200ms ease;
+}
+
+.dv-morph-btn:active .dv-morph-svg--bookmark .bm-ribbon {
+  transform: scaleY(1.28) scaleX(0.9);
+}
+
+.dv-morph-btn[data-morph-state="saved"] .dv-morph-svg--bookmark .bm-ribbon {
+  fill: var(--dv-accent);
+  stroke: var(--dv-accent);
+}
+
+/* 4d. Paper Plane Takeoff */
+.dv-morph-svg--plane .p-craft {
+  transform-origin: 12px 12px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.dv-morph-btn:hover .dv-morph-svg--plane .p-craft {
+  transform: translate(1px, -1px) rotate(-4deg);
+}
+
+.dv-morph-btn[data-morph-state="flying"] .dv-morph-svg--plane .p-craft {
+  animation: dv-plane-takeoff 680ms cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+@keyframes dv-plane-takeoff {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  22%  { transform: translate(-3.5px, 3px) scale(0.92) rotate(8deg); opacity: 1; }
+  58%  { transform: translate(22px, -20px) scale(0.75) rotate(-14deg); opacity: 0; }
+  62%  { transform: translate(-18px, 16px) scale(0.75) rotate(-6deg); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Flying Pigment Orb + Micro Splatter Droplets + Radial Pigment Wave */
+.dv-mixer-fly-orb {
+  position: fixed;
+  z-index: 9999;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55), 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+
+.dv-mixer-droplet {
+  position: fixed;
+  z-index: 9998;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.dv-mixer-wave {
+  position: fixed;
+  z-index: 9990;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate(-50%, -50%) scale(0);
+}
+
+/* ==========================================================================
+   Phase 4B: Zero-Reflow Micro-Type, Rinse Cup Reset & Eyedropper Pigment Mix
+   ========================================================================== */
+
+/* 1. Zero-Reflow Tabular Digit Roll */
+.dv-digit-roll {
+  display: inline-flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
+
+.dv-digit-col {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+  position: relative;
+}
+
+.dv-digit-strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.dv-digit-strip > span {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+}
+
+/* 2. Zero-Reflow Dual-Slot Label Flip */
+.dv-slot-label {
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  height: 1.35em;
+  line-height: 1.35em;
+  vertical-align: middle;
+}
+
+.dv-slot-label > span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* 3. Rinse Brush Water Cup Reset Button */
+.dv-rinse-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  cursor: pointer;
+  flex-shrink: 0;
+  overflow: hidden;
+  box-shadow: var(--dv-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
+  transition: transform 180ms cubic-bezier(0.22, 1.3, 0.36, 1),
+              border-color 180ms ease,
+              opacity 200ms ease,
+              box-shadow 180ms ease;
+}
+
+.dv-rinse-btn:hover {
+  border-color: var(--dv-accent-border, var(--dv-border));
+  transform: scale(1.06);
+}
+
+.dv-rinse-btn:active {
+  transform: scale(0.93);
+}
+
+.dv-rinse-btn.is-dirty {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.dv-rinse-canvas {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: block;
+  pointer-events: none;
+}
+
+.dv-rinse-drop {
+  position: fixed;
+  z-index: 9996;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 4. Eyedropper Pigment Mix Mode */
+body.dv-eyedropper-active,
+body.dv-eyedropper-active * {
+  cursor: none !important;
+}
+
+.dv-eyedropper-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 140ms ease;
+}
+
+.dv-eyedropper-cursor.is-visible {
+  opacity: 1;
+}
+
+.dv-eyedropper-cursor-tip {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.16);
+  background: var(--dv-accent);
+  transition: background-color 120ms ease, transform 160ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-eyedropper-cursor.is-picking .dv-eyedropper-cursor-tip {
+  transform: scale(1.38);
+}
+
+.dv-eyedropper-cursor-brush {
+  position: absolute;
+  left: 2px;
+  top: -26px;
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+}
+
+body.dv-eyedropper-active [data-dv-pigment] {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease !important;
+}
+
+body.dv-eyedropper-active [data-dv-pigment]:hover {
+  transform: translateY(-3px) scale(1.015) !important;
+  box-shadow: 0 0 0 2.5px var(--dv-accent), 0 12px 28px rgba(0, 0, 0, 0.16) !important;
+}
+
+.dv-eyedropper-hud {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 10001;
+  transform: translate3d(-50%, 16px, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  border: 1px solid var(--dv-accent-border, var(--dv-border));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22), 0 0 0 3px var(--dv-accent-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: 12px;
+  font-weight: 500;
+  transition: transform 240ms cubic-bezier(0.22, 1.25, 0.36, 1), opacity 180ms ease;
+}
+
+.dv-eyedropper-hud.is-open {
+  transform: translate3d(-50%, 0, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.dv-eyedropper-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dv-accent);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.dv-eyedropper-cancel {
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 28px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer !important;
+}
+
+.dv-eyedropper-cancel:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border);
+}
+
+/* ==========================================================================
+   Phase 4C: Masking Tape Peel, Ink Stamp, Selection Highlighter & Morph Topbar
+   ========================================================================== */
+
+/* 1. Masking Tape Peel Reveal (initPeelReveal) */
+.dv-peel-wrap {
+  position: relative;
+  display: block;
+  border-radius: var(--dv-radius-sm, 10px);
+  border: 1px dashed var(--dv-border);
+  background: var(--dv-surface);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.dv-peel-secret {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--dv-fg);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.dv-peel-tape {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background:
+    repeating-linear-gradient(
+      -35deg,
+      rgba(255, 255, 255, 0.16) 0px,
+      rgba(255, 255, 255, 0.16) 8px,
+      transparent 8px,
+      transparent 16px
+    ),
+    linear-gradient(100deg, var(--dv-accent) 0%, var(--dv-accent-ink, var(--dv-accent)) 100%);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: grab;
+  will-change: clip-path, opacity;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.dv-peel-tape:active {
+  cursor: grabbing;
+}
+
+.dv-peel-curl {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  left: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.25) 60%, rgba(0, 0, 0, 0.12) 100%);
+  box-shadow: 4px 0 14px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.dv-peel-wrap.is-peeled .dv-peel-tape,
+.dv-peel-wrap.is-peeled .dv-peel-curl {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.dv-peel-reapply {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+  border-radius: 999px;
+  padding: 6px 12px;
+  min-height: 28px;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.dv-peel-wrap.is-peeled .dv-peel-reapply {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-peel-reapply:hover {
+  color: var(--dv-fg);
+  border-color: var(--dv-accent-border);
+}
+
+/* 2. Vermilion / Gouache Ink Stamp Action (initInkStampAction) */
+.dv-stamp-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: visible;
+}
+
+.dv-stamp-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border: 1.5px solid var(--dv-accent);
+  border-radius: 4px;
+  color: var(--dv-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  transform: scale(1.6) rotate(var(--stamp-rot, -4deg));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 280ms cubic-bezier(0.2, 1.45, 0.35, 1), opacity 180ms ease;
+}
+
+.dv-stamp-btn[data-stamped="true"] .dv-stamp-mark {
+  transform: scale(1) rotate(var(--stamp-rot, -4deg));
+  opacity: 1;
+}
+
+.dv-stamp-btn[data-stamped="grand"] .dv-stamp-mark {
+  background: var(--dv-accent);
+  color: #fff;
+  transform: scale(1.08) rotate(var(--stamp-rot, -4deg));
+  opacity: 1;
+  box-shadow: 0 3px 10px var(--dv-accent-subtle);
+}
+
+/* 3. Selection Gouache Highlighter Toolbar (initSelectionHighlighter) */
+.dv-hl-bar {
+  position: fixed;
+  z-index: 9994;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translate3d(-50%, 6px, 0) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.22, 1.3, 0.36, 1), opacity 140ms ease;
+}
+
+.dv-hl-bar.is-open {
+  transform: translate3d(-50%, 0, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-hl-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 150ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+.dv-hl-swatch:hover {
+  transform: scale(1.18);
+}
+
+.dv-hl-copy {
+  border: 0;
+  border-left: 1px solid var(--dv-border);
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px 2px 8px;
+  cursor: pointer;
+}
+
+.dv-hl-copy:hover {
+  color: var(--dv-accent);
+}
+
+.dv-hl-mark {
+  border-radius: 3px 6px 4px 5px;
+  padding: 0 2px;
+  color: inherit;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 4. Scroll-Morphing Sticky Topbar (initMorphTopbar) */
+.dv-morph-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  width: 100%;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    max-width 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 340ms ease,
+    border-color 240ms ease;
+}
+
+.dv-morph-topbar.is-floating {
+  top: 12px;
+  max-width: 740px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-accent-border, var(--dv-border));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.dv-morph-progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--dv-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Phase 5: Tube Squeeze Slider, 3D Origami Fold & Magnetic Deck Fan
+   ========================================================================== */
+
+/* 1. Paint Tube Squeeze Slider (initTubeSqueezeSlider) */
+.dv-tube-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.dv-tube-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.dv-tube-label {
+  font-weight: 600;
+  color: var(--dv-fg);
+}
+
+.dv-tube-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink, var(--dv-accent));
+  border: 1px solid var(--dv-accent-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-tube-track {
+  position: relative;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  cursor: ew-resize;
+  will-change: transform;
+}
+
+.dv-tube-body {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  border-radius: 5px 12px 12px 5px;
+  background: linear-gradient(180deg, var(--dv-surface-hover) 0%, var(--dv-surface) 52%, var(--dv-border) 100%);
+  border: 1px solid var(--dv-border);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.09);
+  overflow: hidden;
+}
+
+.dv-tube-extrude {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 100%;
+  border-radius: 4px 999px 999px 4px;
+  transform-origin: left center;
+  transform: scaleX(0.5);
+  will-change: transform;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.48), 0 1px 5px rgba(0, 0, 0, 0.14);
+}
+
+.dv-tube-nozzle {
+  width: 10px;
+  height: 10px;
+  border-radius: 0 3px 3px 0;
+  background: var(--dv-border);
+  border: 1px solid var(--dv-border);
+  border-left: 0;
+  flex-shrink: 0;
+}
+
+.dv-tube-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 20px;
+  height: 24px;
+  margin-left: -10px;
+  transform: translate3d(0, -50%, 0);
+  border-radius: 8px;
+  background: var(--dv-surface);
+  border: 2px solid var(--dv-accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dv-tube-thumb::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dv-accent);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+/* 2. 3D Origami Fold Accordion (initOrigamiFold) */
+.dv-origami {
+  border-radius: var(--dv-radius-sm, 12px);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  overflow: hidden;
+}
+
+.dv-origami-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 140ms ease;
+}
+
+.dv-origami-trigger:hover {
+  background: var(--dv-surface-hover);
+}
+
+.dv-origami-caret {
+  width: 14px;
+  height: 14px;
+  opacity: 0.65;
+  transition: transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  flex-shrink: 0;
+}
+
+.dv-origami.is-open .dv-origami-caret {
+  transform: rotate(180deg);
+}
+
+.dv-origami-stage {
+  perspective: 760px;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dv-origami.is-open .dv-origami-stage {
+  max-height: 420px;
+}
+
+.dv-origami-sheet {
+  position: relative;
+  transform-origin: top center;
+  transform: rotateX(-58deg);
+  opacity: 0;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--dv-border);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--dv-fg-muted);
+  transition: transform 360ms cubic-bezier(0.22, 1.18, 0.36, 1), opacity 240ms ease;
+  will-change: transform, opacity;
+}
+
+.dv-origami-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, transparent 45%);
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 340ms ease;
+}
+
+.dv-origami.is-open .dv-origami-sheet {
+  transform: rotateX(0deg);
+  opacity: 1;
+}
+
+.dv-origami.is-open .dv-origami-sheet::before {
+  opacity: 0;
+}
+
+/* 3. Magnetic Fan Deck (initDeckFan) */
+.dv-deck-fan {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  height: 112px;
+  margin: 10px auto 6px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dv-deck-card {
+  position: absolute;
+  inset: 0;
+  padding: 13px 15px;
+  border-radius: var(--dv-radius-sm, 13px);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
+  transition: transform 320ms cubic-bezier(0.22, 1.25, 0.36, 1),
+              opacity 240ms ease,
+              border-color 180ms ease,
+              box-shadow 220ms ease;
+}
+
+.dv-deck-card[data-rank="0"] {
+  z-index: 4;
+  transform: translate3d(0, 0, 0) rotate(0deg);
+  border-color: var(--dv-accent-border, var(--dv-border));
+}
+
+.dv-deck-card[data-rank="1"] {
+  z-index: 3;
+  transform: translate3d(6px, 4px, 0) rotate(3.2deg) scale(0.97);
+  opacity: 0.92;
+}
+
+.dv-deck-card[data-rank="2"] {
+  z-index: 2;
+  transform: translate3d(-6px, 7px, 0) rotate(-3.5deg) scale(0.94);
+  opacity: 0.82;
+}
+
+.dv-deck-card[data-rank="3"] {
+  z-index: 1;
+  transform: translate3d(0, 10px, 0) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="0"] {
+  transform: translate3d(0, -4px, 0) rotate(0deg);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.12);
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="1"] {
+  transform: translate3d(16px, 2px, 0) rotate(7deg) scale(0.97);
+}
+
+.dv-deck-fan:hover .dv-deck-card[data-rank="2"] {
+  transform: translate3d(-16px, 4px, 0) rotate(-7deg) scale(0.94);
+}
+
+.dv-deck-card.is-flying {
+  z-index: 5;
+  transform: translate3d(130px, -28px, 0) rotate(18deg) scale(0.92) !important;
+  opacity: 0 !important;
+}
+
+.dv-deck-tag {
+  display: inline-flex;
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink, var(--dv-accent));
+}
+
+.dv-deck-text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-top: 6px;
+}
+
+.dv-deck-foot {
+  font-size: 10.5px;
+  color: var(--dv-fg-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   Phase 6 (v1.1): Magnetic Eraser Todo Strike & Night Studio Lamp Glow
+   ========================================================================== */
+
+/* 1. Magnetic Eraser Todo Strike (initEraserStrike) */
+.dv-eraser-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--dv-radius-sm, 10px);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transition: border-color 180ms ease, background-color 180ms ease, opacity 220ms ease;
+}
+
+.dv-eraser-item:hover {
+  border-color: var(--dv-accent-border, var(--dv-border));
+  background: var(--dv-surface-hover);
+}
+
+.dv-eraser-text {
+  position: relative;
+  display: inline-block;
+  transition: opacity 240ms ease, color 240ms ease;
+}
+
+.dv-eraser-stroke {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 10px;
+  margin-top: -5px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.dv-eraser-stroke path {
+  fill: none;
+  stroke: var(--dv-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  transition: stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dv-eraser-item.is-erased {
+  background: var(--dv-bg);
+}
+
+.dv-eraser-item.is-erased .dv-eraser-text {
+  opacity: 0.42;
+  color: var(--dv-fg-muted);
+}
+
+.dv-eraser-item.is-erased .dv-eraser-stroke path {
+  stroke-dashoffset: 0;
+}
+
+.dv-eraser-hint {
+  font-size: 10.5px;
+  color: var(--dv-fg-muted);
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+.dv-eraser-crumb {
+  position: fixed;
+  z-index: 9996;
+  border-radius: 42% 58% 52% 48%;
+  background: var(--dv-fg-muted);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* 2. Night Studio Desk Lamp Ambient Glow (Dark Mode Only + Respects Motion Mute) */
+.dv-studio-lamp {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 440px;
+  height: 440px;
+  margin: -220px 0 0 -220px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 224, 178, 0.11) 0%,
+    rgba(254, 186, 130, 0.055) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  transition: opacity 320ms ease;
+}
+
+[data-theme="dark"] .dv-studio-lamp.is-active {
+  opacity: 1;
+}
+
+[data-motion="off"] .dv-studio-lamp,
+[data-motion="off"] .dv-eraser-stroke path {
+  transition: none !important;
+}
+
+[data-motion="off"] .dv-studio-lamp {
+  display: none !important;
+}
