@@ -326,7 +326,7 @@ def build_all(check_only: bool = False) -> int:
         return 0
 
     for path, content in targets:
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", newline="\n")
         kb = len(content.encode("utf-8")) / 1024
         lines = content.count("\n")
         print(f"[build] Wrote {path.relative_to(ROOT)} ({lines} lines, {kb:.1f} KB)")
