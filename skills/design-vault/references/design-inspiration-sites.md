@@ -213,3 +213,44 @@ tooltip / pill 的克制路数一致。
 
 可迁移：品牌海报 / 首屏的留白比例与单锚点构图。信息密度极低，
 不适合产品界面，引用时只取构图不取密度。
+## disarto_max UI elements collection 四面板 (collected 2026-12-19)
+
+- @disarto_max (https://x.com/disarto_max/status/2133972218107572495,
+  2026-12-18):「UI elements collection」，四段视频同一套设计系统。
+  整理者下载四段视频抽帧观察（每段约 2 秒一帧 + 中心裁切放大），
+  描述为观察记录，未复制素材进仓库。数据为演示 mock（Opus 5.5 /
+  GPT-6.1 Sol 等虚构模型名），只看结构与状态表达。
+
+结构要点：外层浅灰面板 + 内嵌白卡，灰色等宽大写小标签 + tabular
+数字对齐，橙色只进三处——刻度条、开着的 toggle、主按钮；状态色
+只有绿（connected / on）与橙（syncing / 主操作）。密度高但不吵，
+靠字号层级拉开（大数字 vs 10px 标签）与极淡分割线。这是「accent
+用量纪律」的产品级样本，正对控制台页橙色用太满的问题。
+
+四个面板各学一件事：
+
+- **Credits used（用量面板）**：大百分比 + 分段 tick 刻度条（非实心
+  进度条）；切 7/30/90 天时百分比与刻度动画重算；View All 卡片原地
+  长高展开分页；底部灰色 tray 分隔 billing 与 Manage plan；刷新完成
+  只飘一条小黑 toast。
+- **Knowledge base（索引状态机）**：空状态 → 逐源 Connect 时等距堆叠
+  图上对应连线按来源色逐条亮起 → 行内 SYNCING 橙 pill + 行底点线
+  进度 → CONNECTED 绿 pill、chunks 计数滚动 → 标题变 ready；Reset
+  回空状态。长流程状态表达的完整样本：每一步都有常驻标记，不用
+  模态弹窗。
+- **Load plan（列表 ↔ 可视化双向联动）**：3D 线框货柜，hover 列表行
+  对应货物染橙；关 toggle 货物消失、体积百分比实时重算
+  （75%→54%→41%→18%→0%），toast 报 held back / back on the plan；
+  全关时 Confirm 变灰禁用。交互最完整的一个。
+- **Model router（网关分流）**：分流线上粒子密度/速度即各模型
+  req/s；COST / BALANCED / QUALITY 三档切换混合成本实时变；Routes
+  表带 share 小条；fallback 做成一句话控件「Fallback if [模型 ▾]
+  fails, retry on [模型 ▾]」，下拉嵌在句子里；Deploy 按钮未改动时
+  淡橙禁用、改动后实心——禁用态也保留 accent 色相。
+
+可迁移：tern 用量面板直接对口 Credits + Model router 两块（tick
+刻度、share 小条、一句话 fallback、禁用态保留色相）；zerogravity
+档案/同步状态可借 Knowledge base 的状态机与行底点线进度；hmu 面板
+借 accent 三处纪律。边界：这是产品面板 UI，动画是状态重算型（数字
+滚动、连线点亮、货物增减），没有 yu1dot 的 morph / 余震，手感不学；
+全浅色、字号偏小，搬用时放大一档并补深色。
