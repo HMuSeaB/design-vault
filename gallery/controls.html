@@ -21,9 +21,9 @@ body {
 }
 
 .wrap {
-  max-width: 1120px;
+  max-width: 1340px;
   margin: 0 auto;
-  padding: 26px 20px 72px;
+  padding: 24px 22px 72px;
 }
 
 .topbar {
@@ -91,14 +91,219 @@ body {
   box-shadow: var(--dv-card-shadow);
 }
 
-.studio-tab-bar {
+/* Studio Two-Column Sticky Sidebar Layout */
+.studio-layout {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.studio-sidebar {
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  backdrop-filter: var(--dv-backdrop);
+  box-shadow: var(--dv-card-shadow);
+  overflow: hidden;
+}
+
+.studio-filter-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.studio-filter-box svg {
+  position: absolute;
+  left: 10px;
+  width: 13.5px;
+  height: 13.5px;
+  color: var(--dv-fg-muted);
+  pointer-events: none;
+}
+
+.studio-filter-input {
+  width: 100%;
+  height: 31px;
+  padding: 0 26px 0 30px;
+  border-radius: var(--dv-radius-sm);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.studio-filter-input:focus {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 2px var(--dv-accent-subtle);
+}
+
+.studio-filter-input::placeholder {
+  color: var(--dv-fg-muted);
+}
+
+.studio-filter-clear {
+  position: absolute;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.studio-filter-box.has-query .studio-filter-clear {
+  display: inline-flex;
+}
+
+.studio-side-group-label {
+  margin: 2px 6px -4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dv-fg-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 18px;
 }
+
+#studioSideNav {
+  width: 100%;
+}
+
+#studioSideNav .dv-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  font-size: 12.5px;
+}
+
+.studio-nav-range {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dv-fg-muted);
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.studio-subtoc-wrap {
+  flex: 1 1 auto;
+  min-height: 110px;
+  overflow-y: auto;
+  border-top: 1px solid var(--dv-border);
+  padding-top: 8px;
+  scrollbar-width: thin;
+}
+
+.studio-subtoc {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.studio-toc-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 4.5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 130ms ease, color 130ms ease;
+}
+
+.studio-toc-link:hover {
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+}
+
+.studio-toc-link.is-current {
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+  font-weight: 650;
+}
+
+.studio-toc-num {
+  flex-shrink: 0;
+  width: 20px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: var(--dv-fg-muted);
+}
+
+.studio-toc-link.is-current .studio-toc-num {
+  color: var(--dv-accent-ink);
+  font-weight: 700;
+}
+
+.studio-toc-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-side-foot {
+  border-top: 1px solid var(--dv-border);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-side-foot #feelSegmented {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.studio-side-foot #feelSegmented .dv-seg-btn {
+  padding: 0 4px;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.studio-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.studio-panel[data-panel="atoms"]     { order: 1; }
+.studio-panel[data-panel="blocks"]    { order: 2; }
+.studio-panel[data-panel="workbench"] { order: 3; }
+.studio-panel[data-panel="data"]      { order: 4; }
+.studio-panel[data-panel="lab"]       { order: 5; }
+.studio-filter-empty                  { order: 6; }
 
 .studio-panel {
   display: none;
@@ -106,6 +311,43 @@ body {
 
 .studio-panel.is-active {
   display: block;
+}
+
+/* Global search filter mode: reveal matching cards across all panels */
+.studio-stage.is-filtering .studio-panel {
+  display: block;
+}
+.studio-stage.is-filtering .studio-panel.is-filter-empty,
+.studio-stage.is-filtering .section-label.is-filter-empty,
+.studio-stage.is-filtering .workbench.is-filter-empty,
+.studio-stage.is-filtering .control-card.is-filter-hidden {
+  display: none !important;
+}
+
+.studio-filter-empty {
+  display: none;
+  padding: 42px 20px;
+  text-align: center;
+  border-radius: var(--dv-radius-card);
+  border: 1px dashed var(--dv-border);
+  color: var(--dv-fg-muted);
+  font-size: 13px;
+}
+.studio-stage.is-filtering.has-no-results .studio-filter-empty {
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .studio-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-sidebar {
+    position: static;
+    max-height: none;
+  }
+  .studio-subtoc-wrap {
+    max-height: 156px;
+  }
 }
 
 .skin-swatches {
@@ -568,26 +810,65 @@ body {
     </div>
   </section>
 
-  <!-- Multi-Tab Studio Navigation + Global Physics Feel Switcher -->
-  <div class="studio-tab-bar">
-    <div class="dv-segmented" id="studioTabs" role="tablist" aria-label="控件工作室分区">
-      <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="signature">原创招牌 &amp; 复合模块 (27)</button>
-      <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="workbench">真实组合工作台</button>
-      <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="atoms">原子机关库 (13)</button>
-    </div>
-
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span class="stage-note">弹簧手感:</span>
-      <div class="dv-segmented" id="feelSegmented" role="tablist" aria-label="全局弹簧物理手感">
-        <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="crisp">Crisp 利落</button>
-        <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="bouncy">Bouncy Q弹</button>
-        <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="heavy">Heavy 沉稳</button>
+  <!-- Two-Column Studio Shell: Sticky Hierarchical Sidebar + Stage -->
+  <div class="studio-layout">
+    <aside class="studio-sidebar" aria-label="控件目录与物理手感面板">
+      <div class="studio-filter-box" id="studioFilterBox">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg>
+        <input type="text" class="studio-filter-input" id="studioFilterInput" placeholder="搜控件或编号 (按 / 聚焦)…" aria-label="过滤 48 件控件">
+        <button type="button" class="studio-filter-clear" id="studioFilterClear" aria-label="清空过滤">×</button>
       </div>
-    </div>
-  </div>
 
-  <!-- TAB 1: Signature & Composite Production Blocks -->
-  <div class="studio-panel is-active" data-panel="signature">
+      <div class="studio-side-group-label">
+        <span>分区导航</span>
+        <span>48 件</span>
+      </div>
+      <nav class="dv-nav-list" id="studioSideNav" aria-label="控件工作室分区">
+        <button type="button" class="dv-nav-item is-active" aria-current="page" data-value="atoms">
+          <span>核心高频机关</span>
+          <span class="studio-nav-range">01–13</span>
+        </button>
+        <button type="button" class="dv-nav-item" data-value="blocks">
+          <span>招牌与复合块</span>
+          <span class="studio-nav-range">14–21</span>
+        </button>
+        <button type="button" class="dv-nav-item" data-value="workbench">
+          <span>真实组合工作台</span>
+          <span class="studio-nav-range">Live</span>
+        </button>
+        <button type="button" class="dv-nav-item" data-value="data">
+          <span>仪表与业务卡</span>
+          <span class="studio-nav-range">35–48</span>
+        </button>
+        <button type="button" class="dv-nav-item" data-value="lab">
+          <span>画室实验机关</span>
+          <span class="studio-nav-range">22–34</span>
+        </button>
+      </nav>
+
+      <div class="studio-subtoc-wrap">
+        <div class="studio-side-group-label" style="margin: 0 4px 6px;">
+          <span id="studioTocHeading">当前分区目录</span>
+          <span id="studioTocCount">13</span>
+        </div>
+        <div class="studio-subtoc" id="studioSubToc" role="navigation" aria-label="单件控件快速跳转"></div>
+      </div>
+
+      <div class="studio-side-foot">
+        <div class="studio-side-group-label" style="margin: 0 2px;">
+          <span>全局弹簧手感</span>
+        </div>
+        <div class="dv-segmented" id="feelSegmented" role="tablist" aria-label="全局弹簧物理手感">
+          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="crisp">Crisp</button>
+          <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="bouncy">Bouncy</button>
+          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="heavy">Heavy</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="studio-stage" id="studioStage">
+  <!-- PANEL 2: Signature & Composite Production Blocks (14-21) -->
+  <div class="studio-panel" data-panel="blocks">
     <div class="section-label" style="margin-top: 4px;">
       <h2 class="section-heading">原创招牌交互（Signature Lab · 14–15）</h2>
       <span class="section-sub">突破模仿，基于连续弹簧核与液体张力打造的辨识度交互</span>
@@ -849,8 +1130,11 @@ body {
         <pre class="code-drawer" data-drawer="accordion"></pre>
       </article>
     </section>
+  </div>
 
-    <div class="section-label" style="margin-top: 28px;">
+  <!-- PANEL 5: Atelier & Engineering Micro-Lab (22-34) -->
+  <div class="studio-panel" data-panel="lab">
+    <div class="section-label" style="margin-top: 4px;">
       <h2 class="section-heading">Phase 4A · 工程微机关底座（一钮双义 · 边框形变 · 变形 Icon · 微音效）</h2>
       <span class="section-sub">全部遵循合成层零回流 + Pointer Events + WeakMap 防重绑 + DVMicroControls.autoWire() 一键挂载</span>
     </div>
@@ -1077,8 +1361,11 @@ body {
         </div>
       </article>
     </section>
+  </div>
 
-    <div class="section-label" style="margin-top: 28px;">
+  <!-- PANEL 4: Data Gauges & Rich Business Cards (35-48) -->
+  <div class="studio-panel" data-panel="data">
+    <div class="section-label" style="margin-top: 4px;">
       <h2 class="section-heading">数据仪表（Data Gauges · 35–40）</h2>
       <span class="section-sub">结构借 estilo-mongarde 签名件、代码原创重建；颜色只进数据本身，轨道与非峰值一律灰。切到 Gouache 皮肤看颜料色：明版空色、暗版珊瑚。</span>
     </div>
@@ -1166,7 +1453,6 @@ body {
         </div>
       </article>
     </section>
-  </div>
 
     <div class="section-label" style="margin-top: 28px;">
       <h2 class="section-heading">Agent 任务卡（Task Card · 41）</h2>
@@ -1297,8 +1583,9 @@ body {
         </div>
       </article>
     </section>
+  </div>
 
-  <!-- TAB 2: Live Application Workbench -->
+  <!-- PANEL 3: Live Application Workbench -->
   <div class="studio-panel" data-panel="workbench">
   <div class="section-label" style="margin-top: 4px;">
     <h2 class="section-heading">真实组合应用：节点与服务工作台</h2>
@@ -1381,11 +1668,251 @@ body {
   </section>
   </div>
 
-  <!-- TAB 3: Atoms (13 Controls) -->
-  <div class="studio-panel" data-panel="atoms">
-  <!-- Part A: 6 Mechanical / Organic Controls (yu1dot inspired, spring-driven) -->
+  <!-- PANEL 1 (DEFAULT): Core High-Frequency Atoms (01–13, ordered 01 -> 13) -->
+  <div class="studio-panel is-active" data-panel="atoms">
+  <!-- Part A: Core 7 Controls (01-07) -->
   <div class="section-label" style="margin-top: 4px;">
-    <h2 class="section-heading">机关微交互控件（08–13 · 连续弹簧物理驱动）</h2>
+    <h2 class="section-heading">基础高频控制台控件（01–07 · 五段物理手感）</h2>
+    <span class="section-sub">飞轮刷新、一笔成勾复制、速度果冻滑块、日月弹簧开关、蓄力充气按钮、状态涟漪与液态侧栏</span>
+  </div>
+
+  <section class="bento-grid">
+    <!-- 01. Flywheel Refresh Icon Button -->
+    <article class="control-card" data-recipe="refresh">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">01. 连续角速度飞轮刷新按钮</h2>
+          <span class="sys-tag">rAF Flywheel · C¹ 连续</span>
+        </div>
+        <p class="card-desc">悬停平滑弹簧蓄势 +36deg，点击从当前角度无缝加速起飞（零倒跳）；无论 60ms 秒回还是 1.35s 慢回，均按真实角速度惯性精准刹停在 360deg 整圈。</p>
+      </div>
+      <div class="stage-box">
+        <button type="button" class="dv-btn dv-refresh-btn" id="demoRefreshFast" aria-label="模拟快请求刷新" title="模拟 60ms 快请求">
+          <svg class="dv-refresh-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
+        </button>
+        <span class="stage-note">快请求 (60ms)</span>
+        <button type="button" class="dv-btn dv-refresh-btn" id="demoRefreshSlow" aria-label="模拟慢请求刷新" title="模拟 1350ms 慢请求">
+          <svg class="dv-refresh-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
+        </button>
+        <button type="button" class="dv-btn dv-btn-primary dv-sync-btn" id="demoRefreshSync">
+          <svg class="dv-refresh-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
+          <span class="dv-btn-label">同步远端</span>
+        </button>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="refresh">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="refresh" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="refresh"></pre>
+    </article>
+
+    <!-- 02. Copy -> Check Confirm Button -->
+    <article class="control-card" data-recipe="copy">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">02. 复制一笔成勾确认按钮</h2>
+          <span class="sys-tag">Spring + Slot Roll</span>
+        </div>
+        <p class="card-desc">蓄力按压与充气回弹；点击后剪贴板旋出、对勾描边充气弹出，标签双槽同屏上下滚轮切换且按钮宽度弹簧伸缩零跳变。</p>
+      </div>
+      <div class="stage-box">
+        <button type="button" class="dv-copy-btn" id="demoCopyAction" data-copied-label="密钥已复制">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制端点地址</span>
+        </button>
+        <span class="stage-note">http://127.0.0.1:8741</span>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="copy">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="copy" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="copy"></pre>
+    </article>
+
+    <!-- 03. Dual-Layer Sliding Pill -->
+    <article class="control-card" data-recipe="segmented">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">03. 速度感知果冻分段滑块</h2>
+          <span class="sys-tag">2D Spring · 邻居让路</span>
+        </div>
+        <p class="card-desc">欠阻尼滑块微过冲与滞后柔影同步追随，内层按实时速度面积守恒果冻拉伸，选中项鼓起时自动向两侧推让相邻标签。</p>
+      </div>
+      <div class="stage-box">
+        <div class="dv-segmented" id="demoSegmented" role="tablist" aria-label="时间跨度">
+          <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="realtime">实时流</button>
+          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="24h">近 24 小时</button>
+          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="7d">7 天聚合</button>
+        </div>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="segmented">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="segmented" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="segmented"></pre>
+    </article>
+
+    <!-- 04. Sun / Moon Morph Toggle -->
+    <article class="control-card" data-recipe="toggle">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">04. 日月连续弹簧变形开关</h2>
+          <span class="sys-tag">5-Stage · 蓄力预探头</span>
+        </div>
+        <p class="card-desc">按下先压扁并朝目标侧预探头蓄力，松手欠阻尼弹射过冲、速度果冻拉伸、太阳光线旋转收束为月牙并带慢半拍球影。</p>
+      </div>
+      <div class="stage-box">
+        <button type="button" class="dv-theme-toggle" id="demoThemeToggle" role="switch" aria-checked="false" aria-label="演示日夜切换">
+          <span class="dv-theme-thumb"><span class="dv-theme-thumb-inner">
+            <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
+                <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
+                <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
+                <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
+              </g>
+              <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
+              <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
+            </svg>
+          </span></span>
+        </button>
+        <span class="stage-note" id="themeStateLabel">当前: 日间模式</span>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="toggle">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="toggle" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="toggle"></pre>
+    </article>
+
+    <!-- 05. Press & Release Overshoot Button -->
+    <article class="control-card" data-recipe="button">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">05. 连续物理弹簧按压按钮</h2>
+          <span class="sys-tag">Squash + Bloom Halo</span>
+        </div>
+        <p class="card-desc">按下扎实蓄力沉入，按钮内松手释放欠阻尼充气过冲与薄雾光晕环（拖出按钮外松手安静取消）；快速连点速度自然叠加。</p>
+      </div>
+      <div class="stage-box">
+        <button type="button" class="dv-btn">次要操作</button>
+        <button type="button" class="dv-btn dv-btn-primary">免 TUN 启动服务</button>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="button">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="button" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="button"></pre>
+    </article>
+
+    <!-- 06. Restrained Status Dot -->
+    <article class="control-card" data-recipe="status">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">06. 克制状态涟漪脉冲点</h2>
+          <span class="sys-tag">1-Shot Ripple + Roll</span>
+        </div>
+        <p class="card-desc">平时完全静止拒绝廉价呼吸灯；仅在状态真实跳变时播放 1 次弹性缩放 + 扩散薄光晕，配套状态文案双槽滚轮切换。</p>
+      </div>
+      <div class="stage-box">
+        <span class="dv-status-badge">
+          <span class="dv-status-dot" id="demoStatusDot" data-status="ok"></span>
+          <span id="demoStatusText">节点在线</span>
+        </span>
+        <button type="button" class="dv-btn" id="btnCycleStatus">切换状态触发脉动</button>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="status">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="status" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="status"></pre>
+    </article>
+
+    <!-- 07. Vertical Dual-Track Sidebar Nav -->
+    <article class="control-card" data-recipe="sidebar">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">07. 液态双端延迟侧边栏导航</h2>
+          <span class="sys-tag">Liquid Rail · 垂直让路</span>
+        </div>
+        <p class="card-desc">底板欠阻尼贴合配慢半拍柔影，左侧 3px 竖轨头快尾慢拉出液态水银线，选中时上下相邻项受冲击波微退让路（左侧目录栏同款）。</p>
+      </div>
+      <div class="stage-box" style="justify-content: flex-start;">
+        <nav class="dv-nav-list" id="demoSidebarNav" aria-label="示例侧边栏导航" style="max-width: 220px;">
+          <button type="button" class="dv-nav-item is-active" aria-current="page" data-value="overview">
+            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="2.2" width="5" height="5" rx="1.2"/><rect x="8.8" y="2.2" width="5" height="5" rx="1.2"/><rect x="2.2" y="8.8" width="5" height="5" rx="1.2"/><rect x="8.8" y="8.8" width="5" height="5" rx="1.2"/></svg>
+            <span>系统总览</span>
+          </button>
+          <button type="button" class="dv-nav-item" data-value="accounts">
+            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg>
+            <span>账号与节点</span>
+          </button>
+          <button type="button" class="dv-nav-item" data-value="storage">
+            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5.2" ry="2"/><path d="M2.8 4v8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V4"/></svg>
+            <span>会话与存储</span>
+          </button>
+          <button type="button" class="dv-nav-item" data-value="audit">
+            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5h9M3.5 8h9M3.5 12.5h5.5"/></svg>
+            <span>实时审计流</span>
+          </button>
+        </nav>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="sidebar">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="sidebar" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="sidebar"></pre>
+    </article>
+  </section>
+
+  <!-- Part B: 6 Mechanical / Organic Controls (08-13) -->
+  <div class="section-label">
+    <h2 class="section-heading">机关微交互控件（08–13 · yu1dot 五段编排）</h2>
     <span class="section-sub">全部可独立复制、支持键盘无障碍与宿主换肤</span>
   </div>
 
@@ -1574,247 +2101,13 @@ body {
       <pre class="code-drawer" data-drawer="counter"></pre>
     </article>
   </main>
-
-  <!-- Part B: Core 7 Controls (01-07) -->
-  <div class="section-label">
-    <h2 class="section-heading">基础高频控制台控件（01–07 · 已升级连续弹簧）</h2>
-    <span class="section-sub">飞轮刷新、一笔成勾复制、速度果冻滑块、日月弹簧开关、弹簧按压、状态涟漪与液态侧栏</span>
   </div>
 
-  <section class="bento-grid">
-    <!-- 01. Flywheel Refresh Icon Button -->
-    <article class="control-card" data-recipe="refresh">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">01. 连续角速度飞轮刷新按钮</h2>
-          <span class="sys-tag">rAF Flywheel · C¹ 连续</span>
-        </div>
-        <p class="card-desc">悬停平滑弹簧蓄势 +36deg，点击从当前角度无缝加速起飞（零倒跳）；无论 60ms 秒回还是 1.35s 慢回，均按真实角速度惯性精准刹停在 360deg 整圈。</p>
-      </div>
-      <div class="stage-box">
-        <button type="button" class="dv-btn dv-refresh-btn" id="demoRefreshFast" aria-label="模拟快请求刷新" title="模拟 60ms 快请求">
-          <svg class="dv-refresh-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
-        </button>
-        <span class="stage-note">快请求 (60ms)</span>
-        <button type="button" class="dv-btn dv-refresh-btn" id="demoRefreshSlow" aria-label="模拟慢请求刷新" title="模拟 1350ms 慢请求">
-          <svg class="dv-refresh-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
-        </button>
-        <button type="button" class="dv-btn dv-btn-primary dv-sync-btn" id="demoRefreshSync">
-          <svg class="dv-refresh-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a6 6 0 1 1-6-6c1.68 0 3.29.67 4.49 1.83L14 5.33"/><path d="M14 2v3.33h-3.33"/></svg>
-          <span class="dv-btn-label">同步远端</span>
-        </button>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="refresh">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="refresh" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="refresh"></pre>
-    </article>
-
-    <!-- 02. Copy -> Check Confirm Button -->
-    <article class="control-card" data-recipe="copy">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">02. 复制一笔成勾确认按钮</h2>
-          <span class="sys-tag">Spring + SVG Draw</span>
-        </div>
-        <p class="card-desc">弹簧按压下沉与回弹冲量；点击后剪贴板旋出、对勾按路径一笔描边画出，标签垂直微滑切换，1.5s 防抖复位。</p>
-      </div>
-      <div class="stage-box">
-        <button type="button" class="dv-copy-btn" id="demoCopyAction" data-copied-label="密钥已复制">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制端点地址</span>
-        </button>
-        <span class="stage-note">http://127.0.0.1:8741</span>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="copy">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="copy" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="copy"></pre>
-    </article>
-
-    <!-- 03. Dual-Layer Sliding Pill -->
-    <article class="control-card" data-recipe="segmented">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">03. 速度感知果冻分段滑块</h2>
-          <span class="sys-tag">2D Spring · 速度果冻</span>
-        </div>
-        <p class="card-desc">位置与宽度双通道物理弹簧同步追随（不等宽选项不再瞬跳），内层按实时瞬时速度动态面积守恒拉伸；狂点折返继承惯性零抽搐。</p>
-      </div>
-      <div class="stage-box">
-        <div class="dv-segmented" id="demoSegmented" role="tablist" aria-label="时间跨度">
-          <button type="button" class="dv-seg-btn is-active" role="tab" aria-selected="true" data-value="realtime">实时流</button>
-          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="24h">近 24 小时</button>
-          <button type="button" class="dv-seg-btn" role="tab" aria-selected="false" data-value="7d">7 天聚合</button>
-        </div>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="segmented">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="segmented" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="segmented"></pre>
-    </article>
-
-    <!-- 04. Sun / Moon Morph Toggle -->
-    <article class="control-card" data-recipe="toggle">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">04. 日月连续弹簧变形开关</h2>
-          <span class="sys-tag">1D Spring · 可逆折返</span>
-        </div>
-        <p class="card-desc">单一物理进度弹簧实时驱动滑块行程、速度果冻拉伸、太阳光线旋转收束与月牙浮现，连点半途可丝滑可逆折返（同步切换本页日夜模式）。</p>
-      </div>
-      <div class="stage-box">
-        <button type="button" class="dv-theme-toggle" id="demoThemeToggle" role="switch" aria-checked="false" aria-label="演示日夜切换">
-          <span class="dv-theme-thumb"><span class="dv-theme-thumb-inner">
-            <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-                <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
-                <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
-                <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
-                <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
-              </g>
-              <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
-              <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
-            </svg>
-          </span></span>
-        </button>
-        <span class="stage-note" id="themeStateLabel">当前: 日间模式</span>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="toggle">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="toggle" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="toggle"></pre>
-    </article>
-
-    <!-- 05. Press & Release Overshoot Button -->
-    <article class="control-card" data-recipe="button">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">05. 连续物理弹簧按压按钮</h2>
-          <span class="sys-tag">Spring Impulse · 0 跳帧</span>
-        </div>
-        <p class="card-desc">按下弹簧迅速沉入 (scale 0.928 + 1.15px 下压)，松手注入回弹速度冲量并伴随体积守恒微张；快速狂点在当前速度上自然叠加。</p>
-      </div>
-      <div class="stage-box">
-        <button type="button" class="dv-btn">次要操作</button>
-        <button type="button" class="dv-btn dv-btn-primary">免 TUN 启动服务</button>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="button">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="button" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="button"></pre>
-    </article>
-
-    <!-- 06. Restrained Status Dot -->
-    <article class="control-card" data-recipe="status">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">06. 克制状态涟漪脉冲点</h2>
-          <span class="sys-tag">1-Shot Ripple + Roll</span>
-        </div>
-        <p class="card-desc">平时完全静止拒绝廉价呼吸灯；仅在状态真实跳变时播放 1 次弹性缩放 + 同色扩散涟漪环，配套状态文案垂直微滚切换。</p>
-      </div>
-      <div class="stage-box">
-        <span class="dv-status-badge">
-          <span class="dv-status-dot" id="demoStatusDot" data-status="ok"></span>
-          <span id="demoStatusText">节点在线</span>
-        </span>
-        <button type="button" class="dv-btn" id="btnCycleStatus">切换状态触发脉动</button>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="status">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="status" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="status"></pre>
-    </article>
-
-    <!-- 07. Vertical Dual-Track Sidebar Nav -->
-    <article class="control-card" data-recipe="sidebar">
-      <div>
-        <div class="card-head">
-          <h2 class="card-title">07. 液态双端延迟侧边栏导航</h2>
-          <span class="sys-tag">3D Spring · 液态竖轨</span>
-        </div>
-        <p class="card-desc">底板弹簧平滑贴合，左侧 3px 竖轨采用非对称头快尾慢双弹簧：跨多行切换时前端先拉出液态竖线、尾端再弹性收拢。</p>
-      </div>
-      <div class="stage-box" style="justify-content: flex-start;">
-        <nav class="dv-nav-list" id="demoSidebarNav" aria-label="示例侧边栏导航" style="max-width: 220px;">
-          <button type="button" class="dv-nav-item is-active" aria-current="page" data-value="overview">
-            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="2.2" width="5" height="5" rx="1.2"/><rect x="8.8" y="2.2" width="5" height="5" rx="1.2"/><rect x="2.2" y="8.8" width="5" height="5" rx="1.2"/><rect x="8.8" y="8.8" width="5" height="5" rx="1.2"/></svg>
-            <span>系统总览</span>
-          </button>
-          <button type="button" class="dv-nav-item" data-value="accounts">
-            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c.8-2.4 2.7-3.6 5-3.6s4.2 1.2 5 3.6"/></svg>
-            <span>账号与节点</span>
-          </button>
-          <button type="button" class="dv-nav-item" data-value="storage">
-            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5.2" ry="2"/><path d="M2.8 4v8c0 1.1 2.3 2 5.2 2s5.2-.9 5.2-2V4"/></svg>
-            <span>会话与存储</span>
-          </button>
-          <button type="button" class="dv-nav-item" data-value="audit">
-            <svg class="dv-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5h9M3.5 8h9M3.5 12.5h5.5"/></svg>
-            <span>实时审计流</span>
-          </button>
-        </nav>
-      </div>
-      <div class="card-foot">
-        <button type="button" class="dv-btn" data-toggle-code="sidebar">查看代码</button>
-        <button type="button" class="dv-copy-btn" data-copy-recipe="sidebar" data-copied-label="已复制代码">
-          <span class="dv-copy-glyphs" aria-hidden="true">
-            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
-            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
-          </span>
-          <span data-copy-label>复制独立代码</span>
-        </button>
-      </div>
-      <pre class="code-drawer" data-drawer="sidebar"></pre>
-    </article>
-  </section>
+  <div class="studio-filter-empty" id="studioFilterEmpty">
+    未找到匹配的控件 · 按 <code>Esc</code> 清空筛选
   </div>
+    </div><!-- /.studio-stage -->
+  </div><!-- /.studio-layout -->
 
   <section class="import-box">
     <div class="import-head">
@@ -1966,7 +2259,7 @@ body {
   var wbNavApi = wbResult ? wbResult.navApi : null;
 
   /* ========================================================================
-     Multi-Tab Studio Switcher + Physics Feel + Signature & Blocks Wiring
+     Sticky Sidebar Navigation + Sub-TOC + Live Filter + Physics Feel
      ======================================================================== */
   var feelSegEl = document.getElementById("feelSegmented");
   DVMicroControls.initSegmented(feelSegEl);
@@ -1974,29 +2267,231 @@ body {
     DVMicroControls.setFeel(ev.detail.value);
     DVMicroControls.pushToast({ title: "弹簧手感已切换为 " + ev.detail.value.toUpperCase(), tone: "info", duration: 1800 });
   });
+
   var demoSegApi = null;
   var demoSideApi = null;
-  var studioTabsEl = document.getElementById("studioTabs");
-  var studioPanels = document.querySelectorAll(".studio-panel");
-  DVMicroControls.initSegmented(studioTabsEl);
+  var studioStageEl = document.getElementById("studioStage");
+  var studioSideNavEl = document.getElementById("studioSideNav");
+  var studioPanels = Array.prototype.slice.call(document.querySelectorAll(".studio-panel"));
+  var subTocEl = document.getElementById("studioSubToc");
+  var tocHeadingEl = document.getElementById("studioTocHeading");
+  var tocCountEl = document.getElementById("studioTocCount");
+  var filterBoxEl = document.getElementById("studioFilterBox");
+  var filterInputEl = document.getElementById("studioFilterInput");
+  var filterClearEl = document.getElementById("studioFilterClear");
+  var currentPanelKey = "atoms";
 
-  function activateTab(tabKey) {
-    studioPanels.forEach(function (p) {
-      p.classList.toggle("is-active", p.getAttribute("data-panel") === tabKey);
+  /* Auto-index all 48 control cards so every card has a clean #card-XX anchor */
+  var allCardRecords = [];
+  studioPanels.forEach(function (panel) {
+    var pKey = panel.getAttribute("data-panel");
+    var cards = panel.querySelectorAll(".control-card");
+    cards.forEach(function (card) {
+      var titleNode = card.querySelector(".card-title");
+      var rawTitle = titleNode ? titleNode.textContent.trim() : "";
+      var m = /^(\d{2})\.\s*(.+)$/.exec(rawTitle);
+      var num = m ? m[1] : "";
+      var shortName = m ? m[2].replace(/\s*\([^)]*\)\s*$/, "") : rawTitle;
+      if (!card.id && num) {
+        card.id = "card-" + num;
+      }
+      allCardRecords.push({
+        el: card,
+        id: card.id,
+        num: num,
+        name: shortName,
+        panel: pKey,
+        searchBlob: (rawTitle + " " + (card.textContent || "")).toLowerCase()
+      });
     });
-    /* Sync gliders that were inside display:none tabs */
+  });
+  allCardRecords.sort(function (a, b) {
+    return (parseInt(a.num, 10) || 99) - (parseInt(b.num, 10) || 99);
+  });
+
+  function renderSubToc(records, headingText) {
+    if (!subTocEl) return;
+    subTocEl.innerHTML = "";
+    if (tocHeadingEl && headingText) tocHeadingEl.textContent = headingText;
+    if (tocCountEl) tocCountEl.textContent = records.length ? String(records.length) : "";
+
+    if (!records.length && currentPanelKey === "workbench" && !studioStageEl.classList.contains("is-filtering")) {
+      if (tocCountEl) tocCountEl.textContent = "联动";
+      var wbNote = document.createElement("div");
+      wbNote.className = "stage-note";
+      wbNote.style.padding = "6px 8px";
+      wbNote.textContent = "集合折叠搜索、排液开关、计数器、飞轮刷新与气泡分页的同台联动区。";
+      subTocEl.appendChild(wbNote);
+      return;
+    }
+
+    records.forEach(function (rec, idx) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "studio-toc-link" + (idx === 0 ? " is-current" : "");
+      btn.setAttribute("data-toc-target", rec.id);
+      btn.innerHTML =
+        '<span class="studio-toc-num">' + (rec.num || "·") + "</span>" +
+        '<span class="studio-toc-text">' + rec.name + "</span>";
+      btn.addEventListener("click", function () {
+        scrollToCard(rec.el, true);
+      });
+      subTocEl.appendChild(btn);
+    });
+  }
+
+  function highlightTocId(cardId) {
+    if (!subTocEl || !cardId) return;
+    var links = subTocEl.querySelectorAll(".studio-toc-link");
+    links.forEach(function (lnk) {
+      var active = lnk.getAttribute("data-toc-target") === cardId;
+      lnk.classList.toggle("is-current", active);
+      if (active && subTocEl.parentElement) {
+        var wrap = subTocEl.parentElement;
+        var top = lnk.offsetTop - wrap.offsetTop;
+        if (top < wrap.scrollTop || top + lnk.offsetHeight > wrap.scrollTop + wrap.clientHeight) {
+          lnk.scrollIntoView({ block: "nearest" });
+        }
+      }
+    });
+  }
+
+  function scrollToCard(cardEl, smooth) {
+    if (!cardEl) return;
+    highlightTocId(cardEl.id);
+    cardEl.scrollIntoView({ behavior: smooth && !DVMicroControls.isMotionMuted() ? "smooth" : "instant", block: "center" });
+    cardEl.style.outline = "2px solid var(--dv-accent)";
+    cardEl.style.outlineOffset = "3px";
+    setTimeout(function () {
+      cardEl.style.outline = "";
+      cardEl.style.outlineOffset = "";
+    }, 1500);
+  }
+
+  function syncPanelSubToc() {
+    var subset = allCardRecords.filter(function (r) { return r.panel === currentPanelKey; });
+    renderSubToc(subset, "当前分区目录");
+  }
+
+  function activateTab(tabKey, keepFilter) {
+    var resolved = tabKey === "signature" ? "blocks" : tabKey;
+    currentPanelKey = resolved;
+    if (!keepFilter && filterInputEl && filterInputEl.value) {
+      filterInputEl.value = "";
+      applyStudioFilter("");
+    }
+    studioPanels.forEach(function (p) {
+      p.classList.toggle("is-active", p.getAttribute("data-panel") === resolved);
+    });
+    syncPanelSubToc();
     requestAnimationFrame(function () {
-      if (tabKey === "workbench" && wbNavApi) wbNavApi.refresh();
-      if (tabKey === "atoms") {
+      if (resolved === "workbench" && wbNavApi) wbNavApi.refresh();
+      if (resolved === "atoms") {
         if (demoSegApi) demoSegApi.refresh();
         if (demoSideApi) demoSideApi.refresh();
       }
     });
   }
 
-  studioTabsEl.addEventListener("dv:change", function (ev) {
-    activateTab(ev.detail.value);
+  var sideNavApi = DVMicroControls.initVerticalNav(studioSideNavEl, function (val) {
+    activateTab(val, false);
+    if (window.scrollY > 240) {
+      window.scrollTo({ top: studioStageEl.offsetTop - 20, behavior: "instant" });
+    }
   });
+  syncPanelSubToc();
+
+  /* Live cross-panel fuzzy search filter */
+  function applyStudioFilter(rawQuery) {
+    var q = String(rawQuery || "").trim().toLowerCase();
+    filterBoxEl.classList.toggle("has-query", Boolean(q));
+    if (!q) {
+      studioStageEl.classList.remove("is-filtering", "has-no-results");
+      allCardRecords.forEach(function (r) { r.el.classList.remove("is-filter-hidden"); });
+      studioPanels.forEach(function (p) {
+        p.classList.remove("is-filter-empty");
+        p.querySelectorAll(".section-label, .workbench").forEach(function (s) { s.classList.remove("is-filter-empty"); });
+      });
+      syncPanelSubToc();
+      return;
+    }
+
+    studioStageEl.classList.add("is-filtering");
+    var matched = [];
+    allCardRecords.forEach(function (r) {
+      var hit = r.searchBlob.indexOf(q) !== -1;
+      r.el.classList.toggle("is-filter-hidden", !hit);
+      if (hit) matched.push(r);
+    });
+
+    studioPanels.forEach(function (panel) {
+      var pKey = panel.getAttribute("data-panel");
+      if (pKey === "workbench") {
+        var wbEl = panel.querySelector(".workbench");
+        var wbHit = ((panel.textContent || "").toLowerCase().indexOf(q) !== -1);
+        if (wbEl) wbEl.classList.toggle("is-filter-empty", !wbHit);
+        panel.querySelectorAll(".section-label").forEach(function (sl) { sl.classList.toggle("is-filter-empty", !wbHit); });
+        panel.classList.toggle("is-filter-empty", !wbHit);
+        return;
+      }
+      var anyPanelVisible = false;
+      var labels = panel.querySelectorAll(".section-label");
+      labels.forEach(function (sl) {
+        var grid = sl.nextElementSibling;
+        var visInGrid = grid ? grid.querySelectorAll(".control-card:not(.is-filter-hidden)").length : 0;
+        sl.classList.toggle("is-filter-empty", visInGrid === 0);
+        if (visInGrid > 0) anyPanelVisible = true;
+      });
+      panel.classList.toggle("is-filter-empty", !anyPanelVisible);
+    });
+
+    studioStageEl.classList.toggle("has-no-results", matched.length === 0 && studioStageEl.querySelectorAll(".studio-panel:not(.is-filter-empty)").length === 0);
+    renderSubToc(matched, "筛选匹配结果");
+    requestAnimationFrame(function () {
+      if (demoSegApi) demoSegApi.refresh();
+      if (demoSideApi) demoSideApi.refresh();
+      if (wbNavApi) wbNavApi.refresh();
+    });
+  }
+
+  filterInputEl.addEventListener("input", function () {
+    applyStudioFilter(filterInputEl.value);
+  });
+  filterInputEl.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      filterInputEl.value = "";
+      applyStudioFilter("");
+      filterInputEl.blur();
+    } else if (ev.key === "Enter") {
+      var firstLink = subTocEl.querySelector(".studio-toc-link");
+      if (firstLink) firstLink.click();
+    }
+  });
+  filterClearEl.addEventListener("click", function () {
+    filterInputEl.value = "";
+    applyStudioFilter("");
+    filterInputEl.focus();
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "/" && document.activeElement && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) {
+      ev.preventDefault();
+      filterInputEl.focus();
+      filterInputEl.select();
+    }
+  });
+
+  /* ScrollSpy: keep active card highlighted in sidebar Sub-TOC */
+  if (typeof IntersectionObserver === "function") {
+    var spyObs = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting && entries[i].target.id) {
+          highlightTocId(entries[i].target.id);
+          break;
+        }
+      }
+    }, { rootMargin: "-25% 0px -55% 0px", threshold: 0.1 });
+    allCardRecords.forEach(function (r) { spyObs.observe(r.el); });
+  }
 
   /* 14. Dynamic Action Island */
   var islandApi = DVMicroControls.initActionIsland(document.getElementById("demoIsland"));
@@ -2047,8 +2542,11 @@ body {
       { title: "切到 Butter 奶油手账风格", group: "设计系统", keywords: "butter journal", action: function () { document.querySelector('[data-skin-pick="butter"]').click(); } },
       { title: "切到 Swiss 瑞士网格风格", group: "设计系统", keywords: "swiss red", action: function () { document.querySelector('[data-skin-pick="swiss"]').click(); } },
       { title: "切换日间 / 夜间模式", group: "外观", shortcut: "T", keywords: "dark light theme", action: function () { topToggle.click(); } },
-      { title: "打开真实组合工作台", group: "视图", keywords: "workbench", action: function () { studioTabsEl.querySelector('[data-value="workbench"]').click(); } },
-      { title: "打开 13 件原子机关库", group: "视图", keywords: "atoms", action: function () { studioTabsEl.querySelector('[data-value="atoms"]').click(); } },
+      { title: "打开核心高频机关库 (01–13)", group: "视图", keywords: "atoms core 01 13", action: function () { sideNavApi.select("atoms"); activateTab("atoms", false); } },
+      { title: "打开招牌与复合模块 (14–21)", group: "视图", keywords: "blocks signature 14 21", action: function () { sideNavApi.select("blocks"); activateTab("blocks", false); } },
+      { title: "打开真实组合工作台", group: "视图", keywords: "workbench live", action: function () { sideNavApi.select("workbench"); activateTab("workbench", false); } },
+      { title: "打开数据仪表与业务卡 (35–48)", group: "视图", keywords: "data gauges 35 48", action: function () { sideNavApi.select("data"); activateTab("data", false); } },
+      { title: "打开画室实验微机关 (22–34)", group: "视图", keywords: "lab atelier 22 34", action: function () { sideNavApi.select("lab"); activateTab("lab", false); } },
       { title: "发送一条测试 Toast 通知", group: "操作", keywords: "toast", action: function () { DVMicroControls.pushToast({ title: "来自 ⌘K 的通知", desc: "弹簧堆叠队列运行正常", tone: "ok" }); } }
     ]
   });
@@ -2132,28 +2630,29 @@ body {
   demoSegApi = DVMicroControls.initSegmented(document.getElementById("demoSegmented"));
   demoSideApi = DVMicroControls.initVerticalNav(document.getElementById("demoSidebarNav"));
 
-  /* Deep-link hash router: auto-switch hidden studio tab & scroll target card into view */
+  /* Deep-link hash router: supports #card-13, #card-counter, or panel names */
   function revealHashTarget() {
     var rawHash = window.location.hash;
     if (!rawHash || rawHash.length < 2) return;
-    var targetEl = null;
-    try { targetEl = document.getElementById(decodeURIComponent(rawHash.slice(1))); } catch (_) {}
+    var slug = "";
+    try { slug = decodeURIComponent(rawHash.slice(1)); } catch (_) { return; }
+    if (slug === "card-13") slug = "card-counter";
+    if (/^(atoms|blocks|workbench|data|lab|signature)$/.test(slug)) {
+      var mapped = slug === "signature" ? "blocks" : slug;
+      if (sideNavApi) sideNavApi.select(mapped);
+      activateTab(mapped, false);
+      return;
+    }
+    var targetEl = document.getElementById(slug);
     if (!targetEl) return;
     var hostPanel = targetEl.closest ? targetEl.closest(".studio-panel[data-panel]") : null;
     if (hostPanel && !hostPanel.classList.contains("is-active")) {
       var tabKey = hostPanel.getAttribute("data-panel");
-      var tabBtn = studioTabsEl.querySelector('[data-value="' + tabKey + '"]');
-      if (tabBtn) tabBtn.click();
-      else activateTab(tabKey);
+      if (sideNavApi) sideNavApi.select(tabKey);
+      activateTab(tabKey, false);
     }
     requestAnimationFrame(function () {
-      targetEl.scrollIntoView({ behavior: "instant", block: "center" });
-      targetEl.style.outline = "2px solid var(--dv-accent)";
-      targetEl.style.outlineOffset = "3px";
-      setTimeout(function () {
-        targetEl.style.outline = "";
-        targetEl.style.outlineOffset = "";
-      }, 1800);
+      scrollToCard(targetEl, false);
     });
   }
   revealHashTarget();

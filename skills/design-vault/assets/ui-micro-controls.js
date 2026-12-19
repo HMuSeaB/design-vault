@@ -968,15 +968,13 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. Sun / Moon Continuous Spring Morph Toggle
-     Single spring progress p in [0, 1] drives thumb travel, velocity-based
-     jelly squish, and reversible sun-rays / crescent morph in real time.
+     5. Sun / Moon Continuous Spring Morph Toggle (5-Stage Upgrade)
      -------------------------------------------------------------------------- */
   var toggleSprings = new WeakMap();
 
   function ensureToggleSpring(btn) {
-    var sp = toggleSprings.get(btn);
-    if (sp) return sp;
+    var st = toggleSprings.get(btn);
+    if (st) return st;
 
     var thumb = btn.querySelector(".dv-theme-thumb");
     var inner = btn.querySelector(".dv-theme-thumb-inner");
@@ -984,13 +982,15 @@
     var sunRays = btn.querySelector(".dv-sun-rays");
     var moon = btn.querySelector(".dv-moon-crescent");
     var initP = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+    var lagShadow = attachLagShadow(btn, { borderRadius: "999px", opacity: 0.14, offsetY: 2.5 });
 
     btn.setAttribute("data-dv-toggle-spring", "1");
 
-    sp = createSpring(
-      [initP],
+    var sp = createSpring(
+      [initP, 1],
       function (v, u) {
         var p = v[0];
+        var scKnob = v[1];
         var pc = clamp(p, 0, 1);
         var vel = Math.abs(u[0]);
 
@@ -998,11 +998,12 @@
           thumb.style.transform = "translate3d(" + (p * 24).toFixed(2) + "px, 0, 0)";
         }
         if (inner) {
-          if (vel < 0.05) {
+          if (vel < 0.04 && Math.abs(scKnob - 1) < 0.002) {
             inner.style.transform = "";
           } else {
-            var sx = 1 + clamp(vel * 0.042, 0, 0.28);
-            var sy = 1 / Math.sqrt(sx);
+            var stretch = 1 + clamp(vel * 0.048, 0, 0.30);
+            var sx = stretch * scKnob;
+            var sy = (1 / Math.sqrt(stretch)) * scKnob;
             inner.style.transform = "scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
           }
         }
@@ -1026,27 +1027,69 @@
             "scale(" + ms.toFixed(3) + ") rotate(" + mr.toFixed(2) + "deg)";
         }
       },
-      { k: 290, c: 22, epsV: 0.001, epsU: 0.008 }
+      { k: 260, c: 16.5, epsV: 0.001, epsU: 0.008 }
     );
+    sp.setConfig([260, 350], [16.5, 17]);
+    sp.set([initP, 1], true);
+    if (lagShadow) lagShadow.follow(3 + initP * 24, 3, 20, 20, 1, true);
 
-    sp.set([initP], true);
-    toggleSprings.set(btn, sp);
-    return sp;
+    var pressing = false;
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0 || btn.disabled) return;
+      pressing = true;
+      if (isMotionMuted()) return;
+      var cur = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+      var leanP = cur === 0 ? 0.11 : 0.89;
+      sp.setConfig([420, 520], [26, 30]);
+      sp.set([leanP, 0.86]);
+      if (lagShadow) lagShadow.follow(3 + leanP * 24, 3, 20, 20, 0.88, false);
+    });
+
+    function cancelPress() {
+      if (!pressing) return;
+      pressing = false;
+      var cur = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+      sp.setConfig([260, 350], [16.5, 17]);
+      sp.set([cur, 1]);
+      if (lagShadow) lagShadow.follow(3 + cur * 24, 3, 20, 20, 1, false);
+    }
+    btn.addEventListener("pointerleave", cancelPress);
+    btn.addEventListener("pointercancel", cancelPress);
+
+    st = {
+      sp: sp,
+      inner: inner || thumb || btn,
+      lagShadow: lagShadow,
+      clearPress: function () { pressing = false; }
+    };
+    toggleSprings.set(btn, st);
+    return st;
   }
 
   function syncThemeToggle(btn, isDark, instant) {
     if (!btn) return;
     btn.setAttribute("aria-checked", isDark ? "true" : "false");
-    var sp = ensureToggleSpring(btn);
-    sp.set([isDark ? 1 : 0], !!instant);
+    var st = ensureToggleSpring(btn);
+    st.clearPress();
+    var targetP = isDark ? 1 : 0;
+    st.sp.setConfig([260, 350], [16.5, 17]);
+    st.sp.set([targetP, 1], !!instant);
+    if (!instant && !isMotionMuted()) {
+      st.sp.impulse([0, 2.75]);
+    }
+    if (st.lagShadow) {
+      st.lagShadow.follow(3 + targetP * 24, 3, 20, 20, 1, !!instant);
+      if (!instant) st.lagShadow.impulse(0, 1.2);
+    }
   }
 
   function bindThemeToggle(btn, onToggle) {
     if (!btn) return;
-    ensureToggleSpring(btn);
+    var st = ensureToggleSpring(btn);
     btn.addEventListener("click", function () {
       var nextDark = btn.getAttribute("aria-checked") !== "true";
       syncThemeToggle(btn, nextDark, false);
+      spawnBloomHalo(st.inner, 0.72);
       if (typeof onToggle === "function") {
         onToggle(nextDark, btn);
       }
@@ -1054,37 +1097,32 @@
   }
 
   /* --------------------------------------------------------------------------
-     6. Restrained Status Dot (elastic pulse + 1-shot ripple + slot-roll label)
+     6. Restrained Status Dot (elastic pulse + 1-shot ripple + dual-slot roll)
      -------------------------------------------------------------------------- */
   function setStatusDot(dotEl, nextStatus, labelEl, nextText) {
     if (!dotEl) return;
     var prev = dotEl.dataset.status || "";
     dotEl.dataset.status = nextStatus;
     if (labelEl && nextText !== undefined) {
-      labelEl.textContent = nextText;
-      if (prev !== nextStatus && !isMotionMuted()) {
-        labelEl.classList.remove("dv-status-text-roll");
-        void labelEl.offsetWidth;
-        labelEl.classList.add("dv-status-text-roll");
-      }
+      rollTextSlot(labelEl, nextText, prev && prev !== nextStatus ? 1 : 0);
     }
     if (prev !== nextStatus && !isMotionMuted()) {
       dotEl.classList.remove("is-pulsing");
       void dotEl.offsetWidth;
       dotEl.classList.add("is-pulsing");
+      spawnBloomHalo(dotEl, 1.05);
     }
   }
 
   /* --------------------------------------------------------------------------
-     7. Vertical Dual-Track Sidebar Nav (Liquid Dual-Edge Spring Rail)
-     Matte plate glides cleanly on Y; 3px accent rail uses asymmetric leading/
-     trailing spring stiffness so the front edge stretches out like liquid
-     mercury and the tail snaps neatly into place.
+     7. Vertical Dual-Track Sidebar Nav (Liquid Dual-Edge Rail + Neighbor Yield)
      -------------------------------------------------------------------------- */
   function initVerticalNav(container, onChange) {
     if (!container) return null;
     var items = Array.prototype.slice.call(container.querySelectorAll(".dv-nav-item"));
     if (!items.length) return null;
+
+    var lagShadow = attachLagShadow(container, { opacity: 0.09, offsetY: 2 });
 
     var glider = container.querySelector(".dv-nav-glider");
     if (!glider) {
@@ -1094,7 +1132,7 @@
       var body = document.createElement("span");
       body.className = "dv-nav-glider-body";
       glider.appendChild(body);
-      container.insertBefore(glider, container.firstChild);
+      container.insertBefore(glider, lagShadow ? lagShadow.el.nextSibling : container.firstChild);
     }
 
     var rail = container.querySelector(".dv-nav-rail");
@@ -1107,18 +1145,20 @@
 
     container.classList.add("has-glider");
 
-    /* Channels: [plateY, railTop, railBottom] */
+    /* Channels: [plateY, railTop, railBottom, plateH] */
     var spring = createSpring(
-      [0, 0, 16],
+      [0, 0, 16, 32],
       function (v) {
         var plateY = v[0];
         var topY = Math.min(v[1], v[2] - 4);
         var botY = Math.max(v[2], v[1] + 4);
+        var plateH = Math.max(18, v[3]);
         glider.style.transform = "translate3d(0," + plateY.toFixed(2) + "px,0)";
+        glider.style.height = plateH.toFixed(1) + "px";
         rail.style.transform = "translate3d(0," + topY.toFixed(2) + "px,0)";
         rail.style.height = (botY - topY).toFixed(2) + "px";
       },
-      { k: 340, c: 27, epsV: 0.08, epsU: 0.4 }
+      { k: 275, c: 19, epsV: 0.06, epsU: 0.3 }
     );
 
     var initialized = false;
@@ -1131,26 +1171,31 @@
       if (!cRect.height || !bRect.height) return;
       var y = bRect.top - cRect.top - container.clientTop;
       var h = bRect.height;
+      var w = bRect.width;
+      var x = bRect.left - cRect.left - container.clientLeft;
       var railH = 16;
       var railTop = y + (h - railH) / 2;
       var railBot = railTop + railH;
 
-      glider.style.height = h.toFixed(1) + "px";
       glider.style.opacity = "1";
       rail.style.opacity = "1";
 
-      if (animate && initialized) {
+      var snap = !animate || !initialized;
+      if (!snap) {
         var goingDown = y > lastPlateY;
-        /* Leading edge sprints ahead; trailing edge follows for liquid stretch */
         spring.setConfig(
-          [340, goingDown ? 175 : 490, goingDown ? 490 : 175],
-          [27, goingDown ? 21 : 27, goingDown ? 27 : 21]
+          [275, goingDown ? 165 : 460, goingDown ? 460 : 165, 290],
+          [18.5, goingDown ? 19 : 25, goingDown ? 25 : 19, 21]
         );
       } else {
-        spring.setConfig([340, 340, 340], [27, 27, 27]);
+        spring.setConfig([280, 280, 280, 290], [20, 20, 20, 21]);
       }
 
-      spring.set([y, railTop, railBot], !animate || !initialized);
+      spring.set([y, railTop, railBot, h], snap);
+      if (lagShadow) {
+        lagShadow.follow(x, y, w, h, 1, snap);
+        if (!snap) lagShadow.impulse(0, 0.6);
+      }
       lastPlateY = y;
       initialized = true;
     };
@@ -1171,6 +1216,9 @@
         else item.removeAttribute("aria-current");
       });
       positionTo(btn, !wasSelected);
+      if (!wasSelected) {
+        nudgeNeighbors(btn, items, { axis: "y", power: 68, activePop: 1.12 });
+      }
       if (emit !== false) {
         var value = btn.dataset.value || btn.textContent.trim();
         container.dispatchEvent(
@@ -1184,6 +1232,17 @@
     };
 
     items.forEach(function (btn) {
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || isMotionMuted()) return;
+        var sp = getNeighborSpring(btn);
+        sp.set([0, 0, 0.96]);
+      });
+      function relax() {
+        var sp = neighborSpringMap.get(btn);
+        if (sp) sp.set([0, 0, 1]);
+      }
+      btn.addEventListener("pointerleave", relax);
+      btn.addEventListener("pointercancel", relax);
       btn.addEventListener("click", function () {
         selectItem(btn, true);
       });
@@ -1212,7 +1271,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     8. Bubble Peek Pagination (Spring Rise + Gaussian Neighbor Lift)
+     8. Bubble Peek Pagination (5-Stage Squash -> Underdamped Leap + Lateral Yield)
      -------------------------------------------------------------------------- */
   function initBubblePagination(container, opts) {
     if (!container) return null;
@@ -1220,8 +1279,10 @@
     var total = Math.max(1, Number(options.total || container.dataset.total || 5));
     var current = clamp(Number(options.page || container.dataset.page || 1), 1, total);
     var hoverIdx = -1;
+    var pressIdx = -1;
     var buttons = [];
     var spring = null;
+    var xSpring = null;
 
     function buildButtons() {
       container.innerHTML = "";
@@ -1242,18 +1303,31 @@
       }
 
       if (spring) spring.stop();
+      if (xSpring) xSpring.stop();
       var initTargets = computeTargets();
+      var zeroX = new Array(buttons.length).fill(0);
+
+      function renderPager() {
+        var vy = spring ? spring.v : initTargets;
+        var vx = xSpring ? xSpring.v : zeroX;
+        for (var j = 0; j < buttons.length; j++) {
+          var lift = vy[j];
+          var tx = vx[j];
+          var sc = j === pressIdx ? 0.86 : 1 + clamp(-lift * 0.011, -0.06, 0.14);
+          buttons[j].style.transform =
+            "translate3d(" + tx.toFixed(2) + "px," + lift.toFixed(2) + "px,0) scale(" + sc.toFixed(3) + ")";
+        }
+      }
+
       spring = createSpring(
         initTargets,
-        function (v) {
-          for (var j = 0; j < buttons.length; j++) {
-            var lift = v[j];
-            var scale = 1 + clamp(-lift * 0.008, 0, 0.09);
-            buttons[j].style.transform =
-              "translate3d(0," + lift.toFixed(2) + "px,0) scale(" + scale.toFixed(3) + ")";
-          }
-        },
-        { k: 380, c: 22, epsV: 0.04, epsU: 0.25 }
+        renderPager,
+        { k: 300, c: 17, epsV: 0.03, epsU: 0.2 }
+      );
+      xSpring = createSpring(
+        zeroX,
+        renderPager,
+        { k: 255, c: 18, epsV: 0.03, epsU: 0.2 }
       );
       spring.set(initTargets, true);
 
@@ -1263,7 +1337,21 @@
           hoverIdx = idx;
           spring.set(computeTargets());
         });
+        btn.addEventListener("pointerdown", function (ev) {
+          if (ev.button !== 0 || isMotionMuted()) return;
+          pressIdx = idx;
+          spring.set(computeTargets());
+        });
+        function clearPress() {
+          if (pressIdx === idx) {
+            pressIdx = -1;
+            spring.set(computeTargets());
+          }
+        }
+        btn.addEventListener("pointerleave", clearPress);
+        btn.addEventListener("pointercancel", clearPress);
         btn.addEventListener("click", function () {
+          pressIdx = -1;
           setPage(idx + 1, true);
         });
       });
@@ -1272,6 +1360,10 @@
     function computeTargets() {
       var arr = new Array(buttons.length);
       for (var i = 0; i < buttons.length; i++) {
+        if (i === pressIdx) {
+          arr[i] = 2.5;
+          continue;
+        }
         var isCur = i + 1 === current;
         var y = isCur ? -8.5 : 0;
         if (!isCur && hoverIdx >= 0) {
@@ -1297,10 +1389,22 @@
       });
       if (spring) {
         spring.set(computeTargets());
-        if (changed) {
+        if (changed && !isMotionMuted()) {
           var imp = new Array(buttons.length).fill(0);
-          imp[current - 1] = -90;
+          var xImp = new Array(buttons.length).fill(0);
+          var actIdx = current - 1;
+          imp[actIdx] = -125;
+          for (var k = 0; k < buttons.length; k++) {
+            var d = Math.abs(k - actIdx);
+            if (d >= 1 && d <= 2) {
+              var sign = k < actIdx ? -1 : 1;
+              xImp[k] = sign * 72 * Math.pow(0.55, d - 1);
+              imp[k] = 26 * Math.pow(0.55, d - 1);
+            }
+          }
           spring.impulse(imp);
+          if (xSpring) xSpring.impulse(xImp);
+          if (buttons[actIdx]) spawnBloomHalo(buttons[actIdx], 0.66);
         }
       }
       if (changed && emit !== false) {
@@ -1316,6 +1420,7 @@
 
     container.addEventListener("pointerleave", function () {
       hoverIdx = -1;
+      pressIdx = -1;
       if (spring) spring.set(computeTargets());
     });
 
@@ -1345,8 +1450,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
-     Pressing one key nudges the sibling away and kicks its own arrow.
+     9. Coupled Step Navigation (5-Stage Squash + Sibling Push-Apart + Halo)
      -------------------------------------------------------------------------- */
   function initStepNav(container, opts) {
     if (!container) return null;
@@ -1358,12 +1462,20 @@
     var prevArrow = prevBtn.querySelector(".dv-step-arrow");
     var nextArrow = nextBtn.querySelector(".dv-step-arrow");
 
-    /* Channels: [prevX, nextX, prevArrowX, nextArrowX] */
+    /* Channels: [prevX, nextX, prevArrowX, nextArrowX, prevScale, nextScale] */
     var sp = createSpring(
-      [0, 0, 0, 0],
+      [0, 0, 0, 0, 1, 1],
       function (v) {
-        prevBtn.style.transform = Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
-        nextBtn.style.transform = Math.abs(v[1]) < 0.02 ? "" : "translate3d(" + v[1].toFixed(2) + "px,0,0)";
+        var ps = v[4];
+        var ns = v[5];
+        prevBtn.style.transform =
+          Math.abs(v[0]) < 0.02 && Math.abs(ps - 1) < 0.001
+            ? ""
+            : "translate3d(" + v[0].toFixed(2) + "px,0,0) scale(" + ps.toFixed(4) + ")";
+        nextBtn.style.transform =
+          Math.abs(v[1]) < 0.02 && Math.abs(ns - 1) < 0.001
+            ? ""
+            : "translate3d(" + v[1].toFixed(2) + "px,0,0) scale(" + ns.toFixed(4) + ")";
         if (prevArrow) {
           prevArrow.style.transform = Math.abs(v[2]) < 0.02 ? "" : "translate3d(" + v[2].toFixed(2) + "px,0,0)";
         }
@@ -1371,27 +1483,28 @@
           nextArrow.style.transform = Math.abs(v[3]) < 0.02 ? "" : "translate3d(" + v[3].toFixed(2) + "px,0,0)";
         }
       },
-      { k: 420, c: 23, epsV: 0.03, epsU: 0.2 }
+      { k: 330, c: 17, epsV: 0.02, epsU: 0.15 }
     );
+    sp.setConfig([330, 330, 360, 360, 350, 350], [17, 17, 17, 17, 16.5, 16.5]);
 
     function wire(btn, dir) {
       btn.addEventListener("pointerdown", function (ev) {
-        if (ev.button !== 0 || btn.disabled) return;
-        if (dir < 0) sp.set([-3.5, 2.2, -3.5, 0]);
-        else sp.set([-2.2, 3.5, 0, 3.5]);
+        if (ev.button !== 0 || btn.disabled || isMotionMuted()) return;
+        if (dir < 0) sp.set([-3.8, 2.5, -4, 0, 0.88, 0.96]);
+        else sp.set([-2.5, 3.8, 0, 4, 0.96, 0.88]);
       });
 
       function release() {
-        sp.set([0, 0, 0, 0]);
+        sp.set([0, 0, 0, 0, 1, 1]);
       }
-      btn.addEventListener("pointerup", release);
       btn.addEventListener("pointerleave", release);
       btn.addEventListener("pointercancel", release);
 
       btn.addEventListener("click", function () {
         if (btn.disabled) return;
-        sp.set([0, 0, 0, 0]);
-        sp.impulse(dir < 0 ? [-45, 28, -95, 0] : [-28, 45, 0, 95]);
+        sp.set([0, 0, 0, 0, 1, 1]);
+        sp.impulse(dir < 0 ? [-62, 42, -115, 0, 2.8, -0.6] : [-42, 62, 0, 115, -0.6, 2.8]);
+        spawnBloomHalo(btn, 0.58);
         if (typeof options.onStep === "function") options.onStep(dir);
         container.dispatchEvent(
           new CustomEvent("dv:step", { bubbles: true, detail: { direction: dir } })
@@ -2325,12 +2438,19 @@
     var resetTimer = 0;
     var widthSp = createSpring(
       [140, 1],
-      function (v) {
+      function (v, u) {
         el.style.width = Math.max(80, v[0]).toFixed(2) + "px";
-        el.style.transform = Math.abs(v[1] - 1) < 0.001 ? "" : "scale(" + v[1].toFixed(4) + ")";
+        var wStretch = clamp(u[0] * 0.00014, -0.045, 0.06);
+        var sx = v[1] * (1 + wStretch);
+        var sy = v[1] * (1 - wStretch * 0.7);
+        el.style.transform =
+          Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001
+            ? ""
+            : "scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
       },
-      { k: 320, c: 24, epsV: 0.15, epsU: 0.6 }
+      { k: 265, c: 17.5, epsV: 0.1, epsU: 0.45 }
     );
+    widthSp.setConfig([265, 340], [17.5, 16.5]);
 
     function measureAndSpring(instant) {
       var prevW = el.style.width;
@@ -2338,7 +2458,7 @@
       var targetW = Math.ceil(el.getBoundingClientRect().width) + 2;
       el.style.width = prevW;
       widthSp.set([targetW, 1], !!instant);
-      if (!instant) widthSp.impulse([0, 0.38]);
+      if (!instant) widthSp.impulse([0, 1.45]);
     }
 
     function setState(nextState, payload) {
@@ -2361,17 +2481,23 @@
           "</span>";
         var cancelBtn = inner.querySelector("[data-island-cancel]");
         var confirmBtn = inner.querySelector("[data-island-confirm]");
-        if (cancelBtn) cancelBtn.addEventListener("click", function () {
-          if (typeof p.onCancel === "function") p.onCancel();
-          else setState("idle");
-        });
-        if (confirmBtn) confirmBtn.addEventListener("click", function () {
-          if (typeof p.onConfirm === "function") p.onConfirm();
-          else {
-            setState("busy", { text: "正在保存…" });
-            setTimeout(function () { setState("done", { text: "已保存" }); }, 650);
-          }
-        });
+        if (cancelBtn) {
+          attachPressBloom(cancelBtn, { squashScale: 0.88, bloomImpulse: 2.6, haloScale: 0.45 });
+          cancelBtn.addEventListener("click", function () {
+            if (typeof p.onCancel === "function") p.onCancel();
+            else setState("idle");
+          });
+        }
+        if (confirmBtn) {
+          attachPressBloom(confirmBtn, { squashScale: 0.88, bloomImpulse: 2.8, haloScale: 0.45 });
+          confirmBtn.addEventListener("click", function () {
+            if (typeof p.onConfirm === "function") p.onConfirm();
+            else {
+              setState("busy", { text: "正在保存…" });
+              setTimeout(function () { setState("done", { text: "已保存" }); }, 650);
+            }
+          });
+        }
       } else if (nextState === "busy") {
         inner.innerHTML =
           '<span class="dv-island-spinner"></span>' +
@@ -2380,6 +2506,7 @@
         inner.innerHTML =
           '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>' +
           "<span>" + (p.text || "操作完成") + "</span>";
+        spawnBloomHalo(el, 0.28);
         resetTimer = setTimeout(function () {
           setState("idle");
         }, p.holdMs || 1500);
@@ -2701,17 +2828,15 @@
     for (var i = 0; i < toastItems.length; i++) {
       var item = toastItems[i];
       var el = item.el;
+      el.style.zIndex = String(100 - i);
       if (toastExpanded) {
-        el.style.transform = "translate3d(0," + (-offsetY) + "px,0) scale(1)";
-        el.style.opacity = "1";
-        el.style.zIndex = String(100 - i);
+        item.sp.set([0, -offsetY, 1, 1]);
         offsetY += (el.offsetHeight || 58) + 8;
       } else {
         var y = i * -11;
         var s = Math.max(0.84, 1 - i * 0.055);
-        el.style.transform = "translate3d(0," + y + "px,0) scale(" + s.toFixed(3) + ")";
-        el.style.opacity = i > 3 ? "0" : String(Math.max(0.45, 1 - i * 0.18));
-        el.style.zIndex = String(100 - i);
+        var op = i > 3 ? 0 : Math.max(0.45, 1 - i * 0.18);
+        item.sp.set([0, y, s, op]);
       }
     }
   }
@@ -2721,12 +2846,14 @@
     if (idx === -1) return;
     if (item.timer) clearTimeout(item.timer);
     toastItems.splice(idx, 1);
-    item.el.style.opacity = "0";
-    item.el.style.transform = "translate3d(24px, 0, 0) scale(0.95)";
+    item.el.style.pointerEvents = "none";
+    item.sp.setConfig([320, 320, 340, 340], [22, 22, 22, 24]);
+    item.sp.set([28, item.sp.v[1], 0.92, 0]);
     layoutToasts();
     setTimeout(function () {
+      item.sp.stop();
       if (item.el.parentNode) item.el.parentNode.removeChild(item.el);
-    }, 240);
+    }, 320);
   }
 
   function pushToast(opts) {
@@ -2735,8 +2862,7 @@
     var el = document.createElement("div");
     el.className = "dv-toast";
     el.dataset.tone = o.tone || "info";
-    el.style.opacity = "0";
-    el.style.transform = "translate3d(0, 22px, 0) scale(0.94)";
+    el.style.transition = "none";
 
     el.innerHTML =
       '<div class="dv-toast-body">' +
@@ -2749,17 +2875,34 @@
         '<button type="button" class="dv-toast-close" aria-label="关闭">×</button>' +
       "</div>";
 
-    var item = { el: el, timer: 0 };
+    var itemSp = createSpring(
+      [0, 26, 0.9, 0],
+      function (v) {
+        el.style.transform =
+          "translate3d(" + v[0].toFixed(2) + "px," + v[1].toFixed(2) + "px,0) scale(" + v[2].toFixed(4) + ")";
+        el.style.opacity = clamp(v[3], 0, 1).toFixed(3);
+      },
+      { k: 275, c: 17.5, epsV: 0.03, epsU: 0.15 }
+    );
+    itemSp.setConfig([280, 275, 330, 300], [19, 17.5, 18.5, 22]);
+    itemSp.snap([0, 26, 0.9, 0]);
+
+    var item = { el: el, timer: 0, sp: itemSp };
     var actBtn = el.querySelector(".dv-toast-act");
+    var closeBtn = el.querySelector(".dv-toast-close");
     if (actBtn) {
+      attachPressBloom(actBtn, { squashScale: 0.88, bloomImpulse: 2.6, haloScale: 0.45 });
       actBtn.addEventListener("click", function () {
         if (typeof o.onAction === "function") o.onAction();
         removeToast(item);
       });
     }
-    el.querySelector(".dv-toast-close").addEventListener("click", function () {
-      removeToast(item);
-    });
+    if (closeBtn) {
+      attachPressBloom(closeBtn, { squashScale: 0.84, bloomImpulse: 3.0, haloScale: 0.65 });
+      closeBtn.addEventListener("click", function () {
+        removeToast(item);
+      });
+    }
 
     stack.appendChild(el);
     toastItems.unshift(item);
@@ -2767,6 +2910,7 @@
 
     requestAnimationFrame(function () {
       layoutToasts();
+      itemSp.impulse([0, -90, 1.1, 0]);
     });
 
     if (o.duration !== 0) {
@@ -2776,7 +2920,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     18. Spring Custom Select (Block · Spring Menu + Keyboard Nav)
+     18. Spring Custom Select (5-Stage Trigger Bloom + Slot Roll + Menu Aftershock)
      -------------------------------------------------------------------------- */
   function initSpringSelect(container, opts) {
     if (!container) return null;
@@ -2790,16 +2934,20 @@
     var isOpen = false;
     var focusIdx = 0;
 
+    attachPressBloom(trigger, { squashScale: 0.94, bloomImpulse: 1.85, haloScale: 0.32 });
+
     var sp = createSpring(
       [0],
       function (v) {
         var p = v[0];
-        var sy = 0.88 + p * 0.12;
-        var ty = (1 - p) * -6;
-        menu.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0) scaleY(" + sy.toFixed(4) + ")";
-        menu.style.opacity = String(clamp(p * 1.3, 0, 1).toFixed(3));
+        var sy = 0.86 + p * 0.14;
+        var sx = 0.96 + clamp(p, 0, 1.08) * 0.04;
+        var ty = (1 - p) * -8;
+        menu.style.transform =
+          "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+        menu.style.opacity = String(clamp(p * 1.35, 0, 1).toFixed(3));
       },
-      { k: 420, c: 26, epsV: 0.002, epsU: 0.01 }
+      { k: 290, c: 17.5, epsV: 0.002, epsU: 0.015 }
     );
     sp.set([0], true);
 
@@ -2820,18 +2968,26 @@
 
     function selectOption(optEl, emit) {
       if (!optEl) return;
+      var prevIdx = focusIdx;
       optionEls.forEach(function (o, idx) {
         var sel = o === optEl;
         o.setAttribute("aria-selected", sel ? "true" : "false");
         if (sel) focusIdx = idx;
       });
-      if (valueEl) valueEl.textContent = optEl.textContent.trim();
+      var cleanLabel = optEl.textContent.trim();
+      if (valueEl) {
+        rollTextSlot(valueEl, cleanLabel, emit === false ? 0 : (focusIdx >= prevIdx ? 1 : -1));
+      }
+      if (emit !== false) {
+        nudgeNeighbors(optEl, optionEls, { axis: "y", power: 56, activePop: 1.1 });
+        spawnBloomHalo(trigger, 0.28);
+      }
       close();
       if (emit !== false) {
-        var val = optEl.dataset.value || optEl.textContent.trim();
-        if (typeof options.onChange === "function") options.onChange(val, optEl.textContent.trim());
+        var val = optEl.dataset.value || cleanLabel;
+        if (typeof options.onChange === "function") options.onChange(val, cleanLabel);
         container.dispatchEvent(
-          new CustomEvent("dv:change", { bubbles: true, detail: { value: val, label: optEl.textContent.trim() } })
+          new CustomEvent("dv:change", { bubbles: true, detail: { value: val, label: cleanLabel } })
         );
       }
     }
@@ -3091,6 +3247,18 @@
         pmApis.set(item, initPlusMinus(pmIcon));
       }
 
+      trigger.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || isMotionMuted()) return;
+        var sp = getNeighborSpring(item);
+        sp.set([0, 0, 0.982]);
+      });
+      function relaxItem() {
+        var sp = neighborSpringMap.get(item);
+        if (sp) sp.set([0, 0, 1]);
+      }
+      trigger.addEventListener("pointerleave", relaxItem);
+      trigger.addEventListener("pointercancel", relaxItem);
+
       trigger.addEventListener("click", function () {
         var willOpen = !item.classList.contains("is-open");
         if (single && willOpen) {
@@ -3108,6 +3276,7 @@
         trigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
         var curApi = pmApis.get(item);
         if (curApi) curApi.setExpanded(willOpen);
+        nudgeNeighbors(item, items, { axis: "y", power: willOpen ? 92 : -58, activePop: 0.45 });
       });
     });
 
