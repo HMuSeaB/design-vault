@@ -1936,7 +1936,14 @@ body {
   DVMicroControls.bindThemeToggle(topToggle, function (d) { applyDarkState(d, topToggle); });
   DVMicroControls.bindThemeToggle(demoToggle, function (d) { applyDarkState(d, demoToggle); });
 
-  /* Motion mute toggle (initial state follows system reduced-motion) */
+  /* Motion mute toggle (initial state follows system reduced-motion, with ?motion=full|off override) */
+  try {
+    var qMotion = new URLSearchParams(window.location.search).get("motion");
+    if (qMotion === "full" || qMotion === "off") {
+      document.documentElement.dataset.motion = qMotion;
+      localStorage.setItem("dv-motion", qMotion);
+    }
+  } catch (_) {}
   var btnMute = document.getElementById("btnMuteMotion");
   function syncMotionMuteBtn() {
     var muted = DVMicroControls.isMotionMuted();
@@ -1946,7 +1953,9 @@ body {
   syncMotionMuteBtn();
   btnMute.addEventListener("click", function () {
     var nextMuted = !DVMicroControls.isMotionMuted();
-    document.documentElement.dataset.motion = nextMuted ? "off" : "full";
+    var mode = nextMuted ? "off" : "full";
+    document.documentElement.dataset.motion = mode;
+    try { localStorage.setItem("dv-motion", mode); } catch (_) {}
     syncMotionMuteBtn();
   });
 
@@ -2122,6 +2131,33 @@ body {
 
   demoSegApi = DVMicroControls.initSegmented(document.getElementById("demoSegmented"));
   demoSideApi = DVMicroControls.initVerticalNav(document.getElementById("demoSidebarNav"));
+
+  /* Deep-link hash router: auto-switch hidden studio tab & scroll target card into view */
+  function revealHashTarget() {
+    var rawHash = window.location.hash;
+    if (!rawHash || rawHash.length < 2) return;
+    var targetEl = null;
+    try { targetEl = document.getElementById(decodeURIComponent(rawHash.slice(1))); } catch (_) {}
+    if (!targetEl) return;
+    var hostPanel = targetEl.closest ? targetEl.closest(".studio-panel[data-panel]") : null;
+    if (hostPanel && !hostPanel.classList.contains("is-active")) {
+      var tabKey = hostPanel.getAttribute("data-panel");
+      var tabBtn = studioTabsEl.querySelector('[data-value="' + tabKey + '"]');
+      if (tabBtn) tabBtn.click();
+      else activateTab(tabKey);
+    }
+    requestAnimationFrame(function () {
+      targetEl.scrollIntoView({ behavior: "instant", block: "center" });
+      targetEl.style.outline = "2px solid var(--dv-accent)";
+      targetEl.style.outlineOffset = "3px";
+      setTimeout(function () {
+        targetEl.style.outline = "";
+        targetEl.style.outlineOffset = "";
+      }, 1800);
+    });
+  }
+  revealHashTarget();
+  window.addEventListener("hashchange", revealHashTarget);
 
   document.getElementById("demoRefreshFast").addEventListener("click", function () {
     DVMicroControls.runRefreshFlywheel(this, function () { return new Promise(function (r) { setTimeout(r, 60); }); });
