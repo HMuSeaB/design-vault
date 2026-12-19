@@ -1,10 +1,23 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-skin="flexoki">
+<html lang="zh-CN" data-skin="flexoki" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UI Micro-Controls - Design Vault 生产控件库</title>
 <meta name="description" content="48 件连续弹簧物理驱动的生产级即插即用微交互控件 + 11 套双明暗主题色板 + 真实组合应用工作台。">
+<script>
+(function () {
+  try {
+    var root = document.documentElement;
+    var savedTheme = localStorage.getItem("dv-theme");
+    root.dataset.theme = (savedTheme === "light" || savedTheme === "dark") ? savedTheme : "dark";
+    var savedSkin = localStorage.getItem("dv-skin");
+    if (savedSkin) root.dataset.skin = savedSkin;
+    var savedFeel = localStorage.getItem("dv-feel");
+    if (savedFeel) root.dataset.feel = savedFeel;
+  } catch (_) {}
+})();
+</script>
 <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -277,7 +290,43 @@ body {
   padding-top: 10px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.studio-theme-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--dv-radius-sm);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-bg);
+}
+
+.studio-theme-meta {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dv-fg);
+  cursor: pointer;
+  user-select: none;
+}
+
+.top-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--dv-fg);
 }
 
 .studio-side-foot #feelSegmented {
@@ -758,22 +807,26 @@ body {
         <span>命令面板</span>
         <span class="dv-cmdk-kbd">⌘K</span>
       </button>
-      <button type="button" class="dv-theme-toggle" id="topThemeToggle" role="switch" aria-checked="false" aria-label="切换日夜模式" title="切换日夜模式">
-        <span class="dv-theme-thumb">
-          <span class="dv-theme-thumb-inner">
-            <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-                <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
-                <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
-                <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
-                <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
-              </g>
-              <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
-              <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
-            </svg>
+      <div class="top-theme-pill" title="切换日间 / 黑夜模式 (快捷键 T)">
+        <span id="topThemeText">黑夜</span>
+        <span class="dv-cmdk-kbd">T</span>
+        <button type="button" class="dv-theme-toggle" id="topThemeToggle" role="switch" aria-checked="true" aria-label="切换日夜模式">
+          <span class="dv-theme-thumb">
+            <span class="dv-theme-thumb-inner">
+              <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                  <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
+                  <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
+                  <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
+                  <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
+                </g>
+                <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
+                <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
+              </svg>
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+      </div>
 
       <button type="button" class="dv-btn" id="btnMuteMotion" aria-pressed="false">动效: 开启</button>
     </div>
@@ -855,6 +908,26 @@ body {
       </div>
 
       <div class="studio-side-foot">
+        <div class="studio-theme-row">
+          <span class="studio-theme-meta" id="sideThemeMeta" title="快捷键 T 一键切换">
+            <span id="sideThemeText">黑夜模式</span>
+            <span class="dv-cmdk-kbd">T</span>
+          </span>
+          <button type="button" class="dv-theme-toggle" id="sideThemeToggle" role="switch" aria-checked="true" aria-label="侧栏切换日夜模式">
+            <span class="dv-theme-thumb"><span class="dv-theme-thumb-inner">
+              <svg class="dv-theme-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <g class="dv-sun-rays" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                  <line x1="8" y1="1.6" x2="8" y2="3.1"/><line x1="8" y1="12.9" x2="8" y2="14.4"/>
+                  <line x1="1.6" y1="8" x2="3.1" y2="8"/><line x1="12.9" y1="8" x2="14.4" y2="8"/>
+                  <line x1="3.47" y1="3.47" x2="4.53" y2="4.53"/><line x1="11.47" y1="11.47" x2="12.53" y2="12.53"/>
+                  <line x1="12.53" y1="3.47" x2="11.47" y2="4.53"/><line x1="4.53" y1="11.47" x2="3.47" y2="12.53"/>
+                </g>
+                <circle class="dv-sun-core" cx="8" cy="8" r="3" fill="currentColor"/>
+                <path class="dv-moon-crescent" d="M10.8 10.6A4.4 4.4 0 0 1 5.4 5.2a4.6 4.6 0 1 0 5.4 5.4Z" fill="currentColor"/>
+              </svg>
+            </span></span>
+          </button>
+        </div>
         <div class="studio-side-group-label" style="margin: 0 2px;">
           <span>全局弹簧手感</span>
         </div>
@@ -2176,10 +2249,16 @@ body {
   }
 
   skinBtns.forEach(function (btn) {
+    var pick = btn.getAttribute("data-skin-pick");
+    if (pick === document.documentElement.dataset.skin) {
+      skinBtns.forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+      if (SKIN_ACCENTS[pick]) accentInput.value = SKIN_ACCENTS[pick];
+    }
     btn.addEventListener("click", function () {
       var skin = btn.getAttribute("data-skin-pick");
       var prefer = btn.getAttribute("data-prefer");
       document.documentElement.dataset.skin = skin;
+      try { localStorage.setItem("dv-skin", skin); } catch (_) {}
       clearCustomAccent();
       if (SKIN_ACCENTS[skin]) accentInput.value = SKIN_ACCENTS[skin];
       if (prefer === "dark" || prefer === "light") {
@@ -2213,21 +2292,53 @@ body {
     DVMicroControls.triggerCopyConfirm(this, css);
   });
 
-  /* Synced theme toggles */
+  /* Synced theme toggles (Topbar + Sticky Sidebar + Card 04 + Shortcut 'T' + localStorage) */
   var topToggle = document.getElementById("topThemeToggle");
+  var sideToggle = document.getElementById("sideThemeToggle");
   var demoToggle = document.getElementById("demoThemeToggle");
+  var topThemeText = document.getElementById("topThemeText");
+  var sideThemeText = document.getElementById("sideThemeText");
   var themeLabel = document.getElementById("themeStateLabel");
+  var allThemeToggles = [topToggle, sideToggle, demoToggle];
 
-  function applyDarkState(isDark, sourceBtn) {
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-    [topToggle, demoToggle].forEach(function (b) {
+  function applyDarkState(isDark, sourceBtn, instant) {
+    var mode = isDark ? "dark" : "light";
+    document.documentElement.dataset.theme = mode;
+    if (!instant) {
+      try { localStorage.setItem("dv-theme", mode); } catch (_) {}
+    }
+    allThemeToggles.forEach(function (b) {
       if (!b || b === sourceBtn) return;
-      DVMicroControls.syncThemeToggle(b, isDark, false);
+      DVMicroControls.syncThemeToggle(b, isDark, !!instant);
     });
-    if (themeLabel) themeLabel.textContent = isDark ? "当前: 夜间模式" : "当前: 日间模式";
+    var rollDir = instant ? 0 : 1;
+    if (topThemeText) DVMicroControls.rollTextSlot(topThemeText, isDark ? "黑夜" : "日间", rollDir);
+    if (sideThemeText) DVMicroControls.rollTextSlot(sideThemeText, isDark ? "黑夜模式" : "日间模式", rollDir);
+    if (themeLabel) themeLabel.textContent = isDark ? "当前: 黑夜模式" : "当前: 日间模式";
   }
-  DVMicroControls.bindThemeToggle(topToggle, function (d) { applyDarkState(d, topToggle); });
-  DVMicroControls.bindThemeToggle(demoToggle, function (d) { applyDarkState(d, demoToggle); });
+
+  var initialIsDark = document.documentElement.dataset.theme !== "light";
+  allThemeToggles.forEach(function (b) {
+    if (b) b.setAttribute("aria-checked", initialIsDark ? "true" : "false");
+  });
+  DVMicroControls.bindThemeToggle(topToggle, function (d) { applyDarkState(d, topToggle, false); });
+  DVMicroControls.bindThemeToggle(sideToggle, function (d) { applyDarkState(d, sideToggle, false); });
+  DVMicroControls.bindThemeToggle(demoToggle, function (d) { applyDarkState(d, demoToggle, false); });
+  var sideThemeMeta = document.getElementById("sideThemeMeta");
+  if (sideThemeMeta && sideToggle) {
+    sideThemeMeta.addEventListener("click", function () { sideToggle.click(); });
+  }
+  applyDarkState(initialIsDark, null, true);
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.key === "t" || ev.key === "T") && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      var tag = document.activeElement ? document.activeElement.tagName : "";
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (document.activeElement && document.activeElement.isContentEditable)) return;
+      ev.preventDefault();
+      var nextDark = document.documentElement.dataset.theme !== "dark";
+      applyDarkState(nextDark, null, false);
+    }
+  });
 
   /* Motion mute toggle (initial state follows system reduced-motion, with ?motion=full|off override) */
   try {
@@ -2262,9 +2373,18 @@ body {
      Sticky Sidebar Navigation + Sub-TOC + Live Filter + Physics Feel
      ======================================================================== */
   var feelSegEl = document.getElementById("feelSegmented");
+  var initFeel = document.documentElement.dataset.feel;
+  if (initFeel && /^(crisp|bouncy|heavy)$/.test(initFeel)) {
+    feelSegEl.querySelectorAll(".dv-seg-btn").forEach(function (b) {
+      var act = b.getAttribute("data-value") === initFeel;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-selected", act ? "true" : "false");
+    });
+  }
   DVMicroControls.initSegmented(feelSegEl);
   feelSegEl.addEventListener("dv:change", function (ev) {
     DVMicroControls.setFeel(ev.detail.value);
+    try { localStorage.setItem("dv-feel", ev.detail.value); } catch (_) {}
     DVMicroControls.pushToast({ title: "弹簧手感已切换为 " + ev.detail.value.toUpperCase(), tone: "info", duration: 1800 });
   });
 
