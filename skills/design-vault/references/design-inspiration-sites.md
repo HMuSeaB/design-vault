@@ -254,3 +254,26 @@ tooltip / pill 的克制路数一致。
 借 accent 三处纪律。边界：这是产品面板 UI，动画是状态重算型（数字
 滚动、连线点亮、货物增减），没有 yu1dot 的 morph / 余震，手感不学；
 全浅色、字号偏小，搬用时放大一档并补深色。
+## himanshubuildss 六站清单增补 (collected 2026-12-19)
+
+- @himanshubuildss (https://x.com/himanshubuildss/status/2133933169007071652,
+  2026-12-18):「If your AI designs still look generic, these 6 sites
+  will change that」。六站里 scrolltide components / shaders 与
+  cta.gallery 已在本文 Sites 一节（2026-12-14 收），不重复记；帖子
+  未注明 scrolltide 为付费，引用时以 Sites 一节的实查为准。下面两站
+  为新增，2026-12-19 整理者打开首页核对。
+
+- [navbar.gallery](http://navbar.gallery) — 只收导航栏一种组件的
+  灵感站，与 cta.gallery 同类单品类打法；页面由 Mobbin 赞助，内容
+  JS 渲染，收录量与是否免费未核到。做导航时当单品类参考，不当
+  通用灵感源。
+- [styles.refero.design](http://styles.refero.design) — Refero Styles
+  （Beta）：号称 2000+ 真实产品网站的 AI 可读设计系统，每套给颜色、
+  字体、间距、组件与可喂 Cursor / Claude Code / Codex 的 DESIGN.md，
+  免费可浏览。它自述为 Refero 生成的记录、非官方品牌规范。
+
+可迁移：Refero 与 design-vault 同赛道，量大但为机器扒站生成的 token
+表；vault 是人工原则 + 控件 + 手感验证。只学两点——DESIGN.md 字段
+组织（颜色按功能命名 canvas / surface / selected / action，不按色值
+命名）、当竞品标尺对照字段完备度。不抄其品牌风格进 vault：那是别人
+的脸，引用时 credit 原产品与 Refero 的整理。
