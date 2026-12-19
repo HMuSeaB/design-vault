@@ -11,21 +11,29 @@
     return v < lo ? lo : v > hi ? hi : v;
   }
 
-  /* Motion mute: [data-motion="off"] always mutes; [data-motion="full"] is an
-     explicit manual override (persisted via localStorage "dv-motion"); otherwise
-     the system prefers-reduced-motion preference decides. */
+  /* Motion mute: Design Vault is a motion & physics showcase, so default to
+     "full" unless the user explicitly muted ("off" in dataset or localStorage)
+     or the host opted into strict OS tracking via data-motion="system".
+     Prevents Windows "Animate controls and elements" desktop setting from
+     silently killing all gallery springs. */
   try {
+    var rootMotion = document.documentElement ? document.documentElement.dataset.motion : "";
     var savedMotion = localStorage.getItem("dv-motion");
-    if ((savedMotion === "full" || savedMotion === "off") && !document.documentElement.dataset.motion) {
-      document.documentElement.dataset.motion = savedMotion;
+    if (!rootMotion) {
+      document.documentElement.dataset.motion =
+        savedMotion === "off" ? "off" : "full";
     }
-  } catch (_) {}
+  } catch (_) {
+    if (document.documentElement && !document.documentElement.dataset.motion) {
+      document.documentElement.dataset.motion = "full";
+    }
+  }
 
   var reduceMotionQuery = null;
   function isMotionMuted() {
-    var mode = document.documentElement.dataset.motion;
+    var mode = document.documentElement ? document.documentElement.dataset.motion : "";
     if (mode === "off") return true;
-    if (mode === "full") return false;
+    if (mode === "full" || !mode) return false;
     if (!reduceMotionQuery && typeof window !== "undefined" && window.matchMedia) {
       reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     }
@@ -205,6 +213,311 @@
   }
 
   /* --------------------------------------------------------------------------
+     0. Shared 5-Stage Choreography Primitives (yu1dot Feel Kernel)
+     1) spawnBloomHalo / attachPressBloom — squash -> underdamped bloom + halo
+     2) nudgeNeighbors / nudgeDomSibling  — distance-decayed shockwave yielding
+     3) attachLagShadow                   — soft k=130 trailing shadow layer
+     4) rollTextSlot                      — dual-node spring text roll + width
+     -------------------------------------------------------------------------- */
+  var haloPool = [];
+  var haloCursor = 0;
+
+  function spawnBloomHalo(targetEl, scaleMax) {
+    if (!targetEl || isMotionMuted() || typeof document === "undefined" || !document.body) return;
+    var rect = targetEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    var poolSize = 4;
+    if (haloPool.length < poolSize) {
+      var h = document.createElement("span");
+      h.className = "dv-global-halo";
+      h.setAttribute("aria-hidden", "true");
+      document.body.appendChild(h);
+      haloPool.push(h);
+    }
+    var node = haloPool[haloCursor % poolSize];
+    haloCursor += 1;
+
+    var cs = window.getComputedStyle(targetEl);
+    node.classList.remove("is-active");
+    node.style.width = rect.width.toFixed(1) + "px";
+    node.style.height = rect.height.toFixed(1) + "px";
+    node.style.borderRadius = cs.borderRadius || "999px";
+    node.style.setProperty("--gh-x", rect.left.toFixed(1) + "px");
+    node.style.setProperty("--gh-y", rect.top.toFixed(1) + "px");
+
+    /* Small circular orbs expand wider (1.72x); wide pill buttons expand tighter in X (1.18x) */
+    var aspect = rect.width / Math.max(1, rect.height);
+    var baseAdd = (scaleMax || 0.56);
+    var sx = 1 + baseAdd / Math.max(1, Math.pow(aspect, 0.55));
+    var sy = 1 + baseAdd * 0.92;
+    node.style.setProperty("--gh-sx", sx.toFixed(3));
+    node.style.setProperty("--gh-sy", sy.toFixed(3));
+    void node.offsetWidth;
+    node.classList.add("is-active");
+  }
+
+  var neighborSpringMap = new WeakMap();
+
+  function getNeighborSpring(el) {
+    var sp = neighborSpringMap.get(el);
+    if (sp) return sp;
+    sp = createSpring(
+      [0, 0, 1],
+      function (v) {
+        var tx = v[0];
+        var ty = v[1];
+        var sc = v[2];
+        if (Math.abs(tx) < 0.04 && Math.abs(ty) < 0.04 && Math.abs(sc - 1) < 0.001) {
+          el.style.transform = "";
+        } else {
+          el.style.transform =
+            "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + sc.toFixed(4) + ")";
+        }
+      },
+      { k: 255, c: 18, epsV: 0.002, epsU: 0.02 }
+    );
+    sp.setConfig([250, 250, 340], [18, 18, 19]);
+    neighborSpringMap.set(el, sp);
+    return sp;
+  }
+
+  function nudgeNeighbors(activeEl, siblings, opts) {
+    if (!activeEl || !siblings || !siblings.length || isMotionMuted()) return;
+    var list = Array.prototype.slice.call(siblings);
+    var idx = list.indexOf(activeEl);
+    if (idx < 0) return;
+    var axis = (opts && opts.axis) || "x";
+    var power = (opts && opts.power) || 88;
+    var activePop = (opts && opts.activePop) !== undefined ? opts.activePop : 1.55;
+
+    /* Active item itself gets a subtle proud bloom */
+    var actSp = getNeighborSpring(activeEl);
+    actSp.set([0, 0, 1]);
+    if (activePop) {
+      actSp.impulse([0, axis === "x" ? -12 : 0, activePop]);
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      if (i === idx) continue;
+      var dist = Math.abs(i - idx);
+      if (dist > 3) continue;
+      var sign = i < idx ? -1 : 1;
+      var decay = Math.pow(0.56, dist - 1);
+      var sp = getNeighborSpring(list[i]);
+      sp.set([0, 0, 1]);
+      if (axis === "y") {
+        sp.impulse([0, sign * power * decay, -0.75 * decay]);
+      } else {
+        sp.impulse([sign * power * decay, 9 * decay, -0.75 * decay]);
+      }
+    }
+  }
+
+  function attachLagShadow(hostEl, opts) {
+    if (!hostEl) return null;
+    var options = opts || {};
+    var sh = document.createElement("span");
+    sh.className = "dv-lag-shadow";
+    sh.setAttribute("aria-hidden", "true");
+    if (options.borderRadius) sh.style.borderRadius = options.borderRadius;
+    hostEl.insertBefore(sh, hostEl.firstChild);
+
+    var baseOp = options.opacity !== undefined ? options.opacity : 0.12;
+    var offsetY = options.offsetY !== undefined ? options.offsetY : 3;
+    var sp = createSpring(
+      [0, 0, 0, 0, 1],
+      function (v) {
+        var x = v[0];
+        var y = v[1] + offsetY + clamp((v[4] - 1) * 10, -1, 3.5);
+        var w = Math.max(0, v[2]);
+        var h = Math.max(0, v[3]);
+        var sc = v[4];
+        sh.style.width = w.toFixed(2) + "px";
+        sh.style.height = h.toFixed(2) + "px";
+        sh.style.opacity = w > 1 ? clamp(baseOp + (sc - 1) * 0.14, 0, 0.24).toFixed(3) : "0";
+        sh.style.transform =
+          "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0) scale(" + sc.toFixed(3) + ")";
+      },
+      { k: 135, c: 15.5, epsV: 0.04, epsU: 0.12 }
+    );
+    sp.setConfig([135, 135, 145, 145, 170], [15.5, 15.5, 16, 16, 16]);
+
+    return {
+      el: sh,
+      follow: function (x, y, w, h, scale, instant) {
+        sp.set([x, y, w, h, scale === undefined ? 1 : scale], !!instant);
+      },
+      impulse: function (dx, ds) {
+        sp.impulse([dx || 0, 0, 0, 0, ds || 0]);
+      }
+    };
+  }
+
+  var slotRollerMap = new WeakMap();
+
+  function rollTextSlot(labelEl, nextText, dir) {
+    if (!labelEl) return;
+    var st = slotRollerMap.get(labelEl);
+    if (!st) {
+      var initial = labelEl.textContent;
+      labelEl.textContent = "";
+      var wrap = document.createElement("span");
+      wrap.className = "dv-slot-roller";
+      var curr = document.createElement("span");
+      curr.className = "dv-slot-roller-item";
+      curr.textContent = initial;
+      wrap.appendChild(curr);
+      labelEl.appendChild(wrap);
+
+      st = {
+        wrap: wrap,
+        curr: curr,
+        prev: null,
+        text: initial,
+        dir: 1,
+        sp: null,
+        wSp: null
+      };
+
+      st.wSp = createSpring(
+        [0],
+        function (v) {
+          if (v[0] > 1) st.wrap.style.width = v[0].toFixed(2) + "px";
+        },
+        { k: 290, c: 21, epsV: 0.08, epsU: 0.3 }
+      );
+
+      st.sp = createSpring(
+        [1],
+        function (v) {
+          var p = v[0];
+          var d = st.dir;
+          if (st.prev) {
+            var outY = (d > 0 ? -1 : 1) * p * 105;
+            st.prev.style.opacity = clamp(1 - p * 1.2, 0, 1).toFixed(3);
+            st.prev.style.transform =
+              "translate3d(0," + outY.toFixed(2) + "%,0) scale(" + clamp(1 - p * 0.12, 0.82, 1).toFixed(3) + ")";
+          }
+          var rem = 1 - p;
+          var inY = (d > 0 ? 1 : -1) * rem * 105;
+          st.curr.style.opacity = clamp(0.15 + p * 1.05, 0, 1).toFixed(3);
+          st.curr.style.transform =
+            Math.abs(rem) < 0.002 && !st.prev
+              ? ""
+              : "translate3d(0," + inY.toFixed(2) + "%,0) scale(" + (0.88 + 0.12 * clamp(p, 0, 1.14)).toFixed(3) + ")";
+
+          if (st.prev && Math.abs(1 - p) < 0.003 && Math.abs(st.sp.u[0]) < 0.02) {
+            if (st.prev.parentNode === st.wrap) st.wrap.removeChild(st.prev);
+            st.prev = null;
+            st.curr.style.transform = "";
+            st.curr.style.opacity = "1";
+            st.wrap.style.width = "";
+          }
+        },
+        { k: 275, c: 17.5, epsV: 0.002, epsU: 0.015 }
+      );
+
+      slotRollerMap.set(labelEl, st);
+    }
+
+    if (st.text === nextText) return;
+    st.text = nextText;
+
+    if (isMotionMuted() || dir === 0) {
+      if (st.prev && st.prev.parentNode === st.wrap) st.wrap.removeChild(st.prev);
+      st.prev = null;
+      st.curr.textContent = nextText;
+      st.curr.style.transform = "";
+      st.curr.style.opacity = "1";
+      st.wrap.style.width = "";
+      st.sp.snap([1]);
+      return;
+    }
+
+    var oldW = st.wrap.getBoundingClientRect().width;
+    if (st.prev && st.prev.parentNode === st.wrap) st.wrap.removeChild(st.prev);
+    st.prev = st.curr;
+    st.prev.classList.add("is-prev");
+
+    var nextNode = document.createElement("span");
+    nextNode.className = "dv-slot-roller-item";
+    nextNode.textContent = nextText;
+    st.wrap.appendChild(nextNode);
+    st.curr = nextNode;
+    st.dir = dir || 1;
+
+    st.wrap.style.width = "";
+    var newW = nextNode.getBoundingClientRect().width;
+    if (oldW > 1 && newW > 1 && Math.abs(newW - oldW) > 0.5) {
+      st.wrap.style.width = oldW.toFixed(2) + "px";
+      st.wSp.snap([oldW]);
+      st.wSp.set([newW]);
+    }
+
+    st.sp.snap([0]);
+    st.sp.set([1]);
+  }
+
+  function attachPressBloom(el, opts) {
+    if (!el || el._dvBloomWired) return null;
+    el._dvBloomWired = true;
+    var options = opts || {};
+    var squash = options.squashScale || 0.88;
+    var bloomKick = options.bloomImpulse || 3.1;
+    var hopKick = options.hopImpulse !== undefined ? options.hopImpulse : -16;
+    var sp = createSpring(
+      [1, 0],
+      function (v, u) {
+        var s = v[0];
+        var ty = v[1];
+        if (Math.abs(s - 1) < 0.0008 && Math.abs(ty) < 0.02 && Math.abs(u[0]) < 0.015) {
+          el.style.transform = "";
+          return;
+        }
+        var stretch = clamp(u[0] * 0.015, -0.03, 0.048);
+        var sx = s + stretch;
+        var sy = s - stretch * 0.65;
+        el.style.transform =
+          "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+      },
+      { k: 340, c: 17, epsV: 0.0008, epsU: 0.01 }
+    );
+
+    var pressing = false;
+    el.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0 || el.disabled) return;
+      pressing = true;
+      if (isMotionMuted()) return;
+      sp.setConfig(540, 31);
+      sp.set([squash, 1.4]);
+    });
+
+    el.addEventListener("pointerup", function (ev) {
+      if (ev.button !== 0 || !pressing) return;
+      pressing = false;
+      if (isMotionMuted()) {
+        el.style.transform = "";
+        return;
+      }
+      sp.setConfig(335, 16.5);
+      sp.set([1, 0]);
+      sp.impulse([bloomKick, hopKick]);
+      if (options.halo !== false) spawnBloomHalo(el, options.haloScale);
+    });
+
+    function cancel() {
+      if (!pressing) return;
+      pressing = false;
+      sp.setConfig(380, 23);
+      sp.set([1, 0]);
+    }
+    el.addEventListener("pointerleave", cancel);
+    el.addEventListener("pointercancel", cancel);
+    return sp;
+  }
+
+  /* --------------------------------------------------------------------------
      1. Spring Press & Elastic Release Button (interruptible continuous physics)
      -------------------------------------------------------------------------- */
   var btnSprings = new WeakMap();
@@ -222,14 +535,14 @@
           btn.style.transform = "";
           return;
         }
-        /* Subtle volume-conserving lateral bloom on fast upward rebound */
-        var stretch = clamp(u[0] * 0.014, -0.025, 0.042);
+        /* Volume-conserving lateral bloom on fast upward rebound */
+        var stretch = clamp(u[0] * 0.016, -0.03, 0.05);
         var sx = s + stretch;
         var sy = s - stretch * 0.65;
         btn.style.transform =
           "translate3d(0," + ty.toFixed(2) + "px,0) scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
       },
-      { k: 460, c: 24, epsV: 0.0008, epsU: 0.008 }
+      { k: 340, c: 16.5, epsV: 0.0008, epsU: 0.008 }
     );
     btnSprings.set(btn, sp);
     return sp;
@@ -241,6 +554,7 @@
     scope._dvElasticBound = true;
 
     var activeBtn = null;
+    var activeIsIcon = false;
 
     scope.addEventListener("pointerdown", function (ev) {
       if (ev.button !== 0) return;
@@ -248,13 +562,16 @@
       if (!btn || btn.disabled || btn.classList.contains("is-refreshing")) return;
       activeBtn = btn;
       if (isMotionMuted()) return;
+      var rect = btn.getBoundingClientRect();
+      activeIsIcon = rect.width > 0 && rect.width <= rect.height * 1.3;
       var sp = getBtnSpring(btn);
-      sp.setConfig(560, 32);
-      sp.set([0.928, 1.15]);
+      sp.setConfig(550, 31);
+      sp.set([activeIsIcon ? 0.865 : 0.905, 1.4]);
     });
 
-    function releaseBtn() {
+    function releaseBtn(ev) {
       var btn = activeBtn;
+      var wasIcon = activeIsIcon;
       activeBtn = null;
       if (!btn || !btn.isConnected) return;
       if (isMotionMuted()) {
@@ -262,10 +579,20 @@
         return;
       }
       var sp = getBtnSpring(btn);
-      sp.setConfig(380, 19);
-      sp.set([1, 0]);
-      /* Velocity kick produces crisp tactile overshoot without keyframe restart */
-      sp.impulse([0.85, -14]);
+      var hitInside =
+        ev &&
+        ev.type === "pointerup" &&
+        ev.target &&
+        (ev.target === btn || (btn.contains && btn.contains(ev.target)));
+      if (hitInside) {
+        sp.setConfig(335, 16.5);
+        sp.set([1, 0]);
+        sp.impulse([wasIcon ? 3.25 : 2.05, -16]);
+        spawnBloomHalo(btn, wasIcon ? 0.68 : 0.42);
+      } else {
+        sp.setConfig(380, 24);
+        sp.set([1, 0]);
+      }
     }
 
     global.addEventListener("pointerup", releaseBtn);
@@ -446,16 +773,36 @@
   }
 
   /* --------------------------------------------------------------------------
-     3. Copy -> Check Confirm Button (SVG stroke-draw + smooth label swap)
+     3. Copy -> Check Confirm Button (SVG spring pop + dual-slot roll + width)
      -------------------------------------------------------------------------- */
-  function swapCopyLabel(labelEl, nextText) {
+  var copyGlyphSprings = new WeakMap();
+
+  function pulseCopyGlyph(btn) {
+    var glyphs = btn.querySelector(".dv-copy-glyphs");
+    if (!glyphs || isMotionMuted()) return;
+    var sp = copyGlyphSprings.get(glyphs);
+    if (!sp) {
+      sp = createSpring(
+        [1, 0],
+        function (v) {
+          if (Math.abs(v[0] - 1) < 0.002 && Math.abs(v[1]) < 0.08) {
+            glyphs.style.transform = "";
+          } else {
+            glyphs.style.transform =
+              "scale(" + v[0].toFixed(4) + ") rotate(" + v[1].toFixed(2) + "deg)";
+          }
+        },
+        { k: 330, c: 15.5, epsV: 0.001, epsU: 0.02 }
+      );
+      copyGlyphSprings.set(glyphs, sp);
+    }
+    sp.set([1, 0]);
+    sp.impulse([3.4, -140]);
+  }
+
+  function swapCopyLabel(labelEl, nextText, dir) {
     if (!labelEl) return;
-    if (labelEl.textContent === nextText) return;
-    labelEl.textContent = nextText;
-    if (isMotionMuted()) return;
-    labelEl.classList.remove("is-swapping");
-    void labelEl.offsetWidth;
-    labelEl.classList.add("is-swapping");
+    rollTextSlot(labelEl, nextText, dir === undefined ? 1 : dir);
   }
 
   function triggerCopyConfirm(btn, textToCopy, options) {
@@ -481,11 +828,12 @@
 
     return writePromise.then(function (ok) {
       btn.dataset.copied = "true";
-      swapCopyLabel(labelEl, copiedLabel);
+      swapCopyLabel(labelEl, copiedLabel, 1);
+      pulseCopyGlyph(btn);
       if (btn._dvCopyTimer) clearTimeout(btn._dvCopyTimer);
       btn._dvCopyTimer = setTimeout(function () {
         btn.dataset.copied = "false";
-        swapCopyLabel(labelEl, btn.dataset.defaultLabel || defaultLabel);
+        swapCopyLabel(labelEl, btn.dataset.defaultLabel || defaultLabel, -1);
         btn._dvCopyTimer = 0;
       }, holdMs);
       return ok;
@@ -493,14 +841,16 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. Dual-Layer Spring Jelly Segmented Control
-     Both X and Width are spring-driven; real velocity drives area-conserving
-     jelly stretch on inner body. Zero jump on rapid mid-flight clicks.
+     4. Dual-Layer Spring Jelly Segmented Control (5-Stage Upgrade)
+     Underdamped glider overshoot + lagging shadow + distance-decayed neighbor
+     yielding + pointerdown anticipation on tab pills.
      -------------------------------------------------------------------------- */
   function initSegmented(container) {
     if (!container) return null;
     var buttons = Array.prototype.slice.call(container.querySelectorAll(".dv-seg-btn"));
     if (!buttons.length) return null;
+
+    var lagShadow = attachLagShadow(container, { opacity: 0.11, offsetY: 2.5 });
 
     var glider = container.querySelector(".dv-seg-glider");
     var body = glider ? glider.querySelector(".dv-seg-glider-body") : null;
@@ -511,30 +861,32 @@
       body = document.createElement("span");
       body.className = "dv-seg-glider-body";
       glider.appendChild(body);
-      container.insertBefore(glider, container.firstChild);
+      container.insertBefore(glider, lagShadow ? lagShadow.el.nextSibling : container.firstChild);
     }
 
     var spring = createSpring(
-      [0, 0],
+      [0, 0, 1],
       function (v, u) {
         var x = v[0];
         var w = Math.max(0, v[1]);
+        var bloom = v[2];
         glider.style.transform = "translate3d(" + x.toFixed(2) + "px, 0, 0)";
         glider.style.width = w.toFixed(2) + "px";
         if (body) {
           var speed = Math.abs(u[0]);
-          if (speed < 1.5) {
+          if (speed < 1.2 && Math.abs(bloom - 1) < 0.002) {
             body.style.transform = "";
           } else {
-            var stretchX = 1 + clamp(speed * 0.00024, 0, 0.24);
-            var stretchY = 1 / Math.sqrt(stretchX);
+            var stretchX = (1 + clamp(speed * 0.00028, 0, 0.25)) * bloom;
+            var stretchY = (1 / Math.sqrt(1 + clamp(speed * 0.00028, 0, 0.25))) * (1 + (bloom - 1) * 0.7);
             body.style.transform =
               "scale(" + stretchX.toFixed(4) + "," + stretchY.toFixed(4) + ")";
           }
         }
       },
-      { k: 360, c: 27, epsV: 0.08, epsU: 0.4 }
+      { k: 280, c: 19, epsV: 0.04, epsU: 0.25 }
     );
+    spring.setConfig([280, 285, 350], [19, 20, 17]);
 
     var initialized = false;
 
@@ -545,8 +897,17 @@
       if (!cRect.width || !bRect.width) return;
       var x = bRect.left - cRect.left - container.clientLeft;
       var w = bRect.width;
+      var h = bRect.height;
       glider.style.opacity = "1";
-      spring.set([x, w], !animate || !initialized);
+      var snap = !animate || !initialized;
+      spring.set([x, w, 1], snap);
+      if (!snap) {
+        spring.impulse([0, 0, 0.95]);
+      }
+      if (lagShadow) {
+        lagShadow.follow(x, 3, w, h, 1, snap);
+        if (!snap) lagShadow.impulse(0, 0.8);
+      }
       initialized = true;
     };
 
@@ -556,6 +917,21 @@
     positionTo(initial, false);
 
     buttons.forEach(function (btn) {
+      btn.setAttribute("data-dv-seg-wired", "1");
+
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || isMotionMuted()) return;
+        var sp = getNeighborSpring(btn);
+        sp.set([0, 0.8, 0.915]);
+      });
+
+      function relaxPress() {
+        var sp = neighborSpringMap.get(btn);
+        if (sp) sp.set([0, 0, 1]);
+      }
+      btn.addEventListener("pointerleave", relaxPress);
+      btn.addEventListener("pointercancel", relaxPress);
+
       btn.addEventListener("click", function () {
         var wasSelected =
           btn.getAttribute("aria-selected") === "true" || btn.classList.contains("is-active");
@@ -564,6 +940,8 @@
           b.setAttribute("aria-selected", b === btn ? "true" : "false");
         });
         positionTo(btn, !wasSelected);
+        nudgeNeighbors(btn, buttons, { axis: "x", power: 82, activePop: 1.45 });
+        if (!wasSelected) spawnBloomHalo(btn, 0.34);
         container.dispatchEvent(
           new CustomEvent("dv:change", {
             bubbles: true,
@@ -1033,26 +1411,30 @@
   }
 
   /* --------------------------------------------------------------------------
-     10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
-     Single spring p in [0, 1] glides the knob, squishes it by real velocity,
-     and drains the track thickness into a taut rail when active.
+     10. Drain Capsule Switch (yu1dot 5-Stage Track-Drain Toggle)
+     Squash + directional lean on pointerdown -> underdamped thumb launch with
+     overshoot, velocity jelly stretch, halo ring & trailing knob shadow.
      -------------------------------------------------------------------------- */
   function initDrainSwitch(btn, onToggle) {
     if (!btn) return null;
     var track = btn.querySelector(".dv-drain-track");
     var knob = btn.querySelector(".dv-drain-knob");
     var initP = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+    var lagShadow = attachLagShadow(btn, { borderRadius: "999px", opacity: 0.16, offsetY: 3.5 });
 
+    /* Channels: [travelP, knobScale] */
     var sp = createSpring(
-      [initP],
+      [initP, 1],
       function (v, u) {
         var p = v[0];
+        var sc = v[1];
         var pc = clamp(p, 0, 1);
         var vel = Math.abs(u[0]);
         if (knob) {
           var tx = p * 26;
-          var sx = 1 + clamp(vel * 0.045, 0, 0.30);
-          var sy = 1 / Math.sqrt(sx);
+          var stretch = 1 + clamp(vel * 0.052, 0, 0.32);
+          var sx = stretch * sc;
+          var sy = (1 / Math.sqrt(stretch)) * sc;
           knob.style.transform =
             "translate3d(" + tx.toFixed(2) + "px,0,0) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
         }
@@ -1064,15 +1446,52 @@
             "scale(" + scaleX.toFixed(3) + "," + scaleY.toFixed(3) + ")";
         }
       },
-      { k: 310, c: 22, epsV: 0.001, epsU: 0.008 }
+      { k: 265, c: 16.5, epsV: 0.001, epsU: 0.008 }
     );
+    sp.setConfig([265, 350], [16.5, 17]);
 
-    sp.set([initP], true);
+    sp.set([initP, 1], true);
+    if (lagShadow) lagShadow.follow(3 + initP * 26, 3, 22, 22, 1, true);
+
+    var pressing = false;
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0 || btn.disabled) return;
+      pressing = true;
+      if (isMotionMuted()) return;
+      var cur = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+      /* Anticipation: squish knob & lean 11% toward target side */
+      var leanP = cur === 0 ? 0.11 : 0.89;
+      sp.setConfig([420, 520], [26, 30]);
+      sp.set([leanP, 0.86]);
+      if (lagShadow) lagShadow.follow(3 + leanP * 26, 3, 22, 22, 0.88, false);
+    });
+
+    function cancelPress() {
+      if (!pressing) return;
+      pressing = false;
+      var cur = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+      sp.setConfig([265, 350], [16.5, 17]);
+      sp.set([cur, 1]);
+      if (lagShadow) lagShadow.follow(3 + cur * 26, 3, 22, 22, 1, false);
+    }
+    btn.addEventListener("pointerleave", cancelPress);
+    btn.addEventListener("pointercancel", cancelPress);
 
     function setChecked(next, emit) {
       var val = !!next;
+      pressing = false;
       btn.setAttribute("aria-checked", val ? "true" : "false");
-      sp.set([val ? 1 : 0], false);
+      var targetP = val ? 1 : 0;
+      sp.setConfig([265, 350], [16.5, 17]);
+      sp.set([targetP, 1], false);
+      if (!isMotionMuted()) {
+        sp.impulse([0, 2.85]);
+        if (knob) spawnBloomHalo(knob, 0.72);
+      }
+      if (lagShadow) {
+        lagShadow.follow(3 + targetP * 26, 3, 22, 22, 1, false);
+        lagShadow.impulse(0, 1.4);
+      }
       if (emit !== false) {
         if (typeof onToggle === "function") onToggle(val, btn);
         btn.dispatchEvent(
@@ -1150,7 +1569,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+     12. Morphing Search Box (yu1dot 5-Stage Squash -> Jelly Width -> Aftershock)
      -------------------------------------------------------------------------- */
   function initMorphSearch(container, opts) {
     if (!container) return null;
@@ -1162,21 +1581,60 @@
     var closedW = Number(options.closedWidth || container.dataset.closedWidth || 34);
     var openW = Number(options.openWidth || container.dataset.openWidth || 228);
     var isOpen = container.classList.contains("is-open");
+    var prevW = isOpen ? openW : closedW;
 
+    if (clearBtn) {
+      attachPressBloom(clearBtn, { squashScale: 0.82, bloomImpulse: 3.4, haloScale: 0.7 });
+    }
+
+    /* Channels: [widthPx, capsuleScale, iconTwist] */
     var sp = createSpring(
-      [isOpen ? openW : closedW],
+      [isOpen ? openW : closedW, 1, 0],
       function (v, u) {
-        var w = Math.max(closedW, v[0]);
-        container.style.width = w.toFixed(2) + "px";
+        var w = Math.max(closedW * 0.88, v[0]);
+        var sc = v[1];
+        var twist = v[2];
+
+        /* Closing collision jelly bounce right as capsule snaps back into orb */
+        if (!isOpen && prevW > closedW + 9 && w <= closedW + 9 && !isMotionMuted()) {
+          sp.impulse([0, -2.05, 110]);
+        }
+        prevW = w;
+
+        container.style.width = Math.max(closedW, w).toFixed(2) + "px";
+
+        /* Volume-conserving jelly deformation from width velocity + press scale */
+        var wStretch = clamp(u[0] * 0.00016, -0.05, 0.065);
+        var sx = sc * (1 + wStretch);
+        var sy = sc * (1 - wStretch * 0.72);
+        if (Math.abs(sx - 1) < 0.001 && Math.abs(sy - 1) < 0.001) {
+          container.style.transform = "";
+        } else {
+          container.style.transform = "scale(" + sx.toFixed(4) + "," + sy.toFixed(4) + ")";
+        }
+
         if (iconSvg) {
-          var progress = clamp((w - closedW) / Math.max(1, openW - closedW), 0, 1);
-          var rot = progress * -12 + clamp(u[0] * 0.008, -10, 10);
-          iconSvg.style.transform = "rotate(" + rot.toFixed(2) + "deg)";
+          var progress = clamp((w - closedW) / Math.max(1, openW - closedW), 0, 1.15);
+          var rot = progress * -14 + clamp(u[0] * 0.014, -14, 14) + twist;
+          iconSvg.style.transform =
+            Math.abs(rot) < 0.05 ? "" : "rotate(" + rot.toFixed(2) + "deg)";
         }
       },
-      { k: 340, c: 25, epsV: 0.1, epsU: 0.5 }
+      { k: 255, c: 17, epsV: 0.06, epsU: 0.35 }
     );
-    sp.set([isOpen ? openW : closedW], true);
+    sp.setConfig([255, 350, 310], [17, 16.5, 17]);
+    sp.set([isOpen ? openW : closedW, 1, 0], true);
+    if (input && !isOpen) input.setAttribute("tabindex", "-1");
+
+    function nudgeAdjacentPeers(sign) {
+      if (isMotionMuted() || !container.parentElement) return;
+      var nextEl = container.nextElementSibling;
+      if (nextEl) {
+        var peerSp = getNeighborSpring(nextEl);
+        peerSp.set([0, 0, 1]);
+        peerSp.impulse([sign * 78, 0, -0.45]);
+      }
+    }
 
     function emitSearch(val) {
       container.classList.toggle("has-value", Boolean(val));
@@ -1189,9 +1647,16 @@
     function open() {
       isOpen = true;
       container.classList.add("is-open");
-      sp.set([openW]);
+      if (input) input.removeAttribute("tabindex");
+      sp.setConfig([255, 350, 310], [17, 16.5, 17]);
+      sp.set([openW, 1, 0]);
+      if (!isMotionMuted()) {
+        sp.impulse([140, 1.85, -160]);
+        spawnBloomHalo(trigger || container, 0.7);
+        nudgeAdjacentPeers(1);
+      }
       if (input) {
-        setTimeout(function () { input.focus(); }, 40);
+        setTimeout(function () { input.focus(); }, 35);
       }
     }
 
@@ -1203,15 +1668,44 @@
       if (input && input.value && !forceClear) return;
       isOpen = false;
       container.classList.remove("is-open");
-      sp.set([closedW]);
-      if (input) input.blur();
+      if (input) {
+        input.blur();
+        input.setAttribute("tabindex", "-1");
+      }
+      sp.setConfig([265, 350, 310], [18, 16.5, 17]);
+      sp.set([closedW, 1, 0]);
+      nudgeAdjacentPeers(-0.6);
     }
 
     if (trigger) {
+      var pressing = false;
+      trigger.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        pressing = true;
+        if (isMotionMuted()) return;
+        sp.setConfig([255, 520, 380], [17, 30, 24]);
+        sp.set([isOpen ? openW : closedW, isOpen ? 0.96 : 0.86, 11]);
+      });
+
+      function cancelTriggerPress() {
+        if (!pressing) return;
+        pressing = false;
+        sp.setConfig([255, 350, 310], [17, 16.5, 17]);
+        sp.set([isOpen ? openW : closedW, 1, 0]);
+      }
+      trigger.addEventListener("pointerleave", cancelTriggerPress);
+      trigger.addEventListener("pointercancel", cancelTriggerPress);
+
       trigger.addEventListener("click", function () {
+        pressing = false;
         if (!isOpen) open();
-        else if (!input || !input.value) collapse(false);
-        else input.focus();
+        else if (!input || !input.value) {
+          collapse(false);
+          if (trigger.focus) trigger.focus();
+        } else {
+          sp.set([openW, 1, 0]);
+          input.focus();
+        }
       });
     }
 
@@ -9072,6 +9566,11 @@
     isMotionMuted: isMotionMuted,
     setFeel: setFeel,
     createSpring: createSpring,
+    spawnBloomHalo: spawnBloomHalo,
+    attachPressBloom: attachPressBloom,
+    nudgeNeighbors: nudgeNeighbors,
+    attachLagShadow: attachLagShadow,
+    rollTextSlot: rollTextSlot,
     foley: foley,
     bindElasticButtons: bindElasticButtons,
     runRefreshFlywheel: runRefreshFlywheel,
