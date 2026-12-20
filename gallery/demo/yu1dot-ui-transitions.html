@@ -270,7 +270,6 @@
 .ut-nav button[aria-pressed="true"] { background: #2E4CE2; color: #FFFFFF; }
 #ut-play[aria-pressed="true"] .ut-lbl-play { display: none; }
 #ut-play[aria-pressed="false"] .ut-lbl-pause { display: none; }
-@media (prefers-reduced-motion: reduce) { .ut-track.sliding { transition: none; } }
 </style>
 <div class="ut-stage" id="ut-stage">
   <div class="ut-yei">yei.</div>
@@ -318,7 +317,7 @@
   var track = document.getElementById('ut-track');
   var playBtn = document.getElementById('ut-play');
   var navBtns = document.querySelectorAll('.ut-nav button[data-group]');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = false;
   var auto = !reduced;
   var timers = [];
 

@@ -3377,7 +3377,150 @@
   }
 
 
-  /* Register Layer 01 (Controls 01-21) exports */
+  /* ========================================================================
+     49. Heart Burst Button (confetti | balloon | starburst)
+     ======================================================================== */
+  var HEART_PATH = "M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z";
+  var BM_PATH = "M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z";
+  var STAR_PATH = "M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z";
+
+  function buildHeartInner(variant) {
+    var fx = "";
+    if (variant === "confetti") {
+      fx = '<span class="dv-hb-ring" aria-hidden="true"></span>' +
+        '<span class="dv-hb-dot" style="--c:#FF4F82;--tx:0px;--ty:-34px;--d:60ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#FF4F82;--tx:30px;--ty:18px;--d:60ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#FF4F82;--tx:-30px;--ty:18px;--d:60ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#5EC96B;--tx:-26px;--ty:-28px;--d:120ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#5EC96B;--tx:26px;--ty:-28px;--d:120ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#F7D154;--tx:-34px;--ty:6px;--d:130ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#F7D154;--tx:34px;--ty:6px;--d:130ms"></span>' +
+        '<span class="dv-hb-dot" style="--c:#5BB7F5;--tx:0px;--ty:34px;--d:160ms"></span>';
+    } else if (variant === "balloon") {
+      var miniSvg = '<svg viewBox="0 0 120 104"><path d="' + HEART_PATH + '"/></svg>';
+      fx = '<span class="dv-hb-mini" style="--x0:-6px;--x1:-22px;--x2:-30px;--x3:-26px;--r:-12deg;--d:220ms">' + miniSvg + '</span>' +
+        '<span class="dv-hb-mini" style="--x0:6px;--x1:24px;--x2:32px;--x3:28px;--r:12deg;--d:260ms">' + miniSvg + '</span>' +
+        '<span class="dv-hb-mini" style="--x0:-2px;--x1:-16px;--x2:-10px;--x3:-16px;--r:-10deg;--d:340ms">' + miniSvg + '</span>' +
+        '<span class="dv-hb-mini" style="--x0:4px;--x1:16px;--x2:10px;--x3:16px;--r:10deg;--d:380ms">' + miniSvg + '</span>';
+    } else if (variant === "starburst") {
+      fx = '<div class="dv-hb-cross" aria-hidden="true">' +
+        '<span class="dv-hb-cline" style="--a:45deg"></span><span class="dv-hb-cline" style="--a:135deg"></span>' +
+        '<span class="dv-hb-cline" style="--a:225deg"></span><span class="dv-hb-cline" style="--a:315deg"></span></div>' +
+        '<div class="dv-hb-rays" aria-hidden="true">' +
+        '<span class="dv-hb-ray" style="--a:0deg"></span><span class="dv-hb-ray" style="--a:45deg"></span>' +
+        '<span class="dv-hb-ray" style="--a:90deg"></span><span class="dv-hb-ray" style="--a:135deg"></span>' +
+        '<span class="dv-hb-ray" style="--a:180deg"></span><span class="dv-hb-ray" style="--a:225deg"></span>' +
+        '<span class="dv-hb-ray" style="--a:270deg"></span><span class="dv-hb-ray" style="--a:315deg"></span></div>';
+    }
+    var ripple = variant === "balloon" ? '<path class="dv-hb-hripple" d="' + HEART_PATH + '"/>' : "";
+    return '<div class="dv-hb-mount">' + fx +
+      '<div class="dv-hb-svg-wrap"><svg class="dv-hb-svg" viewBox="0 0 120 104" aria-hidden="true">' +
+      ripple + '<path class="dv-hb-outline" d="' + HEART_PATH + '"/><path class="dv-hb-solid" d="' + HEART_PATH + '"/>' +
+      '</svg></div></div>';
+  }
+
+  function initHeartBurst(el, opts) {
+    if (!el || el.__dvHeartBound) return null;
+    el.__dvHeartBound = true;
+    var variant = (opts && opts.variant) || el.getAttribute("data-dv-heart-burst") || "confetti";
+    el.setAttribute("data-dv-heart-burst", variant);
+    if (!el.classList.contains("dv-heart-btn")) el.classList.add("dv-heart-btn");
+    var color = (opts && opts.color) || el.getAttribute("data-color");
+    if (color) el.style.setProperty("--dv-hb-ink", color);
+    el.innerHTML = buildHeartInner(variant);
+    var active = el.getAttribute("aria-pressed") === "true";
+    if (active) el.classList.add("is-active");
+    var timer = null;
+
+    function setActive(next, animate) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      active = !!next;
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+      el.classList.remove("is-anim");
+      if (active) {
+        if (animate !== false) {
+          el.innerHTML = buildHeartInner(variant);
+          void el.offsetWidth;
+          el.classList.add("is-active", "is-anim");
+          timer = setTimeout(function () { el.classList.remove("is-anim"); timer = null; }, 1200);
+        } else {
+          el.classList.add("is-active");
+        }
+      } else {
+        el.classList.remove("is-active");
+      }
+      if (opts && typeof opts.onChange === "function") opts.onChange(active, variant);
+      el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { active: active, variant: variant } }));
+    }
+
+    el.addEventListener("click", function () { setActive(!active, true); });
+    return { setActive: setActive, isActive: function () { return active; } };
+  }
+
+  /* ========================================================================
+     50. Top-Anchored Bookmark Tab (cascade | slash | dash)
+     ======================================================================== */
+  function buildBookmarkInner(variant) {
+    var outline = '<div class="dv-bm-wrap dv-bm-out-wrap"><svg class="dv-bm-svg" viewBox="0 0 92 134" aria-hidden="true"><path class="dv-bm-outline" d="' + BM_PATH + '"/></svg></div>';
+    var mid = "";
+    if (variant === "cascade") {
+      mid = '<div class="dv-bm-layer dv-bm-gold"><svg viewBox="0 0 92 134"><path fill="#E8B931" stroke="#E8B931" stroke-width="7.5" stroke-linejoin="round" d="' + BM_PATH + '"/></svg></div>' +
+        '<div class="dv-bm-layer dv-bm-orange"><svg viewBox="0 0 92 134"><path fill="#EB863D" stroke="#EB863D" stroke-width="7.5" stroke-linejoin="round" d="' + BM_PATH + '"/></svg></div>' +
+        '<span class="dv-bm-star" style="--lx:13px;--ty:24px;--d:660ms"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="' + STAR_PATH + '"/></svg></span>' +
+        '<span class="dv-bm-star" style="--lx:55px;--ty:46px;--d:780ms"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="' + STAR_PATH + '"/></svg></span>' +
+        '<span class="dv-bm-star" style="--lx:56px;--ty:16px;--d:900ms"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="' + STAR_PATH + '"/></svg></span>';
+    } else if (variant === "slash") {
+      mid = '<span class="dv-bm-arc dv-bm-arc-1"></span><span class="dv-bm-arc dv-bm-arc-2"></span><span class="dv-bm-arc dv-bm-arc-3"></span>';
+    }
+    var solid = '<div class="dv-bm-layer dv-bm-final"><svg viewBox="0 0 92 134"><path fill="var(--dv-bm-ink)" stroke="var(--dv-bm-ink)" stroke-width="7.5" stroke-linejoin="round" d="' + BM_PATH + '"/></svg></div>';
+    return '<div class="dv-hb-mount">' + outline + mid + solid + '</div>';
+  }
+
+  function initBookmarkTab(el, opts) {
+    if (!el || el.__dvBmBound) return null;
+    el.__dvBmBound = true;
+    var variant = (opts && opts.variant) || el.getAttribute("data-dv-bookmark-tab") || "cascade";
+    el.setAttribute("data-dv-bookmark-tab", variant);
+    if (!el.classList.contains("dv-bm-btn")) el.classList.add("dv-bm-btn");
+    var color = (opts && opts.color) || el.getAttribute("data-color");
+    if (color) el.style.setProperty("--dv-bm-ink", color);
+    el.innerHTML = buildBookmarkInner(variant);
+    var active = el.getAttribute("aria-pressed") === "true";
+    if (active) el.classList.add("is-active");
+    var timer = null;
+
+    function setActive(next, animate) {
+      if (timer) { clearTimeout(timer); timer = null; }
+      active = !!next;
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+      el.classList.remove("is-anim");
+      if (active) {
+        if (animate !== false) {
+          el.innerHTML = buildBookmarkInner(variant);
+          void el.offsetWidth;
+          el.classList.add("is-active", "is-anim");
+          timer = setTimeout(function () { el.classList.remove("is-anim"); timer = null; }, 1350);
+        } else {
+          el.classList.add("is-active");
+        }
+      } else {
+        el.classList.remove("is-active");
+      }
+      if (opts && typeof opts.onChange === "function") opts.onChange(active, variant);
+      el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { active: active, variant: variant } }));
+    }
+
+    el.addEventListener("click", function () { setActive(!active, true); });
+    return { setActive: setActive, isActive: function () { return active; } };
+  }
+
+  autoWireHooks.push(function (scope) {
+    if (!scope || !scope.querySelectorAll) return;
+    scope.querySelectorAll("[data-dv-heart-burst]").forEach(function (el) { initHeartBurst(el); });
+    scope.querySelectorAll("[data-dv-bookmark-tab]").forEach(function (el) { initBookmarkTab(el); });
+  });
+
+  /* Register Layer 01 (Controls 01-21 + 49-50) exports */
   exportsObj.bindElasticButtons = bindElasticButtons;
   exportsObj.runRefreshFlywheel = runRefreshFlywheel;
   exportsObj.triggerCopyConfirm = triggerCopyConfirm;
@@ -3400,6 +3543,8 @@
   exportsObj.initRubberSlider = initRubberSlider;
   exportsObj.initTagInput = initTagInput;
   exportsObj.initAccordion = initAccordion;
+  exportsObj.initHeartBurst = initHeartBurst;
+  exportsObj.initBookmarkTab = initBookmarkTab;
 
 
   function autoWire(root) {

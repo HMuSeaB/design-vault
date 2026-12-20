@@ -145,7 +145,6 @@
 .jw-done p { margin: 8px 0 0; color: #1A1C1A; font: 700 18px/1.4 system-ui, sans-serif; }
 .jw-done span { display: block; margin-top: 8px; color: #6E7268; font: 400 13px/1.6 system-ui, sans-serif; }
 @media (max-width: 600px) { .jw-scene { padding: 22px 10px 28px; } .jw-grass { height: 216px; } .jw-info { padding: 4px 22px 28px; } }
-@media (prefers-reduced-motion: reduce) { .jw-caret { animation: none; } .jw-card, .jw-btn { transition: none; } }
 </style>
 <div class="jw-scene">
   <div class="jw-article" aria-hidden="true"><b>The quiet craft of reading</b><br>When a word stops you mid-sentence, the page should not. A good tool answers in place, speaks the word aloud, and lets the sentence carry on as if nothing had interrupted it at all.</div>
@@ -170,7 +169,7 @@
   var card = document.getElementById("jwCard");
   if (!canvas || !card) return;
   var ctx = canvas.getContext("2d");
-  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = false;
   var W = 0, H = 0, fieldH = 0, blades = [], buckets = [], raf = 0, running = false, glyphCanvas = null;
   var pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false, lastT: 0 };
   var demo = { on: false, t0: 0, dur: 3200 };

@@ -234,8 +234,8 @@ def check_html_structure() -> list[str]:
             errs.append(f"{path.relative_to(ROOT)} -> unclosed tags: {tail}")
         if is_studio:
             total = sum(parser.panel_counts.values())
-            if total != 48:
-                errs.append(f"controls.html -> expected 48 control cards across panels, found {total} ({parser.panel_counts})")
+            if total != 50:
+                errs.append(f"controls.html -> expected 50 control cards across panels, found {total} ({parser.panel_counts})")
     return errs
 
 

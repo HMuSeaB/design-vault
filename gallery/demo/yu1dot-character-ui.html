@@ -368,7 +368,7 @@
 (function () {
   var stage = document.getElementById('cu-stage');
   var strip = document.getElementById('cu-strip');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = false;
   function restart() {
     strip.classList.remove('cu-live');
     void strip.offsetWidth;

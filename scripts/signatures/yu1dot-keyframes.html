@@ -74,7 +74,7 @@
   var wrap = document.getElementById('kf-wrap');
   var playBtn = document.getElementById('kf-play');
   var replayBtn = document.getElementById('kf-replay');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = false;
   var playing = !reduced;
 
   function syncPlayUI() {
