@@ -2902,13 +2902,183 @@
     return { setActive: setActive, isActive: function () { return active; } };
   }
 
+  /* ========================================================================
+     51. Gouache Impasto Slider (real draggable palette-knife track)
+     ======================================================================== */
+  function initGouacheSlider(el, opts) {
+    if (!el || el.__dvGSliderBound) return null;
+    el.__dvGSliderBound = true;
+    if (!el.classList.contains("dv-g-slider")) el.classList.add("dv-g-slider");
+    var min = Number((opts && opts.min != null) ? opts.min : (el.getAttribute("data-min") || 0));
+    var max = Number((opts && opts.max != null) ? opts.max : (el.getAttribute("data-max") || 100));
+    var unit = (opts && opts.unit != null) ? opts.unit : (el.getAttribute("data-unit") || "%");
+    var val = Number((opts && opts.value != null) ? opts.value : (el.getAttribute("data-value") || 62));
+
+    el.setAttribute("role", "slider");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-valuemin", String(min));
+    el.setAttribute("aria-valuemax", String(max));
+    el.innerHTML = '<span class="dv-g-slider-bubble"></span>' +
+      '<div class="dv-g-slider-track"><div class="dv-g-slider-fill"></div></div>' +
+      '<span class="dv-g-slider-thumb" aria-hidden="true"></span>';
+    var bubble = el.querySelector(".dv-g-slider-bubble");
+
+    function setValue(next, silent) {
+      val = Math.round(Math.max(min, Math.min(max, next)));
+      var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      el.style.setProperty("--p", pct.toFixed(1) + "%");
+      el.setAttribute("aria-valuenow", String(val));
+      if (bubble) bubble.textContent = val + unit;
+      if (!silent) {
+        if (opts && typeof opts.onChange === "function") opts.onChange(val);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { value: val } }));
+      }
+    }
+
+    function fromPointer(ev) {
+      var rect = el.getBoundingClientRect();
+      var ratio = rect.width > 0 ? (ev.clientX - rect.left) / rect.width : 0;
+      setValue(min + ratio * (max - min), false);
+    }
+
+    el.addEventListener("pointerdown", function (ev) {
+      el.classList.add("is-drag");
+      try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+      fromPointer(ev);
+    });
+    el.addEventListener("pointermove", function (ev) {
+      if (!el.classList.contains("is-drag")) return;
+      fromPointer(ev);
+    });
+    function endDrag() { el.classList.remove("is-drag"); }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+    el.addEventListener("keydown", function (ev) {
+      var step = Math.max(1, Math.round((max - min) / 20));
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { ev.preventDefault(); setValue(val + step, false); }
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { ev.preventDefault(); setValue(val - step, false); }
+    });
+
+    setValue(val, true);
+    return { setValue: function (v) { setValue(v, false); }, getValue: function () { return val; } };
+  }
+
+  /* ========================================================================
+     52. Gouache Pigment Switch (droplet burst ON/OFF toggle)
+     ======================================================================== */
+  function initGouacheSwitch(el, opts) {
+    if (!el || el.__dvGSwitchBound) return null;
+    el.__dvGSwitchBound = true;
+    if (!el.classList.contains("dv-g-switch")) el.classList.add("dv-g-switch");
+    el.setAttribute("role", "switch");
+    if (!el.querySelector(".dv-g-sw-knob")) {
+      el.innerHTML = '<span class="dv-g-sw-knob" aria-hidden="true"></span>';
+    }
+    var checked = el.getAttribute("aria-checked") === "true";
+
+    function burst(isOn) {
+      var sx = isOn ? "48px" : "16px";
+      var cols = isOn ? ["#F5D491", "#4996CA", "#FEA182"] : ["#E86A58", "#F5D491", "#4996CA"];
+      var dirs = [[-14, -18], [16, -15], [6, 18]];
+      dirs.forEach(function (d, i) {
+        var dot = document.createElement("span");
+        dot.className = "dv-g-sw-dab";
+        dot.style.setProperty("--sx", sx);
+        dot.style.setProperty("--dx", d[0] + "px");
+        dot.style.setProperty("--dy", d[1] + "px");
+        dot.style.setProperty("--sc", cols[i % cols.length]);
+        el.appendChild(dot);
+        setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 450);
+      });
+    }
+
+    function setChecked(next, silent) {
+      checked = !!next;
+      el.setAttribute("aria-checked", checked ? "true" : "false");
+      if (!silent) {
+        burst(checked);
+        if (opts && typeof opts.onChange === "function") opts.onChange(checked);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { checked: checked } }));
+      }
+    }
+
+    el.addEventListener("click", function () { setChecked(!checked, false); });
+    setChecked(checked, true);
+    return { setChecked: function (v) { setChecked(v, false); }, isChecked: function () { return checked; } };
+  }
+
+  /* ========================================================================
+     53. Gouache Stamp Submit Button (wax seal confirmation)
+     ======================================================================== */
+  function initGouacheStamp(el, opts) {
+    if (!el || el.__dvGStampBound) return null;
+    el.__dvGStampBound = true;
+    if (!el.classList.contains("dv-g-stamp-btn")) el.classList.add("dv-g-stamp-btn");
+    var idleText = (opts && opts.idleLabel) || el.getAttribute("data-idle-label") || "盖章保存";
+    var doneText = (opts && opts.doneLabel) || el.getAttribute("data-done-label") || "已落款保存";
+    el.innerHTML = '<span class="dv-g-seal-dot" aria-hidden="true">G</span><span data-stamp-txt>' + idleText + '</span>';
+    var dot = el.querySelector(".dv-g-seal-dot");
+    var txt = el.querySelector("[data-stamp-txt]");
+    var stamped = el.getAttribute("aria-pressed") === "true";
+
+    function setStamped(next, silent) {
+      stamped = !!next;
+      el.classList.toggle("is-stamped", stamped);
+      el.setAttribute("aria-pressed", stamped ? "true" : "false");
+      if (dot) dot.textContent = stamped ? "✓" : "G";
+      if (txt) txt.textContent = stamped ? doneText : idleText;
+      if (!silent) {
+        if (opts && typeof opts.onChange === "function") opts.onChange(stamped);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { stamped: stamped } }));
+      }
+    }
+
+    el.addEventListener("click", function () { setStamped(!stamped, false); });
+    setStamped(stamped, true);
+    return { setStamped: function (v) { setStamped(v, false); }, reset: function () { setStamped(false, true); } };
+  }
+
+  /* ========================================================================
+     54. Gouache Corner-Fold Bookmark Card
+     ======================================================================== */
+  function initGouacheFold(el, opts) {
+    if (!el || el.__dvGFoldBound) return null;
+    el.__dvGFoldBound = true;
+    if (!el.classList.contains("dv-g-fold-card")) el.classList.add("dv-g-fold-card");
+    var folded = el.classList.contains("is-folded") || el.getAttribute("aria-pressed") === "true";
+    if (!el.querySelector(".dv-g-fold-flap")) {
+      var flap = document.createElement("span");
+      flap.className = "dv-g-fold-flap";
+      flap.setAttribute("aria-hidden", "true");
+      el.appendChild(flap);
+    }
+
+    function setFolded(next, silent) {
+      folded = !!next;
+      el.classList.toggle("is-folded", folded);
+      el.setAttribute("aria-pressed", folded ? "true" : "false");
+      if (!silent) {
+        if (opts && typeof opts.onChange === "function") opts.onChange(folded);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { folded: folded } }));
+      }
+    }
+
+    el.addEventListener("click", function () { setFolded(!folded, false); });
+    setFolded(folded, true);
+    return { setFolded: function (v) { setFolded(v, false); }, isFolded: function () { return folded; } };
+  }
+
   autoWireHooks.push(function (scope) {
     if (!scope || !scope.querySelectorAll) return;
     scope.querySelectorAll("[data-dv-heart-burst]").forEach(function (el) { initHeartBurst(el); });
     scope.querySelectorAll("[data-dv-bookmark-tab]").forEach(function (el) { initBookmarkTab(el); });
+    scope.querySelectorAll("[data-dv-gouache-slider]").forEach(function (el) { initGouacheSlider(el); });
+    scope.querySelectorAll("[data-dv-gouache-switch]").forEach(function (el) { initGouacheSwitch(el); });
+    scope.querySelectorAll("[data-dv-gouache-stamp]").forEach(function (el) { initGouacheStamp(el); });
+    scope.querySelectorAll("[data-dv-gouache-fold]").forEach(function (el) { initGouacheFold(el); });
   });
 
-  /* Register Layer 01 (Controls 01-21 + 49-50) exports */
+  /* Register Layer 01 (Controls 01-21 + 49-54) exports */
   exportsObj.bindElasticButtons = bindElasticButtons;
   exportsObj.runRefreshFlywheel = runRefreshFlywheel;
   exportsObj.triggerCopyConfirm = triggerCopyConfirm;
@@ -2933,3 +3103,7 @@
   exportsObj.initAccordion = initAccordion;
   exportsObj.initHeartBurst = initHeartBurst;
   exportsObj.initBookmarkTab = initBookmarkTab;
+  exportsObj.initGouacheSlider = initGouacheSlider;
+  exportsObj.initGouacheSwitch = initGouacheSwitch;
+  exportsObj.initGouacheStamp = initGouacheStamp;
+  exportsObj.initGouacheFold = initGouacheFold;
