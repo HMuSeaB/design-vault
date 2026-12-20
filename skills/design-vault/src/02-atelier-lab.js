@@ -298,6 +298,7 @@
     var bowlVel = 0;
     var bowlInertiaRaf = 0;
     var stirStick = { active: false, x: 56, y: 56 };
+    var bowlRipple = { active: false, x: 56, y: 56, t0: 0 };
 
     function drawBowl(c1, c2, blended, phase, progress, isMixed) {
       if (!bowlCtx) return;
@@ -357,6 +358,21 @@
         bowlCtx.stroke();
       }
 
+      /* Tap plop ripple ring inside the bowl */
+      if (bowlRipple.active) {
+        var rp = (performance.now() - bowlRipple.t0) / 420;
+        if (rp < 1) {
+          var ease = 1 - Math.pow(1 - rp, 3);
+          bowlCtx.beginPath();
+          bowlCtx.arc(bowlRipple.x, bowlRipple.y, 8 + ease * 42, 0, Math.PI * 2);
+          bowlCtx.strokeStyle = "rgba(255,255,255," + ((1 - rp) * 0.82).toFixed(2) + ")";
+          bowlCtx.lineWidth = 3.2 * (1 - rp * 0.6);
+          bowlCtx.stroke();
+        } else {
+          bowlRipple.active = false;
+        }
+      }
+
       /* Specular impasto wet highlight */
       var gl = bowlCtx.createRadialGradient(34, 30, 3, 40, 36, 36);
       gl.addColorStop(0, "rgba(255,255,255,0.44)");
@@ -386,25 +402,27 @@
         bowlSwirlAngle += bowlVel;
         drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, 1, state.isMixed);
         drawOrb(state.c1, state.c2, state.blended, bowlSwirlAngle, 1, state.isMixed);
-        if (Math.abs(bowlVel) > 0.008) {
+        if (Math.abs(bowlVel) > 0.008 || bowlRipple.active) {
           bowlInertiaRaf = requestAnimationFrame(tick);
         } else {
           bowlVel = 0;
         }
       }
-      if (Math.abs(bowlVel) > 0.015) bowlInertiaRaf = requestAnimationFrame(tick);
+      if (Math.abs(bowlVel) > 0.012 || bowlRipple.active) bowlInertiaRaf = requestAnimationFrame(tick);
     }
 
-    /* Interactive stir-in-bowl gesture: clockwise mixes toward c2, counter-clockwise toward c1, with viscous inertia */
+    /* Interactive stir-in-bowl gesture + crisp tap plop ripple & spin impulse */
     if (bowlWrap) {
       var stirPrevAng = null;
       var stirAccum = 0;
+      var stirTotalMove = 0;
       bowlWrap.addEventListener("pointerdown", function (ev) {
         cancelAnimationFrame(bowlInertiaRaf);
         bowlWrap.classList.add("is-stirring");
         try { bowlWrap.setPointerCapture(ev.pointerId); } catch (_) {}
         var r = bowlWrap.getBoundingClientRect();
         stirPrevAng = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2));
+        stirTotalMove = 0;
         stirStick.active = true;
         stirStick.x = Math.max(18, Math.min(94, ((ev.clientX - r.left) / r.width) * 112));
         stirStick.y = Math.max(18, Math.min(94, ((ev.clientY - r.top) / r.height) * 112));
@@ -424,6 +442,7 @@
         bowlVel = d * 1.15;
         bowlSwirlAngle += d * 1.35;
         stirAccum += Math.abs(d);
+        stirTotalMove += Math.abs(d);
 
         /* Turning clockwise/counter-clockwise directly shifts real mixRatio & live colors! */
         mixRatio = Math.max(0.15, Math.min(0.85, mixRatio + d * 0.095));
@@ -446,6 +465,25 @@
           stirPrevAng = null;
           stirStick.active = false;
           bowlWrap.classList.remove("is-stirring");
+          if (stirTotalMove < 0.14) {
+            /* Crisp tap plop: ripple from click point + spin impulse + squash bounce */
+            bowlRipple.active = true;
+            bowlRipple.x = stirStick.x;
+            bowlRipple.y = stirStick.y;
+            bowlRipple.t0 = performance.now();
+            bowlVel = 0.28;
+            if (!state.isMixed && state.c2 && state.c2 !== state.c1) {
+              state.isMixed = true;
+              state.blended = blendPigmentHex(state.c1, state.c2, mixRatio);
+              syncBowlUI();
+              emitApply(false, true);
+            }
+            bowlWrap.classList.remove("is-plop");
+            void bowlWrap.offsetWidth;
+            bowlWrap.classList.add("is-plop");
+            setTimeout(function () { bowlWrap.classList.remove("is-plop"); }, 400);
+            foley.droplet();
+          }
           runBowlInertia();
         }
       }
@@ -802,11 +840,23 @@
 
       card.addEventListener("click", function (e) {
         e.stopPropagation();
+        if (!isMotionMuted()) {
+          var cr = card.getBoundingClientRect();
+          var rip = document.createElement("span");
+          rip.className = "dv-mixer-card-ripple";
+          rip.style.left = (e.clientX ? (e.clientX - cr.left) : cr.width * 0.25) + "px";
+          rip.style.top = (e.clientY ? (e.clientY - cr.top) : cr.height * 0.5) + "px";
+          rip.style.setProperty("--rc", t.color);
+          card.appendChild(rip);
+          setTimeout(function () { if (rip.parentNode) rip.parentNode.removeChild(rip); }, 460);
+        }
         if (mixMode || e.shiftKey) {
           fireMixFromCard();
         } else {
-          setTheme(t.id, false);
-          setOpen(false);
+          setTimeout(function () {
+            setTheme(t.id, false);
+            setOpen(false);
+          }, 150);
         }
       });
 
