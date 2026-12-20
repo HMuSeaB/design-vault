@@ -3004,26 +3004,176 @@
 .dv-mixer-popover {
   position: fixed;
   z-index: 950;
-  width: 276px;
-  padding: 12px;
-  border-radius: var(--dv-radius-card, 16px);
+  width: 292px;
+  padding: 13px;
+  border-radius: var(--dv-radius-card, 18px);
   background: var(--dv-surface);
   border: var(--dv-border-w, 1px) solid var(--dv-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 20px 48px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 52px rgba(0, 0, 0, 0.22),
     0 4px 12px rgba(0, 0, 0, 0.08);
   backdrop-filter: var(--dv-backdrop, blur(18px));
   -webkit-backdrop-filter: var(--dv-backdrop, blur(18px));
   color: var(--dv-fg);
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
   transform-origin: top right;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   will-change: transform, opacity;
+}
+
+/* Sliding mode pill inside .dv-mixer-mode */
+.dv-mixer-mode {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+}
+.dv-mixer-mode-pill {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  bottom: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--dv-accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: translateX(0);
+  transition: transform 320ms cubic-bezier(0.34, 1.42, 0.64, 1), background-color 200ms ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.dv-mixer-popover.is-mix-mode .dv-mixer-mode-pill {
+  transform: translateX(100%);
+}
+.dv-mixer-mode .dv-mixer-mode-btn {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+
+/* Central Interactive Swirl Bowl + Mix Ratio Slider */
+.dv-mixer-bowl-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: var(--dv-bg);
+  border: 1px solid var(--dv-border);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.dv-mixer-bowl-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 3px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.65), rgba(0,0,0,0.08));
+  border: 2px solid var(--dv-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+.dv-mixer-bowl-wrap:hover {
+  transform: scale(1.05);
+  border-color: var(--dv-accent-border, var(--dv-accent));
+}
+.dv-mixer-bowl-wrap.is-stirring {
+  cursor: grabbing;
+  transform: scale(1.09);
+}
+.dv-mixer-bowl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.22);
+}
+.dv-mixer-bowl-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dv-mixer-bowl-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.dv-mixer-bowl-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dv-fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dv-mixer-bowl-hex {
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  color: var(--dv-fg-muted);
+}
+.dv-mixer-ratio-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dv-mixer-ratio-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+.dv-mixer-ratio-slider {
+  flex: 1;
+  height: 6px;
+  margin: 0;
+  accent-color: var(--dv-accent);
+  cursor: pointer;
+}
+.dv-mixer-bowl-sub {
+  font-size: 10.5px;
+  color: var(--dv-fg-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Enhanced hover tilt in mix mode */
+.dv-mixer-popover.is-mix-mode .dv-mixer-card:hover {
+  transform: translateY(-2px) rotate(-0.8deg);
+}
+.dv-mixer-popover.is-mix-mode .dv-mixer-swatch {
+  animation: dv-mixer-sw-pulse 1.8s ease-in-out infinite;
+}
+@keyframes dv-mixer-sw-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* Pendulum sway on pull-cord bead */
+.dv-mixer-cord {
+  transform-origin: top center;
+}
+.dv-mixer-popover.is-open .dv-mixer-cord-bead {
+  animation: dv-mixer-bead-sway 2.8s ease-in-out infinite;
+}
+@keyframes dv-mixer-bead-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
 }
 
 .dv-mixer-popover.is-open {
