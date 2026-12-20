@@ -4323,7 +4323,7 @@
         if (stirAccum > 1.2) {
           stirAccum = 0;
           foley.droplet();
-          emitApply(false);
+          emitApply(false, true);
         }
       });
       function endStir() {
@@ -4347,7 +4347,7 @@
         bowlSwirlAngle += 0.22;
         drawOrb(state.c1, c2eff, state.blended, bowlSwirlAngle, 1, true);
         syncBowlUI();
-        emitApply(false);
+        emitApply(false, true);
       });
     }
 
@@ -4534,18 +4534,26 @@
         : (baseT.shortName || baseT.name);
     }
 
-    function emitApply(silent) {
+    function emitApply(silent, continuous) {
       var baseT = findTheme(state.activeId);
       var mixT = state.mixWithId ? findTheme(state.mixWithId) : null;
       var tokens = buildPaletteTokens(state.c1, state.c2, state.blended);
       var label = currentLabel();
 
-      setAnimatedText(labelEl, label, !silent);
+      if (continuous) {
+        if (labelEl && labelEl.textContent !== label) labelEl.textContent = label;
+      } else {
+        setAnimatedText(labelEl, label, !silent);
+      }
       trigger.classList.toggle("is-mixed", state.isMixed);
 
       if (state.isMixed && (mixT || state.customPresetId || state.customMixName)) {
         recipeEl.classList.add("is-visible");
-        setAnimatedText(recipeNameEl, label, !silent);
+        if (continuous) {
+          if (recipeNameEl && recipeNameEl.textContent !== label) recipeNameEl.textContent = label;
+        } else {
+          setAnimatedText(recipeNameEl, label, !silent);
+        }
         if (recipeBarEl) {
           recipeBarEl.style.background = "linear-gradient(90deg, " + state.c1 + " 0%, " + state.blended + " 52%, " + state.c2 + " 100%)";
         }
@@ -4559,21 +4567,21 @@
       savePersisted();
       syncBowlUI();
 
-      if (!silent && !isMotionMuted()) {
-        /* Tactile pulse + impasto droplet burst + diagonal knife sheen on pigment apply */
+      if (!silent && !continuous && !isMotionMuted()) {
+        /* Tactile pulse + clean single-wave droplet burst + sheen only on discrete theme/mix apply */
         trigger.classList.remove("is-pulse");
         void trigger.offsetWidth;
         trigger.classList.add("is-pulse");
         setTimeout(function () { trigger.classList.remove("is-pulse"); }, 440);
 
         if (orbWrap) {
+          orbWrap.querySelectorAll(".dv-mixer-dab").forEach(function (n) { n.remove(); });
           var dabColors = [state.c1 || "#4996CA", state.blended || "#E86A58", state.c2 || "#F5D491"];
           var dabDirs = [
-            [-18, -16, -24, 6, 5],
-            [16, -18, 28, 5, 4],
-            [-22, 4, -12, 5, 4],
-            [14, 16, 36, 6, 5],
-            [-6, 18, -32, 4, 4]
+            [-14, -13, -20, 4.5, 4],
+            [13, -14, 24, 4, 3.5],
+            [-16, 4, -10, 4, 3.5],
+            [12, 13, 30, 4.5, 4]
           ];
           dabDirs.forEach(function (d, idx) {
             var dot = document.createElement("span");
@@ -4585,7 +4593,7 @@
             dot.style.setProperty("--dh", d[4] + "px");
             dot.style.setProperty("--dc", dabColors[idx % dabColors.length]);
             orbWrap.appendChild(dot);
-            setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 500);
+            setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 480);
           });
         }
 
