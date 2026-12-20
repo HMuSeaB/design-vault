@@ -1,10 +1,26 @@
-<!-- title: Signature: Gouache 8-control production UI kit -->
-<!-- note: Eight real, interactive Gouache UI controls powered directly by ui-micro-controls.core (#51–#58) — impasto slider, droplet switch, stamp submit, fold pin card, segmented tabs, stepper, radial chips & copy button. -->
+<!-- title: Signature: Gouache 8-control production UI kit + live palette -->
+<!-- note: Eight real, interactive Gouache UI controls (#51–#58) with a live pigment palette switcher — pick a preset or dial your own 3 colours, watch all 8 controls re-tint in real time, and copy the CSS tokens. -->
 <!-- grid: true -->
 <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.core.css">
 <style>
   .sig-stage-grid { max-width: 720px; width: 100%; }
-  .gu-board { width: 100%; max-width: 680px; margin: 0 auto; padding: 24px; border-radius: 24px; border: 1px solid #EFE8DC; background: radial-gradient(circle at 14% 12%, rgba(73, 150, 202, 0.08), transparent 42%), radial-gradient(circle at 86% 88%, rgba(232, 106, 88, 0.09), transparent 44%), #FAF6EE; }
+  .gu-board { width: 100%; max-width: 680px; margin: 0 auto; padding: 20px 24px 24px; border-radius: 24px; border: 1px solid #EFE8DC; background: radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--dv-g-sky, #4996CA) 12%, transparent), transparent 44%), radial-gradient(circle at 86% 88%, color-mix(in srgb, var(--dv-g-coral, #E86A58) 12%, transparent), transparent 46%), #FAF6EE; transition: background 240ms ease; }
+
+  /* Live Palette Bar */
+  .gu-palette-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 18px; border-radius: 18px; background: #FFFFFF; border: 1.5px solid rgba(46, 42, 39, 0.12); box-shadow: 0 3px 12px rgba(46, 42, 39, 0.04); }
+  .gu-presets { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .gu-preset-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 5px 6px; border-radius: 999px; border: 1.5px solid rgba(46, 42, 39, 0.15); background: #FAF6EE; color: #2E2A27; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background-color 160ms ease; }
+  .gu-preset-btn:hover { transform: translateY(-1px); }
+  .gu-preset-btn:active { transform: scale(0.94); }
+  .gu-preset-btn[aria-pressed="true"] { border-color: #2E2A27; background: #FFFFFF; box-shadow: 0 2px 6px rgba(46, 42, 39, 0.1); }
+  .gu-preset-sw { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #2E2A27; background: conic-gradient(var(--c1) 0 120deg, var(--c2) 120deg 240deg, var(--c3) 240deg 360deg); }
+
+  .gu-pickers { display: inline-flex; align-items: center; gap: 6px; }
+  .gu-pick { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #2E2A27; overflow: hidden; cursor: pointer; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+  .gu-pick input[type="color"] { position: absolute; inset: -6px; width: 38px; height: 38px; border: 0; padding: 0; cursor: pointer; background: none; }
+  .gu-copy-css { border: 1.5px solid #2E2A27; background: #2E2A27; color: #FAF6EE; font-family: inherit; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer; transition: transform 140ms ease, background-color 160ms ease; }
+  .gu-copy-css:active { transform: scale(0.94); }
+
   .gu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .gu-cell { position: relative; min-height: 212px; border-radius: 26px; background: #FFFFFF; border: 1px solid rgba(46, 42, 39, 0.07); box-shadow: 0 4px 18px rgba(46, 42, 39, 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 18px 42px; gap: 10px; }
   .gu-label { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: #8A8178; white-space: nowrap; }
@@ -12,7 +28,7 @@
 
   .gu-meta { margin: 12px auto 0; width: 100%; max-width: 680px; padding-top: 10px; border-top: 1px solid #E8DFD1; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #6E655D; }
   .gu-meta-left { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .gu-pill-btn { border: 1px solid #E2D6C5; background: #FFFFFF; color: #E86A58; font: 700 11px/1 system-ui, sans-serif; padding: 5px 10px; border-radius: 9999px; cursor: pointer; text-decoration: none; }
+  .gu-pill-btn { border: 1px solid #E2D6C5; background: #FFFFFF; color: var(--dv-g-coral, #E86A58); font: 700 11px/1 system-ui, sans-serif; padding: 5px 10px; border-radius: 9999px; cursor: pointer; text-decoration: none; }
   .gu-pill-btn:hover { background: #FAF0EA; }
   .gu-meta small { color: #9C9187; font-weight: 800; font-size: 12px; white-space: nowrap; }
   @media (max-width: 600px) {
@@ -21,7 +37,24 @@
   }
 </style>
 
-<div class="gu-board">
+<div class="gu-board" id="guBoard" style="--dv-g-sky:#4996CA;--dv-g-ochre:#F5D491;--dv-g-coral:#E86A58;--dv-g-sage:#5F8D6B;">
+  <!-- Live Pigment Palette Switcher -->
+  <div class="gu-palette-bar" role="region" aria-label="实时水粉调色盘">
+    <div class="gu-presets" id="guPresets">
+      <button type="button" class="gu-preset-btn" data-p="sunset" aria-pressed="true"><span class="gu-preset-sw" style="--c1:#4996CA;--c2:#F5D491;--c3:#E86A58"></span>夕阳</button>
+      <button type="button" class="gu-preset-btn" data-p="matcha" aria-pressed="false"><span class="gu-preset-sw" style="--c1:#5F8D6B;--c2:#D8DF6F;--c3:#D97742"></span>抹茶</button>
+      <button type="button" class="gu-preset-btn" data-p="lily" aria-pressed="false"><span class="gu-preset-sw" style="--c1:#8B6DB5;--c2:#A8C6DF;--c3:#E28799"></span>睡莲</button>
+      <button type="button" class="gu-preset-btn" data-p="berry" aria-pressed="false"><span class="gu-preset-sw" style="--c1:#C85A6E;--c2:#F5D491;--c3:#5B4B7A"></span>莓果</button>
+      <button type="button" class="gu-preset-btn" data-p="amber" aria-pressed="false"><span class="gu-preset-sw" style="--c1:#D97742;--c2:#F5D491;--c3:#2E6F7E"></span>琥珀</button>
+    </div>
+    <div class="gu-pickers">
+      <label class="gu-pick" title="主色 (--dv-g-sky)"><input type="color" id="guPickSky" value="#4996CA" aria-label="主色"></label>
+      <label class="gu-pick" title="辅色 (--dv-g-ochre)"><input type="color" id="guPickOchre" value="#F5D491" aria-label="辅色"></label>
+      <label class="gu-pick" title="强调色 (--dv-g-coral)"><input type="color" id="guPickCoral" value="#E86A58" aria-label="强调色"></label>
+      <button type="button" class="gu-copy-css" id="guCopyTokens">复制配色</button>
+    </div>
+  </div>
+
   <div class="gu-grid" id="guGrid">
     <!-- 1. Draggable Impasto Slider -->
     <div class="gu-cell">
@@ -78,17 +111,17 @@
     <!-- 7. Radial-Fill Filter Chips -->
     <div class="gu-cell">
       <div class="dv-g-chips" id="guChips" data-dv-gouache-chips>
-        <button type="button" class="dv-g-chip" data-color="#4996CA" data-value="空色" aria-pressed="true"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">空色</span></button>
-        <button type="button" class="dv-g-chip" data-color="#E86A58" data-value="珊瑚" aria-pressed="false"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">珊瑚</span></button>
-        <button type="button" class="dv-g-chip" data-color="#5F8D6B" data-value="青岚" aria-pressed="false"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">青岚</span></button>
+        <button type="button" class="dv-g-chip" data-chip-role="sky" data-color="#4996CA" data-value="主色" aria-pressed="true"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">主色</span></button>
+        <button type="button" class="dv-g-chip" data-chip-role="coral" data-color="#E86A58" data-value="强调" aria-pressed="false"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">强调</span></button>
+        <button type="button" class="dv-g-chip" data-chip-role="sage" data-color="#5F8D6B" data-value="青岚" aria-pressed="false"><span class="dv-g-chip-dot"></span><span class="dv-g-chip-txt">青岚</span></button>
       </div>
-      <span class="gu-live" id="guChipsRead">tags: 空色</span>
+      <span class="gu-live" id="guChipsRead">tags: 主色</span>
       <span class="gu-label">07 · 调色标签多选组</span>
     </div>
 
     <!-- 8. Gouache Copy Pill -->
     <div class="gu-cell">
-      <button type="button" class="dv-g-copy-btn" id="guCopy" data-dv-gouache-copy data-copy-text="#4996CA" data-idle-label="复制空色 #4996CA" data-done-label="已复制"></button>
+      <button type="button" class="dv-g-copy-btn" id="guCopy" data-dv-gouache-copy data-copy-text="#4996CA" data-idle-label="复制主色 #4996CA" data-done-label="已复制"></button>
       <span class="gu-live" id="guCopyRead">clipboard: ready</span>
       <span class="gu-label">08 · 水粉快捷复制钮</span>
     </div>
@@ -97,7 +130,7 @@
 
 <div class="gu-meta">
   <span class="gu-meta-left">
-    <span>8 production controls (#51–#58) · real interactive UI kit</span>
+    <span>8 production controls (#51–#58) + live CSS variable palette</span>
     <a class="gu-pill-btn" href="../controls.html#card-gslider">去组件库复制全部代码 →</a>
   </span>
   <small>gouache ui / 8 controls</small>
@@ -106,9 +139,84 @@
 <script src="../../skills/design-vault/assets/ui-micro-controls.core.js"></script>
 <script>
 (function () {
+  var board = document.getElementById('guBoard');
   var grid = document.getElementById('guGrid');
-  if (!grid || !window.DVMicroControls) return;
+  if (!board || !grid || !window.DVMicroControls) return;
   window.DVMicroControls.autoWire(grid);
+
+  var PRESETS = {
+    sunset: { sky: '#4996CA', ochre: '#F5D491', coral: '#E86A58', sage: '#5F8D6B' },
+    matcha: { sky: '#5F8D6B', ochre: '#D8DF6F', coral: '#D97742', sage: '#4996CA' },
+    lily:   { sky: '#8B6DB5', ochre: '#A8C6DF', coral: '#E28799', sage: '#5F8D6B' },
+    berry:  { sky: '#C85A6E', ochre: '#F5D491', coral: '#5B4B7A', sage: '#5F8D6B' },
+    amber:  { sky: '#D97742', ochre: '#F5D491', coral: '#2E6F7E', sage: '#5F8D6B' }
+  };
+
+  var pickSky = document.getElementById('guPickSky');
+  var pickOchre = document.getElementById('guPickOchre');
+  var pickCoral = document.getElementById('guPickCoral');
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll('#guPresets .gu-preset-btn'));
+  var copyBtn = document.getElementById('guCopy');
+  var copyCssBtn = document.getElementById('guCopyTokens');
+  var curPalette = { sky: '#4996CA', ochre: '#F5D491', coral: '#E86A58', sage: '#5F8D6B' };
+
+  function applyPalette(pal, activePreset) {
+    curPalette = { sky: pal.sky, ochre: pal.ochre, coral: pal.coral, sage: pal.sage || '#5F8D6B' };
+    board.style.setProperty('--dv-g-sky', curPalette.sky);
+    board.style.setProperty('--dv-g-ochre', curPalette.ochre);
+    board.style.setProperty('--dv-g-coral', curPalette.coral);
+    board.style.setProperty('--dv-g-sage', curPalette.sage);
+    if (pickSky) pickSky.value = curPalette.sky;
+    if (pickOchre) pickOchre.value = curPalette.ochre;
+    if (pickCoral) pickCoral.value = curPalette.coral;
+
+    presetBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-p') === activePreset ? 'true' : 'false');
+    });
+
+    /* Sync filter chips & copy button with live primary/coral hex */
+    var chipSky = grid.querySelector('[data-chip-role="sky"]');
+    var chipCoral = grid.querySelector('[data-chip-role="coral"]');
+    if (chipSky) chipSky.style.setProperty('--chip-c', curPalette.sky);
+    if (chipCoral) chipCoral.style.setProperty('--chip-c', curPalette.coral);
+    if (copyBtn) {
+      var up = curPalette.sky.toUpperCase();
+      copyBtn.setAttribute('data-copy-text', up);
+      copyBtn.setAttribute('data-idle-label', '复制主色 ' + up);
+      var lbl = copyBtn.querySelector('[data-gcopy-txt]');
+      if (lbl && !copyBtn.classList.contains('is-copied')) lbl.textContent = '复制主色 ' + up;
+    }
+  }
+
+  presetBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-p');
+      if (PRESETS[k]) applyPalette(PRESETS[k], k);
+    });
+  });
+
+  function onCustomInput() {
+    applyPalette({
+      sky: pickSky.value,
+      ochre: pickOchre.value,
+      coral: pickCoral.value,
+      sage: curPalette.sage
+    }, '');
+  }
+  if (pickSky) pickSky.addEventListener('input', onCustomInput);
+  if (pickOchre) pickOchre.addEventListener('input', onCustomInput);
+  if (pickCoral) pickCoral.addEventListener('input', onCustomInput);
+
+  if (copyCssBtn) {
+    copyCssBtn.addEventListener('click', function () {
+      var css = ':root {\n  --dv-g-sky: ' + curPalette.sky.toUpperCase() + ';\n  --dv-g-ochre: ' + curPalette.ochre.toUpperCase() + ';\n  --dv-g-coral: ' + curPalette.coral.toUpperCase() + ';\n}';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(css).catch(function () {});
+      }
+      copyCssBtn.textContent = '已复制 ✓';
+      setTimeout(function () { copyCssBtn.textContent = '复制配色'; }, 1400);
+    });
+  }
 
   var bind = function (id, readId, fmt) {
     var el = document.getElementById(id);
