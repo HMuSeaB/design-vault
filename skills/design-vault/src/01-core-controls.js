@@ -3200,20 +3200,22 @@
 
     el.addEventListener("click", function () {
       if (timer) { clearTimeout(timer); timer = null; }
+      var liveCopy = el.getAttribute("data-copy-text") || copyVal;
+      var liveIdle = el.getAttribute("data-idle-label") || idleText;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(copyVal).catch(function () {});
+        navigator.clipboard.writeText(liveCopy).catch(function () {});
       }
       el.classList.remove("is-copied");
       void el.offsetWidth;
       el.classList.add("is-copied");
       if (ico) ico.textContent = "✓";
       if (txt) txt.textContent = doneText;
-      if (opts && typeof opts.onCopy === "function") opts.onCopy(copyVal);
-      el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { copied: copyVal } }));
+      if (opts && typeof opts.onCopy === "function") opts.onCopy(liveCopy);
+      el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { copied: liveCopy } }));
       timer = setTimeout(function () {
         el.classList.remove("is-copied");
         if (ico) ico.textContent = "❐";
-        if (txt) txt.textContent = idleText;
+        if (txt) txt.textContent = liveIdle;
         timer = null;
       }, 1500);
     });

@@ -2209,7 +2209,7 @@
 .dv-g-slider-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #4996CA 0%, #7BB2D4 38%, #F5D491 72%, #E86A58 100%);
+  background: linear-gradient(90deg, var(--dv-g-sky, #4996CA) 0%, var(--dv-g-ochre, #F5D491) 58%, var(--dv-g-coral, #E86A58) 100%);
   clip-path: inset(0 calc(100% - var(--p)) 0 0 round 999px);
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.36);
 }
@@ -2233,7 +2233,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #E86A58;
+  background: var(--dv-g-coral, #E86A58);
 }
 .dv-g-slider.is-drag .dv-g-slider-thumb { transform: scale(1.16); }
 .dv-g-slider-bubble {
@@ -2273,7 +2273,7 @@
   outline: none;
   transition: background-color 240ms ease;
 }
-.dv-g-switch[aria-checked="true"] { background: #4996CA; }
+.dv-g-switch[aria-checked="true"] { background: var(--dv-g-sky, #4996CA); }
 .dv-g-switch:focus-visible { box-shadow: 0 0 0 3px rgba(73, 150, 202, 0.38); }
 .dv-g-sw-knob {
   position: absolute;
@@ -2282,7 +2282,7 @@
   width: 25px;
   height: 25px;
   border-radius: 50%;
-  background: #E86A58;
+  background: var(--dv-g-coral, #E86A58);
   border: 2px solid #2E2A27;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.38);
   transform: translateX(0);
@@ -2290,7 +2290,7 @@
 }
 .dv-g-switch[aria-checked="true"] .dv-g-sw-knob {
   transform: translateX(32px);
-  background: #F5D491;
+  background: var(--dv-g-ochre, #F5D491);
 }
 .dv-g-sw-dab {
   position: absolute;
@@ -2335,7 +2335,7 @@
 .dv-g-stamp-btn:active { transform: scale(0.96); }
 .dv-g-stamp-btn:focus-visible { box-shadow: 0 0 0 3px rgba(232, 106, 88, 0.36); }
 .dv-g-stamp-btn.is-stamped {
-  background: #E86A58;
+  background: var(--dv-g-coral, #E86A58);
   color: #FAF6EE;
   animation: dv-g-stamp-pop 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -2350,7 +2350,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #E86A58;
+  background: var(--dv-g-coral, #E86A58);
   border: 2px solid #2E2A27;
   display: grid;
   place-items: center;
@@ -2360,7 +2360,7 @@
   transition: transform 320ms cubic-bezier(0.34, 1.48, 0.64, 1), background-color 200ms ease, color 200ms ease;
 }
 .dv-g-stamp-btn.is-stamped .dv-g-seal-dot {
-  background: #F5D491;
+  background: var(--dv-g-ochre, #F5D491);
   color: #2E2A27;
   transform: scale(1.12) rotate(360deg);
 }
@@ -2375,7 +2375,7 @@
   padding: 16px 18px;
   border: 2.5px solid #2E2A27;
   border-radius: 16px;
-  background: linear-gradient(135deg, #4996CA 0%, #F5D491 58%, #E86A58 100%);
+  background: linear-gradient(135deg, var(--dv-g-sky, #4996CA) 0%, var(--dv-g-ochre, #F5D491) 58%, var(--dv-g-coral, #E86A58) 100%);
   text-align: left;
   cursor: pointer;
   overflow: hidden;
@@ -2448,12 +2448,12 @@
   top: 3px;
   bottom: 3px;
   border-radius: 999px;
-  background: #4996CA;
+  background: var(--dv-g-sky, #4996CA);
   border: 1.5px solid #2E2A27;
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.32);
   pointer-events: none;
   transform: translateX(0);
-  transition: transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1);
+  transition: transform 340ms cubic-bezier(0.34, 1.38, 0.64, 1), background-color 200ms ease;
 }
 .dv-g-tab {
   position: relative;
@@ -2502,7 +2502,7 @@
   outline: none;
   transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
 }
-.dv-g-step-btn[data-dir="1"] { background: #E86A58; color: #FAF6EE; }
+.dv-g-step-btn[data-dir="1"] { background: var(--dv-g-coral, #E86A58); color: #FAF6EE; }
 .dv-g-step-btn:hover { transform: scale(1.06); }
 .dv-g-step-btn:active { transform: scale(0.88); }
 .dv-g-step-btn:focus-visible { box-shadow: 0 0 0 2px #4996CA; }
@@ -2599,7 +2599,7 @@
 .dv-g-copy-btn:hover { transform: translateY(-1px); }
 .dv-g-copy-btn:active { transform: scale(0.95); }
 .dv-g-copy-btn:focus-visible { box-shadow: 0 0 0 3px rgba(95, 141, 107, 0.35); }
-.dv-g-copy-btn.is-copied { background: #5F8D6B; color: #FAF6EE; }
+.dv-g-copy-btn.is-copied { background: var(--dv-g-sage, #5F8D6B); color: #FAF6EE; }
 .dv-g-copy-ico { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; }
 .dv-g-copy-pop {
   position: absolute;
