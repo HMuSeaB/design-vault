@@ -4140,6 +4140,7 @@
     popover.innerHTML =
       '<div class="dv-mixer-head">' +
         '<div class="dv-mixer-mode" role="group" aria-label="调色模式">' +
+          '<span class="dv-mixer-mode-pill" aria-hidden="true"></span>' +
           '<button type="button" class="dv-mixer-mode-btn is-active" data-mode="pick">选色</button>' +
           '<button type="button" class="dv-mixer-mode-btn" data-mode="mix">混色</button>' +
         '</div>' +
@@ -4149,6 +4150,23 @@
                 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.4 3.6a2.1 2.1 0 0 1 3 3L11.5 16.5l-4.2 1.2 1.2-4.2L18.4 3.6z"/><path d="M15.6 6.4l2 2"/></svg>' +
               '</button>'
             : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="dv-mixer-bowl-stage" data-mixer-bowl-stage>' +
+        '<div class="dv-mixer-bowl-wrap" data-mixer-bowl-wrap title="按住画圈搅动颜料">' +
+          '<canvas class="dv-mixer-bowl-canvas" data-mixer-bowl-canvas width="112" height="112" aria-hidden="true"></canvas>' +
+        '</div>' +
+        '<div class="dv-mixer-bowl-meta">' +
+          '<div class="dv-mixer-bowl-top">' +
+            '<span class="dv-mixer-bowl-title" data-bowl-title></span>' +
+            '<span class="dv-mixer-bowl-hex" data-bowl-hex></span>' +
+          '</div>' +
+          '<div class="dv-mixer-ratio-row">' +
+            '<span class="dv-mixer-ratio-dot" data-ratio-c1></span>' +
+            '<input type="range" class="dv-mixer-ratio-slider" data-ratio-slider min="15" max="85" value="50" aria-label="混色比例">' +
+            '<span class="dv-mixer-ratio-dot" data-ratio-c2></span>' +
+          '</div>' +
+          '<div class="dv-mixer-bowl-sub"><span>画圈搅动颜料</span><span data-ratio-pct>50 / 50</span></div>' +
         '</div>' +
       '</div>' +
       '<div class="dv-mixer-recipe" data-mixer-recipe>' +
@@ -4198,10 +4216,145 @@
     var saveBtn = popover.querySelector("[data-mixer-save]");
     var copyBtn = popover.querySelector("[data-mixer-copy]");
     var resetBtn = popover.querySelector("[data-mixer-reset]");
+    var bowlWrap = popover.querySelector("[data-mixer-bowl-wrap]");
+    var bowlCanvas = popover.querySelector("[data-mixer-bowl-canvas]");
+    var bowlCtx = bowlCanvas ? bowlCanvas.getContext("2d") : null;
+    var bowlTitleEl = popover.querySelector("[data-bowl-title]");
+    var bowlHexEl = popover.querySelector("[data-bowl-hex]");
+    var ratioSlider = popover.querySelector("[data-ratio-slider]");
+    var ratioC1El = popover.querySelector("[data-ratio-c1]");
+    var ratioC2El = popover.querySelector("[data-ratio-c2]");
+    var ratioPctEl = popover.querySelector("[data-ratio-pct]");
+    var mixRatio = 0.5;
+    var bowlSwirlAngle = 0.4;
+
+    function drawBowl(c1, c2, blended, phase, progress, isMixed) {
+      if (!bowlCtx) return;
+      var w = 112, h = 112, cx = 56, cy = 56, r = 54;
+      bowlCtx.clearRect(0, 0, w, h);
+      bowlCtx.save();
+      bowlCtx.beginPath();
+      bowlCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      bowlCtx.clip();
+
+      if (!isMixed && progress <= 0.01) {
+        var g0 = bowlCtx.createRadialGradient(38, 34, 6, cx, cy, r + 4);
+        g0.addColorStop(0, c1);
+        g0.addColorStop(0.72, c1);
+        g0.addColorStop(1, c2 || c1);
+        bowlCtx.fillStyle = g0;
+        bowlCtx.fillRect(0, 0, w, h);
+      } else {
+        bowlCtx.fillStyle = blendPigmentHex(c1, blended, Math.min(1, Math.max(0.35, progress)));
+        bowlCtx.fillRect(0, 0, w, h);
+        bowlCtx.save();
+        bowlCtx.translate(cx, cy);
+        bowlCtx.rotate(phase);
+        for (var arm = 0; arm < 3; arm++) {
+          bowlCtx.save();
+          bowlCtx.rotate(arm * (Math.PI * 2 / 3));
+          bowlCtx.beginPath();
+          for (var s = 0; s <= 28; s++) {
+            var frac = s / 28;
+            var ang = frac * Math.PI * 2.5;
+            var rad = frac * (r + 4);
+            var px = Math.cos(ang) * rad;
+            var py = Math.sin(ang) * rad;
+            if (s === 0) bowlCtx.moveTo(px, py);
+            else bowlCtx.lineTo(px, py);
+          }
+          bowlCtx.strokeStyle = arm % 2 === 0 ? c2 : c1;
+          bowlCtx.globalAlpha = 0.72;
+          bowlCtx.lineWidth = 14;
+          bowlCtx.lineCap = "round";
+          bowlCtx.stroke();
+          bowlCtx.restore();
+        }
+        bowlCtx.restore();
+      }
+      /* Specular impasto wet highlight */
+      var gl = bowlCtx.createRadialGradient(34, 30, 3, 40, 36, 36);
+      gl.addColorStop(0, "rgba(255,255,255,0.48)");
+      gl.addColorStop(1, "rgba(255,255,255,0)");
+      bowlCtx.fillStyle = gl;
+      bowlCtx.fillRect(0, 0, w, h);
+      bowlCtx.restore();
+    }
+
+    function syncBowlUI() {
+      var lbl = currentLabel();
+      if (bowlTitleEl) bowlTitleEl.textContent = lbl;
+      if (bowlHexEl) bowlHexEl.textContent = String(state.blended || "").toUpperCase();
+      if (ratioC1El) ratioC1El.style.background = state.c1 || "#4996CA";
+      if (ratioC2El) ratioC2El.style.background = state.c2 || "#E86A58";
+      var p2 = Math.round(mixRatio * 100);
+      var p1 = 100 - p2;
+      if (ratioSlider) ratioSlider.value = String(p2);
+      if (ratioPctEl) ratioPctEl.textContent = p1 + " / " + p2;
+      drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, state.isMixed ? 1 : 0, state.isMixed);
+    }
+
+    /* Interactive stir-in-bowl pointer gesture */
+    if (bowlWrap) {
+      var stirPrevAng = null;
+      var stirAccum = 0;
+      bowlWrap.addEventListener("pointerdown", function (ev) {
+        bowlWrap.classList.add("is-stirring");
+        try { bowlWrap.setPointerCapture(ev.pointerId); } catch (_) {}
+        var r = bowlWrap.getBoundingClientRect();
+        stirPrevAng = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2));
+      });
+      bowlWrap.addEventListener("pointermove", function (ev) {
+        if (stirPrevAng === null) return;
+        var r = bowlWrap.getBoundingClientRect();
+        var ang = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2));
+        var d = ang - stirPrevAng;
+        if (d > Math.PI) d -= Math.PI * 2;
+        if (d < -Math.PI) d += Math.PI * 2;
+        stirPrevAng = ang;
+        bowlSwirlAngle += d * 1.4;
+        stirAccum += Math.abs(d);
+        if (!state.isMixed && state.c2 && state.c2 !== state.c1) {
+          state.isMixed = true;
+          state.blended = blendPigmentHex(state.c1, state.c2, mixRatio);
+        }
+        drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, 0.72, true);
+        drawOrb(state.c1, state.c2, state.blended, bowlSwirlAngle, 0.72, true);
+        if (stirAccum > 1.2) {
+          stirAccum = 0;
+          foley.droplet();
+          emitApply(false);
+        }
+      });
+      function endStir() {
+        if (stirPrevAng !== null) {
+          stirPrevAng = null;
+          bowlWrap.classList.remove("is-stirring");
+          syncBowlUI();
+        }
+      }
+      bowlWrap.addEventListener("pointerup", endStir);
+      bowlWrap.addEventListener("pointercancel", endStir);
+    }
+
+    /* Live mix ratio slider (15% - 85%) */
+    if (ratioSlider) {
+      ratioSlider.addEventListener("input", function () {
+        mixRatio = Math.max(0.15, Math.min(0.85, Number(ratioSlider.value) / 100));
+        var c2eff = state.c2 || state.c1;
+        state.blended = blendPigmentHex(state.c1, c2eff, mixRatio);
+        state.isMixed = true;
+        bowlSwirlAngle += 0.22;
+        drawOrb(state.c1, c2eff, state.blended, bowlSwirlAngle, 1, true);
+        syncBowlUI();
+        emitApply(false);
+      });
+    }
 
     /* Draw the circular pigment orb on retina 44x44 canvas */
     function drawOrb(c1, c2, blended, swirlPhase, mixProgress, isMixed) {
       if (!ctx) return;
+      drawBowl(c1, c2, blended, swirlPhase, mixProgress, isMixed);
       var w = 44, h = 44, cx = 22, cy = 22, r = 21;
       ctx.clearRect(0, 0, w, h);
       ctx.save();
@@ -4404,6 +4557,7 @@
       }
 
       savePersisted();
+      syncBowlUI();
 
       if (!silent && !isMotionMuted()) {
         /* Tactile pulse + impasto droplet burst + diagonal knife sheen on pigment apply */
@@ -4582,6 +4736,7 @@
               savedPresets = savedPresets.filter(function (item) { return item.id !== p.id; });
               if (state.customPresetId === p.id) state.customPresetId = null;
               savePersisted();
+      syncBowlUI();
               renderList();
             });
             chip.appendChild(delBtn);
@@ -5093,6 +5248,7 @@
           if (savedPresets.length > 8) savedPresets.length = 8;
           state.customPresetId = preset.id;
           savePersisted();
+      syncBowlUI();
           renderList();
         }
         foley.stamp();
