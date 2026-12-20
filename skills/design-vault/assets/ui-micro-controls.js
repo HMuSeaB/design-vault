@@ -3679,6 +3679,158 @@
     return { setFolded: function (v) { setFolded(v, false); }, isFolded: function () { return folded; } };
   }
 
+  /* ========================================================================
+     55. Gouache Segmented Tabs (elastic sliding cerulean pill)
+     ======================================================================== */
+  function initGouacheTabs(el, opts) {
+    if (!el || el.__dvGTabsBound) return null;
+    el.__dvGTabsBound = true;
+    if (!el.classList.contains("dv-g-tabs")) el.classList.add("dv-g-tabs");
+    el.setAttribute("role", "tablist");
+    var tabs = Array.prototype.slice.call(el.querySelectorAll(".dv-g-tab"));
+    if (!tabs.length) return null;
+    var pill = el.querySelector(".dv-g-tabs-pill");
+    if (!pill) {
+      pill = document.createElement("span");
+      pill.className = "dv-g-tabs-pill";
+      pill.setAttribute("aria-hidden", "true");
+      el.insertBefore(pill, el.firstChild);
+    }
+    var activeIdx = Math.max(0, tabs.findIndex(function (t) { return t.getAttribute("aria-selected") === "true"; }));
+
+    function syncPill() {
+      var cur = tabs[activeIdx];
+      if (!cur) return;
+      pill.style.width = cur.offsetWidth + "px";
+      pill.style.transform = "translateX(" + (cur.offsetLeft - 3) + "px)";
+    }
+
+    function select(idx, silent) {
+      activeIdx = Math.max(0, Math.min(tabs.length - 1, idx));
+      tabs.forEach(function (t, i) { t.setAttribute("aria-selected", i === activeIdx ? "true" : "false"); });
+      syncPill();
+      var val = tabs[activeIdx].getAttribute("data-value") || tabs[activeIdx].textContent.trim();
+      if (!silent) {
+        if (opts && typeof opts.onChange === "function") opts.onChange(val, activeIdx);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { value: val, index: activeIdx } }));
+      }
+    }
+
+    tabs.forEach(function (t, i) { t.addEventListener("click", function () { select(i, false); }); });
+    select(activeIdx, true);
+    setTimeout(syncPill, 40);
+    return { select: function (i) { select(i, false); }, sync: syncPill };
+  }
+
+  /* ========================================================================
+     56. Gouache Pigment Stepper (− N + elastic numeric counter)
+     ======================================================================== */
+  function initGouacheStepper(el, opts) {
+    if (!el || el.__dvGStepBound) return null;
+    el.__dvGStepBound = true;
+    if (!el.classList.contains("dv-g-stepper")) el.classList.add("dv-g-stepper");
+    var min = Number((opts && opts.min != null) ? opts.min : (el.getAttribute("data-min") || 0));
+    var max = Number((opts && opts.max != null) ? opts.max : (el.getAttribute("data-max") || 20));
+    var val = Number((opts && opts.value != null) ? opts.value : (el.getAttribute("data-value") || 3));
+    el.innerHTML = '<button type="button" class="dv-g-step-btn" data-dir="-1" aria-label="减 1">−</button>' +
+      '<span class="dv-g-step-val" aria-live="polite"></span>' +
+      '<button type="button" class="dv-g-step-btn" data-dir="1" aria-label="加 1">+</button>';
+    var readout = el.querySelector(".dv-g-step-val");
+
+    function setVal(next, dir, silent) {
+      var clamped = Math.max(min, Math.min(max, next));
+      val = clamped;
+      if (readout) {
+        readout.textContent = String(val).padStart(2, "0");
+        if (!silent && dir) {
+          readout.classList.remove("is-up", "is-dn");
+          void readout.offsetWidth;
+          readout.classList.add(dir > 0 ? "is-up" : "is-dn");
+        }
+      }
+      if (!silent) {
+        if (opts && typeof opts.onChange === "function") opts.onChange(val);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { value: val } }));
+      }
+    }
+
+    el.querySelectorAll(".dv-g-step-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var d = Number(btn.getAttribute("data-dir")) || 1;
+        setVal(val + d, d, false);
+      });
+    });
+    setVal(val, 0, true);
+    return { setValue: function (v) { setVal(v, 0, false); }, getValue: function () { return val; } };
+  }
+
+  /* ========================================================================
+     57. Gouache Radial-Fill Filter Chips (multi-select pigment tags)
+     ======================================================================== */
+  function initGouacheChips(el, opts) {
+    if (!el || el.__dvGChipsBound) return null;
+    el.__dvGChipsBound = true;
+    if (!el.classList.contains("dv-g-chips")) el.classList.add("dv-g-chips");
+    var chips = Array.prototype.slice.call(el.querySelectorAll(".dv-g-chip"));
+
+    function getSelected() {
+      return chips.filter(function (c) { return c.getAttribute("aria-pressed") === "true"; })
+        .map(function (c) { return c.getAttribute("data-value") || c.textContent.trim(); });
+    }
+
+    chips.forEach(function (chip) {
+      var col = chip.getAttribute("data-color");
+      if (col) chip.style.setProperty("--chip-c", col);
+      chip.addEventListener("click", function () {
+        var next = chip.getAttribute("aria-pressed") !== "true";
+        chip.setAttribute("aria-pressed", next ? "true" : "false");
+        var selected = getSelected();
+        if (opts && typeof opts.onChange === "function") opts.onChange(selected);
+        el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { selected: selected } }));
+      });
+    });
+    return { getSelected: getSelected };
+  }
+
+  /* ========================================================================
+     58. Gouache Copy Pill Button
+     ======================================================================== */
+  function initGouacheCopy(el, opts) {
+    if (!el || el.__dvGCopyBound) return null;
+    el.__dvGCopyBound = true;
+    if (!el.classList.contains("dv-g-copy-btn")) el.classList.add("dv-g-copy-btn");
+    var idleText = (opts && opts.idleLabel) || el.getAttribute("data-idle-label") || "复制色值";
+    var doneText = (opts && opts.doneLabel) || el.getAttribute("data-done-label") || "已复制";
+    var copyVal = (opts && opts.copyText) || el.getAttribute("data-copy-text") || "#4996CA";
+    el.innerHTML = '<span class="dv-g-copy-pop" aria-hidden="true">Copied!</span>' +
+      '<span class="dv-g-copy-ico" aria-hidden="true">❐</span>' +
+      '<span data-gcopy-txt>' + idleText + '</span>';
+    var ico = el.querySelector(".dv-g-copy-ico");
+    var txt = el.querySelector("[data-gcopy-txt]");
+    var timer = null;
+
+    el.addEventListener("click", function () {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(copyVal).catch(function () {});
+      }
+      el.classList.remove("is-copied");
+      void el.offsetWidth;
+      el.classList.add("is-copied");
+      if (ico) ico.textContent = "✓";
+      if (txt) txt.textContent = doneText;
+      if (opts && typeof opts.onCopy === "function") opts.onCopy(copyVal);
+      el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { copied: copyVal } }));
+      timer = setTimeout(function () {
+        el.classList.remove("is-copied");
+        if (ico) ico.textContent = "❐";
+        if (txt) txt.textContent = idleText;
+        timer = null;
+      }, 1500);
+    });
+    return { copy: function () { el.click(); } };
+  }
+
   autoWireHooks.push(function (scope) {
     if (!scope || !scope.querySelectorAll) return;
     scope.querySelectorAll("[data-dv-heart-burst]").forEach(function (el) { initHeartBurst(el); });
@@ -3687,9 +3839,13 @@
     scope.querySelectorAll("[data-dv-gouache-switch]").forEach(function (el) { initGouacheSwitch(el); });
     scope.querySelectorAll("[data-dv-gouache-stamp]").forEach(function (el) { initGouacheStamp(el); });
     scope.querySelectorAll("[data-dv-gouache-fold]").forEach(function (el) { initGouacheFold(el); });
+    scope.querySelectorAll("[data-dv-gouache-tabs]").forEach(function (el) { initGouacheTabs(el); });
+    scope.querySelectorAll("[data-dv-gouache-stepper]").forEach(function (el) { initGouacheStepper(el); });
+    scope.querySelectorAll("[data-dv-gouache-chips]").forEach(function (el) { initGouacheChips(el); });
+    scope.querySelectorAll("[data-dv-gouache-copy]").forEach(function (el) { initGouacheCopy(el); });
   });
 
-  /* Register Layer 01 (Controls 01-21 + 49-54) exports */
+  /* Register Layer 01 (Controls 01-21 + 49-58) exports */
   exportsObj.bindElasticButtons = bindElasticButtons;
   exportsObj.runRefreshFlywheel = runRefreshFlywheel;
   exportsObj.triggerCopyConfirm = triggerCopyConfirm;
@@ -3718,6 +3874,10 @@
   exportsObj.initGouacheSwitch = initGouacheSwitch;
   exportsObj.initGouacheStamp = initGouacheStamp;
   exportsObj.initGouacheFold = initGouacheFold;
+  exportsObj.initGouacheTabs = initGouacheTabs;
+  exportsObj.initGouacheStepper = initGouacheStepper;
+  exportsObj.initGouacheChips = initGouacheChips;
+  exportsObj.initGouacheCopy = initGouacheCopy;
 
   /* ==========================================================================
      22. Pigment Mixer (Fly-Up Orb + Dynamic Swirl Blend Theme Icon)
