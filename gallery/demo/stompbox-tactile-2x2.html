@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stompbox Tactile 2×2 - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #F4F0E4; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #FFD21F; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #5A574F; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 16px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 32px; font-weight: 900; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #5A574F; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 6px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #FFD21F; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 16px; padding: 20px; }
+  .controls label { font-size: 13px; color: #5A574F; }
+  input[type="text"] { padding: 10px 14px; border-radius: 6px; border: 1px solid #D9D9D9; background: #F4F0E4; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #FFD21F; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
+  .pill.accent { background: #FFD21F; color: #111111; border-color: #FFD21F; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 20px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #5A574F; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 16px; padding: 20px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #5A574F; }
+  footer a { color: #5A574F; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #FFFFFF; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #5A574F; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFFFF; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 32px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="stompbox-tactile-2x2" data-name="Stompbox Tactile 2×2" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="16px" data-card="#FFFFFF" data-text-on-card="#111111" data-accent="#FFD21F" data-text-on-accent="#111111" data-gap="20px" data-card-padding="20px" data-label-size="13px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Stompbox Tactile 2×2</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Signature: 2×2 Stompbox mechanical pedal controls</h2>
+    <p style="color: #5A574F; font-size: 14px; margin: 0 0 16px;">Four flat-ink hard-shadow guitar pedal controls on cream newsprint — metal bat toggle, 6-detent magnetic drive knob, spring steel footswitch, and damped VU meter with procedural Web Audio mechanical foley. Click any pedal to trigger & hear it click.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 16px; padding: 20px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .sb-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background: #F4F0E4; overflow: hidden; border-radius: 14px; border: 3px solid #111111; box-shadow: 6px 6px 0 #111111; container-type: inline-size; }
+  .sb-stage-640 { position: absolute; top: 50%; left: 50%; width: 640px; height: 640px; background: #F4F0E4; transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); }
+  @supports (width: 100cqi) {
+    .sb-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .sb-grid { position: absolute; inset: 28px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 22px; }
+
+  .sb-pedal { position: relative; width: 100%; height: 100%; padding: 0; margin: 0; border: 3px solid #111111; border-radius: 16px; box-shadow: 5px 5px 0 #111111; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; outline: none; overflow: hidden; transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sb-pedal:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 #111111; }
+  .sb-pedal:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #111111; }
+  .sb-pedal:focus-visible { outline: 3px solid #111111; outline-offset: 3px; }
+
+  .sb-p1 { background: #FF5A36; }
+  .sb-p2 { background: #FFD21F; }
+  .sb-p3 { background: #2743E8; }
+  .sb-p4 { background: #16C27A; }
+
+  /* Corner chassis screws */
+  .sb-screw { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #D9D9D9; border: 2px solid #111111; pointer-events: none; }
+  .sb-screw.tl { left: 10px; top: 10px; }
+  .sb-screw.tr { right: 10px; top: 10px; }
+  .sb-screw.bl { left: 10px; bottom: 10px; }
+  .sb-screw.br { right: 10px; bottom: 10px; }
+
+  /* Industrial silk-screen badge */
+  .sb-tag { position: absolute; left: 50%; bottom: 15px; transform: translateX(-50%); background: #111111; color: #F4F0E4; font-family: "SF Pro Compressed", system-ui, sans-serif; font-size: 12px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+
+  /* =========================================================
+     Pedal 1: Heavy Metal Bat Toggle (Tomato #FF5A36)
+     ========================================================= */
+  .sb-led-wrap { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  .sb-led { width: 18px; height: 18px; border-radius: 50%; background: #5A1E12; border: 3px solid #111111; transition: background-color 90ms steps(1, end), transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sb-p1.is-on .sb-led { background: #FFD21F; transform: scale(1.16); }
+  .sb-led-rays { position: absolute; left: 9px; top: 9px; width: 0; height: 0; }
+  .sb-led-ray { position: absolute; left: -1.5px; top: -1.5px; width: 3px; height: 11px; border-radius: 2px; background: #111111; transform-origin: 1.5px 1.5px; opacity: 0; }
+  .sb-p1.is-on .sb-led-ray { animation: sb-ray-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes sb-ray-pop {
+    0% { opacity: 0; transform: rotate(var(--a)) translateY(11px) scaleY(0.2); }
+    25% { opacity: 1; transform: rotate(var(--a)) translateY(15px) scaleY(1.1); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(22px) scaleY(0.1); }
+  }
+  .sb-led-txt { font-family: system-ui, sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #111111; background: #F4F0E4; border: 2px solid #111111; border-radius: 4px; padding: 2px 6px; }
+
+  .sb-toggle-asm { position: absolute; left: 50%; top: 56%; width: 120px; height: 120px; transform: translate(-50%, -50%); pointer-events: none; }
+  .sb-hex-plate { position: absolute; left: 50%; top: 56%; width: 72px; height: 72px; transform: translate(-50%, -50%); background: #D9D9D9; border: 3px solid #111111; border-radius: 50%; box-shadow: 4px 4px 0 #111111; }
+  .sb-hex-nut { position: absolute; left: 50%; top: 56%; width: 46px; height: 42px; transform: translate(-50%, -50%); background: #FFFFFF; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+  .sb-hex-nut-ring { position: absolute; left: 50%; top: 56%; width: 32px; height: 32px; transform: translate(-50%, -50%); border-radius: 50%; background: #111111; }
+  .sb-bat-lever { position: absolute; left: 50%; top: 56%; width: 20px; height: 74px; margin: -62px 0 0 -10px; transform-origin: 50% 84%; transform: rotate(-30deg); }
+  .sb-bat-shaft { position: absolute; left: 4px; bottom: 8px; width: 12px; height: 50px; background: #D9D9D9; border: 3px solid #111111; border-radius: 6px; }
+  .sb-bat-tip { position: absolute; left: 0; top: 0; width: 20px; height: 28px; background: #FFFFFF; border: 3px solid #111111; border-radius: 10px 10px 6px 6px; box-shadow: inset -3px 0 0 #D9D9D9; }
+
+  .sb-p1.is-on .sb-bat-lever { animation: sb-bat-on 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  .sb-p1.is-off .sb-bat-lever { animation: sb-bat-off 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+  @keyframes sb-bat-on {
+    0% { transform: rotate(-30deg); }
+    24% { transform: rotate(-10deg); }
+    36% { transform: rotate(-6deg); }
+    68% { transform: rotate(36deg); }
+    86% { transform: rotate(27deg); }
+    100% { transform: rotate(30deg); }
+  }
+  @keyframes sb-bat-off {
+    0% { transform: rotate(30deg); }
+    24% { transform: rotate(10deg); }
+    36% { transform: rotate(6deg); }
+    68% { transform: rotate(-36deg); }
+    86% { transform: rotate(-27deg); }
+    100% { transform: rotate(-30deg); }
+  }
+
+  /* =========================================================
+     Pedal 2: 6-Detent Magnetic Drive Knob (Yellow #FFD21F)
+     ========================================================= */
+  .sb-knob-stage { position: absolute; left: 50%; top: 47%; width: 174px; height: 174px; transform: translate(-50%, -50%); pointer-events: none; }
+  .sb-ticks { position: absolute; inset: 0; }
+  .sb-tick { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #F4F0E4; border: 2.5px solid #111111; transform: rotate(var(--ang)) translateY(-74px); transition: background-color 120ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .sb-tick.is-lit { background: var(--lit, #16C27A); transform: rotate(var(--ang)) translateY(-74px) scale(1.22); }
+  .sb-knob-body { position: absolute; left: 50%; top: 50%; width: 106px; height: 106px; margin: -53px 0 0 -53px; border-radius: 50%; background: #111111; border: 3px solid #111111; box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.25); }
+  .sb-knob-dial { position: absolute; inset: 6px; border-radius: 50%; background: #1E1E1E; border: 2px solid #3A3A3A; transform: rotate(var(--deg, -125deg)); transition: transform 280ms cubic-bezier(0.34, 1.48, 0.64, 1); }
+  .sb-knob-ptr { position: absolute; left: 50%; top: 8px; width: 8px; height: 32px; margin-left: -4px; border-radius: 4px; background: #FFFFFF; }
+  .sb-knob-cap { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%; background: #D9D9D9; border: 2.5px solid #111111; }
+  .sb-knob-readout { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); background: #FFFFFF; color: #111111; border: 2.5px solid #111111; border-radius: 5px; padding: 1px 8px; font-family: ui-monospace, monospace; font-size: 13px; font-weight: 900; }
+
+  /* =========================================================
+     Pedal 3: Steel Spring Footswitch (Cobalt #2743E8)
+     ========================================================= */
+  .sb-stomp-led-bar { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  .sb-stomp-bezel { width: 22px; height: 22px; border-radius: 50%; background: #D9D9D9; border: 3px solid #111111; display: grid; place-items: center; }
+  .sb-stomp-led { width: 10px; height: 10px; border-radius: 50%; background: #2D3248; transition: background-color 80ms steps(1, end); }
+  .sb-p3.is-engaged .sb-stomp-led { background: #16C27A; box-shadow: 0 0 0 2px #111111; }
+  .sb-stomp-status { font-family: system-ui, sans-serif; font-size: 11px; font-weight: 900; letter-spacing: 0.08em; color: #111111; background: #F4F0E4; border: 2px solid #111111; border-radius: 4px; padding: 2px 7px; }
+
+  .sb-stomp-asm { position: absolute; left: 50%; top: 54%; width: 124px; height: 124px; transform: translate(-50%, -50%); pointer-events: none; }
+  .sb-stomp-pulse { position: absolute; inset: 4px; border-radius: 50%; border: 3px solid #FFD21F; opacity: 0; }
+  .sb-p3.is-stomp-anim .sb-stomp-pulse { animation: sb-stomp-ring 440ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both; }
+  @keyframes sb-stomp-ring { 0% { opacity: 0; transform: scale(0.85); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.42); } }
+  .sb-stomp-washer { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; background: #FFFFFF; border: 3px solid #111111; box-shadow: 4px 4px 0 #111111; }
+  .sb-stomp-nut { position: absolute; left: 50%; top: 50%; width: 70px; height: 64px; margin: -32px 0 0 -35px; background: #D9D9D9; border: 3px solid #111111; clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); }
+  .sb-stomp-cap { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -30px 0 0 -27px; border-radius: 50%; background: #F4F0E4; border: 3px solid #111111; box-shadow: 0 7px 0 #111111; }
+  .sb-stomp-cap::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 2px dashed #111111; opacity: 0.45; }
+  .sb-p3.is-stomp-anim .sb-stomp-cap { animation: sb-stomp-press 340ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes sb-stomp-press {
+    0% { transform: translateY(0); box-shadow: 0 7px 0 #111111; }
+    24% { transform: translateY(7px); box-shadow: 0 0px 0 #111111; }
+    48% { transform: translateY(7px); box-shadow: 0 0px 0 #111111; }
+    78% { transform: translateY(-2px); box-shadow: 0 9px 0 #111111; }
+    100% { transform: translateY(0); box-shadow: 0 7px 0 #111111; }
+  }
+
+  /* =========================================================
+     Pedal 4: Analog VU Meter (Emerald Green #16C27A)
+     ========================================================= */
+  .sb-vu-win { position: absolute; left: 50%; top: 47%; width: 204px; height: 132px; transform: translate(-50%, -50%); background: #F4F0E4; border: 3px solid #111111; border-radius: 10px; box-shadow: inset 0 4px 0 rgba(17, 17, 17, 0.08), 4px 4px 0 #111111; overflow: hidden; pointer-events: none; }
+  .sb-vu-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sb-vu-peak { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; font-family: system-ui, sans-serif; font-size: 9px; font-weight: 900; color: #111111; }
+  .sb-vu-peak-dot { width: 9px; height: 9px; border-radius: 50%; background: #D9D9D9; border: 2px solid #111111; }
+  .sb-p4.is-vu-hit .sb-vu-peak-dot { animation: sb-peak-flash 520ms steps(1, end) 80ms both; }
+  @keyframes sb-peak-flash { 0%, 46% { background: #FF5A36; } 47%, 100% { background: #D9D9D9; } }
+  .sb-vu-needle { position: absolute; left: 50%; bottom: -8px; width: 4px; height: 104px; margin-left: -2px; background: #111111; border-radius: 2px; transform-origin: 50% 100%; transform: rotate(-44deg); }
+  .sb-vu-needle::before { content: ""; position: absolute; left: -1px; top: 0; width: 6px; height: 22px; background: #FF5A36; border-radius: 2px; }
+  .sb-p4.is-vu-hit .sb-vu-needle { animation: sb-vu-whip 1250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes sb-vu-whip {
+    0% { transform: rotate(-44deg); }
+    14% { transform: rotate(38deg); }
+    28% { transform: rotate(10deg); }
+    42% { transform: rotate(24deg); }
+    58% { transform: rotate(-6deg); }
+    76% { transform: rotate(-28deg); }
+    90% { transform: rotate(-47deg); }
+    100% { transform: rotate(-44deg); }
+  }
+  .sb-vu-pivot { position: absolute; left: 50%; bottom: -14px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #111111; }
+  .sb-vu-label { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); font-family: "SF Pro Compressed", system-ui, sans-serif; font-size: 16px; font-weight: 900; letter-spacing: 0.14em; color: #111111; }
+
+  /* Minimal meta bar matching demo-archive-standard */
+  .sb-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 2px solid #111111; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #5A574F; }
+  .sb-meta-left { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sb-pill-btn { border: 2px solid #111111; background: #FFFFFF; color: #111111; font: 900 11px/1 system-ui, sans-serif; padding: 5px 10px; border-radius: 6px; cursor: pointer; box-shadow: 2px 2px 0 #111111; }
+  .sb-pill-btn[aria-pressed="true"] { background: #FFD21F; }
+  .sb-meta small { color: #111111; font-weight: 900; font-size: 12px; white-space: nowrap; }
+</style>
+
+<div class="sb-viewport">
+  <div class="sb-stage-640">
+    <div class="sb-grid" id="sbGrid">
+      <!-- Pedal 1: Bat Toggle -->
+      <button type="button" class="sb-pedal sb-p1" id="sbPedal1" aria-pressed="false" aria-label="Pedal 1: Heavy metal toggle switch">
+        <span class="sb-screw tl" aria-hidden="true"></span><span class="sb-screw tr" aria-hidden="true"></span>
+        <span class="sb-screw bl" aria-hidden="true"></span><span class="sb-screw br" aria-hidden="true"></span>
+        <div class="sb-led-wrap" aria-hidden="true">
+          <div style="position:relative;">
+            <div class="sb-led"></div>
+            <div class="sb-led-rays">
+              <span class="sb-led-ray" style="--a:0deg"></span>
+              <span class="sb-led-ray" style="--a:90deg"></span>
+              <span class="sb-led-ray" style="--a:180deg"></span>
+              <span class="sb-led-ray" style="--a:270deg"></span>
+            </div>
+          </div>
+          <span class="sb-led-txt" id="sbLedTxt1">OFF</span>
+        </div>
+        <div class="sb-toggle-asm" aria-hidden="true">
+          <div class="sb-hex-plate"></div>
+          <div class="sb-hex-nut"></div>
+          <div class="sb-hex-nut-ring"></div>
+          <div class="sb-bat-lever"><span class="sb-bat-shaft"></span><span class="sb-bat-tip"></span></div>
+        </div>
+        <span class="sb-tag">01 · SNAP TOGGLE</span>
+      </button>
+
+      <!-- Pedal 2: 6-Detent Drive Knob -->
+      <button type="button" class="sb-pedal sb-p2" id="sbPedal2" aria-label="Pedal 2: 6-detent drive knob">
+        <span class="sb-screw tl" aria-hidden="true"></span><span class="sb-screw tr" aria-hidden="true"></span>
+        <span class="sb-screw bl" aria-hidden="true"></span><span class="sb-screw br" aria-hidden="true"></span>
+        <div class="sb-knob-stage" aria-hidden="true">
+          <div class="sb-ticks" id="sbTicks">
+            <span class="sb-tick is-lit" style="--ang:-125deg;--lit:#16C27A"></span>
+            <span class="sb-tick" style="--ang:-75deg;--lit:#16C27A"></span>
+            <span class="sb-tick" style="--ang:-25deg;--lit:#FFFFFF"></span>
+            <span class="sb-tick" style="--ang:25deg;--lit:#FFFFFF"></span>
+            <span class="sb-tick" style="--ang:75deg;--lit:#FF5A36"></span>
+            <span class="sb-tick" style="--ang:125deg;--lit:#FF5A36"></span>
+          </div>
+          <div class="sb-knob-body">
+            <div class="sb-knob-dial" id="sbKnobDial" style="--deg:-125deg"><span class="sb-knob-ptr"></span></div>
+            <div class="sb-knob-cap"></div>
+          </div>
+          <span class="sb-knob-readout" id="sbKnobVal">01</span>
+        </div>
+        <span class="sb-tag">02 · DRIVE DETENT</span>
+      </button>
+
+      <!-- Pedal 3: Steel Footswitch -->
+      <button type="button" class="sb-pedal sb-p3" id="sbPedal3" aria-pressed="false" aria-label="Pedal 3: Steel spring footswitch">
+        <span class="sb-screw tl" aria-hidden="true"></span><span class="sb-screw tr" aria-hidden="true"></span>
+        <span class="sb-screw bl" aria-hidden="true"></span><span class="sb-screw br" aria-hidden="true"></span>
+        <div class="sb-stomp-led-bar" aria-hidden="true">
+          <span class="sb-stomp-bezel"><span class="sb-stomp-led"></span></span>
+          <span class="sb-stomp-status" id="sbStompTxt">BYPASS</span>
+        </div>
+        <div class="sb-stomp-asm" aria-hidden="true">
+          <span class="sb-stomp-pulse"></span>
+          <span class="sb-stomp-washer"></span>
+          <span class="sb-stomp-nut"></span>
+          <span class="sb-stomp-cap"></span>
+        </div>
+        <span class="sb-tag">03 · STOMP LATCH</span>
+      </button>
+
+      <!-- Pedal 4: Analog VU Meter -->
+      <button type="button" class="sb-pedal sb-p4" id="sbPedal4" aria-label="Pedal 4: Analog VU meter">
+        <span class="sb-screw tl" aria-hidden="true"></span><span class="sb-screw tr" aria-hidden="true"></span>
+        <span class="sb-screw bl" aria-hidden="true"></span><span class="sb-screw br" aria-hidden="true"></span>
+        <div class="sb-vu-win" aria-hidden="true">
+          <svg class="sb-vu-svg" viewBox="0 0 204 132">
+            <path d="M 32 106 A 78 78 0 0 1 138 36" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 142 38 A 78 78 0 0 1 174 102" fill="none" stroke="#FF5A36" stroke-width="6" stroke-linecap="round"/>
+            <text x="12" y="92" font-size="10" font-weight="900" fill="#111111">-20</text>
+            <text x="50" y="34" font-size="10" font-weight="900" fill="#111111">-7</text>
+            <text x="116" y="24" font-size="10" font-weight="900" fill="#111111">0</text>
+            <text x="168" y="66" font-size="10" font-weight="900" fill="#FF5A36">+3</text>
+          </svg>
+          <span class="sb-vu-peak">PEAK <span class="sb-vu-peak-dot"></span></span>
+          <span class="sb-vu-label">VU</span>
+          <span class="sb-vu-needle"></span>
+          <span class="sb-vu-pivot"></span>
+        </div>
+        <span class="sb-tag">04 · ANALOG VU</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="sb-meta">
+  <span class="sb-meta-left">
+    <span>click any pedal to snap, turn, stomp &amp; peak</span>
+    <button type="button" class="sb-pill-btn" id="sbLoopToggle" aria-pressed="true">Auto loop: ON</button>
+    <button type="button" class="sb-pill-btn" id="sbSfxToggle" aria-pressed="true">SFX: ON</button>
+  </span>
+  <small>stompbox / 2&times;2 &middot; 640&times;640</small>
+</div>
+
+<script>
+(function () {
+  var p1 = document.getElementById('sbPedal1');
+  var p2 = document.getElementById('sbPedal2');
+  var p3 = document.getElementById('sbPedal3');
+  var p4 = document.getElementById('sbPedal4');
+  if (!p1 || !p2 || !p3 || !p4) return;
+
+  var ledTxt1 = document.getElementById('sbLedTxt1');
+  var knobDial = document.getElementById('sbKnobDial');
+  var knobVal = document.getElementById('sbKnobVal');
+  var ticks = Array.prototype.slice.call(document.querySelectorAll('#sbTicks .sb-tick'));
+  var stompTxt = document.getElementById('sbStompTxt');
+  var loopBtn = document.getElementById('sbLoopToggle');
+  var sfxBtn = document.getElementById('sbSfxToggle');
+
+  var autoLoop = true;
+  var sfxOn = true;
+  var audioCtx = null;
+  var unlocked = false;
+
+  function ensureAudio() {
+    if (!sfxOn || !unlocked) return null;
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playClick(freq, dur, gainVal, type) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var g = ctx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(55, freq * 0.28), now + dur);
+    g.gain.setValueAtTime(gainVal, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+
+  function foleyToggle(on) {
+    playClick(on ? 1750 : 1280, 0.045, 0.14, 'square');
+    setTimeout(function () { playClick(on ? 520 : 380, 0.05, 0.10, 'triangle'); }, 22);
+  }
+  function foleyDetent(step) {
+    playClick(420 + step * 85, 0.032, 0.12, 'triangle');
+  }
+  function foleyStomp() {
+    playClick(160, 0.06, 0.20, 'sine');
+    setTimeout(function () { playClick(1420, 0.04, 0.14, 'square'); }, 88);
+  }
+  function foleyVu() {
+    playClick(240, 0.09, 0.14, 'sawtooth');
+  }
+
+  /* State & actions */
+  var s1 = false;
+  function triggerP1(fromUser) {
+    if (fromUser) unlocked = true;
+    s1 = !s1;
+    p1.classList.remove('is-on', 'is-off');
+    void p1.offsetWidth;
+    p1.classList.add(s1 ? 'is-on' : 'is-off');
+    p1.setAttribute('aria-pressed', s1 ? 'true' : 'false');
+    if (ledTxt1) ledTxt1.textContent = s1 ? 'ON' : 'OFF';
+    if (fromUser) foleyToggle(s1);
+  }
+
+  var step2 = 0;
+  var knobAngles = [-125, -75, -25, 25, 75, 125];
+  function applyKnob(idx) {
+    step2 = ((idx % 6) + 6) % 6;
+    if (knobDial) knobDial.style.setProperty('--deg', knobAngles[step2] + 'deg');
+    if (knobVal) knobVal.textContent = '0' + (step2 + 1);
+    ticks.forEach(function (t, i) { t.classList.toggle('is-lit', i <= step2); });
+  }
+  function triggerP2(fromUser) {
+    if (fromUser) unlocked = true;
+    applyKnob(step2 + 1);
+    if (fromUser) foleyDetent(step2);
+  }
+
+  var s3 = false;
+  var t3 = null;
+  function triggerP3(fromUser) {
+    if (fromUser) unlocked = true;
+    if (t3) { clearTimeout(t3); t3 = null; }
+    s3 = !s3;
+    p3.classList.remove('is-stomp-anim');
+    void p3.offsetWidth;
+    p3.classList.add('is-stomp-anim');
+    p3.classList.toggle('is-engaged', s3);
+    p3.setAttribute('aria-pressed', s3 ? 'true' : 'false');
+    if (stompTxt) stompTxt.textContent = s3 ? 'ENGAGED' : 'BYPASS';
+    if (fromUser) foleyStomp();
+    t3 = setTimeout(function () { p3.classList.remove('is-stomp-anim'); t3 = null; }, 480);
+  }
+
+  var t4 = null;
+  function triggerP4(fromUser) {
+    if (fromUser) unlocked = true;
+    if (t4) { clearTimeout(t4); t4 = null; }
+    p4.classList.remove('is-vu-hit');
+    void p4.offsetWidth;
+    p4.classList.add('is-vu-hit');
+    if (fromUser) foleyVu();
+    t4 = setTimeout(function () { p4.classList.remove('is-vu-hit'); t4 = null; }, 1300);
+  }
+
+  function resetAll() {
+    s1 = false;
+    p1.classList.remove('is-on', 'is-off');
+    p1.setAttribute('aria-pressed', 'false');
+    if (ledTxt1) ledTxt1.textContent = 'OFF';
+    applyKnob(0);
+    s3 = false;
+    p3.classList.remove('is-stomp-anim', 'is-engaged');
+    p3.setAttribute('aria-pressed', 'false');
+    if (stompTxt) stompTxt.textContent = 'BYPASS';
+    p4.classList.remove('is-vu-hit');
+  }
+
+  /* Independent auto-loop clocks */
+  var timers = [];
+  function clearLoops() {
+    timers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+    timers = [];
+  }
+  function startLoops() {
+    clearLoops();
+    var specs = [
+      [250, 2400, function () { triggerP1(false); }],
+      [700, 1400, function () { triggerP2(false); }],
+      [1150, 2600, function () { triggerP3(false); }],
+      [1550, 2800, function () { triggerP4(false); }]
+    ];
+    specs.forEach(function (sp) {
+      var sid = setTimeout(function () {
+        sp[2]();
+        if (autoLoop) {
+          var iid = setInterval(sp[2], sp[1]);
+          timers.push(iid);
+        }
+      }, sp[0]);
+      timers.push(sid);
+    });
+  }
+
+  p1.addEventListener('click', function () { triggerP1(true); });
+  p2.addEventListener('click', function () { triggerP2(true); });
+  p3.addEventListener('click', function () { triggerP3(true); });
+  p4.addEventListener('click', function () { triggerP4(true); });
+
+  if (loopBtn) {
+    loopBtn.addEventListener('click', function () {
+      autoLoop = !autoLoop;
+      loopBtn.setAttribute('aria-pressed', autoLoop ? 'true' : 'false');
+      loopBtn.textContent = autoLoop ? 'Auto loop: ON' : 'Auto loop: OFF';
+      if (autoLoop) {
+        startLoops();
+      } else {
+        clearLoops();
+        resetAll();
+      }
+    });
+  }
+  if (sfxBtn) {
+    sfxBtn.addEventListener('click', function () {
+      unlocked = true;
+      sfxOn = !sfxOn;
+      sfxBtn.setAttribute('aria-pressed', sfxOn ? 'true' : 'false');
+      sfxBtn.textContent = sfxOn ? 'SFX: ON' : 'SFX: OFF';
+      if (sfxOn) foleyDetent(2);
+    });
+  }
+
+  startLoops();
+})();
+</script></div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>32px / 900 &mdash; Stompbox Tactile 2×2</h1>
+    <p>2x2 cream newsprint mechanical pedal stage: snap toggle, 6-detent drive knob, steel footswitch, and damped VU meter with Web Audio foley</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/stompbox-tactile-2x2/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">Style</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 16px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #FFD21F</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 20px</h3><p>Grid gap, 20px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#F4F0E4</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#111111</code></li>
+        <li><code>element-dim</code>: <code>#5A574F</code></li>
+        <li><code>element-faint</code>: <code>#D9D9D9</code></li>
+        <li><code>accent</code>: <code>#FFD21F</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/stompbox-tactile-2x2/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/stompbox-tactile-2x2/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: Original (HMuSeaB, built on Stompbox Gig palette &amp; hard-shadow ink grammar with procedural Web Audio mechanical foley)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style stompbox-tactile-2x2 (Stompbox Tactile 2\u00d72). Colours: #F4F0E4, #FFFFFF, #111111, #5A574F, #D9D9D9, #FFD21F. Read styles/stompbox-tactile-2x2/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
