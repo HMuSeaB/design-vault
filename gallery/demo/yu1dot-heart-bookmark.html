@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yu1dot Heart &amp; Bookmark - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #E9295A; font-size: 16px; line-height: 1.5; }
+  a { color: #E9295A; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #E9295A; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #F39EB4; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #E9295A; }
+  .hero { border-radius: 22px; padding: 48px 32px; margin: 8px 0 32px; background: #FDEAEC; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #F39EB4; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #E9295A; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FDEAEC; color: #111111; border-radius: 22px; padding: 24px; }
+  .controls label { font-size: 13px; color: #F39EB4; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #F9D4DC; background: #FFFFFF; color: #E9295A; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #F9D4DC; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #E9295A; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FDEAEC; color: #111111; border: 1px solid #F9D4DC; }
+  .pill.accent { background: #E9295A; color: #111111; border-color: #E9295A; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: #FDEAEC; color: #111111; border-radius: 22px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 13px; color: #F39EB4; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FDEAEC; color: #111111; border-radius: 22px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #F9D4DC; padding-top: 20px; font-size: 13px; color: #F39EB4; }
+  footer a { color: #F39EB4; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #F9D4DC; background: #FDEAEC; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #F39EB4; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FDEAEC; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 28px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="yu1dot-heart-bookmark" data-name="yu1dot Heart &amp; Bookmark" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="22px" data-card="#FDEAEC" data-text-on-card="#111111" data-accent="#E9295A" data-text-on-accent="#111111" data-gap="24px" data-card-padding="24px" data-label-size="13px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>yu1dot Heart &amp; Bookmark</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Signature: 3×2 heart & bookmark micro-interactions</h2>
+    <p style="color: #F39EB4; font-size: 14px; margin: 0 0 16px;">Six blush-pink cards on a 640×640 white stage — three heart like bursts above (overflow visible) and three top-anchored bookmark reveals below (overflow clipped). Click any card to toggle or replay.</p>
+    <div class="sig-stage-grid" style="background: #FDEAEC; color: #111111; border-radius: 22px; padding: 24px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .hb-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background: #FFFFFF; overflow: hidden; border-radius: 16px; border: 1px solid #F5E6E9; container-type: inline-size; }
+  .hb-stage-640 { position: absolute; top: 50%; left: 50%; width: 640px; height: 640px; background: #FFFFFF; transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); display: flex; align-items: center; justify-content: center; }
+  @supports (width: 100cqi) {
+    .hb-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .hb-grid { display: grid; grid-template-columns: repeat(3, 181px); grid-template-rows: repeat(2, 181px); gap: 24px; }
+
+  .hb-card { position: relative; width: 181px; height: 181px; padding: 0; margin: 0; border: 0; border-radius: 22px; background: #FDEAEC; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; outline: none; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease; }
+  .hb-card:hover { transform: translateY(-2px); }
+  .hb-card:active { transform: scale(0.97); }
+  .hb-card:focus-visible { box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px #E9295A; }
+  .hb-card[data-row="heart"] { overflow: visible; z-index: 2; }
+  .hb-card[data-row="bookmark"] { overflow: hidden; z-index: 1; }
+  .hb-mount { position: absolute; inset: 0; pointer-events: none; }
+
+  /* Shared Heart SVG geometry */
+  .hb-heart-wrap { position: absolute; left: 50%; top: 51.5%; width: 96px; height: 83px; transform: translate(-50%, -50%); }
+  .hb-heart-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .hb-heart-outline { fill: none; stroke: #E9295A; stroke-width: 7.5; stroke-linejoin: round; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+  .hb-heart-solid { fill: #E9295A; stroke: #E9295A; stroke-width: 7.5; stroke-linejoin: round; stroke-linecap: round; transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); }
+
+  /* Resting active state (when toggled on without re-animating or after finish) */
+  .hb-card.is-on .hb-heart-outline { opacity: 0; }
+  .hb-card.is-on .hb-heart-solid { opacity: 1; transform: scale(1); }
+
+  /* Reverse (unlike) micro-pop */
+  .hb-card.is-off-anim .hb-heart-outline { animation: hb-unlike-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes hb-unlike-pop {
+    0% { opacity: 1; transform: scale(0.84); }
+    55% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* =========================================================
+     H1: Confetti Ripple Heart (~780ms)
+     ========================================================= */
+  .hb-h1.is-anim .hb-heart-outline { animation: h1-out 0.14s ease-out both; }
+  .hb-h1.is-anim .hb-heart-solid { animation: h1-pop 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both; }
+  @keyframes h1-out {
+    0% { opacity: 1; transform: scale(1); }
+    70% { opacity: 0.7; transform: scale(0.86); }
+    100% { opacity: 0; transform: scale(0.75); }
+  }
+  @keyframes h1-pop {
+    0% { opacity: 1; transform: scale(0.22); }
+    34% { opacity: 1; transform: scale(1.42); }
+    58% { opacity: 1; transform: scale(0.92); }
+    78% { opacity: 1; transform: scale(1.06); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .h1-ring { position: absolute; left: 50%; top: 51.5%; width: 146px; height: 146px; margin: -73px 0 0 -73px; border-radius: 50%; border: 2px solid #F39EB4; opacity: 0; transform: scale(0.4); }
+  .hb-h1.is-anim .h1-ring { animation: h1-ring 0.56s cubic-bezier(0.16, 1, 0.3, 1) 0.22s both; }
+  @keyframes h1-ring {
+    0% { opacity: 0; transform: scale(0.48); }
+    18% { opacity: 0.85; }
+    100% { opacity: 0; transform: scale(1.24); }
+  }
+  .h1-dot { position: absolute; left: 50%; top: 51.5%; width: var(--s, 14px); height: var(--s, 14px); margin: calc(var(--s, 14px) * -0.5) 0 0 calc(var(--s, 14px) * -0.5); border-radius: 50%; background: var(--c); opacity: 0; }
+  .hb-h1.is-anim .h1-dot { animation: h1-dot var(--dur, 0.48s) cubic-bezier(0.18, 0.88, 0.32, 1) var(--d, 0.1s) both; }
+  @keyframes h1-dot {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.2); }
+    16% { opacity: 1; transform: translate(calc(var(--tx) * 0.45), calc(var(--ty) * 0.45)) scale(1.08); }
+    72% { opacity: 1; transform: translate(calc(var(--tx) * 0.96), calc(var(--ty) * 0.96)) scale(0.72); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0); }
+  }
+
+  /* =========================================================
+     H2: Balloon Hearts (~1450ms)
+     ========================================================= */
+  .hb-h2.is-anim .hb-heart-outline { animation: h2-out 0.12s ease-out both; }
+  .hb-h2.is-anim .hb-heart-solid { animation: h2-pop 0.58s ease-out 0.04s both; }
+  @keyframes h2-out {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.84); }
+  }
+  @keyframes h2-pop {
+    0% { opacity: 1; transform: scale(0.28); }
+    32% { opacity: 1; transform: scale(1.44); }
+    43% { opacity: 1; transform: scale(1.44); }
+    64% { opacity: 1; transform: scale(0.91); }
+    82% { opacity: 1; transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .h2-hripple { fill: none; stroke: #F39EB4; stroke-width: 2.2; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .hb-h2.is-anim .h2-hripple { animation: h2-hripple 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.28s both; }
+  @keyframes h2-hripple {
+    0% { opacity: 0; transform: scale(0.95); stroke-width: 2.6; }
+    16% { opacity: 0.85; }
+    100% { opacity: 0; transform: scale(1.88); stroke-width: 1; }
+  }
+  .h2-float { position: absolute; left: 50%; top: 51.5%; width: var(--w, 34px); height: var(--h, 29px); margin: calc(var(--h, 29px) * -0.5) 0 0 calc(var(--w, 34px) * -0.5); opacity: 0; }
+  .h2-float svg { display: block; width: 100%; height: 100%; }
+  .h2-float path { fill: #F9B8C8; }
+  .hb-h2.is-anim .h2-float { animation: h2-float var(--dur, 1.05s) ease-out var(--d, 0.32s) both; }
+  @keyframes h2-float {
+    0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(0.45) rotate(0deg); }
+    14% { opacity: 0.72; transform: translate(var(--x1), var(--y1)) scale(1) rotate(var(--r1)); }
+    52% { opacity: 0.64; transform: translate(var(--x2), var(--y2)) scale(0.98) rotate(var(--r2)); }
+    82% { opacity: 0.36; transform: translate(var(--x3), var(--y3)) scale(0.92) rotate(var(--r3)); }
+    100% { opacity: 0; transform: translate(var(--x4), var(--y4)) scale(0.84) rotate(var(--r4)); }
+  }
+
+  /* =========================================================
+     H3: Cross Charge + Gold Starburst (~980ms)
+     ========================================================= */
+  .hb-h3.is-anim .hb-heart-outline { animation: h3-out 0.24s ease-in-out both; }
+  .hb-h3.is-anim .hb-heart-solid { animation: h3-pop 0.56s ease-out 0.18s both; }
+  @keyframes h3-out {
+    0% { opacity: 1; transform: scale(1); }
+    45% { opacity: 1; transform: scale(0.92); }
+    82% { opacity: 1; transform: scale(0.84); }
+    100% { opacity: 0; transform: scale(0.75); }
+  }
+  @keyframes h3-pop {
+    0% { opacity: 1; transform: scale(0.32); }
+    16% { opacity: 1; transform: scale(0.48); }
+    48% { opacity: 1; transform: scale(1.40); }
+    58% { opacity: 1; transform: scale(1.40); }
+    80% { opacity: 1; transform: scale(0.95); }
+    92% { opacity: 1; transform: scale(1.03); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .h3-cross { position: absolute; left: 50%; top: 51.5%; width: 0; height: 0; }
+  .h3-cline { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 48px; border-radius: 999px; background: #E9295A; transform-origin: 2.5px 2.5px; opacity: 0; }
+  .hb-h3.is-anim .h3-cline { animation: h3-cline 0.22s cubic-bezier(0.4, 0, 0.2, 1) 0.01s both; }
+  @keyframes h3-cline {
+    0% { opacity: 0; transform: rotate(var(--a)) translateY(58px) scaleY(0.15); }
+    24% { opacity: 1; transform: rotate(var(--a)) translateY(20px) scaleY(1.1); }
+    72% { opacity: 1; transform: rotate(var(--a)) translateY(6px) scaleY(0.55); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(0px) scaleY(0.05); }
+  }
+  .h3-rays { position: absolute; left: 50%; top: 51.5%; width: 0; height: 0; }
+  .h3-ray { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: var(--len, 22px); border-radius: 999px; background: #F7D154; transform-origin: 3.5px 3.5px; opacity: 0; }
+  .hb-h3.is-anim .h3-ray { animation: h3-ray 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.46s both; }
+  @keyframes h3-ray {
+    0% { opacity: 0; transform: rotate(var(--a)) translateY(var(--r0, 40px)) scaleY(0.25); }
+    18% { opacity: 1; transform: rotate(var(--a)) translateY(var(--r1, 50px)) scaleY(1.15); }
+    64% { opacity: 1; transform: rotate(var(--a)) translateY(var(--r2, 74px)) scaleY(0.85); }
+    88% { opacity: 1; transform: rotate(var(--a)) translateY(var(--r3, 86px)) scaleY(0.32); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(var(--r3, 86px)) scaleY(0.05); }
+  }
+
+  /* =========================================================
+     Shared Bookmark SVG geometry (top-anchored!)
+     ========================================================= */
+  .hb-bm-wrap { position: absolute; left: 50%; top: -2px; width: 81px; height: 119px; transform: translateX(-50%); }
+  .hb-bm-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .hb-bm-outline { fill: none; stroke: #E9295A; stroke-width: 7; stroke-linejoin: round; }
+  .hb-bm-solid { fill: #E9295A; stroke: #E9295A; stroke-width: 7; stroke-linejoin: round; opacity: 0; }
+  .hb-card.is-on .hb-bm-outline { opacity: 0; }
+  .hb-card.is-on .hb-bm-solid { opacity: 1; }
+  .hb-card.is-off-anim .hb-bm-wrap { animation: hb-unbm-pop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes hb-unbm-pop {
+    0% { transform: translateX(-50%) translateY(-16px); }
+    60% { transform: translateX(-50%) translateY(4px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  /* =========================================================
+     B1: Tri-Color Cascade Drop + 4 Gold Sparkles (~1650ms)
+     ========================================================= */
+  .b1-layer { position: absolute; left: 50%; top: -2px; width: 81px; height: 119px; transform: translateX(-50%) translateY(-136px); opacity: 0; }
+  .b1-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .hb-b1.is-anim .hb-bm-outline { opacity: 1; }
+  .hb-b1.is-anim .hb-bm-solid { opacity: 0; }
+  .hb-b1.is-anim .b1-outline-wrap { animation: b1-retract 0.42s cubic-bezier(0.55, 0.06, 0.68, 0.19) both; }
+  @keyframes b1-retract {
+    0% { transform: translateX(-50%) translateY(0); }
+    36% { transform: translateX(-50%) translateY(11px); }
+    46% { transform: translateX(-50%) translateY(11px); }
+    100% { transform: translateX(-50%) translateY(-136px); }
+  }
+  .hb-b1.is-anim .b1-gold { animation: b1-drop 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.43s both; }
+  .hb-b1.is-anim .b1-orange { animation: b1-drop 0.46s cubic-bezier(0.22, 1, 0.36, 1) 0.54s both; }
+  .hb-b1.is-anim .b1-crimson { animation: b1-drop-final 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.65s both; }
+  @keyframes b1-drop {
+    0% { opacity: 1; transform: translateX(-50%) translateY(-136px); }
+    72% { opacity: 1; transform: translateX(-50%) translateY(5px); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  @keyframes b1-drop-final {
+    0% { opacity: 1; transform: translateX(-50%) translateY(-136px); }
+    64% { opacity: 1; transform: translateX(-50%) translateY(7px); }
+    84% { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .hb-b1.is-on:not(.is-anim) .b1-crimson { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .b1-star { position: absolute; width: var(--sz, 24px); height: var(--sz, 24px); left: var(--lx); top: var(--ty); margin: calc(var(--sz, 24px) * -0.5) 0 0 calc(var(--sz, 24px) * -0.5); opacity: 0; }
+  .b1-star svg { display: block; width: 100%; height: 100%; }
+  .hb-b1.is-anim .b1-star { animation: b1-star 0.54s ease-in-out var(--d) both; }
+  @keyframes b1-star {
+    0% { opacity: 0; transform: scale(0) rotate(-25deg); }
+    38% { opacity: 1; transform: scale(1.12) rotate(6deg); }
+    64% { opacity: 1; transform: scale(0.95) rotate(14deg); }
+    100% { opacity: 0; transform: scale(0) rotate(32deg); }
+  }
+
+  /* =========================================================
+     B2: Arc Slash Reveal + Diagonal Sheen (~1280ms)
+     ========================================================= */
+  .b2-arc-ring { position: absolute; left: -24px; top: -24px; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; transform: scale(0); pointer-events: none; }
+  .b2-arc-1 { background: #F8BBD0; }
+  .b2-arc-2 { background: #E9295A; }
+  .b2-arc-3 { background: #FDEAEC; }
+  .hb-b2.is-anim .b2-arc-1 { animation: b2-wave 0.42s cubic-bezier(0.22, 0.85, 0.36, 1) 0.02s both; }
+  .hb-b2.is-anim .b2-arc-2 { animation: b2-wave 0.48s cubic-bezier(0.24, 0.85, 0.36, 1) 0.08s both; }
+  .hb-b2.is-anim .b2-arc-3 { animation: b2-wave 0.56s cubic-bezier(0.26, 0.82, 0.36, 1) 0.17s both; }
+  @keyframes b2-wave {
+    0% { transform: scale(0); opacity: 1; }
+    88% { transform: scale(1.22); opacity: 1; }
+    100% { transform: scale(1.36); opacity: 0; }
+  }
+  .hb-b2.is-anim .hb-bm-outline { animation: b2-out-hide 0.24s steps(1, end) both; }
+  @keyframes b2-out-hide {
+    0% { opacity: 1; }
+    99% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .b2-solid-wrap { position: absolute; left: 50%; top: -2px; width: 81px; height: 119px; transform: translateX(-50%); transform-origin: 50% 0%; opacity: 0; }
+  .hb-b2.is-on:not(.is-anim) .b2-solid-wrap { opacity: 1; }
+  .hb-b2.is-anim .b2-solid-wrap { animation: b2-swing-in 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both; }
+  @keyframes b2-swing-in {
+    0% { opacity: 0; transform: translateX(-50%) translate(-64px, -22px) rotate(-28deg); }
+    12% { opacity: 1; }
+    64% { opacity: 1; transform: translateX(-50%) translate(5px, 3px) rotate(4deg); }
+    84% { opacity: 1; transform: translateX(-50%) translate(-2px, 0px) rotate(-1.5deg); }
+    100% { opacity: 1; transform: translateX(-50%) translate(0, 0) rotate(0deg); }
+  }
+  .b2-sheen-rect { opacity: 0; }
+  .hb-b2.is-anim .b2-sheen-rect { animation: b2-sheen 0.44s ease-in-out 0.88s both; }
+  @keyframes b2-sheen {
+    0% { opacity: 0; transform: translate(-80px, -20px) rotate(32deg); }
+    18% { opacity: 0.36; }
+    82% { opacity: 0.36; }
+    100% { opacity: 0; transform: translate(110px, 40px) rotate(32deg); }
+  }
+
+  /* =========================================================
+     B3: Compress Hold + Wrap-Around Dash (~1380ms)
+     ========================================================= */
+  .hb-b3.is-anim .hb-bm-outline { opacity: 1; }
+  .hb-b3.is-anim .hb-bm-solid { opacity: 0; }
+  .hb-b3.is-anim .b3-outline-wrap { animation: b3-dash-out 0.76s ease-in-out both; }
+  @keyframes b3-dash-out {
+    0% { transform: translateX(-50%) translate(0, 0); opacity: 1; }
+    32% { transform: translateX(-50%) translate(0, -48px); opacity: 1; }
+    41% { transform: translateX(-50%) translate(0, -48px); opacity: 1; }
+    58% { transform: translateX(-50%) translate(0, 26px); opacity: 1; }
+    94% { transform: translateX(-50%) translate(-158px, 46px); opacity: 1; }
+    100% { transform: translateX(-50%) translate(-165px, 46px); opacity: 0; }
+  }
+  .b3-solid-wrap { position: absolute; left: 50%; top: -2px; width: 81px; height: 119px; transform: translateX(-50%); opacity: 0; }
+  .hb-b3.is-on:not(.is-anim) .b3-solid-wrap { opacity: 1; }
+  .hb-b3.is-anim .b3-solid-wrap { animation: b3-dash-in 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both; }
+  @keyframes b3-dash-in {
+    0% { opacity: 1; transform: translateX(-50%) translate(162px, 46px); }
+    44% { opacity: 1; transform: translateX(-50%) translate(0, -46px); }
+    54% { opacity: 1; transform: translateX(-50%) translate(0, -46px); }
+    80% { opacity: 1; transform: translateX(-50%) translate(0, 7px); }
+    92% { opacity: 1; transform: translateX(-50%) translate(0, -2px); }
+    100% { opacity: 1; transform: translateX(-50%) translate(0, 0); }
+  }
+
+  /* Minimal meta footer bar (matching yu1dot-motions-82) */
+  .hb-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #F0DFE3; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #666; }
+  .hb-meta-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hb-mini-btn { border: 1px solid #F2CED6; background: #FFFFFF; color: #E9295A; font: 700 12px/1 system-ui, sans-serif; padding: 6px 12px; border-radius: 9999px; cursor: pointer; transition: background-color 0.16s ease, transform 0.14s ease; }
+  .hb-mini-btn:hover { background: #FDEAEC; }
+  .hb-mini-btn:active { transform: scale(0.95); }
+  .hb-meta small { color: #B48A95; font-weight: 800; font-size: 12px; white-space: nowrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hb-card, .hb-card * { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+
+<div class="hb-viewport">
+  <div class="hb-stage-640">
+    <div class="hb-grid" id="hbGrid">
+      <!-- H1: Confetti Ripple -->
+      <button type="button" class="hb-card hb-h1" data-row="heart" data-dur="820" aria-pressed="false" aria-label="Heart 1: Confetti ripple">
+        <div class="hb-mount">
+          <span class="h1-ring" aria-hidden="true"></span>
+          <!-- Wave 1: 3 pink dots -->
+          <span class="h1-dot" style="--c:#FF4F82;--s:15px;--tx:0px;--ty:-88px;--d:0.08s;--dur:0.44s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#FF4F82;--s:15px;--tx:78px;--ty:46px;--d:0.08s;--dur:0.44s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#FF4F82;--s:15px;--tx:-78px;--ty:46px;--d:0.08s;--dur:0.44s" aria-hidden="true"></span>
+          <!-- Wave 2: 4 green & gold dots -->
+          <span class="h1-dot" style="--c:#5EC96B;--s:13px;--tx:-66px;--ty:-72px;--d:0.18s;--dur:0.48s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#5EC96B;--s:13px;--tx:66px;--ty:-72px;--d:0.18s;--dur:0.48s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#F7D154;--s:13px;--tx:-86px;--ty:18px;--d:0.19s;--dur:0.48s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#F7D154;--s:13px;--tx:86px;--ty:18px;--d:0.19s;--dur:0.48s" aria-hidden="true"></span>
+          <!-- Wave 3: 4 sky-blue dots -->
+          <span class="h1-dot" style="--c:#5BB7F5;--s:10px;--tx:0px;--ty:90px;--d:0.25s;--dur:0.46s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#5BB7F5;--s:10px;--tx:92px;--ty:-18px;--d:0.25s;--dur:0.46s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#5BB7F5;--s:10px;--tx:-92px;--ty:-18px;--d:0.25s;--dur:0.46s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#FF4F82;--s:11px;--tx:56px;--ty:78px;--d:0.22s;--dur:0.48s" aria-hidden="true"></span>
+          <span class="h1-dot" style="--c:#FF4F82;--s:11px;--tx:-56px;--ty:78px;--d:0.22s;--dur:0.48s" aria-hidden="true"></span>
+          <div class="hb-heart-wrap">
+            <svg class="hb-heart-svg" viewBox="0 0 120 104" aria-hidden="true">
+              <path class="hb-heart-outline" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="hb-heart-solid" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+            </svg>
+          </div>
+        </div>
+      </button>
+
+      <!-- H2: Balloon Hearts -->
+      <button type="button" class="hb-card hb-h2" data-row="heart" data-dur="1500" aria-pressed="false" aria-label="Heart 2: Balloon hearts">
+        <div class="hb-mount">
+          <!-- 7 drifting translucent mini hearts -->
+          <span class="h2-float" style="--w:34px;--h:29px;--d:0.30s;--dur:1.05s;--x0:-16px;--y0:6px;--x1:-56px;--y1:-10px;--x2:-78px;--y2:-52px;--x3:-64px;--y3:-94px;--x4:-74px;--y4:-126px;--r1:-14deg;--r2:10deg;--r3:-8deg;--r4:8deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:38px;--h:33px;--d:0.34s;--dur:1.10s;--x0:18px;--y0:8px;--x1:62px;--y1:-6px;--x2:84px;--y2:-48px;--x3:70px;--y3:-92px;--x4:82px;--y4:-128px;--r1:14deg;--r2:-10deg;--r3:9deg;--r4:-7deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:28px;--h:24px;--d:0.42s;--dur:1.02s;--x0:-8px;--y0:14px;--x1:-42px;--y1:4px;--x2:-62px;--y2:-36px;--x3:-48px;--y3:-78px;--x4:-56px;--y4:-114px;--r1:-12deg;--r2:12deg;--r3:-10deg;--r4:6deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:32px;--h:28px;--d:0.46s;--dur:1.04s;--x0:10px;--y0:14px;--x1:48px;--y1:6px;--x2:68px;--y2:-32px;--x3:52px;--y3:-76px;--x4:60px;--y4:-116px;--r1:12deg;--r2:-12deg;--r3:8deg;--r4:-8deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:26px;--h:22px;--d:0.54s;--dur:0.98s;--x0:-22px;--y0:18px;--x1:-80px;--y1:8px;--x2:-98px;--y2:-32px;--x3:-84px;--y3:-72px;--x4:-92px;--y4:-106px;--r1:-16deg;--r2:8deg;--r3:-12deg;--r4:6deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:30px;--h:26px;--d:0.60s;--dur:0.96s;--x0:22px;--y0:18px;--x1:76px;--y1:10px;--x2:96px;--y2:-28px;--x3:82px;--y3:-68px;--x4:90px;--y4:-104px;--r1:16deg;--r2:-9deg;--r3:11deg;--r4:-6deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <span class="h2-float" style="--w:36px;--h:31px;--d:0.66s;--dur:0.95s;--x0:0px;--y0:-6px;--x1:-16px;--y1:-36px;--x2:12px;--y2:-76px;--x3:-8px;--y3:-112px;--x4:6px;--y4:-140px;--r1:-8deg;--r2:10deg;--r3:-6deg;--r4:8deg" aria-hidden="true"><svg viewBox="0 0 120 104"><path d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/></svg></span>
+          <div class="hb-heart-wrap">
+            <svg class="hb-heart-svg" viewBox="0 0 120 104" aria-hidden="true">
+              <path class="h2-hripple" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="hb-heart-outline" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="hb-heart-solid" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+            </svg>
+          </div>
+        </div>
+      </button>
+
+      <!-- H3: Cross Charge + Gold Starburst -->
+      <button type="button" class="hb-card hb-h3" data-row="heart" data-dur="1020" aria-pressed="false" aria-label="Heart 3: Cross charge and gold burst">
+        <div class="hb-mount">
+          <div class="h3-cross" aria-hidden="true">
+            <span class="h3-cline" style="--a:45deg"></span>
+            <span class="h3-cline" style="--a:135deg"></span>
+            <span class="h3-cline" style="--a:225deg"></span>
+            <span class="h3-cline" style="--a:315deg"></span>
+          </div>
+          <div class="h3-rays" aria-hidden="true">
+            <!-- 4 diagonal long gold rays -->
+            <span class="h3-ray" style="--a:45deg;--len:26px;--r0:44px;--r1:56px;--r2:82px;--r3:96px"></span>
+            <span class="h3-ray" style="--a:135deg;--len:26px;--r0:44px;--r1:56px;--r2:82px;--r3:96px"></span>
+            <span class="h3-ray" style="--a:225deg;--len:26px;--r0:44px;--r1:56px;--r2:82px;--r3:96px"></span>
+            <span class="h3-ray" style="--a:315deg;--len:26px;--r0:44px;--r1:56px;--r2:82px;--r3:96px"></span>
+            <!-- 4 cardinal short gold rays -->
+            <span class="h3-ray" style="--a:0deg;--len:16px;--r0:42px;--r1:52px;--r2:68px;--r3:78px"></span>
+            <span class="h3-ray" style="--a:90deg;--len:16px;--r0:46px;--r1:56px;--r2:72px;--r3:80px"></span>
+            <span class="h3-ray" style="--a:180deg;--len:16px;--r0:42px;--r1:52px;--r2:68px;--r3:78px"></span>
+            <span class="h3-ray" style="--a:270deg;--len:16px;--r0:46px;--r1:56px;--r2:72px;--r3:80px"></span>
+          </div>
+          <div class="hb-heart-wrap">
+            <svg class="hb-heart-svg" viewBox="0 0 120 104" aria-hidden="true">
+              <path class="hb-heart-outline" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="hb-heart-solid" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+            </svg>
+          </div>
+        </div>
+      </button>
+
+      <!-- B1: Tri-Color Cascade Drop -->
+      <button type="button" class="hb-card hb-b1" data-row="bookmark" data-dur="1680" aria-pressed="false" aria-label="Bookmark 1: Tri-color cascade drop">
+        <div class="hb-mount">
+          <div class="hb-bm-wrap b1-outline-wrap">
+            <svg class="hb-bm-svg" viewBox="0 0 92 134" aria-hidden="true">
+              <path class="hb-bm-outline" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/>
+            </svg>
+          </div>
+          <div class="b1-layer b1-gold" aria-hidden="true">
+            <svg viewBox="0 0 92 134"><path fill="#E8B931" stroke="#E8B931" stroke-width="7" stroke-linejoin="round" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/></svg>
+          </div>
+          <div class="b1-layer b1-orange" aria-hidden="true">
+            <svg viewBox="0 0 92 134"><path fill="#EB863D" stroke="#EB863D" stroke-width="7" stroke-linejoin="round" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/></svg>
+          </div>
+          <div class="b1-layer b1-crimson" aria-hidden="true">
+            <svg viewBox="0 0 92 134"><path fill="#E9295A" stroke="#E9295A" stroke-width="7" stroke-linejoin="round" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/></svg>
+          </div>
+          <!-- 4 staggered gold 4-point sparkles -->
+          <span class="b1-star" style="--lx:36px;--ty:62px;--sz:28px;--d:0.78s" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+          <span class="b1-star" style="--lx:146px;--ty:122px;--sz:22px;--d:0.96s" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+          <span class="b1-star" style="--lx:48px;--ty:138px;--sz:26px;--d:1.12s" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+          <span class="b1-star" style="--lx:148px;--ty:42px;--sz:28px;--d:1.24s" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F7D154" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+        </div>
+      </button>
+
+      <!-- B2: Arc Slash Reveal -->
+      <button type="button" class="hb-card hb-b2" data-row="bookmark" data-dur="1320" aria-pressed="false" aria-label="Bookmark 2: Arc slash reveal">
+        <div class="hb-mount">
+          <div class="hb-bm-wrap">
+            <svg class="hb-bm-svg" viewBox="0 0 92 134" aria-hidden="true">
+              <path class="hb-bm-outline" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/>
+            </svg>
+          </div>
+          <span class="b2-arc-ring b2-arc-1" aria-hidden="true"></span>
+          <span class="b2-arc-ring b2-arc-2" aria-hidden="true"></span>
+          <span class="b2-arc-ring b2-arc-3" aria-hidden="true"></span>
+          <div class="b2-solid-wrap" aria-hidden="true">
+            <svg class="hb-bm-svg" viewBox="0 0 92 134">
+              <defs>
+                <clipPath id="hbB2Clip">
+                  <path d="M3.5 -7.5 L3.5 124 Q3.5 131 12 128 L46 110 L80 128 Q88.5 131 88.5 124 L88.5 -7.5 Z"/>
+                </clipPath>
+              </defs>
+              <path fill="#E9295A" stroke="#E9295A" stroke-width="7" stroke-linejoin="round" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/>
+              <g clip-path="url(#hbB2Clip)">
+                <rect class="b2-sheen-rect" x="0" y="-40" width="44" height="220" fill="#FFFFFF"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </button>
+
+      <!-- B3: Compress Hold + Wrap-Around Dash -->
+      <button type="button" class="hb-card hb-b3" data-row="bookmark" data-dur="1420" aria-pressed="false" aria-label="Bookmark 3: Wrap-around dash">
+        <div class="hb-mount">
+          <div class="hb-bm-wrap b3-outline-wrap">
+            <svg class="hb-bm-svg" viewBox="0 0 92 134" aria-hidden="true">
+              <path class="hb-bm-outline" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/>
+            </svg>
+          </div>
+          <div class="b3-solid-wrap" aria-hidden="true">
+            <svg class="hb-bm-svg" viewBox="0 0 92 134">
+              <path fill="#E9295A" stroke="#E9295A" stroke-width="7" stroke-linejoin="round" d="M7 -4 L7 122 Q7 128 13 125 L43 109 Q46 107.5 49 109 L79 125 Q85 128 85 122 L85 -4 Z"/>
+            </svg>
+          </div>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="hb-meta">
+  <div class="hb-meta-actions">
+    <button type="button" class="hb-mini-btn" id="hbPlayAll">▶ Play all 6</button>
+    <button type="button" class="hb-mini-btn" id="hbResetAll">Reset</button>
+  </div>
+  <small>heart &amp; bookmark &middot; 640&times;640</small>
+</div>
+
+<script>
+(function () {
+  var grid = document.getElementById('hbGrid');
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.hb-card'));
+  var seqTimers = [];
+
+  function clearSeq() {
+    seqTimers.forEach(function (id) { clearTimeout(id); });
+    seqTimers = [];
+  }
+
+  function remount(card) {
+    var mount = card.querySelector('.hb-mount');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+
+  function setCardOn(card) {
+    if (card.__timer) { clearTimeout(card.__timer); card.__timer = null; }
+    card.classList.remove('is-off-anim', 'is-anim', 'is-on');
+    remount(card);
+    void card.offsetWidth;
+    card.classList.add('is-on', 'is-anim');
+    card.setAttribute('aria-pressed', 'true');
+    var dur = Number(card.getAttribute('data-dur')) || 1200;
+    card.__timer = setTimeout(function () {
+      card.classList.remove('is-anim');
+      card.__timer = null;
+    }, dur);
+  }
+
+  function setCardOff(card, silent) {
+    if (card.__timer) { clearTimeout(card.__timer); card.__timer = null; }
+    card.classList.remove('is-on', 'is-anim', 'is-off-anim');
+    card.setAttribute('aria-pressed', 'false');
+    if (!silent) {
+      remount(card);
+      void card.offsetWidth;
+      card.classList.add('is-off-anim');
+      card.__timer = setTimeout(function () {
+        card.classList.remove('is-off-anim');
+        card.__timer = null;
+      }, 360);
+    }
+  }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function () {
+      clearSeq();
+      if (card.classList.contains('is-on')) {
+        setCardOff(card, false);
+      } else {
+        setCardOn(card);
+      }
+    });
+  });
+
+  var playBtn = document.getElementById('hbPlayAll');
+  var resetBtn = document.getElementById('hbResetAll');
+  var delays = [0, 1100, 2600, 3800, 5600, 7100];
+
+  if (playBtn) {
+    playBtn.addEventListener('click', function () {
+      clearSeq();
+      cards.forEach(function (c) { setCardOff(c, true); });
+      cards.forEach(function (c, i) {
+        seqTimers.push(setTimeout(function () { setCardOn(c); }, delays[i] || i * 1200));
+      });
+    });
+  }
+
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      clearSeq();
+      cards.forEach(function (c) { setCardOff(c, false); });
+    });
+  }
+})();
+</script></div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>28px / 700 &mdash; yu1dot Heart &amp; Bookmark</h1>
+    <p>six blush-pink cards on white: three heart like bursts above, three top-anchored bookmark reveals below</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/yu1dot-heart-bookmark/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">yu1dot</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 22px</h3><p>Card fill #FDEAEC, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #E9295A</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 24px</h3><p>Grid gap, 24px card padding, 13px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FFFFFF</code></li>
+        <li><code>card</code>: <code>#FDEAEC</code></li>
+        <li><code>element</code>: <code>#E9295A</code></li>
+        <li><code>element-dim</code>: <code>#F39EB4</code></li>
+        <li><code>element-faint</code>: <code>#F9D4DC</code></li>
+        <li><code>accent</code>: <code>#E9295A</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/yu1dot-heart-bookmark/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/yu1dot-heart-bookmark/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: yui. (@yu1dot), 2026-12-19 Heart &amp; Bookmark 6-control motion showcase (reconstructed via 60fps frame-diff energy analysis and local crop measurement)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style yu1dot-heart-bookmark (yu1dot Heart & Bookmark). Colours: #FFFFFF, #FDEAEC, #E9295A, #F39EB4, #F9D4DC, #E9295A. Read styles/yu1dot-heart-bookmark/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
