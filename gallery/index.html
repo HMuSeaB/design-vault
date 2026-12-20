@@ -878,6 +878,10 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-gm::before { content: ""; position: absolute; left: 7px; top: 7px; width: 11px; height: 11px; border-radius: 50%; background: #E86A58; box-shadow: 15px 0 0 #4996CA, 0 15px 0 #F5D491; animation: mini-gm-pop 2.4s ease-in-out infinite; }
 .mini-gm::after { content: ""; position: absolute; right: 7px; bottom: 7px; width: 11px; height: 11px; border-radius: 9999px; background: #2E2A27; }
 @keyframes mini-gm-pop { 0%, 100% { transform: scale(0.92); } 45% { transform: scale(1.1); } }
+
+.mini-sb2x2 { background: #F4F0E4 !important; border: 2px solid #111111; border-radius: 7px; }
+.mini-sb2x2::before { content: ""; position: absolute; left: 5px; top: 5px; width: 11px; height: 11px; border-radius: 3px; background: #FF5A36; border: 1.5px solid #111111; box-shadow: 14px 0 0 -1px #FFD21F, 14px 0 0 0.5px #111111, 0 14px 0 -1px #2743E8, 0 14px 0 0.5px #111111; }
+.mini-sb2x2::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 11px; height: 11px; border-radius: 3px; background: #16C27A; border: 1.5px solid #111111; }
 @keyframes mini-spin { to { transform: rotate(360deg); } }
 
 .mini-dust::before { content: ""; position: absolute; left: 6px; top: 11px; width: 28px; height: 18px; background: #FF4B0A; transform: skewX(-7deg); }
@@ -1320,6 +1324,7 @@ const STYLES = [
   { slug: "candy-wheel", group: "Style", name: "Candy Wheel", tier: "B", kind: "ios style", mood: "candy plastic player, click-wheel shell", stops: ["#08A8E0", "#C01868", "#F5D442"] },
   { slug: "spearmint-arc", group: "Style", name: "Spearmint Arc", tier: "S", kind: "ios style", mood: "luthier bench at night, mint needle", stops: ["#0E1110", "#5FD49B", "#F4C152"] },
   { slug: "stompbox-gig", group: "Style", name: "Stompbox Gig", tier: "A", kind: "ios style", mood: "gig posters on cream newsprint, pedals", stops: ["#F4F0E4", "#FF5A36", "#FFD21F"] },
+  { slug: "stompbox-tactile-2x2", group: "Style", name: "Stompbox Tactile 2×2", tier: "A", kind: "motion · 4 toys", mood: "2x2 mechanical guitar pedals: snap toggle, 6-detent knob, footswitch & VU meter", stops: ["#F4F0E4", "#FF5A36", "#16C27A"] },
   { slug: "butter-hatch", group: "Style", name: "Butter Hatch", tier: "S", kind: "ios style", mood: "journal on butter-cream paper, black cat", stops: ["#F0EAD8", "#F8E098", "#218871"] },
   { slug: "ember-ribbon", group: "Style", name: "Ember Ribbon", tier: "A", kind: "ios style", mood: "dim room, one glowing thing", stops: ["#0C0807", "#E0348F", "#FFC56B"] },
   { slug: "mint-clover", group: "Style", name: "Mint Clover", tier: "A", kind: "ios style", mood: "dark room, glowing mint ring", stops: ["#070809", "#4CE09D", "#FFFFFF"] },
@@ -1505,6 +1510,7 @@ const MINI = {
   "candy-wheel": "mini-candy",
   "spearmint-arc": "mini-spear",
   "stompbox-gig": "mini-stomp",
+  "stompbox-tactile-2x2": "mini-sb2x2",
   "butter-hatch": "mini-butter",
   "ember-ribbon": "mini-ember",
   "mint-clover": "mini-mint",
