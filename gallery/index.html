@@ -882,6 +882,10 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-sb2x2 { background: #F4F0E4 !important; border: 2px solid #111111; border-radius: 7px; }
 .mini-sb2x2::before { content: ""; position: absolute; left: 5px; top: 5px; width: 11px; height: 11px; border-radius: 3px; background: #FF5A36; border: 1.5px solid #111111; box-shadow: 14px 0 0 -1px #FFD21F, 14px 0 0 0.5px #111111, 0 14px 0 -1px #2743E8, 0 14px 0 0.5px #111111; }
 .mini-sb2x2::after { content: ""; position: absolute; right: 5px; bottom: 5px; width: 11px; height: 11px; border-radius: 3px; background: #16C27A; border: 1.5px solid #111111; }
+
+.mini-gtoys { background: #FAF6EE !important; border-radius: 9px; }
+.mini-gtoys::before { content: ""; position: absolute; left: 7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #E86A58; box-shadow: inset 0 0 0 2px #FAF6EE; }
+.mini-gtoys::after { content: ""; position: absolute; right: 6px; bottom: 7px; width: 16px; height: 12px; border-radius: 3px; background: linear-gradient(135deg, #4996CA 0%, #F5D491 55%, #5F8D6B 100%); }
 @keyframes mini-spin { to { transform: rotate(360deg); } }
 
 .mini-dust::before { content: ""; position: absolute; left: 6px; top: 11px; width: 28px; height: 18px; background: #FF4B0A; transform: skewX(-7deg); }
@@ -1247,6 +1251,7 @@ const STYLES = [
   { slug: "flexoki-paper", group: "Paper", name: "Flexoki Paper", tier: "S", kind: "colour system", mood: "warm paper, calm, no AI purple-blue", stops: ["#FFFCF0", "#BC5215", "#100F0F"] },
   { slug: "gouache-dab", group: "Paper", name: "Gouache Atelier", tier: "S", kind: "wet impasto · physical", mood: "painterly gouache, gooey mix tabs, soft-body tube & tape peel", stops: ["#4996CA", "#F5D491", "#FEA182"] },
   { slug: "gouache-micro-icons", group: "Paper", name: "Gouache Micro 2×2", tier: "A", kind: "motion · 4 toys", mood: "2x2 warm gouache paper: splash heart, tri-color ribbon, brush dip & 3-beat pigment pill", stops: ["#FAF6EE", "#4996CA", "#E86A58"] },
+  { slug: "gouache-atelier-toys", group: "Paper", name: "Gouache Toys 2×2", tier: "A", kind: "motion · 4 toys", mood: "2x2 studio toys: brass wax seal, palette knife smear, pipette blend & corner fold", stops: ["#FAF6EE", "#E86A58", "#5F8D6B"] },
   { slug: "material-surfaces", group: "Paper", name: "Material Surfaces", tier: "A", kind: "technique", mood: "Hero physical surface lab: glass, paper, gouache and matte tactile shaders", stops: ["#4996CA", "#F5D491", "#FEA182"] },
   { slug: "guanmo-ui-moments-04", group: "Elastic", name: "UI Moments 04", tier: "S", kind: "motion · 36 cells", mood: "monochrome black, elastic, physical", stops: ["#000000", "#555555", "#FFFFFF"] },
   { slug: "guanmo-ui-moments-05", group: "Elastic", name: "UI Moments 05", tier: "A", kind: "motion · 36 cells", mood: "monochrome black, gravity and light", stops: ["#000000", "#555555", "#FFFFFF"] },
@@ -1519,6 +1524,7 @@ const MINI = {
   "flexoki-paper": "mini-paper",
   "gouache-dab": "mini-paper",
   "gouache-micro-icons": "mini-gm",
+  "gouache-atelier-toys": "mini-gtoys",
   "material-surfaces": "mini-mat",
   "yu1dot-collection": "mini-index",
   "yu1dot-page-shell": "mini-shell",
