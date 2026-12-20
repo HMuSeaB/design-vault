@@ -207,7 +207,6 @@
 .mv-pill { position: absolute; left: 50%; top: 50%; display: flex; align-items: center; gap: 10px; background: #5B5B5B; color: #FFFFFF; border-radius: 9999px; padding: 14px 26px; font-size: 15px; font-weight: 700; transform: translate(-50%, -50%) translateX(120px) scale(0.6); z-index: 2; }
 .mv-pill.in { transform: translate(-50%, -50%) translateX(0) scale(1); transition: transform .2s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
 .mv-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: #6F6F6F; flex: 0 0 auto; }
-@media (prefers-reduced-motion: reduce) { .mv-screen * { transition: none !important; animation: none !important; } }
 </style>
 <div class="mv-screen" id="mv-screen">
   <div class="mv-scene mv-scene-rabbits active" data-scene="rabbits">
@@ -271,7 +270,7 @@
 <script>
 (function () {
   var screen = document.getElementById('mv-screen');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduced = false;
   var timers = [];
   var burger = document.getElementById('mv-burger');
   var menu = document.getElementById('mv-menu');

@@ -361,7 +361,7 @@
 <p style="font-size: 13px; color: #9A9A9A; margin: 16px 0 0;">All twelve controls from the post. The menu's delete row is the only red in the set; its hex #B20217 was measured from the video frame (median #AF0218, mean #B20417). The search box really does collapse into a magnifier icon — an outline circle with a short diagonal handle — after a tall-oval overshoot. Timings are the video's own: most presses land in 100–500ms, and every mechanism is different.</p>
 <script>
 (function () {
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = false;
   function later(fn, ms) { setTimeout(fn, ms); }
   /* Auto-play timers: each control's loop stops the first time the user
      presses that control, so the demo never fights their clicks. */
