@@ -3547,14 +3547,25 @@
       }
     }
 
+    var lastX = null;
+    var tiltTimer = null;
     function fromPointer(ev) {
       var rect = el.getBoundingClientRect();
       var ratio = rect.width > 0 ? (ev.clientX - rect.left) / rect.width : 0;
+      if (lastX != null) {
+        var dx = ev.clientX - lastX;
+        var tilt = Math.max(-22, Math.min(22, dx * 1.6));
+        el.style.setProperty("--tilt", tilt.toFixed(1) + "deg");
+        if (tiltTimer) clearTimeout(tiltTimer);
+        tiltTimer = setTimeout(function () { el.style.setProperty("--tilt", "0deg"); }, 120);
+      }
+      lastX = ev.clientX;
       setValue(min + ratio * (max - min), false);
     }
 
     el.addEventListener("pointerdown", function (ev) {
       el.classList.add("is-drag");
+      lastX = ev.clientX;
       try { el.setPointerCapture(ev.pointerId); } catch (_) {}
       fromPointer(ev);
     });
@@ -3562,7 +3573,11 @@
       if (!el.classList.contains("is-drag")) return;
       fromPointer(ev);
     });
-    function endDrag() { el.classList.remove("is-drag"); }
+    function endDrag() {
+      el.classList.remove("is-drag");
+      lastX = null;
+      el.style.setProperty("--tilt", "0deg");
+    }
     el.addEventListener("pointerup", endDrag);
     el.addEventListener("pointercancel", endDrag);
     el.addEventListener("keydown", function (ev) {
@@ -3584,14 +3599,16 @@
     if (!el.classList.contains("dv-g-switch")) el.classList.add("dv-g-switch");
     el.setAttribute("role", "switch");
     if (!el.querySelector(".dv-g-sw-knob")) {
-      el.innerHTML = '<span class="dv-g-sw-knob" aria-hidden="true"></span>';
+      el.innerHTML = '<span class="dv-g-sw-tag is-on" aria-hidden="true">ON</span>' +
+        '<span class="dv-g-sw-tag is-off" aria-hidden="true">OFF</span>' +
+        '<span class="dv-g-sw-knob" aria-hidden="true"></span>';
     }
     var checked = el.getAttribute("aria-checked") === "true";
 
     function burst(isOn) {
       var sx = isOn ? "48px" : "16px";
-      var cols = isOn ? ["#F5D491", "#4996CA", "#FEA182"] : ["#E86A58", "#F5D491", "#4996CA"];
-      var dirs = [[-14, -18], [16, -15], [6, 18]];
+      var cols = isOn ? ["#F5D491", "#4996CA", "#FEA182", "#FFFFFF"] : ["#E86A58", "#F5D491", "#4996CA", "#FFFFFF"];
+      var dirs = [[-16, -20], [18, -16], [10, 20], [-14, 16], [22, 2]];
       dirs.forEach(function (d, i) {
         var dot = document.createElement("span");
         dot.className = "dv-g-sw-dab";
@@ -3608,6 +3625,10 @@
       checked = !!next;
       el.setAttribute("aria-checked", checked ? "true" : "false");
       if (!silent) {
+        el.classList.remove("is-bump-r", "is-bump-l");
+        void el.offsetWidth;
+        el.classList.add(checked ? "is-bump-r" : "is-bump-l");
+        setTimeout(function () { el.classList.remove("is-bump-r", "is-bump-l"); }, 340);
         burst(checked);
         if (opts && typeof opts.onChange === "function") opts.onChange(checked);
         el.dispatchEvent(new CustomEvent("dv:change", { bubbles: true, detail: { checked: checked } }));
@@ -3628,15 +3649,26 @@
     if (!el.classList.contains("dv-g-stamp-btn")) el.classList.add("dv-g-stamp-btn");
     var idleText = (opts && opts.idleLabel) || el.getAttribute("data-idle-label") || "盖章保存";
     var doneText = (opts && opts.doneLabel) || el.getAttribute("data-done-label") || "已落款保存";
-    el.innerHTML = '<span class="dv-g-seal-dot" aria-hidden="true">G</span><span data-stamp-txt>' + idleText + '</span>';
+    el.innerHTML = '<span class="dv-g-hammer" aria-hidden="true"></span>' +
+      '<span class="dv-g-spark" style="--sx:-22px;--sy:-18px" aria-hidden="true"></span>' +
+      '<span class="dv-g-spark" style="--sx:24px;--sy:-20px" aria-hidden="true"></span>' +
+      '<span class="dv-g-spark" style="--sx:-20px;--sy:18px" aria-hidden="true"></span>' +
+      '<span class="dv-g-spark" style="--sx:22px;--sy:16px" aria-hidden="true"></span>' +
+      '<span class="dv-g-seal-dot" aria-hidden="true">G</span><span data-stamp-txt>' + idleText + '</span>';
     var dot = el.querySelector(".dv-g-seal-dot");
     var txt = el.querySelector("[data-stamp-txt]");
     var stamped = el.getAttribute("aria-pressed") === "true";
 
     function setStamped(next, silent) {
       stamped = !!next;
+      el.classList.remove("is-hammer");
       el.classList.toggle("is-stamped", stamped);
       el.setAttribute("aria-pressed", stamped ? "true" : "false");
+      if (stamped && !silent) {
+        void el.offsetWidth;
+        el.classList.add("is-hammer");
+        setTimeout(function () { el.classList.remove("is-hammer"); }, 520);
+      }
       if (dot) dot.textContent = stamped ? "✓" : "G";
       if (txt) txt.textContent = stamped ? doneText : idleText;
       if (!silent) {
@@ -3663,6 +3695,12 @@
       flap.className = "dv-g-fold-flap";
       flap.setAttribute("aria-hidden", "true");
       el.appendChild(flap);
+    }
+    if (!el.querySelector(".dv-g-fold-pin")) {
+      var pin = document.createElement("span");
+      pin.className = "dv-g-fold-pin";
+      pin.setAttribute("aria-hidden", "true");
+      el.appendChild(pin);
     }
 
     function setFolded(next, silent) {
@@ -3740,10 +3778,17 @@
 
     function setVal(next, dir, silent) {
       var clamped = Math.max(min, Math.min(max, next));
+      var hitEdge = !silent && dir && clamped === val;
       val = clamped;
+      if (!silent && dir) {
+        el.classList.remove("is-nudge-r", "is-nudge-l", "is-deny");
+        void el.offsetWidth;
+        el.classList.add(hitEdge ? "is-deny" : (dir > 0 ? "is-nudge-r" : "is-nudge-l"));
+        setTimeout(function () { el.classList.remove("is-nudge-r", "is-nudge-l", "is-deny"); }, 300);
+      }
       if (readout) {
         readout.textContent = String(val).padStart(2, "0");
-        if (!silent && dir) {
+        if (!silent && dir && !hitEdge) {
           readout.classList.remove("is-up", "is-dn");
           void readout.offsetWidth;
           readout.classList.add(dir > 0 ? "is-up" : "is-dn");
@@ -3804,6 +3849,10 @@
     var doneText = (opts && opts.doneLabel) || el.getAttribute("data-done-label") || "已复制";
     var copyVal = (opts && opts.copyText) || el.getAttribute("data-copy-text") || "#4996CA";
     el.innerHTML = '<span class="dv-g-copy-pop" aria-hidden="true">Copied!</span>' +
+      '<span class="dv-g-copy-ray" style="--ra:-48deg" aria-hidden="true"></span>' +
+      '<span class="dv-g-copy-ray" style="--ra:-18deg" aria-hidden="true"></span>' +
+      '<span class="dv-g-copy-ray" style="--ra:18deg" aria-hidden="true"></span>' +
+      '<span class="dv-g-copy-ray" style="--ra:48deg" aria-hidden="true"></span>' +
       '<span class="dv-g-copy-ico" aria-hidden="true">❐</span>' +
       '<span data-gcopy-txt>' + idleText + '</span>';
     var ico = el.querySelector(".dv-g-copy-ico");
