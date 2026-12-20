@@ -1,0 +1,97 @@
+<!-- title: Signature: 2×2 Gouache production UI controls -->
+<!-- note: Four real, interactive Gouache UI controls powered directly by ui-micro-controls.core — drag the impasto slider, flip the droplet switch, stamp-save the button, and fold the pin card. -->
+<!-- grid: true -->
+<link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.core.css">
+<style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .gu-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background: #FAF6EE; overflow: hidden; border-radius: 22px; border: 1px solid #EFE8DC; container-type: inline-size; }
+  .gu-stage-640 { position: absolute; top: 50%; left: 50%; width: 640px; height: 640px; background: radial-gradient(circle at 18% 16%, rgba(73, 150, 202, 0.08), transparent 45%), radial-gradient(circle at 84% 84%, rgba(232, 106, 88, 0.09), transparent 46%), #FAF6EE; transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); }
+  @supports (width: 100cqi) {
+    .gu-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .gu-grid { position: absolute; inset: 30px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 22px; }
+  .gu-cell { position: relative; border-radius: 32px; background: #FFFFFF; border: 1px solid rgba(46, 42, 39, 0.07); box-shadow: 0 4px 20px rgba(46, 42, 39, 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 22px 44px; gap: 10px; }
+  .gu-label { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; color: #8A8178; white-space: nowrap; }
+  .gu-live { font-family: ui-monospace, monospace; font-size: 11px; color: #8A8178; }
+
+  .gu-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #E8DFD1; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #6E655D; }
+  .gu-meta-left { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .gu-pill-btn { border: 1px solid #E2D6C5; background: #FFFFFF; color: #E86A58; font: 700 11px/1 system-ui, sans-serif; padding: 5px 10px; border-radius: 9999px; cursor: pointer; text-decoration: none; }
+  .gu-pill-btn:hover { background: #FAF0EA; }
+  .gu-meta small { color: #9C9187; font-weight: 800; font-size: 12px; white-space: nowrap; }
+</style>
+
+<div class="gu-viewport">
+  <div class="gu-stage-640">
+    <div class="gu-grid" id="guGrid">
+      <!-- 1. Draggable Impasto Slider -->
+      <div class="gu-cell">
+        <div class="dv-g-slider" id="guSlider" data-dv-gouache-slider data-min="0" data-max="100" data-value="64" data-unit="%" aria-label="厚涂不透明度"></div>
+        <span class="gu-live" id="guSliderRead">opacity: 64%</span>
+        <span class="gu-label">01 · 调色刀滑块（可拖拽）</span>
+      </div>
+
+      <!-- 2. Droplet-Burst Switch -->
+      <div class="gu-cell">
+        <button type="button" class="dv-g-switch" id="guSwitch" data-dv-gouache-switch aria-checked="false" aria-label="开启自动保存"></button>
+        <span class="gu-live" id="guSwitchRead">auto-save: OFF</span>
+        <span class="gu-label">02 · 颜料滴开关（可切换）</span>
+      </div>
+
+      <!-- 3. Wax-Seal Stamp Submit -->
+      <div class="gu-cell">
+        <button type="button" class="dv-g-stamp-btn" id="guStamp" data-dv-gouache-stamp data-idle-label="盖章保存" data-done-label="已落款保存"></button>
+        <span class="gu-live" id="guStampRead">status: draft</span>
+        <span class="gu-label">03 · 火漆落款确认钮</span>
+      </div>
+
+      <!-- 4. Corner-Fold Pin Card -->
+      <div class="gu-cell">
+        <button type="button" class="dv-g-fold-card" id="guFold" data-dv-gouache-fold aria-pressed="false">
+          <span class="dv-g-fold-badge">PIN</span>
+          <div class="dv-g-fold-face">
+            <span class="dv-g-fold-title">周报草稿 · V2</span>
+            <span class="dv-g-fold-sub">点击卡片折角置顶归档</span>
+          </div>
+        </button>
+        <span class="gu-live" id="guFoldRead">pinned: false</span>
+        <span class="gu-label">04 · 纸角置顶卡片</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gu-meta">
+  <span class="gu-meta-left">
+    <span>real production controls (#51–#54) · drag, toggle, stamp &amp; fold</span>
+    <a class="gu-pill-btn" href="../controls.html#card-gslider">去组件库复制代码 →</a>
+  </span>
+  <small>gouache ui / 2&times;2 &middot; 640&times;640</small>
+</div>
+
+<script src="../../skills/design-vault/assets/ui-micro-controls.core.js"></script>
+<script>
+(function () {
+  var grid = document.getElementById('guGrid');
+  if (!grid || !window.DVMicroControls) return;
+  window.DVMicroControls.autoWire(grid);
+
+  var sRead = document.getElementById('guSliderRead');
+  var swRead = document.getElementById('guSwitchRead');
+  var stRead = document.getElementById('guStampRead');
+  var fRead = document.getElementById('guFoldRead');
+
+  document.getElementById('guSlider').addEventListener('dv:change', function (e) {
+    if (sRead) sRead.textContent = 'opacity: ' + e.detail.value + '%';
+  });
+  document.getElementById('guSwitch').addEventListener('dv:change', function (e) {
+    if (swRead) swRead.textContent = 'auto-save: ' + (e.detail.checked ? 'ON' : 'OFF');
+  });
+  document.getElementById('guStamp').addEventListener('dv:change', function (e) {
+    if (stRead) stRead.textContent = 'status: ' + (e.detail.stamped ? 'saved ✓' : 'draft');
+  });
+  document.getElementById('guFold').addEventListener('dv:change', function (e) {
+    if (fRead) fRead.textContent = 'pinned: ' + (e.detail.folded ? 'true' : 'false');
+  });
+})();
+</script>
