@@ -531,12 +531,16 @@
     if (card.__loopTimer) { clearInterval(card.__loopTimer); card.__loopTimer = null; }
   }
 
-  function remountAndPlay(card) {
+  function resetCard(card) {
     var mount = card.querySelector('.hb-mount');
-    if (!mount) return;
     card.classList.remove('is-play');
+    if (!mount) return;
     var clone = mount.cloneNode(true);
     mount.replaceWith(clone);
+  }
+
+  function remountAndPlay(card) {
+    resetCard(card);
     void card.offsetWidth;
     card.classList.add('is-play');
   }
@@ -557,14 +561,18 @@
 
   cards.forEach(function (card) {
     startCardLoop(card, true);
-    card.addEventListener('pointerdown', function () {
+    card.addEventListener('click', function () {
       clearTimers(card);
-      remountAndPlay(card);
       if (autoLoop) {
+        remountAndPlay(card);
         var period = Number(card.getAttribute('data-period')) || 2600;
         card.__loopTimer = setInterval(function () {
           remountAndPlay(card);
         }, period);
+      } else if (card.classList.contains('is-play')) {
+        resetCard(card);
+      } else {
+        remountAndPlay(card);
       }
     });
   });
@@ -577,7 +585,10 @@
       if (autoLoop) {
         cards.forEach(function (c) { startCardLoop(c, true); });
       } else {
-        cards.forEach(function (c) { clearTimers(c); });
+        cards.forEach(function (c) {
+          clearTimers(c);
+          resetCard(c);
+        });
       }
     });
   }
