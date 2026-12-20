@@ -295,6 +295,9 @@
     var ratioPctEl = popover.querySelector("[data-ratio-pct]");
     var mixRatio = 0.5;
     var bowlSwirlAngle = 0.4;
+    var bowlVel = 0;
+    var bowlInertiaRaf = 0;
+    var stirStick = { active: false, x: 56, y: 56 };
 
     function drawBowl(c1, c2, blended, phase, progress, isMixed) {
       if (!bowlCtx) return;
@@ -305,44 +308,58 @@
       bowlCtx.arc(cx, cy, r, 0, Math.PI * 2);
       bowlCtx.clip();
 
-      if (!isMixed && progress <= 0.01) {
-        var g0 = bowlCtx.createRadialGradient(38, 34, 6, cx, cy, r + 4);
-        g0.addColorStop(0, c1);
-        g0.addColorStop(0.72, c1);
-        g0.addColorStop(1, c2 || c1);
-        bowlCtx.fillStyle = g0;
-        bowlCtx.fillRect(0, 0, w, h);
-      } else {
-        bowlCtx.fillStyle = blendPigmentHex(c1, blended, Math.min(1, Math.max(0.35, progress)));
-        bowlCtx.fillRect(0, 0, w, h);
+      /* Dynamic base responds directly to mixRatio */
+      var baseCol = blendPigmentHex(c1, c2 || c1, isMixed ? mixRatio : 0.15);
+      bowlCtx.fillStyle = baseCol;
+      bowlCtx.fillRect(0, 0, w, h);
+
+      /* Thick gouache marble ribbons whose tightness reacts to swirl velocity */
+      var tight = 2.2 + Math.min(1.6, Math.abs(bowlVel) * 4.5);
+      bowlCtx.save();
+      bowlCtx.translate(cx, cy);
+      bowlCtx.rotate(phase);
+      for (var arm = 0; arm < 3; arm++) {
         bowlCtx.save();
-        bowlCtx.translate(cx, cy);
-        bowlCtx.rotate(phase);
-        for (var arm = 0; arm < 3; arm++) {
-          bowlCtx.save();
-          bowlCtx.rotate(arm * (Math.PI * 2 / 3));
-          bowlCtx.beginPath();
-          for (var s = 0; s <= 28; s++) {
-            var frac = s / 28;
-            var ang = frac * Math.PI * 2.5;
-            var rad = frac * (r + 4);
-            var px = Math.cos(ang) * rad;
-            var py = Math.sin(ang) * rad;
-            if (s === 0) bowlCtx.moveTo(px, py);
-            else bowlCtx.lineTo(px, py);
-          }
-          bowlCtx.strokeStyle = arm % 2 === 0 ? c2 : c1;
-          bowlCtx.globalAlpha = 0.72;
-          bowlCtx.lineWidth = 14;
-          bowlCtx.lineCap = "round";
-          bowlCtx.stroke();
-          bowlCtx.restore();
+        bowlCtx.rotate(arm * (Math.PI * 2 / 3));
+        bowlCtx.beginPath();
+        for (var s = 0; s <= 28; s++) {
+          var frac = s / 28;
+          var ang = frac * Math.PI * tight;
+          var rad = frac * (r + 4);
+          var px = Math.cos(ang) * rad;
+          var py = Math.sin(ang) * rad;
+          if (s === 0) bowlCtx.moveTo(px, py);
+          else bowlCtx.lineTo(px, py);
         }
+        bowlCtx.strokeStyle = arm % 2 === 0 ? (c2 || c1) : c1;
+        bowlCtx.globalAlpha = isMixed ? 0.78 : 0.42;
+        bowlCtx.lineWidth = arm === 0 ? 15 : 11;
+        bowlCtx.lineCap = "round";
+        bowlCtx.stroke();
         bowlCtx.restore();
       }
+      bowlCtx.restore();
+
+      /* Stirrer tip & wake ring when user stirs inside the bowl */
+      if (stirStick.active) {
+        bowlCtx.beginPath();
+        bowlCtx.arc(stirStick.x, stirStick.y, 11, 0, Math.PI * 2);
+        bowlCtx.strokeStyle = "rgba(255,255,255,0.65)";
+        bowlCtx.lineWidth = 2.5;
+        bowlCtx.stroke();
+
+        bowlCtx.beginPath();
+        bowlCtx.arc(stirStick.x, stirStick.y, 6.5, 0, Math.PI * 2);
+        bowlCtx.fillStyle = "#FAF6EE";
+        bowlCtx.fill();
+        bowlCtx.strokeStyle = "#2E2A27";
+        bowlCtx.lineWidth = 2.5;
+        bowlCtx.stroke();
+      }
+
       /* Specular impasto wet highlight */
       var gl = bowlCtx.createRadialGradient(34, 30, 3, 40, 36, 36);
-      gl.addColorStop(0, "rgba(255,255,255,0.48)");
+      gl.addColorStop(0, "rgba(255,255,255,0.44)");
       gl.addColorStop(1, "rgba(255,255,255,0)");
       bowlCtx.fillStyle = gl;
       bowlCtx.fillRect(0, 0, w, h);
@@ -362,15 +379,36 @@
       drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, state.isMixed ? 1 : 0, state.isMixed);
     }
 
-    /* Interactive stir-in-bowl pointer gesture */
+    function runBowlInertia() {
+      cancelAnimationFrame(bowlInertiaRaf);
+      function tick() {
+        bowlVel *= 0.91;
+        bowlSwirlAngle += bowlVel;
+        drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, 1, state.isMixed);
+        drawOrb(state.c1, state.c2, state.blended, bowlSwirlAngle, 1, state.isMixed);
+        if (Math.abs(bowlVel) > 0.008) {
+          bowlInertiaRaf = requestAnimationFrame(tick);
+        } else {
+          bowlVel = 0;
+        }
+      }
+      if (Math.abs(bowlVel) > 0.015) bowlInertiaRaf = requestAnimationFrame(tick);
+    }
+
+    /* Interactive stir-in-bowl gesture: clockwise mixes toward c2, counter-clockwise toward c1, with viscous inertia */
     if (bowlWrap) {
       var stirPrevAng = null;
       var stirAccum = 0;
       bowlWrap.addEventListener("pointerdown", function (ev) {
+        cancelAnimationFrame(bowlInertiaRaf);
         bowlWrap.classList.add("is-stirring");
         try { bowlWrap.setPointerCapture(ev.pointerId); } catch (_) {}
         var r = bowlWrap.getBoundingClientRect();
         stirPrevAng = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2));
+        stirStick.active = true;
+        stirStick.x = Math.max(18, Math.min(94, ((ev.clientX - r.left) / r.width) * 112));
+        stirStick.y = Math.max(18, Math.min(94, ((ev.clientY - r.top) / r.height) * 112));
+        drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, 1, state.isMixed);
       });
       bowlWrap.addEventListener("pointermove", function (ev) {
         if (stirPrevAng === null) return;
@@ -380,25 +418,35 @@
         if (d > Math.PI) d -= Math.PI * 2;
         if (d < -Math.PI) d += Math.PI * 2;
         stirPrevAng = ang;
-        bowlSwirlAngle += d * 1.4;
+
+        stirStick.x = Math.max(18, Math.min(94, ((ev.clientX - r.left) / r.width) * 112));
+        stirStick.y = Math.max(18, Math.min(94, ((ev.clientY - r.top) / r.height) * 112));
+        bowlVel = d * 1.15;
+        bowlSwirlAngle += d * 1.35;
         stirAccum += Math.abs(d);
-        if (!state.isMixed && state.c2 && state.c2 !== state.c1) {
-          state.isMixed = true;
-          state.blended = blendPigmentHex(state.c1, state.c2, mixRatio);
-        }
-        drawBowl(state.c1, state.c2, state.blended, bowlSwirlAngle, 0.72, true);
-        drawOrb(state.c1, state.c2, state.blended, bowlSwirlAngle, 0.72, true);
-        if (stirAccum > 1.2) {
+
+        /* Turning clockwise/counter-clockwise directly shifts real mixRatio & live colors! */
+        mixRatio = Math.max(0.15, Math.min(0.85, mixRatio + d * 0.095));
+        var c2eff = state.c2 || state.c1;
+        state.isMixed = true;
+        state.blended = blendPigmentHex(state.c1, c2eff, mixRatio);
+
+        drawBowl(state.c1, c2eff, state.blended, bowlSwirlAngle, 1, true);
+        drawOrb(state.c1, c2eff, state.blended, bowlSwirlAngle, 1, true);
+        syncBowlUI();
+        emitApply(false, true);
+
+        if (stirAccum > 1.1) {
           stirAccum = 0;
           foley.droplet();
-          emitApply(false, true);
         }
       });
       function endStir() {
         if (stirPrevAng !== null) {
           stirPrevAng = null;
+          stirStick.active = false;
           bowlWrap.classList.remove("is-stirring");
-          syncBowlUI();
+          runBowlInertia();
         }
       }
       bowlWrap.addEventListener("pointerup", endStir);
