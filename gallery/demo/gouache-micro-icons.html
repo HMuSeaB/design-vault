@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gouache Micro Icons - Design Vault demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FAF6EE; color: #111111; font-size: 16px; line-height: 1.5; }
+  a { color: #E86A58; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .spacer { flex: 1; }
+  nav a { color: #8A8178; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #111111; }
+  .hero { border-radius: 36px; padding: 48px 32px; margin: 8px 0 32px; background: #FFFFFF; color: #111111; }
+  .hero h1 { margin: 0 0 12px; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #8A8178; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 12px 24px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .btn-primary { background: #E86A58; color: #111111; }
+  .btn-secondary { background: transparent; color: #111111; border: 2px solid #111111; }
+  .btn:active { transition-duration: .15s; transform: scale(0.92); }
+  .btn:hover { transform: scale(1.04) rotate(-1.5deg); }
+  section { margin-bottom: 32px; }
+  .sig-hero { text-align: center; }
+  .sig-hero h2 { font-size: 28px; }
+  .sig-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; animation: sig-page-in .7s cubic-bezier(0.87, 0.05, 0.02, 0.97) backwards; }
+  @keyframes sig-page-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  details summary { cursor: pointer; font-weight: 700; margin: 0 0 16px; }
+  .sig-stage { max-width: 480px; margin: 0 auto; aspect-ratio: 1; overflow: hidden; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid { max-width: 480px; margin: 0 auto; padding: 32px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sig-stage-grid .sig-mini, .sig-stage-grid .sig-mcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  @keyframes sig-cell-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .sig-hero .sig-thumb { width: 96px; height: 96px; font-size: 44px; }
+  .sig-hero .sig-emoji { font-size: 72px; }
+  .sig-hero .sig-creature { width: 160px; font-size: 15px; }
+  .sig-hero .sig-mcell { font-size: 15px; padding: 24px 12px; }
+  .sig-hero .sig-mcell > div { min-height: 110px; }
+  .sig-hero .sig-grid { gap: 24px; }
+  .sig-hero .sig-mini { font-size: 15px; }
+  .sig-hero .sig-exp { width: 160px; height: 160px; }
+  .sig-hero .sig-kf .sig-track { height: 40px; }
+  .sig-hero .sig-kf .sig-ball { width: 32px; height: 32px; top: 4px; }
+  .sig-hero .sig-morph { width: 96px; height: 96px; font-size: 40px; }
+  .sig-hero .sig-logo { font-size: 88px; }
+  .sig-hero .sig-well { width: 140px; height: 140px; }
+  .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 36px; padding: 24px; }
+  .controls label { font-size: 14px; color: #8A8178; }
+  input[type="text"] { padding: 10px 14px; border-radius: 9999px; border: 1px solid #EFE8DC; background: #FAF6EE; color: #111111; font-size: 15px; width: 220px; }
+  .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track { position: absolute; inset: 0; background: #EFE8DC; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s cubic-bezier(0.87, 0.05, 0.02, 0.97); }
+  .switch input:checked + .track { background: #E86A58; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #EFE8DC; }
+  .pill.accent { background: #E86A58; color: #111111; border-color: #E86A58; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: #FFFFFF; color: #111111; border-radius: 36px; padding: 24px; }
+  .card h3 { margin: 0 0 8px; font-size: 17px; }
+  .card p { margin: 0 0 16px; font-size: 14px; color: #8A8178; }
+  .card .btn { padding: 8px 16px; font-size: 14px; }
+  .tokens { background: #FFFFFF; color: #111111; border-radius: 36px; padding: 24px; font-size: 14px; }
+  .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
+  .tokens li { margin-bottom: 4px; }
+  footer { border-top: 1px solid #EFE8DC; padding-top: 20px; font-size: 13px; color: #8A8178; }
+  footer a { color: #8A8178; }
+  :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #EFE8DC; background: #FFFFFF; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #8A8178; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFFFF; }
+  @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 28px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
+
+@keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prim-fadeout { from { opacity: 1; } to { opacity: 0; } }
+@keyframes prim-turn1 { from { transform: rotate(0deg); } to { transform: rotate(1turn); } }
+@keyframes prim-turn1-reverse { from { transform: rotate(0deg); } to { transform: rotate(-1turn); } }
+@keyframes prim-slide-right { from { transform: translateX(-100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-left { from { transform: translateX(100%); } to { transform: translateX(0%); } }
+@keyframes prim-slide-top { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes prim-slide-bottom { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes prim-width0-100per { from { width: 0%; } to { width: 100%; } }
+@keyframes prim-height0-100per { from { height: 0%; } to { height: 100%; } }
+@keyframes prim-scale0-1 { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes prim-popup-a { from { opacity: 0; } 20%, to { opacity: 1; } from { transform: scale(0, 0); } 50% { transform: scale(1.2, 1.25); } 75% { transform: scale(0.9, 0.95); } to { transform: scale(1, 1); } }
+@keyframes prim-popup-b { 0% { transform: scale(0); } 40% { transform: scale(1.6); } 60% { transform: scale(1.04); } 80% { transform: scale(1.1); } 100% { transform: scale(1.04); } }
+@keyframes prim-breathe { from, to { transform: scale(1, 1); } 50% { transform: scale(1.04, 1.025) skewX(-1deg); } }
+@keyframes prim-jump { 0% { translate: 0 0; scale: 1 1; } 20% { translate: 0 0; scale: 1.08 0.9; } 50% { translate: 0 -30%; scale: 1 1.1; } 80% { translate: 0 0; scale: 1.08 0.9; } 100% { translate: 0 0; scale: 1 1; } }
+@keyframes prim-scale-hop { from { transform: scale(1, 1); } 20% { transform: scale(1.2, 0.7); } 60% { transform: scale(0.8, 1.2); } to { transform: scale(1, 1); } }
+@keyframes prim-fly { from, to { opacity: 0; } 30%, 70% { opacity: 0.2; } from { transform: translateY(0); } to { transform: translateY(-200%); } }
+@keyframes prim-move { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes prim-swing { from, to { transform: rotate(0deg); } 10% { transform: rotate(-12deg); } 40% { transform: rotate(3deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes prim-bounce { from, to { transform: translateY(0); } 10% { transform: translateY(-6%); } 40% { transform: translateY(6%); } 60% { transform: translateY(-3%); } 80% { transform: translateY(3%); } }
+@keyframes prim-sway { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes prim-tail-wag { from, to { transform: rotate(0deg); } 50% { transform: rotate(-15deg); } }
+
+</style>
+</head>
+<body data-slug="gouache-micro-icons" data-name="Gouache Micro Icons" data-kind="motion" data-tier="A" data-mode="light" data-card-radius="36px" data-card="#FFFFFF" data-text-on-card="#111111" data-accent="#E86A58" data-text-on-accent="#111111" data-gap="24px" data-card-padding="24px" data-label-size="14px">
+<div class="wrap">
+  <nav>
+    <a class="logo" href="../index.html">&larr; Design Vault</a>
+    <span>Gouache Micro Icons</span>
+    <span class="spacer"></span>
+    <div class="dv-lang" id="dvLang" role="group" aria-label="Language" style="--lang-idx: 0">
+      <span class="dv-lang-pill" aria-hidden="true"></span>
+      <button type="button" data-lang="zh" aria-pressed="false">中</button>
+      <button type="button" data-lang="ja" aria-pressed="false">日</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="dv-gallery-link" href="../index.html">Gallery</a>
+  </nav>
+
+  <section class="sig-hero">
+    <h2>Signature: Signature: 2×2 Gouache Atelier micro-interactions</h2>
+    <p style="color: #8A8178; font-size: 14px; margin: 0 0 16px;">Four original wet-impasto micro-interactions on a 640×640 warm gouache paper stage — splash heart, tri-color palette knife ribbon, brush dip stroke, and 3-beat radial pigment pill. Auto-loops on independent clocks; click any card to replay or pause to toggle manually.</p>
+    <div class="sig-stage-grid" style="background: #FFFFFF; color: #111111; border-radius: 36px; padding: 24px;"><style>
+  .sig-stage-grid { max-width: 704px; width: 100%; }
+  .gm-viewport { position: relative; width: 100%; max-width: 640px; aspect-ratio: 1 / 1; margin: 0 auto; background: #FAF6EE; overflow: hidden; border-radius: 22px; border: 1px solid #EFE8DC; container-type: inline-size; }
+  .gm-stage-640 { position: absolute; top: 50%; left: 50%; width: 640px; height: 640px; background: radial-gradient(circle at 18% 18%, rgba(73, 150, 202, 0.08), transparent 45%), radial-gradient(circle at 84% 82%, rgba(254, 161, 130, 0.11), transparent 46%), #FAF6EE; transform: translate(-50%, -50%) scale(calc(min(100vw, 640px) / 640px)); }
+  @supports (width: 100cqi) {
+    .gm-stage-640 { transform: translate(-50%, -50%) scale(calc(100cqi / 640px)); }
+  }
+  .gm-grid { position: absolute; inset: 32px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); gap: 24px; }
+
+  .gm-card { position: relative; width: 100%; height: 100%; padding: 0; margin: 0; border: 1px solid rgba(46, 42, 39, 0.06); border-radius: 36px; background: #FFFFFF; box-shadow: 0 4px 20px rgba(46, 42, 39, 0.05); cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; outline: none; transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease; }
+  .gm-card:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(46, 42, 39, 0.09); }
+  .gm-card:active { transform: scale(0.97); }
+  .gm-card:focus-visible { box-shadow: 0 0 0 3px #FAF6EE, 0 0 0 6px #4996CA; }
+  .gm-card[data-clip="visible"] { overflow: visible; z-index: 2; }
+  .gm-card[data-clip="hidden"] { overflow: hidden; z-index: 1; }
+  .gm-mount { position: absolute; inset: 0; pointer-events: none; }
+  .gm-label { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: #8A8178; white-space: nowrap; pointer-events: none; }
+
+  /* =========================================================
+     Cell 1: Impasto Splash Heart (2600ms)
+     ========================================================= */
+  .gm-h-wrap { position: absolute; left: 50%; top: 45%; width: 104px; height: 90px; transform: translate(-50%, -50%); }
+  .gm-h-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .gm-h-out { fill: none; stroke: #E86A58; stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+  .gm-h-sol { fill: #E86A58; stroke: #E86A58; stroke-width: 7; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0); }
+  .gm-h-hi { fill: none; stroke: rgba(255, 252, 245, 0.72); stroke-width: 5.5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+
+  .gm-c1.is-play .gm-h-out { animation: gm-h-out 160ms ease-out 100ms both; }
+  .gm-c1.is-play .gm-h-sol { animation: gm-h-pop 660ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+  .gm-c1.is-play .gm-h-hi { animation: gm-h-hi 520ms ease-out 260ms both; }
+  @keyframes gm-h-out { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.74); } }
+  @keyframes gm-h-pop {
+    0% { opacity: 1; transform: scale(0.22); }
+    34% { opacity: 1; transform: scale(1.42) rotate(-3deg); }
+    58% { opacity: 1; transform: scale(0.91) rotate(2deg); }
+    78% { opacity: 1; transform: scale(1.06) rotate(-0.5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes gm-h-hi { 0% { opacity: 0; transform: scale(0.7); } 45% { opacity: 0.9; transform: scale(1.05); } 100% { opacity: 0.85; transform: scale(1); } }
+
+  .gm-wash-ring { position: absolute; left: 50%; top: 45%; width: 164px; height: 164px; margin: -82px 0 0 -82px; border-radius: 50%; border: 3px solid rgba(73, 150, 202, 0.45); opacity: 0; }
+  .gm-c1.is-play .gm-wash-ring { animation: gm-wash 620ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both; }
+  @keyframes gm-wash { 0% { opacity: 0; transform: scale(0.45); } 20% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.26); } }
+
+  .gm-dab { position: absolute; left: 50%; top: 45%; width: var(--w, 16px); height: var(--h, 11px); margin: calc(var(--h, 11px) * -0.5) 0 0 calc(var(--w, 16px) * -0.5); border-radius: 62% 38% 54% 46% / 48% 58% 42% 52%; background: var(--c); opacity: 0; }
+  .gm-c1.is-play .gm-dab { animation: gm-dab 540ms cubic-bezier(0.18, 0.88, 0.32, 1) var(--d, 200ms) both; }
+  @keyframes gm-dab {
+    0% { opacity: 0; transform: translate(0, 0) rotate(var(--r)) scale(0.2); }
+    18% { opacity: 1; transform: translate(calc(var(--tx) * 0.48), calc(var(--ty) * 0.48)) rotate(var(--r)) scale(1.14); }
+    72% { opacity: 1; transform: translate(calc(var(--tx) * 0.96), calc(var(--ty) * 0.96)) rotate(var(--r)) scale(0.8); }
+    100% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--r)) scale(0); }
+  }
+
+  /* =========================================================
+     Cell 2: Tri-Color Palette Knife Ribbon (3000ms)
+     ========================================================= */
+  .gm-rb-wrap { position: absolute; left: 50%; top: -2px; width: 92px; height: 146px; transform: translateX(-50%); }
+  .gm-rb-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .gm-rb-out { fill: none; stroke: #4996CA; stroke-width: 6.5; stroke-linejoin: round; }
+  .gm-rb-layer { position: absolute; left: 50%; top: -2px; width: 92px; height: 146px; transform: translateX(-50%) translateY(-162px); opacity: 0; }
+  .gm-rb-layer svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .gm-c2.is-play .gm-rb-out-wrap { animation: gm-rb-up 420ms cubic-bezier(0.55, 0.06, 0.68, 0.19) 100ms both; }
+  @keyframes gm-rb-up {
+    0% { transform: translateX(-50%) translateY(0); }
+    36% { transform: translateX(-50%) translateY(13px); }
+    48% { transform: translateX(-50%) translateY(13px); }
+    100% { transform: translateX(-50%) translateY(-162px); }
+  }
+  .gm-c2.is-play .gm-rb-sky { animation: gm-rb-dn 480ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both; }
+  .gm-c2.is-play .gm-rb-ochre { animation: gm-rb-dn 480ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both; }
+  .gm-c2.is-play .gm-rb-coral { animation: gm-rb-dn-final 560ms cubic-bezier(0.22, 1, 0.36, 1) 780ms both; }
+  @keyframes gm-rb-dn {
+    0% { opacity: 1; transform: translateX(-50%) translateY(-162px); }
+    72% { opacity: 1; transform: translateX(-50%) translateY(7px); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  @keyframes gm-rb-dn-final {
+    0% { opacity: 1; transform: translateX(-50%) translateY(-162px); }
+    64% { opacity: 1; transform: translateX(-50%) translateY(9px); }
+    84% { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .gm-rb-sheen { opacity: 0; }
+  .gm-c2.is-play .gm-rb-sheen { animation: gm-rb-sheen 480ms ease-in-out 1180ms both; }
+  @keyframes gm-rb-sheen {
+    0% { opacity: 0; transform: translate(-80px, -20px) rotate(30deg); }
+    20% { opacity: 0.42; }
+    80% { opacity: 0.42; }
+    100% { opacity: 0; transform: translate(115px, 45px) rotate(30deg); }
+  }
+  .gm-star { position: absolute; width: var(--sz, 22px); height: var(--sz, 22px); left: var(--lx); top: var(--ty); margin: calc(var(--sz, 22px) * -0.5) 0 0 calc(var(--sz, 22px) * -0.5); opacity: 0; }
+  .gm-star svg { display: block; width: 100%; height: 100%; }
+  .gm-c2.is-play .gm-star { animation: gm-star 540ms ease-in-out var(--d) both; }
+  @keyframes gm-star {
+    0% { opacity: 0; transform: scale(0) rotate(-24deg); }
+    40% { opacity: 1; transform: scale(1.16) rotate(8deg); }
+    100% { opacity: 0; transform: scale(0) rotate(32deg); }
+  }
+
+  /* =========================================================
+     Cell 3: Brush Dip & Impasto Stroke (2800ms)
+     ========================================================= */
+  .gm-brush-scene { position: absolute; inset: 0; }
+  .gm-dish { position: absolute; left: 50%; top: 146px; width: 126px; height: 22px; margin-left: -63px; border-radius: 9999px; background: #EFE8DC; border: 3px solid #2E2A27; }
+  .gm-dish-pool { position: absolute; inset: 4px 10px; border-radius: 9999px; background: #4996CA; transform-origin: center; }
+  .gm-c3.is-play .gm-dish-pool { animation: gm-pool 520ms ease-out 340ms both; }
+  @keyframes gm-pool {
+    0%, 100% { transform: scaleX(1) scaleY(1); }
+    28% { transform: scaleX(1.16) scaleY(0.75); }
+    62% { transform: scaleX(0.95) scaleY(1.12); }
+  }
+  .gm-stroke-svg { position: absolute; left: 50%; top: 174px; width: 174px; height: 34px; margin-left: -87px; overflow: visible; }
+  .gm-stroke-path { fill: none; stroke: url(#gmStrokeGrad); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 164; stroke-dashoffset: 164; opacity: 0; }
+  .gm-c3.is-play .gm-stroke-path { animation: gm-stroke-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) 620ms both; }
+  @keyframes gm-stroke-draw {
+    0% { opacity: 0; stroke-dashoffset: 164; }
+    10% { opacity: 1; stroke-dashoffset: 164; }
+    100% { opacity: 1; stroke-dashoffset: 0; }
+  }
+  .gm-brush-arm { position: absolute; left: 50%; top: 44px; width: 22px; height: 102px; margin-left: -11px; transform-origin: 50% 18px; transform: rotate(-22deg); }
+  .gm-c3.is-play .gm-brush-arm { animation: gm-brush-act 1320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+  @keyframes gm-brush-act {
+    0% { transform: translate(0, 0) rotate(-22deg); }
+    22% { transform: translate(0, 24px) rotate(0deg); }
+    31% { transform: translate(0, 24px) rotate(0deg); }
+    46% { transform: translate(-54px, 42px) rotate(24deg); }
+    78% { transform: translate(62px, 38px) rotate(-28deg); }
+    92% { transform: translate(-4px, -4px) rotate(-26deg); }
+    100% { transform: translate(0, 0) rotate(-22deg); }
+  }
+  .gm-brush-handle { position: absolute; left: 7px; top: 0; width: 8px; height: 60px; border-radius: 6px; background: #2E2A27; }
+  .gm-brush-ferrule { position: absolute; left: 5px; top: 58px; width: 12px; height: 14px; border-radius: 3px; background: #F5D491; border: 2px solid #2E2A27; }
+  .gm-brush-tip { position: absolute; left: 4px; top: 71px; width: 14px; height: 22px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; background: #FFFFFF; border: 3px solid #2E2A27; transition: background-color 120ms ease; }
+  .gm-c3.is-play .gm-brush-tip { animation: gm-tip-tint 900ms steps(1, end) 360ms both; }
+  @keyframes gm-tip-tint { 0% { background: #4996CA; } 55% { background: #E86A58; } 100% { background: #4996CA; } }
+
+  /* =========================================================
+     Cell 4: 3-Beat Radial Pigment Pill (2900ms)
+     Left droplet swells -> 95ms hold -> sweeps full pill
+     ========================================================= */
+  .gm-pill-wrap { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); }
+  .gm-pill { position: relative; width: 178px; height: 54px; border-radius: 9999px; background: #FAF6EE; border: 2.5px solid #2E2A27; overflow: hidden; display: flex; align-items: center; padding-left: 52px; }
+  .gm-pill-sweep { position: absolute; inset: -2px; background: linear-gradient(115deg, #4996CA 0%, #738DB8 48%, #E86A58 100%); clip-path: circle(12px at 27px 50%); }
+  .gm-c4.is-play .gm-pill-sweep { animation: gm-pill-sweep 920ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+  @keyframes gm-pill-sweep {
+    0% { clip-path: circle(12px at 27px 50%); }
+    26% { clip-path: circle(34px at 27px 50%); }
+    37% { clip-path: circle(34px at 27px 50%); }
+    100% { clip-path: circle(185px at 27px 50%); }
+  }
+  .gm-pill-dot { position: absolute; left: 12px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border-radius: 50%; background: #E86A58; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 900; font-size: 16px; z-index: 2; }
+  .gm-c4.is-play .gm-pill-dot { animation: gm-pill-dot 920ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+  @keyframes gm-pill-dot {
+    0% { transform: scale(1) rotate(0deg); background: #E86A58; }
+    26% { transform: scale(1.22) rotate(45deg); background: #4996CA; }
+    37% { transform: scale(1.22) rotate(45deg); background: #4996CA; }
+    68% { transform: scale(0.92) rotate(135deg); background: rgba(255, 255, 255, 0.24); }
+    100% { transform: scale(1) rotate(135deg); background: rgba(255, 255, 255, 0.22); }
+  }
+  .gm-pill-txt { position: relative; z-index: 2; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; color: #2E2A27; }
+  .gm-pill-txt-inv { position: absolute; left: 52px; z-index: 3; font-family: "Noto Sans JP", system-ui, sans-serif; font-size: 15px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; clip-path: circle(0px at -25px 50%); }
+  .gm-c4.is-play .gm-pill-txt-inv { animation: gm-pill-txt-inv 920ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both; }
+  @keyframes gm-pill-txt-inv {
+    0%, 37% { clip-path: circle(0px at -25px 50%); }
+    100% { clip-path: circle(185px at -25px 50%); }
+  }
+  .gm-c4.is-play .gm-pill { animation: gm-pill-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 480ms both; }
+  @keyframes gm-pill-pop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.06, 0.96); } 78% { transform: scale(0.99, 1.02); } }
+
+  /* Minimal meta bar matching demo-archive-standard */
+  .gm-meta { margin: 12px auto 0; width: 100%; max-width: 640px; padding-top: 10px; border-top: 1px solid #E8DFD1; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; color: #6E655D; }
+  .gm-meta-left { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gm-loop-btn { border: 1px solid #E2D6C5; background: #FFFFFF; color: #E86A58; font: 700 11px/1 system-ui, sans-serif; padding: 5px 10px; border-radius: 9999px; cursor: pointer; transition: background-color 160ms ease; }
+  .gm-loop-btn[aria-pressed="true"] { background: #FAF0EA; }
+  .gm-meta small { color: #9C9187; font-weight: 800; font-size: 12px; white-space: nowrap; }
+</style>
+
+<div class="gm-viewport">
+  <div class="gm-stage-640">
+    <div class="gm-grid" id="gmGrid">
+      <!-- Cell 1: Impasto Splash Heart -->
+      <button type="button" class="gm-card gm-c1" data-clip="visible" data-period="2600" data-offset="160" aria-label="Cell 1: Impasto splash heart">
+        <div class="gm-mount">
+          <span class="gm-wash-ring" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#4996CA;--w:18px;--h:12px;--tx:-76px;--ty:-66px;--r:-28deg;--d:180ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#4996CA;--w:15px;--h:10px;--tx:82px;--ty:36px;--r:22deg;--d:210ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#F5D491;--w:17px;--h:11px;--tx:74px;--ty:-68px;--r:34deg;--d:200ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#F5D491;--w:14px;--h:10px;--tx:-84px;--ty:28px;--r:-18deg;--d:230ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#FEA182;--w:16px;--h:11px;--tx:0px;--ty:-88px;--r:8deg;--d:190ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#FEA182;--w:14px;--h:10px;--tx:-46px;--ty:74px;--r:42deg;--d:250ms" aria-hidden="true"></span>
+          <span class="gm-dab" style="--c:#4996CA;--w:12px;--h:9px;--tx:48px;--ty:76px;--r:-35deg;--d:260ms" aria-hidden="true"></span>
+          <div class="gm-h-wrap">
+            <svg class="gm-h-svg" viewBox="0 0 120 104" aria-hidden="true">
+              <path class="gm-h-out" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="gm-h-sol" d="M60 94 C58 94 12 63 12 34 C12 16 26 6 40 6 C50 6 57 12 60 19 C63 12 70 6 80 6 C94 6 108 16 108 34 C108 63 62 94 60 94 Z"/>
+              <path class="gm-h-hi" d="M27 32 C27 22 34 17 42 17"/>
+            </svg>
+          </div>
+        </div>
+        <span class="gm-label">厚涂飞沫心</span>
+      </button>
+
+      <!-- Cell 2: Tri-Color Palette Knife Ribbon -->
+      <button type="button" class="gm-card gm-c2" data-clip="hidden" data-period="3000" data-offset="680" aria-label="Cell 2: Tri-color palette knife ribbon">
+        <div class="gm-mount">
+          <div class="gm-rb-wrap gm-rb-out-wrap">
+            <svg class="gm-rb-svg" viewBox="0 0 92 146" aria-hidden="true">
+              <path class="gm-rb-out" d="M7 -4 L7 134 Q7 140 13 137 L43 120 Q46 118.5 49 120 L79 137 Q85 140 85 134 L85 -4 Z"/>
+            </svg>
+          </div>
+          <div class="gm-rb-layer gm-rb-sky" aria-hidden="true">
+            <svg viewBox="0 0 92 146"><path fill="#4996CA" stroke="#4996CA" stroke-width="6.5" stroke-linejoin="round" d="M7 -4 L7 134 Q7 140 13 137 L43 120 Q46 118.5 49 120 L79 137 Q85 140 85 134 L85 -4 Z"/></svg>
+          </div>
+          <div class="gm-rb-layer gm-rb-ochre" aria-hidden="true">
+            <svg viewBox="0 0 92 146"><path fill="#F5D491" stroke="#F5D491" stroke-width="6.5" stroke-linejoin="round" d="M7 -4 L7 134 Q7 140 13 137 L43 120 Q46 118.5 49 120 L79 137 Q85 140 85 134 L85 -4 Z"/></svg>
+          </div>
+          <div class="gm-rb-layer gm-rb-coral" aria-hidden="true">
+            <svg viewBox="0 0 92 146">
+              <defs>
+                <clipPath id="gmRbClip">
+                  <path d="M3.5 -7.5 L3.5 136 Q3.5 143 12 140 L46 121 L80 140 Q88.5 143 88.5 136 L88.5 -7.5 Z"/>
+                </clipPath>
+              </defs>
+              <path fill="#E86A58" stroke="#E86A58" stroke-width="6.5" stroke-linejoin="round" d="M7 -4 L7 134 Q7 140 13 137 L43 120 Q46 118.5 49 120 L79 137 Q85 140 85 134 L85 -4 Z"/>
+              <g clip-path="url(#gmRbClip)">
+                <rect class="gm-rb-sheen" x="0" y="-40" width="42" height="240" fill="#FFFFFF"/>
+              </g>
+            </svg>
+          </div>
+          <span class="gm-star" style="--lx:56px;--ty:78px;--sz:24px;--d:980ms" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F5D491" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+          <span class="gm-star" style="--lx:218px;--ty:128px;--sz:20px;--d:1140ms" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#4996CA" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+          <span class="gm-star" style="--lx:220px;--ty:56px;--sz:24px;--d:1280ms" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#F5D491" d="M12 1 C13 8 16 11 23 12 C16 13 13 16 12 23 C11 16 8 13 1 12 C8 11 11 8 12 1 Z"/></svg></span>
+        </div>
+        <span class="gm-label">三色厚涂书签</span>
+      </button>
+
+      <!-- Cell 3: Brush Dip & Stroke -->
+      <button type="button" class="gm-card gm-c3" data-clip="hidden" data-period="2800" data-offset="1120" aria-label="Cell 3: Brush dip and impasto stroke">
+        <div class="gm-mount">
+          <div class="gm-brush-scene">
+            <div class="gm-dish" aria-hidden="true"><span class="gm-dish-pool"></span></div>
+            <svg class="gm-stroke-svg" viewBox="0 0 174 34" aria-hidden="true">
+              <defs>
+                <linearGradient id="gmStrokeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#4996CA"/>
+                  <stop offset="52%" stop-color="#F5D491"/>
+                  <stop offset="100%" stop-color="#E86A58"/>
+                </linearGradient>
+              </defs>
+              <path class="gm-stroke-path" d="M12 20 Q56 6 92 18 T162 15"/>
+            </svg>
+            <div class="gm-brush-arm" aria-hidden="true">
+              <span class="gm-brush-handle"></span>
+              <span class="gm-brush-ferrule"></span>
+              <span class="gm-brush-tip"></span>
+            </div>
+          </div>
+        </div>
+        <span class="gm-label">蘸墨甩笔触</span>
+      </button>
+
+      <!-- Cell 4: 3-Beat Radial Pigment Pill -->
+      <button type="button" class="gm-card gm-c4" data-clip="hidden" data-period="2900" data-offset="1580" aria-label="Cell 4: 3-beat radial pigment pill">
+        <div class="gm-mount">
+          <div class="gm-pill-wrap">
+            <div class="gm-pill">
+              <span class="gm-pill-sweep" aria-hidden="true"></span>
+              <span class="gm-pill-dot" aria-hidden="true">+</span>
+              <span class="gm-pill-txt">调色关注</span>
+              <span class="gm-pill-txt-inv" aria-hidden="true">调色关注</span>
+            </div>
+          </div>
+        </div>
+        <span class="gm-label">三拍颜料胶囊</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="gm-meta">
+  <span class="gm-meta-left">
+    <span>clocks: 2600 / 3000 / 2800 / 2900 ms &middot; click any card to replay</span>
+    <button type="button" class="gm-loop-btn" id="gmLoopToggle" aria-pressed="true">Auto loop: ON</button>
+  </span>
+  <small>gouache / 2&times;2 &middot; 640&times;640</small>
+</div>
+
+<script>
+(function () {
+  var grid = document.getElementById('gmGrid');
+  if (!grid) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.gm-card'));
+  var loopBtn = document.getElementById('gmLoopToggle');
+  var autoLoop = true;
+
+  function clearTimers(card) {
+    if (card.__startTimer) { clearTimeout(card.__startTimer); card.__startTimer = null; }
+    if (card.__loopTimer) { clearInterval(card.__loopTimer); card.__loopTimer = null; }
+  }
+
+  function resetCard(card) {
+    var mount = card.querySelector('.gm-mount');
+    card.classList.remove('is-play');
+    if (!mount) return;
+    var clone = mount.cloneNode(true);
+    mount.replaceWith(clone);
+  }
+
+  function remountAndPlay(card) {
+    resetCard(card);
+    void card.offsetWidth;
+    card.classList.add('is-play');
+  }
+
+  function startCardLoop(card, withOffset) {
+    clearTimers(card);
+    var period = Number(card.getAttribute('data-period')) || 2800;
+    var offset = withOffset ? (Number(card.getAttribute('data-offset')) || 0) : 0;
+    card.__startTimer = setTimeout(function () {
+      remountAndPlay(card);
+      if (autoLoop) {
+        card.__loopTimer = setInterval(function () {
+          remountAndPlay(card);
+        }, period);
+      }
+    }, offset);
+  }
+
+  cards.forEach(function (card) {
+    startCardLoop(card, true);
+    card.addEventListener('click', function () {
+      clearTimers(card);
+      if (autoLoop) {
+        remountAndPlay(card);
+        var period = Number(card.getAttribute('data-period')) || 2800;
+        card.__loopTimer = setInterval(function () {
+          remountAndPlay(card);
+        }, period);
+      } else if (card.classList.contains('is-play')) {
+        resetCard(card);
+      } else {
+        remountAndPlay(card);
+      }
+    });
+  });
+
+  if (loopBtn) {
+    loopBtn.addEventListener('click', function () {
+      autoLoop = !autoLoop;
+      loopBtn.setAttribute('aria-pressed', autoLoop ? 'true' : 'false');
+      loopBtn.textContent = autoLoop ? 'Auto loop: ON' : 'Auto loop: OFF';
+      if (autoLoop) {
+        cards.forEach(function (c) { startCardLoop(c, true); });
+      } else {
+        cards.forEach(function (c) {
+          clearTimers(c);
+          resetCard(c);
+        });
+      }
+    });
+  }
+})();
+</script></div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
+<!--GEN-START-->
+  <header class="hero">
+    <h1>28px / 700 &mdash; Gouache Micro Icons</h1>
+    <p>2x2 warm gouache paper stage: impasto splash heart, tri-color palette knife ribbon, brush dip stroke, and 3-beat pigment pill</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="copyBtnTop" type="button">Copy prompt</button>
+      <a class="btn btn-secondary" href="../../styles/gouache-micro-icons/DESIGN.md">DESIGN.md</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>Shared chassis, restyled &mdash; not the style's own layout</h2>
+    <div class="controls">
+      <span><label class="switch"><input type="checkbox" checked><span class="track"></span></label> Notifications</span>
+      <span><label for="demo-input">Text input</label><br>
+      <input type="text" id="demo-input" placeholder="Type something"></span>
+      <span class="pills">
+        <span class="pill accent">motion</span>
+        <span class="pill">Tier A</span>
+        <span class="pill">light</span>
+        <span class="pill">Paper</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cards</h2>
+    <div class="cards">
+      <div class="card"><h3>Card radius 36px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #E86A58</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Gap 24px</h3><p>Grid gap, 24px card padding, 14px label type. Same block on every demo, painted with this style's tokens.</p></div>
+    </div>
+  </section>
+
+<!--GEN-END-->
+  <section>
+    <h2>Tokens used</h2>
+    <div class="tokens">
+      <ul>
+        <li><code>background</code>: <code>#FAF6EE</code></li>
+        <li><code>card</code>: <code>#FFFFFF</code></li>
+        <li><code>element</code>: <code>#2E2A27</code></li>
+        <li><code>element-dim</code>: <code>#8A8178</code></li>
+        <li><code>element-faint</code>: <code>#EFE8DC</code></li>
+        <li><code>accent</code>: <code>#E86A58</code></li>
+      </ul>
+      <p>Tokens come from <code>styles/gouache-micro-icons/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
+    </div>
+  </section>
+  </details>
+
+  <footer>
+    <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>
+    <p>What is the style's own: the signature block at the top and, for a <code>layout</code> style, the whole page frame. What is shared: the hero, controls and cards above, which every demo uses so styles can be compared token for token.</p>
+    <p><a href="../index.html">&larr; Back to the gallery</a> &middot; <a href="../../styles/gouache-micro-icons/DESIGN.md">DESIGN.md</a></p>
+    <p>Source: Original (HMuSeaB, Design Vault Gouache series · combining Gouache wet impasto palette with 60fps energy-verified beat pauses)</p>
+    <p>Demo generated by <code>scripts/generate_demos.py</code> from the style's own DESIGN.md tokens. Same component set on every demo page.</p>
+  </footer>
+</div>
+<script>
+  var promptText = "Use my design vault style gouache-micro-icons (Gouache Micro Icons). Colours: #FAF6EE, #FFFFFF, #2E2A27, #8A8178, #EFE8DC, #E86A58. Read styles/gouache-micro-icons/DESIGN.md and apply it exactly, keeping all existing features.";
+  var copyBtn = document.getElementById("copyBtn");
+  if (copyBtn) copyBtn.addEventListener("click", function (e) {
+    navigator.clipboard.writeText(promptText).then(function () {
+      e.target.dataset.copied = "1";
+      e.target.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete e.target.dataset.copied;
+        e.target.textContent = window.__dvCopyText ? window.__dvCopyText("bottom") : "Copy prompt for AI";
+      }, 1500);
+    });
+  });
+  var topBtn = document.getElementById("copyBtnTop");
+  if (topBtn) topBtn.addEventListener("click", function () {
+    navigator.clipboard.writeText(promptText).then(function () {
+      topBtn.dataset.copied = "1";
+      topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("copied") : "Copied";
+      setTimeout(function () {
+        delete topBtn.dataset.copied;
+        topBtn.textContent = window.__dvCopyText ? window.__dvCopyText("top") : "Copy prompt";
+      }, 1500);
+    });
+  });
+</script>
+<script src="./demo-i18n.js"></script>
+
+<script>
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function anims(el) { return el.getAnimations({ subtree: true }); }
+  function isInfinite(a) {
+    try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
+    catch (e) { return false; }
+  }
+  function replayOnce(el) {
+    if (el.__replay) { el.__replay(); return; }
+    anims(el).forEach(function (a) {
+      if (isInfinite(a)) return;
+      try { a.cancel(); a.play(); } catch (e) {}
+    });
+  }
+  function setLoops(el, run) {
+    anims(el).forEach(function (a) {
+      if (!isInfinite(a)) return;
+      try { if (run) a.play(); else a.pause(); } catch (e) {}
+    });
+  }
+  var targets = Array.prototype.slice.call(document.querySelectorAll('[data-io]'));
+  if (!targets.length) return;
+  var near = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) en.target.classList.add('io-near');
+    });
+  }, { rootMargin: '320px 0px' });
+  var visible = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      var el = en.target;
+      if (en.isIntersecting) {
+        el.classList.add('io-visible');
+        setLoops(el, true);
+        if (!el.__ioPlayed) {
+          el.__ioPlayed = true;
+          replayOnce(el);
+        }
+        if (!anims(el).some(isInfinite)) visible.unobserve(el);
+      } else {
+        el.classList.remove('io-visible');
+        setLoops(el, false);
+      }
+    });
+  });
+  targets.forEach(function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) {
+      el.__ioPlayed = true;
+      el.classList.add('io-visible');
+      return;
+    }
+    setLoops(el, false);
+    near.observe(el);
+    visible.observe(el);
+  });
+})();
+</script>
+
+</body>
+</html>
