@@ -277,3 +277,19 @@ tooltip / pill 的克制路数一致。
 组织（颜色按功能命名 canvas / surface / selected / action，不按色值
 命名）、当竞品标尺对照字段完备度。不抄其品牌风格进 vault：那是别人
 的脸，引用时 credit 原产品与 Refero 的整理。
+## Magic UI (collected 2026-12-20)
+
+- @drlelichau (https://x.com/drlelichau/status/2134366130110169556,
+  2026-12-19, 西班牙语帖): Magic UI 是开源 React 动画组件库,
+  shadcn/ui 的搭档。2026-12-20 打开首页核对: 自述 150+ 免费开源
+  动画组件与特效, React + TypeScript + Tailwind + Motion,
+  定位 design engineers 的 UI library。
+- [magicui.design](https://magicui.design) — bento 网格、animated
+  beam、number ticker、orbiting circles、globe、文字特效等,
+  用 shadcn CLI 一条命令装进自己仓库 (copy-in, 代码归自己)。
+
+可迁移: 组件清单当市面需求对照——哪些微交互被反复需要
+(bento / beam / ticker 在列), vault 选控件时可参照热度排序。
+边界: 它是 React 组件直接抄, vault 是风格 + 手感参考, 不抄组件
+代码进 vault; 原帖亦提醒重数据 dashboard 不适用, 多数组件显多余,
+landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
