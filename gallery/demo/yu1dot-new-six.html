@@ -1213,13 +1213,19 @@
           btn.setAttribute("aria-pressed", String(following));
 
           if (feelMode === "expressive" && following) {
-            /* 先液体横扫覆盖原胶囊，扫过一半后再向右延展宽度带出「中」字 */
-            sp.set([1, W_OFF, 1]);
+            /* 三拍节奏：1) 黑圆先按圆形放大蓄力 (sw=0.22) -> 2) 短暂停顿 95ms -> 3) 向右铺满并延展带出「中」 */
+            sp.setParams(320, 22);
+            sp.set([0.22, W_OFF, 1]);
             wTimer = setTimeout(function () {
-              sp.set([1, W_ON, 1]);
-              sp.impulse([0, 32, 0]);
-            }, Math.round(90 / effScale()));
+              sp.setParams(240, 18.5);
+              sp.set([1, W_OFF, 1]);
+              wTimer = setTimeout(function () {
+                sp.set([1, W_ON, 1]);
+                sp.impulse([0, 32, 0]);
+              }, Math.round(75 / effScale()));
+            }, Math.round(95 / effScale()));
           } else {
+            sp.setParams(245, 19);
             sp.set([following ? 1 : 0, following ? W_ON : W_OFF, 1]);
           }
         });
