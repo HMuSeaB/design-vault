@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yu1dot 新六个 · 模板 3（12-16 独立基石工作台）</title>
+  <style>
+    :root {
+      --bg: #efefef;
+      --card: #f7f7f7;
+      --card-border: rgba(0, 0, 0, 0.05);
+      --fg: #222225;
+      --fg-muted: #76767c;
+      --ink: #262629;
+      --ink-inv: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #e6e6ea;
+      --surface-hover: #dcdce1;
+      --pill-bg: #ffffff;
+      --pill-border: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.09), 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111113;
+      --card: #1a1a1d;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --fg: #f2f2f5;
+      --fg-muted: #92929b;
+      --ink: #f0f0f4;
+      --ink-inv: #141416;
+      --surface: #25252a;
+      --surface-soft: #2a2a30;
+      --surface-hover: #35353d;
+      --pill-bg: #232327;
+      --pill-border: rgba(255, 255, 255, 0.1);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 64px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      margin: 0 0 3px;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .brand code {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button,
+    .tool-btn {
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 12px;
+      font-weight: 550;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg button.is-on {
+      background: var(--ink);
+      color: var(--ink-inv);
+    }
+
+    .tool-btn {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--fg);
+    }
+
+    /* 2x3 原作风格全家福网格 */
+    .grid {
+      width: 100%;
+      max-width: 860px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-card);
+      min-height: 224px;
+      padding: 22px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+    }
+
+    .jp-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--fg-muted);
+      user-select: none;
+    }
+
+    /* ========================================================================
+       1. 标签页 (タブ) — 真宽度弹性增删 + 激活胶囊滑移
+       ======================================================================== */
+    .n6-tabs-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      max-width: 100%;
+      user-select: none;
+    }
+
+    .n6-tabs-list {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .n6-tab {
+      position: relative;
+      height: 32px;
+      padding: 0 10px 0 12px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .n6-tab.is-active {
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .n6-tab-close {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+      opacity: 0.55;
+      transition: background-color 120ms ease, opacity 120ms ease;
+    }
+
+    .n6-tab-close:hover {
+      background: var(--surface-soft);
+      opacity: 1;
+    }
+
+    .n6-tab-add {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .n6-tab-add:hover {
+      background: var(--surface-hover);
+      color: var(--fg);
+    }
+
+    /* ========================================================================
+       2. 日 / 夜切换 (ライト・ダークモード) — 单图标太阳↔弯月弹性形变
+       ======================================================================== */
+    .n6-theme-btn {
+      width: 58px;
+      height: 58px;
+      border: 0;
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07), inset 0 0 0 1px var(--pill-border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .n6-theme-btn.is-night {
+      background: #262629;
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .n6-theme-btn.is-night {
+      background: #f0f0f4;
+      color: #141416;
+    }
+
+    .n6-theme-svg {
+      width: 28px;
+      height: 28px;
+      overflow: visible;
+      will-change: transform;
+    }
+
+    /* ========================================================================
+       3. 裂开式计数器 (個数) — 单 + 球裂成 − 数字 +
+       ======================================================================== */
+    .n6-split {
+      position: relative;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .n6-split-btn {
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--ink-inv);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform, opacity;
+      padding: 0;
+    }
+
+    .n6-split-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .n6-split-btn line {
+      stroke: currentColor;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+    }
+
+    .n6-split-num-mask {
+      height: 28px;
+      width: 44px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .n6-split-num {
+      font-size: 22px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+      line-height: 28px;
+      will-change: transform, opacity;
+    }
+
+    /* ========================================================================
+       4. 栏 / 列表切换 (表示形式) — 4 方块几何变形 + 硬边文字滚筒
+       ======================================================================== */
+    .n6-view-btn {
+      height: 48px;
+      padding: 0 18px 0 15px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 0 0 1px var(--pill-border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      user-select: none;
+      will-change: transform;
+    }
+
+    .n6-view-icon {
+      position: relative;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+    }
+
+    .n6-view-bar {
+      position: absolute;
+      border-radius: 2.5px;
+      background: var(--ink);
+      will-change: transform, width, height, opacity;
+    }
+
+    .n6-reel-mask {
+      height: 20px;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .n6-reel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      will-change: transform;
+    }
+
+    .n6-reel span {
+      height: 20px;
+      line-height: 20px;
+      display: block;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    /* ========================================================================
+       5. 关注按钮 (フォロー ↔ フォロー中) — 真宽度撑开 + 图标变形 + 硬边滚筒
+       ======================================================================== */
+    .n6-follow-btn {
+      height: 46px;
+      padding: 0 18px 0 11px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--fg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 0 0 1px var(--pill-border);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 650;
+      overflow: hidden;
+      white-space: nowrap;
+      user-select: none;
+      will-change: width, transform;
+      transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .n6-follow-btn.is-following {
+      background: var(--ink);
+      color: var(--ink-inv);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .n6-follow-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--ink-inv);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      will-change: transform;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .n6-follow-btn.is-following .n6-follow-badge {
+      background: var(--ink-inv);
+      color: var(--ink);
+    }
+
+    .n6-follow-badge svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ========================================================================
+       6. Hover 链接预览 (ホバー) — 底部支点弹出气泡 + 鼠标微摆
+       ======================================================================== */
+    .n6-hover-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .n6-hover-link {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      will-change: transform;
+      transition: background-color 150ms ease;
+    }
+
+    .n6-hover-link:hover {
+      background: var(--surface-hover);
+    }
+
+    .n6-hover-pop {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      padding: 7px 13px;
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: var(--shadow-pop);
+      pointer-events: none;
+      transform-origin: 50% 100%;
+      opacity: 0;
+      will-change: transform, opacity;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .n6-hover-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>yu1dot 新六个 · 模板 3（12-16 独立基石工作台）</h1>
+      <p>独立分支 <code>feat/yu1dot-new-six</code> · 20% 借机制 + 80% 自由创作 · 默认 <code>0.65x</code> 黄金基准节奏</p>
+    </div>
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="播放倍率">
+        <button type="button" class="is-on" data-speed="1">1.0x</button>
+        <button type="button" data-speed="0.8">0.8x</button>
+        <button type="button" data-speed="0.5">0.5x</button>
+        <button type="button" data-speed="0.25">0.25x</button>
+      </div>
+      <button type="button" class="tool-btn" id="pageThemeBtn">暗色模式</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 1. 标签页 -->
+    <article class="card">
+      <div class="stage">
+        <div class="n6-tabs-bar" id="n6Tabs">
+          <div class="n6-tabs-list" id="n6TabsList"></div>
+          <button type="button" class="n6-tab-add" id="n6TabAdd" aria-label="新增标签">+</button>
+        </div>
+      </div>
+      <span class="jp-label">タブ · 标签页增删与切换</span>
+    </article>
+
+    <!-- 2. 日 / 夜切换 -->
+    <article class="card">
+      <div class="stage">
+        <button type="button" class="n6-theme-btn" id="n6DayNight" aria-pressed="false" aria-label="日夜模式切换">
+          <svg class="n6-theme-svg" viewBox="0 0 28 28" aria-hidden="true">
+            <defs>
+              <mask id="n6MoonMask">
+                <rect x="0" y="0" width="28" height="28" fill="#fff" />
+                <circle id="n6MoonCut" cx="24" cy="4" r="0" fill="#000" />
+              </mask>
+            </defs>
+            <g id="n6SunRays" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="14" y1="2.2" x2="14" y2="5.0" />
+              <line x1="14" y1="23.0" x2="14" y2="25.8" />
+              <line x1="2.2" y1="14" x2="5.0" y2="14" />
+              <line x1="23.0" y1="14" x2="25.8" y2="14" />
+              <line x1="5.7" y1="5.7" x2="7.7" y2="7.7" />
+              <line x1="20.3" y1="20.3" x2="22.3" y2="22.3" />
+              <line x1="22.3" y1="5.7" x2="20.3" y2="7.7" />
+              <line x1="7.7" y1="20.3" x2="5.7" y2="22.3" />
+            </g>
+            <circle id="n6SunCore" cx="14" cy="14" r="5.6" fill="currentColor" mask="url(#n6MoonMask)" />
+          </svg>
+        </button>
+      </div>
+      <span class="jp-label">ライト・ダークモード · 单图标形变</span>
+    </article>
+
+    <!-- 3. 裂开式计数器 -->
+    <article class="card">
+      <div class="stage">
+        <div class="n6-split" id="n6Split">
+          <button type="button" class="n6-split-btn" data-role="dec" aria-label="减 1">
+            <svg viewBox="0 0 20 20"><line x1="4.5" y1="10" x2="15.5" y2="10" /></svg>
+          </button>
+          <div class="n6-split-num-mask"><span class="n6-split-num" id="n6SplitNum">0</span></div>
+          <button type="button" class="n6-split-btn" data-role="inc" aria-label="加 1">
+            <svg viewBox="0 0 20 20"><line x1="4.5" y1="10" x2="15.5" y2="10" /><line x1="10" y1="4.5" x2="10" y2="15.5" /></svg>
+          </button>
+        </div>
+      </div>
+      <span class="jp-label">個数 · 单球裂开与合拢</span>
+    </article>
+
+    <!-- 4. 栏 / 列表切换 -->
+    <article class="card">
+      <div class="stage">
+        <button type="button" class="n6-view-btn" id="n6ViewBtn" aria-pressed="false">
+          <span class="n6-view-icon" id="n6ViewIcon" aria-hidden="true">
+            <span class="n6-view-bar" data-b="0"></span>
+            <span class="n6-view-bar" data-b="1"></span>
+            <span class="n6-view-bar" data-b="2"></span>
+            <span class="n6-view-bar" data-b="3"></span>
+          </span>
+          <span class="n6-reel-mask">
+            <span class="n6-reel" id="n6ViewReel">
+              <span>カラム</span>
+              <span>リスト</span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <span class="jp-label">表示形式 · 四块几何变形</span>
+    </article>
+
+    <!-- 5. 关注按钮 -->
+    <article class="card">
+      <div class="stage">
+        <button type="button" class="n6-follow-btn" id="n6FollowBtn" aria-pressed="false">
+          <span class="n6-follow-badge" id="n6FollowBadge" aria-hidden="true">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path id="n6FollowPath" d="M8 3.2v9.6M3.2 8h9.6" />
+            </svg>
+          </span>
+          <span class="n6-reel-mask">
+            <span class="n6-reel" id="n6FollowReel">
+              <span>フォロー</span>
+              <span>フォロー中</span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <span class="jp-label">フォロー · 真宽度弹开 + 滚筒</span>
+    </article>
+
+    <!-- 6. Hover 链接预览 -->
+    <article class="card">
+      <div class="stage">
+        <div class="n6-hover-wrap" id="n6HoverWrap">
+          <div class="n6-hover-pop" id="n6HoverPop" aria-hidden="true">
+            <span class="n6-hover-dot"></span>
+            <span>https://yuidot.net</span>
+          </div>
+          <a href="#preview" class="n6-hover-link" id="n6HoverLink">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.8 9.2a3.2 3.2 0 0 0 4.5 0l2-2a3.2 3.2 0 0 0-4.5-4.5l-1.1 1.1" />
+              <path d="M9.2 6.8a3.2 3.2 0 0 0-4.5 0l-2 2a3.2 3.2 0 0 0 4.5 4.5l1.1-1.1" />
+            </svg>
+            <span>ポートフォリオ</span>
+          </a>
+        </div>
+      </div>
+      <span class="jp-label">ホバー · 支点弹出气泡与微摆</span>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var BASE_PACE = 0.65;
+      var timeScale = 1.0;
+      function effScale() { return BASE_PACE * timeScale; }
+      function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+      function createSpring(initial, onUpdate, opts) {
+        var o = opts || {};
+        var k = o.k || 260;
+        var c = o.c || 20;
+        var epsU = o.epsU || 0.04;
+        var epsV = o.epsV || 0.08;
+        var u = initial.slice();
+        var v = new Array(u.length).fill(0);
+        var target = initial.slice();
+        var raf = 0;
+        var lastT = 0;
+
+        function step(now) {
+          if (!lastT) lastT = now;
+          var rawDt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+          lastT = now;
+          var dt = rawDt * effScale();
+          var sub = dt > 0.008 ? 2 : 1;
+          var h = dt / sub;
+          for (var s = 0; s < sub; s++) {
+            for (var i = 0; i < u.length; i++) {
+              var a = -k * (u[i] - target[i]) - c * v[i];
+              v[i] += a * h;
+              u[i] += v[i] * h;
+            }
+          }
+          onUpdate(u, v);
+          var done = true;
+          for (var j = 0; j < u.length; j++) {
+            if (Math.abs(u[j] - target[j]) > epsU || Math.abs(v[j]) > epsV) {
+              done = false;
+              break;
+            }
+          }
+          if (done) {
+            for (var m = 0; m < u.length; m++) { u[m] = target[m]; v[m] = 0; }
+            onUpdate(u, v);
+            raf = 0;
+            lastT = 0;
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        }
+
+        function wake() {
+          if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+        }
+
+        return {
+          set: function (next, instant) {
+            for (var i = 0; i < target.length; i++) {
+              target[i] = next[i];
+              if (instant) { u[i] = next[i]; v[i] = 0; }
+            }
+            if (instant) {
+              if (raf) { cancelAnimationFrame(raf); raf = 0; }
+              onUpdate(u, v);
+            } else {
+              wake();
+            }
+          },
+          setParams: function (nk, nc) { k = nk; c = nc; },
+          impulse: function (dv) {
+            for (var i = 0; i < v.length; i++) v[i] += dv[i] || 0;
+            wake();
+          },
+          stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; }
+        };
+      }
+
+      /* ======================================================================
+         1. 标签页 (タブ)
+         ====================================================================== */
+      (function () {
+        var list = document.getElementById("n6TabsList");
+        var addBtn = document.getElementById("n6TabAdd");
+        var nextId = 3;
+        var activeId = 1;
+        var items = [
+          { id: 1, title: "タイトル 1" },
+          { id: 2, title: "タイトル 2" }
+        ];
+
+        function createTabEl(item, animateIn) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "n6-tab" + (item.id === activeId ? " is-active" : "");
+          btn.dataset.id = String(item.id);
+          btn.innerHTML = '<span>' + item.title + '</span><span class="n6-tab-close" aria-label="关闭">×</span>';
+
+          var targetW = 104;
+          var sp = createSpring([animateIn ? 0 : targetW, animateIn ? 0 : 1], function (u) {
+            var w = clamp(u[0], 0, 130);
+            btn.style.width = w.toFixed(2) + "px";
+            btn.style.paddingLeft = (12 * clamp(w / targetW, 0, 1)).toFixed(1) + "px";
+            btn.style.paddingRight = (10 * clamp(w / targetW, 0, 1)).toFixed(1) + "px";
+            btn.style.opacity = clamp(u[1], 0, 1).toFixed(3);
+          }, { k: 260, c: 20, epsU: 0.08, epsV: 0.15 });
+          sp.set([animateIn ? 0 : targetW, animateIn ? 0 : 1], true);
+          if (animateIn) {
+            sp.set([targetW, 1]);
+          }
+          item.el = btn;
+          item.spring = sp;
+
+          btn.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.classList.contains("n6-tab-close")) {
+              ev.stopPropagation();
+              if (items.length <= 1) return;
+              var idx = items.indexOf(item);
+              items.splice(idx, 1);
+              if (activeId === item.id) {
+                activeId = items[Math.max(0, idx - 1)].id;
+                syncActive();
+              }
+              sp.setParams(300, 26);
+              sp.set([0, 0]);
+              setTimeout(function () {
+                sp.stop();
+                btn.remove();
+              }, Math.round(280 / effScale()));
+              return;
+            }
+            activeId = item.id;
+            syncActive();
+            /* 点击激活给一个克制的轻微弹压 */
+            sp.impulse([14, 0]);
+          });
+          return btn;
+        }
+
+        function syncActive() {
+          items.forEach(function (it) {
+            if (it.el) it.el.classList.toggle("is-active", it.id === activeId);
+          });
+        }
+
+        items.forEach(function (it) { list.appendChild(createTabEl(it, false)); });
+
+        addBtn.addEventListener("click", function () {
+          if (items.length >= 4) return;
+          var it = { id: nextId++, title: "タイトル " + (nextId - 1) };
+          items.push(it);
+          activeId = it.id;
+          list.appendChild(createTabEl(it, true));
+          syncActive();
+        });
+      })();
+
+      /* ======================================================================
+         2. 日 / 夜切换 (ライト・ダークモード)
+         ====================================================================== */
+      (function () {
+        var btn = document.getElementById("n6DayNight");
+        var svg = btn.querySelector(".n6-theme-svg");
+        var rays = document.getElementById("n6SunRays");
+        var core = document.getElementById("n6SunCore");
+        var cut = document.getElementById("n6MoonCut");
+        var isNight = false;
+
+        /* [p: 0=日 1=夜, scale] */
+        var sp = createSpring([0, 1], function (u) {
+          var p = clamp(u[0], -0.15, 1.15);
+          var pc = clamp(p, 0, 1);
+          btn.style.transform = "scale(" + clamp(u[1], 0.84, 1.12).toFixed(4) + ")";
+          svg.style.transform = "rotate(" + (p * -45).toFixed(2) + "deg)";
+          /* 太阳光线收缩隐去 */
+          var rayScale = clamp(1 - pc * 1.4, 0, 1);
+          rays.style.opacity = rayScale.toFixed(3);
+          rays.style.transformOrigin = "14px 14px";
+          rays.style.transform = "scale(" + (0.55 + rayScale * 0.45).toFixed(3) + ")";
+          /* 圆盘微胀成月体 + 遮罩圆切入形成弯月 */
+          core.setAttribute("r", (5.6 + pc * 3.0).toFixed(2));
+          cut.setAttribute("cx", (25 - pc * 7.2).toFixed(2));
+          cut.setAttribute("cy", (3 + pc * 7.0).toFixed(2));
+          cut.setAttribute("r", (pc * 7.6).toFixed(2));
+        }, { k: 220, c: 16.5, epsU: 0.002, epsV: 0.006 });
+        sp.set([0, 1], true);
+
+        btn.addEventListener("pointerdown", function () { sp.set([isNight ? 1 : 0, 0.90]); });
+        btn.addEventListener("click", function () {
+          isNight = !isNight;
+          btn.classList.toggle("is-night", isNight);
+          btn.setAttribute("aria-pressed", String(isNight));
+          sp.set([isNight ? 1 : 0, 1]);
+          sp.impulse([isNight ? 1.4 : -1.4, 0.45]);
+        });
+      })();
+
+      /* ======================================================================
+         3. 裂开式计数器 (個数)
+         ====================================================================== */
+      (function () {
+        var root = document.getElementById("n6Split");
+        var decBtn = root.querySelector('[data-role="dec"]');
+        var incBtn = root.querySelector('[data-role="inc"]');
+        var numEl = document.getElementById("n6SplitNum");
+        var count = 0;
+
+        /* 裂开度 p: 0=单球合并, 1=左右裂开 +-48px */
+        var splitSp = createSpring([0], function (u) {
+          var p = u[0];
+          var pc = clamp(p, 0, 1.18);
+          var offset = pc * 48;
+          decBtn.style.transform = "translate3d(" + (-offset).toFixed(2) + "px,0,0) scale(" + clamp(0.65 + pc * 0.35, 0.6, 1.06).toFixed(3) + ")";
+          decBtn.style.opacity = clamp(pc * 1.6, 0, 1).toFixed(3);
+          decBtn.style.pointerEvents = p > 0.2 ? "auto" : "none";
+          incBtn.style.transform = "translate3d(" + offset.toFixed(2) + "px,0,0)";
+          numEl.style.opacity = clamp((pc - 0.15) * 1.4, 0, 1).toFixed(3);
+        }, { k: 230, c: 16.5, epsU: 0.002, epsV: 0.006 });
+        splitSp.set([0], true);
+
+        var numSp = createSpring([0], function (u) {
+          numEl.style.transform = "translate3d(0," + u[0].toFixed(2) + "px,0)";
+        }, { k: 380, c: 28, epsU: 0.05, epsV: 0.1 });
+
+        function rollNum(dir) {
+          numEl.textContent = String(count);
+          numSp.set([dir > 0 ? 18 : -18], true);
+          numSp.set([0]);
+        }
+
+        incBtn.addEventListener("click", function () {
+          var wasZero = count === 0;
+          count += 1;
+          rollNum(1);
+          if (wasZero) {
+            splitSp.set([1]);
+            splitSp.impulse([1.5]);
+          } else {
+            splitSp.impulse([0.55]);
+          }
+        });
+
+        decBtn.addEventListener("click", function () {
+          if (count <= 0) return;
+          count -= 1;
+          if (count === 0) {
+            splitSp.set([0]);
+            splitSp.impulse([-1.2]);
+          } else {
+            rollNum(-1);
+            splitSp.impulse([-0.45]);
+          }
+        });
+      })();
+
+      /* ======================================================================
+         4. 栏 / 列表切换 (表示形式) — 4 方块几何变形 + 硬边滚筒
+         ====================================================================== */
+      (function () {
+        var btn = document.getElementById("n6ViewBtn");
+        var bars = Array.prototype.slice.call(btn.querySelectorAll(".n6-view-bar"));
+        var reel = document.getElementById("n6ViewReel");
+        var isList = false;
+
+        /* 0 = 2x2 网格, 1 = 3 条横杠（第 4 块收进第 3 条） */
+        var gridPos = [
+          [1, 1, 7.5, 7.5, 1],
+          [11.5, 1, 7.5, 7.5, 1],
+          [1, 11.5, 7.5, 7.5, 1],
+          [11.5, 11.5, 7.5, 7.5, 1]
+        ];
+        var listPos = [
+          [1, 2, 18, 3.6, 1],
+          [1, 8.2, 18, 3.6, 1],
+          [1, 14.4, 18, 3.6, 1],
+          [1, 14.4, 18, 3.6, 0]
+        ];
+
+        var sp = createSpring([0, 1], function (u) {
+          var p = u[0];
+          var pc = clamp(p, 0, 1);
+          btn.style.transform = "scale(" + clamp(u[1], 0.9, 1.06).toFixed(4) + ")";
+          reel.style.transform = "translate3d(0," + (-p * 26).toFixed(2) + "px,0)";
+          for (var i = 0; i < 4; i++) {
+            var a = gridPos[i];
+            var b = listPos[i];
+            var x = a[0] + (b[0] - a[0]) * p;
+            var y = a[1] + (b[1] - a[1]) * p;
+            var w = clamp(a[2] + (b[2] - a[2]) * p, 2, 22);
+            var h = clamp(a[3] + (b[3] - a[3]) * p, 2, 12);
+            var op = a[4] + (b[4] - a[4]) * pc;
+            bars[i].style.transform = "translate3d(" + x.toFixed(2) + "px," + y.toFixed(2) + "px,0)";
+            bars[i].style.width = w.toFixed(2) + "px";
+            bars[i].style.height = h.toFixed(2) + "px";
+            bars[i].style.opacity = clamp(op, 0, 1).toFixed(3);
+          }
+        }, { k: 240, c: 17.5, epsU: 0.002, epsV: 0.006 });
+        sp.set([0, 1], true);
+
+        btn.addEventListener("pointerdown", function () { sp.set([isList ? 1 : 0, 0.94]); });
+        btn.addEventListener("click", function () {
+          isList = !isList;
+          btn.setAttribute("aria-pressed", String(isList));
+          sp.set([isList ? 1 : 0, 1]);
+          sp.impulse([isList ? 1.2 : -1.2, 0.35]);
+        });
+      })();
+
+      /* ======================================================================
+         5. 关注按钮 (フォロー ↔ フォロー中)
+         ====================================================================== */
+      (function () {
+        var btn = document.getElementById("n6FollowBtn");
+        var badge = document.getElementById("n6FollowBadge");
+        var path = document.getElementById("n6FollowPath");
+        var reel = document.getElementById("n6FollowReel");
+        var following = false;
+        var W_OFF = 118;
+        var W_ON = 136;
+
+        /* [width, rollP, badgeRot, scale] */
+        var sp = createSpring([W_OFF, 0, 0, 1], function (u) {
+          btn.style.width = clamp(u[0], 96, 156).toFixed(2) + "px";
+          btn.style.transform = "scale(" + clamp(u[3], 0.9, 1.08).toFixed(4) + ")";
+          reel.style.transform = "translate3d(0," + (-u[1] * 26).toFixed(2) + "px,0)";
+          badge.style.transform = "rotate(" + u[2].toFixed(2) + "deg)";
+        }, { k: 235, c: 17.0, epsU: 0.03, epsV: 0.08 });
+        sp.set([W_OFF, 0, 0, 1], true);
+
+        btn.addEventListener("pointerdown", function () {
+          sp.set([following ? W_ON : W_OFF, following ? 1 : 0, 0, 0.94]);
+        });
+        btn.addEventListener("click", function () {
+          following = !following;
+          btn.classList.toggle("is-following", following);
+          btn.setAttribute("aria-pressed", String(following));
+          path.setAttribute("d", following ? "M3.4 8.3 6.5 11.4 12.6 4.8" : "M8 3.2v9.6M3.2 8h9.6");
+          sp.set([following ? W_ON : W_OFF, following ? 1 : 0, 0, 1]);
+          sp.impulse([following ? 42 : -36, following ? 1.0 : -1.0, following ? 240 : -240, 0.35]);
+        });
+      })();
+
+      /* ======================================================================
+         6. Hover 链接预览 (ホバー)
+         ====================================================================== */
+      (function () {
+        var wrap = document.getElementById("n6HoverWrap");
+        var link = document.getElementById("n6HoverLink");
+        var pop = document.getElementById("n6HoverPop");
+
+        /* [popP: 0..1, tiltDeg, linkY] */
+        var sp = createSpring([0, 0, 0], function (u) {
+          var p = u[0];
+          var pc = clamp(p, 0, 1.25);
+          pop.style.opacity = clamp(pc * 1.4, 0, 1).toFixed(3);
+          pop.style.transform =
+            "translate3d(-50%," + ((1 - p) * 10).toFixed(2) + "px,0) scale(" +
+            clamp(0.84 + p * 0.16, 0.78, 1.08).toFixed(4) + ") rotate(" + u[1].toFixed(2) + "deg)";
+          link.style.transform = "translate3d(0," + u[2].toFixed(2) + "px,0)";
+        }, { k: 250, c: 17.0, epsU: 0.004, epsV: 0.01 });
+        sp.set([0, 0, 0], true);
+
+        wrap.addEventListener("pointerenter", function () {
+          sp.set([1, 0, -2]);
+          sp.impulse([1.2, 0, -14]);
+        });
+        wrap.addEventListener("pointermove", function (ev) {
+          var rect = link.getBoundingClientRect();
+          var norm = clamp((ev.clientX - (rect.left + rect.width / 2)) / (rect.width / 2), -1, 1);
+          sp.set([1, norm * 5.5, -2]);
+        });
+        wrap.addEventListener("pointerleave", function () {
+          sp.set([0, 0, 0]);
+        });
+        link.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          sp.impulse([0.9, 0, 18]);
+        });
+      })();
+
+      /* 倍率与页面主题切换 */
+      var speedBtns = Array.prototype.slice.call(document.querySelectorAll("[data-speed]"));
+      speedBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          timeScale = Number(b.dataset.speed) || 1;
+          speedBtns.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+        });
+      });
+
+      var themeBtn = document.getElementById("pageThemeBtn");
+      themeBtn.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+        themeBtn.textContent = dark ? "暗色模式" : "浅色模式";
+      });
+    })();
+  </script>
+</body>
+</html>
