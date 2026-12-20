@@ -473,6 +473,45 @@
 
       savePersisted();
 
+      if (!silent && !isMotionMuted()) {
+        /* Tactile pulse + impasto droplet burst + diagonal knife sheen on pigment apply */
+        trigger.classList.remove("is-pulse");
+        void trigger.offsetWidth;
+        trigger.classList.add("is-pulse");
+        setTimeout(function () { trigger.classList.remove("is-pulse"); }, 440);
+
+        if (orbWrap) {
+          var dabColors = [state.c1 || "#4996CA", state.blended || "#E86A58", state.c2 || "#F5D491"];
+          var dabDirs = [
+            [-18, -16, -24, 6, 5],
+            [16, -18, 28, 5, 4],
+            [-22, 4, -12, 5, 4],
+            [14, 16, 36, 6, 5],
+            [-6, 18, -32, 4, 4]
+          ];
+          dabDirs.forEach(function (d, idx) {
+            var dot = document.createElement("span");
+            dot.className = "dv-mixer-dab";
+            dot.style.setProperty("--dx", d[0] + "px");
+            dot.style.setProperty("--dy", d[1] + "px");
+            dot.style.setProperty("--dr", d[2] + "deg");
+            dot.style.setProperty("--ds", d[3] + "px");
+            dot.style.setProperty("--dh", d[4] + "px");
+            dot.style.setProperty("--dc", dabColors[idx % dabColors.length]);
+            orbWrap.appendChild(dot);
+            setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 500);
+          });
+        }
+
+        var oldClip = trigger.querySelector(".dv-mixer-sheen-clip");
+        if (oldClip && oldClip.parentNode) oldClip.parentNode.removeChild(oldClip);
+        var sheenClip = document.createElement("span");
+        sheenClip.className = "dv-mixer-sheen-clip";
+        sheenClip.innerHTML = '<span class="dv-mixer-sheen-bar"></span>';
+        trigger.appendChild(sheenClip);
+        setTimeout(function () { if (sheenClip.parentNode) sheenClip.parentNode.removeChild(sheenClip); }, 520);
+      }
+
       if (!silent && typeof opts.onApply === "function") {
         opts.onApply({
           isMixed: state.isMixed,
