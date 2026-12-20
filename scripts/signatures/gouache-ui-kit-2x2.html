@@ -124,6 +124,7 @@
 <div class="gu-meta">
   <span class="gu-meta-left">
     <span>8 production controls (#51–#58) + real swirling Pigment Mixer</span>
+    <button type="button" class="gu-pill-btn" id="guSfxToggle" aria-pressed="true">SFX: ON</button>
     <a class="gu-pill-btn" href="../controls.html#card-gslider">去组件库复制全部代码 →</a>
   </span>
   <small>gouache ui / 8 controls</small>
@@ -220,18 +221,74 @@
     });
   }
 
-  var bind = function (id, readId, fmt) {
+  var sfxBtn = document.getElementById('guSfxToggle');
+  var sfxOn = true;
+  var actx = null;
+  function playFx(f0, f1, dur, vol, type) {
+    if (!sfxOn) return;
+    if (!actx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    }
+    if (!actx) return;
+    if (actx.state === 'suspended') actx.resume();
+    var now = actx.currentTime;
+    var o = actx.createOscillator();
+    var g = actx.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(f0, now);
+    o.frequency.exponentialRampToValueAtTime(Math.max(45, f1), now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g);
+    g.connect(actx.destination);
+    o.start(now);
+    o.stop(now + dur + 0.01);
+  }
+  if (sfxBtn) {
+    sfxBtn.addEventListener('click', function () {
+      sfxOn = !sfxOn;
+      sfxBtn.setAttribute('aria-pressed', sfxOn ? 'true' : 'false');
+      sfxBtn.textContent = sfxOn ? 'SFX: ON' : 'SFX: OFF';
+      if (sfxOn) playFx(560, 880, 0.06, 0.1, 'sine');
+    });
+  }
+
+  var lastTick = -1;
+  var bind = function (id, readId, fmt, onFx) {
     var el = document.getElementById(id);
     var rd = document.getElementById(readId);
-    if (el && rd) el.addEventListener('dv:change', function (e) { rd.textContent = fmt(e.detail); });
+    if (el && rd) el.addEventListener('dv:change', function (e) {
+      rd.textContent = fmt(e.detail);
+      if (onFx) onFx(e.detail);
+    });
   };
-  bind('guSlider', 'guSliderRead', function (d) { return 'opacity: ' + d.value + '%'; });
-  bind('guSwitch', 'guSwitchRead', function (d) { return 'auto-save: ' + (d.checked ? 'ON' : 'OFF'); });
-  bind('guStamp', 'guStampRead', function (d) { return 'status: ' + (d.stamped ? 'saved ✓' : 'draft'); });
-  bind('guFold', 'guFoldRead', function (d) { return 'pinned: ' + (d.folded ? 'true' : 'false'); });
-  bind('guTabs', 'guTabsRead', function (d) { return 'range: ' + d.value; });
-  bind('guStepper', 'guStepperRead', function (d) { return 'count: ' + String(d.value).padStart(2, '0'); });
-  bind('guChips', 'guChipsRead', function (d) { return 'tags: ' + (d.selected.length ? d.selected.join(', ') : 'none'); });
-  bind('guCopy', 'guCopyRead', function (d) { return 'copied: ' + d.copied; });
+  bind('guSlider', 'guSliderRead', function (d) { return 'opacity: ' + d.value + '%'; }, function (d) {
+    var bucket = Math.floor(d.value / 10);
+    if (bucket !== lastTick) { lastTick = bucket; playFx(360 + bucket * 40, 220, 0.03, 0.07, 'triangle'); }
+  });
+  bind('guSwitch', 'guSwitchRead', function (d) { return 'auto-save: ' + (d.checked ? 'ON' : 'OFF'); }, function (d) {
+    playFx(d.checked ? 520 : 340, d.checked ? 820 : 190, 0.06, 0.12, 'triangle');
+  });
+  bind('guStamp', 'guStampRead', function (d) { return 'status: ' + (d.stamped ? 'saved ✓' : 'draft'); }, function (d) {
+    if (d.stamped) { setTimeout(function () { playFx(150, 58, 0.10, 0.18, 'sine'); }, 150); }
+    else { playFx(420, 260, 0.05, 0.08, 'triangle'); }
+  });
+  bind('guFold', 'guFoldRead', function (d) { return 'pinned: ' + (d.folded ? 'true' : 'false'); }, function (d) {
+    playFx(d.folded ? 460 : 320, d.folded ? 240 : 480, 0.07, 0.09, 'triangle');
+    if (d.folded) setTimeout(function () { playFx(1180, 720, 0.04, 0.09, 'square'); }, 150);
+  });
+  bind('guTabs', 'guTabsRead', function (d) { return 'range: ' + d.value; }, function (d) {
+    playFx(480 + d.index * 90, 320, 0.045, 0.09, 'sine');
+  });
+  bind('guStepper', 'guStepperRead', function (d) { return 'count: ' + String(d.value).padStart(2, '0'); }, function (d) {
+    playFx(380 + d.value * 24, 240, 0.04, 0.1, 'triangle');
+  });
+  bind('guChips', 'guChipsRead', function (d) { return 'tags: ' + (d.selected.length ? d.selected.join(', ') : 'none'); }, function () {
+    playFx(540, 920, 0.07, 0.1, 'sine');
+  });
+  bind('guCopy', 'guCopyRead', function (d) { return 'copied: ' + d.copied; }, function () {
+    playFx(740, 1260, 0.07, 0.11, 'sine');
+  });
 })();
 </script>
