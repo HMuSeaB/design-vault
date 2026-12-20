@@ -1182,22 +1182,24 @@
           btn.style.transform = "scale(" + clamp(u[2], 0.92, 1.06).toFixed(4) + ")";
 
           if (feelMode === "expressive") {
-            /* 从左侧圆钮位置开始向右横扫填充，文字被前沿逐字反色为白 */
-            var rightInset = (1 - sw) * 100;
-            darkLayer.style.clipPath = sw <= 0.005
-              ? "inset(0 100% 0 0 round 999px)"
-              : "inset(0 " + rightInset.toFixed(2) + "% 0 0 round 999px)";
+            /* 从左侧 26px 黑圆钮圆心 (24px, 50%) 以真圆形波纹膨胀铺满整条胶囊，文字沿圆弧前沿逐字反色为白 */
+            var radiusPx = 13 + sw * 138;
+            darkLayer.style.clipPath = sw <= 0.008
+              ? "circle(0px at 24px 50%)"
+              : "circle(" + radiusPx.toFixed(1) + "px at 24px 50%)";
             darkLayer.style.opacity = "1";
-            /* + 缩成小圆点右移淡出，✓ 从左弹性放大显形 */
+            /* + 缩成小圆点右移淡出，✓ 在黑圆膨胀后从圆心弹性放大显形 */
             plusDot.style.transform = "translate3d(" + (sw * 18).toFixed(1) + "px,0,0) scale(" + clamp(1 - sw * 1.4, 0.2, 1).toFixed(3) + ")";
             plusDot.style.opacity = clamp(1 - sw * 1.6, 0, 1).toFixed(3);
-            checkDot.style.transform = "scale(" + clamp(0.45 + sw * 0.55, 0.45, 1.05).toFixed(3) + ")";
+            checkDot.style.transform = "scale(" + clamp(0.35 + sw * 0.65, 0.35, 1.06).toFixed(3) + ")";
+            checkDot.style.opacity = clamp((sw - 0.12) * 2.2, 0, 1).toFixed(3);
           } else {
             darkLayer.style.clipPath = "none";
             darkLayer.style.opacity = sw.toFixed(3);
             plusDot.style.transform = "none";
             plusDot.style.opacity = (1 - sw).toFixed(3);
             checkDot.style.transform = "none";
+            checkDot.style.opacity = "1";
           }
         }, { k: 245, c: 19, epsU: 0.003, epsV: 0.008 });
         sp.set([0, W_OFF, 1], true);
