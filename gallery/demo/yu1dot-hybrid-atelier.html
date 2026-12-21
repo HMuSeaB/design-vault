@@ -35,8 +35,8 @@
       /* 密度控制变量 */
       --stage-gap: 16px;
       --card-pad: 20px;
-      /* 黄金基准节奏 0.65 对应 CSS 时长倍率 (1 / 0.65 ≈ 1.54) */
-      --pace: 1.54;
+      /* 混搭台舒展基准节奏 0.42 对应 CSS 时长倍率 (1 / 0.42 ≈ 2.38) */
+      --pace: 2.38;
     }
 
     html[data-theme="dark"] {
@@ -1392,6 +1392,7 @@
           <button type="button" data-finish="gouache">Gouache 暖纸</button>
         </div>
         <div class="seg" role="group" aria-label="播放倍率" id="haSpeedSeg">
+          <button type="button" data-speed="1.1">1.1x</button>
           <button type="button" class="is-on" data-speed="1">1.0x</button>
           <button type="button" data-speed="0.5">0.5x</button>
           <button type="button" data-speed="0.25">0.25x</button>
@@ -1707,7 +1708,7 @@
       /* ======================================================================
          2. 轻量 1D 弹簧引擎（对齐 classic-six / new-six 黄金基准节奏 0.65）
          ====================================================================== */
-      var BASE_PACE = 0.65; /* 用户实测黄金基准节奏 */
+      var BASE_PACE = 0.42; /* 混搭控制台实测舒展节奏（比此前整体放慢一倍，1.1x 略快） */
       function effScale() {
         return BASE_PACE * state.speed * (state.feel === "calm" ? 1.12 : 1.0);
       }
@@ -1932,8 +1933,8 @@
       var feelSwitch = document.getElementById("haFeelSwitch");
       var feelKnob = document.getElementById("haFeelKnob");
       var feelTitle = document.getElementById("haFeelTitle");
-      var feelLeft = createSpring1D(36, renderFeelKnob, 360, 23);
-      var feelRight = createSpring1D(64, renderFeelKnob, 360, 23);
+      var feelLeft = createSpring1D(36, renderFeelKnob, 240, 18);
+      var feelRight = createSpring1D(64, renderFeelKnob, 240, 18);
 
       function renderFeelKnob() {
         var l = Math.min(feelLeft.get(), feelRight.get() - 24);
@@ -1967,7 +1968,7 @@
       var sfxTitle = document.getElementById("haSfxTitle");
       var sfxSpring = createSpring1D(36, function (x) {
         sfxKnob.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-      }, 390, 20);
+      }, 195, 13.6);
       sfxSpring.jump(36);
 
       sfxSwitch.addEventListener("click", function () {
@@ -2071,7 +2072,7 @@
         var t = Math.max(0, Math.min(1, (clamped - 44) / 60));
         searchHandle.style.opacity = (1 - t).toFixed(3);
         searchHandle.style.transform = "rotate(45deg) scaleX(" + (1 - t * 0.8).toFixed(3) + ")";
-      }, 360, 21);
+      }, 240, 17);
 
       function setSearchOpen(next) {
         if (searchOpen === next) return;
@@ -2588,8 +2589,8 @@
       var nextShaft = document.getElementById("haNextShaft");
       var nextHead = document.getElementById("haNextHead");
 
-      var prevW = createSpring1D(78, function (w) { prevBtn.style.width = w.toFixed(1) + "px"; }, 340, 20);
-      var nextW = createSpring1D(78, function (w) { nextBtn.style.width = w.toFixed(1) + "px"; }, 340, 20);
+      var prevW = createSpring1D(78, function (w) { prevBtn.style.width = w.toFixed(1) + "px"; }, 255, 19);
+      var nextW = createSpring1D(78, function (w) { nextBtn.style.width = w.toFixed(1) + "px"; }, 255, 19);
       var prevBow = createSpring1D(0, function (p) {
         /* x1 向右拉、x2 向左拉，保持箭头两翼无损 */
         var x2 = 18 - p * 12;
@@ -2597,14 +2598,14 @@
         prevShaft.setAttribute("x1", x1.toFixed(1));
         prevShaft.setAttribute("x2", x2.toFixed(1));
         prevHead.setAttribute("transform", "translate(" + (x2 - 18).toFixed(1) + ",0)");
-      }, 360, 18);
+      }, 230, 15.5);
       var nextBow = createSpring1D(0, function (p) {
         var x1 = 18 - p * 8;
         var x2 = 38 + p * 12;
         nextShaft.setAttribute("x1", x1.toFixed(1));
         nextShaft.setAttribute("x2", x2.toFixed(1));
         nextHead.setAttribute("transform", "translate(" + (x2 - 38).toFixed(1) + ",0)");
-      }, 360, 18);
+      }, 230, 15.5);
 
       function fireBowRecoil(dir) {
         if (dir < 0) {
@@ -2639,14 +2640,14 @@
                 '</span></span>';
               var fill = btn.querySelector(".c6-page-fill");
               var track = btn.querySelector(".c6-page-num-track");
-              var spW = createSpring1D(44, function (w) { btn.style.width = w.toFixed(1) + "px"; }, 320, 22);
-              var spH = createSpring1D(36, function (h) { btn.style.height = h.toFixed(1) + "px"; }, 340, 21);
+              var spW = createSpring1D(44, function (w) { btn.style.width = w.toFixed(1) + "px"; }, 225, 14.5);
+              var spH = createSpring1D(36, function (h) { btn.style.height = h.toFixed(1) + "px"; }, 185, 13.0);
               var spFill = createSpring1D(0, function (f) {
                 fill.style.transform = "scaleY(" + Math.max(0, Math.min(1.06, f)).toFixed(3) + ")";
-              }, 300, 22);
+              }, 240, 21);
               var spRoll = createSpring1D(0, function (r) {
                 track.style.transform = "translateY(" + (-r * 22).toFixed(2) + "px)";
-              }, 360, 24);
+              }, 270, 21);
 
               btn.addEventListener("click", function () {
                 if (state.page === idx) return;
