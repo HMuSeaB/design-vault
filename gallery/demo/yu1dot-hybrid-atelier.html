@@ -663,19 +663,19 @@
     }
 
 
-    /* #10 改良版 · Drain Capsule 对照（原版机关保留，体积守恒+黑白灰） */
-    .drain2 { position:relative; width:68px; height:34px; padding:0; border:0; background:transparent; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
-    .drain2:focus-visible { outline:2px solid var(--fg); outline-offset:3px; border-radius:999px; }
-    .drain2-track { position:absolute; left:0; right:0; top:50%; height:34px; margin-top:-17px; border-radius:999px; background:#dcdce0; transform-origin:50% 50%; transition:transform .42s cubic-bezier(.22,1.35,.36,1), background-color .3s ease; }
-    html[data-theme="dark"] .drain2-track { background:#34343b; }
-    .drain2[aria-checked="true"] .drain2-track { transform:scaleY(.54); background:#262629; }
-    html[data-theme="dark"] .drain2[aria-checked="true"] .drain2-track { background:#f0f0f4; }
-    .drain2-knob { position:absolute; left:4px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:999px; background:#262629; transform-origin:50% 50%; transition:transform .46s cubic-bezier(.22,1.45,.36,1), background-color .3s ease; }
-    html[data-theme="dark"] .drain2-knob { background:#f0f0f4; }
-    .drain2[aria-checked="true"] .drain2-knob { transform:translateX(30px) scaleX(1.38) scaleY(.68); background:#fff; }
-    html[data-theme="dark"] .drain2[aria-checked="true"] .drain2-knob { background:#141416; }
-    .drain2:active .drain2-knob { scale:.94; }
-    @media (prefers-reduced-motion: reduce) { .drain2-track,.drain2-knob{transition:none} }
+    /* #10 改良版 · 液体旋钮对照（轨道全程不动不变薄，旋钮滑动拉长、落地过冲收圆） */
+    .liquid2 { position:relative; width:68px; height:34px; padding:0; border:0; background:transparent; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+    .liquid2:focus-visible { outline:2px solid var(--fg); outline-offset:3px; border-radius:999px; }
+    .liquid2-track { position:absolute; left:0; right:0; top:50%; height:34px; margin-top:-17px; border-radius:999px; background:#dcdce0; transition:background-color .3s ease; }
+    html[data-theme="dark"] .liquid2-track { background:#34343b; }
+    .liquid2[aria-checked="true"] .liquid2-track { background:#262629; }
+    html[data-theme="dark"] .liquid2[aria-checked="true"] .liquid2-track { background:#f0f0f4; }
+    .liquid2-knob { position:absolute; left:4px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:999px; background:#262629; transform-origin:50% 50%; transition:background-color .3s ease; will-change:transform; }
+    html[data-theme="dark"] .liquid2-knob { background:#f0f0f4; }
+    .liquid2[aria-checked="true"] .liquid2-knob { transform:translateX(34px); background:#fff; }
+    html[data-theme="dark"] .liquid2[aria-checked="true"] .liquid2-knob { background:#141416; }
+    .liquid2:active .liquid2-knob { scale:.94; }
+    @media (prefers-reduced-motion: reduce) { .liquid2-track,.liquid2-knob{transition:none} }
 
     /* #10 老六：左·毛毛虫拉伸开关（控制 Expressive / Calm） */
     .c6-toggle-pill {
@@ -1587,8 +1587,8 @@
           id: "c-drain2",
           cat: "classic",
           badge: "模板 1 · #10 改良版",
-          title: "排水胶囊开关 · 改良对照",
-          desc: "保留原版排水机关：开启轨道只压到一半，旋钮同步压扁拉长体积守恒，黑白灰纯色块。原版标本在 classic-six-original 页对照。",
+          title: "液体旋钮开关 · 改良对照",
+          desc: "弃排水机关（轨道变薄显泄气）：轨道全程不动，旋钮像液体滑动拉长、落地过冲收圆，开启态饱满站住。原版标本在 classic-six-original 页对照。",
           href: "./yu1dot-classic-six-original.html",
           urlLabel: "yu1dot-classic-six-original.html",
           followed: false,
@@ -2380,18 +2380,32 @@
       }
 
 
-      function buildDrainImproved() {
+      function buildLiquidImproved() {
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "drain2";
+        btn.className = "liquid2";
         btn.setAttribute("role", "switch");
         btn.setAttribute("aria-checked", "false");
-        btn.setAttribute("aria-label", "#10 排水胶囊开关改良版");
-        btn.title = "#10 改良版 · 排水体积守恒开关";
-        btn.innerHTML = '<span class="drain2-track"></span><span class="drain2-knob"></span>';
+        btn.setAttribute("aria-label", "#10 液体旋钮开关改良版");
+        btn.title = "#10 改良版 · 液体旋钮开关（轨道不动，旋钮拉长收圆）";
+        btn.innerHTML = '<span class="liquid2-track"></span><span class="liquid2-knob"></span>';
+        var knob = btn.querySelector(".liquid2-knob");
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
         btn.addEventListener("click", function () {
           var on = btn.getAttribute("aria-checked") !== "true";
           btn.setAttribute("aria-checked", String(on));
+          if (!reduceMotion.matches && knob.animate) {
+            /* 液体感：出发先被拉长，途中拉到最长，落地越过终点一点再回弹收圆；
+               轨道全程不动，饱满感全靠旋钮的形变与过冲。 */
+            var from = on ? 0 : 34, to = on ? 34 : 0, dir = on ? 1 : -1;
+            knob.animate([
+              { transform: "translateX(" + from + "px) scale(1,1)", offset: 0 },
+              { transform: "translateX(" + (from + dir * 9) + "px) scale(1.42,.84)", offset: .28 },
+              { transform: "translateX(" + (to + dir * 3) + "px) scale(1.18,.92)", offset: .68 },
+              { transform: "translateX(" + (to - dir * 1.5) + "px) scale(.94,1.05)", offset: .86 },
+              { transform: "translateX(" + to + "px) scale(1,1)", offset: 1 }
+            ], { duration: 520, easing: "cubic-bezier(.3,1.25,.4,1)" });
+          }
           if (typeof sfx !== "undefined" && sfx.mechClick) sfx.mechClick(on ? 520 : 380);
         });
         return btn;
@@ -2484,7 +2498,7 @@
           right.className = "card-ctrl-right";
 
           if (item.id === "c-drain2") {
-            left.appendChild(buildDrainImproved());
+            left.appendChild(buildLiquidImproved());
             var origLink = document.createElement("a");
             origLink.className = "c6-mech-link";
             origLink.href = item.href;
