@@ -1724,6 +1724,59 @@
         return { k: baseK, c: baseC };
       }
 
+      function createSpringND(initArr, onUpdate, baseK, baseC) {
+        var n = initArr.length;
+        var x = initArr.slice();
+        var v = new Array(n).fill(0);
+        var target = initArr.slice();
+        var kVal = baseK || 255;
+        var cVal = baseC || 17;
+        var raf = 0, lastT = 0;
+
+        function step(now) {
+          if (!lastT) lastT = now;
+          var dt = Math.min(0.032, (now - lastT) / 1000) * effScale();
+          lastT = now;
+          var p = springParams(kVal, cVal);
+          var moving = false;
+          for (var i = 0; i < n; i++) {
+            var a = -p.k * (x[i] - target[i]) - p.c * v[i];
+            v[i] += a * dt;
+            x[i] += v[i] * dt;
+            if (Math.abs(x[i] - target[i]) > 0.015 || Math.abs(v[i]) > 0.03) moving = true;
+          }
+          onUpdate(x, v);
+          if (!moving) {
+            for (var j = 0; j < n; j++) { x[j] = target[j]; v[j] = 0; }
+            onUpdate(x, v);
+            raf = 0; lastT = 0;
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        }
+
+        return {
+          set: function (nextArr, instant) {
+            for (var i = 0; i < n; i++) target[i] = nextArr[i];
+            if (instant) {
+              if (raf) cancelAnimationFrame(raf);
+              raf = 0; lastT = 0;
+              for (var j = 0; j < n; j++) { x[j] = nextArr[j]; v[j] = 0; }
+              onUpdate(x, v);
+              return;
+            }
+            if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+          },
+          impulse: function (impArr) {
+            var gain = state.feel === "calm" ? 0.28 : 1.0;
+            for (var i = 0; i < n; i++) v[i] += (impArr[i] || 0) * gain;
+            if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+          },
+          setParams: function (nk, nc) { kVal = nk; cVal = nc; },
+          stop: function () { if (raf) cancelAnimationFrame(raf); raf = 0; lastT = 0; }
+        };
+      }
+
       function createSpring1D(initVal, onUpdate, baseK, baseC) {
         var x = initVal, v = 0, target = initVal, raf = 0, lastT = 0;
         function step(now) {
@@ -2378,7 +2431,7 @@
       function buildDeckCounter(item) {
         var wrap = document.createElement("div");
         wrap.className = "c6-counter";
-        wrap.title = "老六 · 叠卡砸落计数器（灵感堆叠）";
+        wrap.title = "老六 · 叠卡砸落计数器（加页砸落 / 减页顶卡弹飞晋升）";
 
         var minus = document.createElement("button");
         minus.type = "button";
@@ -2389,6 +2442,11 @@
         var deck = document.createElement("div");
         deck.className = "c6-cnt-deck";
 
+        var zeroEl = document.createElement("span");
+        zeroEl.className = "c6-cnt-zero";
+        zeroEl.textContent = "0";
+        deck.appendChild(zeroEl);
+
         var plus = document.createElement("button");
         plus.type = "button";
         plus.className = "c6-cnt-btn";
@@ -2396,64 +2454,130 @@
         plus.setAttribute("aria-label", "增加叠卡");
 
         var ANGLE_PATTERN = [4.5, -5.8, 4.8, -5.2, 5.2, -4.6];
+        var stack = [];
+
         function cardAngleFor(val) {
           return ANGLE_PATTERN[(val - 1) % ANGLE_PATTERN.length];
         }
-        function layerTransform(depth, rot) {
-          if (depth === 0) return "translate3d(0px,0px,0) rotate(" + rot.toFixed(1) + "deg) scale(1)";
-          if (depth === 1) return "translate3d(4px,7px,0) rotate(" + rot.toFixed(1) + "deg) scale(0.98)";
-          return "translate3d(-1.5px,12.5px,0) rotate(" + rot.toFixed(1) + "deg) scale(0.96)";
+        function layerPose(depthFromTop, restRot) {
+          if (depthFromTop === 0) return [0, 0, restRot, 1, 1];
+          if (depthFromTop === 1) return [4.0, 7.0, restRot, 0.98, 1];
+          return [-1.5, 12.5, restRot, 0.96, 1];
+        }
+        function makeCardSpring(el, initArr, isDrop) {
+          return createSpringND(initArr, function (u) {
+            var op = isDrop ? Math.max(0, Math.min(1, u[4] * 1.8)) : Math.max(0, Math.min(1, u[4]));
+            var sc = Math.max(0.84, Math.min(1.18, u[3]));
+            el.style.opacity = op.toFixed(3);
+            el.style.transform =
+              "translate3d(" + u[0].toFixed(2) + "px," + u[1].toFixed(2) + "px,0) rotate(" +
+              u[2].toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
+          }, 255, 17.0);
         }
 
-        function paintDeck(action) {
-          deck.innerHTML = "";
-          if (item.deck <= 0) {
-            var z = document.createElement("span");
-            z.className = "c6-cnt-zero";
-            z.textContent = "0";
-            deck.appendChild(z);
-            return;
+        function syncDeckDepth() {
+          zeroEl.style.opacity = item.deck === 0 ? "0.55" : "0";
+          minus.disabled = item.deck <= 0;
+
+          while (stack.length > 3) {
+            var old = stack.shift();
+            old.spring.stop();
+            old.el.remove();
           }
-          var layers = Math.min(3, item.deck);
-          for (var i = layers - 1; i >= 0; i--) {
-            var c = document.createElement("span");
-            c.className = "c6-cnt-card" + (i === 1 ? " is-under-1" : i === 2 ? " is-under-2" : "");
-            var num = item.deck - i;
-            c.textContent = String(num);
-            var tilt = cardAngleFor(num);
-            var restTf = layerTransform(i, tilt);
-            c.style.transform = restTf;
-            deck.appendChild(c);
-            if (i === 0 && action === "add") {
-              c.animate([
-                { transform: "translate3d(0px,-42px,0) rotate(" + (tilt * 1.85).toFixed(1) + "deg) scale(1.08)", opacity: 0 },
-                { transform: "translate3d(0px,4px,0) rotate(" + tilt.toFixed(1) + "deg) scale(0.93)", opacity: 1, offset: 0.56 },
-                { transform: "translate3d(0px,-2px,0) rotate(" + tilt.toFixed(1) + "deg) scale(1.02)", opacity: 1, offset: 0.78 },
-                { transform: restTf, opacity: 1 }
-              ], { duration: Math.round(340 / effScale()), easing: "cubic-bezier(0.22, 1.15, 0.36, 1)" });
-            } else if (i > 0 && action === "add") {
-              /* 老六重物理：底牌受顶卡砸落产生明显下沉微震 */
-              c.animate([
-                { transform: restTf },
-                { transform: "translate3d(" + (i === 1 ? "4px,10px" : "-1.5px,15.5px") + ",0) rotate(" + tilt.toFixed(1) + "deg) scale(" + (i === 1 ? "0.96" : "0.94") + ")" },
-                { transform: restTf }
-              ], { duration: Math.round(260 / effScale()), delay: Math.round(90 / effScale()), easing: "ease-out" });
+
+          for (var i = 0; i < stack.length; i++) {
+            var depthFromTop = stack.length - 1 - i;
+            var entry = stack[i];
+            entry.el.style.zIndex = String(10 + i);
+            entry.el.classList.toggle("is-under-1", depthFromTop === 1);
+            entry.el.classList.toggle("is-under-2", depthFromTop >= 2);
+            if (depthFromTop > 0) {
+              entry.spring.setParams(250, 21);
+              entry.spring.set(layerPose(depthFromTop, entry.restRot));
             }
           }
         }
-        paintDeck();
+
+        /* 初始化已有牌堆（静止就位） */
+        if (item.deck > 0) {
+          var initLayers = Math.min(3, item.deck);
+          for (var k = initLayers - 1; k >= 0; k--) {
+            var val = item.deck - k;
+            var rot = cardAngleFor(val);
+            var el = document.createElement("span");
+            el.className = "c6-cnt-card";
+            el.textContent = String(val);
+            deck.appendChild(el);
+            var pose = layerPose(k, rot);
+            var sp = makeCardSpring(el, pose, false);
+            sp.set(pose, true);
+            stack.push({ val: val, el: el, spring: sp, restRot: rot });
+          }
+        }
+        syncDeckDepth();
 
         plus.addEventListener("click", function () {
           item.deck += 1;
           sfx.cardSlam();
-          paintDeck("add");
+          var el = document.createElement("span");
+          el.className = "c6-cnt-card";
+          el.textContent = String(item.deck);
+          deck.appendChild(el);
+
+          var restRot = cardAngleFor(item.deck);
+          var startRot = restRot * 1.85;
+          var sp = makeCardSpring(el, [0, -34, startRot, 1.06, 0], true);
+          sp.set([0, -34, startRot, 1.06, 0], true);
+          sp.set([0, 0, restRot, 1, 1]);
+          sp.impulse([0, 92, -restRot * 12, -0.32, 4.5]);
+
+          stack.push({ val: item.deck, el: el, spring: sp, restRot: restRot });
+          syncDeckDepth();
+
+          if (stack.length >= 2) {
+            stack[stack.length - 2].spring.impulse([12, 36, 0, -0.1, 0]);
+          }
           updateTotals();
         });
+
         minus.addEventListener("click", function () {
           if (item.deck <= 0) return;
           item.deck -= 1;
           sfx.mechClick(310);
-          paintDeck("sub");
+
+          var top = stack.pop();
+          if (top) {
+            top.el.style.zIndex = "30";
+            top.spring.setParams(235, 22);
+            top.spring.set([0, -44, top.restRot * 2.0, 1.04, 0]);
+            top.spring.impulse([0, -85, top.restRot * 14, 0.12, -1.6]);
+            setTimeout(function () {
+              top.spring.stop();
+              top.el.remove();
+            }, Math.round(380 / effScale()));
+          }
+
+          if (stack.length > 0) {
+            var nextTop = stack[stack.length - 1];
+            nextTop.spring.setParams(260, 17.5);
+            nextTop.spring.set([0, 0, nextTop.restRot, 1, 1]);
+            nextTop.spring.impulse([-11, -28, 0, 0.2, 0]);
+          }
+
+          if (item.deck >= 3 && stack.length < 3) {
+            var underVal = item.deck - 2;
+            var underRot = cardAngleFor(underVal);
+            var uEl = document.createElement("span");
+            uEl.className = "c6-cnt-card is-under-2";
+            uEl.textContent = String(underVal);
+            deck.insertBefore(uEl, stack[0] ? stack[0].el : null);
+            var uPose = layerPose(2, underRot);
+            var uSp = makeCardSpring(uEl, uPose, false);
+            uSp.set(uPose, true);
+            stack.unshift({ val: underVal, el: uEl, spring: uSp, restRot: underRot });
+          }
+
+          syncDeckDepth();
           updateTotals();
         });
 
