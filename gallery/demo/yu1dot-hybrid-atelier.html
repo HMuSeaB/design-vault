@@ -2067,20 +2067,22 @@
         if (oldCard) {
           oldCard.animate([
             { transform: "translateY(0) scale(1,1)", opacity: 1 },
-            { transform: "translateY(16px) scale(1.25,0.22)", opacity: 0.65 },
-            { transform: "translateY(18px) scale(1.1,0.1)", opacity: 0 }
-          ], { duration: Math.round(280 / effScale()), easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" })
+            { transform: "translateY(17px) scale(1.26,0.20)", opacity: 0.85, offset: 0.45 },
+            { transform: "translateY(18px) scale(1.22,0.16)", opacity: 0.7, offset: 0.72 },
+            { transform: "translateY(19px) scale(1.08,0.08)", opacity: 0 }
+          ], { duration: Math.round(440 / effScale()), easing: "cubic-bezier(0.28, 0, 0.22, 1)", fill: "forwards" })
             .onfinish = function () { oldCard.remove(); };
         }
         fresh.animate([
-          { transform: "translateY(-44px) scale(0.9)", opacity: 0 },
-          { transform: "translateY(4px) scale(1.08,0.88)", opacity: 1, offset: 0.55 },
-          { transform: "translateY(-3px) scale(0.96,1.04)", opacity: 1, offset: 0.78 },
+          { transform: "translateY(-54px) scale(0.9)", opacity: 0 },
+          { transform: "translateY(5px) scale(1.10,0.86)", opacity: 1, offset: 0.52 },
+          { transform: "translateY(-5px) scale(0.95,1.06)", opacity: 1, offset: 0.74 },
+          { transform: "translateY(1.5px) scale(1.02,0.98)", opacity: 1, offset: 0.88 },
           { transform: "translateY(0) scale(1,1)", opacity: 1 }
-        ], { duration: Math.round(380 / effScale()), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+        ], { duration: Math.round(560 / effScale()), delay: Math.round(65 / effScale()), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
       });
 
-      /* 真支点洗牌物理动效（112% 94% 支点旋转 + 92° z-index 交错） */
+      /* 真支点洗牌物理动效（112% 94% 支点大弧翻转，92° 交错 z-index 钻到新卡背后） */
       dPlusBtn.addEventListener("click", function () {
         if (state.density >= 2) return;
         state.density += 1;
@@ -2097,12 +2099,14 @@
         if (oldCard) {
           oldCard.style.zIndex = "2";
           oldCard.style.transformOrigin = "112% 94%";
+          var dur = Math.round(540 / effScale());
           var anim = oldCard.animate([
-            { transform: "rotate(0deg)", opacity: 1 },
-            { transform: "rotate(95deg)", opacity: 0.9, offset: 0.45 },
-            { transform: "rotate(185deg) scale(0.7)", opacity: 0 }
-          ], { duration: Math.round(360 / effScale()), easing: "cubic-bezier(0.28, 0.85, 0.32, 1)", fill: "forwards" });
-          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(160 / effScale()));
+            { transform: "rotate(0deg) scale(1)", opacity: 1 },
+            { transform: "rotate(98deg) scale(0.98)", opacity: 0.96, offset: 0.48 },
+            { transform: "rotate(12deg) scale(0.94)", opacity: 0.75, offset: 0.84 },
+            { transform: "rotate(0deg) scale(0.92)", opacity: 0 }
+          ], { duration: dur, easing: "cubic-bezier(0.32, 0.05, 0.24, 1)", fill: "forwards" });
+          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(dur * 0.46));
           anim.onfinish = function () { oldCard.remove(); };
         }
       });
@@ -2199,8 +2203,8 @@
         var geom = toList ? LIST_GEOM : GRID_GEOM;
         viewBars.forEach(function (bar, i) {
           var g = geom[i];
-          var dur = instant ? 0 : Math.round(300 / effScale());
-          var delay = instant ? 0 : Math.round(i * (state.feel === "calm" ? 18 : 34) / effScale());
+          var dur = instant ? 0 : Math.round(420 / effScale());
+          var delay = instant ? 0 : Math.round(i * (state.feel === "calm" ? 22 : 42) / effScale());
           bar.style.transition = instant ? "none" : (
             "transform " + dur + "ms cubic-bezier(0.22,1.25,0.36,1) " + delay + "ms, " +
             "width " + dur + "ms cubic-bezier(0.22,1.2,0.36,1) " + delay + "ms, " +
@@ -2241,8 +2245,8 @@
             { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0)" },
             { transform: "translate3d(0,0,0)" }
           ], {
-            duration: Math.round((state.feel === "calm" ? 240 : 380) / effScale()),
-            delay: Math.round(idx * 24 / effScale()),
+            duration: Math.round((state.feel === "calm" ? 300 : 480) / effScale()),
+            delay: Math.round(idx * 30 / effScale()),
             easing: state.feel === "calm" ? "cubic-bezier(0.2, 0.85, 0.3, 1)" : "cubic-bezier(0.22, 1.18, 0.36, 1)"
           });
         });
@@ -2307,7 +2311,7 @@
                 { transform: "translateY(8px) scaleY(0.75)", opacity: 0.6 },
                 { transform: "translateY(0) scaleY(1)", opacity: 1 }
               ], {
-                duration: Math.round(300 / effScale()),
+                duration: Math.round(420 / effScale()),
                 easing: state.feel === "calm" ? "ease-out" : "cubic-bezier(0.22, 1.32, 0.36, 1)"
               });
             }
@@ -2330,7 +2334,7 @@
           lastTab.animate([
             { transform: "translateY(14px) scaleY(0.4)", opacity: 0 },
             { transform: "translateY(0) scaleY(1)", opacity: 1 }
-          ], { duration: Math.round(340 / effScale()), easing: "cubic-bezier(0.22, 1.35, 0.36, 1)" });
+          ], { duration: Math.round(440 / effScale()), easing: "cubic-bezier(0.22, 1.35, 0.36, 1)" });
         }
       });
 
@@ -2615,7 +2619,7 @@
             { transform: "rotate(0deg) scale(1)" },
             { transform: "rotate(" + (willOpen ? 180 : -180) + "deg) scale(1.12)" },
             { transform: "rotate(" + (willOpen ? 360 : -360) + "deg) scale(1)" }
-          ], { duration: Math.round(320 / effScale()), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+          ], { duration: Math.round(440 / effScale()), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
           sfx.waterDrop(willOpen ? 560 : 380);
           if (willOpen) scheduleClose();
         });
@@ -2628,7 +2632,7 @@
             core.animate([
               { transform: "translateY(" + (delta > 0 ? 6 : -6) + "px) scale(0.88)" },
               { transform: "translateY(0) scale(1)" }
-            ], { duration: Math.round(210 / effScale()), easing: "cubic-bezier(0.22, 1.3, 0.36, 1)" });
+            ], { duration: Math.round(300 / effScale()), easing: "cubic-bezier(0.22, 1.3, 0.36, 1)" });
             sfx.waterDrop(delta > 0 ? 620 : 420);
             updateTotals();
             scheduleClose();
