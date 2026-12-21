@@ -35,6 +35,8 @@
       /* 密度控制变量 */
       --stage-gap: 16px;
       --card-pad: 20px;
+      /* 黄金基准节奏 0.65 对应 CSS 时长倍率 (1 / 0.65 ≈ 1.54) */
+      --pace: 1.54;
     }
 
     html[data-theme="dark"] {
@@ -301,7 +303,7 @@
       background: var(--ink);
       transform-origin: 50% 50%;
       transform: rotate(-45deg) translateY(112%);
-      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform calc(520ms * var(--pace)) cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
     html[data-theme="dark"] .n6-theme-sweep {
@@ -825,6 +827,16 @@
     .curator-card:hover {
       border-color: var(--mix-border);
     }
+    /* 拉开老六重物理 vs 新六流体 vs 水粉混合的视觉系别签名 */
+    .curator-card[data-cat="classic"] {
+      border-left: 4px solid var(--ink);
+    }
+    .curator-card[data-cat="new"] {
+      border-top: 3px solid var(--mix-accent);
+    }
+    .curator-card[data-cat="gouache"] {
+      border-left: 4px solid var(--mix-accent-2);
+    }
 
     .stage-grid.is-list .curator-card {
       flex-direction: row;
@@ -991,7 +1003,7 @@
       display: inline-block;
       width: 20px;
       flex: 0 0 auto;
-      transition: width 240ms cubic-bezier(0.22, 1.15, 0.36, 1);
+      transition: width calc(240ms * var(--pace)) cubic-bezier(0.22, 1.15, 0.36, 1);
     }
     .n6-hover-wrap.is-hovered .n6-hover-spacer { width: 0px; }
 
@@ -1014,11 +1026,11 @@
       white-space: nowrap;
       pointer-events: none;
       z-index: 8;
-      transition: transform 280ms cubic-bezier(0.22, 1.28, 0.36, 1),
-                  width 280ms cubic-bezier(0.22, 1.18, 0.36, 1),
-                  background-color 180ms ease,
-                  box-shadow 180ms ease,
-                  color 180ms ease;
+      transition: transform calc(280ms * var(--pace)) cubic-bezier(0.22, 1.28, 0.36, 1),
+                  width calc(280ms * var(--pace)) cubic-bezier(0.22, 1.18, 0.36, 1),
+                  background-color calc(180ms * var(--pace)) ease,
+                  box-shadow calc(180ms * var(--pace)) ease,
+                  color calc(180ms * var(--pace)) ease;
     }
     .n6-hover-wrap.is-hovered .n6-hover-flyer {
       transform: translate3d(-4px, -36px, 0);
@@ -1147,9 +1159,9 @@
       align-items: center;
       justify-content: center;
       transform: scale(0.4) rotate(-90deg);
-      transition: width 260ms cubic-bezier(0.22, 1.25, 0.36, 1),
-                  opacity 180ms ease,
-                  transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1);
+      transition: width calc(260ms * var(--pace)) cubic-bezier(0.22, 1.25, 0.36, 1),
+                  opacity calc(180ms * var(--pace)) ease,
+                  transform calc(280ms * var(--pace)) cubic-bezier(0.22, 1.25, 0.36, 1);
     }
     .n6-split.is-open .n6-split-side {
       width: 28px;
@@ -1668,8 +1680,17 @@
       ];
 
       /* ======================================================================
-         2. 轻量 1D 弹簧引擎（支持 Expressive/Calm 与倍速缩放）
+         2. 轻量 1D 弹簧引擎（对齐 classic-six / new-six 黄金基准节奏 0.65）
          ====================================================================== */
+      var BASE_PACE = 0.65; /* 用户实测黄金基准节奏 */
+      function effScale() {
+        return BASE_PACE * state.speed * (state.feel === "calm" ? 1.12 : 1.0);
+      }
+      function syncPaceCss() {
+        document.documentElement.style.setProperty("--pace", (1 / effScale()).toFixed(3));
+      }
+      syncPaceCss();
+
       function springParams(baseK, baseC) {
         if (state.feel === "calm") {
           return { k: baseK * 0.92, c: Math.max(baseC * 1.48, 2 * Math.sqrt(baseK * 0.92) * 0.9) };
@@ -1681,7 +1702,7 @@
         var x = initVal, v = 0, target = initVal, raf = 0, lastT = 0;
         function step(now) {
           if (!lastT) lastT = now;
-          var dt = Math.min(0.032, (now - lastT) / 1000) * state.speed;
+          var dt = Math.min(0.032, (now - lastT) / 1000) * effScale();
           lastT = now;
           var p = springParams(baseK || 340, baseC || 22);
           var a = -p.k * (x - target) - p.c * v;
@@ -1861,6 +1882,7 @@
         var btn = e.target.closest("button[data-speed]");
         if (!btn) return;
         state.speed = parseFloat(btn.dataset.speed) || 1;
+        syncPaceCss();
         this.querySelectorAll("button").forEach(function (b) {
           b.classList.toggle("is-on", b === btn);
         });
@@ -1896,14 +1918,15 @@
       }
       renderFeelKnob();
 
-      feelSwitch.addEventListener("click", function () {
+        feelSwitch.addEventListener("click", function () {
         var toExp = state.feel !== "expressive";
         state.feel = toExp ? "expressive" : "calm";
         document.documentElement.dataset.feel = state.feel;
+        syncPaceCss();
         feelSwitch.classList.toggle("is-on", toExp);
         feelSwitch.setAttribute("aria-checked", toExp ? "true" : "false");
         feelTitle.textContent = toExp ? "高能过渡 · Expressive" : "克制微动 · Calm";
-        var lag = Math.round(62 / state.speed);
+        var lag = Math.round(62 / effScale());
         if (toExp) {
           feelRight.set(64);
           setTimeout(function () { feelLeft.set(36); }, lag);
@@ -1967,7 +1990,7 @@
             { transform: "translateY(0) scale(1,1)", opacity: 1 },
             { transform: "translateY(16px) scale(1.25,0.22)", opacity: 0.65 },
             { transform: "translateY(18px) scale(1.1,0.1)", opacity: 0 }
-          ], { duration: Math.round(280 / state.speed), easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" })
+          ], { duration: Math.round(280 / effScale()), easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" })
             .onfinish = function () { oldCard.remove(); };
         }
         fresh.animate([
@@ -1975,7 +1998,7 @@
           { transform: "translateY(4px) scale(1.08,0.88)", opacity: 1, offset: 0.55 },
           { transform: "translateY(-3px) scale(0.96,1.04)", opacity: 1, offset: 0.78 },
           { transform: "translateY(0) scale(1,1)", opacity: 1 }
-        ], { duration: Math.round(380 / state.speed), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+        ], { duration: Math.round(380 / effScale()), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
       });
 
       /* 真支点洗牌物理动效（112% 94% 支点旋转 + 92° z-index 交错） */
@@ -1999,8 +2022,8 @@
             { transform: "rotate(0deg)", opacity: 1 },
             { transform: "rotate(95deg)", opacity: 0.9, offset: 0.45 },
             { transform: "rotate(185deg) scale(0.7)", opacity: 0 }
-          ], { duration: Math.round(360 / state.speed), easing: "cubic-bezier(0.28, 0.85, 0.32, 1)", fill: "forwards" });
-          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(160 / state.speed));
+          ], { duration: Math.round(360 / effScale()), easing: "cubic-bezier(0.28, 0.85, 0.32, 1)", fill: "forwards" });
+          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(160 / effScale()));
           anim.onfinish = function () { oldCard.remove(); };
         }
       });
@@ -2097,8 +2120,8 @@
         var geom = toList ? LIST_GEOM : GRID_GEOM;
         viewBars.forEach(function (bar, i) {
           var g = geom[i];
-          var dur = instant ? 0 : Math.round(300 / state.speed);
-          var delay = instant ? 0 : Math.round(i * (state.feel === "calm" ? 18 : 34) / state.speed);
+          var dur = instant ? 0 : Math.round(300 / effScale());
+          var delay = instant ? 0 : Math.round(i * (state.feel === "calm" ? 18 : 34) / effScale());
           bar.style.transition = instant ? "none" : (
             "transform " + dur + "ms cubic-bezier(0.22,1.25,0.36,1) " + delay + "ms, " +
             "width " + dur + "ms cubic-bezier(0.22,1.2,0.36,1) " + delay + "ms, " +
@@ -2139,8 +2162,8 @@
             { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0)" },
             { transform: "translate3d(0,0,0)" }
           ], {
-            duration: Math.round((state.feel === "calm" ? 240 : 380) / state.speed),
-            delay: Math.round(idx * 24 / state.speed),
+            duration: Math.round((state.feel === "calm" ? 240 : 380) / effScale()),
+            delay: Math.round(idx * 24 / effScale()),
             easing: state.feel === "calm" ? "cubic-bezier(0.2, 0.85, 0.3, 1)" : "cubic-bezier(0.22, 1.18, 0.36, 1)"
           });
         });
@@ -2205,7 +2228,7 @@
                 { transform: "translateY(8px) scaleY(0.75)", opacity: 0.6 },
                 { transform: "translateY(0) scaleY(1)", opacity: 1 }
               ], {
-                duration: Math.round(300 / state.speed),
+                duration: Math.round(300 / effScale()),
                 easing: state.feel === "calm" ? "ease-out" : "cubic-bezier(0.22, 1.32, 0.36, 1)"
               });
             }
@@ -2228,7 +2251,7 @@
           lastTab.animate([
             { transform: "translateY(14px) scaleY(0.4)", opacity: 0 },
             { transform: "translateY(0) scaleY(1)", opacity: 1 }
-          ], { duration: Math.round(340 / state.speed), easing: "cubic-bezier(0.22, 1.35, 0.36, 1)" });
+          ], { duration: Math.round(340 / effScale()), easing: "cubic-bezier(0.22, 1.35, 0.36, 1)" });
         }
       });
 
@@ -2276,29 +2299,29 @@
 
           if (item.followed) {
             sfx.liquidSweep(true);
-            /* 三拍节奏：1. 左圆蓄力放大 -> 2. 95ms 停顿 -> 3. 向右横扫铺满 */
-            var chargeMs = Math.round(130 / state.speed);
-            var pauseMs = Math.round((state.feel === "calm" ? 20 : 95) / state.speed);
-            var sweepMs = Math.round(280 / state.speed);
+            /* 三拍节奏：1. 左圆蓄力放大 -> 2. 95ms 停顿蓄势 -> 3. 向右横扫铺满 */
+            var chargeMs = Math.round(145 / effScale());
+            var pauseMs = Math.round((state.feel === "calm" ? 20 : 105) / effScale());
+            var sweepMs = Math.round(310 / effScale());
 
             lightDot.animate([
               { transform: "scale(1)" },
-              { transform: state.feel === "calm" ? "scale(1.12)" : "scale(1.36)" }
-            ], { duration: chargeMs, easing: "cubic-bezier(0.22, 1.3, 0.36, 1)", fill: "forwards" });
+              { transform: state.feel === "calm" ? "scale(1.12)" : "scale(1.42)" }
+            ], { duration: chargeMs, easing: "cubic-bezier(0.22, 1.32, 0.36, 1)", fill: "forwards" });
 
             setTimeout(function () {
               darkLayer.animate([
                 { clipPath: "inset(0 100% 0 0 round 999px)" },
                 { clipPath: "inset(0 0% 0 0 round 999px)" }
               ], { duration: sweepMs, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
-              lightDot.animate([{ transform: "scale(1)" }], { duration: 120, fill: "forwards" });
+              lightDot.animate([{ transform: "scale(1)" }], { duration: Math.round(120 / effScale()), fill: "forwards" });
             }, chargeMs + pauseMs);
           } else {
             sfx.liquidSweep(false);
             darkLayer.animate([
               { clipPath: "inset(0 0% 0 0 round 999px)" },
               { clipPath: "inset(0 100% 0 0 round 999px)" }
-            ], { duration: Math.round(240 / state.speed), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+            ], { duration: Math.round(250 / effScale()), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
           }
         });
         return btn;
@@ -2377,10 +2400,18 @@
             deck.appendChild(c);
             if (i === 0 && action === "add") {
               c.animate([
-                { transform: "translate3d(0px,-30px,0) rotate(" + (tilt * 1.85).toFixed(1) + "deg) scale(1.06)", opacity: 0 },
-                { transform: "translate3d(0px,3px,0) rotate(" + tilt.toFixed(1) + "deg) scale(0.95)", opacity: 1, offset: 0.62 },
+                { transform: "translate3d(0px,-42px,0) rotate(" + (tilt * 1.85).toFixed(1) + "deg) scale(1.08)", opacity: 0 },
+                { transform: "translate3d(0px,4px,0) rotate(" + tilt.toFixed(1) + "deg) scale(0.93)", opacity: 1, offset: 0.56 },
+                { transform: "translate3d(0px,-2px,0) rotate(" + tilt.toFixed(1) + "deg) scale(1.02)", opacity: 1, offset: 0.78 },
                 { transform: restTf, opacity: 1 }
-              ], { duration: Math.round(310 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+              ], { duration: Math.round(340 / effScale()), easing: "cubic-bezier(0.22, 1.15, 0.36, 1)" });
+            } else if (i > 0 && action === "add") {
+              /* 老六重物理：底牌受顶卡砸落产生明显下沉微震 */
+              c.animate([
+                { transform: restTf },
+                { transform: "translate3d(" + (i === 1 ? "4px,10px" : "-1.5px,15.5px") + ",0) rotate(" + tilt.toFixed(1) + "deg) scale(" + (i === 1 ? "0.96" : "0.94") + ")" },
+                { transform: restTf }
+              ], { duration: Math.round(260 / effScale()), delay: Math.round(90 / effScale()), easing: "ease-out" });
             }
           }
         }
@@ -2424,7 +2455,7 @@
           clearTimeout(timer);
           timer = setTimeout(function () {
             wrap.classList.remove("is-open");
-          }, Math.round(2400 / state.speed));
+          }, Math.round(2400 / effScale()));
         }
 
         core.addEventListener("click", function () {
@@ -2434,7 +2465,7 @@
             { transform: "rotate(0deg) scale(1)" },
             { transform: "rotate(" + (willOpen ? 180 : -180) + "deg) scale(1.12)" },
             { transform: "rotate(" + (willOpen ? 360 : -360) + "deg) scale(1)" }
-          ], { duration: Math.round(320 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+          ], { duration: Math.round(320 / effScale()), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
           sfx.waterDrop(willOpen ? 560 : 380);
           if (willOpen) scheduleClose();
         });
@@ -2447,7 +2478,7 @@
             core.animate([
               { transform: "translateY(" + (delta > 0 ? 6 : -6) + "px) scale(0.88)" },
               { transform: "translateY(0) scale(1)" }
-            ], { duration: Math.round(210 / state.speed), easing: "cubic-bezier(0.22, 1.3, 0.36, 1)" });
+            ], { duration: Math.round(210 / effScale()), easing: "cubic-bezier(0.22, 1.3, 0.36, 1)" });
             sfx.waterDrop(delta > 0 ? 620 : 420);
             updateTotals();
             scheduleClose();
@@ -2473,6 +2504,7 @@
           var card = document.createElement("article");
           card.className = "curator-card";
           card.dataset.id = item.id;
+          card.dataset.cat = item.cat;
 
           var body = document.createElement("div");
           body.className = "card-body";
@@ -2594,11 +2626,11 @@
           slot.spW.set(active ? 54 : 42);
           setTimeout(function () {
             slot.spH.set(active ? 52 : 34);
-          }, Math.round(14 / state.speed));
+          }, Math.round(14 / effScale()));
           slot.spRoll.set(active ? 1 : 0);
           setTimeout(function () {
             slot.spFill.set(active ? 1 : 0);
-          }, Math.round(25 / state.speed));
+          }, Math.round(25 / effScale()));
         });
 
         prevBtn.disabled = state.page <= 0;
