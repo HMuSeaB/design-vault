@@ -661,6 +661,21 @@
       color: var(--fg-muted);
     }
 
+
+    /* #10 改良版 · Drain Capsule 对照（原版机关保留，体积守恒+黑白灰） */
+    .drain2 { position:relative; width:68px; height:34px; padding:0; border:0; background:transparent; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+    .drain2:focus-visible { outline:2px solid var(--fg); outline-offset:3px; border-radius:999px; }
+    .drain2-track { position:absolute; left:0; right:0; top:50%; height:34px; margin-top:-17px; border-radius:999px; background:#dcdce0; transform-origin:50% 50%; transition:transform .42s cubic-bezier(.22,1.35,.36,1), background-color .3s ease; }
+    html[data-theme="dark"] .drain2-track { background:#34343b; }
+    .drain2[aria-checked="true"] .drain2-track { transform:scaleY(.54); background:#262629; }
+    html[data-theme="dark"] .drain2[aria-checked="true"] .drain2-track { background:#f0f0f4; }
+    .drain2-knob { position:absolute; left:4px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:999px; background:#262629; transform-origin:50% 50%; transition:transform .46s cubic-bezier(.22,1.45,.36,1), background-color .3s ease; }
+    html[data-theme="dark"] .drain2-knob { background:#f0f0f4; }
+    .drain2[aria-checked="true"] .drain2-knob { transform:translateX(30px) scaleX(1.38) scaleY(.68); background:#fff; }
+    html[data-theme="dark"] .drain2[aria-checked="true"] .drain2-knob { background:#141416; }
+    .drain2:active .drain2-knob { scale:.94; }
+    @media (prefers-reduced-motion: reduce) { .drain2-track,.drain2-knob{transition:none} }
+
     /* #10 老六：左·毛毛虫拉伸开关（控制 Expressive / Calm） */
     .c6-toggle-pill {
       position: relative;
@@ -1595,6 +1610,18 @@
           followed: false,
           deck: 2,
           split: 9
+        },
+        {
+          id: "c-drain2",
+          cat: "classic",
+          badge: "模板 1 · #10 改良版",
+          title: "排水胶囊开关 · 改良对照",
+          desc: "保留原版排水机关：开启轨道只压到一半，旋钮同步压扁拉长体积守恒，黑白灰纯色块。原版标本在 classic-six-original 页对照。",
+          href: "./yu1dot-classic-six-original.html",
+          urlLabel: "yu1dot-classic-six-original.html",
+          followed: false,
+          deck: 0,
+          split: 0
         },
         {
           id: "c-shuffle",
@@ -2640,6 +2667,24 @@
         return wrap;
       }
 
+
+      function buildDrainImproved() {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "drain2";
+        btn.setAttribute("role", "switch");
+        btn.setAttribute("aria-checked", "false");
+        btn.setAttribute("aria-label", "#10 排水胶囊开关改良版");
+        btn.title = "#10 改良版 · 排水体积守恒开关";
+        btn.innerHTML = '<span class="drain2-track"></span><span class="drain2-knob"></span>';
+        btn.addEventListener("click", function () {
+          var on = btn.getAttribute("aria-checked") !== "true";
+          btn.setAttribute("aria-checked", String(on));
+          if (typeof sfx !== "undefined" && sfx.mechClick) sfx.mechClick(on ? 520 : 380);
+        });
+        return btn;
+      }
+
       function buildSplitCounter(item) {
         var wrap = document.createElement("div");
         wrap.className = "n6-split";
@@ -2726,7 +2771,15 @@
           var right = document.createElement("div");
           right.className = "card-ctrl-right";
 
-          if (item.cat === "classic") {
+          if (item.id === "c-drain2") {
+            left.appendChild(buildDrainImproved());
+            var origLink = document.createElement("a");
+            origLink.className = "c6-mech-link";
+            origLink.href = item.href;
+            origLink.textContent = "原版对照 ↗";
+            origLink.addEventListener("pointerdown", function () { sfx.mechClick(480); });
+            right.appendChild(origLink);
+          } else if (item.cat === "classic") {
             /* 老六专属：机械直达按键 + 三层叠卡砸落计数器 */
             var mechLink = document.createElement("a");
             mechLink.className = "c6-mech-link";
