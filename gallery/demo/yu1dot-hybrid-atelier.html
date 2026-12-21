@@ -1062,36 +1062,44 @@
 
     .c6-cnt-deck {
       position: relative;
-      width: 42px;
-      height: 40px;
+      width: 38px;
+      height: 44px;
+      margin: 0 4px 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
     .c6-cnt-zero {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 15px;
+      font-weight: 750;
       color: var(--fg-muted);
+      opacity: 0.55;
       font-variant-numeric: tabular-nums;
     }
     .c6-cnt-card {
       position: absolute;
-      inset: 2px;
-      border-radius: 10px;
+      inset: 0;
+      border-radius: 8px;
       background: var(--mix-accent);
       color: var(--mix-accent-ink);
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
-      will-change: transform, opacity;
+      will-change: transform, opacity, background-color;
       pointer-events: none;
+      transition: background-color 180ms ease;
     }
-    .c6-cnt-card.is-under-1 { opacity: 0.55; filter: brightness(0.86); }
-    .c6-cnt-card.is-under-2 { opacity: 0.3; filter: brightness(0.72); }
+    .c6-cnt-card.is-under-1 {
+      background: color-mix(in srgb, var(--mix-accent) 52%, var(--card));
+      color: transparent;
+    }
+    .c6-cnt-card.is-under-2 {
+      background: color-mix(in srgb, var(--mix-accent) 26%, var(--card));
+      color: transparent;
+    }
 
     /* ========================================================================
        #03 新六：旋转裂开计数器
@@ -2338,6 +2346,16 @@
         plus.textContent = "+";
         plus.setAttribute("aria-label", "增加叠卡");
 
+        var ANGLE_PATTERN = [4.5, -5.8, 4.8, -5.2, 5.2, -4.6];
+        function cardAngleFor(val) {
+          return ANGLE_PATTERN[(val - 1) % ANGLE_PATTERN.length];
+        }
+        function layerTransform(depth, rot) {
+          if (depth === 0) return "translate3d(0px,0px,0) rotate(" + rot.toFixed(1) + "deg) scale(1)";
+          if (depth === 1) return "translate3d(4px,7px,0) rotate(" + rot.toFixed(1) + "deg) scale(0.98)";
+          return "translate3d(-1.5px,12.5px,0) rotate(" + rot.toFixed(1) + "deg) scale(0.96)";
+        }
+
         function paintDeck(action) {
           deck.innerHTML = "";
           if (item.deck <= 0) {
@@ -2353,15 +2371,16 @@
             c.className = "c6-cnt-card" + (i === 1 ? " is-under-1" : i === 2 ? " is-under-2" : "");
             var num = item.deck - i;
             c.textContent = String(num);
-            var tilt = (num % 2 === 0 ? 1 : -1) * (4.6 + (num % 3) * 0.5);
-            c.style.transform = "translateY(" + (i * 2) + "px) rotate(" + tilt.toFixed(1) + "deg)";
+            var tilt = cardAngleFor(num);
+            var restTf = layerTransform(i, tilt);
+            c.style.transform = restTf;
             deck.appendChild(c);
             if (i === 0 && action === "add") {
               c.animate([
-                { transform: "translateY(-28px) scale(1.22) rotate(" + (tilt * 1.8).toFixed(1) + "deg)", opacity: 0 },
-                { transform: "translateY(2px) scale(0.94) rotate(" + tilt.toFixed(1) + "deg)", opacity: 1, offset: 0.65 },
-                { transform: "translateY(0) scale(1) rotate(" + tilt.toFixed(1) + "deg)", opacity: 1 }
-              ], { duration: Math.round(300 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+                { transform: "translate3d(0px,-30px,0) rotate(" + (tilt * 1.85).toFixed(1) + "deg) scale(1.06)", opacity: 0 },
+                { transform: "translate3d(0px,3px,0) rotate(" + tilt.toFixed(1) + "deg) scale(0.95)", opacity: 1, offset: 0.62 },
+                { transform: restTf, opacity: 1 }
+              ], { duration: Math.round(310 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
             }
           }
         }
