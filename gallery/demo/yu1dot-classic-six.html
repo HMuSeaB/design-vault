@@ -1,0 +1,2238 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-feel="expressive">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yu1dot 老六个 · 模板 1（2026-12-14 重物理六控件双风格工作台）</title>
+  <style>
+    :root {
+      --bg: #efefef;
+      --card: #f7f7f7;
+      --card-border: rgba(0, 0, 0, 0.05);
+      --fg: #222225;
+      --fg-muted: #76767c;
+      --bar: #28282b;
+      --dome-idle: #e2e2e5;
+      --dome-idle-hover: #d8d8dc;
+      --dome-idle-fg: #75757b;
+      --dome-active: #262629;
+      --dome-active-fg: #ffffff;
+      --pill-bg: #ffffff;
+      --pill-border: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111113;
+      --card: #1a1a1d;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --fg: #f2f2f5;
+      --fg-muted: #8e8e96;
+      --bar: #e8e8ec;
+      --dome-idle: #2a2a2f;
+      --dome-idle-hover: #34343b;
+      --dome-idle-fg: #9a9aa3;
+      --dome-active: #f0f0f4;
+      --dome-active-fg: #141416;
+      --pill-bg: #232327;
+      --pill-border: rgba(255, 255, 255, 0.1);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 64px;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand h1 {
+      margin: 0 0 3px;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .brand code {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button,
+    .tool-btn {
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .seg button.is-on {
+      background: var(--dome-active);
+      color: var(--dome-active-fg);
+    }
+
+    .tool-btn {
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: var(--fg);
+    }
+
+    .tool-btn:hover {
+      border-color: var(--fg-muted);
+    }
+
+    .tool-btn.is-muted {
+      color: var(--fg-muted);
+      opacity: 0.78;
+    }
+
+    .back-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .grid {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      box-shadow: var(--shadow-card);
+      min-height: 244px;
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .card-corner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--fg-muted);
+      min-height: 22px;
+    }
+
+    .card-badge {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+
+    .mini-seg {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mini-seg button {
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-seg button.is-on {
+      background: var(--dome-active);
+      color: var(--dome-active-fg);
+    }
+
+    .stage {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 152px;
+    }
+
+    .jp-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--fg-muted);
+      user-select: none;
+      text-align: center;
+    }
+
+    /* ========================================================================
+       1. 分页器 (08 · Bubble Peek Pagination — 60fps 像素量测版)
+       - 未选中 52×42px，选中 62×62px（胀宽 1.192x、总宽守恒挤让邻居）
+       - 解耦高/宽双弹簧（14ms 微错相），拱内黑色圆顶晚 25ms 漫过 29px 硬边滚筒
+       ======================================================================== */
+    .c6-pager {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .c6-pager-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0px;
+      padding: 20px 14px 0;
+      height: 88px;
+      overflow: hidden;
+      margin-bottom: -1px;
+    }
+
+    .c6-pager-rail {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bar);
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .c6-pager-slot {
+      position: relative;
+      width: 52px;
+      height: 68px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .c6-pager-slot:focus-visible .c6-dome {
+      box-shadow: inset 0 0 0 2px var(--bar);
+    }
+
+    .c6-dome {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -16px;
+      height: 78px;
+      border-radius: 999px 999px 0 0;
+      background: var(--dome-idle);
+      overflow: hidden;
+      will-change: transform;
+      transition: background-color 140ms ease;
+      pointer-events: none;
+    }
+
+    .c6-pager-slot:hover .c6-dome {
+      background: var(--dome-idle-hover);
+    }
+
+    .c6-dome-ink {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 78px;
+      border-radius: 999px 999px 0 0;
+      background: var(--dome-active);
+      will-change: transform;
+      transform: translate3d(0, 78px, 0);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .c6-num-mask {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 17px;
+      height: 22px;
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .c6-num-reel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      will-change: transform;
+    }
+
+    .c6-num-item {
+      height: 22px;
+      line-height: 22px;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    .c6-num-idle { color: var(--dome-idle-fg); }
+    .c6-num-active { color: var(--dome-active-fg); }
+
+    /* ========================================================================
+       2. 返回 / 前进 (09 · Coupled Step Navigation)
+       - 双键 88×54px，触发侧拉宽至 103px (+17%)、邻键挤窄至 73px (-17%)
+       - SVG 箭杆 x1/x2 无损拉长 2.0x，松手过冲缩至 -27% 超短小箭后柔和归位
+       ======================================================================== */
+    .c6-stepnav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .c6-step-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 88px;
+      height: 54px;
+      padding: 0;
+      border: 0;
+      background: var(--dome-idle);
+      color: var(--bar);
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      flex: 0 0 auto;
+      will-change: width;
+      transition: background-color 140ms ease;
+    }
+
+    .c6-step-btn[data-dir="-1"] { border-radius: 14px 4px 4px 14px; }
+    .c6-step-btn[data-dir="1"]  { border-radius: 4px 14px 14px 4px; }
+
+    .c6-step-btn:hover,
+    .c6-step-btn.is-engaged {
+      background: var(--dome-idle-hover);
+    }
+
+    .c6-step-btn:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--bar);
+    }
+
+    .c6-step-svg {
+      width: 80px;
+      height: 28px;
+      display: block;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .c6-step-svg line,
+    .c6-step-svg path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================================
+       3. 液体开关双件套 (10 · Toggle Switch Pair)
+       - 左：饱满胶囊 82×46px，前后双边缘错相 62ms 形成 1.9x 毛毛虫拉伸 + 墨水灌满
+       - 右：84×14px 极细轨 + 48px 大白球磁滑过冲 + 细轨实时跟球染色
+       ======================================================================== */
+    .c6-toggle-pair {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .c6-toggle-pill {
+      position: relative;
+      width: 82px;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #c8c8cc;
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    html[data-theme="dark"] .c6-toggle-pill { background: #36363c; }
+
+    .c6-toggle-pill:focus-visible,
+    .c6-toggle-slim:focus-visible {
+      box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--bar);
+    }
+
+    .c6-toggle-pill-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-radius: 999px;
+      background: var(--dome-active);
+      will-change: width;
+      pointer-events: none;
+    }
+
+    .c6-toggle-pill-knob {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      will-change: left, width;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    html[data-theme="dark"] .c6-toggle-pill-knob {
+      background: #141416;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .c6-toggle-slim {
+      position: relative;
+      width: 84px;
+      height: 48px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      border-radius: 999px;
+    }
+
+    .c6-toggle-slim-rail {
+      position: relative;
+      width: 84px;
+      height: 14px;
+      border-radius: 999px;
+      background: #c8c8cc;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .c6-toggle-slim-rail { background: #36363c; }
+
+    .c6-toggle-slim-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-radius: 999px;
+      background: var(--dome-active);
+      will-change: width;
+      pointer-events: none;
+    }
+
+    .c6-toggle-slim-knob {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      will-change: transform;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    html[data-theme="dark"] .c6-toggle-slim-knob {
+      background: #f2f2f6;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ========================================================================
+       4. 加 / 减双按钮 (11 · Plus-Minus Pair)
+       - 左：真 width/height 压扁成橡胶垫横条 (88×10px) + 高空坠落三拍砸平
+       - 右：绕右下外缘真支点 (112% 94%) 纯单变量旋转 + 92deg 物理角度自动切层
+       ======================================================================== */
+    .c6-pm-pair {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 20px 32px 6px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .c6-pm-btn {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      overflow: visible;
+    }
+
+    .c6-pm-btn:focus-visible {
+      outline: 2px solid var(--bar);
+      outline-offset: 6px;
+      border-radius: 20px;
+    }
+
+    .c6-pm-card {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 66px;
+      height: 66px;
+      margin-left: -33px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      will-change: transform, width, height, opacity;
+    }
+
+    .c6-pm-card.is-plus {
+      background: #262629;
+      color: #ffffff;
+    }
+
+    .c6-pm-card.is-minus {
+      background: #ffffff;
+      color: #262629;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    html[data-theme="dark"] .c6-pm-card.is-plus {
+      background: #f0f0f4;
+      color: #141416;
+    }
+
+    html[data-theme="dark"] .c6-pm-card.is-minus {
+      background: #26262c;
+      color: #f0f0f4;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+    }
+
+    .c6-pm-glyph {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .c6-pm-glyph line {
+      stroke: currentColor;
+      stroke-width: 3.6;
+      stroke-linecap: round;
+    }
+
+    /* ========================================================================
+       5. 搜索框形变 (12 · Morphing Search)
+       - 真尺寸宽弹簧 (54px 圆环 <-> 228px 胶囊)，6px 边框全程等粗零变形
+       - 右下角 45deg 6px 等粗握柄伸出/缩回，收起过冲成 ~42×54px 竖长椭圆回正
+       ======================================================================== */
+    .c6-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 76px;
+      user-select: none;
+    }
+
+    .c6-search-shell {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      cursor: pointer;
+    }
+
+    .c6-search-ring {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      border: 6px solid var(--bar);
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .c6-search-input {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 0 18px;
+      min-width: 160px;
+      pointer-events: none;
+    }
+
+    .c6-search-shell.is-open .c6-search-input {
+      pointer-events: auto;
+    }
+
+    .c6-search-input::placeholder {
+      color: var(--fg-muted);
+      opacity: 0.78;
+    }
+
+    .c6-search-handle {
+      position: absolute;
+      left: calc(100% - 10px);
+      top: calc(100% - 10px);
+      margin-top: -3px;
+      width: 19px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bar);
+      transform-origin: 0% 50%;
+      transform: rotate(45deg) scaleX(1);
+      pointer-events: none;
+      will-change: transform;
+      z-index: 1;
+    }
+
+    /* ========================================================================
+       6. 叠卡砸落计数器 (13 · Stacked Slam Counter)
+       - 0 态浅灰 0；+1 新炭黑卡从高空带交替倾角重重砸落入堆，3 层灰阶立体牌堆
+       - -1 顶层黑卡向上抽飞淡出，次层灰卡瞬间转黑轻弹接棒
+       ======================================================================== */
+    .c6-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 18px 12px 22px;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .c6-cnt-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--bar);
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .c6-cnt-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+
+    .c6-cnt-btn:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--bar);
+    }
+
+    .c6-cnt-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.07);
+      opacity: 0;
+      transform: scale(0.7);
+      pointer-events: none;
+    }
+
+    html[data-theme="dark"] .c6-cnt-halo {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .c6-cnt-icon {
+      width: 22px;
+      height: 22px;
+      display: block;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .c6-cnt-icon line {
+      stroke: currentColor;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+    }
+
+    .c6-cnt-deck {
+      position: relative;
+      width: 58px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .c6-cnt-zero {
+      font-size: 30px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-muted);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: opacity 140ms ease;
+    }
+
+    .c6-cnt-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background: var(--dome-active);
+      color: var(--dome-active-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+      will-change: transform, opacity, background-color;
+      transition: background-color 180ms ease;
+    }
+
+    .c6-cnt-card.is-under-1 {
+      background: #96969b;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .c6-cnt-card.is-under-2 {
+      background: #cacacf;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    html[data-theme="dark"] .c6-cnt-card.is-under-1 {
+      background: #6c6c74;
+      color: rgba(20, 20, 22, 0.75);
+    }
+
+    html[data-theme="dark"] .c6-cnt-card.is-under-2 {
+      background: #44444b;
+      color: rgba(20, 20, 22, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>yu1dot 老六个 · 模板 1（重物理六控件双风格工作台）</h1>
+      <p>对照 <code>2026-12-14</code> 60fps 像素曲线精磨 · <a href="./yu1dot-new-six.html" style="color:inherit;">新六个（模板 3）</a> · <a href="./yu1dot-hybrid-atelier.html" style="color:inherit;">混搭策展台 ↗</a></p>
+    </div>
+    <div class="toolbar">
+      <a class="tool-btn back-link" href="../index.html">← 画廊</a>
+      <div class="seg" role="group" aria-label="动效主题">
+        <button type="button" class="is-on" data-feel="expressive">原作高能过渡</button>
+        <button type="button" data-feel="calm">克制微动</button>
+      </div>
+      <div class="seg" role="group" aria-label="播放倍率">
+        <button type="button" data-speed="1.1">1.1x</button>
+        <button type="button" class="is-on" data-speed="1">1.0x</button>
+        <button type="button" data-speed="0.5">0.5x</button>
+        <button type="button" data-speed="0.25">0.25x</button>
+      </div>
+      <button type="button" class="tool-btn" id="sfxToggle" aria-pressed="true">SFX: 开</button>
+      <button type="button" class="tool-btn" id="themeToggle">暗色模式</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- 1. 气泡探头拱门灌色分页器 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="pagerStatus">01 · 第 1 / 4 页</span>
+        <div class="mini-seg" role="group" aria-label="页数切换">
+          <button type="button" class="is-on" data-pages="4">4 页</button>
+          <button type="button" data-pages="5">5 页</button>
+        </div>
+      </div>
+      <div class="stage">
+        <nav class="c6-pager" id="c6Pager" data-total="4" data-page="1" aria-label="分页示例"></nav>
+      </div>
+      <span class="jp-label">ページネーション · 宽高错相拱门 + 圆弧灌色</span>
+    </article>
+
+    <!-- 2. 双向推挤 2x 拉弓返回/前进 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="stepStatus">02 · 步数 0</span>
+        <span>← / → 键可触发</span>
+      </div>
+      <div class="stage">
+        <div class="c6-stepnav" id="c6StepNav" role="group" aria-label="返回与前进">
+          <button type="button" class="c6-step-btn" data-dir="-1" aria-label="返回">
+            <svg class="c6-step-svg" viewBox="0 0 80 28" aria-hidden="true">
+              <line class="c6-arrow-shaft" x1="28" y1="14" x2="52" y2="14" />
+              <path class="c6-arrow-head" d="M 35.5 6.5 L 28 14 L 35.5 21.5" />
+            </svg>
+          </button>
+          <button type="button" class="c6-step-btn" data-dir="1" aria-label="前进">
+            <svg class="c6-step-svg" viewBox="0 0 80 28" aria-hidden="true">
+              <line class="c6-arrow-shaft" x1="28" y1="14" x2="52" y2="14" />
+              <path class="c6-arrow-head" d="M 44.5 6.5 L 52 14 L 44.5 21.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <span class="jp-label">戻る・進む · 2× 无损拉弓箭杆 + 超短箭回弹</span>
+    </article>
+
+    <!-- 3. 液体开关双件套 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="toggleStatus">03 · 左:关 · 右:关</span>
+        <span>毛毛虫 / 细轨磁球</span>
+      </div>
+      <div class="stage">
+        <div class="c6-toggle-pair" id="c6TogglePair">
+          <button type="button" class="c6-toggle-pill" id="c6ToggleLeft" role="switch" aria-checked="false" aria-label="胶囊液体开关">
+            <span class="c6-toggle-pill-fill" aria-hidden="true"></span>
+            <span class="c6-toggle-pill-knob" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="c6-toggle-slim" id="c6ToggleRight" role="switch" aria-checked="false" aria-label="细轨大球开关">
+            <span class="c6-toggle-slim-rail" aria-hidden="true">
+              <span class="c6-toggle-slim-fill"></span>
+            </span>
+            <span class="c6-toggle-slim-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      <span class="jp-label">トグルスイッチ · 1.9× 液体错相拉伸 + 磁滑过冲</span>
+    </article>
+
+    <!-- 4. 天降砸落 + 真支点洗牌加减双按钮 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="pmStatus">04 · 左:+ · 右:+</span>
+        <span>橡胶底座 / 92°切层</span>
+      </div>
+      <div class="stage">
+        <div class="c6-pm-pair" id="c6PmPair">
+          <button type="button" class="c6-pm-btn" id="c6PmLeft" aria-pressed="false" aria-label="压扁天降加减按钮">
+            <span class="c6-pm-card is-plus" data-face="plus" aria-hidden="true">
+              <svg class="c6-pm-glyph" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/></svg>
+            </span>
+            <span class="c6-pm-card is-minus" data-face="minus" aria-hidden="true">
+              <svg class="c6-pm-glyph" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+          </button>
+          <button type="button" class="c6-pm-btn" id="c6PmRight" aria-pressed="false" aria-label="洗牌甩卡加减按钮">
+            <span class="c6-pm-card is-minus" data-face="minus" aria-hidden="true">
+              <svg class="c6-pm-glyph" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <span class="c6-pm-card is-plus" data-face="plus" aria-hidden="true">
+              <svg class="c6-pm-glyph" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><line x1="12" y1="5" x2="12" y2="19"/></svg>
+            </span>
+          </button>
+        </div>
+      </div>
+      <span class="jp-label">プラス・マイナス · 真尺寸压垫砸落 + 真支点洗牌</span>
+    </article>
+
+    <!-- 5. 6px 精确握柄折叠生长搜索框 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="searchStatus">05 · 收起</span>
+        <span>点放大镜 / Esc 收起</span>
+      </div>
+      <div class="stage">
+        <div class="c6-search-wrap" id="c6SearchWrap">
+          <div class="c6-search-shell" id="c6Search" role="search">
+            <div class="c6-search-ring">
+              <input type="text" class="c6-search-input" id="c6SearchInput" placeholder="キーワード" aria-label="搜索关键词" />
+            </div>
+            <span class="c6-search-handle" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+      <span class="jp-label">検索ボックス · 6px 等粗真宽弹簧 + 竖椭圆回弹</span>
+    </article>
+
+    <!-- 6. 三层立体牌堆叠卡砸落计数器 -->
+    <article class="card">
+      <div class="card-corner">
+        <span class="card-badge" id="counterStatus">06 · 牌堆计数 0</span>
+        <span>连点 + 叠牌 / − 抽飞</span>
+      </div>
+      <div class="stage">
+        <div class="c6-counter" id="c6Counter">
+          <button type="button" class="c6-cnt-btn" data-op="-1" aria-label="减 1" disabled>
+            <span class="c6-cnt-halo" aria-hidden="true"></span>
+            <svg class="c6-cnt-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12"/></svg>
+          </button>
+          <div class="c6-cnt-deck" id="c6CounterDeck" aria-live="polite">
+            <span class="c6-cnt-zero" id="c6CounterZero">0</span>
+          </div>
+          <button type="button" class="c6-cnt-btn" data-op="1" aria-label="加 1">
+            <span class="c6-cnt-halo" aria-hidden="true"></span>
+            <svg class="c6-cnt-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="12" x2="20" y2="12"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          </button>
+        </div>
+      </div>
+      <span class="jp-label">カウンター · 交替倾角高空砸卡 + 三层阶梯牌堆</span>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var BASE_PACE = 0.65; /* 用户实测黄金基准节奏 */
+      var timeScale = 1.0;
+      var feelMode = "expressive"; /* "expressive" | "calm" */
+      var sfxEnabled = true;
+      var audioCtx = null;
+
+      function effScale() {
+        return BASE_PACE * timeScale * (feelMode === "calm" ? 1.12 : 1.0);
+      }
+
+      function impulseGain() {
+        return feelMode === "calm" ? 0.28 : 1.0;
+      }
+
+      function dampGain() {
+        return feelMode === "calm" ? 1.32 : 1.0;
+      }
+
+      function clamp(v, lo, hi) {
+        return v < lo ? lo : v > hi ? hi : v;
+      }
+
+      /* 零依赖 Web Audio 机械拟音合成器 */
+      function playFoley(kind, variant) {
+        if (!sfxEnabled) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var now = audioCtx.currentTime;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (kind === "dome") {
+            var baseF = 260 + (Number(variant) || 1) * 34;
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(baseF * 0.78, now);
+            osc.frequency.exponentialRampToValueAtTime(baseF * 1.32, now + 0.055);
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
+            osc.start(now);
+            osc.stop(now + 0.08);
+          } else if (kind === "bow") {
+            osc.type = "triangle";
+            var pull = variant === "pull";
+            osc.frequency.setValueAtTime(pull ? 190 : 420, now);
+            osc.frequency.exponentialRampToValueAtTime(pull ? 290 : 175, now + (pull ? 0.06 : 0.075));
+            gain.gain.setValueAtTime(pull ? 0.032 : 0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (kind === "liquid") {
+            osc.type = "sine";
+            var on = !!variant;
+            osc.frequency.setValueAtTime(on ? 310 : 490, now);
+            osc.frequency.exponentialRampToValueAtTime(on ? 540 : 280, now + 0.085);
+            gain.gain.setValueAtTime(0.045, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (kind === "slam") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(56, now + 0.085);
+            gain.gain.setValueAtTime(0.085, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          } else if (kind === "shuffle") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.065);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.07);
+            osc.start(now);
+            osc.stop(now + 0.075);
+          } else if (kind === "morph") {
+            osc.type = "sine";
+            var open = !!variant;
+            osc.frequency.setValueAtTime(open ? 280 : 460, now);
+            osc.frequency.exponentialRampToValueAtTime(open ? 470 : 240, now + 0.07);
+            gain.gain.setValueAtTime(0.038, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.08);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          }
+        } catch (e) {}
+      }
+
+      /* 轻量多维弹簧积分器（支持慢放倍率与双风格阻尼，静止必停 rAF） */
+      function createSpring(initial, onUpdate, opts) {
+        var o = opts || {};
+        var baseK = o.k || 320;
+        var baseC = o.c || 20;
+        var epsU = o.epsU || 0.08;
+        var epsV = o.epsV || 0.08;
+
+        var u = initial.slice();
+        var v = new Array(u.length).fill(0);
+        var target = initial.slice();
+        var raf = 0;
+        var lastT = 0;
+
+        function step(now) {
+          if (!lastT) lastT = now;
+          var rawDt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+          lastT = now;
+          var dt = rawDt * effScale();
+          var cEff = baseC * dampGain();
+
+          var sub = dt > 0.008 ? 2 : 1;
+          var h = dt / sub;
+          for (var s = 0; s < sub; s++) {
+            for (var i = 0; i < u.length; i++) {
+              var a = -baseK * (u[i] - target[i]) - cEff * v[i];
+              v[i] += a * h;
+              u[i] += v[i] * h;
+            }
+          }
+
+          onUpdate(u, v);
+
+          var done = true;
+          for (var j = 0; j < u.length; j++) {
+            if (Math.abs(u[j] - target[j]) > epsU || Math.abs(v[j]) > epsV) {
+              done = false;
+              break;
+            }
+          }
+          if (done) {
+            for (var m = 0; m < u.length; m++) {
+              u[m] = target[m];
+              v[m] = 0;
+            }
+            onUpdate(u, v);
+            raf = 0;
+            lastT = 0;
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        }
+
+        function wake() {
+          if (!raf) {
+            lastT = 0;
+            raf = requestAnimationFrame(step);
+          }
+        }
+
+        return {
+          set: function (next, instant) {
+            for (var i = 0; i < target.length; i++) {
+              target[i] = next[i];
+              if (instant) {
+                u[i] = next[i];
+                v[i] = 0;
+              }
+            }
+            if (instant) {
+              if (raf) {
+                cancelAnimationFrame(raf);
+                raf = 0;
+              }
+              onUpdate(u, v);
+            } else {
+              wake();
+            }
+          },
+          setParams: function (nk, nc) {
+            baseK = nk;
+            baseC = nc;
+          },
+          impulse: function (dv) {
+            var g = impulseGain();
+            for (var i = 0; i < v.length; i++) {
+              v[i] += (dv[i] || 0) * g;
+            }
+            wake();
+          },
+          stop: function () {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        };
+      }
+
+      /* ======================================================================
+         1. Bubble Peek Pagination v5（宽高微错相呼吸 + 零粘连咬合数字滚筒）
+         ====================================================================== */
+      function mountClassicPager(container, opts) {
+        var o = opts || {};
+        var total = Math.max(2, Number(o.total || container.dataset.total || 4));
+        var current = clamp(Number(o.page || container.dataset.page || 1), 1, total);
+        var hoverIdx = -1;
+        var downIdx = -1;
+
+        var W_IDLE = 52;
+        var W_ACTIVE = 62;
+        var VISIBLE_ACTIVE = 62;
+        var VISIBLE_IDLE = 42;
+        var Y_ACTIVE = 0;
+        var Y_IDLE = VISIBLE_ACTIVE - VISIBLE_IDLE;
+        var Y_HOVER = 13;
+        var Y_DOWN = 22.5;
+        var NUM_STEP = 29;
+
+        var slots = [];
+        var timers = [];
+
+        function clearTimers() {
+          while (timers.length) clearTimeout(timers.pop());
+        }
+
+        function applyWidths() {
+          var nominalTotal = W_ACTIVE + (total - 1) * W_IDLE;
+          if (!slots[current - 1]) return;
+
+          var rawSum = 0;
+          for (var i = 0; i < slots.length; i++) rawSum += slots[i].curW;
+          var excess = rawSum - nominalTotal;
+          var idleCount = Math.max(1, total - 1);
+          var perIdleAdjust = excess / idleCount;
+
+          for (var j = 0; j < slots.length; j++) {
+            var w = slots[j].curW;
+            if (j !== current - 1) {
+              w = Math.max(46, w - perIdleAdjust);
+            }
+            slots[j].btn.style.width = w.toFixed(2) + "px";
+          }
+        }
+
+        function build() {
+          clearTimers();
+          slots.forEach(function (s) {
+            s.hSpring.stop();
+            s.wSpring.stop();
+            s.fillSpring.stop();
+            s.numSpring.stop();
+          });
+          slots = [];
+          container.innerHTML = "";
+
+          var stage = document.createElement("div");
+          stage.className = "c6-pager-stage";
+          var rail = document.createElement("div");
+          rail.className = "c6-pager-rail";
+          container.appendChild(stage);
+          container.appendChild(rail);
+
+          for (var i = 0; i < total; i++) {
+            (function (idx) {
+              var pageNum = idx + 1;
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "c6-pager-slot";
+              btn.dataset.page = String(pageNum);
+              btn.setAttribute("aria-label", "第 " + pageNum + " 页");
+
+              var dome = document.createElement("span");
+              dome.className = "c6-dome";
+              dome.setAttribute("aria-hidden", "true");
+
+              var ink = document.createElement("span");
+              ink.className = "c6-dome-ink";
+
+              var numMask = document.createElement("span");
+              numMask.className = "c6-num-mask";
+              var numReel = document.createElement("span");
+              numReel.className = "c6-num-reel";
+
+              var idleNum = document.createElement("span");
+              idleNum.className = "c6-num-item c6-num-idle";
+              idleNum.textContent = String(pageNum);
+
+              var activeNum = document.createElement("span");
+              activeNum.className = "c6-num-item c6-num-active";
+              activeNum.textContent = String(pageNum);
+
+              numReel.appendChild(idleNum);
+              numReel.appendChild(activeNum);
+              numMask.appendChild(numReel);
+
+              dome.appendChild(ink);
+              dome.appendChild(numMask);
+              btn.appendChild(dome);
+              stage.appendChild(btn);
+
+              var isInitActive = pageNum === current;
+              var initY = isInitActive ? Y_ACTIVE : Y_IDLE;
+              var initW = isInitActive ? W_ACTIVE : W_IDLE;
+              var initFill = isInitActive ? 1 : 0;
+
+              var slotObj = {
+                btn: btn,
+                curY: initY,
+                curW: initW,
+                curFill: initFill,
+                hSpring: null,
+                wSpring: null,
+                fillSpring: null,
+                numSpring: null
+              };
+
+              function renderInk() {
+                var visibleH = clamp(VISIBLE_ACTIVE - slotObj.curY, 18, 76);
+                var f = clamp(slotObj.curFill, 0, 1);
+                if (f <= 0.002) {
+                  ink.style.transform = "translate3d(0,80px,0)";
+                } else {
+                  var inkY = (1 - f) * (visibleH + 5);
+                  ink.style.transform = "translate3d(0," + inkY.toFixed(2) + "px,0)";
+                }
+              }
+
+              slotObj.hSpring = createSpring(
+                [initY],
+                function (u) {
+                  slotObj.curY = u[0];
+                  dome.style.transform = "translate3d(0," + slotObj.curY.toFixed(2) + "px,0)";
+                  renderInk();
+                },
+                { k: 225, c: 14.2, epsU: 0.04, epsV: 0.08 }
+              );
+
+              slotObj.wSpring = createSpring(
+                [initW],
+                function (u) {
+                  slotObj.curW = u[0];
+                  applyWidths();
+                },
+                { k: 185, c: 13.0, epsU: 0.04, epsV: 0.08 }
+              );
+
+              slotObj.fillSpring = createSpring(
+                [initFill],
+                function (u) {
+                  slotObj.curFill = u[0];
+                  renderInk();
+                },
+                { k: 295, c: 29, epsU: 0.002, epsV: 0.005 }
+              );
+
+              slotObj.numSpring = createSpring(
+                [isInitActive ? 1 : 0],
+                function (u) {
+                  var ty = -u[0] * NUM_STEP;
+                  numReel.style.transform = "translate3d(0," + ty.toFixed(2) + "px,0)";
+                },
+                { k: 480, c: 39, epsU: 0.002, epsV: 0.005 }
+              );
+
+              if (isInitActive) {
+                btn.setAttribute("aria-current", "page");
+              }
+
+              btn.addEventListener("pointerenter", function (ev) {
+                if (ev.pointerType !== "mouse") return;
+                hoverIdx = idx;
+                syncIdleGeo();
+              });
+
+              btn.addEventListener("pointerleave", function () {
+                if (downIdx === idx) {
+                  downIdx = -1;
+                  syncIdleGeo();
+                }
+              });
+
+              btn.addEventListener("pointerdown", function (ev) {
+                if (ev.button !== 0) return;
+                downIdx = idx;
+                if (idx + 1 === current) {
+                  slotObj.hSpring.setParams(320, 26);
+                  slotObj.wSpring.setParams(320, 26);
+                  slotObj.hSpring.set([3.5]);
+                  slotObj.wSpring.set([W_ACTIVE + 1.8]);
+                } else {
+                  syncIdleGeo();
+                }
+              });
+
+              btn.addEventListener("pointerup", function () {
+                if (downIdx === idx) {
+                  downIdx = -1;
+                  if (idx + 1 === current) {
+                    slotObj.hSpring.setParams(225, 14.2);
+                    slotObj.wSpring.setParams(185, 13.0);
+                    slotObj.hSpring.set([Y_ACTIVE]);
+                    slotObj.wSpring.set([W_ACTIVE]);
+                    slotObj.hSpring.impulse([-30]);
+                    slotObj.wSpring.impulse([18]);
+                  }
+                  syncIdleGeo();
+                }
+              });
+
+              btn.addEventListener("click", function () {
+                setPage(pageNum, true);
+              });
+
+              slots.push(slotObj);
+            })(i);
+          }
+
+          slots.forEach(function (s, idx) {
+            var act = idx + 1 === current;
+            s.hSpring.set([act ? Y_ACTIVE : Y_IDLE], true);
+            s.wSpring.set([act ? W_ACTIVE : W_IDLE], true);
+            s.fillSpring.set([act ? 1 : 0], true);
+            s.numSpring.set([act ? 1 : 0], true);
+          });
+          applyWidths();
+
+          stage.addEventListener("pointerleave", function () {
+            hoverIdx = -1;
+            downIdx = -1;
+            syncIdleGeo();
+          });
+        }
+
+        function syncIdleGeo() {
+          for (var i = 0; i < slots.length; i++) {
+            if (i + 1 === current) continue;
+            var targetY = Y_IDLE;
+            var targetW = W_IDLE;
+            if (downIdx === i) {
+              targetY = Y_DOWN;
+              targetW = W_IDLE + 1.8;
+            } else if (hoverIdx === i) {
+              targetY = Y_HOVER;
+              targetW = W_IDLE + 1.4;
+            }
+            slots[i].hSpring.setParams(300, 25);
+            slots[i].wSpring.setParams(280, 25);
+            slots[i].hSpring.set([targetY]);
+            slots[i].wSpring.set([targetW]);
+          }
+        }
+
+        function setPage(nextPage, emit) {
+          var next = clamp(Number(nextPage) || 1, 1, total);
+          if (next === current) return;
+          var prev = current;
+          current = next;
+          container.dataset.page = String(current);
+          playFoley("dome", current);
+
+          clearTimers();
+
+          var prevSlot = slots[prev - 1];
+          prevSlot.btn.removeAttribute("aria-current");
+          prevSlot.hSpring.setParams(250, 21);
+          prevSlot.wSpring.setParams(220, 20);
+          prevSlot.hSpring.set([Y_IDLE]);
+          prevSlot.wSpring.set([W_IDLE]);
+          prevSlot.fillSpring.setParams(290, 30);
+          prevSlot.fillSpring.set([0]);
+          prevSlot.numSpring.set([0]);
+
+          var nextSlot = slots[current - 1];
+          nextSlot.btn.setAttribute("aria-current", "page");
+          nextSlot.hSpring.setParams(225, 14.2);
+          nextSlot.hSpring.set([Y_ACTIVE]);
+          nextSlot.hSpring.impulse([-82]);
+
+          nextSlot.numSpring.set([1]);
+
+          timers.push(setTimeout(function () {
+            nextSlot.wSpring.setParams(185, 13.0);
+            nextSlot.wSpring.set([W_ACTIVE]);
+            nextSlot.wSpring.impulse([76]);
+          }, Math.round(14 / effScale())));
+
+          timers.push(setTimeout(function () {
+            nextSlot.fillSpring.setParams(240, 28);
+            nextSlot.fillSpring.set([1]);
+          }, Math.round(25 / effScale())));
+
+          syncIdleGeo();
+
+          if (emit !== false && typeof o.onChange === "function") {
+            o.onChange(current, total);
+          }
+        }
+
+        container.addEventListener("keydown", function (ev) {
+          if (ev.key === "ArrowLeft") {
+            ev.preventDefault();
+            setPage(current - 1, true);
+            slots[current - 1].btn.focus();
+          } else if (ev.key === "ArrowRight") {
+            ev.preventDefault();
+            setPage(current + 1, true);
+            slots[current - 1].btn.focus();
+          }
+        });
+
+        build();
+
+        return {
+          setTotal: function (n) {
+            total = clamp(Number(n) || 4, 2, 7);
+            current = clamp(current, 1, total);
+            build();
+            if (typeof o.onChange === "function") o.onChange(current, total);
+          },
+          setPage: setPage
+        };
+      }
+
+      /* ======================================================================
+         2. Coupled Step Navigation v1（戻る・進む · 2x 无损拉弓箭杆）
+         ====================================================================== */
+      function mountClassicStepNav(container, opts) {
+        var o = opts || {};
+        var btnL = container.querySelector('[data-dir="-1"]');
+        var btnR = container.querySelector('[data-dir="1"]');
+        var shaftL = btnL.querySelector(".c6-arrow-shaft");
+        var headL = btnL.querySelector(".c6-arrow-head");
+        var shaftR = btnR.querySelector(".c6-arrow-shaft");
+        var headR = btnR.querySelector(".c6-arrow-head");
+
+        var W_BASE = 88;
+        var W_EXPAND = 15;
+        var W_SQUEEZE = -15;
+        var HEAD_WING = 7.5;
+
+        var stepCount = 0;
+        var heldDir = 0;
+        var pulseTimer = 0;
+        var engagedAt = 0;
+
+        function renderArrow(dir, ext) {
+          var len = clamp(24 + ext * 30, 10, 62);
+          var cx = 40 + dir * ext * 8.5;
+          var x1 = cx - len / 2;
+          var x2 = cx + len / 2;
+          if (dir === -1) {
+            shaftL.setAttribute("x1", x1.toFixed(2));
+            shaftL.setAttribute("x2", x2.toFixed(2));
+            headL.setAttribute(
+              "d",
+              "M " + (x1 + HEAD_WING).toFixed(2) + " " + (14 - HEAD_WING).toFixed(2) +
+              " L " + x1.toFixed(2) + " 14" +
+              " L " + (x1 + HEAD_WING).toFixed(2) + " " + (14 + HEAD_WING).toFixed(2)
+            );
+          } else {
+            shaftR.setAttribute("x1", x1.toFixed(2));
+            shaftR.setAttribute("x2", x2.toFixed(2));
+            headR.setAttribute(
+              "d",
+              "M " + (x2 - HEAD_WING).toFixed(2) + " " + (14 - HEAD_WING).toFixed(2) +
+              " L " + x2.toFixed(2) + " 14" +
+              " L " + (x2 - HEAD_WING).toFixed(2) + " " + (14 + HEAD_WING).toFixed(2)
+            );
+          }
+        }
+
+        var wSpringL = createSpring([W_BASE], function (u) {
+          btnL.style.width = clamp(u[0], 64, 114).toFixed(2) + "px";
+        }, { k: 260, c: 22, epsU: 0.04, epsV: 0.08 });
+
+        var wSpringR = createSpring([W_BASE], function (u) {
+          btnR.style.width = clamp(u[0], 64, 114).toFixed(2) + "px";
+        }, { k: 260, c: 22, epsU: 0.04, epsV: 0.08 });
+
+        var extSpringL = createSpring([0], function (u) {
+          renderArrow(-1, u[0]);
+        }, { k: 230, c: 16, epsU: 0.002, epsV: 0.006 });
+
+        var extSpringR = createSpring([0], function (u) {
+          renderArrow(1, u[0]);
+        }, { k: 230, c: 16, epsU: 0.002, epsV: 0.006 });
+
+        renderArrow(-1, 0);
+        renderArrow(1, 0);
+
+        function engage(dir) {
+          if (pulseTimer) {
+            clearTimeout(pulseTimer);
+            pulseTimer = 0;
+          }
+          heldDir = dir;
+          engagedAt = performance.now();
+          btnL.classList.toggle("is-engaged", dir === -1);
+          btnR.classList.toggle("is-engaged", dir === 1);
+          playFoley("bow", "pull");
+
+          wSpringL.setParams(360, 29);
+          wSpringR.setParams(360, 29);
+          if (dir === -1) {
+            wSpringL.set([W_BASE + W_EXPAND]);
+            wSpringR.set([W_BASE + W_SQUEEZE]);
+            extSpringL.setParams(350, 28);
+            extSpringL.set([1]);
+            extSpringR.setParams(280, 26);
+            extSpringR.set([0]);
+          } else {
+            wSpringR.set([W_BASE + W_EXPAND]);
+            wSpringL.set([W_BASE + W_SQUEEZE]);
+            extSpringR.setParams(350, 28);
+            extSpringR.set([1]);
+            extSpringL.setParams(280, 26);
+            extSpringL.set([0]);
+          }
+        }
+
+        function releaseNow(dir) {
+          heldDir = 0;
+          btnL.classList.remove("is-engaged");
+          btnR.classList.remove("is-engaged");
+          playFoley("bow", "snap");
+
+          if (dir === -1) {
+            wSpringL.setParams(155, 13.0);
+            wSpringL.set([W_BASE]);
+            wSpringL.impulse([-58]);
+            wSpringR.setParams(200, 22);
+            wSpringR.set([W_BASE]);
+            extSpringL.setParams(145, 10.8);
+            extSpringL.set([0]);
+            extSpringL.impulse([-3.2]);
+          } else if (dir === 1) {
+            wSpringR.setParams(155, 13.0);
+            wSpringR.set([W_BASE]);
+            wSpringR.impulse([-58]);
+            wSpringL.setParams(200, 22);
+            wSpringL.set([W_BASE]);
+            extSpringR.setParams(145, 10.8);
+            extSpringR.set([0]);
+            extSpringR.impulse([-3.2]);
+          } else {
+            wSpringL.set([W_BASE]);
+            wSpringR.set([W_BASE]);
+            extSpringL.set([0]);
+            extSpringR.set([0]);
+          }
+        }
+
+        function scheduleRelease(dir) {
+          var elapsedReal = (performance.now() - engagedAt) * effScale();
+          var minHold = 155;
+          var remain = Math.max(0, (minHold - elapsedReal) / effScale());
+          if (pulseTimer) clearTimeout(pulseTimer);
+          if (remain <= 8) {
+            releaseNow(dir);
+          } else {
+            pulseTimer = setTimeout(function () {
+              pulseTimer = 0;
+              releaseNow(dir);
+            }, Math.round(remain));
+          }
+        }
+
+        function bindBtn(btn, dir) {
+          btn.addEventListener("pointerdown", function (ev) {
+            if (ev.button !== 0) return;
+            engage(dir);
+          });
+          btn.addEventListener("pointerup", function () {
+            if (heldDir === dir) {
+              stepCount += dir;
+              if (typeof o.onStep === "function") o.onStep(dir, stepCount);
+              scheduleRelease(dir);
+            }
+          });
+          btn.addEventListener("pointercancel", function () {
+            if (heldDir === dir) releaseNow(dir);
+          });
+          btn.addEventListener("pointerleave", function () {
+            if (heldDir === dir) scheduleRelease(dir);
+          });
+          btn.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              engage(dir);
+              stepCount += dir;
+              if (typeof o.onStep === "function") o.onStep(dir, stepCount);
+              scheduleRelease(dir);
+            }
+          });
+        }
+
+        bindBtn(btnL, -1);
+        bindBtn(btnR, 1);
+
+        container.addEventListener("keydown", function (ev) {
+          if (ev.key === "ArrowLeft") {
+            ev.preventDefault();
+            btnL.focus();
+            engage(-1);
+            stepCount -= 1;
+            if (typeof o.onStep === "function") o.onStep(-1, stepCount);
+            scheduleRelease(-1);
+          } else if (ev.key === "ArrowRight") {
+            ev.preventDefault();
+            btnR.focus();
+            engage(1);
+            stepCount += 1;
+            if (typeof o.onStep === "function") o.onStep(1, stepCount);
+            scheduleRelease(1);
+          }
+        });
+      }
+
+      /* ======================================================================
+         3. Toggle Switch Pair v1（トグルスイッチ：左饱满胶囊 + 右细轨大球）
+         ====================================================================== */
+      function mountClassicToggles(leftBtn, rightBtn, onChange) {
+        var leftOn = false;
+        var rightOn = false;
+
+        var lFill = leftBtn.querySelector(".c6-toggle-pill-fill");
+        var lKnob = leftBtn.querySelector(".c6-toggle-pill-knob");
+        var L_PAD = 5;
+        var L_DIAM = 36;
+        var L_TRACK = 82;
+        var lCurLeft = L_PAD;
+        var lCurRight = L_PAD + L_DIAM;
+        var lTimer = 0;
+
+        function renderLeft() {
+          var x0 = clamp(lCurLeft, 3, L_TRACK - L_DIAM - 3);
+          var x1 = clamp(lCurRight, L_PAD + L_DIAM - 2, L_TRACK - 3);
+          if (x1 - x0 < L_DIAM - 3) {
+            var mid = (x0 + x1) / 2;
+            x0 = mid - (L_DIAM - 3) / 2;
+            x1 = mid + (L_DIAM - 3) / 2;
+          }
+          var w = x1 - x0;
+          lKnob.style.left = x0.toFixed(2) + "px";
+          lKnob.style.width = w.toFixed(2) + "px";
+
+          var fillProgress = clamp((x1 - (L_PAD + L_DIAM)) / (L_TRACK - L_PAD - (L_PAD + L_DIAM)), 0, 1);
+          var fillW = fillProgress <= 0.005 ? 0 : clamp(x1 + L_PAD, 0, L_TRACK);
+          lFill.style.width = fillW.toFixed(2) + "px";
+        }
+
+        var lLeftSpring = createSpring([lCurLeft], function (u) {
+          lCurLeft = u[0];
+          renderLeft();
+        }, { k: 270, c: 20, epsU: 0.04, epsV: 0.08 });
+
+        var lRightSpring = createSpring([lCurRight], function (u) {
+          lCurRight = u[0];
+          renderLeft();
+        }, { k: 270, c: 20, epsU: 0.04, epsV: 0.08 });
+
+        renderLeft();
+
+        function toggleLeft() {
+          if (lTimer) clearTimeout(lTimer);
+          leftOn = !leftOn;
+          leftBtn.setAttribute("aria-checked", String(leftOn));
+          playFoley("liquid", leftOn);
+          var delayMs = Math.round((feelMode === "calm" ? 28 : 62) / effScale());
+
+          if (leftOn) {
+            lRightSpring.setParams(290, 25);
+            lRightSpring.set([L_TRACK - L_PAD]);
+            lTimer = setTimeout(function () {
+              lLeftSpring.setParams(210, 17.0);
+              lLeftSpring.set([L_TRACK - L_PAD - L_DIAM]);
+              lLeftSpring.impulse([22]);
+            }, delayMs);
+          } else {
+            lLeftSpring.setParams(290, 25);
+            lLeftSpring.set([L_PAD]);
+            lTimer = setTimeout(function () {
+              lRightSpring.setParams(210, 17.0);
+              lRightSpring.set([L_PAD + L_DIAM]);
+              lRightSpring.impulse([-22]);
+            }, delayMs);
+          }
+          if (typeof onChange === "function") onChange(leftOn, rightOn);
+        }
+
+        leftBtn.addEventListener("click", toggleLeft);
+
+        var rFill = rightBtn.querySelector(".c6-toggle-slim-fill");
+        var rKnob = rightBtn.querySelector(".c6-toggle-slim-knob");
+        var R_TRAVEL = 36;
+        var R_RADIUS = 24;
+
+        var rSpring = createSpring([0], function (u) {
+          var x = u[0];
+          rKnob.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
+          var fillW = x <= 0.3 ? 0 : clamp(x + R_RADIUS, 0, 84);
+          rFill.style.width = fillW.toFixed(2) + "px";
+        }, { k: 195, c: 13.6, epsU: 0.04, epsV: 0.08 });
+
+        function toggleRight() {
+          rightOn = !rightOn;
+          rightBtn.setAttribute("aria-checked", String(rightOn));
+          playFoley("liquid", rightOn);
+          rSpring.setParams(195, 13.6);
+          rSpring.set([rightOn ? R_TRAVEL : 0]);
+          rSpring.impulse([rightOn ? 24 : -24]);
+          if (typeof onChange === "function") onChange(leftOn, rightOn);
+        }
+
+        rightBtn.addEventListener("click", toggleRight);
+      }
+
+      /* ======================================================================
+         4. Plus-Minus Pair v5（プラス・マイナス · 真尺寸压垫砸落 + 真支点洗牌）
+         ====================================================================== */
+      function mountClassicPlusMinus(leftBtn, rightBtn, onChange) {
+        var leftMinus = false;
+        var rightMinus = false;
+
+        var lPlus = leftBtn.querySelector('[data-face="plus"]');
+        var lMinus = leftBtn.querySelector('[data-face="minus"]');
+        var lPlusSvg = lPlus.querySelector("svg");
+        var lMinusSvg = lMinus.querySelector("svg");
+
+        var lTimers = [];
+        function clearLTimers() {
+          while (lTimers.length) clearTimeout(lTimers.pop());
+        }
+
+        function makeBoxSpring(el, svgEl, initArr) {
+          return createSpring(initArr, function (u) {
+            var y = u[0];
+            var w = clamp(u[1], 40, 100);
+            var h = clamp(u[2], 0, 80);
+            var op = clamp(u[3], 0, 1);
+            el.style.width = w.toFixed(2) + "px";
+            el.style.marginLeft = (-w / 2).toFixed(2) + "px";
+            el.style.height = h.toFixed(2) + "px";
+            el.style.borderRadius = Math.min(18, h / 2).toFixed(2) + "px";
+            el.style.opacity = op.toFixed(3);
+            el.style.transform = "translate3d(0," + y.toFixed(2) + "px,0)";
+            svgEl.style.opacity = clamp((h - 20) / 14, 0, 1).toFixed(3);
+          }, { k: 270, c: 21, epsU: 0.05, epsV: 0.1 });
+        }
+
+        var lpSpring = makeBoxSpring(lPlus, lPlusSvg, [0, 66, 66, 1]);
+        var lmSpring = makeBoxSpring(lMinus, lMinusSvg, [-74, 66, 66, 0]);
+        lpSpring.set([0, 66, 66, 1], true);
+        lmSpring.set([-74, 66, 66, 0], true);
+        lPlus.style.zIndex = "2";
+        lMinus.style.zIndex = "1";
+
+        leftBtn.addEventListener("click", function () {
+          clearLTimers();
+          leftMinus = !leftMinus;
+          leftBtn.setAttribute("aria-pressed", String(leftMinus));
+          playFoley("slam");
+
+          var outEl = leftMinus ? lPlus : lMinus;
+          var inEl = leftMinus ? lMinus : lPlus;
+          var outSp = leftMinus ? lpSpring : lmSpring;
+          var inSp = leftMinus ? lmSpring : lpSpring;
+
+          outEl.style.zIndex = "1";
+          inEl.style.zIndex = "3";
+
+          outSp.setParams(360, 26);
+          outSp.set([0, 88, 10, 1]);
+
+          inSp.set([-76, 66, 66, 0.25], true);
+          lTimers.push(setTimeout(function () {
+            inSp.setParams(270, 19);
+            inSp.set([-10, 66, 66, 1]);
+            inSp.impulse([90, 0, 0, 0]);
+          }, Math.round(30 / effScale())));
+
+          lTimers.push(setTimeout(function () {
+            outSp.setParams(250, 18);
+            outSp.set([0, 82, 15, 1]);
+            inSp.setParams(240, 17);
+            inSp.set([-15, 66, 66, 1]);
+          }, Math.round(160 / effScale())));
+
+          lTimers.push(setTimeout(function () {
+            outSp.setParams(260, 24);
+            outSp.set([0, 92, 0, 0]);
+            inSp.setParams(245, 18);
+            inSp.set([0, 66, 66, 1]);
+          }, Math.round(300 / effScale())));
+
+          if (typeof onChange === "function") onChange(leftMinus, rightMinus);
+        });
+
+        var rPlus = rightBtn.querySelector('[data-face="plus"]');
+        var rMinus = rightBtn.querySelector('[data-face="minus"]');
+        rPlus.style.transformOrigin = "112% 94%";
+        rMinus.style.transformOrigin = "50% 50%";
+        rMinus.style.zIndex = "2";
+        rPlus.style.zIndex = "3";
+
+        var rPhase = "idle";
+        var rAngleSpring = createSpring([0], function (u) {
+          var deg = u[0];
+          rPlus.style.transform = "rotate(" + deg.toFixed(2) + "deg)";
+          var s = 1 - 0.025 * Math.sin(clamp(deg / 100, 0, 1) * Math.PI);
+          rMinus.style.transform = "scale(" + s.toFixed(4) + ")";
+
+          if (rPhase === "out" && deg >= 92) {
+            rPhase = "back";
+            rPlus.style.zIndex = rightMinus ? "1" : "3";
+            rAngleSpring.setParams(210, 18.2);
+            rAngleSpring.set([0]);
+            rAngleSpring.impulse([-125]);
+          } else if (rPhase === "back" && Math.abs(deg) < 0.08) {
+            rPhase = "idle";
+          }
+        }, { k: 220, c: 19, epsU: 0.03, epsV: 0.08 });
+        rAngleSpring.set([0], true);
+
+        rightBtn.addEventListener("click", function () {
+          rightMinus = !rightMinus;
+          rightBtn.setAttribute("aria-pressed", String(rightMinus));
+          rPhase = "out";
+          playFoley("shuffle");
+
+          rAngleSpring.setParams(265, 22);
+          rAngleSpring.set([104]);
+          rAngleSpring.impulse([150]);
+
+          if (typeof onChange === "function") onChange(leftMinus, rightMinus);
+        });
+      }
+
+      /* ======================================================================
+         5. Morphing Search v2（検索ボックス · 6px 精确外锚握柄 + 竖椭圆回弹）
+         ====================================================================== */
+      function mountClassicSearch(shell, input, onChange) {
+        var handle = shell.querySelector(".c6-search-handle");
+        var W_CLOSED = 54;
+        var W_OPEN = 232;
+        var isOpen = false;
+
+        var wSpring = createSpring([W_CLOSED], function (u) {
+          var w = clamp(u[0], 40, 260);
+          shell.style.width = w.toFixed(2) + "px";
+          input.style.opacity = clamp((w - 66) / 30, 0, 1).toFixed(3);
+        }, { k: 240, c: 17, epsU: 0.05, epsV: 0.1 });
+        wSpring.set([W_CLOSED], true);
+
+        var hSpring = createSpring([1], function (u) {
+          var s = clamp(u[0], 0, 1.25);
+          handle.style.transform = "rotate(45deg) scaleX(" + s.toFixed(3) + ")";
+          handle.style.opacity = s < 0.03 ? "0" : "1";
+        }, { k: 310, c: 22, epsU: 0.003, epsV: 0.008 });
+        hSpring.set([1], true);
+
+        function setOpen(next) {
+          if (next === isOpen) return;
+          isOpen = next;
+          shell.classList.toggle("is-open", isOpen);
+          playFoley("morph", isOpen);
+
+          if (isOpen) {
+            hSpring.setParams(380, 28);
+            hSpring.set([0]);
+            wSpring.setParams(225, 16.8);
+            wSpring.set([W_OPEN]);
+            wSpring.impulse([220]);
+            setTimeout(function () {
+              if (isOpen) input.focus();
+            }, Math.round(60 / effScale()));
+          } else {
+            input.blur();
+            wSpring.setParams(215, 14.5);
+            wSpring.set([W_CLOSED]);
+            wSpring.impulse([-260]);
+            hSpring.setParams(260, 17.5);
+            hSpring.set([1]);
+            hSpring.impulse([0.8]);
+          }
+          if (typeof onChange === "function") onChange(isOpen);
+        }
+
+        shell.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (!isOpen) setOpen(true);
+        });
+
+        input.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") {
+            ev.preventDefault();
+            setOpen(false);
+          }
+        });
+
+        document.addEventListener("click", function (ev) {
+          if (isOpen && !shell.contains(ev.target)) {
+            setOpen(false);
+          }
+        });
+
+        return { setOpen: setOpen };
+      }
+
+      /* ======================================================================
+         6. Stacked Slam Counter v3（カウンター · 三层立体阶梯牌堆砸落与抽飞）
+         ====================================================================== */
+      function mountClassicCounter(root, onChange) {
+        var deck = root.querySelector("#c6CounterDeck");
+        var zeroEl = root.querySelector("#c6CounterZero");
+        var decBtn = root.querySelector('[data-op="-1"]');
+        var incBtn = root.querySelector('[data-op="1"]');
+
+        var count = 0;
+        var stack = [];
+
+        function cardAngleFor(val) {
+          var pattern = [4.5, -5.8, 4.8, -5.2, 5.2, -4.6];
+          return pattern[(val - 1) % pattern.length];
+        }
+
+        function layerPose(depthFromTop, restRot) {
+          if (depthFromTop === 0) return [0, 0, restRot, 1, 1];
+          if (depthFromTop === 1) return [6.5, 11.5, restRot, 0.98, 1];
+          return [-2.0, 20.5, restRot, 0.96, 1];
+        }
+
+        function makeDeckCardSpring(el, initArr, isDrop) {
+          return createSpring(initArr, function (u) {
+            var op = isDrop ? clamp(u[4] * 1.8, 0, 1) : clamp(u[4], 0, 1);
+            el.style.opacity = op.toFixed(3);
+            el.style.transform =
+              "translate3d(" + u[0].toFixed(2) + "px," + u[1].toFixed(2) + "px,0) rotate(" +
+              u[2].toFixed(2) + "deg) scale(" + clamp(u[3], 0.85, 1.18).toFixed(4) + ")";
+          }, { k: 255, c: 17.0, epsU: 0.04, epsV: 0.08 });
+        }
+
+        function triggerBtnFeedback(btn) {
+          var icon = btn.querySelector(".c6-cnt-icon");
+          var halo = btn.querySelector(".c6-cnt-halo");
+          var sp = createSpring([0.82, 1], function (u) {
+            icon.style.transform = "scale(" + clamp(u[0], 0.72, 1.15).toFixed(4) + ")";
+            var h = clamp(u[1], 0, 1);
+            halo.style.opacity = (h * 0.95).toFixed(3);
+            halo.style.transform = "scale(" + (0.78 + (1 - h) * 0.35).toFixed(3) + ")";
+          }, { k: 300, c: 20, epsU: 0.004, epsV: 0.01 });
+          sp.set([1, 0]);
+        }
+
+        function syncDeckDepth() {
+          zeroEl.style.opacity = count === 0 ? "0.55" : "0";
+          decBtn.disabled = count <= 0;
+
+          while (stack.length > 3) {
+            var old = stack.shift();
+            old.spring.stop();
+            old.el.remove();
+          }
+
+          for (var i = 0; i < stack.length; i++) {
+            var depthFromTop = stack.length - 1 - i;
+            var item = stack[i];
+            item.el.style.zIndex = String(10 + i);
+            item.el.classList.toggle("is-under-1", depthFromTop === 1);
+            item.el.classList.toggle("is-under-2", depthFromTop >= 2);
+
+            if (depthFromTop > 0) {
+              item.spring.setParams(250, 21);
+              item.spring.set(layerPose(depthFromTop, item.restRot));
+            }
+          }
+        }
+
+        function increment() {
+          count += 1;
+          playFoley("slam");
+          var el = document.createElement("span");
+          el.className = "c6-cnt-card";
+          el.textContent = String(count);
+          deck.appendChild(el);
+
+          var restRot = cardAngleFor(count);
+          var startRot = restRot * 1.85;
+          var sp = makeDeckCardSpring(el, [0, -54, startRot, 1.06, 0], true);
+          sp.set([0, -54, startRot, 1.06, 0], true);
+
+          sp.set([0, 0, restRot, 1, 1]);
+          sp.impulse([0, 135, -restRot * 12, -0.32, 4.5]);
+
+          stack.push({ val: count, el: el, spring: sp, restRot: restRot });
+          syncDeckDepth();
+
+          if (stack.length >= 2) {
+            stack[stack.length - 2].spring.impulse([18, 55, 0, -0.1, 0]);
+          }
+
+          triggerBtnFeedback(incBtn);
+          if (typeof onChange === "function") onChange(count);
+        }
+
+        function decrement() {
+          if (count <= 0) return;
+          count -= 1;
+          playFoley("shuffle");
+
+          var top = stack.pop();
+          if (top) {
+            top.el.style.zIndex = "30";
+            top.spring.setParams(235, 22);
+            top.spring.set([0, -64, top.restRot * 2.0, 1.04, 0]);
+            top.spring.impulse([0, -125, top.restRot * 14, 0.12, -1.6]);
+            setTimeout(function () {
+              top.spring.stop();
+              top.el.remove();
+            }, Math.round(380 / effScale()));
+          }
+
+          if (stack.length > 0) {
+            var nextTop = stack[stack.length - 1];
+            nextTop.spring.setParams(260, 17.5);
+            nextTop.spring.set([0, 0, nextTop.restRot, 1, 1]);
+            nextTop.spring.impulse([-16, -42, 0, 0.2, 0]);
+          }
+
+          if (count >= 3 && stack.length < 3) {
+            var underVal = count - 2;
+            var underRot = cardAngleFor(underVal);
+            var uEl = document.createElement("span");
+            uEl.className = "c6-cnt-card is-under-2";
+            uEl.textContent = String(underVal);
+            deck.insertBefore(uEl, stack[0] ? stack[0].el : null);
+            var pose = layerPose(2, underRot);
+            var uSp = makeDeckCardSpring(uEl, pose, false);
+            uSp.set(pose, true);
+            stack.unshift({ val: underVal, el: uEl, spring: uSp, restRot: underRot });
+          }
+
+          syncDeckDepth();
+          triggerBtnFeedback(decBtn);
+          if (typeof onChange === "function") onChange(count);
+        }
+
+        incBtn.addEventListener("click", increment);
+        decBtn.addEventListener("click", decrement);
+      }
+
+      /* 挂载 6 枚重物理控件 */
+      var pagerStatusEl = document.getElementById("pagerStatus");
+      var pager = mountClassicPager(document.getElementById("c6Pager"), {
+        total: 4,
+        page: 1,
+        onChange: function (p, t) {
+          pagerStatusEl.textContent = "01 · 第 " + p + " / " + t + " 页";
+        }
+      });
+
+      var stepStatusEl = document.getElementById("stepStatus");
+      mountClassicStepNav(document.getElementById("c6StepNav"), {
+        onStep: function (dir, count) {
+          stepStatusEl.textContent = "02 · " + (dir < 0 ? "← 返回" : "前进 →") + " (" + count + ")";
+        }
+      });
+
+      var toggleStatusEl = document.getElementById("toggleStatus");
+      mountClassicToggles(
+        document.getElementById("c6ToggleLeft"),
+        document.getElementById("c6ToggleRight"),
+        function (l, r) {
+          toggleStatusEl.textContent = "03 · 左:" + (l ? "开" : "关") + " · 右:" + (r ? "开" : "关");
+        }
+      );
+
+      var pmStatusEl = document.getElementById("pmStatus");
+      mountClassicPlusMinus(
+        document.getElementById("c6PmLeft"),
+        document.getElementById("c6PmRight"),
+        function (l, r) {
+          pmStatusEl.textContent = "04 · 左:" + (l ? "−" : "+") + " · 右:" + (r ? "−" : "+");
+        }
+      );
+
+      var searchStatusEl = document.getElementById("searchStatus");
+      mountClassicSearch(
+        document.getElementById("c6Search"),
+        document.getElementById("c6SearchInput"),
+        function (open) {
+          searchStatusEl.textContent = open ? "05 · 已展开" : "05 · 收起";
+        }
+      );
+
+      var counterStatusEl = document.getElementById("counterStatus");
+      mountClassicCounter(document.getElementById("c6Counter"), function (val) {
+        counterStatusEl.textContent = "06 · 牌堆计数 " + val;
+      });
+
+      /* 动效风格（原作高能过渡 / 克制微动）切换 */
+      var feelBtns = Array.prototype.slice.call(document.querySelectorAll("[data-feel]"));
+      feelBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          feelMode = btn.dataset.feel || "expressive";
+          document.documentElement.setAttribute("data-feel", feelMode);
+          feelBtns.forEach(function (b) {
+            b.classList.toggle("is-on", b === btn);
+          });
+        });
+      });
+
+      /* 倍率切换（支持点击与数字键 1-3 快速切换） */
+      var speedBtns = Array.prototype.slice.call(document.querySelectorAll("[data-speed]"));
+      function setSpeed(val) {
+        timeScale = Number(val) || 1;
+        speedBtns.forEach(function (b) {
+          b.classList.toggle("is-on", Number(b.dataset.speed) === timeScale);
+        });
+      }
+      speedBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setSpeed(btn.dataset.speed);
+        });
+      });
+      window.addEventListener("keydown", function (ev) {
+        if (ev.target && /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+        var idx = ["1", "2", "3"].indexOf(ev.key);
+        if (idx >= 0 && speedBtns[idx]) {
+          setSpeed(speedBtns[idx].dataset.speed);
+        }
+      });
+
+      /* 页数切换（4页 / 5页） */
+      document.querySelectorAll("[data-pages]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var n = Number(btn.dataset.pages) || 4;
+          pager.setTotal(n);
+          document.querySelectorAll("[data-pages]").forEach(function (b) {
+            b.classList.toggle("is-on", b === btn);
+          });
+        });
+      });
+
+      /* SFX 拟音开关 */
+      var sfxBtn = document.getElementById("sfxToggle");
+      sfxBtn.addEventListener("click", function () {
+        sfxEnabled = !sfxEnabled;
+        sfxBtn.setAttribute("aria-pressed", String(sfxEnabled));
+        sfxBtn.textContent = sfxEnabled ? "SFX: 开" : "SFX: 关";
+        sfxBtn.classList.toggle("is-muted", !sfxEnabled);
+        if (sfxEnabled) playFoley("dome", 2);
+      });
+
+      /* 明暗主题切换 */
+      var themeBtn = document.getElementById("themeToggle");
+      themeBtn.addEventListener("click", function () {
+        var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeBtn.textContent = isDark ? "暗色模式" : "浅色模式";
+      });
+    })();
+  </script>
+</body>
+</html>

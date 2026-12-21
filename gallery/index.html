@@ -866,6 +866,17 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-hb::after { content: ""; position: absolute; left: 14px; bottom: 7px; width: 12px; height: 13px; border-radius: 2px 2px 3px 3px; background: #E9295A; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
 @keyframes mini-hb-pop { 0%, 100% { transform: scale(0.92); } 45% { transform: scale(1.12); } }
 
+.mini-classicsix { background: #EFEFEF !important; border-radius: 9px; overflow: hidden; }
+.mini-classicsix::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 3.5px; border-radius: 9999px; background: #28282B; z-index: 2; }
+.mini-classicsix::after { content: ""; position: absolute; left: 14px; bottom: 10px; width: 12px; height: 15px; border-radius: 9999px 9999px 0 0; background: #262629; box-shadow: -10px 4px 0 -1px #CFCFD4, 10px 4px 0 -1px #CFCFD4; animation: mini-classicsix-peek 2.2s cubic-bezier(0.22, 1.35, 0.36, 1) infinite; }
+@keyframes mini-classicsix-peek { 0%, 18% { transform: translateY(4px); } 48%, 74% { transform: translateY(0); } 100% { transform: translateY(4px); } }
+
+.mini-hybrid { background: #EFEFEF !important; border-radius: 9px; overflow: hidden; }
+.mini-hybrid::before { content: ""; position: absolute; left: 6px; top: 7px; width: 13px; height: 13px; border-radius: 50%; background: conic-gradient(#4996CA 0 130deg, #E86A58 130deg 250deg, #F5D491 250deg 360deg); box-shadow: 0 0 0 1.5px #262629; animation: mini-hybrid-spin 3.6s linear infinite; }
+.mini-hybrid::after { content: ""; position: absolute; right: 6px; bottom: 7px; width: 18px; height: 10px; border-radius: 9999px; background: #4996CA; box-shadow: -8px -9px 0 -2px #262629; animation: mini-hybrid-pulse 2.2s ease-in-out infinite; }
+@keyframes mini-hybrid-spin { to { transform: rotate(360deg); } }
+@keyframes mini-hybrid-pulse { 0%, 100% { transform: scaleX(0.86); } 50% { transform: scaleX(1.06); } }
+
 .mini-newsix { background: #EFEFEF !important; border-radius: 9px; }
 .mini-newsix::before { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 12px; border-radius: 9999px; background: #FFFFFF; border: 1.5px solid #262629; }
 .mini-newsix::after { content: ""; position: absolute; left: 8px; top: 16px; width: 8px; height: 8px; border-radius: 9999px; background: #262629; animation: mini-newsix-sweep 2.4s ease-in-out infinite; }
@@ -1298,6 +1309,8 @@ const STYLES = [
   { slug: "yu1dot-motions-42", group: "Motion", name: "Motions 42", tier: "A", kind: "motion · 6 toys", mood: "pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern", stops: ["#FAD9E3", "#FE587A", "#FEC429"] },
   { slug: "yu1dot-motions-82", group: "Motion", name: "Motions 82", tier: "A", kind: "motion · icons", mood: "black-and-white line icons that morph, two variants per cell", stops: ["#FFFFFF", "#111111", "#D9D9D9"] },
   { slug: "yu1dot-heart-bookmark", group: "Motion", name: "Heart & Bookmark", tier: "A", kind: "motion · 6 icons", mood: "six blush-pink cards: three heart bursts above, three top-anchored bookmarks below", stops: ["#FFFFFF", "#FDEAEC", "#E9295A"] },
+  { slug: "yu1dot-hybrid-atelier", group: "Motion", name: "Hybrid Atelier (12 Controls)", tier: "S", kind: "motion · 12 controls", mood: "live-wired curator console fusing all 12 classic & new yu1dot mechanisms, Pigment Mixer live tinting, 3 material finishes & dual-system foley", stops: ["#EFEFEF", "#4996CA", "#262629"] },
+  { slug: "yu1dot-classic-six", group: "Motion", name: "Classic Six (Template 1)", tier: "S", kind: "motion · 6 toys", mood: "six 2026-12-14 heavy-physics monochrome mechanisms: arch-fill pager, 2x bow step-nav, caterpillar toggles, true-pivot shuffle & 3-tier slam counter", stops: ["#EFEFEF", "#FFFFFF", "#262629"] },
   { slug: "yu1dot-new-six", group: "Motion", name: "New Six (Template 3)", tier: "A", kind: "motion · 6 toys", mood: "six monochrome UI controls with Expressive/Calm feel themes and 3-beat radial follow sweep", stops: ["#EFEFEF", "#FFFFFF", "#262629"] },
   { slug: "yu1dot-motions-39", group: "Motion", name: "Motions 39", tier: "A", kind: "motion · 6 toys", mood: "pink letters flip and sway, indicator ring, command key morph", stops: ["#FAD9E3", "#FF8FB0", "#E85A7A"] },
   { slug: "yu1dot-motions-50", group: "Motion", name: "Motions 50", tier: "A", kind: "motion · 6 toys", mood: "pink square hops pedestals, line chart draws, LOAD pill", stops: ["#FAD9E3", "#FF8FB0", "#FFFFFF"] },
@@ -1406,7 +1419,7 @@ const I18N = {
     resumeMotion: "继续动效",
     motionLabel: "暂停或继续卡片动效",
     navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格", jonychen: "草地", alexchristache: "秋色" },
-    kindMap: { "archive": "归档", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "gradient poster": "渐变海报", "ios style": "iOS 风格", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 4 toys": "动效 · 4 组", "motion · 5 posts": "动效 · 5 篇", "motion · 5 toys": "动效 · 5 组", "motion · 6 icons": "动效 · 6 图标", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "tool": "工具", "wet impasto · physical": "湿厚涂 · 物理" }
+    kindMap: { "archive": "归档", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "gradient poster": "渐变海报", "ios style": "iOS 风格", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 12 controls": "动效 · 12 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 4 toys": "动效 · 4 组", "motion · 5 posts": "动效 · 5 篇", "motion · 5 toys": "动效 · 5 组", "motion · 6 icons": "动效 · 6 图标", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "tool": "工具", "wet impasto · physical": "湿厚涂 · 物理" }
   },
   ja: {
     htmlLang: "ja",
@@ -1438,7 +1451,7 @@ const I18N = {
     resumeMotion: "動きを再開",
     motionLabel: "カードの動きを一時停止 / 再開",
     navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE", jonychen: "GRASS", alexchristache: "AUTUMN" },
-    kindMap: { "archive": "アーカイブ", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 4 toys": "モーション · 4 種", "motion · 5 posts": "モーション · 5 投稿", "motion · 5 toys": "モーション · 5 種", "motion · 6 icons": "モーション · 6 アイコン", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "tool": "ツール", "wet impasto · physical": "湿厚塗り · 物理" }
+    kindMap: { "archive": "アーカイブ", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 12 controls": "モーション · 12 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 4 toys": "モーション · 4 種", "motion · 5 posts": "モーション · 5 投稿", "motion · 5 toys": "モーション · 5 種", "motion · 6 icons": "モーション · 6 アイコン", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "tool": "ツール", "wet impasto · physical": "湿厚塗り · 物理" }
   },
   en: {
     htmlLang: "en",
@@ -1548,6 +1561,8 @@ const MINI = {
   "yu1dot-motions-42": "mini-mo42",
   "yu1dot-motions-82": "mini-mo82",
   "yu1dot-heart-bookmark": "mini-hb",
+  "yu1dot-hybrid-atelier": "mini-hybrid",
+  "yu1dot-classic-six": "mini-classicsix",
   "yu1dot-new-six": "mini-newsix",
   "yu1dot-motions-39": "mini-mo39",
   "yu1dot-motions-50": "mini-mo50",
