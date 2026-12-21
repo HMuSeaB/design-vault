@@ -1,0 +1,2637 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-feel="expressive" data-finish="inked" data-density="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yu1dot 奇妙混搭策展控制台 · Hybrid Atelier</title>
+  <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css" />
+  <style>
+    :root {
+      --bg: #efefef;
+      --card: #f7f7f7;
+      --card-elev: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --fg: #222225;
+      --fg-muted: #76767c;
+      --ink: #262629;
+      --ink-inv: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #e6e6ea;
+      --surface-hover: #dcdce1;
+      --pill-bg: #ffffff;
+      --pill-border: rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-pop: 0 8px 22px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.06);
+      --card-stroke-w: 1px;
+      --card-radius: 26px;
+
+      /* 搅拌缸活体彩墨令牌（默认空色 × 珊瑚） */
+      --mix-accent: #4996ca;
+      --mix-accent-2: #e86a58;
+      --mix-accent-ink: #ffffff;
+      --mix-soft: rgba(73, 150, 202, 0.13);
+      --mix-border: rgba(73, 150, 202, 0.34);
+
+      /* 密度控制变量 */
+      --stage-gap: 16px;
+      --card-pad: 20px;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111113;
+      --card: #1a1a1d;
+      --card-elev: #232328;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --fg: #f2f2f5;
+      --fg-muted: #92929b;
+      --ink: #f0f0f4;
+      --ink-inv: #141416;
+      --surface: #25252a;
+      --surface-soft: #2a2a30;
+      --surface-hover: #35353d;
+      --pill-bg: #232327;
+      --pill-border: rgba(255, 255, 255, 0.11);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.36);
+      --shadow-pop: 0 10px 26px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* 材质档位 2：纯墨原作 */
+    html[data-finish="mono"] {
+      --mix-accent: var(--ink) !important;
+      --mix-accent-2: var(--ink) !important;
+      --mix-accent-ink: var(--ink-inv) !important;
+      --mix-soft: rgba(38, 38, 41, 0.08) !important;
+      --mix-border: rgba(38, 38, 41, 0.24) !important;
+    }
+    html[data-finish="mono"][data-theme="dark"] {
+      --mix-soft: rgba(240, 240, 244, 0.12) !important;
+      --mix-border: rgba(240, 240, 244, 0.28) !important;
+    }
+
+    /* 材质档位 3：Gouache 暖纸描边 */
+    html[data-finish="gouache"] {
+      --bg: #faf6ee;
+      --card: #fffdf8;
+      --card-elev: #ffffff;
+      --card-border: #2e2a27;
+      --fg: #231f1d;
+      --fg-muted: #7b7168;
+      --ink: #2e2a27;
+      --ink-inv: #faf6ee;
+      --surface: #fffdf8;
+      --surface-soft: #f0e8da;
+      --surface-hover: #e6dac6;
+      --pill-bg: #fffdf8;
+      --pill-border: #2e2a27;
+      --shadow-card: 0 3px 0 rgba(46, 42, 39, 0.14);
+      --card-stroke-w: 2px;
+      --card-radius: 24px;
+    }
+    html[data-finish="gouache"][data-theme="dark"] {
+      --bg: #1b1816;
+      --card: #25211e;
+      --card-elev: #2e2925;
+      --card-border: #d8ccb8;
+      --fg: #f7f1e5;
+      --fg-muted: #aba092;
+      --ink: #f7f1e5;
+      --ink-inv: #1b1816;
+      --surface: #2e2925;
+      --surface-soft: #352f2a;
+      --surface-hover: #423b35;
+      --pill-bg: #2e2925;
+      --pill-border: rgba(247, 241, 229, 0.36);
+      --shadow-card: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* 密度档位 */
+    html[data-density="0"] { --stage-gap: 11px; --card-pad: 15px; }
+    html[data-density="1"] { --stage-gap: 16px; --card-pad: 20px; }
+    html[data-density="2"] { --stage-gap: 22px; --card-pad: 26px; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 20px 64px;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ========================================================================
+       顶栏 Header
+       ======================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--mix-soft);
+      color: var(--mix-accent);
+      border: 1px solid var(--mix-border);
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+    }
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--mix-accent);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .brand p a {
+      color: var(--fg);
+      text-decoration: none;
+      border-bottom: 1px solid var(--card-border);
+      transition: color 140ms ease, border-color 140ms ease;
+    }
+    .brand p a:hover {
+      color: var(--mix-accent);
+      border-color: var(--mix-accent);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      border: var(--card-stroke-w) solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .tool-btn:hover { background: var(--surface-soft); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--pill-bg);
+      border: var(--card-stroke-w) solid var(--pill-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .seg button.is-on {
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+    }
+
+    /* 适配 Pigment Mixer 在暗色与三档材质下的视觉统一 */
+    #haPigmentMixer .dv-mixer-trigger {
+      height: 36px;
+      border-radius: 999px;
+      border: var(--card-stroke-w) solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--fg);
+      padding: 0 11px 0 6px;
+      box-shadow: var(--shadow-card);
+    }
+    #haPigmentMixer .dv-mixer-popover {
+      z-index: 95;
+    }
+
+    /* ========================================================================
+       #02 新六：摆锤对角扫掠日夜钮（顶部真实切换亮/暗色）
+       ======================================================================== */
+    .ha-theme-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .n6-theme-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border: var(--card-stroke-w) solid var(--pill-border);
+      border-radius: 13px;
+      background: var(--pill-bg);
+      color: var(--ink);
+      cursor: pointer;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: var(--shadow-card);
+      transition: transform 150ms ease;
+    }
+    .n6-theme-btn:active { transform: scale(0.94); }
+
+    .n6-theme-sweep {
+      position: absolute;
+      inset: -14px;
+      background: var(--ink);
+      transform-origin: 50% 50%;
+      transform: rotate(-45deg) translateY(112%);
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .n6-theme-sweep {
+      background: var(--mix-accent);
+      transform: rotate(-45deg) translateY(0%);
+    }
+
+    .n6-theme-icon-layer {
+      position: absolute;
+      inset: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 440ms cubic-bezier(0.22, 1.25, 0.36, 1), opacity 260ms ease;
+    }
+    .n6-theme-sun-layer {
+      color: var(--ink);
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+    html[data-theme="dark"] .n6-theme-sun-layer {
+      opacity: 0;
+      transform: rotate(-90deg) scale(0.45);
+    }
+    .n6-theme-moon-layer {
+      color: var(--mix-accent-ink);
+      opacity: 0;
+      transform: rotate(90deg) scale(0.45);
+    }
+    html[data-theme="dark"] .n6-theme-moon-layer {
+      opacity: 1;
+      transform: rotate(0deg) scale(1);
+    }
+
+    .n6-pendulum {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 2px;
+      height: 18px;
+      margin-left: -1px;
+      transform-origin: 50% 0%;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0.9;
+      transition: opacity 220ms ease;
+    }
+    .n6-pendulum-wire {
+      width: 1.5px;
+      height: 13px;
+      margin: 0 auto;
+      background: var(--fg-muted);
+      opacity: 0.65;
+    }
+    .n6-pendulum-bob {
+      width: 7px;
+      height: 7px;
+      margin: -1px auto 0 -2.5px;
+      border-radius: 50%;
+      background: var(--mix-accent);
+    }
+    html[data-feel="calm"] .n6-pendulum { opacity: 0; }
+
+    /* ========================================================================
+       主控面板（Command Bar + Bootstrap Bar）
+       ======================================================================== */
+    .console-deck {
+      background: var(--card);
+      border: var(--card-stroke-w) solid var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow-card);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ========================================================================
+       #01 新六：基线升起标签页
+       ======================================================================== */
+    .n6-tabs-bar {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 4px 6px 0;
+      border-bottom: 2px solid var(--surface-soft);
+      min-height: 44px;
+      flex-wrap: wrap;
+    }
+
+    .n6-tabs-list {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 4px;
+      position: relative;
+    }
+
+    .n6-tab {
+      position: relative;
+      height: 36px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 12px 12px 0 0;
+      background: transparent;
+      color: var(--fg-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transform-origin: 50% 100%;
+      will-change: transform;
+      transition: color 160ms ease, background-color 160ms ease;
+      user-select: none;
+    }
+    .n6-tab:hover { color: var(--fg); background: var(--surface-soft); }
+    .n6-tab.is-active {
+      background: var(--card-elev);
+      color: var(--fg);
+      box-shadow: 0 -1px 0 var(--card-border), inset 0 2.5px 0 var(--mix-accent);
+    }
+    .n6-tab-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--fg-muted);
+    }
+    .n6-tab.is-active .n6-tab-count {
+      background: var(--mix-soft);
+      color: var(--mix-accent);
+    }
+    .n6-tab-close {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--fg-muted);
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .n6-tab-close:hover { background: var(--surface-hover); color: var(--fg); }
+
+    .n6-tab-add {
+      width: 30px;
+      height: 30px;
+      margin-bottom: 4px;
+      border: 0;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms ease, transform 160ms ease;
+    }
+    .n6-tab-add:hover { background: var(--surface-hover); }
+    .n6-tab-add:active { transform: scale(0.9); }
+
+    /* ========================================================================
+       #12 老六：6px 精确握柄折叠生长搜索框
+       ======================================================================== */
+    .c6-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 54px;
+      height: 46px;
+    }
+
+    .c6-search {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 5px solid var(--ink);
+      background: var(--card-elev);
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      will-change: width, height, transform;
+      transition: border-color 220ms ease;
+    }
+    .c6-search.is-open {
+      border-color: var(--mix-accent);
+      cursor: text;
+    }
+
+    .c6-search-handle {
+      position: absolute;
+      right: -6px;
+      bottom: -5px;
+      width: 14px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ink);
+      transform-origin: 0% 50%;
+      transform: rotate(45deg);
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    .c6-search-input {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--fg);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 0 32px 0 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+    .c6-search.is-open .c6-search-input {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .c6-search-clear {
+      position: absolute;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--surface-soft);
+      color: var(--fg-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.6);
+      transition: opacity 150ms ease, transform 180ms ease;
+    }
+    .c6-search.is-open .c6-search-clear {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    /* ========================================================================
+       #04 新六：2×2 ↔ 3杠 错峰视图钮（驱动真实 FLIP 网格/列表切换）
+       ======================================================================== */
+    .n6-view-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: var(--card-stroke-w) solid var(--pill-border);
+      border-radius: 13px;
+      background: var(--card-elev);
+      color: var(--ink);
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .n6-view-btn:hover { background: var(--surface-soft); }
+
+    .n6-view-stage {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    .n6-view-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-radius: 3px;
+      background: var(--ink);
+      will-change: transform, width, height, opacity;
+    }
+    .n6-view-btn.is-list .n6-view-bar { background: var(--mix-accent); }
+
+    /* ========================================================================
+       自举控制条（Bootstrap Row：液体双开关 + 天降/洗牌加减双钮）
+       ======================================================================== */
+    .boot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--card-border);
+      flex-wrap: wrap;
+    }
+
+    .boot-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .boot-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .boot-label {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .boot-label strong {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+    }
+    .boot-label small {
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+
+    /* #10 老六：左·毛毛虫拉伸开关（控制 Expressive / Calm） */
+    .c6-toggle-pill {
+      position: relative;
+      width: 68px;
+      height: 36px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      padding: 0;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background-color 240ms ease;
+    }
+    .c6-toggle-pill.is-on {
+      background: var(--mix-accent);
+    }
+    .c6-toggle-pill-knob {
+      position: absolute;
+      top: 4px;
+      height: 28px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      will-change: left, width;
+    }
+
+    /* #10 老六：右·磁吸细轨开关（控制 Web Audio SFX） */
+    .c6-toggle-slim {
+      position: relative;
+      width: 66px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+    }
+    .c6-toggle-slim-rail {
+      width: 58px;
+      height: 12px;
+      margin: 0 4px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      transition: background-color 220ms ease;
+    }
+    .c6-toggle-slim.is-on .c6-toggle-slim-rail {
+      background: var(--mix-accent);
+    }
+    .c6-toggle-slim-knob {
+      position: absolute;
+      left: 0;
+      top: 3px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--card-elev);
+      border: 2px solid var(--ink);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      will-change: transform;
+    }
+    .c6-toggle-slim.is-on .c6-toggle-slim-knob {
+      border-color: var(--mix-accent);
+    }
+
+    /* #11 老六：天降压垫 + 真支点洗牌加减双钮（控制舞台密度） */
+    .c6-pm-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .c6-pm-slot {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      perspective: 240px;
+    }
+    .c6-pm-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+      will-change: transform, width, height, opacity;
+    }
+    .c6-pm-card.is-minus {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: var(--card-stroke-w) solid var(--card-border);
+    }
+    .c6-pm-card.is-plus {
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+    }
+    .c6-pm-slot:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    .density-readout {
+      min-width: 42px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fg);
+      background: var(--surface-soft);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* 状态汇总胶囊 */
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--fg-muted);
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+    .status-strip strong { color: var(--fg); }
+
+    /* ========================================================================
+       策展卡片舞台（支持 FLIP 网格 ↔ 列表视图）
+       ======================================================================== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--stage-gap);
+      transition: gap 220ms ease;
+    }
+    .stage-grid.is-list {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 760px) {
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+
+    .curator-card {
+      position: relative;
+      background: var(--card);
+      border: var(--card-stroke-w) solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--card-pad);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 200ms ease, background-color 200ms ease;
+      will-change: transform;
+    }
+    .curator-card:hover {
+      border-color: var(--mix-border);
+    }
+
+    .stage-grid.is-list .curator-card {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .stage-grid.is-list .card-body { flex: 1; min-width: 0; }
+    .stage-grid.is-list .card-controls {
+      border-top: 0;
+      padding-top: 0;
+      border-left: 1px dashed var(--card-border);
+      padding-left: 18px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 760px) {
+      .stage-grid.is-list .curator-card { flex-direction: column; align-items: stretch; }
+      .stage-grid.is-list .card-controls { border-left: 0; padding-left: 0; border-top: 1px dashed var(--card-border); padding-top: 12px; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--fg-muted);
+    }
+    .card-tag.is-accent {
+      background: var(--mix-soft);
+      color: var(--mix-accent);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--fg-muted);
+    }
+
+    .card-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--card-border);
+      flex-wrap: wrap;
+    }
+
+    .card-ctrl-left, .card-ctrl-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ========================================================================
+       #05 新六：三拍径向扫掠关注钮（左圆蓄力放大 → 95ms 停顿 → 向右铺满）
+       ======================================================================== */
+    .n6-follow-btn {
+      position: relative;
+      height: 40px;
+      min-width: 112px;
+      padding: 0 14px 0 40px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .n6-follow-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .n6-follow-layer.is-dark {
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+      z-index: 2;
+      will-change: clip-path;
+      clip-path: inset(0 100% 0 0 round 999px);
+    }
+
+    .n6-follow-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      will-change: transform;
+    }
+    .n6-follow-layer.is-light .n6-follow-dot {
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+    }
+    .n6-follow-layer.is-dark .n6-follow-dot {
+      background: var(--mix-accent-ink);
+      color: var(--mix-accent);
+    }
+    .n6-follow-dot svg { width: 13px; height: 13px; }
+
+    /* ========================================================================
+       #06 新六：跨胶囊飞链 Hover 预览
+       ======================================================================== */
+    .n6-hover-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .n6-hover-link {
+      position: relative;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      transition: background-color 150ms ease;
+    }
+    .n6-hover-link:hover { background: var(--surface-hover); }
+
+    .n6-hover-spacer {
+      display: inline-block;
+      width: 20px;
+      flex: 0 0 auto;
+      transition: width 240ms cubic-bezier(0.22, 1.15, 0.36, 1);
+    }
+    .n6-hover-wrap.is-hovered .n6-hover-spacer { width: 0px; }
+
+    .n6-hover-flyer {
+      position: absolute;
+      left: 8px;
+      top: 5px;
+      height: 26px;
+      width: 26px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg);
+      font-size: 11px;
+      font-weight: 650;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+      gap: 5px;
+      overflow: hidden;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 8;
+      transition: transform 280ms cubic-bezier(0.22, 1.28, 0.36, 1),
+                  width 280ms cubic-bezier(0.22, 1.18, 0.36, 1),
+                  background-color 180ms ease,
+                  box-shadow 180ms ease,
+                  color 180ms ease;
+    }
+    .n6-hover-wrap.is-hovered .n6-hover-flyer {
+      transform: translate3d(-4px, -36px, 0);
+      width: var(--fly-w, 138px);
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+      box-shadow: var(--shadow-pop);
+      padding: 0 10px 0 7px;
+    }
+    html[data-feel="calm"] .n6-hover-wrap.is-hovered .n6-hover-flyer {
+      transform: translate3d(-4px, -32px, 0);
+      transition-timing-function: cubic-bezier(0.2, 0.85, 0.3, 1);
+    }
+    .n6-hover-flyer svg { width: 14px; height: 14px; flex: 0 0 auto; }
+
+    /* ========================================================================
+       #13 老六：三层立体牌堆叠卡砸落计数器
+       ======================================================================== */
+    .c6-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .c6-cnt-btn {
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 130ms ease, transform 120ms ease;
+    }
+    .c6-cnt-btn:hover { background: var(--surface-hover); }
+    .c6-cnt-btn:active { transform: scale(0.9); }
+
+    .c6-cnt-deck {
+      position: relative;
+      width: 42px;
+      height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .c6-cnt-zero {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .c6-cnt-card {
+      position: absolute;
+      inset: 2px;
+      border-radius: 10px;
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      will-change: transform, opacity;
+      pointer-events: none;
+    }
+    .c6-cnt-card.is-under-1 { opacity: 0.55; filter: brightness(0.86); }
+    .c6-cnt-card.is-under-2 { opacity: 0.3; filter: brightness(0.72); }
+
+    /* ========================================================================
+       #03 新六：旋转裂开计数器
+       ======================================================================== */
+    .n6-split {
+      position: relative;
+      height: 36px;
+      min-width: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .n6-split-shell {
+      position: relative;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      gap: 2px;
+      transition: background-color 180ms ease;
+    }
+    .n6-split.is-open .n6-split-shell {
+      background: var(--mix-soft);
+      box-shadow: inset 0 0 0 1px var(--mix-border);
+    }
+
+    .n6-split-side {
+      width: 0;
+      height: 28px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--card-elev);
+      color: var(--fg);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 0;
+      opacity: 0;
+      overflow: hidden;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.4) rotate(-90deg);
+      transition: width 260ms cubic-bezier(0.22, 1.25, 0.36, 1),
+                  opacity 180ms ease,
+                  transform 280ms cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .n6-split.is-open .n6-split-side {
+      width: 28px;
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    .n6-split-side:hover { background: var(--mix-accent); color: var(--mix-accent-ink); }
+
+    .n6-split-core {
+      min-width: 30px;
+      height: 28px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--ink-inv);
+      font-size: 12.5px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 0 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .n6-split.is-open .n6-split-core {
+      background: var(--mix-accent);
+      color: var(--mix-accent-ink);
+    }
+
+    /* 空状态 */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      border-radius: var(--card-radius);
+      background: var(--card);
+      border: var(--card-stroke-w) dashed var(--card-border);
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+
+    /* ========================================================================
+       底栏：#08 拱门灌色气泡分页器 + #09 2×拉弓无损箭杆前后键（双向真耦合）
+       ======================================================================== */
+    .footer-dock {
+      background: var(--card);
+      border: var(--card-stroke-w) solid var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow-card);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* #08 老六：拱门灌色气泡分页器 */
+    .c6-pager {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 54px;
+    }
+
+    .c6-page-slot {
+      position: relative;
+      width: 44px;
+      height: 36px;
+      border: 0;
+      border-radius: 22px 22px 10px 10px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      cursor: pointer;
+      overflow: hidden;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: width, height;
+    }
+
+    .c6-page-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--mix-accent);
+      transform-origin: 50% 100%;
+      transform: scaleY(0);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .c6-page-num-mask {
+      position: relative;
+      z-index: 2;
+      height: 22px;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .c6-page-num-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 22px;
+      font-size: 14px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      will-change: transform;
+    }
+    .c6-page-num-idle { color: var(--fg-muted); }
+    .c6-page-num-active { color: var(--mix-accent-ink); }
+
+    /* #09 老六：双向推挤 2×拉弓无损箭杆返回/前进 */
+    .c6-step-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .c6-step-btn {
+      position: relative;
+      width: 78px;
+      height: 44px;
+      border: var(--card-stroke-w) solid var(--pill-border);
+      border-radius: 15px;
+      background: var(--card-elev);
+      color: var(--ink);
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-card);
+      will-change: width;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+    .c6-step-btn:hover:not(:disabled) {
+      border-color: var(--mix-accent);
+      color: var(--mix-accent);
+    }
+    .c6-step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .c6-step-btn svg {
+      width: 56px;
+      height: 24px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .dock-hint {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+    }
+    .dock-hint kbd {
+      font-family: ui-monospace, monospace;
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-soft);
+      color: var(--fg);
+      border: 1px solid var(--card-border);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- 顶栏：导航 + 三档材质 + 倍速 + 搅拌缸 + 摆锤日夜钮 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <h1>yu1dot 奇妙混搭策展控制台</h1>
+          <span class="brand-badge" id="haColorBadge">
+            <span class="brand-dot"></span>
+            <span id="haColorLabel">夕阳空色 #4996CA</span>
+          </span>
+        </div>
+        <p>
+          12 枚老/新机关真联动 ·
+          <a href="./yu1dot-classic-six.html">老六个（模板 1）</a> ·
+          <a href="./yu1dot-new-six.html">新六个（模板 3）</a> ·
+          <a href="../controls.html">控件库</a>
+        </p>
+      </div>
+
+      <div class="topbar-right">
+        <a class="tool-btn" href="../index.html">← 画廊</a>
+        <div class="seg" role="group" aria-label="材质模式" id="haFinishSeg">
+          <button type="button" class="is-on" data-finish="inked">素底彩墨</button>
+          <button type="button" data-finish="mono">纯墨原作</button>
+          <button type="button" data-finish="gouache">Gouache 暖纸</button>
+        </div>
+        <div class="seg" role="group" aria-label="播放倍率" id="haSpeedSeg">
+          <button type="button" class="is-on" data-speed="1">1.0x</button>
+          <button type="button" data-speed="0.5">0.5x</button>
+          <button type="button" data-speed="0.25">0.25x</button>
+        </div>
+        <div id="haPigmentMixer"></div>
+        <!-- #02 新六：摆锤对角扫掠日夜钮 -->
+        <div class="ha-theme-stage">
+          <button type="button" class="n6-theme-btn" id="haThemeBtn" aria-label="切换亮暗色模式" title="摆锤对角扫掠日夜钮">
+            <span class="n6-theme-sweep" aria-hidden="true"></span>
+            <span class="n6-theme-icon-layer n6-theme-sun-layer" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4.2"/>
+                <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+              </svg>
+            </span>
+            <span class="n6-theme-icon-layer n6-theme-moon-layer" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.2 14.7A8.2 8.2 0 0 1 9.3 3.8a8.5 8.5 0 1 0 10.9 10.9Z"/>
+              </svg>
+            </span>
+          </button>
+          <span class="n6-pendulum" id="haPendulum" aria-hidden="true">
+            <span class="n6-pendulum-wire"></span>
+            <span class="n6-pendulum-bob"></span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主控面板：标签页 + 6px 搜索框 + 错峰视图钮 + 自举双开关 + 密度加减双钮 -->
+    <section class="console-deck" aria-label="策展控制面板">
+      <div class="cmd-row">
+        <!-- #01 新六：基线升起标签页 -->
+        <div class="n6-tabs-bar" id="haTabsBar">
+          <div class="n6-tabs-list" id="haTabsList" role="tablist" aria-label="藏品分类"></div>
+          <button type="button" class="n6-tab-add" id="haTabAdd" aria-label="新建收藏夹标签" title="新建自定义收藏夹标签">+</button>
+        </div>
+
+        <div class="cmd-right">
+          <!-- #12 老六：6px 精确握柄折叠生长搜索框 -->
+          <div class="c6-search-wrap">
+            <div class="c6-search" id="haSearchBox" role="search">
+              <input type="text" class="c6-search-input" id="haSearchInput" placeholder="搜机关、标签或编号…" aria-label="搜索策展藏品" />
+              <button type="button" class="c6-search-clear" id="haSearchClear" aria-label="清空搜索">×</button>
+              <span class="c6-search-handle" id="haSearchHandle" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- #04 新六：2×2 ↔ 3杠 错峰视图钮 -->
+          <button type="button" class="n6-view-btn" id="haViewBtn" aria-label="切换网格或列表视图" aria-pressed="false" title="2×2 ↔ 3杠 FLIP 视图切换">
+            <span class="n6-view-stage" id="haViewStage">
+              <span class="n6-view-bar" data-bar="0"></span>
+              <span class="n6-view-bar" data-bar="1"></span>
+              <span class="n6-view-bar" data-bar="2"></span>
+              <span class="n6-view-bar" data-bar="3"></span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 自举机关行：老六液体双开关 + 天降/洗牌密度加减双钮 -->
+      <div class="boot-row">
+        <div class="boot-group">
+          <div class="boot-item">
+            <button type="button" class="c6-toggle-pill is-on" id="haFeelSwitch" role="switch" aria-checked="true" aria-label="切换高能或克制阻尼">
+              <span class="c6-toggle-pill-knob" id="haFeelKnob"></span>
+            </button>
+            <div class="boot-label">
+              <strong id="haFeelTitle">高能过渡 · Expressive</strong>
+              <small>毛毛虫拉伸开关 · 控制台阻尼</small>
+            </div>
+          </div>
+
+          <div class="boot-item">
+            <button type="button" class="c6-toggle-slim is-on" id="haSfxSwitch" role="switch" aria-checked="true" aria-label="切换 Web Audio 拟音">
+              <span class="c6-toggle-slim-rail"></span>
+              <span class="c6-toggle-slim-knob" id="haSfxKnob"></span>
+            </button>
+            <div class="boot-label">
+              <strong id="haSfxTitle">机械+水滴 SFX · ON</strong>
+              <small>磁吸细轨开关 · 控制台拟音</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="boot-item">
+          <div class="boot-label" style="text-align:right;">
+            <strong>舞台密度调节</strong>
+            <small>天降压垫 − / 真支点洗牌 +</small>
+          </div>
+          <div class="c6-pm-pair">
+            <button type="button" class="c6-pm-slot" id="haDensityMinus" aria-label="减小舞台间距（更紧凑）" title="天降压垫 · 更紧凑">
+              <span class="c6-pm-card is-minus">−</span>
+            </button>
+            <span class="density-readout" id="haDensityText">标准</span>
+            <button type="button" class="c6-pm-slot" id="haDensityPlus" aria-label="增大舞台间距（更宽舒）" title="真支点洗牌 · 更宽舒">
+              <span class="c6-pm-card is-plus">+</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 实时计数状态条 -->
+    <div class="status-strip">
+      <span id="haFilterSummary">共 <strong>12</strong> 件藏品 · 第 <strong>1 / 3</strong> 页</span>
+      <span>已关注 <strong id="haFollowedTotal">2</strong> 件 · 叠卡灵感 <strong id="haDeckTotal">7</strong> 张 · 点赞指数 <strong id="haSplitTotal">42</strong></span>
+    </div>
+
+    <!-- 策展卡片舞台 -->
+    <main class="stage-grid" id="haStageGrid" aria-live="polite"></main>
+
+    <!-- 底栏：#08 拱门灌色气泡分页器 + #09 2×拉弓无损箭杆返回/前进（真双向耦合） -->
+    <footer class="footer-dock" aria-label="分页导航">
+      <nav class="c6-pager" id="haPager" aria-label="拱门灌色分页器"></nav>
+
+      <div class="c6-step-nav" id="haStepNav" role="group" aria-label="拉弓前后翻页">
+        <button type="button" class="c6-step-btn" id="haPrevBtn" aria-label="上一页">
+          <svg viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line id="haPrevShaft" x1="38" y1="12" x2="18" y2="12"/>
+            <polyline id="haPrevHead" points="25,6 18,12 25,18"/>
+          </svg>
+        </button>
+        <button type="button" class="c6-step-btn" id="haNextBtn" aria-label="下一页">
+          <svg viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line id="haNextShaft" x1="18" y1="12" x2="38" y2="12"/>
+            <polyline id="haNextHead" points="31,6 38,12 31,18"/>
+          </svg>
+        </button>
+      </div>
+
+      <span class="dock-hint">快捷键：<kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 翻页 · 顶栏搅拌缸实时灌色全站</span>
+    </footer>
+  </div>
+
+  <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. 全局状态与双系阻尼/倍速工具
+         ====================================================================== */
+      var state = {
+        feel: "expressive",
+        speed: 1,
+        sfx: true,
+        finish: "inked",
+        theme: "light",
+        density: 1,
+        view: "grid",
+        activeTab: "all",
+        query: "",
+        page: 0,
+        perPage: 4,
+        customTabSeq: 1
+      };
+
+      var TABS = [
+        { id: "all", label: "全部藏品", removable: false },
+        { id: "classic", label: "重物理 · 老六", removable: false },
+        { id: "new", label: "流体 · 新六", removable: false },
+        { id: "gouache", label: "水粉 · 混合", removable: false }
+      ];
+
+      var ITEMS = [
+        {
+          id: "c-pager",
+          cat: "classic",
+          badge: "模板 1 · #08",
+          title: "拱门灌色气泡分页器",
+          desc: "总宽守恒穹顶圆拱 + 14ms 高宽错峰弹簧 + 自底向上彩墨充液与 29px 里程表滚动。",
+          href: "./yu1dot-classic-six.html",
+          urlLabel: "yu1dot-classic-six.html",
+          followed: true,
+          deck: 3,
+          split: 12
+        },
+        {
+          id: "c-bow",
+          cat: "classic",
+          badge: "模板 1 · #09",
+          title: "2× 拉弓无损箭杆前后键",
+          desc: "双向推挤耦合伸缩，SVG 箭杆拉长 2.0× 而箭头两翼零变形，回弹过冲 -27%。",
+          href: "./yu1dot-classic-six.html",
+          urlLabel: "yu1dot-classic-six.html",
+          followed: false,
+          deck: 1,
+          split: 8
+        },
+        {
+          id: "c-toggle",
+          cat: "classic",
+          badge: "模板 1 · #10",
+          title: "毛毛虫 + 磁吸液体双开关",
+          desc: "独立左右边界 62ms 尾随弹簧拉伸 1.9×；此刻正作为本控制台的阻尼与拟音总开关运行。",
+          href: "./yu1dot-classic-six.html",
+          urlLabel: "yu1dot-classic-six.html",
+          followed: false,
+          deck: 2,
+          split: 9
+        },
+        {
+          id: "c-shuffle",
+          cat: "classic",
+          badge: "模板 1 · #11",
+          title: "天降压垫 & 真支点洗牌加减钮",
+          desc: "左钮真宽高压缩成橡皮垫接住坠落新卡；右钮绕 112% 94% 真支点 92° 交错洗牌。",
+          href: "./yu1dot-classic-six.html",
+          urlLabel: "yu1dot-classic-six.html",
+          followed: false,
+          deck: 0,
+          split: 5
+        },
+        {
+          id: "n-follow",
+          cat: "new",
+          badge: "模板 3 · #05",
+          title: "三拍径向扫掠关注按钮",
+          desc: "左圆蓄力放大 → 95ms 停顿蓄势 → clip-path 向右铺满反色，此刻可直接在每张卡上实测。",
+          href: "./yu1dot-new-six.html",
+          urlLabel: "yu1dot-new-six.html",
+          followed: true,
+          deck: 1,
+          split: 8
+        },
+        {
+          id: "n-hover",
+          cat: "new",
+          badge: "模板 3 · #06",
+          title: "跨胶囊飞链 Hover 预览",
+          desc: "同一枚 🔗 图标离壳向上飞出展开彩墨链接胶囊，移出裁切缩圆落回原位融合。",
+          href: "./yu1dot-new-six.html",
+          urlLabel: "yu1dot-new-six.html",
+          followed: false,
+          deck: 0,
+          split: 6
+        },
+        {
+          id: "n-tabs",
+          cat: "new",
+          badge: "模板 3 · #01",
+          title: "基线升起标签页与动态增删",
+          desc: "顶栏标签点击沿底边基线弹起，点击 + 可新建自定义收藏夹标签页并随时关闭。",
+          href: "./yu1dot-new-six.html",
+          urlLabel: "yu1dot-new-six.html",
+          followed: false,
+          deck: 0,
+          split: 7
+        },
+        {
+          id: "n-pendulum",
+          cat: "new",
+          badge: "模板 3 · #02",
+          title: "摆锤对角扫掠日夜切换钮",
+          desc: "45° 对角遮罩横扫日月交替，底部悬垂物理摆锤随每次切换惯性摇摆，Calm 档自动隐去。",
+          href: "./yu1dot-new-six.html",
+          urlLabel: "yu1dot-new-six.html",
+          followed: false,
+          deck: 0,
+          split: 9
+        },
+        {
+          id: "g-mixer",
+          cat: "gouache",
+          badge: "水粉 · 核心",
+          title: "实体搅拌棒调色缸 Pigment Mixer",
+          desc: "零增重复用 ui-micro-controls 搅拌缸：飞滴入缸、物理搅拌与拉绳随混，实时灌色 12 枚机关。",
+          href: "./gouache-ui-kit-2x2.html",
+          urlLabel: "gouache-ui-kit-2x2.html",
+          followed: false,
+          deck: 0,
+          split: 11
+        },
+        {
+          id: "g-dab",
+          cat: "gouache",
+          badge: "水粉 · 实验室",
+          title: "厚涂水粉画室交互实验室",
+          desc: "暖水粉画纸、2px 炭黑描边与夕阳空色/珊瑚/青岚厚涂调色盘，支持一键切换本台材质。",
+          href: "./gouache-dab.html",
+          urlLabel: "gouache-dab.html",
+          followed: false,
+          deck: 0,
+          split: 7
+        },
+        {
+          id: "g-toys",
+          cat: "gouache",
+          badge: "水粉 · 2×2",
+          title: "火漆印章 / 调色刀 / 吸管混色",
+          desc: "4 枚手工艺物理玩具：黄铜火漆按压、调色刀抹色、玻璃吸管混合与明信片折角。",
+          href: "./gouache-atelier-toys.html",
+          urlLabel: "gouache-atelier-toys.html",
+          followed: false,
+          deck: 0,
+          split: 6
+        },
+        {
+          id: "g-mats",
+          cat: "gouache",
+          badge: "材质 · 对比",
+          title: "11 大设计系统物理材质室",
+          desc: "Flexoki 暖纸、Ceramic 软陶、Spatial 透光与 Stompbox 海报的跨材质实时交互标尺。",
+          href: "./material-surfaces.html",
+          urlLabel: "material-surfaces.html",
+          followed: false,
+          deck: 0,
+          split: 8
+        }
+      ];
+
+      /* ======================================================================
+         2. 轻量 1D 弹簧引擎（支持 Expressive/Calm 与倍速缩放）
+         ====================================================================== */
+      function springParams(baseK, baseC) {
+        if (state.feel === "calm") {
+          return { k: baseK * 0.92, c: Math.max(baseC * 1.48, 2 * Math.sqrt(baseK * 0.92) * 0.9) };
+        }
+        return { k: baseK, c: baseC };
+      }
+
+      function createSpring1D(initVal, onUpdate, baseK, baseC) {
+        var x = initVal, v = 0, target = initVal, raf = 0, lastT = 0;
+        function step(now) {
+          if (!lastT) lastT = now;
+          var dt = Math.min(0.032, (now - lastT) / 1000) * state.speed;
+          lastT = now;
+          var p = springParams(baseK || 340, baseC || 22);
+          var a = -p.k * (x - target) - p.c * v;
+          v += a * dt;
+          x += v * dt;
+          onUpdate(x, v);
+          if (Math.abs(x - target) < 0.002 && Math.abs(v) < 0.005) {
+            x = target; v = 0; onUpdate(x, 0); raf = 0; lastT = 0;
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        }
+        return {
+          set: function (next, impulse) {
+            target = next;
+            if (impulse) v += impulse * (state.feel === "calm" ? 0.35 : 1);
+            if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+          },
+          jump: function (val) {
+            if (raf) cancelAnimationFrame(raf);
+            raf = 0; x = val; target = val; v = 0; onUpdate(x, 0);
+          },
+          get: function () { return x; }
+        };
+      }
+
+      /* ======================================================================
+         3. Web Audio 双系拟音引擎（机械系 + 水滴系）
+         ====================================================================== */
+      var audioCtx = null;
+      function getCtx() {
+        if (!state.sfx) return null;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(function () {});
+        return audioCtx;
+      }
+
+      var sfx = {
+        mechClick: function (pitch) {
+          var ctx = getCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(pitch || 520, t);
+          osc.frequency.exponentialRampToValueAtTime(160, t + 0.045);
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.055);
+        },
+        bowTwang: function (dir) {
+          var ctx = getCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          var f0 = dir > 0 ? 290 : 250;
+          osc.frequency.setValueAtTime(f0, t);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 1.45, t + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 0.85, t + 0.14);
+          g.gain.setValueAtTime(0.075, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.16);
+        },
+        cardSlam: function () {
+          var ctx = getCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(175, t);
+          osc.frequency.exponentialRampToValueAtTime(58, t + 0.085);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.095);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.1);
+        },
+        waterDrop: function (pitch) {
+          var ctx = getCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          var f = pitch || 440;
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.72, t + 0.075);
+          g.gain.setValueAtTime(0.07, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.095);
+        },
+        liquidSweep: function (on) {
+          var ctx = getCtx(); if (!ctx) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(on ? 320 : 540, t);
+          osc.frequency.exponentialRampToValueAtTime(on ? 680 : 280, t + 0.13);
+          g.gain.setValueAtTime(0.065, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(t); osc.stop(t + 0.15);
+        }
+      };
+
+      /* ======================================================================
+         4. 彩墨对比度计算 & 顶栏搅拌缸接入
+         ====================================================================== */
+      function hexToRgb(hex) {
+        var h = String(hex || "#4996ca").replace("#", "");
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        var n = parseInt(h, 16);
+        if (isNaN(n)) return { r: 73, g: 150, b: 202 };
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function applyMixInk(primary, secondary, label) {
+        var root = document.documentElement;
+        var rgb = hexToRgb(primary);
+        var lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+        var inkOnAccent = lum > 0.64 ? "#18181b" : "#ffffff";
+        root.style.setProperty("--mix-accent", primary);
+        root.style.setProperty("--mix-accent-2", secondary || primary);
+        root.style.setProperty("--mix-accent-ink", inkOnAccent);
+        root.style.setProperty("--mix-soft", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.14)");
+        root.style.setProperty("--mix-border", "rgba(" + rgb.r + "," + rgb.g + "," + rgb.b + ",0.38)");
+
+        var lblEl = document.getElementById("haColorLabel");
+        if (lblEl) lblEl.textContent = (label || "彩墨") + " " + String(primary).toUpperCase();
+      }
+
+      var mixerHost = document.getElementById("haPigmentMixer");
+      if (mixerHost && window.DVMicroControls && window.DVMicroControls.initPigmentMixer) {
+        var MIXER_THEMES = [
+          { id: "sunset",  name: "夕阳空色", shortName: "空色", sub: "海蓝 × 珊瑚", color: "#4996CA", secondary: "#E86A58" },
+          { id: "matcha",  name: "抹茶春山", shortName: "抹茶", sub: "青岚 × 琥珀", color: "#4E8A63", secondary: "#D97742" },
+          { id: "iris",    name: "鸢尾紫藤", shortName: "紫藤", sub: "紫藤 × 樱粉", color: "#7E60B8", secondary: "#E2789A" },
+          { id: "coral",   name: "朱砂珊瑚", shortName: "珊瑚", sub: "朱砂 × 暖金", color: "#E05A47", secondary: "#E5A84B" },
+          { id: "celadon", name: "雨过青瓷", shortName: "青瓷", sub: "青釉 × 陶土", color: "#2F7E86", secondary: "#D47A53" },
+          { id: "ink",     name: "徽墨石砚", shortName: "徽墨", sub: "玄墨 × 苍灰", color: "#30333A", secondary: "#6C727F" }
+        ];
+        window.DVMicroControls.initPigmentMixer(mixerHost, {
+          themes: MIXER_THEMES,
+          activeId: "sunset",
+          storageKey: "dv-yu1dot-hybrid-mixer",
+          title: "搅拌缸 · 实时灌色 12 枚机关",
+          onApply: function (info) {
+            var c = info.colors || {};
+            var pri = info.isMixed ? (c.blended || c.primary || "#4996CA") : (c.primary || "#4996CA");
+            var sec = c.secondary || pri;
+            applyMixInk(pri, sec, info.isMixed ? ("混色·" + info.label) : info.label);
+            sfx.waterDrop(info.isMixed ? 520 : 420);
+          }
+        });
+      }
+
+      /* ======================================================================
+         5. 三档材质切换 & 倍速切换 & #02 摆锤对角扫掠日夜钮
+         ====================================================================== */
+      document.getElementById("haFinishSeg").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-finish]");
+        if (!btn) return;
+        state.finish = btn.dataset.finish;
+        document.documentElement.dataset.finish = state.finish;
+        this.querySelectorAll("button").forEach(function (b) {
+          b.classList.toggle("is-on", b === btn);
+        });
+        sfx.waterDrop(state.finish === "gouache" ? 390 : state.finish === "mono" ? 310 : 480);
+      });
+
+      document.getElementById("haSpeedSeg").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-speed]");
+        if (!btn) return;
+        state.speed = parseFloat(btn.dataset.speed) || 1;
+        this.querySelectorAll("button").forEach(function (b) {
+          b.classList.toggle("is-on", b === btn);
+        });
+        sfx.mechClick(420 + state.speed * 180);
+      });
+
+      var pendulumEl = document.getElementById("haPendulum");
+      var pendulumSpring = createSpring1D(0, function (deg) {
+        pendulumEl.style.transform = "rotate(" + deg.toFixed(2) + "deg)";
+      }, 145, 5.5);
+
+      document.getElementById("haThemeBtn").addEventListener("click", function () {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        document.documentElement.dataset.theme = state.theme;
+        pendulumSpring.set(0, state.theme === "dark" ? 420 : -420);
+        sfx.liquidSweep(state.theme === "dark");
+      });
+
+      /* ======================================================================
+         6. #10 老六液体双开关（自举：控制 Expressive/Calm 与 SFX）
+         ====================================================================== */
+      var feelSwitch = document.getElementById("haFeelSwitch");
+      var feelKnob = document.getElementById("haFeelKnob");
+      var feelTitle = document.getElementById("haFeelTitle");
+      var feelLeft = createSpring1D(36, renderFeelKnob, 360, 23);
+      var feelRight = createSpring1D(64, renderFeelKnob, 360, 23);
+
+      function renderFeelKnob() {
+        var l = Math.min(feelLeft.get(), feelRight.get() - 24);
+        var r = Math.max(feelRight.get(), l + 24);
+        feelKnob.style.left = l.toFixed(1) + "px";
+        feelKnob.style.width = (r - l).toFixed(1) + "px";
+      }
+      renderFeelKnob();
+
+      feelSwitch.addEventListener("click", function () {
+        var toExp = state.feel !== "expressive";
+        state.feel = toExp ? "expressive" : "calm";
+        document.documentElement.dataset.feel = state.feel;
+        feelSwitch.classList.toggle("is-on", toExp);
+        feelSwitch.setAttribute("aria-checked", toExp ? "true" : "false");
+        feelTitle.textContent = toExp ? "高能过渡 · Expressive" : "克制微动 · Calm";
+        var lag = Math.round(62 / state.speed);
+        if (toExp) {
+          feelRight.set(64);
+          setTimeout(function () { feelLeft.set(36); }, lag);
+        } else {
+          feelLeft.set(4);
+          setTimeout(function () { feelRight.set(32); }, lag);
+        }
+        sfx.waterDrop(toExp ? 540 : 340);
+      });
+
+      var sfxSwitch = document.getElementById("haSfxSwitch");
+      var sfxKnob = document.getElementById("haSfxKnob");
+      var sfxTitle = document.getElementById("haSfxTitle");
+      var sfxSpring = createSpring1D(36, function (x) {
+        sfxKnob.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+      }, 390, 20);
+      sfxSpring.jump(36);
+
+      sfxSwitch.addEventListener("click", function () {
+        state.sfx = !state.sfx;
+        sfxSwitch.classList.toggle("is-on", state.sfx);
+        sfxSwitch.setAttribute("aria-checked", state.sfx ? "true" : "false");
+        sfxTitle.textContent = state.sfx ? "机械+水滴 SFX · ON" : "拟音已静音 · OFF";
+        sfxSpring.set(state.sfx ? 36 : 0, state.sfx ? 140 : -140);
+        if (state.sfx) sfx.mechClick(640);
+      });
+
+      /* ======================================================================
+         7. #11 老六天降压垫 / 真支点洗牌加减双钮（控制舞台密度）
+         ====================================================================== */
+      var DENSITY_LABELS = ["紧凑", "标准", "宽舒"];
+      var dMinusBtn = document.getElementById("haDensityMinus");
+      var dPlusBtn = document.getElementById("haDensityPlus");
+      var dText = document.getElementById("haDensityText");
+
+      function updateDensityUI() {
+        document.documentElement.dataset.density = String(state.density);
+        dText.textContent = DENSITY_LABELS[state.density];
+        dMinusBtn.disabled = state.density <= 0;
+        dPlusBtn.disabled = state.density >= 2;
+      }
+      updateDensityUI();
+
+      /* 天降压垫物理动效 */
+      dMinusBtn.addEventListener("click", function () {
+        if (state.density <= 0) return;
+        state.density -= 1;
+        updateDensityUI();
+        sfx.cardSlam();
+
+        var oldCard = dMinusBtn.querySelector(".c6-pm-card");
+        var fresh = document.createElement("span");
+        fresh.className = "c6-pm-card is-minus";
+        fresh.textContent = "−";
+        fresh.style.transform = "translateY(-44px) scale(0.92)";
+        fresh.style.opacity = "0";
+        dMinusBtn.appendChild(fresh);
+
+        if (oldCard) {
+          oldCard.animate([
+            { transform: "translateY(0) scale(1,1)", opacity: 1 },
+            { transform: "translateY(16px) scale(1.25,0.22)", opacity: 0.65 },
+            { transform: "translateY(18px) scale(1.1,0.1)", opacity: 0 }
+          ], { duration: Math.round(280 / state.speed), easing: "cubic-bezier(0.3, 0, 0.2, 1)", fill: "forwards" })
+            .onfinish = function () { oldCard.remove(); };
+        }
+        fresh.animate([
+          { transform: "translateY(-44px) scale(0.9)", opacity: 0 },
+          { transform: "translateY(4px) scale(1.08,0.88)", opacity: 1, offset: 0.55 },
+          { transform: "translateY(-3px) scale(0.96,1.04)", opacity: 1, offset: 0.78 },
+          { transform: "translateY(0) scale(1,1)", opacity: 1 }
+        ], { duration: Math.round(380 / state.speed), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+      });
+
+      /* 真支点洗牌物理动效（112% 94% 支点旋转 + 92° z-index 交错） */
+      dPlusBtn.addEventListener("click", function () {
+        if (state.density >= 2) return;
+        state.density += 1;
+        updateDensityUI();
+        sfx.mechClick(680);
+
+        var oldCard = dPlusBtn.querySelector(".c6-pm-card");
+        var under = document.createElement("span");
+        under.className = "c6-pm-card is-plus";
+        under.textContent = "+";
+        under.style.zIndex = "1";
+        dPlusBtn.insertBefore(under, oldCard);
+
+        if (oldCard) {
+          oldCard.style.zIndex = "2";
+          oldCard.style.transformOrigin = "112% 94%";
+          var anim = oldCard.animate([
+            { transform: "rotate(0deg)", opacity: 1 },
+            { transform: "rotate(95deg)", opacity: 0.9, offset: 0.45 },
+            { transform: "rotate(185deg) scale(0.7)", opacity: 0 }
+          ], { duration: Math.round(360 / state.speed), easing: "cubic-bezier(0.28, 0.85, 0.32, 1)", fill: "forwards" });
+          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(160 / state.speed));
+          anim.onfinish = function () { oldCard.remove(); };
+        }
+      });
+
+      /* ======================================================================
+         8. #12 老六 6px 握柄生长搜索框（真过滤卡片）
+         ====================================================================== */
+      var searchBox = document.getElementById("haSearchBox");
+      var searchInput = document.getElementById("haSearchInput");
+      var searchClear = document.getElementById("haSearchClear");
+      var searchHandle = document.getElementById("haSearchHandle");
+      var searchOpen = false;
+
+      var searchW = createSpring1D(44, function (w, vel) {
+        var clamped = Math.max(38, w);
+        searchBox.style.width = clamped.toFixed(1) + "px";
+        /* 闭合瞬间产生轻微竖椭圆过冲 */
+        var sy = (!searchOpen && clamped < 46) ? (1 + Math.max(0, (44 - clamped) * 0.018)) : 1;
+        searchBox.style.transform = "scaleY(" + sy.toFixed(3) + ")";
+        var t = Math.max(0, Math.min(1, (clamped - 44) / 60));
+        searchHandle.style.opacity = (1 - t).toFixed(3);
+        searchHandle.style.transform = "rotate(45deg) scaleX(" + (1 - t * 0.8).toFixed(3) + ")";
+      }, 360, 21);
+
+      function setSearchOpen(next) {
+        if (searchOpen === next) return;
+        searchOpen = next;
+        searchBox.classList.toggle("is-open", searchOpen);
+        searchW.set(searchOpen ? 228 : 44, searchOpen ? 220 : -260);
+        sfx.mechClick(searchOpen ? 580 : 380);
+        if (searchOpen) {
+          setTimeout(function () { searchInput.focus(); }, 60);
+        } else {
+          searchInput.blur();
+        }
+      }
+
+      searchBox.addEventListener("click", function (e) {
+        if (e.target === searchClear) return;
+        if (!searchOpen) setSearchOpen(true);
+      });
+
+      searchClear.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (searchInput.value) {
+          searchInput.value = "";
+          state.query = "";
+          state.page = 0;
+          renderAll();
+          searchInput.focus();
+          sfx.mechClick(340);
+        } else {
+          setSearchOpen(false);
+        }
+      });
+
+      searchInput.addEventListener("input", function () {
+        state.query = searchInput.value.trim().toLowerCase();
+        state.page = 0;
+        renderAll();
+      });
+
+      searchInput.addEventListener("blur", function () {
+        if (!searchInput.value.trim()) {
+          setTimeout(function () {
+            if (document.activeElement !== searchInput && !searchInput.value.trim()) {
+              setSearchOpen(false);
+            }
+          }, 120);
+        }
+      });
+
+      /* ======================================================================
+         9. #04 新六 2×2 ↔ 3杠 错峰视图钮 + 真实 FLIP 过渡
+         ====================================================================== */
+      var viewBtn = document.getElementById("haViewBtn");
+      var viewBars = Array.prototype.slice.call(document.querySelectorAll("#haViewStage .n6-view-bar"));
+      var stageGrid = document.getElementById("haStageGrid");
+
+      var GRID_GEOM = [
+        { x: 0,  y: 0,  w: 9,  h: 9,  op: 1 },
+        { x: 13, y: 0,  w: 9,  h: 9,  op: 1 },
+        { x: 0,  y: 13, w: 9,  h: 9,  op: 1 },
+        { x: 13, y: 13, w: 9,  h: 9,  op: 1 }
+      ];
+      var LIST_GEOM = [
+        { x: 0,  y: 2,  w: 22, h: 4,  op: 1 },
+        { x: 0,  y: 9,  w: 22, h: 4,  op: 1 },
+        { x: 0,  y: 16, w: 22, h: 4,  op: 1 },
+        { x: 11, y: 16, w: 0,  h: 4,  op: 0 }
+      ];
+
+      function paintViewIcon(toList, instant) {
+        var geom = toList ? LIST_GEOM : GRID_GEOM;
+        viewBars.forEach(function (bar, i) {
+          var g = geom[i];
+          var dur = instant ? 0 : Math.round(300 / state.speed);
+          var delay = instant ? 0 : Math.round(i * (state.feel === "calm" ? 18 : 34) / state.speed);
+          bar.style.transition = instant ? "none" : (
+            "transform " + dur + "ms cubic-bezier(0.22,1.25,0.36,1) " + delay + "ms, " +
+            "width " + dur + "ms cubic-bezier(0.22,1.2,0.36,1) " + delay + "ms, " +
+            "height " + dur + "ms cubic-bezier(0.22,1.2,0.36,1) " + delay + "ms, " +
+            "opacity " + Math.round(dur * 0.7) + "ms ease " + delay + "ms"
+          );
+          bar.style.transform = "translate3d(" + g.x + "px," + g.y + "px,0)";
+          bar.style.width = g.w + "px";
+          bar.style.height = g.h + "px";
+          bar.style.opacity = String(g.op);
+        });
+      }
+      paintViewIcon(false, true);
+
+      viewBtn.addEventListener("click", function () {
+        /* First：记录切换前每张卡的屏幕位置 */
+        var cards = Array.prototype.slice.call(stageGrid.querySelectorAll(".curator-card"));
+        var firstRects = new Map();
+        cards.forEach(function (c) { firstRects.set(c.dataset.id, c.getBoundingClientRect()); });
+
+        state.view = state.view === "grid" ? "list" : "grid";
+        var isList = state.view === "list";
+        stageGrid.classList.toggle("is-list", isList);
+        viewBtn.classList.toggle("is-list", isList);
+        viewBtn.setAttribute("aria-pressed", isList ? "true" : "false");
+        paintViewIcon(isList, false);
+        sfx.waterDrop(isList ? 510 : 410);
+
+        /* Last + Invert + Play：真实 FLIP 过渡 */
+        cards.forEach(function (c, idx) {
+          var f = firstRects.get(c.dataset.id);
+          if (!f) return;
+          var l = c.getBoundingClientRect();
+          var dx = f.left - l.left;
+          var dy = f.top - l.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+          c.animate([
+            { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0)" },
+            { transform: "translate3d(0,0,0)" }
+          ], {
+            duration: Math.round((state.feel === "calm" ? 240 : 380) / state.speed),
+            delay: Math.round(idx * 24 / state.speed),
+            easing: state.feel === "calm" ? "cubic-bezier(0.2, 0.85, 0.3, 1)" : "cubic-bezier(0.22, 1.18, 0.36, 1)"
+          });
+        });
+      });
+
+      /* ======================================================================
+         10. #01 新六基线升起标签页
+         ====================================================================== */
+      var tabsListEl = document.getElementById("haTabsList");
+      var tabAddBtn = document.getElementById("haTabAdd");
+
+      function getFilteredItems(tabId, query) {
+        return ITEMS.filter(function (it) {
+          if (tabId === "classic" && it.cat !== "classic") return false;
+          if (tabId === "new" && it.cat !== "new") return false;
+          if (tabId === "gouache" && it.cat !== "gouache") return false;
+          if (tabId.indexOf("fav-") === 0 && !it.followed) return false;
+          if (query) {
+            var hay = (it.title + " " + it.desc + " " + it.badge + " " + it.cat).toLowerCase();
+            if (hay.indexOf(query) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderTabs() {
+        tabsListEl.innerHTML = "";
+        TABS.forEach(function (t) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "n6-tab" + (t.id === state.activeTab ? " is-active" : "");
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", t.id === state.activeTab ? "true" : "false");
+          var cnt = getFilteredItems(t.id, state.query).length;
+          btn.innerHTML = '<span>' + t.label + '</span><span class="n6-tab-count">' + cnt + '</span>';
+
+          if (t.removable) {
+            var close = document.createElement("span");
+            close.className = "n6-tab-close";
+            close.textContent = "×";
+            close.title = "关闭收藏夹";
+            close.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              TABS = TABS.filter(function (x) { return x.id !== t.id; });
+              if (state.activeTab === t.id) state.activeTab = "all";
+              state.page = 0;
+              sfx.mechClick(320);
+              renderAll();
+            });
+            btn.appendChild(close);
+          }
+
+          btn.addEventListener("click", function () {
+            if (state.activeTab === t.id) return;
+            state.activeTab = t.id;
+            state.page = 0;
+            sfx.waterDrop(470);
+            renderAll();
+            var activeBtn = tabsListEl.querySelector(".n6-tab.is-active");
+            if (activeBtn) {
+              activeBtn.animate([
+                { transform: "translateY(8px) scaleY(0.75)", opacity: 0.6 },
+                { transform: "translateY(0) scaleY(1)", opacity: 1 }
+              ], {
+                duration: Math.round(300 / state.speed),
+                easing: state.feel === "calm" ? "ease-out" : "cubic-bezier(0.22, 1.32, 0.36, 1)"
+              });
+            }
+          });
+          tabsListEl.appendChild(btn);
+        });
+      }
+
+      tabAddBtn.addEventListener("click", function () {
+        if (TABS.length >= 6) return;
+        var id = "fav-" + state.customTabSeq;
+        TABS.push({ id: id, label: "已关注 #" + state.customTabSeq, removable: true });
+        state.customTabSeq += 1;
+        state.activeTab = id;
+        state.page = 0;
+        sfx.waterDrop(580);
+        renderAll();
+        var lastTab = tabsListEl.lastElementChild;
+        if (lastTab) {
+          lastTab.animate([
+            { transform: "translateY(14px) scaleY(0.4)", opacity: 0 },
+            { transform: "translateY(0) scaleY(1)", opacity: 1 }
+          ], { duration: Math.round(340 / state.speed), easing: "cubic-bezier(0.22, 1.35, 0.36, 1)" });
+        }
+      });
+
+      /* ======================================================================
+         11. 策展卡片舞台（内置 4 枚真联动机关）
+         ====================================================================== */
+      function updateTotals() {
+        var f = 0, d = 0, s = 0;
+        ITEMS.forEach(function (it) {
+          if (it.followed) f += 1;
+          d += it.deck;
+          s += it.split;
+        });
+        document.getElementById("haFollowedTotal").textContent = String(f);
+        document.getElementById("haDeckTotal").textContent = String(d);
+        document.getElementById("haSplitTotal").textContent = String(s);
+      }
+
+      function buildFollowButton(item) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "n6-follow-btn";
+        btn.setAttribute("aria-pressed", item.followed ? "true" : "false");
+        btn.innerHTML =
+          '<span class="n6-follow-layer is-light">' +
+            '<span class="n6-follow-dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg></span>' +
+            '<span>关注收藏</span>' +
+          '</span>' +
+          '<span class="n6-follow-layer is-dark">' +
+            '<span class="n6-follow-dot"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.4 6.6 11.5 12.6 4.8"/></svg></span>' +
+            '<span>已收藏</span>' +
+          '</span>';
+
+        var lightDot = btn.querySelector(".is-light .n6-follow-dot");
+        var darkLayer = btn.querySelector(".is-dark");
+        if (item.followed) {
+          darkLayer.style.clipPath = "inset(0 0% 0 0 round 999px)";
+        }
+
+        btn.addEventListener("click", function () {
+          item.followed = !item.followed;
+          btn.setAttribute("aria-pressed", item.followed ? "true" : "false");
+          updateTotals();
+          renderTabs();
+
+          if (item.followed) {
+            sfx.liquidSweep(true);
+            /* 三拍节奏：1. 左圆蓄力放大 -> 2. 95ms 停顿 -> 3. 向右横扫铺满 */
+            var chargeMs = Math.round(130 / state.speed);
+            var pauseMs = Math.round((state.feel === "calm" ? 20 : 95) / state.speed);
+            var sweepMs = Math.round(280 / state.speed);
+
+            lightDot.animate([
+              { transform: "scale(1)" },
+              { transform: state.feel === "calm" ? "scale(1.12)" : "scale(1.36)" }
+            ], { duration: chargeMs, easing: "cubic-bezier(0.22, 1.3, 0.36, 1)", fill: "forwards" });
+
+            setTimeout(function () {
+              darkLayer.animate([
+                { clipPath: "inset(0 100% 0 0 round 999px)" },
+                { clipPath: "inset(0 0% 0 0 round 999px)" }
+              ], { duration: sweepMs, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+              lightDot.animate([{ transform: "scale(1)" }], { duration: 120, fill: "forwards" });
+            }, chargeMs + pauseMs);
+          } else {
+            sfx.liquidSweep(false);
+            darkLayer.animate([
+              { clipPath: "inset(0 0% 0 0 round 999px)" },
+              { clipPath: "inset(0 100% 0 0 round 999px)" }
+            ], { duration: Math.round(240 / state.speed), easing: "cubic-bezier(0.4, 0, 0.2, 1)", fill: "forwards" });
+          }
+        });
+        return btn;
+      }
+
+      function buildHoverLink(item) {
+        var wrap = document.createElement("div");
+        wrap.className = "n6-hover-wrap";
+        var flyW = Math.min(205, Math.max(126, item.urlLabel.length * 7.6 + 34));
+        wrap.style.setProperty("--fly-w", flyW.toFixed(0) + "px");
+        wrap.innerHTML =
+          '<span class="n6-hover-flyer" aria-hidden="true">' +
+            '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.8 9.2 9.2 6.8M5.2 10.8a2.6 2.6 0 0 1 0-3.7l1.6-1.6a2.6 2.6 0 0 1 3.7 0M10.8 5.2a2.6 2.6 0 0 1 0 3.7l-1.6 1.6a2.6 2.6 0 0 1-3.7 0"/></svg>' +
+            '<span>' + item.urlLabel + '</span>' +
+          '</span>' +
+          '<a class="n6-hover-link" href="' + item.href + '"><span class="n6-hover-spacer"></span><span>直达实验室</span></a>';
+
+        wrap.addEventListener("mouseenter", function () {
+          wrap.classList.add("is-hovered");
+          sfx.waterDrop(620);
+        });
+        wrap.addEventListener("mouseleave", function () {
+          wrap.classList.remove("is-hovered");
+        });
+        return wrap;
+      }
+
+      function buildDeckCounter(item) {
+        var wrap = document.createElement("div");
+        wrap.className = "c6-counter";
+        wrap.title = "老六 · 叠卡砸落计数器（灵感堆叠）";
+
+        var minus = document.createElement("button");
+        minus.type = "button";
+        minus.className = "c6-cnt-btn";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "减少叠卡");
+
+        var deck = document.createElement("div");
+        deck.className = "c6-cnt-deck";
+
+        var plus = document.createElement("button");
+        plus.type = "button";
+        plus.className = "c6-cnt-btn";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "增加叠卡");
+
+        function paintDeck(action) {
+          deck.innerHTML = "";
+          if (item.deck <= 0) {
+            var z = document.createElement("span");
+            z.className = "c6-cnt-zero";
+            z.textContent = "0";
+            deck.appendChild(z);
+            return;
+          }
+          var layers = Math.min(3, item.deck);
+          for (var i = layers - 1; i >= 0; i--) {
+            var c = document.createElement("span");
+            c.className = "c6-cnt-card" + (i === 1 ? " is-under-1" : i === 2 ? " is-under-2" : "");
+            var num = item.deck - i;
+            c.textContent = String(num);
+            var tilt = (num % 2 === 0 ? 1 : -1) * (4.6 + (num % 3) * 0.5);
+            c.style.transform = "translateY(" + (i * 2) + "px) rotate(" + tilt.toFixed(1) + "deg)";
+            deck.appendChild(c);
+            if (i === 0 && action === "add") {
+              c.animate([
+                { transform: "translateY(-28px) scale(1.22) rotate(" + (tilt * 1.8).toFixed(1) + "deg)", opacity: 0 },
+                { transform: "translateY(2px) scale(0.94) rotate(" + tilt.toFixed(1) + "deg)", opacity: 1, offset: 0.65 },
+                { transform: "translateY(0) scale(1) rotate(" + tilt.toFixed(1) + "deg)", opacity: 1 }
+              ], { duration: Math.round(300 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+            }
+          }
+        }
+        paintDeck();
+
+        plus.addEventListener("click", function () {
+          item.deck += 1;
+          sfx.cardSlam();
+          paintDeck("add");
+          updateTotals();
+        });
+        minus.addEventListener("click", function () {
+          if (item.deck <= 0) return;
+          item.deck -= 1;
+          sfx.mechClick(310);
+          paintDeck("sub");
+          updateTotals();
+        });
+
+        wrap.appendChild(minus);
+        wrap.appendChild(deck);
+        wrap.appendChild(plus);
+        return wrap;
+      }
+
+      function buildSplitCounter(item) {
+        var wrap = document.createElement("div");
+        wrap.className = "n6-split";
+        wrap.title = "新六 · 旋转裂开计数器（点赞权重）";
+        wrap.innerHTML =
+          '<div class="n6-split-shell">' +
+            '<button type="button" class="n6-split-side" data-act="-1" aria-label="减少点赞">−</button>' +
+            '<button type="button" class="n6-split-core" aria-label="展开裂开计数器">' + item.split + '</button>' +
+            '<button type="button" class="n6-split-side" data-act="1" aria-label="增加点赞">+</button>' +
+          '</div>';
+
+        var core = wrap.querySelector(".n6-split-core");
+        var timer = 0;
+
+        function scheduleClose() {
+          clearTimeout(timer);
+          timer = setTimeout(function () {
+            wrap.classList.remove("is-open");
+          }, Math.round(2400 / state.speed));
+        }
+
+        core.addEventListener("click", function () {
+          var willOpen = !wrap.classList.contains("is-open");
+          wrap.classList.toggle("is-open", willOpen);
+          core.animate([
+            { transform: "rotate(0deg) scale(1)" },
+            { transform: "rotate(" + (willOpen ? 180 : -180) + "deg) scale(1.12)" },
+            { transform: "rotate(" + (willOpen ? 360 : -360) + "deg) scale(1)" }
+          ], { duration: Math.round(320 / state.speed), easing: "cubic-bezier(0.22, 1.2, 0.36, 1)" });
+          sfx.waterDrop(willOpen ? 560 : 380);
+          if (willOpen) scheduleClose();
+        });
+
+        wrap.querySelectorAll(".n6-split-side").forEach(function (side) {
+          side.addEventListener("click", function () {
+            var delta = parseInt(side.dataset.act, 10);
+            item.split = Math.max(0, item.split + delta);
+            core.textContent = String(item.split);
+            core.animate([
+              { transform: "translateY(" + (delta > 0 ? 6 : -6) + "px) scale(0.88)" },
+              { transform: "translateY(0) scale(1)" }
+            ], { duration: Math.round(210 / state.speed), easing: "cubic-bezier(0.22, 1.3, 0.36, 1)" });
+            sfx.waterDrop(delta > 0 ? 620 : 420);
+            updateTotals();
+            scheduleClose();
+          });
+        });
+
+        return wrap;
+      }
+
+      function renderStage(filtered, totalPages) {
+        stageGrid.innerHTML = "";
+        if (!filtered.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "没有匹配当前标签或搜索词的藏品 · 试试清空搜索或切换标签页";
+          stageGrid.appendChild(empty);
+          return;
+        }
+        var start = state.page * state.perPage;
+        var slice = filtered.slice(start, start + state.perPage);
+
+        slice.forEach(function (item) {
+          var card = document.createElement("article");
+          card.className = "curator-card";
+          card.dataset.id = item.id;
+
+          var body = document.createElement("div");
+          body.className = "card-body";
+          body.innerHTML =
+            '<div class="card-meta">' +
+              '<span class="card-tag is-accent">' + item.badge + '</span>' +
+              '<span class="card-tag">' + (item.cat === "classic" ? "重物理" : item.cat === "new" ? "流体过渡" : "水粉混合") + '</span>' +
+            '</div>' +
+            '<h2 class="card-title">' + item.title + '</h2>' +
+            '<p class="card-desc">' + item.desc + '</p>';
+
+          var ctrls = document.createElement("div");
+          ctrls.className = "card-controls";
+          var left = document.createElement("div");
+          left.className = "card-ctrl-left";
+          left.appendChild(buildFollowButton(item));
+          left.appendChild(buildHoverLink(item));
+
+          var right = document.createElement("div");
+          right.className = "card-ctrl-right";
+          right.appendChild(buildDeckCounter(item));
+          right.appendChild(buildSplitCounter(item));
+
+          ctrls.appendChild(left);
+          ctrls.appendChild(right);
+          card.appendChild(body);
+          card.appendChild(ctrls);
+          stageGrid.appendChild(card);
+        });
+      }
+
+      /* ======================================================================
+         12. 底栏双向耦合：#08 拱门灌色气泡分页器 + #09 2×拉弓返回/前进
+         ====================================================================== */
+      var pagerEl = document.getElementById("haPager");
+      var prevBtn = document.getElementById("haPrevBtn");
+      var nextBtn = document.getElementById("haNextBtn");
+      var prevShaft = document.getElementById("haPrevShaft");
+      var prevHead = document.getElementById("haPrevHead");
+      var nextShaft = document.getElementById("haNextShaft");
+      var nextHead = document.getElementById("haNextHead");
+
+      var prevW = createSpring1D(78, function (w) { prevBtn.style.width = w.toFixed(1) + "px"; }, 340, 20);
+      var nextW = createSpring1D(78, function (w) { nextBtn.style.width = w.toFixed(1) + "px"; }, 340, 20);
+      var prevBow = createSpring1D(0, function (p) {
+        /* x1 向右拉、x2 向左拉，保持箭头两翼无损 */
+        var x2 = 18 - p * 12;
+        var x1 = 38 + p * 8;
+        prevShaft.setAttribute("x1", x1.toFixed(1));
+        prevShaft.setAttribute("x2", x2.toFixed(1));
+        prevHead.setAttribute("transform", "translate(" + (x2 - 18).toFixed(1) + ",0)");
+      }, 360, 18);
+      var nextBow = createSpring1D(0, function (p) {
+        var x1 = 18 - p * 8;
+        var x2 = 38 + p * 12;
+        nextShaft.setAttribute("x1", x1.toFixed(1));
+        nextShaft.setAttribute("x2", x2.toFixed(1));
+        nextHead.setAttribute("transform", "translate(" + (x2 - 38).toFixed(1) + ",0)");
+      }, 360, 18);
+
+      function fireBowRecoil(dir) {
+        if (dir < 0) {
+          prevW.set(78, 320);
+          nextW.set(78, -240);
+          prevBow.set(0, 14);
+        } else {
+          nextW.set(78, 320);
+          prevW.set(78, -240);
+          nextBow.set(0, 14);
+        }
+        sfx.bowTwang(dir);
+      }
+
+      var pagerSlots = [];
+      function renderPager(totalPages) {
+        var pages = Math.max(1, totalPages);
+        if (pagerSlots.length !== pages) {
+          pagerEl.innerHTML = "";
+          pagerSlots = [];
+          for (var i = 0; i < pages; i++) {
+            (function (idx) {
+              var btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "c6-page-slot";
+              btn.setAttribute("aria-label", "第 " + (idx + 1) + " 页");
+              btn.innerHTML =
+                '<span class="c6-page-fill"></span>' +
+                '<span class="c6-page-num-mask"><span class="c6-page-num-track">' +
+                  '<span class="c6-page-num-idle">' + (idx + 1) + '</span>' +
+                  '<span class="c6-page-num-active">' + (idx + 1) + '</span>' +
+                '</span></span>';
+              var fill = btn.querySelector(".c6-page-fill");
+              var track = btn.querySelector(".c6-page-num-track");
+              var spW = createSpring1D(44, function (w) { btn.style.width = w.toFixed(1) + "px"; }, 320, 22);
+              var spH = createSpring1D(36, function (h) { btn.style.height = h.toFixed(1) + "px"; }, 340, 21);
+              var spFill = createSpring1D(0, function (f) {
+                fill.style.transform = "scaleY(" + Math.max(0, Math.min(1.06, f)).toFixed(3) + ")";
+              }, 300, 22);
+              var spRoll = createSpring1D(0, function (r) {
+                track.style.transform = "translateY(" + (-r * 22).toFixed(2) + "px)";
+              }, 360, 24);
+
+              btn.addEventListener("click", function () {
+                if (state.page === idx) return;
+                var dir = idx > state.page ? 1 : -1;
+                state.page = idx;
+                fireBowRecoil(dir);
+                renderAll();
+              });
+              pagerEl.appendChild(btn);
+              pagerSlots.push({ btn: btn, spW: spW, spH: spH, spFill: spFill, spRoll: spRoll });
+            })(i);
+          }
+        }
+
+        pagerSlots.forEach(function (slot, idx) {
+          var active = idx === state.page;
+          slot.btn.setAttribute("aria-current", active ? "page" : "false");
+          slot.spW.set(active ? 54 : 42);
+          setTimeout(function () {
+            slot.spH.set(active ? 52 : 34);
+          }, Math.round(14 / state.speed));
+          slot.spRoll.set(active ? 1 : 0);
+          setTimeout(function () {
+            slot.spFill.set(active ? 1 : 0);
+          }, Math.round(25 / state.speed));
+        });
+
+        prevBtn.disabled = state.page <= 0;
+        nextBtn.disabled = state.page >= pages - 1;
+      }
+
+      prevBtn.addEventListener("click", function () {
+        if (state.page <= 0) return;
+        state.page -= 1;
+        fireBowRecoil(-1);
+        renderAll();
+      });
+
+      nextBtn.addEventListener("click", function () {
+        var filtered = getFilteredItems(state.activeTab, state.query);
+        var totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+        if (state.page >= totalPages - 1) return;
+        state.page += 1;
+        fireBowRecoil(1);
+        renderAll();
+      });
+
+      /* 快捷键：/ 搜索，Esc 收起，← → 翻页 */
+      document.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
+          if (e.key === "Escape") {
+            searchInput.value = "";
+            state.query = "";
+            state.page = 0;
+            setSearchOpen(false);
+            renderAll();
+          }
+          return;
+        }
+        if (e.key === "/") {
+          e.preventDefault();
+          setSearchOpen(true);
+        } else if (e.key === "ArrowLeft" && !prevBtn.disabled) {
+          prevBtn.click();
+        } else if (e.key === "ArrowRight" && !nextBtn.disabled) {
+          nextBtn.click();
+        }
+      });
+
+      /* ======================================================================
+         13. 主渲染循环
+         ====================================================================== */
+      function renderAll() {
+        var filtered = getFilteredItems(state.activeTab, state.query);
+        var totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+        if (state.page >= totalPages) state.page = totalPages - 1;
+        if (state.page < 0) state.page = 0;
+
+        document.getElementById("haFilterSummary").innerHTML =
+          "共 <strong>" + filtered.length + "</strong> 件藏品 · 第 <strong>" + (state.page + 1) + " / " + totalPages + "</strong> 页";
+
+        renderTabs();
+        renderStage(filtered, totalPages);
+        renderPager(totalPages);
+        updateTotals();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
