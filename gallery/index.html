@@ -866,6 +866,11 @@ body.js .card.is-in { animation: card-rise 0.6s var(--ease-rise) both, card-fade
 .mini-hb::after { content: ""; position: absolute; left: 14px; bottom: 7px; width: 12px; height: 13px; border-radius: 2px 2px 3px 3px; background: #E9295A; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
 @keyframes mini-hb-pop { 0%, 100% { transform: scale(0.92); } 45% { transform: scale(1.12); } }
 
+.mini-classicsix { background: #EFEFEF !important; border-radius: 9px; overflow: hidden; }
+.mini-classicsix::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: 8px; height: 3.5px; border-radius: 9999px; background: #28282B; z-index: 2; }
+.mini-classicsix::after { content: ""; position: absolute; left: 14px; bottom: 10px; width: 12px; height: 15px; border-radius: 9999px 9999px 0 0; background: #262629; box-shadow: -10px 4px 0 -1px #CFCFD4, 10px 4px 0 -1px #CFCFD4; animation: mini-classicsix-peek 2.2s cubic-bezier(0.22, 1.35, 0.36, 1) infinite; }
+@keyframes mini-classicsix-peek { 0%, 18% { transform: translateY(4px); } 48%, 74% { transform: translateY(0); } 100% { transform: translateY(4px); } }
+
 .mini-newsix { background: #EFEFEF !important; border-radius: 9px; }
 .mini-newsix::before { content: ""; position: absolute; left: 6px; right: 6px; top: 14px; height: 12px; border-radius: 9999px; background: #FFFFFF; border: 1.5px solid #262629; }
 .mini-newsix::after { content: ""; position: absolute; left: 8px; top: 16px; width: 8px; height: 8px; border-radius: 9999px; background: #262629; animation: mini-newsix-sweep 2.4s ease-in-out infinite; }
@@ -1298,6 +1303,7 @@ const STYLES = [
   { slug: "yu1dot-motions-42", group: "Motion", name: "Motions 42", tier: "A", kind: "motion · 6 toys", mood: "pink, soft, a little sleepy: bunting, locker, hearts, ribbon, lantern", stops: ["#FAD9E3", "#FE587A", "#FEC429"] },
   { slug: "yu1dot-motions-82", group: "Motion", name: "Motions 82", tier: "A", kind: "motion · icons", mood: "black-and-white line icons that morph, two variants per cell", stops: ["#FFFFFF", "#111111", "#D9D9D9"] },
   { slug: "yu1dot-heart-bookmark", group: "Motion", name: "Heart & Bookmark", tier: "A", kind: "motion · 6 icons", mood: "six blush-pink cards: three heart bursts above, three top-anchored bookmarks below", stops: ["#FFFFFF", "#FDEAEC", "#E9295A"] },
+  { slug: "yu1dot-classic-six", group: "Motion", name: "Classic Six (Template 1)", tier: "S", kind: "motion · 6 toys", mood: "six 2026-12-14 heavy-physics monochrome mechanisms: arch-fill pager, 2x bow step-nav, caterpillar toggles, true-pivot shuffle & 3-tier slam counter", stops: ["#EFEFEF", "#FFFFFF", "#262629"] },
   { slug: "yu1dot-new-six", group: "Motion", name: "New Six (Template 3)", tier: "A", kind: "motion · 6 toys", mood: "six monochrome UI controls with Expressive/Calm feel themes and 3-beat radial follow sweep", stops: ["#EFEFEF", "#FFFFFF", "#262629"] },
   { slug: "yu1dot-motions-39", group: "Motion", name: "Motions 39", tier: "A", kind: "motion · 6 toys", mood: "pink letters flip and sway, indicator ring, command key morph", stops: ["#FAD9E3", "#FF8FB0", "#E85A7A"] },
   { slug: "yu1dot-motions-50", group: "Motion", name: "Motions 50", tier: "A", kind: "motion · 6 toys", mood: "pink square hops pedestals, line chart draws, LOAD pill", stops: ["#FAD9E3", "#FF8FB0", "#FFFFFF"] },
@@ -1548,6 +1554,7 @@ const MINI = {
   "yu1dot-motions-42": "mini-mo42",
   "yu1dot-motions-82": "mini-mo82",
   "yu1dot-heart-bookmark": "mini-hb",
+  "yu1dot-classic-six": "mini-classicsix",
   "yu1dot-new-six": "mini-newsix",
   "yu1dot-motions-39": "mini-mo39",
   "yu1dot-motions-50": "mini-mo50",
