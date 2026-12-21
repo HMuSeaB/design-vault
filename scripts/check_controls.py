@@ -85,6 +85,7 @@ def check_js_and_sandbox() -> list[str]:
     js_files = [
         ASSETS_DIR / "ui-micro-controls.js",
         ASSETS_DIR / "ui-micro-controls.core.js",
+        ASSETS_DIR / "ui-micro-controls.classic-physics.js",
         GALLERY_DIR / "controls" / "snippets.js",
         GALLERY_DIR / "controls" / "workbench.js",
         GALLERY_DIR / "blueprints" / "blueprint-shell.js",
@@ -234,8 +235,8 @@ def check_html_structure() -> list[str]:
             errs.append(f"{path.relative_to(ROOT)} -> unclosed tags: {tail}")
         if is_studio:
             total = sum(parser.panel_counts.values())
-            if total != 58:
-                errs.append(f"controls.html -> expected 58 control cards across panels, found {total} ({parser.panel_counts})")
+            if total != 64:
+                errs.append(f"controls.html -> expected 64 control cards across panels, found {total} ({parser.panel_counts})")
     return errs
 
 

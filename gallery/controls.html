@@ -19,6 +19,7 @@
 })();
 </script>
 <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
+<link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.classic-physics.css">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -2450,6 +2451,160 @@ body {
       </div>
       <pre class="code-drawer" data-drawer="gcopy"></pre>
     </article>
+
+    <h2 class="section-heading" style="grid-column: 1 / -1; margin-top: 12px;">重物理扩展包（59–64 · Classic Physics Add-on · 独立零构建单源包）</h2>
+
+    <!-- 59. Classic Physics Arch-Fill Bubble Pager -->
+    <article class="control-card" id="card-cp-pager" data-recipe="cppager">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">59. 拱门灌色气泡分页器</h2>
+          <span class="sys-tag">Classic Physics · 独立扩展包</span>
+        </div>
+        <p class="card-desc">来自 <code>ui-micro-controls.classic-physics.{css,js}</code> 唯一单源：总宽守恒穹顶圆拱 + 14ms 高宽错峰弹簧 + 25ms 自底向上灌色与里程表滚动。</p>
+      </div>
+      <div class="stage-box">
+        <nav data-dv-cp-pager data-total="4" data-page="0" aria-label="拱门分页示例"></nav>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cppager">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cppager" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cppager"></pre>
+    </article>
+
+    <!-- 60. Classic Physics 2x Bow-Stretch Step Nav -->
+    <article class="control-card" id="card-cp-stepnav" data-recipe="cpstepnav">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">60. 2× 拉弓无损箭杆前后键</h2>
+          <span class="sys-tag">Classic Physics · 双向推挤</span>
+        </div>
+        <p class="card-desc">双向耦合伸缩，SVG 箭杆拉长 2.0× 而箭头两翼零形变，派发 <code>dv:cp-step</code> 并可与拱门分页器双向联动。</p>
+      </div>
+      <div class="stage-box">
+        <div data-dv-cp-stepnav aria-label="拉弓前后键示例"></div>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cpstepnav">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cpstepnav" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cpstepnav"></pre>
+    </article>
+
+    <!-- 61. Classic Physics Liquid Toggle Pair -->
+    <article class="control-card" id="card-cp-toggle" data-recipe="cptoggle">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">61. 液体双开关（毛毛虫 + 磁吸细轨）</h2>
+          <span class="sys-tag">Classic Physics · 双变体</span>
+        </div>
+        <p class="card-desc">左：独立左右边界 62ms 尾随拉伸胶囊；右：12px 细轨与 30px 过冲磁吸球。一行 <code>data-dv-cp-toggle</code> 自动挂载。</p>
+      </div>
+      <div class="stage-box" style="gap: 20px;">
+        <button type="button" data-dv-cp-toggle="pill" aria-checked="true" aria-label="毛毛虫拉伸开关"></button>
+        <button type="button" data-dv-cp-toggle="slim" aria-checked="true" aria-label="磁吸细轨开关"></button>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cptoggle">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cptoggle" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cptoggle"></pre>
+    </article>
+
+    <!-- 62. Classic Physics Squash-Slam & True-Pivot Shuffle Plus/Minus -->
+    <article class="control-card" id="card-cp-pm" data-recipe="cppm">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">62. 天降压垫 / 真支点洗牌双钮</h2>
+          <span class="sys-tag">Classic Physics · 112% 94%</span>
+        </div>
+        <p class="card-desc">左钮旧卡压扁成垫接住天降 3 拍弹跳新卡；右钮绕 <code>112% 94%</code> 真支点大弧翻转并在 98° 切层回贴。</p>
+      </div>
+      <div class="stage-box" style="gap: 18px;">
+        <button type="button" data-dv-cp-pm="squash" data-label="−" aria-label="天降压垫示例"></button>
+        <button type="button" data-dv-cp-pm="shuffle" data-label="+" aria-label="真支点洗牌示例"></button>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cppm">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cppm" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cppm"></pre>
+    </article>
+
+    <!-- 63. Classic Physics 6px Handle Morphing Search -->
+    <article class="control-card" id="card-cp-search" data-recipe="cpsearch">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">63. 6px 握柄折叠生长搜索框</h2>
+          <span class="sys-tag">Classic Physics · 真宽弹簧</span>
+        </div>
+        <p class="card-desc">真宽弹簧保持等宽粗描边，45° 外伸握柄随展开自然退隐，闭合产生轻微竖椭圆过冲，派发 <code>dv:cp-search</code>。</p>
+      </div>
+      <div class="stage-box">
+        <div data-dv-cp-search data-placeholder="搜重物理控件…" data-open-width="210"></div>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cpsearch">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cpsearch" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cpsearch"></pre>
+    </article>
+
+    <!-- 64. Classic Physics 5D Spring Stacked Slam Deck Counter -->
+    <article class="control-card" id="card-cp-deck" data-recipe="cpdeck">
+      <div>
+        <div class="card-head">
+          <h2 class="card-title">64. 5 维弹簧三层叠卡计数器</h2>
+          <span class="sys-tag">Classic Physics · 5D 弹簧</span>
+        </div>
+        <p class="card-desc">加页高空大倾角砸落 + 底牌受震滑移；减页顶卡向上弹飞淡出 + 第二张弹性晋升，三阶梯不透明纸牌实色。</p>
+      </div>
+      <div class="stage-box">
+        <div data-dv-cp-deck data-value="3" data-min="0" data-max="99"></div>
+      </div>
+      <div class="card-foot">
+        <button type="button" class="dv-btn" data-toggle-code="cpdeck">查看代码</button>
+        <button type="button" class="dv-copy-btn" data-copy-recipe="cpdeck" data-copied-label="已复制代码">
+          <span class="dv-copy-glyphs" aria-hidden="true">
+            <svg class="dv-copy-svg-clip" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V3.8A1.3 1.3 0 0 0 9.2 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.4a1.3 1.3 0 0 0 1.3 1.3h1.7"/></svg>
+            <svg class="dv-copy-svg-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>
+          </span>
+          <span data-copy-label>复制独立代码</span>
+        </button>
+      </div>
+      <pre class="code-drawer" data-drawer="cpdeck"></pre>
+    </article>
   </main>
   </div>
 
@@ -2490,6 +2645,7 @@ body {
 </div>
 
 <script src="../skills/design-vault/assets/ui-micro-controls.js"></script>
+<script src="../skills/design-vault/assets/ui-micro-controls.classic-physics.js"></script>
 <script src="./controls/snippets.js"></script>
 <script src="./controls/workbench.js"></script>
 <script>
@@ -3108,6 +3264,7 @@ body {
 
   /* Phase 4A: autoWire & Interactive Lab bindings */
   if (DVMicroControls.autoWire) DVMicroControls.autoWire(document);
+  if (window.DVClassicPhysics && DVClassicPhysics.autoWire) DVClassicPhysics.autoWire(document);
 
   /* 35–40 Data Gauges: cycle demo values / replay (buttons are keyboard-native) */
   document.querySelectorAll("[data-gauge-cycle]").forEach(function (btn) {
