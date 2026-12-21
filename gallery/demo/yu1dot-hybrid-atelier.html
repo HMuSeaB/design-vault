@@ -915,6 +915,31 @@
       flex-wrap: wrap;
     }
 
+    /* 老六专属：机械工业直达按键（区分于新六跨胶囊飞链） */
+    .c6-mech-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      background: var(--card-elev);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 2px 0 var(--ink);
+      transition: transform 90ms ease, box-shadow 90ms ease, background-color 140ms ease;
+    }
+    .c6-mech-link:hover {
+      background: var(--surface-soft);
+    }
+    .c6-mech-link:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
     /* ========================================================================
        #05 新六：三拍径向扫掠关注钮（左圆蓄力放大 → 95ms 停顿 → 向右铺满）
        ======================================================================== */
@@ -1541,7 +1566,7 @@
           desc: "总宽守恒穹顶圆拱 + 14ms 高宽错峰弹簧 + 自底向上彩墨充液与 29px 里程表滚动。",
           href: "./yu1dot-classic-six.html",
           urlLabel: "yu1dot-classic-six.html",
-          followed: true,
+          followed: false,
           deck: 3,
           split: 12
         },
@@ -1637,8 +1662,8 @@
           desc: "零增重复用 ui-micro-controls 搅拌缸：飞滴入缸、物理搅拌与拉绳随混，实时灌色 12 枚机关。",
           href: "./gouache-ui-kit-2x2.html",
           urlLabel: "gouache-ui-kit-2x2.html",
-          followed: false,
-          deck: 0,
+          followed: true,
+          deck: 2,
           split: 11
         },
         {
@@ -2520,13 +2545,29 @@
           ctrls.className = "card-controls";
           var left = document.createElement("div");
           left.className = "card-ctrl-left";
-          left.appendChild(buildFollowButton(item));
-          left.appendChild(buildHoverLink(item));
-
           var right = document.createElement("div");
           right.className = "card-ctrl-right";
-          right.appendChild(buildDeckCounter(item));
-          right.appendChild(buildSplitCounter(item));
+
+          if (item.cat === "classic") {
+            /* 老六专属：机械直达按键 + 三层叠卡砸落计数器 */
+            var mechLink = document.createElement("a");
+            mechLink.className = "c6-mech-link";
+            mechLink.href = item.href;
+            mechLink.textContent = "老六原台 ↗";
+            mechLink.addEventListener("pointerdown", function () { sfx.mechClick(480); });
+            left.appendChild(mechLink);
+            right.appendChild(buildDeckCounter(item));
+          } else if (item.cat === "new") {
+            /* 新六专属：三拍径向关注钮 + 跨胶囊飞链 + 旋转裂开计数器 */
+            left.appendChild(buildFollowButton(item));
+            left.appendChild(buildHoverLink(item));
+            right.appendChild(buildSplitCounter(item));
+          } else {
+            /* 水粉混合区：新六三拍关注 & 飞链 × 老六彩墨叠卡砸落 */
+            left.appendChild(buildFollowButton(item));
+            left.appendChild(buildHoverLink(item));
+            right.appendChild(buildDeckCounter(item));
+          }
 
           ctrls.appendChild(left);
           ctrls.appendChild(right);
