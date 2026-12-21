@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模板1原版 · 12-19 磨之前 · yu1dot 老六个</title>
+<!--
+  恢复来源: 提交 79c68778cdadfec0f72e78612d0035d1536afb18 (2026-12-18)
+  skills/design-vault/assets/ui-micro-controls.{css,js} 中 controls #08-#13 原版实现,
+  CSS/JS 段落原样嵌入, 未改手感参数, 未套精磨版/混搭版新机制。
+  三套定版: 模板1原版(本页) / 模板2混搭版(main controls #08-#13) / 模板3新六个(yu1dot-new-six)。
+  按视频重磨的精磨版在 yu1dot-classic-six.html, 与本页独立并存。
+-->
+<style>
+:root {
+  /* Host theme bridge: override --dv-* or map from your app's own tokens */
+  --dv-bg: var(--bg, #FFFCF0);
+  --dv-surface: var(--card, #F7F3E3);
+  --dv-surface-hover: var(--bg-hover, #EFEAD6);
+  --dv-fg: var(--text, #100F0F);
+  --dv-fg-muted: var(--text-muted, #6F6E69);
+  --dv-border: var(--border, #DAD4C3);
+  --dv-accent: var(--accent, #24837B);
+  --dv-accent-ink: var(--accent-ink, #1D6B65);
+  --dv-accent-subtle: var(--accent-subtle, rgba(36, 131, 123, 0.11));
+  --dv-accent-border: var(--accent-border, rgba(36, 131, 123, 0.34));
+  --dv-ok: var(--green, #66800B);
+  --dv-warn: var(--yellow, #AD8301);
+  --dv-danger: var(--danger, #AF3029);
+  --dv-border-w: 1px;
+  --dv-radius-sm: 6px;
+  --dv-radius-md: 8px;
+  --dv-radius-card: 10px;
+  --dv-radius-pill: 999px;
+  --dv-shadow: none;
+  --dv-card-shadow: none;
+  --dv-backdrop: none;
+  --dv-cta-bg: var(--dv-accent-subtle);
+  --dv-cta-fg: var(--dv-accent-ink);
+  --dv-cta-border: var(--dv-accent-border);
+  --dv-cta-hover-bg: var(--dv-accent);
+  --dv-cta-hover-fg: var(--dv-bg);
+  --dv-font-display: inherit;
+
+  /* System A: yu1dot CSS Timeline curves */
+  --dv-yui-snap: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+  --dv-yui-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dv-yui-settle: cubic-bezier(0.34, 1.2, 0.64, 1);
+
+  /* System B: Guanmo Spring & Split Press curves (second point <= 1.45) */
+  --dv-gm-spring: cubic-bezier(0.3, 1.45, 0.5, 1);
+  --dv-gm-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dv-gm-press-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dv-gm-press-out: cubic-bezier(0.2, 0.9, 0.34, 1.16);
+}
+
+[data-theme="dark"] {
+  --dv-bg: var(--bg, #100F0F);
+  --dv-surface: var(--card, #1C1B1A);
+  --dv-surface-hover: var(--bg-hover, #282726);
+  --dv-fg: var(--text, #CECDC3);
+  --dv-fg-muted: var(--text-muted, #878580);
+  --dv-border: var(--border, #343331);
+  --dv-accent: var(--accent, #3AA99F);
+  --dv-accent-ink: var(--accent-ink, #5ABDAC);
+  --dv-accent-subtle: var(--accent-subtle, rgba(58, 169, 159, 0.14));
+  --dv-accent-border: var(--accent-border, rgba(58, 169, 159, 0.38));
+  --dv-ok: var(--green, #879A39);
+  --dv-warn: var(--yellow, #D0A215);
+  --dv-danger: var(--danger, #D14D41);
+}
+
+/* --------------------------------------------------------------------------
+   8. Bubble Peek Pagination (yu1dot Mechanical Rise + Neighbor Lift)
+   -------------------------------------------------------------------------- */
+
+.dv-pager {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 10px 8px 6px;
+  user-select: none;
+}
+
+.dv-pager::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-fg);
+  opacity: 0.85;
+}
+
+.dv-pager-btn {
+  position: relative;
+  z-index: 1;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--dv-border);
+  border-radius: 14px 14px 6px 6px;
+  background-color: var(--dv-surface);
+  color: var(--dv-fg-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pager-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pager-btn.is-active,
+.dv-pager-btn[aria-current="page"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: var(--dv-bg);
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
+   -------------------------------------------------------------------------- */
+
+.dv-step-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.dv-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 30px;
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.dv-step-btn[data-dir="-1"] {
+  border-radius: var(--dv-radius-sm) 3px 3px var(--dv-radius-sm);
+}
+
+.dv-step-btn[data-dir="1"] {
+  border-radius: 3px var(--dv-radius-sm) var(--dv-radius-sm) 3px;
+}
+
+.dv-step-btn:hover:not(:disabled) {
+  background-color: var(--dv-surface-hover);
+  border-color: var(--dv-fg-muted);
+}
+
+.dv-step-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-step-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dv-step-arrow {
+  display: block;
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-drain-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 54px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dv-drain-switch:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 3px;
+  border-radius: var(--dv-radius-pill);
+}
+
+.dv-drain-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: var(--dv-radius-pill);
+  background-color: var(--dv-border);
+  transform-origin: 50% 50%;
+  will-change: transform, background-color;
+  transition: background-color 220ms ease;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-track {
+  background-color: var(--dv-accent);
+}
+
+.dv-drain-knob {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background-color: var(--dv-surface);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  will-change: transform;
+}
+
+.dv-drain-switch[aria-checked="true"] .dv-drain-knob {
+  border-color: var(--dv-accent);
+}
+
+/* --------------------------------------------------------------------------
+   11. Plus / Minus Morph Mechanism (Expand / Collapse / Close Toggle)
+   -------------------------------------------------------------------------- */
+
+.dv-pm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--dv-radius-md);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-fg);
+  color: var(--dv-bg);
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.dv-pm-btn[aria-expanded="true"] {
+  background-color: var(--dv-accent);
+  border-color: var(--dv-accent);
+}
+
+.dv-pm-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 2px;
+}
+
+.dv-pm-icon {
+  position: relative;
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.dv-pm-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 2.2px;
+  margin-left: -7px;
+  margin-top: -1.1px;
+  border-radius: 2px;
+  background-color: currentColor;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* --------------------------------------------------------------------------
+   12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+   -------------------------------------------------------------------------- */
+
+.dv-search-morph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  width: 34px;
+  border-radius: var(--dv-radius-pill);
+  border: 1px solid var(--dv-border);
+  background-color: var(--dv-surface);
+  color: var(--dv-fg);
+  overflow: hidden;
+  will-change: width, transform;
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.dv-search-morph.is-open {
+  border-color: var(--dv-accent-border);
+  box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+}
+
+.dv-search-trigger {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  cursor: pointer;
+  outline: none;
+}
+
+.dv-search-trigger svg {
+  width: 15px;
+  height: 15px;
+  will-change: transform;
+}
+
+.dv-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--dv-fg);
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dv-search-morph.is-open .dv-search-input {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dv-search-input::placeholder {
+  color: var(--dv-fg-muted);
+}
+
+.dv-search-clear {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dv-fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 200ms var(--dv-gm-spring), background-color 140ms ease;
+}
+
+.dv-search-morph.has-value .dv-search-clear {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.dv-search-clear:hover {
+  background-color: var(--dv-surface-hover);
+  color: var(--dv-fg);
+}
+
+/* --------------------------------------------------------------------------
+   13. Wheel Digit Counter (Per-Digit Odometer Roll + Boundary Rubber-Band)
+   -------------------------------------------------------------------------- */
+
+.dv-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  border-radius: var(--dv-radius-md);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  box-shadow: var(--dv-shadow);
+  user-select: none;
+  will-change: transform;
+}
+
+.dv-counter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--dv-radius-sm);
+  background-color: var(--dv-bg);
+  color: var(--dv-fg);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  outline: none;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.dv-counter-btn:hover:not(:disabled) {
+  background-color: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink);
+}
+
+.dv-counter-btn:focus-visible {
+  outline: 2px solid var(--dv-accent);
+  outline-offset: 1px;
+}
+
+.dv-counter-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.dv-counter-readout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 24px;
+  padding: 0 4px;
+  overflow: hidden;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dv-fg);
+  font-variant-numeric: tabular-nums;
+}
+
+.dv-digit-slot {
+  position: relative;
+  display: inline-block;
+  width: 0.66em;
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  overflow: hidden;
+}
+
+.dv-digit-val {
+  display: block;
+  width: 100%;
+  height: 24px;
+  will-change: transform, opacity;
+}
+
+@keyframes dv-digit-in-up {
+  0%   { opacity: 0; transform: translate3d(0, 75%, 0) scale(0.86); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes dv-digit-in-down {
+  0%   { opacity: 0; transform: translate3d(0, -75%, 0) scale(0.86); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.dv-digit-val.is-up {
+  animation: dv-digit-in-up 240ms var(--dv-gm-spring) both;
+}
+
+.dv-digit-val.is-down {
+  animation: dv-digit-in-down 240ms var(--dv-gm-spring) both;
+}
+
+/* --------------------------------------------------------------------------
+/* 页面壳 (非原版控件样式) */
+body{margin:0;background:var(--dv-bg);color:var(--dv-fg);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:820px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:20px;margin:0 0 6px} .sub{color:var(--dv-fg-muted);font-size:13px;margin:0 0 28px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--dv-surface);border:1px solid var(--dv-border);border-radius:14px;padding:20px;min-height:120px;display:flex;flex-direction:column;gap:16px}
+.card h2{font-size:13px;margin:0;color:var(--dv-fg-muted);font-weight:600}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;gap:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>模板1原版 · yu1dot 老六个</h1>
+<p class="sub">12-19 磨之前的原版 controls #08–#13, 从提交 79c6877 原样恢复。精磨版见 yu1dot-classic-six.html, 混搭版在 main 的 controls 页, 三套独立并存。</p>
+<div class="grid">
+<section class="card"><h2>08 · Bubble Peek Pagination 分页</h2><div class="stage"><nav class="dv-pager" id="t1Pager" data-total="5" data-page="1" aria-label="分页"></nav></div></section>
+<section class="card"><h2>09 · Coupled Step Navigation 返回/前进</h2><div class="stage"><div class="dv-step-nav" id="t1Step"><button type="button" class="dv-step-btn" data-dir="-1" aria-label="返回"><span class="dv-step-arrow">←</span></button><button type="button" class="dv-step-btn" data-dir="1" aria-label="前进"><span class="dv-step-arrow">→</span></button></div></div></section>
+<section class="card"><h2>10 · Drain Capsule Switch 开关</h2><div class="stage"><button type="button" class="dv-drain-switch" id="t1Switch" role="switch" aria-checked="false" aria-label="开关"><span class="dv-drain-track"><span class="dv-drain-knob"></span></span></button></div></section>
+<section class="card"><h2>11 · Plus / Minus Morph 加/减</h2><div class="stage"><button type="button" class="dv-pm-btn" id="t1Pm" aria-expanded="false" aria-label="展开/收起"><span class="dv-pm-icon"><span class="dv-pm-bar"></span><span class="dv-pm-bar"></span></span></button></div></section>
+<section class="card"><h2>12 · Morphing Search Box 搜索框</h2><div class="stage"><div class="dv-search-morph" id="t1Search"><button type="button" class="dv-search-trigger" aria-label="搜索"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg></button><input class="dv-search-input" type="text" placeholder="搜索" aria-label="搜索"><button type="button" class="dv-search-clear" aria-label="清除">×</button></div></div></section>
+<section class="card"><h2>13 · Wheel Digit Counter 计数器</h2><div class="stage"><div class="dv-counter" id="t1Counter" data-min="0" data-max="99" data-value="0"><button type="button" class="dv-counter-btn" data-action="dec" aria-label="减">−</button><span class="dv-counter-readout"></span><button type="button" class="dv-counter-btn" data-action="inc" aria-label="加">+</button></div></div></section>
+</div>
+</main>
+<script>
+/* ==========================================================================
+   Design Vault - Production UI Micro-Controls Runtime (v2 · Spring Physics)
+   Zero-dependency, auto-sleeping rAF spring physics (0% idle CPU).
+   Exposes window.DVMicroControls for drop-in wiring or standalone snippet copy.
+   ========================================================================== */
+
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return v < lo ? lo : v > hi ? hi : v;
+  }
+
+  /* Motion mute: [data-motion="off"] always mutes; [data-motion="full"] is an
+     explicit manual override (persisted via localStorage "dv-motion"); otherwise
+     the system prefers-reduced-motion preference decides. */
+  try {
+    var savedMotion = localStorage.getItem("dv-motion");
+    if ((savedMotion === "full" || savedMotion === "off") && !document.documentElement.dataset.motion) {
+      document.documentElement.dataset.motion = savedMotion;
+    }
+  } catch (_) {}
+
+  var reduceMotionQuery = null;
+  function isMotionMuted() {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    if (!reduceMotionQuery && typeof window !== "undefined" && window.matchMedia) {
+      reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    }
+    return !!(reduceMotionQuery && reduceMotionQuery.matches);
+  }
+
+  /* Finite-number guard: NaN/Infinity/blank/non-numeric fall back. */
+  function finiteNum(v, fallback) {
+    if (v == null || v === "" || typeof v === "boolean") return fallback;
+    var n = +v;
+    return isFinite(n) ? n : fallback;
+  }
+  function textOr(v, fallback) {
+    return typeof v === "string" && v ? v
+      : (typeof v === "number" && isFinite(v) ? String(v) : fallback);
+  }
+  /* Module-level monotonic ids: random ids can collide across instances. */
+  var _uidSeq = 0;
+  function nextUid(prefix) { _uidSeq += 1; return prefix + "-" + _uidSeq; }
+
+  /* Watch BOTH motion switches (system query + [data-motion] attribute).
+     Callback fires with the new muted state whenever it flips, so a
+     mid-flight animation can cancel and settle the moment motion is
+     muted. Returns an unsubscribe function for destroy(). */
+  function watchMotionChange(onChange) {
+    var last = isMotionMuted();
+    function check() {
+      var now = isMotionMuted();
+      if (now !== last) { last = now; onChange(now); }
+    }
+    var mq = null;
+    try {
+      if (typeof window !== "undefined" && window.matchMedia) {
+        mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (mq.addEventListener) mq.addEventListener("change", check);
+        else if (mq.addListener) mq.addListener(check);
+      }
+    } catch (_) { mq = null; }
+    var obs = null;
+    try {
+      if (typeof MutationObserver !== "undefined" && document.documentElement) {
+        obs = new MutationObserver(check);
+        obs.observe(document.documentElement,
+          { attributes: true, attributeFilter: ["data-motion"] });
+      }
+    } catch (_) { obs = null; }
+    return function unwatch() {
+      try {
+        if (mq && mq.removeEventListener) mq.removeEventListener("change", check);
+        else if (mq && mq.removeListener) mq.removeListener(check);
+      } catch (_) {}
+      if (obs) obs.disconnect();
+    };
+  }
+
+  /* Global physics feel multiplier: crisp | bouncy | heavy */
+  var FEEL_PROFILES = {
+    crisp:  { kMul: 1.32, cMul: 1.24 },
+    bouncy: { kMul: 1.00, cMul: 0.84 },
+    heavy:  { kMul: 0.72, cMul: 0.96 }
+  };
+
+  function getFeelProfile() {
+    var key = document.documentElement.dataset.feel || "bouncy";
+    return FEEL_PROFILES[key] || FEEL_PROFILES.bouncy;
+  }
+
+  function setFeel(feelKey) {
+    if (!FEEL_PROFILES[feelKey]) return;
+    document.documentElement.dataset.feel = feelKey;
+  }
+
+  /* --------------------------------------------------------------------------
+     Core: Multi-channel Semi-Implicit Euler Spring (auto-sleep, dt-clamped)
+     Supports per-channel stiffness/damping & mid-flight velocity impulses.
+     -------------------------------------------------------------------------- */
+  function createSpring(initial, render, opts) {
+    var n = initial.length;
+    var v = initial.slice();
+    var t = initial.slice();
+    var u = new Array(n).fill(0);
+    var kArr = new Array(n).fill((opts && opts.k) || 320);
+    var cArr = new Array(n).fill((opts && opts.c) || 26);
+    var epsV = (opts && opts.epsV) || 0.004;
+    var epsU = (opts && opts.epsU) || 0.02;
+    var raf = 0;
+    var last = 0;
+    var live = false;
+
+    function stop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      live = false;
+    }
+
+    function step(now) {
+      raf = 0;
+      var dt = Math.min((now - last) / 1000 || 1 / 60, 1 / 30);
+      last = now;
+      var rest = true;
+
+      var feel = getFeelProfile();
+      for (var i = 0; i < n; i++) {
+        var a = (t[i] - v[i]) * (kArr[i] * feel.kMul) - u[i] * (cArr[i] * feel.cMul);
+        u[i] += a * dt;
+        v[i] += u[i] * dt;
+        if (Math.abs(t[i] - v[i]) > epsV || Math.abs(u[i]) > epsU) {
+          rest = false;
+        }
+      }
+
+      if (rest) {
+        for (var j = 0; j < n; j++) {
+          v[j] = t[j];
+          u[j] = 0;
+        }
+        live = false;
+      }
+
+      render(v, u);
+      if (live) {
+        raf = requestAnimationFrame(step);
+      }
+    }
+
+    function wake() {
+      if (!live) {
+        live = true;
+        last = performance.now();
+        raf = requestAnimationFrame(step);
+      }
+    }
+
+    return {
+      v: v,
+      u: u,
+      t: t,
+      setConfig: function (k, c) {
+        for (var i = 0; i < n; i++) {
+          if (k !== undefined) kArr[i] = Array.isArray(k) ? k[i] : k;
+          if (c !== undefined) cArr[i] = Array.isArray(c) ? c[i] : c;
+        }
+      },
+      set: function (vals, instant) {
+        for (var i = 0; i < n; i++) t[i] = vals[i];
+        if (instant || isMotionMuted()) {
+          stop();
+          for (var j = 0; j < n; j++) {
+            v[j] = t[j];
+            u[j] = 0;
+          }
+          render(v, u);
+          return;
+        }
+        wake();
+      },
+      snap: function (vals) {
+        stop();
+        for (var j = 0; j < n; j++) {
+          t[j] = vals[j];
+          v[j] = vals[j];
+          u[j] = 0;
+        }
+        render(v, u);
+      },
+      impulse: function (dv) {
+        if (isMotionMuted()) return;
+        for (var i = 0; i < n; i++) {
+          if (dv[i]) u[i] += dv[i];
+        }
+        wake();
+      },
+      stop: stop
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     8. Bubble Peek Pagination (Spring Rise + Gaussian Neighbor Lift)
+     -------------------------------------------------------------------------- */
+  function initBubblePagination(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var total = Math.max(1, Number(options.total || container.dataset.total || 5));
+    var current = clamp(Number(options.page || container.dataset.page || 1), 1, total);
+    var hoverIdx = -1;
+    var buttons = [];
+    var spring = null;
+
+    function buildButtons() {
+      container.innerHTML = "";
+      buttons = [];
+      for (var i = 1; i <= total; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "dv-pager-btn";
+        b.textContent = String(i);
+        b.dataset.page = String(i);
+        b.setAttribute("aria-label", "第 " + i + " 页");
+        if (i === current) {
+          b.classList.add("is-active");
+          b.setAttribute("aria-current", "page");
+        }
+        container.appendChild(b);
+        buttons.push(b);
+      }
+
+      if (spring) spring.stop();
+      var initTargets = computeTargets();
+      spring = createSpring(
+        initTargets,
+        function (v) {
+          for (var j = 0; j < buttons.length; j++) {
+            var lift = v[j];
+            var scale = 1 + clamp(-lift * 0.008, 0, 0.09);
+            buttons[j].style.transform =
+              "translate3d(0," + lift.toFixed(2) + "px,0) scale(" + scale.toFixed(3) + ")";
+          }
+        },
+        { k: 380, c: 22, epsV: 0.04, epsU: 0.25 }
+      );
+      spring.set(initTargets, true);
+
+      buttons.forEach(function (btn, idx) {
+        btn.addEventListener("pointerenter", function (ev) {
+          if (ev.pointerType !== "mouse") return;
+          hoverIdx = idx;
+          spring.set(computeTargets());
+        });
+        btn.addEventListener("click", function () {
+          setPage(idx + 1, true);
+        });
+      });
+    }
+
+    function computeTargets() {
+      var arr = new Array(buttons.length);
+      for (var i = 0; i < buttons.length; i++) {
+        var isCur = i + 1 === current;
+        var y = isCur ? -8.5 : 0;
+        if (!isCur && hoverIdx >= 0) {
+          var dist = Math.abs(i - hoverIdx);
+          if (dist === 0) y = -4.5;
+          else if (dist === 1) y = -1.6;
+        }
+        arr[i] = y;
+      }
+      return arr;
+    }
+
+    function setPage(nextPage, emit) {
+      var clamped = clamp(Number(nextPage) || 1, 1, total);
+      var changed = clamped !== current;
+      current = clamped;
+      container.dataset.page = String(current);
+      buttons.forEach(function (b, idx) {
+        var active = idx + 1 === current;
+        b.classList.toggle("is-active", active);
+        if (active) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      if (spring) {
+        spring.set(computeTargets());
+        if (changed) {
+          var imp = new Array(buttons.length).fill(0);
+          imp[current - 1] = -90;
+          spring.impulse(imp);
+        }
+      }
+      if (changed && emit !== false) {
+        if (typeof options.onChange === "function") options.onChange(current, total);
+        container.dispatchEvent(
+          new CustomEvent("dv:change", {
+            bubbles: true,
+            detail: { page: current, total: total }
+          })
+        );
+      }
+    }
+
+    container.addEventListener("pointerleave", function () {
+      hoverIdx = -1;
+      if (spring) spring.set(computeTargets());
+    });
+
+    container.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        setPage(current - 1, true);
+        if (buttons[current - 1]) buttons[current - 1].focus();
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        setPage(current + 1, true);
+        if (buttons[current - 1]) buttons[current - 1].focus();
+      }
+    });
+
+    buildButtons();
+
+    return {
+      setPage: function (p) { setPage(p, false); },
+      setTotal: function (nextTotal, nextPage) {
+        total = Math.max(1, Number(nextTotal) || 1);
+        current = clamp(nextPage !== undefined ? nextPage : current, 1, total);
+        buildButtons();
+      },
+      getPage: function () { return current; }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     9. Coupled Step Navigation (Back / Forward Push-Apart Mechanism)
+     Pressing one key nudges the sibling away and kicks its own arrow.
+     -------------------------------------------------------------------------- */
+  function initStepNav(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var prevBtn = container.querySelector('[data-dir="-1"]');
+    var nextBtn = container.querySelector('[data-dir="1"]');
+    if (!prevBtn || !nextBtn) return null;
+
+    var prevArrow = prevBtn.querySelector(".dv-step-arrow");
+    var nextArrow = nextBtn.querySelector(".dv-step-arrow");
+
+    /* Channels: [prevX, nextX, prevArrowX, nextArrowX] */
+    var sp = createSpring(
+      [0, 0, 0, 0],
+      function (v) {
+        prevBtn.style.transform = Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
+        nextBtn.style.transform = Math.abs(v[1]) < 0.02 ? "" : "translate3d(" + v[1].toFixed(2) + "px,0,0)";
+        if (prevArrow) {
+          prevArrow.style.transform = Math.abs(v[2]) < 0.02 ? "" : "translate3d(" + v[2].toFixed(2) + "px,0,0)";
+        }
+        if (nextArrow) {
+          nextArrow.style.transform = Math.abs(v[3]) < 0.02 ? "" : "translate3d(" + v[3].toFixed(2) + "px,0,0)";
+        }
+      },
+      { k: 420, c: 23, epsV: 0.03, epsU: 0.2 }
+    );
+
+    function wire(btn, dir) {
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0 || btn.disabled) return;
+        if (dir < 0) sp.set([-3.5, 2.2, -3.5, 0]);
+        else sp.set([-2.2, 3.5, 0, 3.5]);
+      });
+
+      function release() {
+        sp.set([0, 0, 0, 0]);
+      }
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointerleave", release);
+      btn.addEventListener("pointercancel", release);
+
+      btn.addEventListener("click", function () {
+        if (btn.disabled) return;
+        sp.set([0, 0, 0, 0]);
+        sp.impulse(dir < 0 ? [-45, 28, -95, 0] : [-28, 45, 0, 95]);
+        if (typeof options.onStep === "function") options.onStep(dir);
+        container.dispatchEvent(
+          new CustomEvent("dv:step", { bubbles: true, detail: { direction: dir } })
+        );
+      });
+    }
+
+    wire(prevBtn, -1);
+    wire(nextBtn, 1);
+
+    return {
+      setDisabled: function (prevDis, nextDis) {
+        prevBtn.disabled = !!prevDis;
+        nextBtn.disabled = !!nextDis;
+      }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     10. Drain Capsule Switch (yu1dot Mechanical Track-Drain Toggle)
+     Single spring p in [0, 1] glides the knob, squishes it by real velocity,
+     and drains the track thickness into a taut rail when active.
+     -------------------------------------------------------------------------- */
+  function initDrainSwitch(btn, onToggle) {
+    if (!btn) return null;
+    var track = btn.querySelector(".dv-drain-track");
+    var knob = btn.querySelector(".dv-drain-knob");
+    var initP = btn.getAttribute("aria-checked") === "true" ? 1 : 0;
+
+    var sp = createSpring(
+      [initP],
+      function (v, u) {
+        var p = v[0];
+        var pc = clamp(p, 0, 1);
+        var vel = Math.abs(u[0]);
+        if (knob) {
+          var tx = p * 26;
+          var sx = 1 + clamp(vel * 0.045, 0, 0.30);
+          var sy = 1 / Math.sqrt(sx);
+          knob.style.transform =
+            "translate3d(" + tx.toFixed(2) + "px,0,0) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+        }
+        if (track) {
+          /* Drains track smoothly from full 28px pill to crisp 8px taut rail */
+          var scaleY = 1 - pc * 0.72;
+          var scaleX = 1 - pc * 0.08;
+          track.style.transform =
+            "scale(" + scaleX.toFixed(3) + "," + scaleY.toFixed(3) + ")";
+        }
+      },
+      { k: 310, c: 22, epsV: 0.001, epsU: 0.008 }
+    );
+
+    sp.set([initP], true);
+
+    function setChecked(next, emit) {
+      var val = !!next;
+      btn.setAttribute("aria-checked", val ? "true" : "false");
+      sp.set([val ? 1 : 0], false);
+      if (emit !== false) {
+        if (typeof onToggle === "function") onToggle(val, btn);
+        btn.dispatchEvent(
+          new CustomEvent("dv:change", { bubbles: true, detail: { checked: val } })
+        );
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      setChecked(btn.getAttribute("aria-checked") !== "true", true);
+    });
+
+    return { setChecked: function (v) { setChecked(v, false); } };
+  }
+
+  /* --------------------------------------------------------------------------
+     11. Plus / Minus Morph Mechanism (Expand / Collapse / Close)
+     -------------------------------------------------------------------------- */
+  function initPlusMinus(btn, onToggle) {
+    if (!btn) return null;
+    var bars = btn.querySelectorAll(".dv-pm-bar");
+    var barH = bars[0];
+    var barV = bars[1];
+    var mode = btn.dataset.mode || "minus"; // "minus" | "close"
+    var initP = btn.getAttribute("aria-expanded") === "true" ? 1 : 0;
+
+    /* Channels: [progress, btnScale] */
+    var sp = createSpring(
+      [initP, 1],
+      function (v) {
+        var p = v[0];
+        var s = v[1];
+        btn.style.transform = Math.abs(s - 1) < 0.001 ? "" : "scale(" + s.toFixed(4) + ")";
+        if (mode === "close") {
+          if (barH) barH.style.transform = "rotate(" + (p * 45).toFixed(2) + "deg)";
+          if (barV) barV.style.transform = "rotate(" + (90 + p * 45).toFixed(2) + "deg)";
+        } else {
+          if (barH) barH.style.transform = "rotate(" + (p * 180).toFixed(2) + "deg)";
+          if (barV) {
+            var rot = 90 + p * 90;
+            var sc = clamp(1 - p * 0.95, 0.02, 1);
+            barV.style.transform = "rotate(" + rot.toFixed(2) + "deg) scaleX(" + sc.toFixed(3) + ")";
+            barV.style.opacity = String(clamp(1 - p * 1.1, 0, 1).toFixed(3));
+          }
+        }
+      },
+      { k: 360, c: 22, epsV: 0.001, epsU: 0.008 }
+    );
+
+    sp.set([initP, 1], true);
+
+    btn.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0) return;
+      sp.set([btn.getAttribute("aria-expanded") === "true" ? 1 : 0, 0.9]);
+    });
+
+    function setExpanded(next, emit) {
+      var val = !!next;
+      btn.setAttribute("aria-expanded", val ? "true" : "false");
+      sp.set([val ? 1 : 0, 1]);
+      sp.impulse([0, 1.4]);
+      if (emit !== false) {
+        if (typeof onToggle === "function") onToggle(val, btn);
+        btn.dispatchEvent(
+          new CustomEvent("dv:toggle", { bubbles: true, detail: { expanded: val } })
+        );
+      }
+    }
+
+    btn.addEventListener("click", function () {
+      setExpanded(btn.getAttribute("aria-expanded") !== "true", true);
+    });
+
+    return { setExpanded: function (v) { setExpanded(v, false); } };
+  }
+
+  /* --------------------------------------------------------------------------
+     12. Morphing Search Box (Icon -> Expandable Input with Spring Width)
+     -------------------------------------------------------------------------- */
+  function initMorphSearch(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var trigger = container.querySelector(".dv-search-trigger");
+    var input = container.querySelector(".dv-search-input");
+    var clearBtn = container.querySelector(".dv-search-clear");
+    var iconSvg = trigger ? trigger.querySelector("svg") : null;
+    var closedW = Number(options.closedWidth || container.dataset.closedWidth || 34);
+    var openW = Number(options.openWidth || container.dataset.openWidth || 228);
+    var isOpen = container.classList.contains("is-open");
+
+    var sp = createSpring(
+      [isOpen ? openW : closedW],
+      function (v, u) {
+        var w = Math.max(closedW, v[0]);
+        container.style.width = w.toFixed(2) + "px";
+        if (iconSvg) {
+          var progress = clamp((w - closedW) / Math.max(1, openW - closedW), 0, 1);
+          var rot = progress * -12 + clamp(u[0] * 0.008, -10, 10);
+          iconSvg.style.transform = "rotate(" + rot.toFixed(2) + "deg)";
+        }
+      },
+      { k: 340, c: 25, epsV: 0.1, epsU: 0.5 }
+    );
+    sp.set([isOpen ? openW : closedW], true);
+
+    function emitSearch(val) {
+      container.classList.toggle("has-value", Boolean(val));
+      if (typeof options.onSearch === "function") options.onSearch(val);
+      container.dispatchEvent(
+        new CustomEvent("dv:search", { bubbles: true, detail: { query: val } })
+      );
+    }
+
+    function open() {
+      isOpen = true;
+      container.classList.add("is-open");
+      sp.set([openW]);
+      if (input) {
+        setTimeout(function () { input.focus(); }, 40);
+      }
+    }
+
+    function collapse(forceClear) {
+      if (forceClear && input && input.value) {
+        input.value = "";
+        emitSearch("");
+      }
+      if (input && input.value && !forceClear) return;
+      isOpen = false;
+      container.classList.remove("is-open");
+      sp.set([closedW]);
+      if (input) input.blur();
+    }
+
+    if (trigger) {
+      trigger.addEventListener("click", function () {
+        if (!isOpen) open();
+        else if (!input || !input.value) collapse(false);
+        else input.focus();
+      });
+    }
+
+    if (input) {
+      input.addEventListener("input", function () {
+        emitSearch(input.value);
+      });
+      input.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          collapse(true);
+        }
+      });
+      input.addEventListener("blur", function () {
+        setTimeout(function () {
+          if (!container.contains(document.activeElement) && !input.value) {
+            collapse(false);
+          }
+        }, 120);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        if (input) {
+          input.value = "";
+          emitSearch("");
+          input.focus();
+        }
+      });
+    }
+
+    return {
+      open: open,
+      collapse: collapse,
+      setValue: function (val) {
+        if (!input) return;
+        input.value = String(val || "");
+        if (input.value && !isOpen) open();
+        emitSearch(input.value);
+      }
+    };
+  }
+
+  /* --------------------------------------------------------------------------
+     13. Wheel Digit Counter (Per-Digit Roll + Boundary Rubber-Band Nudge)
+     -------------------------------------------------------------------------- */
+  function initWheelCounter(container, opts) {
+    if (!container) return null;
+    var options = opts || {};
+    var decBtn = container.querySelector('[data-action="dec"]');
+    var incBtn = container.querySelector('[data-action="inc"]');
+    var readout = container.querySelector(".dv-counter-readout");
+    if (!readout) return null;
+
+    var min = options.min !== undefined ? options.min : Number(container.dataset.min || 0);
+    var max = options.max !== undefined ? options.max : Number(container.dataset.max || 99);
+    var step = options.step !== undefined ? options.step : Number(container.dataset.step || 1);
+    var value = clamp(
+      options.value !== undefined ? options.value : Number(container.dataset.value || 0),
+      min,
+      max
+    );
+    var prevStr = "";
+
+    /* Rubber-band shake spring on boundary hit */
+    var shakeSp = createSpring(
+      [0],
+      function (v) {
+        container.style.transform =
+          Math.abs(v[0]) < 0.02 ? "" : "translate3d(" + v[0].toFixed(2) + "px,0,0)";
+      },
+      { k: 540, c: 20, epsV: 0.03, epsU: 0.2 }
+    );
+
+    function renderDigits(nextVal, dir) {
+      var str = String(nextVal);
+      var oldPadded = prevStr.padStart(str.length, " ");
+      readout.innerHTML = "";
+
+      for (var i = 0; i < str.length; i++) {
+        var slot = document.createElement("span");
+        slot.className = "dv-digit-slot";
+        var span = document.createElement("span");
+        span.className = "dv-digit-val";
+        span.textContent = str[i];
+        if (prevStr && oldPadded[i] !== str[i] && dir !== 0 && !isMotionMuted()) {
+          span.classList.add(dir > 0 ? "is-up" : "is-down");
+        }
+        slot.appendChild(span);
+        readout.appendChild(slot);
+      }
+      prevStr = str;
+    }
+
+    function setValue(nextVal, emit) {
+      var clamped = clamp(Number(nextVal) || 0, min, max);
+      var dir = clamped > value ? 1 : clamped < value ? -1 : 0;
+      if (clamped === value && nextVal !== value) {
+        /* Hit min/max boundary: tactile rubber-band kick */
+        shakeSp.impulse([nextVal > max ? 95 : -95]);
+        return;
+      }
+      value = clamped;
+      container.dataset.value = String(value);
+      renderDigits(value, dir);
+      if (emit !== false && dir !== 0) {
+        if (typeof options.onChange === "function") options.onChange(value);
+        container.dispatchEvent(
+          new CustomEvent("dv:change", { bubbles: true, detail: { value: value } })
+        );
+      }
+    }
+
+    function wireHold(btn, delta) {
+      if (!btn) return;
+      var holdTimer = 0;
+      var repeatTimer = 0;
+
+      function stopHold() {
+        if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+        if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = 0; }
+      }
+
+      btn.addEventListener("pointerdown", function (ev) {
+        if (ev.button !== 0) return;
+        setValue(value + delta, true);
+        stopHold();
+        holdTimer = setTimeout(function () {
+          repeatTimer = setInterval(function () {
+            setValue(value + delta, true);
+          }, 85);
+        }, 360);
+      });
+
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
+        btn.addEventListener(evName, stopHold);
+      });
+    }
+
+    wireHold(decBtn, -step);
+    wireHold(incBtn, step);
+    renderDigits(value, 0);
+
+    return {
+      setValue: function (v) { setValue(v, false); },
+      getValue: function () { return value; }
+    };
+  }
+
+
+  global.DVTemplate1Original = {
+    initBubblePagination: initBubblePagination,
+    initStepNav: initStepNav,
+    initDrainSwitch: initDrainSwitch,
+    initPlusMinus: initPlusMinus,
+    initMorphSearch: initMorphSearch,
+    initWheelCounter: initWheelCounter
+  };
+})(window);
+DVTemplate1Original.initBubblePagination(document.getElementById('t1Pager'));
+DVTemplate1Original.initStepNav(document.getElementById('t1Step'));
+DVTemplate1Original.initDrainSwitch(document.getElementById('t1Switch'));
+DVTemplate1Original.initPlusMinus(document.getElementById('t1Pm'));
+DVTemplate1Original.initMorphSearch(document.getElementById('t1Search'));
+DVTemplate1Original.initWheelCounter(document.getElementById('t1Counter'));
+</script>
+</body>
+</html>
