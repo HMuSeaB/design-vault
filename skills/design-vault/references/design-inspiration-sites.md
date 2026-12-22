@@ -293,3 +293,45 @@ tooltip / pill 的克制路数一致。
 边界: 它是 React 组件直接抄, vault 是风格 + 手感参考, 不抄组件
 代码进 vault; 原帖亦提醒重数据 dashboard 不适用, 多数组件显多余,
 landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
+## X 书签第一批 (collected 2026-12-22)
+
+从用户 X 书签 280 条筛选出的第一批 8 条，免费/付费口径 2026-12-22
+逐条核过。dinggao 与 ScreenBench 均非全免费，边界标在条目里，
+不要当免费资源推荐。
+
+- **komako 100 条移动端交互动效库** — @komako2026
+  (https://x.com/komako2026/status/2133846278346060093): 开源
+  （GitHub komako-workshop），真机 60fps 实录、66 条网页试玩、
+  一键复制给 agent。学：复刻选题池 + 真机实录作验收对照。
+  不学：SwiftUI/Expo 代码本身，vault 只借机关与手感。
+- [dinggao.design](https://dinggao.design/) — @VaneAILab
+  (https://x.com/VaneAILab/status/2132354784669880427): Apple 风格
+  微交互库，**PAID 为主**：12 件免费 MIT，其余 Pro（$9/月、
+  $39/年、$49 买断，件数官网口径在涨）。学：免费 12 件的单文件
+  HTML 机关、圆环/光圈品类。不学：Pro 源码不抄，只作试玩参考。
+- **ScreenBench** — @DZhao63405
+  (https://x.com/DZhao63405/status/2132447609583554619): 开源免费版
+  MIT，29 套多屏设计系统 + 8 个微动效；Pro 一次性 ¥99 / $14.90
+  解锁全部。定版：收参考（免费版），不复刻、不买 Pro。
+  学：多屏成套 tokens.css + guide.md 的组织法。
+  不学：不把它的风格包当 vault 皮肤抄。
+- **Kubai 999 Design Tips 系列** — @Kubai087
+  (https://x.com/Kubai087/status/2132276886772269225): 030 流式文字 /
+  032 滚动条 / 033 布局三条。学：参数化 Playground 调手感的
+  方法论，与 vault 手感验收规矩互补。不学：数值不照抄。
+- [antonia-design-repo.vercel.app](https://antonia-design-repo.vercel.app/)
+  — @antoniayly
+  (https://x.com/antoniayly/status/2134996004651016570): 自用 design
+  library，68 条、24 标签、三维标签（CATEGORY/FORMAT/TRAIT）、
+  本地归档四件套。学：书签库的分类与归档组织法。
+  不学：内容本身不搬。
+- **HTML Canvas 原型对照工具** — @t20000622yy
+  (https://x.com/t20000622yy/status/2134248654336573615): 多版 HTML
+  原型并排看差异，正合本地 agent 迭代。未核许可前不装、不抄代码。
+- **设计系统资源站合集** — @Abmankendrick
+  (https://x.com/Abmankendrick/status/2132050646333362402):
+  thedesignsystem.guide 等 6 站，免费知识库 + 付费课程混合。
+  学：补参考清单的设计系统维度。不学：课程不买。
+- **观默玻璃时钟 WebGL** — @guanmo_ai
+  (https://x.com/guanmo_ai/status/2132386358450930061): 静态底图 +
+  实时重照明的氛围单页。只作氛围参考，不进生产控件。
