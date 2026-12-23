@@ -24,6 +24,7 @@
     soundOn: false,
     p1Count: 109,
     p1Hex: "#378DA3",
+    p1Tinted: false,
     p1Sealed: false,
     p2Quiet: true,
     p3Cmd: "sessions",
@@ -76,9 +77,12 @@
       "p1.slice.tag": "LIVE SLICE · 水粉混色、滚轮计数与滑动封箱",
       "p1.mixHint": "颜料混合 · 点击复制",
       "p1.copied": "已复制色值 ",
+      "p1.tintPage": "染入全站强调色",
+      "p1.tintReset": "已染全站 · 恢复默认",
+      "p1.stampWait": "待盖印",
       "p1.counterLabel": "规范计数滚轮",
       "p1.sealIdle": "向右拖到底：加盖 2026 封箱印记 →",
-      "p1.sealDone": "2026 作品集已封箱 · 点击重置",
+      "p1.sealDone": "已加盖 2026 封箱印 · 点击此处揭除重盖",
       "badge.private": "PRIVATE TOOL · 脱敏切片",
       "p2.title": "HmuControl & 高密度控制台降噪",
       "p2.desc": "个人多云算力、命名隧道与定时编排的统一控制平面（两张单源表治理全盘配置）；并针对工具后台常见的“满屏同等字重彩色按钮”完成三控件降噪重构。",
@@ -163,9 +167,12 @@
       "p1.slice.tag": "LIVE SLICE · PIGMENT MIX, DIGIT ROLL & SEAL",
       "p1.mixHint": "Mixed Swatch · Copy Hex",
       "p1.copied": "Copied ",
+      "p1.tintPage": "Tint Page Accent",
+      "p1.tintReset": "Page Tinted · Reset",
+      "p1.stampWait": "UNSEALED",
       "p1.counterLabel": "Spec Counter",
       "p1.sealIdle": "Slide right to stamp the 2026 archive seal →",
-      "p1.sealDone": "2026 Archive Sealed · Click to reset",
+      "p1.sealDone": "2026 Seal Stamped · Click track to unseal",
       "badge.private": "PRIVATE TOOL · SANITIZED",
       "p2.title": "HmuControl & Console Declutter",
       "p2.desc": "Unified control plane governing multi-cloud compute, named tunnels, and scheduled jobs from two single-source JSON tables—paired with a 3-primitive UI declutter refactor eliminating loud rainbow button bars.",
@@ -563,6 +570,7 @@
     var releasePuck = function () {
       if (!puckDragging) return;
       puckDragging = false;
+      suppressPluckClickUntil = performance.now() + 220;
       if (!puckDragMoved) {
         pluckTestPuck();
         return;
@@ -578,8 +586,10 @@
     pluckPuck.addEventListener("pointercancel", releasePuck);
   }
 
+  var suppressPluckClickUntil = 0;
   if (pluckRail) {
     pluckRail.addEventListener("click", function (e) {
+      if (performance.now() < suppressPluckClickUntil) return;
       if (e.target === pluckPuck || (pluckPuck && pluckPuck.contains(e.target))) return;
       pluckTestPuck();
     });
@@ -917,12 +927,36 @@
      8. Five Interactive Project Mechanism Slices
      ------------------------------------------------------------------------ */
 
-  /* --- SLICE 01: Design Vault (Pigment Mix + Digit Roll + Slide-to-Seal) --- */
+  /* --- SLICE 01: Design Vault (Specimen Stage + Pigment Mix + Digit Roll + Slide-to-Seal) --- */
   var dabs = Array.prototype.slice.call(document.querySelectorAll(".pf-dab"));
   var hexOut = document.getElementById("p1-hex-out");
   var swatchDot = document.getElementById("p1-swatch-dot");
   var swatchCopy = document.getElementById("p1-swatch-copy");
   var swatchText = document.getElementById("p1-swatch-text");
+  var specimenCard = document.getElementById("p1-specimen");
+  var specimenNo = document.getElementById("p1-specimen-no");
+  var specimenRibbon = document.getElementById("p1-specimen-ribbon");
+  var specimenFormula = document.getElementById("p1-specimen-formula");
+  var applyAccentBtn = document.getElementById("p1-apply-accent");
+  var stampReticle = document.getElementById("p1-stamp-reticle");
+  var inkSeal = document.getElementById("p1-ink-seal");
+
+  function applyCustomPageTint(hexOrNull) {
+    if (hexOrNull) {
+      root.style.setProperty("--dv-accent", hexOrNull);
+      root.style.setProperty("--dv-accent-ink", hexOrNull);
+      root.style.setProperty("--dv-accent-border", hexOrNull);
+    } else {
+      root.style.removeProperty("--dv-accent");
+      root.style.removeProperty("--dv-accent-ink");
+      root.style.removeProperty("--dv-accent-border");
+    }
+    if (applyAccentBtn) {
+      applyAccentBtn.classList.toggle("is-tinted", !!hexOrNull);
+      applyAccentBtn.textContent = hexOrNull ? t("p1.tintReset") : t("p1.tintPage");
+    }
+    drawStepResponse();
+  }
 
   function computePigmentMix() {
     var picked = dabs.filter(function (d) { return d.classList.contains("is-picked"); });
@@ -931,11 +965,13 @@
       picked = [dabs[0]];
     }
     var r = 0, g = 0, b = 0;
+    var names = [];
     picked.forEach(function (d) {
       var parts = (d.dataset.rgb || "36,131,123").split(",").map(Number);
       r += parts[0];
       g += parts[1];
       b += parts[2];
+      names.push(state.lang === "en" ? (d.dataset.en || "Pigment") : (d.dataset.zh || "颜料"));
     });
     r = Math.round(r / picked.length);
     g = Math.round(g / picked.length);
@@ -946,6 +982,20 @@
     state.p1Hex = hex;
     if (hexOut) hexOut.textContent = hex;
     if (swatchDot) swatchDot.style.backgroundColor = hex;
+    if (specimenRibbon) specimenRibbon.style.backgroundColor = hex;
+    if (specimenFormula) specimenFormula.textContent = names.join(" + ") + " → " + hex;
+    if (inkSeal) inkSeal.style.color = hex;
+    if (state.p1Tinted) {
+      applyCustomPageTint(hex);
+    }
+  }
+
+  if (applyAccentBtn) {
+    applyAccentBtn.addEventListener("click", function () {
+      state.p1Tinted = !state.p1Tinted;
+      audio.droplet();
+      applyCustomPageTint(state.p1Tinted ? state.p1Hex : null);
+    });
   }
 
   dabs.forEach(function (dab) {
@@ -980,7 +1030,7 @@
     });
   }
 
-  /* Digit Roll Counter */
+  /* Digit Roll Counter (synced to Specimen Serial) */
   var cntStrip = document.getElementById("p1-cnt-val");
   var cntDec = document.getElementById("p1-cnt-dec");
   var cntInc = document.getElementById("p1-cnt-inc");
@@ -988,9 +1038,16 @@
     if (cntStrip) cntStrip.style.transform = "translate3d(0, " + v[0].toFixed(2) + "px, 0)";
   });
 
+  function updateSpecimenSerial() {
+    if (specimenNo) {
+      specimenNo.textContent = "SPECIMEN #" + String(state.p1Count).padStart(3, "0") + " · 2026";
+    }
+  }
+
   function stepCounter(delta) {
     state.p1Count = Math.max(1, state.p1Count + delta);
     if (cntStrip) cntStrip.textContent = String(state.p1Count);
+    updateSpecimenSerial();
     cntSpring.snap([delta > 0 ? 14 : -14]);
     cntSpring.set([0]);
     audio.tap();
@@ -998,11 +1055,23 @@
   if (cntDec) cntDec.addEventListener("click", function () { stepCounter(-1); });
   if (cntInc) cntInc.addEventListener("click", function () { stepCounter(1); });
 
-  /* Slide-to-Seal 2026 Track */
+  /* Slide-to-Seal 2026 Track & Spring Stamp Impact */
   var sealTrack = document.getElementById("p1-seal-track");
   var sealThumb = document.getElementById("p1-seal-thumb");
   var sealFill = document.getElementById("p1-seal-fill");
   var sealText = document.getElementById("p1-seal-text");
+  var suppressSealClickUntil = 0;
+
+  var sealStampSpring = createLiveSpring([1.45, 0], function (v) {
+    if (!inkSeal) return;
+    inkSeal.style.transform = "scale(" + Math.max(0.5, v[0]).toFixed(3) + ") rotate(-8deg)";
+    inkSeal.style.opacity = String(Math.max(0, Math.min(0.95, v[1])).toFixed(3));
+  });
+
+  var specimenRecoilSpring = createLiveSpring([1], function (v) {
+    if (!specimenCard) return;
+    specimenCard.style.transform = Math.abs(1 - v[0]) < 0.002 ? "" : "scale(" + v[0].toFixed(3) + ")";
+  });
 
   function sealMaxX() {
     if (!sealTrack || !sealThumb) return 240;
@@ -1012,38 +1081,77 @@
   var sealSpring = createLiveSpring([0], function (v) {
     var max = sealMaxX();
     var x = Math.max(0, Math.min(max, v[0]));
+    var progress = x / Math.max(1, max);
     if (sealThumb) sealThumb.style.transform = "translate3d(" + x.toFixed(2) + "px, 0, 0)";
-    if (sealFill) sealFill.style.transform = "scaleX(" + (x / Math.max(1, max)).toFixed(3) + ")";
+    if (sealFill) sealFill.style.transform = "scaleX(" + progress.toFixed(3) + ")";
+    if (stampReticle && !state.p1Sealed) {
+      var rScale = 1 - progress * 0.14;
+      stampReticle.style.transform = "scale(" + rScale.toFixed(3) + ")";
+      stampReticle.style.opacity = String((1 - progress * 0.65).toFixed(2));
+    }
   });
+
+  function commitArchiveSeal() {
+    var max = sealMaxX();
+    state.p1Sealed = true;
+    suppressSealClickUntil = performance.now() + 320;
+    if (sealTrack) sealTrack.classList.add("is-sealed");
+    sealSpring.set([max]);
+    if (sealText) sealText.textContent = t("p1.sealDone");
+    if (stampReticle) stampReticle.style.opacity = "0";
+    if (inkSeal) {
+      inkSeal.style.color = state.p1Hex;
+      inkSeal.classList.add("is-stamped");
+    }
+    sealStampSpring.snap([1.48, 0.25]);
+    sealStampSpring.set([1.0, 0.94]);
+    specimenRecoilSpring.snap([0.978]);
+    specimenRecoilSpring.set([1]);
+    audio.seal();
+  }
+
+  function resetArchiveSeal() {
+    state.p1Sealed = false;
+    if (sealTrack) sealTrack.classList.remove("is-sealed");
+    sealSpring.set([0]);
+    if (sealText) sealText.textContent = t("p1.sealIdle");
+    if (inkSeal) inkSeal.classList.remove("is-stamped");
+    sealStampSpring.set([1.45, 0]);
+    if (stampReticle) {
+      stampReticle.style.opacity = "1";
+      stampReticle.style.transform = "scale(1)";
+    }
+    audio.tap();
+  }
 
   if (sealThumb && sealTrack) {
     var draggingSeal = false;
     var sealStartX = 0;
+    var sealOriginX = 0;
 
     sealThumb.addEventListener("pointerdown", function (e) {
       if (state.p1Sealed) return;
+      e.stopPropagation();
       draggingSeal = true;
       sealStartX = e.clientX;
+      sealOriginX = sealSpring.values()[0];
       sealThumb.setPointerCapture(e.pointerId);
     });
 
     sealThumb.addEventListener("pointermove", function (e) {
       if (!draggingSeal || state.p1Sealed) return;
-      var dx = Math.max(0, Math.min(sealMaxX(), e.clientX - sealStartX));
+      var dx = Math.max(0, Math.min(sealMaxX(), sealOriginX + (e.clientX - sealStartX)));
       sealSpring.snap([dx]);
     });
 
     var finishSealDrag = function () {
       if (!draggingSeal) return;
       draggingSeal = false;
+      suppressSealClickUntil = performance.now() + 320;
       var cur = sealSpring.values()[0];
       var max = sealMaxX();
-      if (cur >= max * 0.72) {
-        state.p1Sealed = true;
-        sealTrack.classList.add("is-sealed");
-        sealSpring.set([max]);
-        if (sealText) sealText.textContent = t("p1.sealDone");
-        audio.seal();
+      if (cur >= max * 0.68) {
+        commitArchiveSeal();
       } else {
         sealSpring.set([0]);
       }
@@ -1053,12 +1161,14 @@
     sealThumb.addEventListener("pointercancel", finishSealDrag);
 
     sealTrack.addEventListener("click", function () {
-      if (!state.p1Sealed) return;
-      state.p1Sealed = false;
-      sealTrack.classList.remove("is-sealed");
-      sealSpring.set([0]);
-      if (sealText) sealText.textContent = t("p1.sealIdle");
-      audio.tap();
+      if (performance.now() < suppressSealClickUntil) return;
+      if (state.p1Sealed) {
+        resetArchiveSeal();
+      } else {
+        /* Gentle tactile nudge hinting user to drag across */
+        sealSpring.impulse([420]);
+        audio.tap();
+      }
     });
   }
 
@@ -1267,9 +1377,14 @@
         el.textContent = t("p1.sealDone");
         return;
       }
+      if (key === "p1.tintPage" && state.p1Tinted) {
+        el.textContent = t("p1.tintReset");
+        return;
+      }
       el.textContent = t(key);
     });
     syncSoundUI();
+    computePigmentMix();
     drawStepResponse();
     renderWbmuxTty();
     updateDiskSummary();
@@ -1310,6 +1425,10 @@
       document.querySelectorAll("[data-skin-pick]").forEach(function (c) {
         c.classList.toggle("is-active", c === chip);
       });
+      if (state.p1Tinted) {
+        state.p1Tinted = false;
+        applyCustomPageTint(null);
+      }
       audio.tap();
       drawStepResponse();
     });

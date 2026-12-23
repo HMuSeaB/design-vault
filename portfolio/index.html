@@ -310,18 +310,46 @@
               <span class="pf-slice-readout" id="p1-hex-out">#378DA3</span>
             </div>
 
+            <!-- Live Gouache Specimen & 2026 Wax/Ink Seal Stage -->
+            <div class="pf-specimen" id="p1-specimen">
+              <div class="pf-specimen-left">
+                <div class="pf-specimen-head">
+                  <span class="pf-specimen-no" id="p1-specimen-no">SPECIMEN #109 · 2026</span>
+                </div>
+                <div class="pf-specimen-ribbon" id="p1-specimen-ribbon"></div>
+                <div class="pf-specimen-foot">
+                  <span class="pf-specimen-formula" id="p1-specimen-formula">青绿 + 群青 → #378DA3</span>
+                  <button type="button" class="pf-tint-btn" id="p1-apply-accent" data-i18n="p1.tintPage">染入全站强调色</button>
+                </div>
+              </div>
+
+              <div class="pf-stamp-zone" id="p1-stamp-zone" aria-live="polite">
+                <span class="pf-stamp-reticle" id="p1-stamp-reticle" data-i18n="p1.stampWait">待盖印</span>
+                <div class="pf-ink-seal" id="p1-ink-seal" aria-hidden="true">
+                  <svg viewBox="0 0 88 88" width="76" height="76" fill="none">
+                    <circle cx="44" cy="44" r="40" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 2.5"/>
+                    <circle cx="44" cy="44" r="33.5" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M18 35H70M18 53H70" stroke="currentColor" stroke-width="1.2"/>
+                    <text x="44" y="28" text-anchor="middle" fill="currentColor" font-size="7.5" font-weight="700" letter-spacing="1.4">HMUSEAB</text>
+                    <text x="44" y="47.5" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="800" letter-spacing="1.8">SEALED</text>
+                    <text x="44" y="64" text-anchor="middle" fill="currentColor" font-size="7.5" font-weight="700" letter-spacing="1.2">2026 · VAULT</text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
             <div class="pf-dv-bench">
               <!-- Gouache Pigment Mixer -->
               <div class="pf-pigment-box">
                 <div class="pf-pigment-dabs" role="group" aria-label="Mix gouache pigments">
-                  <button type="button" class="pf-dab is-picked" data-rgb="36,131,123" data-name="青绿 Viridian" style="--dab-c:#24837B" data-tooltip="点选混入青绿"></button>
-                  <button type="button" class="pf-dab is-picked" data-rgb="73,150,202" data-name="群青 Cerulean" style="--dab-c:#4996CA" data-tooltip="点选混入群青"></button>
-                  <button type="button" class="pf-dab" data-rgb="224,93,62" data-name="赤陶 Terracotta" style="--dab-c:#E05D3E" data-tooltip="点选混入赤陶"></button>
-                  <button type="button" class="pf-dab" data-rgb="208,162,21" data-name="黄赭 Ochre" style="--dab-c:#D0A215" data-tooltip="点选混入黄赭"></button>
+                  <button type="button" class="pf-dab is-picked" data-rgb="36,131,123" data-zh="青绿" data-en="Viridian" style="--dab-c:#24837B" data-tooltip="点选混入青绿"></button>
+                  <button type="button" class="pf-dab is-picked" data-rgb="73,150,202" data-zh="群青" data-en="Cerulean" style="--dab-c:#4996CA" data-tooltip="点选混入群青"></button>
+                  <button type="button" class="pf-dab" data-rgb="224,93,62" data-zh="赤陶" data-en="Terracotta" style="--dab-c:#E05D3E" data-tooltip="点选混入赤陶"></button>
+                  <button type="button" class="pf-dab" data-rgb="208,162,21" data-zh="黄赭" data-en="Ochre" style="--dab-c:#D0A215" data-tooltip="点选混入黄赭"></button>
                 </div>
                 <button type="button" class="pf-swatch-chip" id="p1-swatch-copy" data-tooltip="点击复制混合色值 Hex">
                   <span class="pf-swatch-dot" id="p1-swatch-dot"></span>
-                  <span id="p1-swatch-text" data-i18n="p1.mixHint">双色混合 · 点击复制</span>
+                  <span id="p1-swatch-text" data-i18n="p1.mixHint">颜料混合 · 点击复制</span>
                 </button>
               </div>
 
@@ -340,10 +368,13 @@
               <!-- Tactile Slide-to-Seal Track -->
               <div class="pf-seal-track" id="p1-seal-track">
                 <div class="pf-seal-fill" id="p1-seal-fill"></div>
-                <span class="pf-seal-text" id="p1-seal-text" data-i18n="p1.sealIdle">向右拖到底部：加盖 2026 封箱印记 →</span>
+                <span class="pf-seal-text" id="p1-seal-text" data-i18n="p1.sealIdle">向右拖到底：加盖 2026 封箱印记 →</span>
                 <button type="button" class="pf-seal-thumb" id="p1-seal-thumb" aria-label="Slide to seal 2026 archive">
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <svg class="pf-seal-ic-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="M3.5 8H12.5M12.5 8L8.8 4.3M12.5 8L8.8 11.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <svg class="pf-seal-ic-check" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.4 8.3L6.6 11.5L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </button>
               </div>
