@@ -13,6 +13,9 @@
   /* ------------------------------------------------------------------------
      0. Central Profile & State Config (Edit here to customize identity)
      ------------------------------------------------------------------------ */
+  var savedSoundPref = null;
+  try { savedSoundPref = localStorage.getItem("pf-sound"); } catch (_) {}
+
   var state = {
     k: 280,
     c: 19,
@@ -21,17 +24,27 @@
     lang: root.dataset.lang === "en" ? "en" : "zh",
     theme: root.dataset.theme === "dark" ? "dark" : "light",
     skin: root.dataset.skin || "flexoki",
-    soundOn: false,
+    soundOn: savedSoundPref !== "0",
     p1Count: 109,
     p1Hex: "#378DA3",
+    p1Rgb: [55, 141, 163],
     p1Tinted: false,
     p1Sealed: false,
     p2Quiet: true,
+    p2DetailOpen: false,
     p3Cmd: "sessions",
-    p4Purged: false
+    p4RowPurged: [false, false, false]
   };
 
+  /* Align with Design Vault's data-motion="full" guard so Windows desktop
+     "Animate controls and elements = Off" does not silently kill springs. */
   function prefersReducedMotion() {
+    if (window.DVMicroControls && typeof window.DVMicroControls.isMotionMuted === "function") {
+      return window.DVMicroControls.isMotionMuted();
+    }
+    var mode = root.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full" || !mode) return false;
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
@@ -56,6 +69,7 @@
       "hero.cta.work": "检阅 2026 代表作",
       "hero.cta.vault": "打开 Design Vault 画廊",
       "dial.title": "全站弹簧与棘轮拟音调参台",
+      "dial.soundArm": "点按激活棘轮音效",
       "dial.soundOff": "棘轮音效：关",
       "dial.soundOn": "棘轮音效：开",
       "dial.pluckHint": "点击轨道或拖拽滑块实测当前阻尼回弹 →",
@@ -90,11 +104,12 @@
       "p2.before": "重构前：吵闹",
       "p2.after": "重构后：克制",
       "p2.banner": "提示：所有节点巡检正常！请及时查看下方列表操作按钮！",
-      "p2.tab1": "全部节点 (12)",
+      "p2.tab1": "全部节点 (3)",
       "p2.tab2": "隧道网关",
       "p2.tab3": "定时任务",
       "p2.act1": "全部展开",
       "p2.act2": "导出配置",
+      "p2.exported": "✓ 已复制 3 条节点脱敏快照至剪贴板",
       "p3.desc": "跨平台开发者工作区协同单文件套件：连接多端本地开发环境，支持历史会话跨 IDE 归档导出、配置无损迁移与本地开发调试代理。",
       "p3.syncIdle": "执行校验",
       "p3.syncBusy": "校验中...",
@@ -146,6 +161,7 @@
       "hero.cta.work": "Explore 2026 Work",
       "hero.cta.vault": "Open Design Vault Gallery",
       "dial.title": "Live Spring & Ratchet Foley Tuner",
+      "dial.soundArm": "Click to Arm Foley",
       "dial.soundOff": "Foley: Off",
       "dial.soundOn": "Foley: On",
       "dial.pluckHint": "Click rail or drag puck to feel live damping →",
@@ -180,11 +196,12 @@
       "p2.before": "Before: Noisy",
       "p2.after": "After: Quiet",
       "p2.banner": "ALERT: All nodes healthy! Please check action buttons in every row below!",
-      "p2.tab1": "All Nodes (12)",
+      "p2.tab1": "All Nodes (3)",
       "p2.tab2": "Tunnels",
       "p2.tab3": "Schedulers",
       "p2.act1": "Expand All",
       "p2.act2": "Export JSON",
+      "p2.exported": "✓ Copied sanitized 3-node JSON snapshot",
       "p3.desc": "Single-binary cross-platform developer workspace multiplexer in Go: bridges local environments, exports cross-IDE session archives, runs lossless config migrations, and serves a local debug proxy.",
       "p3.syncIdle": "Verify Sync",
       "p3.syncBusy": "Checking...",
@@ -328,65 +345,164 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Velocity-Coupled Web Audio Ratchet Foley Synthesizer
+     3. Dual-Layer Mechanical Web Audio Ratchet Foley Synthesizer
+        (Filtered Escapement Transient + Resonant Oscillator Body)
      ------------------------------------------------------------------------ */
   var audio = (function () {
     var ctx = null;
+    var master = null;
+    var noiseBuf = null;
+    var gestureArmed = false;
     var lastScrollClick = 0;
 
-    function unlock() {
-      if (!state.soundOn || prefersReducedMotion()) return null;
+    function ensureGraph() {
+      if (!state.soundOn) return null;
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!ctx) ctx = new AC();
-      if (ctx.state === "suspended") {
-        ctx.resume().catch(function () {});
+      if (!ctx) {
+        ctx = new AC();
+        if ("onstatechange" in ctx) {
+          ctx.onstatechange = function () { syncSoundUI(); };
+        }
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 12;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.002;
+        comp.release.value = 0.09;
+        comp.connect(ctx.destination);
+        master = comp;
+
+        /* Pre-build 60ms decaying white-noise buffer for crisp mechanical clicks */
+        var len = Math.max(1, Math.floor(ctx.sampleRate * 0.06));
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        var ch = noiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) {
+          var env = Math.pow(1 - i / len, 2.6);
+          ch[i] = (Math.random() * 2 - 1) * env;
+        }
       }
       return ctx;
     }
 
-    function chirp(fStart, fEnd, dur, gainPeak, oscType) {
-      var c = unlock();
+    function withRunningCtx(fn) {
+      var c = ensureGraph();
       if (!c) return;
-      var now = c.currentTime;
+      if (c.state === "running") {
+        fn(c, c.currentTime);
+      } else if (c.state === "suspended") {
+        c.resume().then(function () {
+          syncSoundUI();
+          if (state.soundOn && c.state === "running") {
+            fn(c, c.currentTime);
+          }
+        }).catch(function () {});
+      }
+    }
+
+    function scheduleTone(c, t0, fStart, fEnd, dur, gainPeak, oscType) {
       var pm = state.pitchMul;
       var osc = c.createOscillator();
       var gain = c.createGain();
-      osc.type = oscType || "sine";
-      osc.frequency.setValueAtTime(Math.max(40, fStart * pm), now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd * pm), now + dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.004);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.type = oscType || "triangle";
+      osc.frequency.setValueAtTime(Math.max(40, fStart * pm), t0);
+      if (fEnd && fEnd !== fStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd * pm), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainPeak, t0 + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
       osc.connect(gain);
-      gain.connect(c.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.015);
+      gain.connect(master || c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.015);
+    }
+
+    function scheduleClickNoise(c, t0, dur, centerHz, q, gainPeak) {
+      if (!noiseBuf) return;
+      var pm = state.pitchMul;
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var flt = c.createBiquadFilter();
+      flt.type = "bandpass";
+      flt.frequency.setValueAtTime(Math.min(7500, Math.max(300, centerHz * pm)), t0);
+      flt.Q.setValueAtTime(q || 2.4, t0);
+      var gain = c.createGain();
+      gain.gain.setValueAtTime(gainPeak, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(flt);
+      flt.connect(gain);
+      gain.connect(master || c.destination);
+      src.start(t0);
+      src.stop(t0 + dur + 0.01);
     }
 
     return {
+      isReady: function () {
+        return gestureArmed || !!(ctx && ctx.state === "running");
+      },
+      primeFromGesture: function () {
+        gestureArmed = true;
+        if (!state.soundOn) return;
+        var c = ensureGraph();
+        if (c && c.state === "suspended") {
+          c.resume().then(function () {
+            syncSoundUI();
+          }).catch(function () {});
+        }
+        syncSoundUI();
+      },
       scrollTick: function (speedPxPerSec, isMajor) {
         if (!state.soundOn) return;
         var nowMs = performance.now();
-        if (nowMs - lastScrollClick < 42) return;
+        if (nowMs - lastScrollClick < 36) return;
         lastScrollClick = nowMs;
-        var norm = Math.min(1, Math.max(0, speedPxPerSec / 2600));
-        var f0 = (isMajor ? 920 : 720) + norm * 420;
-        var f1 = (isMajor ? 380 : 300) + norm * 140;
-        var vol = (isMajor ? 0.042 : 0.026) * (0.75 + norm * 0.35);
-        chirp(f0, f1, 0.024, vol, isMajor ? "triangle" : "sine");
+        var norm = Math.min(1, Math.max(0, speedPxPerSec / 2400));
+        withRunningCtx(function (c, t0) {
+          var clickHz = (isMajor ? 2550 : 2050) + norm * 950;
+          var clickVol = (isMajor ? 0.24 : 0.16) * (0.82 + norm * 0.28);
+          scheduleClickNoise(c, t0, 0.014, clickHz, 2.5, clickVol);
+
+          var f0 = (isMajor ? 980 : 760) + norm * 360;
+          var f1 = (isMajor ? 340 : 265) + norm * 120;
+          var bodyVol = (isMajor ? 0.17 : 0.11) * (0.8 + norm * 0.3);
+          scheduleTone(c, t0, f0, f1, 0.028, bodyVol, "triangle");
+        });
       },
       tap: function () {
-        chirp(640, 260, 0.035, 0.038, "triangle");
+        if (!state.soundOn) return;
+        withRunningCtx(function (c, t0) {
+          scheduleClickNoise(c, t0, 0.015, 2400, 2.2, 0.20);
+          scheduleTone(c, t0, 740, 245, 0.036, 0.16, "triangle");
+        });
       },
       toggleOn: function () {
-        chirp(520, 980, 0.065, 0.048, "sine");
+        if (!state.soundOn) return;
+        withRunningCtx(function (c, t0) {
+          /* Crisp 3-detent mechanical ratchet preview so activation is unmistakable */
+          scheduleClickNoise(c, t0, 0.014, 2100, 2.4, 0.20);
+          scheduleTone(c, t0, 560, 320, 0.032, 0.15, "triangle");
+
+          scheduleClickNoise(c, t0 + 0.055, 0.014, 2600, 2.4, 0.22);
+          scheduleTone(c, t0 + 0.055, 740, 420, 0.034, 0.17, "triangle");
+
+          scheduleClickNoise(c, t0 + 0.11, 0.016, 3100, 2.2, 0.25);
+          scheduleTone(c, t0 + 0.11, 980, 560, 0.045, 0.20, "sine");
+        });
       },
       droplet: function () {
-        chirp(340, 760, 0.085, 0.045, "sine");
+        if (!state.soundOn) return;
+        withRunningCtx(function (c, t0) {
+          scheduleTone(c, t0, 330, 860, 0.095, 0.20, "sine");
+          scheduleClickNoise(c, t0, 0.012, 1650, 2.8, 0.12);
+        });
       },
       seal: function () {
-        chirp(210, 68, 0.12, 0.075, "triangle");
+        if (!state.soundOn) return;
+        withRunningCtx(function (c, t0) {
+          scheduleClickNoise(c, t0, 0.035, 1150, 1.5, 0.28);
+          scheduleTone(c, t0, 195, 54, 0.14, 0.28, "triangle");
+        });
       }
     };
   })();
@@ -395,24 +511,54 @@
     var pill = document.getElementById("pf-sound-pill");
     var vBtn = document.getElementById("pf-vernier-sound-btn");
     var lbl = document.getElementById("pf-sound-label");
-    if (pill) pill.setAttribute("aria-checked", state.soundOn ? "true" : "false");
-    if (vBtn) vBtn.setAttribute("aria-pressed", state.soundOn ? "true" : "false");
-    if (lbl) lbl.textContent = state.soundOn ? t("dial.soundOn") : t("dial.soundOff");
+    var ready = audio.isReady();
+    var activeVisual = state.soundOn && ready;
+    if (pill) {
+      pill.setAttribute("aria-checked", state.soundOn ? "true" : "false");
+      pill.classList.toggle("is-armed", state.soundOn && !ready);
+    }
+    if (vBtn) vBtn.setAttribute("aria-pressed", activeVisual ? "true" : "false");
+    if (lbl) {
+      lbl.textContent = !state.soundOn
+        ? t("dial.soundOff")
+        : (ready ? t("dial.soundOn") : t("dial.soundArm"));
+    }
     if (window.DVMicroControls && window.DVMicroControls.foley) {
       window.DVMicroControls.foley.setMuted(!state.soundOn);
     }
   }
 
   function toggleSound() {
+    /* First click while default-armed unlocks Web Audio & plays 3-detent preview
+       and immediately transitions UI to "棘轮音效：开" instead of muting! */
+    if (state.soundOn && !audio.isReady()) {
+      audio.primeFromGesture();
+      audio.toggleOn();
+      syncSoundUI();
+      return;
+    }
     state.soundOn = !state.soundOn;
     try {
       localStorage.setItem("pf-sound", state.soundOn ? "1" : "0");
     } catch (_) {}
-    syncSoundUI();
     if (state.soundOn) {
+      audio.primeFromGesture();
       audio.toggleOn();
     }
+    syncSoundUI();
   }
+
+  /* Auto-unlock armed Web Audio on first user gesture anywhere on the page */
+  document.addEventListener("pointerdown", function (e) {
+    if (!state.soundOn || audio.isReady()) return;
+    if (e.target && e.target.closest("#pf-sound-pill, #pf-vernier-sound-btn")) return;
+    audio.primeFromGesture();
+  }, { capture: true });
+
+  document.addEventListener("keydown", function () {
+    if (!state.soundOn || audio.isReady()) return;
+    audio.primeFromGesture();
+  }, { capture: true });
 
   /* ------------------------------------------------------------------------
      4. Dialkit Live Oscilloscope + Pluckable Test Puck + Sliders
@@ -441,27 +587,27 @@
     var accentCol = cs.getPropertyValue("--dv-accent").trim() || "#24837B";
     var mutedCol = cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69";
 
-    /* Simulate 0 -> 1 step over 0.9s */
-    var totalSec = 0.9;
+    /* Simulate 0 -> 1 step over 1.8s for accurate overdamped settle, plot 0..0.9s */
+    var plotSec = 0.9;
+    var simSec = 1.8;
     var dt = 1 / 240;
-    var steps = Math.floor(totalSec / dt);
+    var plotSteps = Math.floor(plotSec / dt);
+    var simSteps = Math.floor(simSec / dt);
     var pos = 0;
     var vel = 0;
-    var samples = new Array(steps);
-    var peak = 0;
-    var settleIdx = steps - 1;
+    var samples = new Array(simSteps);
+    var settleIdx = simSteps - 1;
 
-    for (var i = 0; i < steps; i++) {
+    for (var i = 0; i < simSteps; i++) {
       var acc = (1 - pos) * state.k - vel * state.c;
       vel += acc * dt;
       pos += vel * dt;
       samples[i] = pos;
-      if (pos > peak) peak = pos;
     }
 
-    for (var s = steps - 1; s >= 0; s--) {
+    for (var s = simSteps - 1; s >= 0; s--) {
       if (Math.abs(1 - samples[s]) > 0.015) {
-        settleIdx = Math.min(steps - 1, s + 1);
+        settleIdx = Math.min(simSteps - 1, s + 1);
         break;
       }
       if (s === 0) settleIdx = 0;
@@ -497,10 +643,10 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    /* Area fill under curve */
+    /* Response curve over 0..0.9s */
     ctx.beginPath();
-    for (var j = 0; j < steps; j++) {
-      var x = padX + (j / (steps - 1)) * (w - padX * 2);
+    for (var j = 0; j < plotSteps; j++) {
+      var x = padX + (j / (plotSteps - 1)) * (w - padX * 2);
       var y = zeroY - samples[j] * (zeroY - targetY);
       if (j === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
@@ -509,9 +655,10 @@
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    /* Settling marker dot */
-    var sx = padX + (settleIdx / (steps - 1)) * (w - padX * 2);
-    var sy = zeroY - samples[settleIdx] * (zeroY - targetY);
+    /* Settling marker dot (clamped within plot window) */
+    var dotIdx = Math.min(plotSteps - 1, settleIdx);
+    var sx = padX + (dotIdx / (plotSteps - 1)) * (w - padX * 2);
+    var sy = zeroY - samples[dotIdx] * (zeroY - targetY);
     ctx.fillStyle = accentCol;
     ctx.beginPath();
     ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
@@ -725,7 +872,7 @@
 
   var lastScrollY = window.scrollY || 0;
   var lastScrollTs = performance.now();
-  var lastTickBucket = 0;
+  var lastTickStep = Math.floor((window.scrollY || 0) / 28);
 
   function getScrollRatio() {
     var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -743,11 +890,11 @@
     var ratio = getScrollRatio();
     vernierSpring.set([ratio]);
 
-    /* Trigger ratchet click every 2% bucket crossing */
-    var bucket = Math.round(ratio * 50);
-    if (bucket !== lastTickBucket) {
-      var isMajor = bucket % 10 === 0;
-      lastTickBucket = bucket;
+    /* Trigger crisp ratchet click every 28px of travel (major accent every 5th notch) */
+    var stepIdx = Math.floor(y / 28);
+    if (stepIdx !== lastTickStep) {
+      var isMajor = Math.abs(stepIdx) % 5 === 0;
+      lastTickStep = stepIdx;
       audio.scrollTick(speed, isMajor);
     }
 
@@ -824,6 +971,7 @@
     navItems.forEach(function (el, i) {
       el.classList.toggle("is-active", i === idx);
     });
+    if (item.offsetWidth <= 0) return;
     var x = item.offsetLeft;
     var scaleW = item.offsetWidth / 64;
     if (immediate) {
@@ -853,19 +1001,41 @@
   });
 
   var chapters = ["hero", "work", "craft", "colophon"];
+  var chapterBtns = Array.prototype.slice.call(document.querySelectorAll(".pf-vernier-chapter"));
+
+  function layoutVernierChapters() {
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    var prevPct = -10;
+    chapters.forEach(function (id, idx) {
+      var sec = document.getElementById(id);
+      var btn = chapterBtns[idx];
+      if (!sec || !btn) return;
+      var pct = idx === 0 ? 0 : Math.min(96, Math.max(0, (sec.offsetTop / maxScroll) * 100));
+      if (idx === chapters.length - 1) pct = Math.max(pct, 93);
+      if (pct < prevPct + 7) pct = Math.min(97, prevPct + 7);
+      prevPct = pct;
+      btn.style.top = pct.toFixed(1) + "%";
+    });
+  }
+
   function syncActiveChapter() {
-    var mid = window.innerHeight * 0.36;
+    var ratio = getScrollRatio();
     var found = 0;
-    for (var i = 0; i < chapters.length; i++) {
-      var sec = document.getElementById(chapters[i]);
-      if (sec && sec.getBoundingClientRect().top <= mid) {
-        found = i;
+    if (ratio >= 0.96) {
+      found = chapters.length - 1;
+    } else {
+      var mid = window.innerHeight * 0.38;
+      for (var i = 0; i < chapters.length; i++) {
+        var sec = document.getElementById(chapters[i]);
+        if (sec && sec.getBoundingClientRect().top <= mid) {
+          found = i;
+        }
       }
     }
     if (found !== activeNavIdx) {
       moveNavPill(found, false);
     }
-    document.querySelectorAll(".pf-vernier-chapter").forEach(function (b, idx) {
+    chapterBtns.forEach(function (b, idx) {
       b.classList.toggle("is-active", idx === found);
     });
   }
@@ -894,16 +1064,20 @@
       b.classList.toggle("is-active", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    var x = btn.offsetLeft;
-    var sw = btn.offsetWidth / 72;
-    if (immediate) filterSpring.snap([x, sw]);
-    else filterSpring.set([x, sw]);
+    if (btn.offsetWidth > 0) {
+      var x = btn.offsetLeft;
+      var sw = btn.offsetWidth / 72;
+      if (immediate) filterSpring.snap([x, sw]);
+      else filterSpring.set([x, sw]);
+    }
 
     workCards.forEach(function (card) {
       var cats = (card.dataset.cat || "").split(/\s+/);
       var show = cat === "all" || cats.indexOf(cat) !== -1;
       card.classList.toggle("is-hidden", !show);
     });
+    layoutVernierChapters();
+    vernierSpring.set([getScrollRatio()]);
   }
 
   filterBtns.forEach(function (btn, idx) {
@@ -943,12 +1117,15 @@
 
   function applyCustomPageTint(hexOrNull) {
     if (hexOrNull) {
+      var rgb = state.p1Rgb || [55, 141, 163];
       root.style.setProperty("--dv-accent", hexOrNull);
       root.style.setProperty("--dv-accent-ink", hexOrNull);
-      root.style.setProperty("--dv-accent-border", hexOrNull);
+      root.style.setProperty("--dv-accent-subtle", "rgba(" + rgb[0] + ", " + rgb[1] + ", " + rgb[2] + ", 0.15)");
+      root.style.setProperty("--dv-accent-border", "rgba(" + rgb[0] + ", " + rgb[1] + ", " + rgb[2] + ", 0.42)");
     } else {
       root.style.removeProperty("--dv-accent");
       root.style.removeProperty("--dv-accent-ink");
+      root.style.removeProperty("--dv-accent-subtle");
       root.style.removeProperty("--dv-accent-border");
     }
     if (applyAccentBtn) {
@@ -976,6 +1153,7 @@
     r = Math.round(r / picked.length);
     g = Math.round(g / picked.length);
     b = Math.round(b / picked.length);
+    state.p1Rgb = [r, g, b];
     var hex = "#" + [r, g, b].map(function (n) {
       return n.toString(16).padStart(2, "0");
     }).join("").toUpperCase();
@@ -1015,6 +1193,7 @@
     });
   });
 
+  var copySwatchTimer = 0;
   if (swatchCopy) {
     swatchCopy.addEventListener("click", function () {
       audio.tap();
@@ -1022,8 +1201,9 @@
         navigator.clipboard.writeText(state.p1Hex).catch(function () {});
       }
       if (swatchText) {
+        clearTimeout(copySwatchTimer);
         swatchText.textContent = t("p1.copied") + state.p1Hex;
-        setTimeout(function () {
+        copySwatchTimer = setTimeout(function () {
           swatchText.textContent = t("p1.mixHint");
         }, 1400);
       }
@@ -1175,6 +1355,11 @@
   /* --- SLICE 02: HmuControl Console Declutter Live Diff --- */
   var declutterBtn = document.getElementById("p2-declutter-btn");
   var consoleStage = document.getElementById("p2-console-stage");
+  var conFeedback = document.getElementById("p2-con-feedback");
+  var conChips = Array.prototype.slice.call(document.querySelectorAll(".pf-con-chip"));
+  var conRows = Array.prototype.slice.call(document.querySelectorAll("#p2-con-rows .pf-con-row"));
+  var conFeedbackTimer = 0;
+
   var stageSpring = createLiveSpring([1], function (v) {
     if (consoleStage) {
       consoleStage.style.transform = Math.abs(1 - v[0]) < 0.002 ? "" : "scale(" + v[0].toFixed(3) + ")";
@@ -1192,6 +1377,46 @@
       audio.tap();
     });
   }
+
+  conChips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var kind = chip.dataset.nodeFilter || "all";
+      conChips.forEach(function (c) { c.classList.toggle("is-on", c === chip); });
+      conRows.forEach(function (row) {
+        var match = kind === "all" || row.dataset.nodeKind === kind;
+        row.classList.toggle("is-row-hidden", !match);
+      });
+      audio.tap();
+    });
+  });
+
+  document.querySelectorAll("[data-con-act]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var act = btn.dataset.conAct;
+      audio.tap();
+      if (act === "expand") {
+        state.p2DetailOpen = !state.p2DetailOpen;
+        conRows.forEach(function (row) {
+          var m = row.querySelector(".pf-con-metric");
+          if (m) {
+            m.textContent = state.p2DetailOpen
+              ? (m.dataset.mDetail || m.textContent)
+              : (m.dataset.mShort || m.textContent);
+          }
+        });
+      } else if (act === "export") {
+        var sample = JSON.stringify({ registryVersion: 2, activeNodes: 3, drift: 0 });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(sample).catch(function () {});
+        }
+        if (conFeedback) {
+          clearTimeout(conFeedbackTimer);
+          conFeedback.textContent = t("p2.exported");
+          conFeedbackTimer = setTimeout(function () { conFeedback.textContent = ""; }, 1800);
+        }
+      }
+    });
+  });
 
   /* --- SLICE 03: wbmux Subcommand TTY + Sync Checkmark Morph --- */
   var ttyBox = document.getElementById("p3-tty-output");
@@ -1282,12 +1507,29 @@
       if (span) span.textContent = locked ? t("p4.lockedName") : t("p4.unlockedName");
     }
     if (!diskOut) return;
-    if (state.p4Purged) {
-      var freed = locked ? "15.8 GB" : "18.4 GB";
-      diskOut.textContent = state.lang === "en" ? ("Reclaimed " + freed) : ("已安全释放 " + freed);
+    var freed = 0;
+    var avail = 0;
+    diskRows.forEach(function (row, idx) {
+      var gb = Number(row.dataset.gb || 0);
+      var isSafe = row.dataset.safe === "true";
+      if (state.p4RowPurged[idx]) {
+        freed += gb;
+      } else if (isSafe || !locked) {
+        avail += gb;
+      }
+    });
+    if (freed > 0 && avail > 0) {
+      diskOut.textContent = state.lang === "en"
+        ? ("Reclaimed " + freed.toFixed(1) + " GB · +" + avail.toFixed(1) + " GB unlocked")
+        : ("已释放 " + freed.toFixed(1) + " GB · 还可净化 " + avail.toFixed(1) + " GB");
+    } else if (freed > 0) {
+      diskOut.textContent = state.lang === "en"
+        ? ("Reclaimed " + freed.toFixed(1) + " GB")
+        : ("已安全释放 " + freed.toFixed(1) + " GB");
     } else {
-      var avail = locked ? "15.8 GB" : "18.4 GB";
-      diskOut.textContent = state.lang === "en" ? ("Reclaimable " + avail) : ("可安全释放 " + avail);
+      diskOut.textContent = state.lang === "en"
+        ? ("Reclaimable " + avail.toFixed(1) + " GB")
+        : ("可安全释放 " + avail.toFixed(1) + " GB");
     }
   }
 
@@ -1300,24 +1542,27 @@
 
   if (purgeBtn) {
     purgeBtn.addEventListener("click", function () {
-      state.p4Purged = true;
       var locked = !!(guardCheck && guardCheck.checked);
+      var didPurgeAny = false;
       diskRows.forEach(function (row, idx) {
         var isSafe = row.dataset.safe === "true";
         var valEl = row.querySelector(".pf-disk-val");
-        if (isSafe || !locked) {
+        if (!state.p4RowPurged[idx] && (isSafe || !locked)) {
+          state.p4RowPurged[idx] = true;
+          didPurgeAny = true;
           diskSprings[idx].set([0]);
           if (valEl) valEl.textContent = "0.0 GB";
         }
       });
-      audio.seal();
+      if (didPurgeAny) audio.seal();
+      else audio.tap();
       updateDiskSummary();
     });
   }
 
   if (resetDiskBtn) {
     resetDiskBtn.addEventListener("click", function () {
-      state.p4Purged = false;
+      state.p4RowPurged = diskRows.map(function () { return false; });
       diskRows.forEach(function (row, idx) {
         var gb = Number(row.dataset.gb || 5);
         var valEl = row.querySelector(".pf-disk-val");
@@ -1459,7 +1704,8 @@
     }, { kScale: 1.25, cScale: 1.2 });
 
     function placeTooltip(anchor, snap) {
-      var text = anchor.getAttribute("data-tooltip");
+      var text = (state.lang === "en" && anchor.getAttribute("data-tooltip-en"))
+        || anchor.getAttribute("data-tooltip");
       if (!text) return;
       tipInner.textContent = text;
       var ar = anchor.getBoundingClientRect();
@@ -1532,6 +1778,7 @@
      ------------------------------------------------------------------------ */
   window.addEventListener("resize", function () {
     drawStepResponse();
+    layoutVernierChapters();
     moveNavPill(activeNavIdx, true);
     setWorkFilter(activeFilterIdx, true);
     vernierSpring.snap([getScrollRatio()]);
@@ -1540,5 +1787,6 @@
   updateSliderFills();
   computePigmentMix();
   applyLanguage();
+  layoutVernierChapters();
   vernierSpring.snap([getScrollRatio()]);
 })();

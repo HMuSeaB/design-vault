@@ -1,7 +1,7 @@
 /* ==========================================================================
    HMuSeaB 2026 Portfolio — Precision Vernier Console & Interactive Craft Slices
    Built strictly on Design Vault (--dv-*) tokens.
-   Zero `transition: all`, zero layout-thrashing width animations, zero AI slop.
+   Zero wildcard transitions, zero layout-thrashing width animations, zero AI slop.
    ========================================================================== */
 
 *, *::before, *::after {
@@ -590,6 +590,12 @@ input {
   background-color: var(--dv-accent);
   border-color: var(--dv-accent);
   color: var(--dv-bg);
+}
+
+.pf-sound-pill.is-armed {
+  background-color: var(--dv-accent-subtle);
+  border-color: var(--dv-accent-border);
+  color: var(--dv-accent-ink);
 }
 
 .pf-sound-bars {
@@ -1442,11 +1448,18 @@ input {
 }
 
 .pf-con-chip {
+  border: 0;
   font-size: 11px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: var(--dv-radius-pill);
   color: var(--dv-fg-muted);
   background-color: var(--dv-surface);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pf-con-chip:hover {
+  color: var(--dv-fg);
 }
 
 .pf-con-chip.is-on {
@@ -1467,11 +1480,13 @@ input {
 }
 
 .pf-noisy-btn {
+  border: 0;
   font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 4px;
   color: #FFFFFF;
+  cursor: pointer;
 }
 
 .pf-nb-blue { background-color: #2563EB; }
@@ -1502,13 +1517,28 @@ input {
 
 .pf-con-row {
   display: grid;
-  grid-template-columns: 132px minmax(0, 1fr) 58px auto;
+  grid-template-columns: 132px minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 10px;
   padding: 6px 8px;
   border-radius: var(--dv-radius-sm);
   background-color: var(--dv-surface);
   font-size: 12px;
+}
+
+.pf-con-row.is-row-hidden {
+  display: none;
+}
+
+.pf-con-feedback {
+  min-height: 15px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 10.5px;
+  color: var(--dv-accent-ink);
+}
+
+.pf-con-feedback:empty {
+  display: none;
 }
 
 .pf-con-name {
@@ -2033,8 +2063,18 @@ input {
   }
 }
 
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html[data-motion="system"] *,
+  html[data-motion="system"] *::before,
+  html[data-motion="system"] *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

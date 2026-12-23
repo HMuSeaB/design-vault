@@ -57,18 +57,18 @@
 
       <div class="pf-toolbar">
         <div class="pf-skin-group" role="group" aria-label="Skin preset">
-          <button type="button" class="pf-mini-chip is-active" data-skin-pick="flexoki" data-tooltip="Flexoki 暖纸基底">Paper</button>
-          <button type="button" class="pf-mini-chip" data-skin-pick="titanium" data-tooltip="Titanium 工业金属基底">Titanium</button>
-          <button type="button" class="pf-mini-chip" data-skin-pick="gouache" data-tooltip="Gouache 水粉画室基底">Gouache</button>
+          <button type="button" class="pf-mini-chip is-active" data-skin-pick="flexoki" data-tooltip="Flexoki 暖纸基底" data-tooltip-en="Flexoki Warm Paper">Paper</button>
+          <button type="button" class="pf-mini-chip" data-skin-pick="titanium" data-tooltip="Titanium 工业金属基底" data-tooltip-en="Titanium Brushed Metal">Titanium</button>
+          <button type="button" class="pf-mini-chip" data-skin-pick="gouache" data-tooltip="Gouache 水粉画室基底" data-tooltip-en="Gouache Atelier Sheet">Gouache</button>
         </div>
 
-        <button type="button" class="pf-lang-btn" id="pf-lang-toggle" data-tooltip="切换中英文 / Toggle Language" aria-label="Switch language">
+        <button type="button" class="pf-lang-btn" id="pf-lang-toggle" data-tooltip="切换中英文" data-tooltip-en="Switch Language (ZH / EN)" aria-label="Switch language">
           <span class="pf-lang-opt" data-lang-label="zh">中</span>
           <span class="pf-lang-sep">/</span>
           <span class="pf-lang-opt" data-lang-label="en">EN</span>
         </button>
 
-        <button type="button" class="pf-icon-btn" id="pf-theme-toggle" data-tooltip="切换亮暗模式 / Light &amp; Dark" aria-label="Toggle dark mode">
+        <button type="button" class="pf-icon-btn" id="pf-theme-toggle" data-tooltip="切换亮暗模式" data-tooltip-en="Toggle Light / Dark Theme" aria-label="Toggle dark mode">
           <svg class="pf-icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4"/>
             <path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -84,7 +84,7 @@
   <!-- Right-Edge Precision Vernier Scroll Ruler -->
   <aside class="pf-vernier" id="pf-vernier" aria-label="Scroll vernier scale">
     <div class="pf-vernier-head">
-      <button type="button" class="pf-vernier-sound" id="pf-vernier-sound-btn" data-tooltip="滚动棘轮拟音 / Scroll Ratchet Foley" aria-pressed="false" aria-label="Toggle scroll foley sound">
+      <button type="button" class="pf-vernier-sound" id="pf-vernier-sound-btn" data-tooltip="滚动棘轮拟音开关" data-tooltip-en="Toggle Scroll Ratchet Foley" aria-pressed="false" aria-label="Toggle scroll foley sound">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
           <path d="M2.5 6.2H5.2L8.8 3.2V12.8L5.2 9.8H2.5V6.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
           <path class="pf-wave-1" d="M11.2 5.6C12 6.3 12 9.7 11.2 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -97,16 +97,16 @@
     <div class="pf-vernier-track" id="pf-vernier-track">
       <div class="pf-vernier-ticks" id="pf-vernier-ticks" aria-hidden="true"></div>
 
-      <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参">
+      <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参" data-tooltip-en="01 · Overview &amp; Dialkit">
         <span>01</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 五件自研代表作">
+      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 五件自研代表作" data-tooltip-en="02 · Selected Work (5)">
         <span>02</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="03 · 工程与设计纪律">
+      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="03 · 工程与设计纪律" data-tooltip-en="03 · Craft Principles">
         <span>03</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="04 · 2026 年终收官跋">
+      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="04 · 2026 年终收官跋" data-tooltip-en="04 · 2026 Colophon">
         <span>04</span>
       </button>
 
@@ -216,7 +216,7 @@
               <span>Heavy</span>
               <small>185 / 24</small>
             </button>
-            <button type="button" class="pf-preset-reset" id="pf-dial-reset" data-tooltip="恢复默认参数 / Reset">
+            <button type="button" class="pf-preset-reset" id="pf-dial-reset" data-tooltip="恢复默认物理参数" data-tooltip-en="Reset Spring Parameters" aria-label="Reset spring parameters">
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M2.8 8a5.2 5.2 0 1 1 1.3 3.45M2.8 4.2V8h3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
@@ -342,12 +342,12 @@
               <!-- Gouache Pigment Mixer -->
               <div class="pf-pigment-box">
                 <div class="pf-pigment-dabs" role="group" aria-label="Mix gouache pigments">
-                  <button type="button" class="pf-dab is-picked" data-rgb="36,131,123" data-zh="青绿" data-en="Viridian" style="--dab-c:#24837B" data-tooltip="点选混入青绿"></button>
-                  <button type="button" class="pf-dab is-picked" data-rgb="73,150,202" data-zh="群青" data-en="Cerulean" style="--dab-c:#4996CA" data-tooltip="点选混入群青"></button>
-                  <button type="button" class="pf-dab" data-rgb="224,93,62" data-zh="赤陶" data-en="Terracotta" style="--dab-c:#E05D3E" data-tooltip="点选混入赤陶"></button>
-                  <button type="button" class="pf-dab" data-rgb="208,162,21" data-zh="黄赭" data-en="Ochre" style="--dab-c:#D0A215" data-tooltip="点选混入黄赭"></button>
+                  <button type="button" class="pf-dab is-picked" data-rgb="36,131,123" data-zh="青绿" data-en="Viridian" style="--dab-c:#24837B" data-tooltip="点选混入青绿" data-tooltip-en="Toggle Viridian pigment" aria-label="Viridian pigment"></button>
+                  <button type="button" class="pf-dab is-picked" data-rgb="73,150,202" data-zh="群青" data-en="Cerulean" style="--dab-c:#4996CA" data-tooltip="点选混入群青" data-tooltip-en="Toggle Cerulean pigment" aria-label="Cerulean pigment"></button>
+                  <button type="button" class="pf-dab" data-rgb="224,93,62" data-zh="赤陶" data-en="Terracotta" style="--dab-c:#E05D3E" data-tooltip="点选混入赤陶" data-tooltip-en="Toggle Terracotta pigment" aria-label="Terracotta pigment"></button>
+                  <button type="button" class="pf-dab" data-rgb="208,162,21" data-zh="黄赭" data-en="Ochre" style="--dab-c:#D0A215" data-tooltip="点选混入黄赭" data-tooltip-en="Toggle Ochre pigment" aria-label="Ochre pigment"></button>
                 </div>
-                <button type="button" class="pf-swatch-chip" id="p1-swatch-copy" data-tooltip="点击复制混合色值 Hex">
+                <button type="button" class="pf-swatch-chip" id="p1-swatch-copy" data-tooltip="点击复制混合色值 Hex" data-tooltip-en="Click to copy mixed Hex">
                   <span class="pf-swatch-dot" id="p1-swatch-dot"></span>
                   <span id="p1-swatch-text" data-i18n="p1.mixHint">颜料混合 · 点击复制</span>
                 </button>
@@ -411,43 +411,44 @@
               <div class="pf-con-noisy-banner" data-i18n="p2.banner">提示：所有节点巡检正常！请及时查看下方列表操作按钮！</div>
 
               <div class="pf-con-toolbar">
-                <div class="pf-con-pills">
-                  <span class="pf-con-chip is-on" data-i18n="p2.tab1">全部节点 (12)</span>
-                  <span class="pf-con-chip" data-i18n="p2.tab2">隧道网关</span>
-                  <span class="pf-con-chip" data-i18n="p2.tab3">定时任务</span>
+                <div class="pf-con-pills" role="tablist" aria-label="Node group filter">
+                  <button type="button" class="pf-con-chip is-on" data-node-filter="all" data-i18n="p2.tab1">全部节点 (3)</button>
+                  <button type="button" class="pf-con-chip" data-node-filter="tunnel" data-i18n="p2.tab2">隧道网关</button>
+                  <button type="button" class="pf-con-chip" data-node-filter="cron" data-i18n="p2.tab3">定时任务</button>
                 </div>
                 <div class="pf-con-actions">
-                  <span class="pf-noisy-btn pf-nb-blue" data-i18n="p2.act1">全部展开</span>
-                  <span class="pf-noisy-btn pf-nb-amber" data-i18n="p2.act2">导出配置</span>
-                  <button type="button" class="pf-quiet-icon" data-tooltip="展开全部节点组" aria-label="Expand all">
+                  <button type="button" class="pf-noisy-btn pf-nb-blue" data-con-act="expand" data-i18n="p2.act1">全部展开</button>
+                  <button type="button" class="pf-noisy-btn pf-nb-amber" data-con-act="export" data-i18n="p2.act2">导出配置</button>
+                  <button type="button" class="pf-quiet-icon" data-con-act="expand" data-tooltip="切换详细探针延迟列" data-tooltip-en="Toggle latency breakdown" aria-label="Toggle latency details">
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                   </button>
-                  <button type="button" class="pf-quiet-icon" data-tooltip="导出脱敏快照 (JSON)" aria-label="Export JSON">
+                  <button type="button" class="pf-quiet-icon" data-con-act="export" data-tooltip="复制脱敏快照 JSON" data-tooltip-en="Copy sanitized JSON snapshot" aria-label="Export JSON">
                     <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.5M8 10L5.2 7.2M8 10l2.8-2.8M3 12.8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
                   </button>
                 </div>
               </div>
 
-              <div class="pf-con-rows">
-                <div class="pf-con-row">
+              <div class="pf-con-rows" id="p2-con-rows">
+                <div class="pf-con-row" data-node-kind="tunnel">
                   <span class="pf-con-name">edge-gateway-01</span>
                   <div class="pf-con-bar-cell"><span class="pf-con-bar" style="--bar-w: 0.52"></span></div>
-                  <span class="pf-con-metric">18.4 ms</span>
+                  <span class="pf-con-metric" data-m-short="18.4 ms" data-m-detail="TLS 6 / RTT 18 ms">18.4 ms</span>
                   <span class="pf-noisy-tag pf-nt-green">ONLINE</span>
                 </div>
-                <div class="pf-con-row is-peak">
+                <div class="pf-con-row is-peak" data-node-kind="tunnel">
                   <span class="pf-con-name">tunnel-orchestrator</span>
                   <div class="pf-con-bar-cell"><span class="pf-con-bar is-peak" style="--bar-w: 0.94"></span></div>
-                  <span class="pf-con-metric is-strong">4.2 ms</span>
+                  <span class="pf-con-metric is-strong" data-m-short="4.2 ms" data-m-detail="TLS 1 / RTT 4.2 ms">4.2 ms</span>
                   <span class="pf-noisy-tag pf-nt-purple">PRIMARY</span>
                 </div>
-                <div class="pf-con-row">
+                <div class="pf-con-row" data-node-kind="cron">
                   <span class="pf-con-name">cron-dispatcher</span>
                   <div class="pf-con-bar-cell"><span class="pf-con-bar" style="--bar-w: 0.34"></span></div>
-                  <span class="pf-con-metric">29.0 ms</span>
+                  <span class="pf-con-metric" data-m-short="29.0 ms" data-m-detail="Next +4m / 29 ms">29.0 ms</span>
                   <span class="pf-noisy-tag pf-nt-orange">IDLE</span>
                 </div>
               </div>
+              <div class="pf-con-feedback" id="p2-con-feedback" aria-live="polite"></div>
             </div>
           </div>
         </article>
@@ -522,7 +523,7 @@
                 <span class="pf-guard-box" aria-hidden="true"></span>
                 <span data-i18n="p4.guardLabel">活跃句柄防误杀锁</span>
               </label>
-              <span class="pf-slice-readout" id="p4-reclaimed-out" data-i18n="p4.readyOut">可安全释放 15.8 GB</span>
+              <span class="pf-slice-readout" id="p4-reclaimed-out">可安全释放 15.8 GB</span>
             </div>
 
             <div class="pf-disk-bars" id="p4-disk-bars">
