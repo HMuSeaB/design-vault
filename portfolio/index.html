@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="flexoki" data-theme="light" data-feel="bouncy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HMuSeaB — Design Engineering, Craft &amp; Tools (2026)</title>
+  <meta name="description" content="HMuSeaB 2026 个人作品集：量化设计系统、连续弹簧物理微交互与零冗余原生开发者工具。">
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var params = new URLSearchParams(location.search);
+        var savedTheme = params.get("theme") || localStorage.getItem("pf-theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          root.dataset.theme = savedTheme;
+        }
+        var savedSkin = params.get("skin") || localStorage.getItem("pf-skin");
+        if (savedSkin === "flexoki" || savedSkin === "titanium" || savedSkin === "gouache") {
+          root.dataset.skin = savedSkin;
+        }
+        var savedLang = params.get("lang") || localStorage.getItem("pf-lang");
+        if (savedLang === "en" || savedLang === "zh") {
+          root.dataset.lang = savedLang;
+          root.lang = savedLang === "en" ? "en" : "zh-CN";
+        } else {
+          root.dataset.lang = "zh";
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
+  <link rel="stylesheet" href="./portfolio.css">
+</head>
+<body>
+  <!-- Top Precision Header -->
+  <header class="pf-topbar" id="pf-topbar">
+    <div class="pf-topbar-inner">
+      <a href="#hero" class="pf-brand" aria-label="HMuSeaB Home">
+        <span class="pf-brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="1.5" y="1.5" width="15" height="15" rx="3.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M5.5 12.5V5.5M12.5 12.5V5.5M5.5 9H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="pf-brand-name">HMuSeaB</span>
+        <span class="pf-brand-tag" data-i18n="nav.edition">2026 · ARCHIVE</span>
+      </a>
+
+      <nav class="pf-pill-nav" id="pf-main-nav" aria-label="Section navigation">
+        <span class="pf-pill-shadow" aria-hidden="true"></span>
+        <span class="pf-pill-glider" aria-hidden="true"></span>
+        <a href="#hero" class="pf-nav-item is-active" data-nav-target="hero" data-i18n="nav.overview">概览</a>
+        <a href="#work" class="pf-nav-item" data-nav-target="work" data-i18n="nav.work">代表作</a>
+        <a href="#craft" class="pf-nav-item" data-nav-target="craft" data-i18n="nav.craft">工程准则</a>
+        <a href="#colophon" class="pf-nav-item" data-nav-target="colophon" data-i18n="nav.colophon">年终跋</a>
+      </nav>
+
+      <div class="pf-toolbar">
+        <div class="pf-skin-group" role="group" aria-label="Skin preset">
+          <button type="button" class="pf-mini-chip is-active" data-skin-pick="flexoki" data-tooltip="Flexoki 暖纸基底">Paper</button>
+          <button type="button" class="pf-mini-chip" data-skin-pick="titanium" data-tooltip="Titanium 工业金属基底">Titanium</button>
+          <button type="button" class="pf-mini-chip" data-skin-pick="gouache" data-tooltip="Gouache 水粉画室基底">Gouache</button>
+        </div>
+
+        <button type="button" class="pf-lang-btn" id="pf-lang-toggle" data-tooltip="切换中英文 / Toggle Language" aria-label="Switch language">
+          <span class="pf-lang-opt" data-lang-label="zh">中</span>
+          <span class="pf-lang-sep">/</span>
+          <span class="pf-lang-opt" data-lang-label="en">EN</span>
+        </button>
+
+        <button type="button" class="pf-icon-btn" id="pf-theme-toggle" data-tooltip="切换亮暗模式 / Light &amp; Dark" aria-label="Toggle dark mode">
+          <svg class="pf-icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="pf-icon-moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.6 5.6 0 1 0 7.4 7.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Right-Edge Precision Vernier Scroll Ruler -->
+  <aside class="pf-vernier" id="pf-vernier" aria-label="Scroll vernier scale">
+    <div class="pf-vernier-head">
+      <button type="button" class="pf-vernier-sound" id="pf-vernier-sound-btn" data-tooltip="滚动棘轮拟音 / Scroll Ratchet Foley" aria-pressed="false" aria-label="Toggle scroll foley sound">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 6.2H5.2L8.8 3.2V12.8L5.2 9.8H2.5V6.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path class="pf-wave-1" d="M11.2 5.6C12 6.3 12 9.7 11.2 10.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path class="pf-wave-2" d="M13.2 3.8C14.6 5.3 14.6 10.7 13.2 12.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path class="pf-wave-mute" d="M11 6L14.2 10M14.2 6L11 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pf-vernier-track" id="pf-vernier-track">
+      <div class="pf-vernier-ticks" id="pf-vernier-ticks" aria-hidden="true"></div>
+
+      <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参">
+        <span>01</span>
+      </button>
+      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 五件自研代表作">
+        <span>02</span>
+      </button>
+      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="03 · 工程与设计纪律">
+        <span>03</span>
+      </button>
+      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="04 · 2026 年终收官跋">
+        <span>04</span>
+      </button>
+
+      <div class="pf-vernier-cursor" id="pf-vernier-cursor" aria-hidden="true">
+        <span class="pf-vernier-needle"></span>
+        <span class="pf-vernier-readout" id="pf-vernier-readout">00.0</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="pf-main">
+    <!-- ===================================================================
+         SECTION 01 · HERO (Identity + Dialkit Live Physics & Foley Tuner)
+         =================================================================== -->
+    <section class="pf-section pf-hero" id="hero" data-chapter="hero">
+      <div class="pf-hero-grid">
+        <!-- Left Identity Card -->
+        <div class="pf-identity">
+          <div class="pf-kicker-row">
+            <span class="pf-status-led" aria-hidden="true"></span>
+            <span class="pf-kicker" data-i18n="hero.kicker">DESIGN ENGINEERING · CRAFT &amp; TOOLS</span>
+          </div>
+
+          <h1 class="pf-title">HMuSeaB</h1>
+          <p class="pf-subtitle" data-i18n="hero.subtitle">
+            打磨有连续物理手感的界面系统，与零冗余的本地开发者工具。不抽紫蓝渐变盲盒，所有色彩、阻尼与边界皆可量化验证。
+          </p>
+
+          <dl class="pf-ledger" aria-label="2026 Quantified Output">
+            <div class="pf-ledger-cell">
+              <dt data-i18n="hero.stat1.label">量化设计规范</dt>
+              <dd><span class="pf-num">109</span><span class="pf-unit" data-i18n="hero.stat1.unit">套 (含 5 套原创)</span></dd>
+            </div>
+            <div class="pf-ledger-cell">
+              <dt data-i18n="hero.stat2.label">连续弹簧微控件</dt>
+              <dd><span class="pf-num">54</span><span class="pf-unit" data-i18n="hero.stat2.unit">件 · 0% 空闲 CPU</span></dd>
+            </div>
+            <div class="pf-ledger-cell">
+              <dt data-i18n="hero.stat3.label">2026 自研工具链</dt>
+              <dd><span class="pf-num">05</span><span class="pf-unit" data-i18n="hero.stat3.unit">套 · Go / C# / Web</span></dd>
+            </div>
+          </dl>
+
+          <div class="pf-cta-row">
+            <a href="#work" class="pf-btn pf-btn-primary" data-elastic>
+              <span data-i18n="hero.cta.work">检阅 2026 代表作</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 3.2V12.8M8 12.8L3.8 8.6M8 12.8L12.2 8.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="https://github.com/HMuSeaB" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.5a6.5 6.5 0 0 0-2.05 12.67c.32.06.44-.14.44-.31v-1.1c-1.8.39-2.18-.87-2.18-.87-.29-.75-.72-.95-.72-.95-.59-.4.04-.39.04-.39.65.05 1 .67 1 .67.58.99 1.52.7 1.89.54.06-.42.23-.7.41-.86-1.44-.16-2.95-.72-2.95-3.2 0-.71.25-1.29.67-1.74-.07-.16-.29-.82.06-1.71 0 0 .54-.17 1.78.66a6.2 6.2 0 0 1 3.24 0c1.24-.83 1.78-.66 1.78-.66.35.89.13 1.55.06 1.71.42.45.67 1.03.67 1.74 0 2.49-1.51 3.04-2.96 3.2.23.2.44.6.44 1.21v1.8c0 .17.12.37.45.31A6.5 6.5 0 0 0 8 1.5Z" fill="currentColor"/>
+              </svg>
+              <span>GitHub @HMuSeaB</span>
+            </a>
+            <a href="../gallery/index.html" class="pf-btn pf-btn-ghost" data-elastic>
+              <span data-i18n="hero.cta.vault">打开 Design Vault 画廊</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Embedded Dialkit Live Physics & Foley Bench -->
+        <div class="pf-dialkit" id="pf-dialkit" aria-label="Live Spring and Foley Calibration Bench">
+          <div class="pf-dial-head">
+            <div class="pf-dial-title-wrap">
+              <span class="pf-mono-tag">DIALKIT // KERNEL</span>
+              <h2 class="pf-dial-title" data-i18n="dial.title">全站弹簧与棘轮拟音调参台</h2>
+            </div>
+
+            <button type="button" class="pf-sound-pill" id="pf-sound-pill" role="switch" aria-checked="false">
+              <span class="pf-sound-bars" aria-hidden="true">
+                <i></i><i></i><i></i><i></i>
+              </span>
+              <span class="pf-sound-label" id="pf-sound-label" data-i18n="dial.soundOff">棘轮音效：关</span>
+            </button>
+          </div>
+
+          <!-- Oscilloscope Step-Response Stage -->
+          <div class="pf-scope-box">
+            <div class="pf-scope-meta">
+              <span id="pf-scope-regime" class="pf-scope-badge">ζ = 0.57 · Underdamped</span>
+              <span id="pf-scope-settle" class="pf-scope-time">Settle ~340 ms</span>
+            </div>
+            <canvas id="pf-scope-canvas" width="460" height="108" aria-label="Spring step response waveform"></canvas>
+
+            <!-- Interactive Test Puck Rail -->
+            <div class="pf-pluck-rail" id="pf-pluck-rail" title="Click or drag to pluck the live spring">
+              <span class="pf-pluck-hint" data-i18n="dial.pluckHint">点击轨道或拨动滑块实测当前阻尼回弹 →</span>
+              <button type="button" class="pf-pluck-puck" id="pf-pluck-puck" aria-label="Pluck spring test puck">
+                <span>TEST</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Feel Segmented Bar -->
+          <div class="pf-dial-presets" role="group" aria-label="Physics presets">
+            <button type="button" class="pf-preset-btn" data-preset="crisp">
+              <span>Crisp</span>
+              <small>420 / 32</small>
+            </button>
+            <button type="button" class="pf-preset-btn is-active" data-preset="bouncy">
+              <span>Bouncy</span>
+              <small>280 / 19</small>
+            </button>
+            <button type="button" class="pf-preset-btn" data-preset="heavy">
+              <span>Heavy</span>
+              <small>185 / 24</small>
+            </button>
+            <button type="button" class="pf-preset-reset" id="pf-dial-reset" data-tooltip="恢复默认参数 / Reset">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.8 8a5.2 5.2 0 1 1 1.3 3.45M2.8 4.2V8h3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Continuous Parameter Sliders -->
+          <div class="pf-sliders">
+            <label class="pf-slider-row" for="pf-range-k">
+              <span class="pf-slider-name" data-i18n="dial.stiffness">刚度 Stiffness (k)</span>
+              <div class="pf-slider-track-wrap">
+                <div class="pf-slider-fill" id="pf-fill-k"></div>
+                <input type="range" id="pf-range-k" min="120" max="520" step="5" value="280">
+              </div>
+              <output id="pf-out-k" for="pf-range-k">280</output>
+            </label>
+
+            <label class="pf-slider-row" for="pf-range-c">
+              <span class="pf-slider-name" data-i18n="dial.damping">阻尼 Damping (c)</span>
+              <div class="pf-slider-track-wrap">
+                <div class="pf-slider-fill" id="pf-fill-c"></div>
+                <input type="range" id="pf-range-c" min="10" max="40" step="1" value="19">
+              </div>
+              <output id="pf-out-c" for="pf-range-c">19</output>
+            </label>
+
+            <label class="pf-slider-row" for="pf-range-pitch">
+              <span class="pf-slider-name" data-i18n="dial.pitch">刻度音高 Foley Pitch</span>
+              <div class="pf-slider-track-wrap">
+                <div class="pf-slider-fill" id="pf-fill-pitch"></div>
+                <input type="range" id="pf-range-pitch" min="70" max="140" step="2" value="100">
+              </div>
+              <output id="pf-out-pitch" for="pf-range-pitch">1.00×</output>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 02 · SELECTED WORK (5 Self-Built Systems & Live Slices)
+         =================================================================== -->
+    <section class="pf-section" id="work" data-chapter="work">
+      <div class="pf-sec-head">
+        <div>
+          <span class="pf-sec-index">02 // SELECTED WORK · 2026</span>
+          <h2 class="pf-sec-title" data-i18n="work.title">五件自研作品与可玩机制切片</h2>
+        </div>
+
+        <div class="pf-filter-bar" id="pf-work-filter" role="tablist" aria-label="Filter projects">
+          <span class="pf-filter-glider" aria-hidden="true"></span>
+          <button type="button" role="tab" aria-selected="true" class="pf-filter-pill is-active" data-filter="all" data-i18n="work.filter.all">全部 (5)</button>
+          <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="craft" data-i18n="work.filter.craft">设计系统与手感</button>
+          <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="systems" data-i18n="work.filter.systems">原生工具链</button>
+          <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="private" data-i18n="work.filter.private">私仓架构切片</button>
+        </div>
+      </div>
+
+      <div class="pf-work-grid">
+        <!-- ---------------------------------------------------------------
+             PROJECT 01 · DESIGN VAULT (Flagship Full-Width Card)
+             --------------------------------------------------------------- -->
+        <article class="pf-card pf-card-flagship" data-cat="craft">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge pf-badge-accent">01 · FLAGSHIP</span>
+              <span class="pf-badge">PUBLIC · MIT</span>
+              <span class="pf-badge">VANILLA CSS / SPRING JS</span>
+            </div>
+            <h3 class="pf-card-title">Design Vault</h3>
+            <p class="pf-card-desc" data-i18n="p1.desc">
+              把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 109 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 54 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。
+            </p>
+
+            <ul class="pf-spec-list">
+              <li><strong data-i18n="p1.s1.k">规范校验</strong><span data-i18n="p1.s1.v">audit_demos.py 自动比对生成页与 DESIGN.md 令牌零漂移</span></li>
+              <li><strong data-i18n="p1.s2.k">双动效分治</strong><span data-i18n="p1.s2.v">yu1dot CSS 时间线与 Guanmo 半隐式欧拉弹簧严格隔离</span></li>
+            </ul>
+
+            <div class="pf-card-links">
+              <a href="../gallery/index.html" class="pf-link-pill pf-link-solid" data-i18n="p1.link.gallery">交互画廊 Gallery →</a>
+              <a href="../gallery/controls.html" class="pf-link-pill" data-i18n="p1.link.controls">54 件微控件工作台</a>
+              <a href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice 01: Gouache Pigment Mixer + Digit Roll + Seal Slide -->
+          <div class="pf-slice" aria-label="Design Vault interactive micro-controls slice">
+            <div class="pf-slice-bar">
+              <span class="pf-slice-tag" data-i18n="p1.slice.tag">LIVE SLICE · 水粉混色、滚轮计数与滑动封箱</span>
+              <span class="pf-slice-readout" id="p1-hex-out">#378DA3</span>
+            </div>
+
+            <div class="pf-dv-bench">
+              <!-- Gouache Pigment Mixer -->
+              <div class="pf-pigment-box">
+                <div class="pf-pigment-dabs" role="group" aria-label="Mix gouache pigments">
+                  <button type="button" class="pf-dab is-picked" data-rgb="36,131,123" data-name="青绿 Viridian" style="--dab-c:#24837B" data-tooltip="点选混入青绿"></button>
+                  <button type="button" class="pf-dab is-picked" data-rgb="73,150,202" data-name="群青 Cerulean" style="--dab-c:#4996CA" data-tooltip="点选混入群青"></button>
+                  <button type="button" class="pf-dab" data-rgb="224,93,62" data-name="赤陶 Terracotta" style="--dab-c:#E05D3E" data-tooltip="点选混入赤陶"></button>
+                  <button type="button" class="pf-dab" data-rgb="208,162,21" data-name="黄赭 Ochre" style="--dab-c:#D0A215" data-tooltip="点选混入黄赭"></button>
+                </div>
+                <button type="button" class="pf-swatch-chip" id="p1-swatch-copy" data-tooltip="点击复制混合色值 Hex">
+                  <span class="pf-swatch-dot" id="p1-swatch-dot"></span>
+                  <span id="p1-swatch-text" data-i18n="p1.mixHint">双色混合 · 点击复制</span>
+                </button>
+              </div>
+
+              <!-- Spring Digit Roll Counter -->
+              <div class="pf-counter-box">
+                <span class="pf-counter-label" data-i18n="p1.counterLabel">规范计数滚轮</span>
+                <div class="pf-counter-ctrl">
+                  <button type="button" class="pf-step-btn" id="p1-cnt-dec" aria-label="Decrease count">−</button>
+                  <span class="pf-digit-viewport" aria-live="polite">
+                    <span class="pf-digit-strip" id="p1-cnt-val">109</span>
+                  </span>
+                  <button type="button" class="pf-step-btn" id="p1-cnt-inc" aria-label="Increase count">+</button>
+                </div>
+              </div>
+
+              <!-- Tactile Slide-to-Seal Track -->
+              <div class="pf-seal-track" id="p1-seal-track">
+                <div class="pf-seal-fill" id="p1-seal-fill"></div>
+                <span class="pf-seal-text" id="p1-seal-text" data-i18n="p1.sealIdle">向右拖到底部：加盖 2026 封箱印记 →</span>
+                <button type="button" class="pf-seal-thumb" id="p1-seal-thumb" aria-label="Slide to seal 2026 archive">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8H12.5M12.5 8L8.8 4.3M12.5 8L8.8 11.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 02 · HMUCONTROL & CONSOLE DECLUTTER (Private Tool)
+             --------------------------------------------------------------- -->
+        <article class="pf-card" data-cat="private craft">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge pf-badge-private" data-i18n="badge.private">PRIVATE TOOL · 脱敏切片</span>
+              <span class="pf-badge">CONTROL PLANE &amp; UI REFACTOR</span>
+            </div>
+            <h3 class="pf-card-title" data-i18n="p2.title">HmuControl &amp; 高密度控制台降噪</h3>
+            <p class="pf-card-desc" data-i18n="p2.desc">
+              个人多云算力、命名隧道与定时编排的统一控制平面（两张单源表治理全盘配置）；并针对工具后台常见的“满屏同等字重彩色按钮”完成三控件降噪重构。
+            </p>
+          </div>
+
+          <!-- Interactive Mechanism Slice 02: Before (Noisy) vs After (Quiet) Toggle -->
+          <div class="pf-slice" aria-label="Console declutter before and after live comparison">
+            <div class="pf-slice-bar">
+              <span class="pf-slice-tag" data-i18n="p2.slice.tag">LIVE DIFF · 拨动对比降噪前后层级</span>
+              <button type="button" class="pf-diff-switch is-after" id="p2-declutter-btn" role="switch" aria-checked="true">
+                <span class="pf-diff-opt" data-mode="before" data-i18n="p2.before">重构前：吵闹</span>
+                <span class="pf-diff-opt" data-mode="after" data-i18n="p2.after">重构后：克制</span>
+              </button>
+            </div>
+
+            <div class="pf-console-stage is-quiet" id="p2-console-stage">
+              <div class="pf-con-noisy-banner" data-i18n="p2.banner">提示：所有节点巡检正常！请及时查看下方列表操作按钮！</div>
+
+              <div class="pf-con-toolbar">
+                <div class="pf-con-pills">
+                  <span class="pf-con-chip is-on" data-i18n="p2.tab1">全部节点 (12)</span>
+                  <span class="pf-con-chip" data-i18n="p2.tab2">隧道网关</span>
+                  <span class="pf-con-chip" data-i18n="p2.tab3">定时任务</span>
+                </div>
+                <div class="pf-con-actions">
+                  <span class="pf-noisy-btn pf-nb-blue" data-i18n="p2.act1">全部展开</span>
+                  <span class="pf-noisy-btn pf-nb-amber" data-i18n="p2.act2">导出配置</span>
+                  <button type="button" class="pf-quiet-icon" data-tooltip="展开全部节点组" aria-label="Expand all">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                  <button type="button" class="pf-quiet-icon" data-tooltip="导出脱敏快照 (JSON)" aria-label="Export JSON">
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.5v7.5M8 10L5.2 7.2M8 10l2.8-2.8M3 12.8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="pf-con-rows">
+                <div class="pf-con-row">
+                  <span class="pf-con-name">edge-gateway-01</span>
+                  <div class="pf-con-bar-cell"><span class="pf-con-bar" style="--bar-w: 0.52"></span></div>
+                  <span class="pf-con-metric">18.4 ms</span>
+                  <span class="pf-noisy-tag pf-nt-green">ONLINE</span>
+                </div>
+                <div class="pf-con-row is-peak">
+                  <span class="pf-con-name">tunnel-orchestrator</span>
+                  <div class="pf-con-bar-cell"><span class="pf-con-bar is-peak" style="--bar-w: 0.94"></span></div>
+                  <span class="pf-con-metric is-strong">4.2 ms</span>
+                  <span class="pf-noisy-tag pf-nt-purple">PRIMARY</span>
+                </div>
+                <div class="pf-con-row">
+                  <span class="pf-con-name">cron-dispatcher</span>
+                  <div class="pf-con-bar-cell"><span class="pf-con-bar" style="--bar-w: 0.34"></span></div>
+                  <span class="pf-con-metric">29.0 ms</span>
+                  <span class="pf-noisy-tag pf-nt-orange">IDLE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 03 · WBMUX (Go Single-Binary Workspace Multiplexer)
+             --------------------------------------------------------------- -->
+        <article class="pf-card" data-cat="systems">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge">03 · PUBLIC · MIT</span>
+              <span class="pf-badge">GO 1.22+ · SINGLE BINARY</span>
+            </div>
+            <h3 class="pf-card-title">wbmux</h3>
+            <p class="pf-card-desc" data-i18n="p3.desc">
+              跨平台开发者工作区协同单文件套件：连接多端本地开发环境，支持历史会话跨 IDE 归档导出、配置无损迁移与本地开发调试代理。
+            </p>
+            <div class="pf-card-links">
+              <a href="https://github.com/HMuSeaB/wbmux" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/wbmux →</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice 03: Subcommand Switcher + Sync Checkmark Morph -->
+          <div class="pf-slice" aria-label="wbmux CLI subcommand and sync morph slice">
+            <div class="pf-slice-bar">
+              <div class="pf-subcmd-tabs" role="tablist" aria-label="wbmux subcommands">
+                <button type="button" class="pf-cmd-tab is-active" data-cmd="sessions">sessions</button>
+                <button type="button" class="pf-cmd-tab" data-cmd="migrate">migrate</button>
+                <button type="button" class="pf-cmd-tab" data-cmd="proxy">proxy</button>
+              </div>
+
+              <button type="button" class="pf-morph-sync" id="p3-sync-btn">
+                <span class="pf-sync-icons" aria-hidden="true">
+                  <svg class="pf-ic-spin" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M13.2 8a5.2 5.2 0 1 1-1.52-3.68" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  <svg class="pf-ic-check" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path d="M3.2 8.4L6.5 11.6L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <span id="p3-sync-label" data-i18n="p3.syncIdle">执行校验</span>
+              </button>
+            </div>
+
+            <div class="pf-tty" id="p3-tty-output" role="region" aria-live="polite"></div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 04 · DISKGUARDIAN (.NET 9 / WinUI 3 Space & Guard Suite)
+             --------------------------------------------------------------- -->
+        <article class="pf-card" data-cat="systems">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge">04 · PUBLIC · MIT</span>
+              <span class="pf-badge">.NET 9 · C# · WINUI 3</span>
+            </div>
+            <h3 class="pf-card-title">DiskGuardian</h3>
+            <p class="pf-card-desc" data-i18n="p4.desc">
+              Windows 高负载开发环境空间守护套件：专攻 Dism++ 盲区（着色器缓存与现代编译产物治理）、活跃 IDE 进程句柄防误杀保护，以及幽灵代理穿透自愈。
+            </p>
+            <div class="pf-card-links">
+              <a href="https://github.com/HMuSeaB/disk-guardian" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/disk-guardian →</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice 04: Dev Cache Scanner & Process Handle Guard -->
+          <div class="pf-slice" aria-label="DiskGuardian safe purge simulation">
+            <div class="pf-slice-bar">
+              <label class="pf-guard-toggle">
+                <input type="checkbox" id="p4-guard-lock" checked>
+                <span class="pf-guard-box" aria-hidden="true"></span>
+                <span data-i18n="p4.guardLabel">活跃句柄防误杀锁</span>
+              </label>
+              <span class="pf-slice-readout" id="p4-reclaimed-out" data-i18n="p4.readyOut">可安全释放 15.8 GB</span>
+            </div>
+
+            <div class="pf-disk-bars" id="p4-disk-bars">
+              <div class="pf-disk-row" data-gb="8.6" data-safe="true">
+                <div class="pf-disk-meta">
+                  <span>DX12 / Vulkan Shader Cache</span>
+                  <strong class="pf-disk-val">8.6 GB</strong>
+                </div>
+                <div class="pf-disk-track"><span class="pf-disk-fill is-peak" style="transform: scaleX(0.86);"></span></div>
+              </div>
+
+              <div class="pf-disk-row" data-gb="7.2" data-safe="true">
+                <div class="pf-disk-meta">
+                  <span>Rust target/ &amp; Go Build Cache</span>
+                  <strong class="pf-disk-val">7.2 GB</strong>
+                </div>
+                <div class="pf-disk-track"><span class="pf-disk-fill" style="transform: scaleX(0.72);"></span></div>
+              </div>
+
+              <div class="pf-disk-row is-locked" id="p4-locked-row" data-gb="2.6" data-safe="false">
+                <div class="pf-disk-meta">
+                  <span data-i18n="p4.lockedName">活跃 Agent IDE 代理与符号缓存 [保护中]</span>
+                  <strong class="pf-disk-val">2.6 GB</strong>
+                </div>
+                <div class="pf-disk-track"><span class="pf-disk-fill pf-fill-guard" style="transform: scaleX(0.28);"></span></div>
+              </div>
+            </div>
+
+            <div class="pf-disk-foot">
+              <button type="button" class="pf-action-sm" id="p4-purge-btn" data-i18n="p4.purgeBtn">一键安全净化</button>
+              <button type="button" class="pf-action-ghost" id="p4-reset-btn" data-i18n="p4.resetBtn">重新扫描</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 05 · NEWSPOCKET (Go 1.23 + Wails + Jev Noise Filter)
+             --------------------------------------------------------------- -->
+        <article class="pf-card pf-card-wide" data-cat="systems">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge">05 · PUBLIC · MIT</span>
+              <span class="pf-badge">GO 1.23 · WAILS · JEV COGNITIVE SCORE</span>
+            </div>
+            <h3 class="pf-card-title">NewsPocket</h3>
+            <p class="pf-card-desc" data-i18n="p5.desc">
+              从 Python 重写至 Go 的零服务器每日简报引擎：Goroutine 并发抓取全球 RSS 与热榜 JSON，结合 Jev 认知模型并发评分剔除营销水文、跨日持久化去重与 URL 追踪参数深度剥离，同时支持 Wails 桌面管理端。
+            </p>
+            <div class="pf-card-links">
+              <a href="https://github.com/HMuSeaB/NewsPocket" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/NewsPocket →</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice 05: Jev Cognitive Score Threshold Slider -->
+          <div class="pf-slice" aria-label="NewsPocket cognitive score noise filter">
+            <div class="pf-slice-bar">
+              <label class="pf-jev-ctrl" for="p5-threshold">
+                <span data-i18n="p5.threshLabel">Jev 认知评分阈值</span>
+                <input type="range" id="p5-threshold" min="20" max="90" step="5" value="65">
+                <output id="p5-thresh-out">0.65</output>
+              </label>
+              <span class="pf-slice-readout" id="p5-snr-out">保留 3 / 5 条精华</span>
+            </div>
+
+            <ul class="pf-feed-list" id="p5-feed-list">
+              <li class="pf-feed-item" data-score="94">
+                <span class="pf-score-pill is-high">0.94</span>
+                <span class="pf-feed-title" data-i18n="p5.item1">Go 1.24 Swiss Tables map 内存开销与吞吐基准实测</span>
+                <span class="pf-feed-tag">Systems</span>
+              </li>
+              <li class="pf-feed-item" data-score="86">
+                <span class="pf-score-pill is-high">0.86</span>
+                <span class="pf-feed-title" data-i18n="p5.item2">Web Audio 零采样文件合成 UI 机械棘轮音效的滤波参数笔记</span>
+                <span class="pf-feed-tag">Audio UI</span>
+              </li>
+              <li class="pf-feed-item" data-score="72">
+                <span class="pf-score-pill">0.72</span>
+                <span class="pf-feed-title" data-i18n="p5.item3">WinUI 3 无黑框后台进程与命名管道单实例唤醒实践</span>
+                <span class="pf-feed-tag">Windows</span>
+              </li>
+              <li class="pf-feed-item" data-score="42">
+                <span class="pf-score-pill is-low">0.42</span>
+                <span class="pf-feed-title" data-i18n="p5.item4">震惊！年底必看的十大 AI 颠覆行业趋势盘点（含推广链接）</span>
+                <span class="pf-feed-tag" data-i18n="p5.tagNoise">营销水文</span>
+              </li>
+              <li class="pf-feed-item" data-score="28">
+                <span class="pf-score-pill is-low">0.28</span>
+                <span class="pf-feed-title" data-i18n="p5.item5">某热搜话题连续第 4 天重复发酵（命中跨日去重指纹）</span>
+                <span class="pf-feed-tag" data-i18n="p5.tagDup">重复轰炸</span>
+              </li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 03 · CRAFT PRINCIPLES (3 Concrete Engineering Tenets)
+         =================================================================== -->
+    <section class="pf-section" id="craft" data-chapter="craft">
+      <div class="pf-sec-head">
+        <div>
+          <span class="pf-sec-index">03 // ENGINEERING DISCIPLINE</span>
+          <h2 class="pf-sec-title" data-i18n="craft.title">三条不妥协的手艺边界</h2>
+        </div>
+      </div>
+
+      <div class="pf-principles-grid">
+        <div class="pf-principle-card">
+          <span class="pf-p-num">01</span>
+          <h3 data-i18n="craft.c1.title">量化令牌优于提示词盲盒</h3>
+          <p data-i18n="craft.c1.body">
+            用精确的色值阶梯、字重对比、支点坐标（transform-origin）与 Never 清单锁死设计边界；所有生成页由脚本自动回归核对，拒绝“看着差不多”的紫蓝渐变塑料感。
+          </p>
+        </div>
+
+        <div class="pf-principle-card">
+          <span class="pf-p-num">02</span>
+          <h3 data-i18n="craft.c2.title">连续物理速度继承与零空闲开销</h3>
+          <p data-i18n="craft.c2.body">
+            全站几何运动只走 transform 与 opacity，由 dt 限幅的半隐式欧拉弹簧积分器驱动：连点中途折返无跳帧，收敛后立即停止 rAF 循环，保持 0% 空闲 CPU 占用并原生尊重减弱动态偏好。
+          </p>
+        </div>
+
+        <div class="pf-principle-card">
+          <span class="pf-p-num">03</span>
+          <h3 data-i18n="craft.c3.title">单源配置与单 Accent 降噪</h3>
+          <p data-i18n="craft.c3.body">
+            无论是多云控制平面的两张 JSON 事实表，还是高密度后台界面的“仅峰值与主焦点上色”，都坚持把重复噪音砍到最少——让真正重要的状态一眼浮现。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 04 · 2026 COLOPHON & YEAR-END NOTE
+         =================================================================== -->
+    <footer class="pf-section pf-colophon" id="colophon" data-chapter="colophon">
+      <div class="pf-colophon-box">
+        <div class="pf-colophon-note">
+          <span class="pf-sec-index">04 // COLOPHON · DEC 2026</span>
+          <h2 class="pf-sec-title" data-i18n="colo.title">写在 2026 的最后一周</h2>
+          <p class="pf-colo-prose" data-i18n="colo.prose">
+            每到年底总容易陷入“今年好像什么都没做出来”的错觉——因为平时写下的工具、调顺的弹簧参数和拆解的百来套设计规范，都安静地散落在终端与本地目录里。把它们擦干净摆进同一间展柜，给这一年画个利落的句号，然后轻装去往 2027。
+          </p>
+        </div>
+
+        <div class="pf-colophon-meta">
+          <dl class="pf-meta-table">
+            <div>
+              <dt data-i18n="colo.m1.k">构建栈</dt>
+              <dd>Zero-Build Vanilla HTML / CSS / JS</dd>
+            </div>
+            <div>
+              <dt data-i18n="colo.m2.k">物理与声音</dt>
+              <dd>Semi-Implicit Euler Spring · Web Audio Foley</dd>
+            </div>
+            <div>
+              <dt data-i18n="colo.m3.k">色板真源</dt>
+              <dd>Design Vault (Flexoki · Titanium · Gouache)</dd>
+            </div>
+            <div>
+              <dt data-i18n="colo.m4.k">联系与主页</dt>
+              <dd><a href="https://github.com/HMuSeaB" target="_blank" rel="noopener noreferrer">github.com/HMuSeaB</a></dd>
+            </div>
+          </dl>
+
+          <div class="pf-colo-actions">
+            <button type="button" class="pf-btn pf-btn-ghost" id="pf-scroll-top" data-i18n="colo.backTop">回到顶部 ↑</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Shared True Tooltip (500ms cold / 300ms warm / 100ms leave, spring glider) -->
+  <div class="pf-true-tooltip" id="pf-true-tooltip" role="tooltip" aria-hidden="true">
+    <span class="pf-tt-inner" id="pf-tt-inner"></span>
+  </div>
+
+  <script src="../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="./portfolio.js"></script>
+</body>
+</html>
