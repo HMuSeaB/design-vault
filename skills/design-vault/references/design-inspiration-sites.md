@@ -335,3 +335,9 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
 - **观默玻璃时钟 WebGL** — @guanmo_ai
   (https://x.com/guanmo_ai/status/2132386358450930061): 静态底图 +
   实时重照明的氛围单页。只作氛围参考，不进生产控件。
+- **Panache** — SXP-Simon
+  (https://github.com/SXP-Simon/Panache): AGPL-3.0 桌面应用，
+  纸张/墨水/版式三套主题，把笔记、LaTeX 公式、表格排成手写
+  页面，经本地 MCP 让 AI 助手参与排版。学：纸面质感与手写
+  版式的可见设计元素、主题三件套的组织法。
+  不学：AGPL 代码不抄，只借设计。
