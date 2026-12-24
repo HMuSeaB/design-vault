@@ -456,6 +456,141 @@
     padding: 18px 0;
   }
 
+  /* Shared today memory banner from 一张纸 */
+  .paper-bridge {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    background: #fcf8ef;
+    border: 1px dashed rgba(43, 37, 32, 0.20);
+  }
+  .paper-bridge-thumb {
+    width: 78px;
+    height: 52px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid rgba(43, 37, 32, 0.14);
+    flex-shrink: 0;
+  }
+  .paper-bridge-info { flex: 1; min-width: 0; }
+  .paper-bridge-title { font-size: 13.5px; font-weight: 500; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .paper-bridge-sub { font-size: 11.5px; opacity: 0.65; letter-spacing: 0.06em; }
+  .paper-bridge-dots { display: inline-flex; gap: 4px; vertical-align: middle; margin-left: 6px; }
+  .paper-bridge-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .paper-bridge-link {
+    font-size: 12px;
+    color: var(--paper-ink);
+    text-decoration: none;
+    opacity: 0.72;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .paper-bridge-link:hover { opacity: 1; }
+
+  /* Physical arrival hard-ticket dispenser (吐票动画) */
+  .ticket-pop {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    z-index: 22;
+    width: min(90vw, 370px);
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 820ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+  }
+  .ticket-pop.is-out {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .hard-ticket {
+    position: relative;
+    padding: 20px 24px 18px;
+    background: #f5ebd8;
+    color: #2b2520;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(6, 8, 16, 0.55), 0 0 0 1px rgba(43, 37, 32, 0.16);
+    background-image: radial-gradient(circle at 0 50%, rgba(16, 19, 30, 0.85) 8px, transparent 8.5px),
+                      radial-gradient(circle at 100% 50%, rgba(16, 19, 30, 0.85) 8px, transparent 8.5px);
+  }
+  .hard-ticket::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(43, 37, 32, 0.22);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .ht-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    opacity: 0.58;
+    margin-bottom: 10px;
+  }
+  .ht-route {
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-align: center;
+    margin: 4px 0 8px;
+  }
+  .ht-meta {
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-align: center;
+    opacity: 0.62;
+    margin-bottom: 12px;
+  }
+  .ht-note {
+    font-size: 12.5px;
+    line-height: 1.65;
+    text-align: center;
+    opacity: 0.86;
+    padding: 10px 4px 12px;
+    border-top: 1px dashed rgba(43, 37, 32, 0.22);
+  }
+  .ht-stamp {
+    position: absolute;
+    right: 22px;
+    top: 42px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(168, 66, 52, 0.65);
+    color: rgba(168, 66, 52, 0.78);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-14deg);
+    pointer-events: none;
+  }
+  .ht-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .ht-keep {
+    border: 1px solid rgba(43, 37, 32, 0.28);
+    border-radius: 999px;
+    background: transparent;
+    color: #2b2520;
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    padding: 5px 16px;
+    cursor: pointer;
+    transition: background-color 180ms ease;
+  }
+  .ht-keep:hover { background: rgba(43, 37, 32, 0.08); }
+
   .drop-overlay {
     position: fixed;
     inset: 18px;
@@ -528,9 +663,23 @@
 
   <div class="ride-menu" id="rideMenu" hidden role="menu">
     <span class="ride-menu-label">坐一趟慢车</span>
+    <button type="button" class="ride-opt" data-min="1">1 分钟 · 试乘</button>
     <button type="button" class="ride-opt" data-min="5">5 分钟</button>
     <button type="button" class="ride-opt" data-min="15">15 分钟</button>
     <button type="button" class="ride-opt" data-min="25">25 分钟</button>
+  </div>
+
+  <div class="ticket-pop" id="ticketPop" aria-live="polite">
+    <div class="hard-ticket">
+      <div class="ht-top"><span id="htSerial">NO. 001</span><span id="htDate"></span></div>
+      <div class="ht-stamp">到站</div>
+      <div class="ht-route" id="htRoute">此刻站 → 海边慢风站</div>
+      <div class="ht-meta" id="htMeta"></div>
+      <div class="ht-note" id="htNote"></div>
+      <div class="ht-actions">
+        <button type="button" class="ht-keep" id="htKeep">收进车票簿</button>
+      </div>
+    </div>
   </div>
 
   <nav class="dock ui" aria-label="场景与陪伴">
@@ -630,6 +779,7 @@
         [[0.506, 0.172], [0.920, 0.172], [0.920, 0.625], [0.506, 0.625]]
       ],
       noteCenter: { u: 0.69, v: 0.39, maxW: 0.36 },
+      paperFrame: { u: 0.011, v: 0.342, w: 0.045, h: 0.128, rot: 0 },
       defaultFog: 0.0,
       fogRegen: 0.0014,
       frostTint: "rgba(236, 244, 252, 0.22)",
@@ -667,6 +817,7 @@
         [[0.892, 0.206], [0.964, 0.206], [0.964, 0.542], [0.892, 0.542]]
       ],
       noteCenter: { u: 0.415, v: 0.35, maxW: 0.24 },
+      paperFrame: { u: 0.163, v: 0.270, w: 0.088, h: 0.108, rot: 0 },
       defaultFog: 0.44,
       fogRegen: 0.0034,
       frostTint: "rgba(196, 212, 234, 0.20)",
@@ -706,6 +857,7 @@
         [[0.268, 0.442], [0.382, 0.436], [0.382, 0.532], [0.352, 0.562], [0.352, 0.658], [0.268, 0.706]]
       ],
       noteCenter: { u: 0.152, v: 0.26, maxW: 0.17 },
+      paperFrame: { u: 0.752, v: 0.344, w: 0.052, h: 0.118, rot: -0.014 },
       lampBox: { u1: 0.65, v1: 0.00, u2: 0.79, v2: 0.18 },
       /* Warm indoor pendant lamp reflection cast onto the rainy glass pane (toggles with lamp!) */
       glassReflection: { u: 0.325, v: 0.28, r: 0.12 },
@@ -755,6 +907,60 @@
   var videoToken = 0;
   var W = 0, H = 0, DPR = 1;
   var coverRect = { x: 0, y: 0, w: 0, h: 0 };
+
+  /* Shared memory bridge with ../paper/ ("一张纸") */
+  var paperShare = { ready: false, img: null, count: 0, colors: [], date: "", thumbUrl: "", notified: false };
+
+  function loadPaperShare() {
+    var today = (function () {
+      var d = new Date();
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    })();
+    try {
+      var raw = JSON.parse(localStorage.getItem("paper.todayThumb.v1"));
+      if (raw && raw.thumb && raw.count > 0) {
+        paperShare.count = raw.count;
+        paperShare.colors = Array.isArray(raw.colors) ? raw.colors : [];
+        paperShare.date = raw.date || today;
+        paperShare.thumbUrl = raw.thumb;
+        var pi = new Image();
+        pi.onload = function () { paperShare.img = pi; paperShare.ready = true; };
+        pi.src = raw.thumb;
+        return;
+      }
+    } catch (_) {}
+    /* Fallback: synthesize soft watercolor miniature directly from paper.v1 dabs */
+    try {
+      var store = JSON.parse(localStorage.getItem("paper.v1"));
+      if (!store || !store.days) return;
+      var dayKey = store.days[today] ? today : Object.keys(store.days).sort().pop();
+      if (!dayKey) return;
+      var dabs = (store.days[dayKey].dabs || []).filter(function (d) { return d && d.w !== 1 && typeof d.c === "string"; });
+      if (!dabs.length) return;
+      var mc = document.createElement("canvas");
+      mc.width = 180; mc.height = 120;
+      var mctx = mc.getContext("2d");
+      mctx.fillStyle = "#f5ecdc";
+      mctx.fillRect(0, 0, 180, 120);
+      dabs.slice(-24).forEach(function (d) {
+        var r = Math.max(12, (d.r || 0.12) * 140);
+        var g = mctx.createRadialGradient(d.x * 180, d.y * 120, 0, d.x * 180, d.y * 120, r);
+        g.addColorStop(0, d.c + "aa");
+        g.addColorStop(1, d.c + "00");
+        mctx.fillStyle = g;
+        mctx.beginPath();
+        mctx.arc(d.x * 180, d.y * 120, r, 0, Math.PI * 2);
+        mctx.fill();
+      });
+      paperShare.count = dabs.length;
+      paperShare.colors = dabs.slice(-6).map(function (d) { return d.c; });
+      paperShare.date = dayKey;
+      paperShare.thumbUrl = mc.toDataURL("image/jpeg", 0.78);
+      var pi2 = new Image();
+      pi2.onload = function () { paperShare.img = pi2; paperShare.ready = true; };
+      pi2.src = paperShare.thumbUrl;
+    } catch (_) {}
+  }
 
   function syncVideoGeometry() {
     bgVideo.style.left = coverRect.x + "px";
@@ -1431,22 +1637,70 @@
     });
   }
 
-  function playRailThump(strength) {
-    if (!soundOn || !AC || strength < 0.05) return;
-    var c = AC, t = c.currentTime;
-    [0, 0.21].forEach(function (offset, idx) {
+  function playDoorClose() {
+    if (!soundOn) return;
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    /* Soft two-tone departure alert + muffled rubber cabin door thud */
+    [[587.33, 0], [493.88, 0.20]].forEach(function (pair) {
       var o = c.createOscillator();
       o.type = "sine";
-      o.frequency.setValueAtTime(idx === 0 ? 64 : 55, t + offset);
-      o.frequency.exponentialRampToValueAtTime(32, t + offset + 0.14);
+      o.frequency.value = pair[0];
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t + pair[1]);
+      g.gain.linearRampToValueAtTime(0.018, t + pair[1] + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + pair[1] + 0.22);
+      o.connect(g); g.connect(master);
+      o.start(t + pair[1]); o.stop(t + pair[1] + 0.26);
+    });
+    var thud = c.createOscillator();
+    thud.type = "sine";
+    thud.frequency.setValueAtTime(92, t + 0.48);
+    thud.frequency.exponentialRampToValueAtTime(34, t + 0.68);
+    var tg = c.createGain();
+    tg.gain.setValueAtTime(0.0001, t + 0.48);
+    tg.gain.linearRampToValueAtTime(0.045, t + 0.50);
+    tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+    thud.connect(tg); tg.connect(master);
+    thud.start(t + 0.48); thud.stop(t + 0.76);
+  }
+
+  function playTicketPrint() {
+    if (!soundOn) return;
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    [0, 0.08, 0.17].forEach(function (off, i) {
+      var o = c.createOscillator();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(i === 2 ? 1280 : 880, t + off);
+      o.frequency.exponentialRampToValueAtTime(280, t + off + 0.03);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.025, t + off);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + off + 0.042);
+      o.connect(g); g.connect(master);
+      o.start(t + off); o.stop(t + off + 0.05);
+    });
+  }
+
+  function playRailThump(strength, inTunnel) {
+    if (!soundOn || !AC || strength < 0.05) return;
+    var c = AC, t = c.currentTime;
+    [0, 0.20].forEach(function (offset, idx) {
+      var o = c.createOscillator();
+      o.type = inTunnel ? "triangle" : "sine";
+      o.frequency.setValueAtTime(inTunnel ? (idx === 0 ? 118 : 96) : (idx === 0 ? 64 : 55), t + offset);
+      o.frequency.exponentialRampToValueAtTime(inTunnel ? 44 : 32, t + offset + 0.15);
       var g = c.createGain();
       g.gain.setValueAtTime(0.0001, t + offset);
-      g.gain.linearRampToValueAtTime(0.028 * strength, t + offset + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
+      g.gain.linearRampToValueAtTime((inTunnel ? 0.036 : 0.028) * strength, t + offset + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.20);
       o.connect(g);
       g.connect(master);
+      if (inTunnel && echoIn) g.connect(echoIn);
       o.start(t + offset);
-      o.stop(t + offset + 0.22);
+      o.stop(t + offset + 0.24);
     });
   }
 
@@ -1575,11 +1829,27 @@
   function renderMemoryDrawer() {
     var body = $("memoryBody");
     var list = loadMemories();
+    var html = "";
+    if (paperShare.thumbUrl) {
+      var dots = paperShare.colors.slice(-5).map(function (c) {
+        return '<span class="paper-bridge-dot" style="background:' + escapeHtml(c) + '"></span>';
+      }).join("");
+      html += '<div class="paper-bridge">' +
+        '<img class="paper-bridge-thumb" src="' + paperShare.thumbUrl + '" alt="">' +
+        '<div class="paper-bridge-info">' +
+          '<div class="paper-bridge-title">来自「一张纸」· ' + escapeHtml(paperShare.date) + '</div>' +
+          '<div class="paper-bridge-sub">留下了 ' + paperShare.count + ' 块水彩，已悄悄贴在窗边墙上' +
+          (dots ? '<span class="paper-bridge-dots">' + dots + '</span>' : '') + '</div>' +
+        '</div>' +
+        '<a class="paper-bridge-link" href="../paper/">去续画 →</a>' +
+      '</div>';
+    }
     if (!list.length) {
-      body.innerHTML = '<p class="drawer-empty">车票簿还是空的。<br>你可以在起雾的窗上写一句后点「留一张」收下明信片，也可以点「坐一站」乘完一趟慢车，到站后会在这里盖下一张纪念车票。</p>';
+      html += '<p class="drawer-empty">车票簿还是空的。<br>你可以在起雾的窗上写一句后点「留一张」收下明信片，也可以点「坐一站」乘完一趟慢车，到站后会在这里盖下一张纪念车票。</p>';
+      body.innerHTML = html;
       return;
     }
-    var html = '<div class="memory-grid">';
+    html += '<div class="memory-grid">';
     list.forEach(function (item) {
       html += '<article class="card">';
       if (item.thumb) {
@@ -1742,13 +2012,40 @@
   }
 
   /* ---------------------------------------------------------------------
-     "坐一站" Slow Train Ride
+     "坐一站" Slow Train Ride (Door Close -> Tunnel/Bridge Pass -> Hard-Ticket Dispenser)
      --------------------------------------------------------------------- */
-  var ride = { active: false, start: 0, durMs: 0, mins: 0, station: null };
+  var ride = { active: false, start: 0, durMs: 0, mins: 0, station: null, nextTunnelAt: 0 };
+  var tunnel = { active: false, start: 0, durMs: 6500, fade: 0, isBridge: false };
+
+  function showDispenserTicket(tk, serial) {
+    $("htSerial").textContent = "NO. " + String(serial).padStart(3, "0");
+    $("htDate").textContent = tk.date;
+    $("htRoute").textContent = tk.title;
+    $("htMeta").textContent = tk.meta;
+    $("htNote").textContent = "“" + tk.note + "”";
+    $("ticketPop").classList.add("is-out");
+    playTicketPrint();
+  }
+  $("htKeep").addEventListener("click", function () {
+    $("ticketPop").classList.remove("is-out");
+    softChime(523.25, 0.016);
+    showCaption("车票已收进车票簿");
+  });
 
   function startRide(mins) {
     var st = pick(STATIONS);
-    ride = { active: true, start: Date.now(), durMs: mins * 60 * 1000, mins: mins, station: st };
+    var nowMs = Date.now();
+    ride = {
+      active: true,
+      start: nowMs,
+      durMs: mins * 60 * 1000,
+      mins: mins,
+      station: st,
+      nextTunnelAt: nowMs + (mins <= 1 ? 14000 : 18000)
+    };
+    tunnel.active = false;
+    tunnel.fade = 0;
+    $("ticketPop").classList.remove("is-out");
     document.body.classList.add("is-riding");
     $("rideMenu").hidden = true;
     $("btnRide").textContent = "下车";
@@ -1756,8 +2053,8 @@
     $("btnRide").setAttribute("aria-expanded", "false");
     if (!soundOn) toggleSound(true);
     else startAmbient();
-    softChime(523.25);
-    showCaption("列车缓缓离站，开往「" + st.to + "」（" + mins + " 分钟）");
+    playDoorClose();
+    showCaption("车门轻轻合上，列车驶向「" + st.to + "」（" + mins + " 分钟）");
     updateClock();
   }
 
@@ -1765,6 +2062,7 @@
     var st = ride.station;
     var mins = ride.mins;
     ride.active = false;
+    tunnel.active = false;
     document.body.classList.remove("is-riding");
     $("btnRide").textContent = "坐一站";
     $("btnRide").classList.remove("is-active");
@@ -1773,18 +2071,20 @@
     if (completed && st) {
       playStationChime();
       var d = new Date();
-      var dateStr = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
-      var list = loadMemories();
-      list.unshift({
+      var dateStr = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      var ticketObj = {
         type: "ticket",
         title: st.from + " → " + st.to,
         date: dateStr,
         meta: mins + " 分钟 · " + SCENES[currentKey].title,
-        note: st.note
-      });
+        note: lastGlassNote || st.note
+      };
+      var list = loadMemories();
+      list.unshift(ticketObj);
       saveMemories(list);
       syncMemoryBtn();
-      showCaption("「" + st.to + "」到了，已为你盖下一张到站车票");
+      setTimeout(function () { showDispenserTicket(ticketObj, list.length); }, 650);
+      showCaption("「" + st.to + "」到了，车厢缓缓停稳");
     } else {
       showCaption("列车缓缓停稳，随时可以再坐下一班");
     }
@@ -1883,18 +2183,49 @@
     if (trainSpeed < 0.002) trainSpeed = 0;
     trainDist += dt * trainSpeed;
 
-    /* Sync train hum volume & rhythmic rail thump continuously with real trainSpeed */
+    /* Tunnel / Iron Bridge sensory story trigger during active train ride */
+    if (ride.active && sc.hasTrainPulse) {
+      var nowWall = Date.now();
+      var remMs = ride.durMs - (nowWall - ride.start);
+      if (!tunnel.active && remMs > 11000 && nowWall >= ride.nextTunnelAt) {
+        tunnel.active = true;
+        tunnel.start = now;
+        tunnel.isBridge = Math.random() < 0.42;
+        ride.nextTunnelAt = nowWall + 75000 + Math.random() * 30000;
+        showCaption(tunnel.isBridge ? "列车驶过一座铁桥，铁轨响起清脆回声…" : "穿过一段安静的隧道，灯带在窗外飞掠…");
+      }
+      if (tunnel.active) {
+        var tp = (now - tunnel.start) / tunnel.durMs;
+        if (tp >= 1) {
+          tunnel.active = false;
+          tunnel.fade = 0;
+        } else {
+          var rampIn = clamp(tp / 0.16, 0, 1);
+          var rampOut = clamp((1 - tp) / 0.18, 0, 1);
+          tunnel.fade = Math.min(rampIn, rampOut);
+        }
+      } else {
+        tunnel.fade *= 0.9;
+      }
+    } else {
+      tunnel.active = false;
+      tunnel.fade *= 0.9;
+    }
+
+    /* Sync train hum volume & rhythmic rail thump continuously with real trainSpeed & tunnel resonance */
     if (ambient && ambient.humG && AC) {
+      var tunnelBoost = 1 + tunnel.fade * 0.65;
       var targetHum = (sc.hasTrainPulse && trainSpeed > 0.01)
-        ? (currentKey === "whale" ? 0.026 : 0.042) * trainSpeed
+        ? (currentKey === "whale" ? 0.026 : 0.042) * trainSpeed * tunnelBoost
         : 0.0001;
-      ambient.humG.gain.setTargetAtTime(Math.max(0.0001, targetHum), AC.currentTime, 0.2);
+      ambient.humG.gain.setTargetAtTime(Math.max(0.0001, targetHum), AC.currentTime, 0.18);
     }
     if (sc.hasTrainPulse && trainSpeed > 0.08) {
-      railPulsePhase += dt * (0.00032 + 0.00012 * trainSpeed);
+      var cadence = (0.00032 + 0.00012 * trainSpeed) * (1 + tunnel.fade * 0.35);
+      railPulsePhase += dt * cadence;
       if (railPulsePhase >= 1) {
         railPulsePhase -= 1;
-        playRailThump(trainSpeed);
+        playRailThump(trainSpeed, tunnel.fade > 0.35);
       }
     }
 
@@ -2108,7 +2439,56 @@
         ctx.fill();
       }
     }
+    /* 2g. Tunnel / Bridge passing light streaks inside glass panes */
+    if (tunnel.fade > 0.02) {
+      ctx.save();
+      ctx.fillStyle = "rgba(8, 12, 22, " + ((tunnel.isBridge ? 0.36 : 0.72) * tunnel.fade) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "screen";
+      var streakCycle = (now * 0.00135) % 1;
+      for (var tl = 0; tl < 3; tl++) {
+        var lu = 1.15 - ((streakCycle + tl * 0.33) % 1) * 1.35;
+        var lx = nxBase(lu) + gxOff;
+        var lw = coverRect.w * (tunnel.isBridge ? 0.05 : 0.11);
+        var lg = ctx.createLinearGradient(lx - lw, 0, lx + lw, 0);
+        lg.addColorStop(0, "rgba(255, 190, 112, 0)");
+        lg.addColorStop(0.5, "rgba(255, 190, 112, " + ((tunnel.isBridge ? 0.18 : 0.34) * tunnel.fade) + ")");
+        lg.addColorStop(1, "rgba(255, 190, 112, 0)");
+        ctx.fillStyle = lg;
+        ctx.fillRect(lx - lw, 0, lw * 2, H);
+      }
+      ctx.restore();
+    }
     ctx.restore();
+
+    /* 2.8 Paper-to-Window Easter Egg: pin today's watercolor from 一张纸 onto the wall/cabin poster frame */
+    if (paperShare.ready && paperShare.img && sc.paperFrame) {
+      var pf = sc.paperFrame;
+      var fx = nx(pf.u), fy = ny(pf.v) + railBob;
+      var fw = pf.w * coverRect.w, fh = pf.h * coverRect.h;
+      ctx.save();
+      ctx.translate(fx + fw * 0.5, fy + fh * 0.5);
+      if (pf.rot) ctx.rotate(pf.rot);
+      ctx.globalAlpha = currentKey === "room" ? (0.55 + 0.36 * lampFade) : 0.88;
+      ctx.fillStyle = "#f5ebd8";
+      ctx.fillRect(-fw * 0.5, -fh * 0.5, fw, fh);
+      ctx.drawImage(paperShare.img, -fw * 0.45, -fh * 0.45, fw * 0.90, fh * 0.90);
+      ctx.strokeStyle = "rgba(24, 22, 20, 0.42)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-fw * 0.5, -fh * 0.5, fw, fh);
+      /* Tiny translucent masking tape tab at top center */
+      ctx.fillStyle = "rgba(240, 228, 198, 0.58)";
+      ctx.fillRect(-fw * 0.16, -fh * 0.55, fw * 0.32, fh * 0.11);
+      ctx.restore();
+    }
+
+    /* Tunnel ambient cabin dim */
+    if (tunnel.fade > 0.02) {
+      ctx.save();
+      ctx.fillStyle = "rgba(10, 14, 26, " + ((tunnel.isBridge ? 0.14 : 0.34) * tunnel.fade) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
 
     /* 3. Room Lamp-Off Moonlight Ambience */
     if (currentKey === "room" && lampFade < 0.99) {
@@ -2295,6 +2675,16 @@
         playLampClick();
         ripples.push({ x: e.clientX, y: e.clientY, start: performance.now(), maxR: 42 });
         showCaption(lampOn ? "台灯亮起来了，窗玻璃映出一点暖光" : "关了灯，窗外的雨夜安静下来了");
+        return;
+      }
+    }
+
+    /* Click on pinned "一张纸" miniature postcard easter egg */
+    if (paperShare.ready && sc.paperFrame) {
+      var pf = sc.paperFrame;
+      if (u >= pf.u && u <= pf.u + pf.w && v >= pf.v && v <= pf.v + pf.h) {
+        softChime(587.33, 0.018);
+        showCaption("这是你今天在「一张纸」留下的 " + paperShare.count + " 块水彩，悄悄贴在这里陪你");
         return;
       }
     }
@@ -2562,6 +2952,7 @@
   }
 
   /* Boot */
+  loadPaperShare();
   syncMemoryBtn();
   updateClock();
   setInterval(updateClock, 1000);

@@ -463,7 +463,66 @@ def render_cinemagraph(
             "phase": float(wl.get("phase", 0.0)),
         })
 
-    # 7. Prepare 4-frame natural blink schedule (half, closed, closed, half -> ~0.13s at 30fps)
+    # 7. Prepare organic micro-motion fields: swaying straps + hair/plant breeze (single fast cv2.remap)
+    sway_straps = cfg.get("sway_straps") or []
+    breeze_zones = cfg.get("breeze_zones") or []
+    has_micro_warp = bool(sway_straps or breeze_zones)
+    if has_micro_warp:
+        grid_y, grid_x = np.mgrid[0:h, 0:w].astype(np.float32)
+        strap_pre = []
+        for st in sway_straps:
+            px = float(st["pivot_u"] * w)
+            py = float(st["pivot_v"] * h)
+            hw = max(8.0, float(st.get("w_u", 0.032) * w))
+            hh = max(14.0, float(st.get("h_v", 0.11) * h))
+            x0 = max(0, int(px - hw * 1.35))
+            x1 = min(w, int(px + hw * 1.35))
+            y0 = max(0, int(py))
+            y1 = min(h, int(py + hh * 1.25))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            ly, lx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            dx = lx - px
+            dy = ly - py
+            # Smooth bell horizontally & zero-at-pivot vertically so strap swings gently with zero seam
+            wx = np.exp(-0.5 * (dx / (hw * 0.58)) ** 2)
+            wy = np.clip(dy / hh, 0.0, 1.0) * np.clip((hh * 1.25 - dy) / (hh * 0.30), 0.0, 1.0)
+            weight = (wx * wy).astype(np.float32)
+            strap_pre.append({
+                "x0": x0, "x1": x1, "y0": y0, "y1": y1,
+                "dx": dx, "dy": dy, "w": weight,
+                "rad": math.radians(float(st.get("deg", 1.8))),
+                "k": int(st.get("cycles", 2)),
+                "phase": float(st.get("phase", 0.0)),
+            })
+        breeze_pre = []
+        for bz in breeze_zones:
+            cx = float(bz["u"] * w)
+            cy = float(bz["v"] * h)
+            rx = max(10.0, float(bz["ru"] * w))
+            ry = max(10.0, float(bz["rv"] * h))
+            x0 = max(0, int(cx - rx * 1.25))
+            x1 = min(w, int(cx + rx * 1.25))
+            y0 = max(0, int(cy - ry * 1.25))
+            y1 = min(h, int(cy + ry * 1.25))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            ly, lx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            nx_d = (lx - cx) / rx
+            ny_d = (ly - cy) / ry
+            r2 = nx_d * nx_d + ny_d * ny_d
+            # Smooth radial falloff + stronger motion toward lower tips (root stays anchored)
+            tip_bias = np.clip((ly - (cy - ry)) / (2.0 * ry), 0.0, 1.0) ** 1.15
+            weight = (np.clip(1.0 - r2, 0.0, 1.0) ** 2 * tip_bias).astype(np.float32)
+            breeze_pre.append({
+                "x0": x0, "x1": x1, "y0": y0, "y1": y1,
+                "ly": ly, "cy": cy, "ry": ry, "w": weight,
+                "amp": float(bz.get("amp_px", 1.6)) * (w / 1440.0),
+                "k": int(bz.get("cycles", 1)),
+                "phase": float(bz.get("phase", 0.0)),
+            })
+
+    # 8. Prepare 4-frame natural blink schedule (half, closed, closed, half -> ~0.13s at 30fps)
     blink_data = prepare_blink_frames(base, cfg.get("blink") or {})
     blink_map: dict[int, str] = {}
     if blink_data is not None:
@@ -506,6 +565,23 @@ def render_cinemagraph(
         for i in range(total_frames):
             t_norm = i / float(total_frames)  # [0, 1) exact seamless phase
             frame = work_base.copy()
+
+            # A0. Organic micro-motion warp (swaying commuter straps + hair/vine breeze, 100% seamless)
+            if has_micro_warp:
+                map_x = grid_x.copy()
+                map_y = grid_y.copy()
+                for sp in strap_pre:
+                    ang = sp["rad"] * math.sin(2.0 * math.pi * sp["k"] * t_norm + sp["phase"])
+                    # Small-angle inverse rotation around top hook pivot
+                    off_x = (sp["dy"] * ang) * sp["w"]
+                    off_y = (-sp["dx"] * ang) * sp["w"]
+                    map_x[sp["y0"]:sp["y1"], sp["x0"]:sp["x1"]] += off_x
+                    map_y[sp["y0"]:sp["y1"], sp["x0"]:sp["x1"]] += off_y
+                for bp in breeze_pre:
+                    wave = np.sin(2.0 * math.pi * bp["k"] * t_norm + (bp["ly"] - bp["cy"]) / max(12.0, bp["ry"] * 0.65) + bp["phase"])
+                    map_x[bp["y0"]:bp["y1"], bp["x0"]:bp["x1"]] += (bp["amp"] * wave * bp["w"]).astype(np.float32)
+                    map_y[bp["y0"]:bp["y1"], bp["x0"]:bp["x1"]] += (bp["amp"] * 0.22 * wave * bp["w"]).astype(np.float32)
+                frame = cv2.remap(frame, map_x, map_y, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
 
             # A. Clouds inside glass (daytime scenes)
             if clouds_enabled:

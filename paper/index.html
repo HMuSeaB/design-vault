@@ -786,11 +786,47 @@
   }
   var store = load();
 
+  var thumbSyncTimer = 0;
+  function scheduleThumbSync() {
+    clearTimeout(thumbSyncTimer);
+    thumbSyncTimer = setTimeout(function () {
+      try {
+        var list = todayDabs().filter(validDab);
+        var paintList = list.filter(function (x) { return x.w !== 1; });
+        if (!paintList.length) {
+          localStorage.removeItem("paper.todayThumb.v1");
+          return;
+        }
+        var tw = 240, th = 160;
+        var tc = document.createElement("canvas");
+        tc.width = tw; tc.height = th;
+        var tctx = tc.getContext("2d");
+        tctx.fillStyle = css(paperRGB);
+        tctx.fillRect(0, 0, tw, th);
+        var tmp = document.createElement("canvas");
+        tmp.width = tw; tmp.height = th;
+        renderDabList(tmp.getContext("2d"), list, tw, th, Math.min(tw, th));
+        tctx.save();
+        tctx.globalCompositeOperation = isDark ? "source-over" : "multiply";
+        tctx.drawImage(tmp, 0, 0);
+        tctx.restore();
+        var colors = paintList.slice(-8).map(function (d) { return d.c; });
+        localStorage.setItem("paper.todayThumb.v1", JSON.stringify({
+          date: curDay,
+          count: paintList.length,
+          colors: colors,
+          thumb: tc.toDataURL("image/jpeg", 0.78)
+        }));
+      } catch (_) {}
+    }, 550);
+  }
+
   function save() {
     try {
       var ks = Object.keys(store.days).sort();
       while (ks.length > MAX_DAYS) delete store.days[ks.shift()];
       localStorage.setItem(KEY, JSON.stringify(store));
+      scheduleThumbSync();
     } catch (_) {}
   }
 
@@ -2339,7 +2375,19 @@
     cx.drawImage(tmp, 0, 0);
     cx.restore();
 
-    $("previewMeta").textContent = dateKey + " · 留下了 " + dabs.filter(function (d) { return d.w !== 1; }).length + " 块颜色";
+    var extra = "";
+    try {
+      var wList = JSON.parse(localStorage.getItem("window.memories.v2"));
+      if (Array.isArray(wList)) {
+        var dotDate = dateKey.replace(/-/g, ".");
+        var matched = wList.filter(function (m) { return m.date && m.date.indexOf(dotDate) === 0; });
+        if (matched.length) {
+          var first = matched[0];
+          extra = " · 一扇窗：" + (first.type === "ticket" ? "坐慢车去过「" + first.title.split("→").pop().trim() + "」" : "留下了「" + first.title + "」");
+        }
+      }
+    } catch (_) {}
+    $("previewMeta").textContent = dateKey + " · 留下了 " + dabs.filter(function (d) { return d.w !== 1; }).length + " 块颜色" + extra;
     box.hidden = false;
   }
 
