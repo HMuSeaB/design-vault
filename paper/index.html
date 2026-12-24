@@ -553,6 +553,7 @@
     </div>
     <div class="pigments" id="pigments" role="radiogroup" aria-label="颜料与清水"></div>
     <div class="dock-right">
+      <button type="button" class="txt" id="scatterBtn" title="随机洒落一组和谐水彩（快捷键 R）">散落</button>
       <button type="button" class="txt" id="soundBtn" aria-pressed="true">声音 · 开</button>
       <button type="button" class="txt" id="saveBtn">留一张</button>
       <button type="button" class="txt" id="clearBtn">换一张纸</button>
@@ -583,17 +584,72 @@
   /* ---------------------------------------------------------------------
      Pigments (authentic muted gouache) + clear water wash brush
      --------------------------------------------------------------------- */
-  var PIGMENTS = [
-    { name: "雾蓝", hex: "#5f7d95", note: 220.00, lines: ["像雨后远处的山", "心里安静了一点", "把喧闹隔在窗外"] },
-    { name: "暮粉", hex: "#c97b7b", note: 261.63, lines: ["晚风里的一点暖意", "轻轻接住此刻", "柔软地歇一会儿"] },
-    { name: "赭石", hex: "#c9974f", note: 293.66, lines: ["像晒过太阳的旧纸", "稳稳地落在这里", "有一点慢下来的温度"] },
-    { name: "苔绿", hex: "#7a8c5a", note: 329.63, lines: ["墙角慢慢长出的绿", "慢慢来，不着急", "呼吸也跟着松了一点"] },
-    { name: "群青", hex: "#3f5fa8", note: 392.00, lines: ["很深很静的夜空", "把心事放进深海里", "安静下来也没关系"] },
-    { name: "砖红", hex: "#b5523b", note: 440.00, lines: ["有一点点温热", "允许自己有情绪", "像傍晚亮起的灯"] },
-    { name: "藤紫", hex: "#8a74a8", note: 523.25, lines: ["黄昏和夜的缝隙", "可以什么都不想", "柔软地放空一会儿"] },
-    { name: "墨灰", hex: "#4a4a52", note: 587.33, lines: ["灰的日子也算数", "不用勉强自己开心", "沉默也可以被留下"] },
-    { name: "清水", hex: "#d8e6ee", note: 659.25, water: true, lines: ["把太重的地方轻轻揉开", "让颜色慢慢散一点", "心里也松开了一点"] }
+  var WATER_BRUSH = { name: "清水", hex: "#d8e6ee", note: 659.25, water: true, lines: ["把太重的地方轻轻揉开", "让颜色慢慢散一点", "心里也松开了一点"] };
+
+  /* Curated harmonious palettes so any combination looks calm and luminous */
+  var PALETTES = [
+    {
+      name: "晚霞",
+      tip: "晚霞色组 · 怎么涂都是温柔黄昏",
+      colors: [
+        { name: "暮粉", hex: "#d68888", note: 220.00, lines: ["晚风里的一点暖意", "轻轻接住此刻", "柔软地歇一会儿"] },
+        { name: "暖杏", hex: "#dfa864", note: 261.63, lines: ["像晒过太阳的旧纸", "有一点慢下来的温度", "柔柔地亮起来了"] },
+        { name: "蜜桃", hex: "#e0a294", note: 293.66, lines: ["像傍晚微甜的云", "不用急着长大", "被暖光轻轻裹住"] },
+        { name: "淡紫", hex: "#a890be", note: 329.63, lines: ["黄昏和夜的缝隙", "可以什么都不想", "柔软地放空一会儿"] },
+        { name: "落日", hex: "#c46d58", note: 392.00, lines: ["有一点点温热", "像傍晚亮起的灯", "允许自己有情绪"] }
+      ]
+    },
+    {
+      name: "山海",
+      tip: "山海色组 · 像雨后远处的山与海风",
+      colors: [
+        { name: "雾蓝", hex: "#6687a1", note: 220.00, lines: ["像雨后远处的山", "心里安静了一点", "把喧闹隔在窗外"] },
+        { name: "远青", hex: "#7aa09e", note: 261.63, lines: ["像一阵清凉的海风", "呼吸跟着松了一点", "远处有淡淡的雾"] },
+        { name: "浅靛", hex: "#5672a8", note: 293.66, lines: ["很深很静的夜空", "把心事放进深海里", "安静下来也没关系"] },
+        { name: "云灰", hex: "#8c98a4", note: 329.63, lines: ["灰的日子也算数", "不用勉强自己开心", "云慢慢飘过去了"] },
+        { name: "松石", hex: "#5e9394", note: 392.00, lines: ["像溪水漫过青石", "透出一口清气", "慢慢澄澈下来"] }
+      ]
+    },
+    {
+      name: "春林",
+      tip: "春林色组 · 像雨后树影与暖阳",
+      colors: [
+        { name: "嫩苔", hex: "#8aa16b", note: 220.00, lines: ["墙角慢慢长出的绿", "慢慢来，不着急", "有一点悄悄的生机"] },
+        { name: "竹青", hex: "#6d947b", note: 261.63, lines: ["风穿过林子的声音", "心里凉润了一点", "可以安心躲一会儿"] },
+        { name: "暖芽", hex: "#b8b068", note: 293.66, lines: ["阳光穿过嫩叶", "暖暖地落下来", "不赶路也很好"] },
+        { name: "晨雾", hex: "#94a89d", note: 329.63, lines: ["清晨微湿的空气", "一切都还来得及", "轻轻舒展一下"] },
+        { name: "麦金", hex: "#cfa860", note: 392.00, lines: ["午后窗边的一束光", "稳稳地落在这里", "晒一会儿太阳"] }
+      ]
+    },
+    {
+      name: "旧纸",
+      tip: "旧纸色组 · 像书页、陶土与热茶",
+      colors: [
+        { name: "赭石", hex: "#c99654", note: 220.00, lines: ["像晒过太阳的旧纸", "稳稳地落在这里", "有一点慢下来的温度"] },
+        { name: "陶土", hex: "#bd7258", note: 261.63, lines: ["手里温热的茶杯", "踏实又安静", "慢慢暖过来"] },
+        { name: "暖咖", hex: "#9c7a62", note: 293.66, lines: ["木头与旧书的味道", "沉下来歇一会儿", "不必急着回答"] },
+        { name: "浅沙", hex: "#cdb38e", note: 329.63, lines: ["很轻很柔的留白", "把尖锐的地方磨圆", "松弛地待着"] },
+        { name: "烟灰", hex: "#6e6c72", note: 392.00, lines: ["灰的日子也算数", "沉默也可以被留下", "不用勉强自己开心"] }
+      ]
+    },
+    {
+      name: "自由",
+      tip: "自由八色 · 随心搭配",
+      colors: [
+        { name: "雾蓝", hex: "#5f7d95", note: 220.00, lines: ["像雨后远处的山", "心里安静了一点"] },
+        { name: "暮粉", hex: "#c97b7b", note: 261.63, lines: ["晚风里的一点暖意", "轻轻接住此刻"] },
+        { name: "赭石", hex: "#c9974f", note: 293.66, lines: ["像晒过太阳的旧纸", "稳稳地落在这里"] },
+        { name: "苔绿", hex: "#7a8c5a", note: 329.63, lines: ["墙角慢慢长出的绿", "慢慢来，不着急"] },
+        { name: "群青", hex: "#3f5fa8", note: 392.00, lines: ["很深很静的夜空", "把心事放进深海里"] },
+        { name: "砖红", hex: "#b5523b", note: 440.00, lines: ["有一点点温热", "允许自己有情绪"] },
+        { name: "藤紫", hex: "#8a74a8", note: 523.25, lines: ["黄昏和夜的缝隙", "柔软地放空一会儿"] },
+        { name: "墨灰", hex: "#4a4a52", note: 587.33, lines: ["灰的日子也算数", "不用勉强自己开心"] }
+      ]
+    }
   ];
+
+  var paletteIdx = 0;
+  var PIGMENTS = PALETTES[0].colors.concat([WATER_BRUSH]);
 
   /* Quiet, grounded whispers by time of day (no toxic positivity) */
   var WHISPERS = {
@@ -2090,45 +2146,125 @@
     if (n >= 1 && n <= PIGMENTS.length) selectPigment(n - 1, true);
     if (e.key === "ArrowRight") selectPigment((selected + 1) % PIGMENTS.length, true);
     if (e.key === "ArrowLeft") selectPigment((selected + PIGMENTS.length - 1) % PIGMENTS.length, true);
+    if (e.key === "r" || e.key === "R") scatterHarmony();
+    if (e.key === "p" || e.key === "P") cyclePalette();
   });
   document.addEventListener("keyup", function (e) {
     if (e.code === "Space" && hold && hold.id === "kb") end();
   });
 
   /* ---------------------------------------------------------------------
-     Dock: pigments + clear water, sound, breath, one-click clear + undo
+     Dock: curated palettes + scatter harmony + clear water + sound + undo
      --------------------------------------------------------------------- */
   var pigWrap = $("pigments");
-  var swatches = PIGMENTS.map(function (pig, i) {
-    if (pig.water) {
-      var sep = document.createElement("span");
-      sep.className = "swatch-sep";
-      sep.setAttribute("aria-hidden", "true");
-      pigWrap.appendChild(sep);
+  var swatches = [];
+  var paletteBtn = null;
+
+  function renderPaletteBar() {
+    pigWrap.innerHTML = "";
+    swatches = [];
+
+    paletteBtn = document.createElement("button");
+    paletteBtn.type = "button";
+    paletteBtn.className = "txt";
+    paletteBtn.textContent = PALETTES[paletteIdx].name;
+    paletteBtn.title = "点击切换和谐色组（快捷键 P）";
+    paletteBtn.addEventListener("click", cyclePalette);
+    pigWrap.appendChild(paletteBtn);
+
+    var sep0 = document.createElement("span");
+    sep0.className = "swatch-sep";
+    sep0.setAttribute("aria-hidden", "true");
+    pigWrap.appendChild(sep0);
+
+    PIGMENTS.forEach(function (pig, i) {
+      if (pig.water) {
+        var sep = document.createElement("span");
+        sep.className = "swatch-sep";
+        sep.setAttribute("aria-hidden", "true");
+        pigWrap.appendChild(sep);
+      }
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (pig.water ? " is-water" : "");
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-label", pig.name);
+      b.title = pig.name + "（" + (i + 1) + (pig.water ? " · 晕淡颜料" : "") + "）";
+      b.style.setProperty("--c", pig.hex);
+      b.style.borderRadius = SWATCH_RADII[i % SWATCH_RADII.length];
+      b.addEventListener("click", function () { selectPigment(i, true); });
+      pigWrap.appendChild(b);
+      swatches.push(b);
+    });
+  }
+
+  function applyPalette(idx, notify) {
+    paletteIdx = ((idx % PALETTES.length) + PALETTES.length) % PALETTES.length;
+    store.palette = paletteIdx;
+    save();
+    PIGMENTS = PALETTES[paletteIdx].colors.concat([WATER_BRUSH]);
+    renderPaletteBar();
+    selectPigment(Math.min(selected, PIGMENTS.length - 2), false);
+    if (notify) {
+      bell(PIGMENTS[0].note * 2, 0.018, 1.3);
+      showCaption(PALETTES[paletteIdx].tip);
     }
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "swatch" + (pig.water ? " is-water" : "");
-    b.setAttribute("role", "radio");
-    b.setAttribute("aria-label", pig.name);
-    b.title = pig.name + "（" + (i + 1) + (pig.water ? " · 晕淡颜料" : "") + "）";
-    b.style.setProperty("--c", pig.hex);
-    b.style.borderRadius = SWATCH_RADII[i];
-    b.addEventListener("click", function () { selectPigment(i, true); });
-    pigWrap.appendChild(b);
-    return b;
-  });
+  }
+
+  function cyclePalette() {
+    applyPalette(paletteIdx + 1, true);
+  }
+
+  /* Effortless random harmonious scatter ("散落") */
+  var scatterTimers = [];
+  function scatterHarmony() {
+    if (weatherIdx > 0 && soundOn && !weatherAudio) startWeatherAudio();
+    scatterTimers.forEach(clearTimeout);
+    scatterTimers = [];
+
+    var colors = PALETTES[paletteIdx].colors;
+    var count = 5;
+    /* Pick a gentle diagonal or cloud anchor with generous breathing whitespace */
+    var anchorX = W * (0.24 + Math.random() * 0.52);
+    var anchorY = H * (0.26 + Math.random() * 0.44);
+    var angle = (Math.random() - 0.5) * 1.1;
+    var span = M * (0.32 + Math.random() * 0.16);
+
+    for (var i = 0; i < count; i++) {
+      (function (idx) {
+        scatterTimers.push(setTimeout(function () {
+          var t = (idx / (count - 1)) - 0.5;
+          var x = clamp(anchorX + Math.cos(angle) * span * t + (Math.random() - 0.5) * M * 0.12, W * 0.12, W * 0.88);
+          var y = clamp(anchorY + Math.sin(angle) * span * t + (Math.random() - 0.5) * M * 0.12, H * 0.14, H * 0.82);
+          var pigIdx = Math.floor(Math.random() * colors.length);
+          var pig = colors[pigIdx];
+          var col = displayColor(pig);
+          var R = M * (0.075 + Math.random() * 0.075);
+          var h = 0.22 + Math.random() * 0.28;
+          var seed = (Math.random() * 2147483647) | 0;
+          commitDab(x, y, R, h, col, seed, pigIdx, 1350 + Math.random() * 600, false);
+          fades.push({ geo: buildGeo(seed), x: x, y: y, R: R, col: col, start: performance.now(), t0: 0.2 });
+          spawnRipple(x, y, col, R * 1.25);
+          spawnSparks(x, y, col, 6, 0.9);
+          bell(PENTATONIC[(pigIdx + idx) % PENTATONIC.length] * 2, 0.016, 1.7);
+        }, idx * 210));
+      })(i);
+    }
+    showCaption("替你散落了几笔「" + PALETTES[paletteIdx].name + "」");
+  }
+
+  $("scatterBtn").addEventListener("click", scatterHarmony);
 
   function selectPigment(i, audible) {
-    selected = i;
-    root.style.setProperty("--accent", PIGMENTS[i].hex);
+    selected = clamp(i, 0, PIGMENTS.length - 1);
+    root.style.setProperty("--accent", PIGMENTS[selected].hex);
     swatches.forEach(function (b, j) {
-      b.setAttribute("aria-checked", j === i ? "true" : "false");
-      b.tabIndex = j === i ? 0 : -1;
+      b.setAttribute("aria-checked", j === selected ? "true" : "false");
+      b.tabIndex = j === selected ? 0 : -1;
     });
     if (audible) {
-      if (PIGMENTS[i].water) waterDropSound();
-      else bell(PIGMENTS[i].note * 2, 0.018, 1.1);
+      if (PIGMENTS[selected].water) waterDropSound();
+      else bell(PIGMENTS[selected].note * 2, 0.018, 1.1);
     }
   }
 
@@ -2287,7 +2423,9 @@
      --------------------------------------------------------------------- */
   var bootSky = applySky();
   setWhisper(bootSky.hour, true);
-  selectPigment(defaultPigment(bootSky.hour), false);
+  var savedPalette = typeof store.palette === "number" ? store.palette : 0;
+  applyPalette(savedPalette, false);
+  selectPigment(Math.min(defaultPigment(bootSky.hour), PIGMENTS.length - 2), false);
   syncSound();
   syncWeather();
   resize();
