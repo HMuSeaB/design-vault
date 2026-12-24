@@ -667,28 +667,34 @@
     room: {
       id: "room",
       title: "雨夜窗边",
-      src: "./assets/room.jpg",
-      introTip: "按住窗玻璃可擦开真雾气写字；点台灯可开关灯，划过茶杯口能吹散热气",
+      src: "./assets/room.webp",
+      introTip: "按住左侧格栅雨窗可擦雾写字；点上方墨绿吊灯开关灯，划过咖啡杯能吹散热气",
       whispers: [
-        "窗外在下雨，台灯还亮着，茶还是温的。",
+        "窗外在下雨，墨绿吊灯还亮着，咖啡还是温的。",
         "关上门之后，今晚只需要照顾好自己。",
         "不用急着把笔记本写满，发一会儿呆也很好。",
-        "世界很吵，但这盏灯下的小角落是安静的。"
+        "小巷很湿，但这盏灯下的小角落是安静的。"
       ],
       glassMasks: [
-        /* Left dark wooden window pane inside striped curtains */
-        [[0.128, 0.112], [0.296, 0.112], [0.296, 0.606], [0.128, 0.606]],
-        /* Right dark wooden window pane carving cleanly around the napping girl's head */
-        [[0.312, 0.112], [0.474, 0.112], [0.474, 0.452], [0.432, 0.464], [0.400, 0.506], [0.382, 0.562], [0.376, 0.606], [0.312, 0.606]]
+        /* Far-left narrow rain window strip */
+        [[0.000, 0.000], [0.024, 0.000], [0.025, 0.858], [0.000, 0.875]],
+        /* Main left panoramic Tokyo rainy alley window */
+        [[0.052, 0.000], [0.246, 0.000], [0.248, 0.720], [0.056, 0.842]],
+        /* Right upper mullioned pane */
+        [[0.268, 0.000], [0.382, 0.000], [0.382, 0.178], [0.268, 0.132]],
+        /* Right middle mullioned pane */
+        [[0.268, 0.155], [0.382, 0.200], [0.382, 0.418], [0.268, 0.422]],
+        /* Right lower mullioned pane carving around the potted plant */
+        [[0.268, 0.442], [0.382, 0.436], [0.382, 0.532], [0.352, 0.562], [0.352, 0.658], [0.268, 0.706]]
       ],
-      noteCenter: { u: 0.30, v: 0.28, maxW: 0.30 },
-      lampBox: { u1: 0.70, v1: 0.30, u2: 0.92, v2: 0.68 },
-      /* Warm indoor lamp reflection cast onto the dark rainy glass pane (toggles with lamp!) */
-      glassReflection: { u: 0.41, v: 0.30, r: 0.14 },
-      steamOrigin: { u: 0.606, v: 0.842, w: 0.042 },
-      defaultFog: 0.46,
-      fogRegen: 0.0036,
-      frostTint: "rgba(196, 212, 232, 0.20)",
+      noteCenter: { u: 0.152, v: 0.26, maxW: 0.17 },
+      lampBox: { u1: 0.65, v1: 0.00, u2: 0.79, v2: 0.18 },
+      /* Warm indoor pendant lamp reflection cast onto the rainy glass pane (toggles with lamp!) */
+      glassReflection: { u: 0.325, v: 0.28, r: 0.12 },
+      steamOrigin: { u: 0.518, v: 0.735, w: 0.038 },
+      defaultFog: 0.42,
+      fogRegen: 0.0034,
+      frostTint: "rgba(186, 206, 228, 0.18)",
       hasRain: true,
       hasClouds: false,
       hasSunbeams: false,
@@ -696,8 +702,8 @@
       hasSteam: true,
       hasTrainPulse: false,
       warmLights: [
-        { x: 0.76, y: 0.48, r: 0.32, col: [255, 212, 138], a: 0.16 },
-        { x: 0.69, y: 0.76, r: 0.24, col: [255, 204, 130], a: 0.09 }
+        { x: 0.72, y: 0.15, r: 0.26, col: [255, 206, 128], a: 0.18 },
+        { x: 0.60, y: 0.86, r: 0.24, col: [255, 194, 118], a: 0.12 }
       ]
     },
     custom: {
