@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一扇窗 · Cinemagraph</title>
-<meta name="description" content="90% 静止，10% 活着。深夜电车与雨夜窗边，留给自己安静喘口气的角落。">
+<meta name="description" content="90% 静止，10% 活着。擦开起雾的玻璃、开关台灯、召唤蓝鲸，或坐完一趟安静的慢车。">
 <style>
   :root {
-    --ink: rgba(242, 236, 226, 0.88);
-    --ink-soft: rgba(242, 236, 226, 0.54);
-    --glass: rgba(16, 18, 28, 0.42);
-    --glass-border: rgba(242, 236, 226, 0.14);
+    --ink: rgba(244, 238, 228, 0.90);
+    --ink-soft: rgba(244, 238, 228, 0.56);
+    --glass: rgba(16, 18, 28, 0.48);
+    --glass-border: rgba(244, 238, 228, 0.16);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -33,26 +33,20 @@
     width: 100%;
     height: 100%;
     display: block;
+    touch-action: none;
   }
 
-  /* Subtle cinematic vignette */
   .vignette {
     position: fixed;
     inset: 0;
     z-index: 2;
     pointer-events: none;
-    background: radial-gradient(82% 82% at 50% 48%, transparent 52%, rgba(8, 10, 18, 0.46) 100%);
+    background: radial-gradient(84% 84% at 50% 48%, transparent 50%, rgba(8, 10, 18, 0.44) 100%);
   }
 
-  .ui {
-    transition: opacity 900ms ease;
-  }
-  body.is-idle .ui {
-    opacity: 0.12;
-  }
-  body.is-idle .ui:hover {
-    opacity: 0.96;
-  }
+  .ui { transition: opacity 900ms ease; }
+  body.is-idle .ui { opacity: 0.14; }
+  body.is-idle .ui:hover { opacity: 0.98; }
 
   .top-bar {
     position: fixed;
@@ -78,25 +72,36 @@
     color: var(--ink);
     font: inherit;
     font-size: 13px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
   }
 
   .badge {
-    opacity: 0.85;
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.88;
   }
-  .badge .dot { margin: 0 6px; opacity: 0.6; }
+  .badge .dot { margin: 0 7px; opacity: 0.55; }
+  .ride-progress-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f2c078;
+    margin-right: 7px;
+    box-shadow: 0 0 8px rgba(242, 192, 120, 0.8);
+    display: none;
+  }
+  body.is-riding .ride-progress-dot { display: inline-block; }
 
   .whisper {
-    border: 1px solid var(--glass-border);
     cursor: pointer;
     max-width: min(56vw, 440px);
     text-align: right;
-    opacity: 0.82;
+    opacity: 0.84;
     transition: opacity 420ms ease, background-color 220ms ease;
   }
   .whisper:hover {
     opacity: 1;
-    background: rgba(24, 27, 42, 0.62);
+    background: rgba(24, 27, 42, 0.68);
   }
   .whisper.is-fading { opacity: 0; }
 
@@ -111,8 +116,8 @@
     text-align: center;
     font-size: 16px;
     letter-spacing: 0.3em;
-    color: rgba(248, 242, 232, 0.86);
-    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+    color: rgba(248, 242, 232, 0.9);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
     opacity: 0;
     pointer-events: none;
     transition: opacity 900ms ease;
@@ -128,8 +133,8 @@
     text-align: center;
     font-size: 12.5px;
     letter-spacing: 0.12em;
-    color: rgba(246, 240, 230, 0.86);
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    color: rgba(250, 244, 234, 0.92);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
     opacity: 0;
     pointer-events: none;
     transition: opacity 450ms ease;
@@ -138,14 +143,14 @@
 
   .dock {
     position: fixed;
-    left: 22px;
-    right: 22px;
-    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
     z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     pointer-events: none;
   }
 
@@ -164,15 +169,15 @@
 
   .btn {
     min-height: 34px;
-    padding: 6px 13px;
+    padding: 6px 12px;
     border: 0;
     border-radius: 999px;
     background: transparent;
     color: var(--ink);
     font: inherit;
     font-size: 13px;
-    letter-spacing: 0.08em;
-    opacity: 0.72;
+    letter-spacing: 0.07em;
+    opacity: 0.74;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
@@ -183,11 +188,131 @@
   .btn:hover { opacity: 1; }
   .btn.is-active {
     opacity: 1;
-    background: rgba(242, 236, 226, 0.14);
+    background: rgba(244, 238, 228, 0.16);
   }
   .btn:focus-visible, .whisper:focus-visible {
     outline: 1.5px solid var(--ink-soft);
     outline-offset: 2px;
+  }
+
+  /* Ride duration picker popover */
+  .ride-menu {
+    position: fixed;
+    right: 22px;
+    bottom: 72px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 14px;
+    background: rgba(16, 19, 30, 0.84);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    min-width: 170px;
+  }
+  .ride-menu[hidden] { display: none; }
+  .ride-menu-title {
+    padding: 4px 10px 6px;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+  }
+  .ride-opt {
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    padding: 8px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    transition: background-color 160ms ease;
+  }
+  .ride-opt:hover { background: rgba(244, 238, 228, 0.12); }
+  .ride-opt span.sub { opacity: 0.56; font-size: 11.5px; }
+
+  /* Vintage Train Tickets Modal */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 12, 20, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .modal[hidden] { display: none; }
+  .modal-panel {
+    width: 100%;
+    max-width: 560px;
+    max-height: 82vh;
+    overflow: auto;
+    padding: 22px 20px;
+    border-radius: 16px;
+    background: rgba(22, 25, 38, 0.92);
+    border: 1px solid var(--glass-border);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+  }
+
+  .ticket-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .ticket {
+    position: relative;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: #f5ecdc;
+    color: #2b2520;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+    border: 1px dashed rgba(43, 37, 32, 0.22);
+  }
+  .ticket-route {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .ticket-meta {
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
+    margin-bottom: 8px;
+  }
+  .ticket-note {
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.82;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(43, 37, 32, 0.18);
+  }
+  .tickets-empty {
+    font-size: 13px;
+    line-height: 1.8;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+    padding: 16px 0;
   }
 
   .drop-overlay {
@@ -197,7 +322,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px dashed rgba(242, 236, 226, 0.45);
+    border: 1.5px dashed rgba(244, 238, 228, 0.45);
     border-radius: 18px;
     background: rgba(14, 16, 26, 0.72);
     backdrop-filter: blur(8px);
@@ -211,7 +336,7 @@
 
   #fileInput { display: none; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 820px) {
     .top-bar {
       top: 12px;
       left: 12px;
@@ -222,42 +347,67 @@
     }
     .whisper { text-align: left; max-width: 92vw; font-size: 12px; }
     .dock {
-      left: 12px;
-      right: 12px;
+      left: 10px;
+      right: 10px;
       bottom: 12px;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px;
     }
-    .btn { font-size: 12px; padding: 6px 10px; }
+    .btn { font-size: 12px; padding: 6px 9px; }
+    .ride-menu { right: 12px; bottom: 112px; }
   }
 </style>
 </head>
 <body>
-  <canvas id="stage" aria-label="一扇窗，局部微动电影感场景"></canvas>
+  <canvas id="stage" aria-label="一扇窗，可触摸的局部微动电影感场景"></canvas>
   <div class="vignette" aria-hidden="true"></div>
 
   <header class="top-bar ui">
-    <div class="badge"><span id="sceneTitle">晴空鲸梦</span><span class="dot">·</span><span id="clockText"></span></div>
+    <div class="badge">
+      <span class="ride-progress-dot" aria-hidden="true"></span>
+      <span id="sceneTitle">晴空鲸梦</span>
+      <span class="dot">·</span>
+      <span id="clockText"></span>
+    </div>
     <button type="button" class="whisper" id="whisper" title="轻点换一句"></button>
   </header>
 
   <p class="breath-cue" id="breathCue" aria-live="polite"></p>
   <div class="caption" id="caption" aria-live="polite"></div>
 
+  <div class="ride-menu" id="rideMenu" hidden role="menu">
+    <div class="ride-menu-title">坐一趟不赶时间的慢车</div>
+    <button type="button" class="ride-opt" data-min="5"><span>歇一会儿</span><span class="sub">5 分钟</span></button>
+    <button type="button" class="ride-opt" data-min="15"><span>坐一站路</span><span class="sub">15 分钟</span></button>
+    <button type="button" class="ride-opt" data-min="25"><span>安静远行</span><span class="sub">25 分钟</span></button>
+  </div>
+
   <nav class="dock ui" aria-label="场景与控制">
     <div class="pill-group" role="tablist" aria-label="场景切换">
       <button type="button" class="btn is-active" id="btnWhale" role="tab" aria-selected="true">晴空鲸梦</button>
       <button type="button" class="btn" id="btnTrain" role="tab" aria-selected="false">深夜电车</button>
       <button type="button" class="btn" id="btnRoom" role="tab" aria-selected="false">雨夜窗边</button>
-      <button type="button" class="btn" id="btnCustom" title="选一张自己的静态图叠加雨夜微动">换自己的图</button>
+      <button type="button" class="btn" id="btnCustom" title="拖入或选择自己的静态插画">换图</button>
     </div>
     <div class="pill-group">
+      <button type="button" class="btn" id="btnRide" aria-expanded="false">上车</button>
+      <button type="button" class="btn" id="btnTickets">车票</button>
       <button type="button" class="btn" id="btnSound" aria-pressed="false">声音 · 关</button>
       <button type="button" class="btn" id="btnBreath" aria-pressed="false">呼吸</button>
       <a class="btn" href="../paper/" title="去「一张纸」涂点颜色">一张纸</a>
     </div>
   </nav>
+
+  <div class="modal" id="ticketsModal" hidden role="dialog" aria-modal="true" aria-labelledby="ticketsTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="ticketsTitle">留下的车票</h2>
+        <button type="button" class="btn" id="ticketsClose">合上</button>
+      </div>
+      <div id="ticketsBody"></div>
+    </div>
+  </div>
 
   <div class="drop-overlay" id="dropOverlay">松开，把这张画面放进窗里</div>
   <input type="file" id="fileInput" accept="image/*">
@@ -274,15 +424,25 @@
   var breathCue = $("breathCue");
 
   var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var TICKETS_KEY = "window.tickets.v1";
+
+  var STATIONS = [
+    { from: "此刻站", to: "海边慢风站", note: "好好坐完了一站，风从海面吹过来了。" },
+    { from: "午后站", to: "暮光云海站", note: "不急着赶路，也稳稳到了站。" },
+    { from: "雨声站", to: "星见台", note: "窗外下过雨，现在轮到你歇一会儿了。" },
+    { from: "喧闹外", to: "静水町", note: "把紧绷留在上一站，这一刻很安静。" },
+    { from: "水泥墙", to: "晴空原", note: "你给自己留出了一小段真正属于自己的时间。" }
+  ];
 
   /* ---------------------------------------------------------------------
-     Scene definitions with normalized [0..1] cinemagraph masks
+     Scene definitions with normalized [0..1] cinemagraph masks & hitboxes
      --------------------------------------------------------------------- */
   var SCENES = {
     whale: {
       id: "whale",
       title: "晴空鲸梦",
       src: "./assets/whale.jpg",
+      introTip: "点一下窗外的蓝天可以召唤蓝鲸，点上方拉环会有轻晃",
       whispers: [
         "午后的阳光正好，像坐在开往海边的慢车里。",
         "抬头看看天，偶尔允许自己做一个不切实际的梦。",
@@ -296,10 +456,11 @@
         [[0.968, 0.210], [1.000, 0.210], [1.000, 0.545], [0.968, 0.545]]
       ],
       warmLights: [
-        { x: 0.34, y: 0.48, r: 0.40, col: [255, 232, 182], a: 0.12 },
-        { x: 0.68, y: 0.62, r: 0.38, col: [255, 224, 168], a: 0.10 }
+        { x: 0.34, y: 0.48, r: 0.40, col: [255, 232, 182], a: 0.11 },
+        { x: 0.68, y: 0.62, r: 0.38, col: [255, 224, 168], a: 0.09 }
       ],
       hasRain: false,
+      hasFog: false,
       hasClouds: true,
       hasSunbeams: true,
       hasBokeh: false,
@@ -310,13 +471,13 @@
       id: "train",
       title: "深夜电车",
       src: "./assets/train.jpg",
+      introTip: "按住车窗玻璃可以擦开薄雾写字，水珠滑过也会冲开水痕",
       whispers: [
         "坐上一班不赶时间的夜车，看着灯火慢慢往后退。",
         "车厢很安静，这一站不用急着下车。",
         "窗外的雨和城市都在流动，你只要坐着歇一会儿就好。",
         "今天辛苦了，剩下的路交给这趟安静的电车吧。"
       ],
-      /* Exact glass pane polygons mapped to train.jpg (16:9) */
       glassMasks: [
         [[0.058, 0.000], [0.364, 0.074], [0.364, 0.284], [0.058, 0.224]],
         [[0.058, 0.296], [0.364, 0.336], [0.364, 0.504], [0.058, 0.542]],
@@ -332,6 +493,7 @@
         { x: 0.91, y: 0.06, r: 0.26, col: [255, 228, 178], a: 0.12 }
       ],
       hasRain: true,
+      hasFog: true,
       hasClouds: false,
       hasSunbeams: false,
       hasBokeh: true,
@@ -342,23 +504,25 @@
       id: "room",
       title: "雨夜窗边",
       src: "./assets/room.jpg",
+      introTip: "可以在起雾的窗上画画，点一下台灯开关灯，或划过茶杯热气",
       whispers: [
         "窗外在下雨，台灯还亮着，茶还是温的。",
         "关上门之后，今晚只需要照顾好自己。",
         "不用急着把笔记本写满，发一会儿呆也很好。",
         "世界很吵，但这盏灯下的小角落是安静的。"
       ],
-      /* Left & right wooden window glass panes in room.jpg (16:9) */
       glassMasks: [
         [[0.096, 0.000], [0.314, 0.000], [0.314, 0.614], [0.112, 0.652]],
         [[0.348, 0.000], [0.588, 0.000], [0.588, 0.562], [0.348, 0.610]]
       ],
+      lampBox: { u1: 0.72, v1: 0.16, u2: 0.93, v2: 0.52 },
       warmLights: [
         { x: 0.81, y: 0.36, r: 0.36, col: [255, 206, 134], a: 0.16 },
         { x: 0.76, y: 0.76, r: 0.28, col: [255, 196, 120], a: 0.09 }
       ],
       steamOrigin: { x: 0.592, y: 0.712, w: 0.052 },
       hasRain: true,
+      hasFog: true,
       hasClouds: false,
       hasSunbeams: false,
       hasBokeh: false,
@@ -369,6 +533,7 @@
       id: "custom",
       title: "你的窗",
       src: "",
+      introTip: "按住画面可以擦开薄雾，留下水痕",
       whispers: [
         "你挑的这幅画面，现在有了微风和细雨。",
         "90% 静止，10% 活着，安静陪你一会儿。",
@@ -381,6 +546,7 @@
         { x: 0.75, y: 0.35, r: 0.42, col: [255, 212, 152], a: 0.08 }
       ],
       hasRain: true,
+      hasFog: true,
       hasClouds: false,
       hasSunbeams: false,
       hasBokeh: false,
@@ -393,6 +559,50 @@
   var loadedImages = {};
   var W = 0, H = 0, DPR = 1;
   var coverRect = { x: 0, y: 0, w: 0, h: 0 };
+
+  /* Interactive object states */
+  var lampOn = true;
+  var lampFade = 1;
+  var cabinSpring = { pos: 0, vel: 0 };
+  var summonedWhales = [];
+  var lightSweeps = [];
+
+  /* Offscreen fog layer for finger-wiping condensation on rainy glass */
+  var fogCanvas = document.createElement("canvas");
+  var fctx = fogCanvas.getContext("2d");
+  var isWiping = false;
+  var lastWipe = null;
+  var lastFogTick = 0;
+
+  function resetFog(alpha) {
+    fctx.globalCompositeOperation = "source-over";
+    fctx.clearRect(0, 0, W, H);
+    fctx.fillStyle = "rgba(218, 228, 242, " + (alpha || 0.24) + ")";
+    fctx.fillRect(0, 0, W, H);
+  }
+
+  function wipeFog(x, y, radius, strength) {
+    fctx.save();
+    fctx.globalCompositeOperation = "destination-out";
+    var g = fctx.createRadialGradient(x, y, radius * 0.15, x, y, radius);
+    g.addColorStop(0, "rgba(0,0,0," + (strength || 0.72) + ")");
+    g.addColorStop(0.65, "rgba(0,0,0," + ((strength || 0.72) * 0.45) + ")");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    fctx.fillStyle = g;
+    fctx.beginPath();
+    fctx.arc(x, y, radius, 0, Math.PI * 2);
+    fctx.fill();
+    fctx.restore();
+  }
+
+  function wipeFogLine(x1, y1, x2, y2, radius) {
+    var dist = Math.hypot(x2 - x1, y2 - y1);
+    var steps = Math.max(1, Math.ceil(dist / (radius * 0.35)));
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      wipeFog(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, radius, 0.78);
+    }
+  }
 
   function loadImage(key, src, cb) {
     if (loadedImages[key] && loadedImages[key].src === src && loadedImages[key].complete) {
@@ -415,16 +625,31 @@
     var scale = Math.max(W / iw, H / ih);
     var cw = iw * scale;
     var ch = ih * scale;
-    coverRect = {
-      x: (W - cw) * 0.5,
-      y: (H - ch) * 0.5,
-      w: cw,
-      h: ch
-    };
+    coverRect = { x: (W - cw) * 0.5, y: (H - ch) * 0.5, w: cw, h: ch };
   }
 
   function nx(u) { return coverRect.x + u * coverRect.w; }
   function ny(v) { return coverRect.y + v * coverRect.h; }
+  function toU(x) { return (x - coverRect.x) / Math.max(1, coverRect.w); }
+  function toV(y) { return (y - coverRect.y) / Math.max(1, coverRect.h); }
+
+  function pointInPoly(u, v, poly) {
+    var inside = false;
+    for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      var xi = poly[i][0], yi = poly[i][1];
+      var xj = poly[j][0], yj = poly[j][1];
+      var intersect = ((yi > v) !== (yj > v)) && (u < (xj - xi) * (v - yi) / ((yj - yi) || 1e-7) + xi);
+      if (intersect) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pointInMasks(u, v, masks) {
+    for (var i = 0; i < masks.length; i++) {
+      if (pointInPoly(u, v, masks[i])) return true;
+    }
+    return false;
+  }
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -433,12 +658,17 @@
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    fogCanvas.width = W;
+    fogCanvas.height = H;
+    resetFog(0.24);
+
     computeCoverRect();
     initParticles();
   }
 
   /* ---------------------------------------------------------------------
-     Particles: rain streaks, sliding glass droplets, passing bokeh, steam, motes
+     Particles: rain, sliding drops, bokeh, clouds, steam, motes
      --------------------------------------------------------------------- */
   var rainStreaks = [];
   var glassDrops = [];
@@ -452,8 +682,7 @@
     rainStreaks = [];
     for (var i = 0; i < 68; i++) {
       rainStreaks.push({
-        u: Math.random(),
-        v: Math.random(),
+        u: Math.random(), v: Math.random(),
         len: 0.025 + Math.random() * 0.045,
         spd: 0.008 + Math.random() * 0.009,
         a: 0.14 + Math.random() * 0.22
@@ -463,30 +692,23 @@
     glassDrops = [];
     for (var j = 0; j < 26; j++) {
       glassDrops.push({
-        u: Math.random(),
-        v: Math.random(),
-        r: 1.2 + Math.random() * 2.0,
-        vy: 0,
-        pause: Math.random() * 160,
-        trail: []
+        u: Math.random(), v: Math.random(),
+        r: 1.3 + Math.random() * 2.1,
+        vy: 0, pause: Math.random() * 140
       });
     }
 
     var bokehPalette = [
-      [255, 198, 126],
-      [255, 152, 134],
-      [186, 214, 255],
-      [255, 228, 168]
+      [255, 198, 126], [255, 152, 134], [186, 214, 255], [255, 228, 168]
     ];
     bokehs = [];
     for (var b = 0; b < 14; b++) {
       bokehs.push({
-        u: Math.random(),
-        v: 0.26 + Math.random() * 0.44,
+        u: Math.random(), v: 0.26 + Math.random() * 0.44,
         r: 0.012 + Math.random() * 0.026,
         spd: 0.00055 + Math.random() * 0.0012,
         col: bokehPalette[b % bokehPalette.length],
-        a: 0.09 + Math.random() * 0.16,
+        a: 0.10 + Math.random() * 0.16,
         phase: Math.random() * Math.PI * 2
       });
     }
@@ -504,19 +726,14 @@
     }
 
     steamPuffs = [];
-    for (var s = 0; s < 28; s++) {
-      steamPuffs.push(makeSteamPuff(Math.random()));
-    }
+    for (var s = 0; s < 28; s++) steamPuffs.push(makeSteamPuff(Math.random()));
 
     motes = [];
     for (var m = 0; m < 18; m++) {
       motes.push({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.14,
-        vy: -0.05 - Math.random() * 0.12,
-        r: 1.0 + Math.random() * 1.8,
-        phase: Math.random() * Math.PI * 2,
+        x: Math.random() * W, y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.14, vy: -0.05 - Math.random() * 0.12,
+        r: 1.0 + Math.random() * 1.8, phase: Math.random() * Math.PI * 2,
         a: 0.14 + Math.random() * 0.22
       });
     }
@@ -540,16 +757,56 @@
     for (var i = 0; i < masks.length; i++) {
       var poly = masks[i];
       ctx.moveTo(nx(poly[0][0]), ny(poly[0][1]));
-      for (var k = 1; k < poly.length; k++) {
-        ctx.lineTo(nx(poly[k][0]), ny(poly[k][1]));
-      }
+      for (var k = 1; k < poly.length; k++) ctx.lineTo(nx(poly[k][0]), ny(poly[k][1]));
       ctx.closePath();
     }
     ctx.clip();
   }
 
+  /* Translucent bowed-arc watercolor whale silhouette summoned on click */
+  function summonWhale(vPos) {
+    summonedWhales.push({
+      u: 0.90,
+      v: Math.max(0.24, Math.min(0.42, vPos || 0.32)),
+      scale: 0.13 + Math.random() * 0.06,
+      spd: 0.00048 + Math.random() * 0.00018,
+      phase: Math.random() * Math.PI * 2
+    });
+    playWhaleCall();
+    showCaption("窗外游过了一只安静的蓝鲸");
+  }
+
+  function drawSummonedWhales(now) {
+    if (!summonedWhales.length) return;
+    summonedWhales = summonedWhales.filter(function (wh) {
+      wh.u -= wh.spd;
+      if (wh.u < 0.04) return false;
+      var x = nx(wh.u);
+      var y = ny(wh.v) + Math.sin(now * 0.0014 + wh.phase) * 7;
+      var s = wh.scale * coverRect.w;
+      var edgeFade = Math.min(1, (wh.u - 0.04) / 0.15, (0.90 - wh.u) / 0.12);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.sin(now * 0.0012 + wh.phase) * 0.05 - 0.06);
+      ctx.fillStyle = "rgba(86, 128, 178, " + (0.34 * edgeFade) + ")";
+      ctx.beginPath();
+      /* Bowed arched whale silhouette */
+      ctx.moveTo(-s * 0.65, s * 0.12);
+      ctx.bezierCurveTo(-s * 0.35, -s * 0.26, s * 0.28, -s * 0.24, s * 0.62, s * 0.14);
+      ctx.lineTo(s * 0.78, s * 0.04);
+      ctx.lineTo(s * 0.68, s * 0.19);
+      ctx.lineTo(s * 0.80, s * 0.28);
+      ctx.lineTo(s * 0.56, s * 0.22);
+      ctx.bezierCurveTo(s * 0.18, -s * 0.02, -s * 0.26, 0.02 * s, -s * 0.65, s * 0.12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return true;
+    });
+  }
+
   /* ---------------------------------------------------------------------
-     Procedural Web Audio: rain + gentle nocturnal train rail rhythm + breath
+     Procedural Web Audio: rain, train rail, lamp click, whale call, station chime
      --------------------------------------------------------------------- */
   var soundOn = false;
   var AC = null;
@@ -557,7 +814,6 @@
   var noiseBuf = null;
   var ambientNodes = null;
   var trainRailTimer = 0;
-  var breathAudio = null;
 
   function ensureAC() {
     if (!AC) {
@@ -585,11 +841,68 @@
     return noiseBuf;
   }
 
+  function playLampClick() {
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    /* Crisp vintage mechanical lamp switch click */
+    var o = c.createOscillator();
+    o.type = "triangle";
+    o.frequency.setValueAtTime(lampOn ? 1400 : 980, t);
+    o.frequency.exponentialRampToValueAtTime(220, t + 0.028);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.06, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 0.045);
+  }
+
+  function playWhaleCall() {
+    if (!soundOn) return;
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(196, t);
+    o.frequency.exponentialRampToValueAtTime(293.66, t + 0.9);
+    o.frequency.exponentialRampToValueAtTime(220, t + 2.4);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.026, t + 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 2.7);
+  }
+
+  function playStationChime() {
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    /* Gentle Japanese train arrival two-tone chime (E5 -> C5) */
+    [[659.25, 0], [523.25, 0.42]].forEach(function (pair) {
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.value = pair[0];
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t + pair[1]);
+      g.gain.linearRampToValueAtTime(0.045, t + pair[1] + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + pair[1] + 2.2);
+      o.connect(g);
+      g.connect(master);
+      o.start(t + pair[1]);
+      o.stop(t + pair[1] + 2.3);
+    });
+  }
+
   function playRailThump() {
     if (!soundOn || !SCENES[currentKey].hasTrainPulse || !AC) return;
     var c = AC;
     var t = c.currentTime;
-    /* Classic gentle double rail click: ka-chunk ... ka-chunk */
     [0, 0.22].forEach(function (offset, idx) {
       var o = c.createOscillator();
       o.type = "sine";
@@ -597,7 +910,7 @@
       o.frequency.exponentialRampToValueAtTime(34, t + offset + 0.14);
       var g = c.createGain();
       g.gain.setValueAtTime(0.0001, t + offset);
-      g.gain.linearRampToValueAtTime(0.032, t + offset + 0.015);
+      g.gain.linearRampToValueAtTime(0.030, t + offset + 0.015);
       g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
       o.connect(g);
       g.connect(master);
@@ -630,7 +943,6 @@
     if (!c) return;
     var t = c.currentTime;
 
-    /* Layer 1: Gentle window rain or sunlit afternoon breeze */
     var rainSrc = c.createBufferSource();
     rainSrc.buffer = getNoise(c);
     rainSrc.loop = true;
@@ -655,7 +967,6 @@
     var sources = [rainSrc];
     var gains = [rainG];
 
-    /* Layer 2: Soft low cabin hum for train scenes */
     if (SCENES[currentKey].hasTrainPulse) {
       var humSrc = c.createBufferSource();
       humSrc.buffer = getNoise(c);
@@ -665,7 +976,7 @@
       humLP.frequency.value = 140;
       var humG = c.createGain();
       humG.gain.setValueAtTime(0.0001, t);
-      humG.gain.exponentialRampToValueAtTime(currentKey === "whale" ? 0.030 : 0.045, t + 1.4);
+      humG.gain.exponentialRampToValueAtTime(currentKey === "whale" ? 0.028 : 0.044, t + 1.4);
       humSrc.connect(humLP);
       humLP.connect(humG);
       humG.connect(master);
@@ -676,7 +987,6 @@
       trainRailTimer = setInterval(playRailThump, currentKey === "whale" ? 3000 : 2600);
       setTimeout(playRailThump, 700);
     }
-
     ambientNodes = { sources: sources, gains: gains };
   }
 
@@ -696,6 +1006,102 @@
     g.connect(master);
     o.start(t);
     o.stop(t + 1.5);
+  }
+
+  /* ---------------------------------------------------------------------
+     "坐一趟车" (Ride Journey Timer + Sky Shift + Vintage Tickets)
+     --------------------------------------------------------------------- */
+  var ride = { active: false, start: 0, durMs: 0, mins: 0, station: null };
+
+  function loadTickets() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(TICKETS_KEY));
+      if (Array.isArray(arr)) return arr;
+    } catch (_) {}
+    return [];
+  }
+  function saveTickets(arr) {
+    try { localStorage.setItem(TICKETS_KEY, JSON.stringify(arr.slice(-60))); } catch (_) {}
+  }
+
+  function syncTicketBtn() {
+    var n = loadTickets().length;
+    $("btnTickets").textContent = n ? ("车票 · " + n) : "车票";
+  }
+
+  function startRide(mins) {
+    var st = STATIONS[Math.floor(Math.random() * STATIONS.length)];
+    ride = {
+      active: true,
+      start: Date.now(),
+      durMs: mins * 60 * 1000,
+      mins: mins,
+      station: st
+    };
+    document.body.classList.add("is-riding");
+    $("rideMenu").hidden = true;
+    $("btnRide").textContent = "下车";
+    $("btnRide").classList.add("is-active");
+    $("btnRide").setAttribute("aria-expanded", "false");
+    if (!soundOn) {
+      soundOn = true;
+      $("btnSound").textContent = "声音 · 开";
+      $("btnSound").classList.add("is-active");
+      $("btnSound").setAttribute("aria-pressed", "true");
+      startAmbient();
+    }
+    softChime(523.25);
+    showCaption("列车发车了，开往「" + st.to + "」（" + mins + " 分钟）");
+    updateClock();
+  }
+
+  function endRide(completed) {
+    var st = ride.station;
+    var mins = ride.mins;
+    ride.active = false;
+    document.body.classList.remove("is-riding");
+    $("btnRide").textContent = "上车";
+    $("btnRide").classList.remove("is-active");
+    updateClock();
+
+    if (completed && st) {
+      playStationChime();
+      var d = new Date();
+      var dateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var list = loadTickets();
+      list.unshift({
+        date: dateStr,
+        from: st.from,
+        to: st.to,
+        mins: mins,
+        scene: SCENES[currentKey].title,
+        note: st.note
+      });
+      saveTickets(list);
+      syncTicketBtn();
+      showCaption("「" + st.to + "」到了，已为你留下一张今日车票");
+    } else {
+      showCaption("已提前下车，随时可以再坐下一班");
+    }
+  }
+
+  function renderTicketsModal() {
+    var body = $("ticketsBody");
+    var list = loadTickets();
+    if (!list.length) {
+      body.innerHTML = '<p class="tickets-empty">还没有车票。点右下角「上车」坐完 5 分钟或 15 分钟慢车，到站后会在这里为你留下一张纪念车票。</p>';
+      return;
+    }
+    var html = '<div class="ticket-list">';
+    list.forEach(function (tk) {
+      html += '<article class="ticket">' +
+        '<div class="ticket-route">' + tk.from + ' → ' + tk.to + '</div>' +
+        '<div class="ticket-meta">' + tk.date + ' · ' + tk.mins + ' 分钟 · ' + tk.scene + '</div>' +
+        '<div class="ticket-note">' + tk.note + '</div>' +
+        '</article>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
   }
 
   /* ---------------------------------------------------------------------
@@ -737,7 +1143,6 @@
       lastBreathLabel = label;
       breathCue.textContent = label;
     }
-
     var cx = W * 0.5, cy = H * 0.5;
     var r = Math.min(W, H) * (0.10 + 0.11 * p);
     var g = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.4);
@@ -747,7 +1152,6 @@
     ctx.beginPath();
     ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.strokeStyle = "rgba(255, 240, 218, " + (0.28 + 0.22 * p) + ")";
     ctx.lineWidth = 1.3;
     ctx.beginPath();
@@ -756,40 +1160,75 @@
   }
 
   /* ---------------------------------------------------------------------
-     Main Cinemagraph Render Loop
+     Main Render Loop
      --------------------------------------------------------------------- */
   function frame(now) {
     ctx.clearRect(0, 0, W, H);
     var sc = SCENES[currentKey];
     var img = loadedImages[currentKey];
 
-    /* 1. Draw crisp, untouched static illustration (90% still) */
+    /* Spring physics for subtle cabin jostle when user taps straps */
+    cabinSpring.vel += -cabinSpring.pos * 0.12;
+    cabinSpring.vel *= 0.86;
+    cabinSpring.pos += cabinSpring.vel;
+
+    /* Smooth lamp on/off transition */
+    var targetLamp = (currentKey === "room" && !lampOn) ? 0 : 1;
+    lampFade += (targetLamp - lampFade) * 0.08;
+
+    /* 1. Draw untouched static artwork */
     if (img && img.complete && img.naturalWidth) {
-      var jiggleY = (!reduceMotion && sc.hasTrainPulse) ? Math.sin(now * 0.0065) * 0.55 : 0;
+      var jiggleY = (!reduceMotion && sc.hasTrainPulse) ? (Math.sin(now * 0.0065) * 0.55 + cabinSpring.pos) : 0;
       ctx.drawImage(img, coverRect.x, coverRect.y + jiggleY, coverRect.w, coverRect.h);
     } else {
       ctx.fillStyle = "#141826";
       ctx.fillRect(0, 0, W, H);
     }
 
+    /* Lamp-off moonlight ambience for room scene */
+    if (currentKey === "room" && lampFade < 0.99) {
+      ctx.save();
+      ctx.fillStyle = "rgba(12, 18, 36, " + ((1 - lampFade) * 0.62) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    /* Ride journey progressive dusk tint */
+    if (ride.active) {
+      var prog = Math.min(1, (Date.now() - ride.start) / Math.max(1, ride.durMs));
+      if (prog >= 1) {
+        endRide(true);
+      } else if (prog > 0.15) {
+        ctx.save();
+        var duskA = Math.sin(prog * Math.PI) * 0.14;
+        var nightA = Math.max(0, (prog - 0.55) / 0.45) * 0.22;
+        if (duskA > 0.002) {
+          ctx.fillStyle = "rgba(232, 146, 98, " + duskA + ")";
+          ctx.globalCompositeOperation = "multiply";
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (nightA > 0.002) {
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = "rgba(18, 26, 52, " + nightA + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.restore();
+      }
+    }
+
     if (!reduceMotion) {
-      /* 2. Localized Glass Mask Effects (rain, sliding drops, passing bokeh) */
+      /* 2. Localized Glass Mask Effects */
       ctx.save();
       clipMasks(sc.glassMasks);
 
-      /* Passing blurred nocturnal city bokeh (train scene) */
       if (sc.hasBokeh) {
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         for (var b = 0; b < bokehs.length; b++) {
           var bk = bokehs[b];
           bk.u -= bk.spd;
-          if (bk.u < -0.06) {
-            bk.u = 1.04;
-            bk.v = 0.24 + Math.random() * 0.46;
-          }
-          var bx = nx(bk.u), by = ny(bk.v);
-          var br = bk.r * coverRect.w;
+          if (bk.u < -0.06) { bk.u = 1.04; bk.v = 0.24 + Math.random() * 0.46; }
+          var bx = nx(bk.u), by = ny(bk.v), br = bk.r * coverRect.w;
           var pulse = 0.72 + 0.28 * Math.sin(now * 0.002 + bk.phase);
           var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
           bg.addColorStop(0, "rgba(" + bk.col.join(",") + "," + (bk.a * pulse) + ")");
@@ -803,16 +1242,12 @@
         ctx.restore();
       }
 
-      /* Drifting sunlit cloud wisps inside daylight train windows */
       if (sc.hasClouds) {
         ctx.save();
         for (var c = 0; c < cloudWisps.length; c++) {
           var cw = cloudWisps[c];
           cw.u -= cw.spd;
-          if (cw.u < 0.10) {
-            cw.u = 0.88;
-            cw.v = 0.21 + Math.random() * 0.28;
-          }
+          if (cw.u < 0.10) { cw.u = 0.88; cw.v = 0.21 + Math.random() * 0.28; }
           var cx = nx(cw.u), cy = ny(cw.v);
           var rx = cw.rx * coverRect.w, ry = cw.ry * coverRect.h;
           ctx.save();
@@ -827,10 +1262,10 @@
           ctx.fill();
           ctx.restore();
         }
+        drawSummonedWhales(now);
         ctx.restore();
       }
 
-      /* Slanted rain streaks & viscous glass droplets (rainy scenes) */
       if (sc.hasRain) {
         ctx.lineCap = "round";
         var wind = sc.hasBokeh ? -0.34 : -0.18;
@@ -838,20 +1273,29 @@
           var r = rainStreaks[i];
           r.v += r.spd;
           r.u += r.spd * wind;
-          if (r.v > 1.05 || r.u < -0.05) {
-            r.v = -0.05;
-            r.u = Math.random() * 1.15;
-          }
-          var x1 = nx(r.u), y1 = ny(r.v);
-          var x2 = nx(r.u + r.len * wind), y2 = ny(r.v + r.len);
+          if (r.v > 1.05 || r.u < -0.05) { r.v = -0.05; r.u = Math.random() * 1.15; }
           ctx.strokeStyle = "rgba(218, 232, 250, " + r.a + ")";
           ctx.lineWidth = 1.05;
           ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
+          ctx.moveTo(nx(r.u), ny(r.v));
+          ctx.lineTo(nx(r.u + r.len * wind), ny(r.v + r.len));
           ctx.stroke();
         }
 
+        /* Draw interactive condensation fog inside glass masks */
+        if (sc.hasFog) {
+          if (now - lastFogTick > 220) {
+            lastFogTick = now;
+            fctx.save();
+            fctx.globalCompositeOperation = "source-over";
+            fctx.fillStyle = "rgba(218, 228, 242, 0.0025)";
+            fctx.fillRect(0, 0, W, H);
+            fctx.restore();
+          }
+          ctx.drawImage(fogCanvas, 0, 0);
+        }
+
+        /* Sliding glass drops carve thin clear trails through the fog */
         for (var j = 0; j < glassDrops.length; j++) {
           var gd = glassDrops[j];
           if (gd.pause > 0) {
@@ -861,6 +1305,7 @@
             gd.vy = Math.min(0.0022, gd.vy + 0.00009);
             gd.v += gd.vy;
             gd.u += (Math.random() - 0.5) * 0.00035;
+            if (sc.hasFog && gd.vy > 0.0006) wipeFog(nx(gd.u), ny(gd.v), gd.r * 2.2, 0.35);
             if (Math.random() < 0.022) gd.pause = 40 + Math.random() * 120;
           }
           if (gd.v > 0.92) {
@@ -870,28 +1315,27 @@
             gd.pause = 60 + Math.random() * 140;
           }
           var gx = nx(gd.u), gy = ny(gd.v);
-          ctx.fillStyle = "rgba(232, 242, 255, 0.42)";
+          ctx.fillStyle = "rgba(232, 242, 255, 0.46)";
           ctx.beginPath();
           ctx.arc(gx, gy, gd.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.fillStyle = "rgba(255, 255, 255, 0.76)";
           ctx.beginPath();
           ctx.arc(gx - gd.r * 0.3, gy - gd.r * 0.3, gd.r * 0.35, 0, Math.PI * 2);
           ctx.fill();
         }
       }
-
       ctx.restore();
 
-      /* 2.5 Gentle swaying afternoon sunbeams (whale sunlit train) */
+      /* 2.5 Sunlit swaying afternoon beams */
       if (sc.hasSunbeams) {
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         var drift = Math.sin(now * 0.00055) * W * 0.04;
         var beams = [
-          { x: 0.24, w: 0.13, a: 0.085 },
-          { x: 0.56, w: 0.16, a: 0.075 },
-          { x: 0.78, w: 0.12, a: 0.065 }
+          { x: 0.24, w: 0.13, a: 0.08 },
+          { x: 0.56, w: 0.16, a: 0.07 },
+          { x: 0.78, w: 0.12, a: 0.06 }
         ];
         for (var sb = 0; sb < beams.length; sb++) {
           var bm = beams[sb];
@@ -914,34 +1358,28 @@
         ctx.restore();
       }
 
-      /* 3. Interactive Rising Mug Steam (room scene) */
+      /* 3. Interactive Rising Mug Steam */
       if (sc.hasSteam) {
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         for (var s = 0; s < steamPuffs.length; s++) {
           var sp = steamPuffs[s];
           sp.life += 0.0042;
-          if (sp.life >= 1) {
-            steamPuffs[s] = makeSteamPuff(0);
-            continue;
-          }
+          if (sp.life >= 1) { steamPuffs[s] = makeSteamPuff(0); continue; }
           var sx = nx(sp.u), sy = ny(sp.v);
-          /* Gentle pointer breeze disperses the steam interactively */
           if (pointer.active) {
-            var dx = sx - pointer.x;
-            var dy = sy - pointer.y;
+            var dx = sx - pointer.x, dy = sy - pointer.y;
             var dist = Math.hypot(dx, dy);
-            if (dist < 110 && dist > 1) {
-              var force = (1 - dist / 110) * 0.00028;
-              sp.vu += (pointer.vx * 0.00004) + (dx / dist) * force;
+            if (dist < 115 && dist > 1) {
+              var force = (1 - dist / 115) * 0.00032;
+              sp.vu += (pointer.vx * 0.000045) + (dx / dist) * force;
             }
           }
           sp.u += sp.vu + Math.sin(now * 0.0014 + sp.phase) * 0.00018;
           sp.v += sp.vv;
           sp.vu *= 0.96;
           sp.size += 0.00014;
-
-          var alpha = Math.sin(sp.life * Math.PI) * 0.14;
+          var alpha = Math.sin(sp.life * Math.PI) * (0.11 + 0.05 * lampFade);
           var sr = sp.size * coverRect.w;
           var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
           sg.addColorStop(0, "rgba(255, 244, 230, " + alpha + ")");
@@ -955,15 +1393,17 @@
         ctx.restore();
       }
 
-      /* 4. Subtle Breathing Warm Interior Lights + Passing Streetlight Sweep */
+      /* 4. Breathing Warm Lights + Passing Station Sweeps */
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       for (var l = 0; l < sc.warmLights.length; l++) {
         var wl = sc.warmLights[l];
+        var lMult = currentKey === "room" ? lampFade : 1;
+        if (lMult < 0.02) continue;
         var breathe = 0.78 + 0.22 * Math.sin(now * 0.0012 + l * 1.7);
         var lx = nx(wl.x), ly = ny(wl.y), lr = wl.r * coverRect.w;
         var lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
-        lg.addColorStop(0, "rgba(" + wl.col.join(",") + "," + (wl.a * breathe) + ")");
+        lg.addColorStop(0, "rgba(" + wl.col.join(",") + "," + (wl.a * breathe * lMult) + ")");
         lg.addColorStop(1, "rgba(" + wl.col.join(",") + ",0)");
         ctx.fillStyle = lg;
         ctx.beginPath();
@@ -971,24 +1411,22 @@
         ctx.fill();
       }
 
-      /* Occasional gentle passing streetlight sweep inside night train */
-      if (sc.hasBokeh) {
-        var sweepCycle = (now * 0.00016) % 1;
-        if (sweepCycle < 0.28) {
-          var p = sweepCycle / 0.28;
-          var swX = W * (1.2 - p * 1.4);
-          var swA = Math.sin(p * Math.PI) * 0.065;
-          var swG = ctx.createLinearGradient(swX - 180, 0, swX + 180, H * 0.4);
-          swG.addColorStop(0, "rgba(255, 214, 154, 0)");
-          swG.addColorStop(0.5, "rgba(255, 214, 154, " + swA + ")");
-          swG.addColorStop(1, "rgba(255, 214, 154, 0)");
-          ctx.fillStyle = swG;
-          ctx.fillRect(0, 0, W, H);
-        }
-      }
+      lightSweeps = lightSweeps.filter(function (sw) {
+        var p = (now - sw.start) / 2200;
+        if (p >= 1) return false;
+        var swX = W * (1.2 - p * 1.4);
+        var swA = Math.sin(p * Math.PI) * 0.09;
+        var swG = ctx.createLinearGradient(swX - 200, 0, swX + 200, H * 0.4);
+        swG.addColorStop(0, "rgba(255, 214, 154, 0)");
+        swG.addColorStop(0.5, "rgba(255, 214, 154, " + swA + ")");
+        swG.addColorStop(1, "rgba(255, 214, 154, 0)");
+        ctx.fillStyle = swG;
+        ctx.fillRect(0, 0, W, H);
+        return true;
+      });
       ctx.restore();
 
-      /* 5. Floating Warm Dust Motes */
+      /* 5. Floating Dust Motes */
       for (var m = 0; m < motes.length; m++) {
         var mt = motes[m];
         mt.x += mt.vx + Math.sin(now * 0.0005 + mt.phase) * 0.12;
@@ -1011,14 +1449,83 @@
   }
 
   /* ---------------------------------------------------------------------
-     UI Interactions, Whispers, Custom Image Drop, Idle Hide
+     Canvas Direct Touch Interactions (Fog Wiping, Lamp, Whale, Straps)
+     --------------------------------------------------------------------- */
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.button > 0) return;
+    $("rideMenu").hidden = true;
+    var u = toU(e.clientX), v = toV(e.clientY);
+    var sc = SCENES[currentKey];
+
+    /* Room lamp click toggle */
+    if (currentKey === "room" && sc.lampBox) {
+      var lb = sc.lampBox;
+      if (u >= lb.u1 && u <= lb.u2 && v >= lb.v1 && v <= lb.v2) {
+        lampOn = !lampOn;
+        playLampClick();
+        showCaption(lampOn ? "台灯亮起来了" : "关了灯，只剩窗外的雨夜月光");
+        return;
+      }
+    }
+
+    /* Sunlit whale train: click window to summon whale, or top straps to jostle */
+    if (currentKey === "whale") {
+      if (v < 0.19) {
+        cabinSpring.vel += 2.2;
+        softChime(659.25);
+        showCaption("轻轻拨了一下车厢拉环");
+        return;
+      }
+      if (pointInMasks(u, v, sc.glassMasks)) {
+        summonWhale(v);
+        return;
+      }
+    }
+
+    /* Rainy scenes: wipe condensation on glass */
+    if (sc.hasFog && pointInMasks(u, v, sc.glassMasks)) {
+      isWiping = true;
+      lastWipe = { x: e.clientX, y: e.clientY };
+      wipeFog(e.clientX, e.clientY, 26, 0.78);
+      if (currentKey === "train") {
+        lightSweeps.push({ start: performance.now() });
+      }
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  canvas.addEventListener("pointermove", function (e) {
+    var u = toU(e.clientX), v = toV(e.clientY);
+    var sc = SCENES[currentKey];
+
+    /* Cursor affordance over interactive hotspots */
+    var overLamp = currentKey === "room" && sc.lampBox && u >= sc.lampBox.u1 && u <= sc.lampBox.u2 && v >= sc.lampBox.v1 && v <= sc.lampBox.v2;
+    var overGlass = pointInMasks(u, v, sc.glassMasks);
+    var overStraps = currentKey === "whale" && v < 0.19;
+    canvas.style.cursor = (overLamp || overStraps || (currentKey === "whale" && overGlass)) ? "pointer" : (sc.hasFog && overGlass ? "crosshair" : "default");
+
+    if (isWiping && lastWipe) {
+      wipeFogLine(lastWipe.x, lastWipe.y, e.clientX, e.clientY, 24);
+      lastWipe = { x: e.clientX, y: e.clientY };
+    }
+  });
+
+  function endWipe() {
+    isWiping = false;
+    lastWipe = null;
+  }
+  canvas.addEventListener("pointerup", endWipe);
+  canvas.addEventListener("pointercancel", endWipe);
+
+  /* ---------------------------------------------------------------------
+     UI Controls, Whispers, Custom Drop, Clock
      --------------------------------------------------------------------- */
   var captionTimer = 0;
   function showCaption(text) {
     captionEl.textContent = text;
     captionEl.classList.add("is-on");
     clearTimeout(captionTimer);
-    captionTimer = setTimeout(function () { captionEl.classList.remove("is-on"); }, 2800);
+    captionTimer = setTimeout(function () { captionEl.classList.remove("is-on"); }, 3400);
   }
 
   var whisperIdx = 0;
@@ -1032,30 +1539,23 @@
       whisperEl.classList.remove("is-fading");
     }, 220);
   }
-
-  whisperEl.addEventListener("click", function () {
-    setWhisper(true);
-    softChime(523.25);
-  });
+  whisperEl.addEventListener("click", function () { setWhisper(true); softChime(523.25); });
 
   function switchScene(key) {
     currentKey = key;
     $("sceneTitle").textContent = SCENES[key].title;
-    $("btnWhale").classList.toggle("is-active", key === "whale");
-    $("btnTrain").classList.toggle("is-active", key === "train");
-    $("btnRoom").classList.toggle("is-active", key === "room");
-    $("btnCustom").classList.toggle("is-active", key === "custom");
-    $("btnWhale").setAttribute("aria-selected", key === "whale" ? "true" : "false");
-    $("btnTrain").setAttribute("aria-selected", key === "train" ? "true" : "false");
-    $("btnRoom").setAttribute("aria-selected", key === "room" ? "true" : "false");
-
-    if (SCENES[key].src) {
-      loadImage(key, SCENES[key].src, function () { computeCoverRect(); });
-    }
+    ["Whale", "Train", "Room", "Custom"].forEach(function (name) {
+      var k = name.toLowerCase();
+      var el = $("btn" + name);
+      el.classList.toggle("is-active", k === key);
+      if (el.getAttribute("role") === "tab") el.setAttribute("aria-selected", k === key ? "true" : "false");
+    });
+    if (SCENES[key].hasFog) resetFog(0.24);
+    if (SCENES[key].src) loadImage(key, SCENES[key].src, function () { computeCoverRect(); });
     setWhisper(false);
     if (soundOn) startAmbient();
     softChime(key === "whale" ? 523.25 : (key === "train" ? 392 : 440));
-    showCaption("已切到「" + SCENES[key].title + "」");
+    showCaption(SCENES[key].introTip);
   }
 
   $("btnWhale").addEventListener("click", function () { switchScene("whale"); });
@@ -1068,31 +1568,44 @@
     if (e.target.files && e.target.files[0]) handleCustomFile(e.target.files[0]);
     fileInput.value = "";
   });
-
   function handleCustomFile(file) {
     if (!file || !file.type.startsWith("image/")) return;
     var url = URL.createObjectURL(file);
     SCENES.custom.src = url;
-    loadImage("custom", url, function () {
-      switchScene("custom");
-    });
+    loadImage("custom", url, function () { switchScene("custom"); });
   }
 
-  /* Drag and drop any image onto the window */
   var dropOverlay = $("dropOverlay");
-  window.addEventListener("dragover", function (e) {
-    e.preventDefault();
-    dropOverlay.classList.add("is-on");
-  });
-  window.addEventListener("dragleave", function (e) {
-    if (e.relatedTarget === null) dropOverlay.classList.remove("is-on");
-  });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); dropOverlay.classList.add("is-on"); });
+  window.addEventListener("dragleave", function (e) { if (e.relatedTarget === null) dropOverlay.classList.remove("is-on"); });
   window.addEventListener("drop", function (e) {
     e.preventDefault();
     dropOverlay.classList.remove("is-on");
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleCustomFile(e.dataTransfer.files[0]);
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) handleCustomFile(e.dataTransfer.files[0]);
+  });
+
+  $("btnRide").addEventListener("click", function () {
+    if (ride.active) {
+      endRide(false);
+      return;
     }
+    var menu = $("rideMenu");
+    menu.hidden = !menu.hidden;
+    $("btnRide").setAttribute("aria-expanded", menu.hidden ? "false" : "true");
+  });
+  document.querySelectorAll(".ride-opt").forEach(function (opt) {
+    opt.addEventListener("click", function () {
+      startRide(parseInt(opt.getAttribute("data-min"), 10) || 15);
+    });
+  });
+
+  $("btnTickets").addEventListener("click", function () {
+    renderTicketsModal();
+    $("ticketsModal").hidden = false;
+  });
+  $("ticketsClose").addEventListener("click", function () { $("ticketsModal").hidden = true; });
+  $("ticketsModal").addEventListener("click", function (e) {
+    if (e.target === $("ticketsModal")) $("ticketsModal").hidden = true;
   });
 
   $("btnSound").addEventListener("click", function () {
@@ -1103,22 +1616,20 @@
     if (soundOn) {
       startAmbient();
       softChime(440);
-      showCaption(currentKey === "train" ? "已打开电车与窗外雨声" : "已打开窗外雨声");
+      showCaption(SCENES[currentKey].hasRain ? "已打开窗外雨声与环境音" : "已打开午后微风与慢车声");
     } else {
       stopAmbient();
     }
   });
-
   $("btnBreath").addEventListener("click", function () { toggleBreath(); });
 
-  /* Idle UI auto-fade for pure cinema immersion */
   var idleTimer = 0;
   function pokeUI() {
     document.body.classList.remove("is-idle");
     clearTimeout(idleTimer);
     idleTimer = setTimeout(function () {
-      document.body.classList.add("is-idle");
-    }, 4500);
+      if ($("rideMenu").hidden && $("ticketsModal").hidden) document.body.classList.add("is-idle");
+    }, 5200);
   }
   window.addEventListener("pointermove", function (e) {
     pointer.vx = e.clientX - pointer.x;
@@ -1131,26 +1642,39 @@
   window.addEventListener("pointerdown", pokeUI);
   window.addEventListener("keydown", function (e) {
     pokeUI();
-    if (e.key === "Escape" && breathing) toggleBreath(false);
+    if (e.key === "Escape") {
+      if (!$("ticketsModal").hidden) $("ticketsModal").hidden = true;
+      else if (!$("rideMenu").hidden) $("rideMenu").hidden = true;
+      else if (breathing) toggleBreath(false);
+    }
     if (e.key === "1") switchScene("whale");
     if (e.key === "2") switchScene("train");
     if (e.key === "3") switchScene("room");
   });
 
   function updateClock() {
-    var d = new Date();
-    $("clockText").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    if (ride.active) {
+      var rem = Math.max(0, Math.ceil((ride.durMs - (Date.now() - ride.start)) / 1000));
+      var mm = String(Math.floor(rem / 60)).padStart(2, "0");
+      var ss = String(rem % 60).padStart(2, "0");
+      $("clockText").textContent = "开往「" + ride.station.to + "」 " + mm + ":" + ss;
+    } else {
+      var d = new Date();
+      $("clockText").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
   }
 
   /* Boot */
+  syncTicketBtn();
   updateClock();
-  setInterval(updateClock, 15000);
+  setInterval(updateClock, 1000);
   resize();
   window.addEventListener("resize", resize);
   loadImage("whale", SCENES.whale.src);
   loadImage("train", SCENES.train.src);
   loadImage("room", SCENES.room.src);
   setWhisper(false);
+  showCaption(SCENES.whale.introTip);
   pokeUI();
   requestAnimationFrame(frame);
 })();
