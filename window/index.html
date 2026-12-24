@@ -577,7 +577,7 @@
   function resetFog(alpha) {
     fctx.globalCompositeOperation = "source-over";
     fctx.clearRect(0, 0, W, H);
-    fctx.fillStyle = "rgba(218, 228, 242, " + (alpha || 0.24) + ")";
+    fctx.fillStyle = "rgba(218, 228, 244, " + (alpha || 0.42) + ")";
     fctx.fillRect(0, 0, W, H);
   }
 
@@ -661,7 +661,7 @@
 
     fogCanvas.width = W;
     fogCanvas.height = H;
-    resetFog(0.24);
+    resetFog(0.42);
 
     computeCoverRect();
     initParticles();
@@ -1216,8 +1216,8 @@
       }
     }
 
-    if (!reduceMotion) {
-      /* 2. Localized Glass Mask Effects */
+    /* 2. Localized Glass Mask Effects (always active, never frozen by OS reduced-motion) */
+    {
       ctx.save();
       clipMasks(sc.glassMasks);
 
@@ -1486,7 +1486,7 @@
     if (sc.hasFog && pointInMasks(u, v, sc.glassMasks)) {
       isWiping = true;
       lastWipe = { x: e.clientX, y: e.clientY };
-      wipeFog(e.clientX, e.clientY, 26, 0.78);
+      wipeFog(e.clientX, e.clientY, 32, 0.92);
       if (currentKey === "train") {
         lightSweeps.push({ start: performance.now() });
       }
@@ -1505,7 +1505,7 @@
     canvas.style.cursor = (overLamp || overStraps || (currentKey === "whale" && overGlass)) ? "pointer" : (sc.hasFog && overGlass ? "crosshair" : "default");
 
     if (isWiping && lastWipe) {
-      wipeFogLine(lastWipe.x, lastWipe.y, e.clientX, e.clientY, 24);
+      wipeFogLine(lastWipe.x, lastWipe.y, e.clientX, e.clientY, 30);
       lastWipe = { x: e.clientX, y: e.clientY };
     }
   });
@@ -1550,7 +1550,7 @@
       el.classList.toggle("is-active", k === key);
       if (el.getAttribute("role") === "tab") el.setAttribute("aria-selected", k === key ? "true" : "false");
     });
-    if (SCENES[key].hasFog) resetFog(0.24);
+    if (SCENES[key].hasFog) resetFog(0.42);
     if (SCENES[key].src) loadImage(key, SCENES[key].src, function () { computeCoverRect(); });
     setWhisper(false);
     if (soundOn) startAmbient();
@@ -1677,6 +1677,9 @@
   showCaption(SCENES.whale.introTip);
   pokeUI();
   requestAnimationFrame(frame);
+  setTimeout(function () {
+    if (currentKey === "whale" && !summonedWhales.length) summonWhale(0.30);
+  }, 1800);
 })();
 </script>
 </body>
