@@ -819,7 +819,7 @@
     return geo;
   }
 
-  function alphaFor(h) { return 0.033 + 0.022 * h; }
+  function alphaFor(h) { return 0.022 + 0.015 * h; }
 
   function tracePath(ctx, pts, x, y, s) {
     ctx.beginPath();
@@ -830,17 +830,14 @@
 
   function drawLayers(ctx, geo, x, y, R, col, alpha, from, to, isWater) {
     if (isWater) {
-      /* Clear-water wash: gently lifts and softens heavy pigment back toward paper */
+      /* Organic clear-water wash: uses watercolor polygons instead of a hard circle */
       ctx.save();
       ctx.globalCompositeOperation = "destination-out";
-      var g = ctx.createRadialGradient(x, y, 0, x, y, R * 1.12);
-      g.addColorStop(0, "rgba(0,0,0," + (0.045 * (to - from)) + ")");
-      g.addColorStop(0.65, "rgba(0,0,0," + (0.022 * (to - from)) + ")");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(x, y, R * 1.12, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.014)";
+      for (var w = from; w < to; w++) {
+        tracePath(ctx, geo.layers[w], x, y, R * (0.76 + 0.40 * w / (LAYERS - 1)));
+        ctx.fill();
+      }
       ctx.restore();
       return;
     }
@@ -1397,8 +1394,8 @@
     if (!hold) return;
     var seed = (Math.random() * 2147483647) | 0;
     var sizeFactor = clamp(1 - speed * 0.012, 0.52, 1.05);
-    var R = M * (0.048 + 0.036 * sizeFactor) * (0.9 + Math.random() * 0.22);
-    var h = clamp(0.18 + 0.25 * sizeFactor, 0.15, 0.5);
+    var R = M * (0.048 + 0.034 * sizeFactor) * (0.9 + Math.random() * 0.22);
+    var h = clamp(0.05 + 0.10 * sizeFactor, 0.05, 0.16);
     var jx = x + (Math.random() - 0.5) * 9;
     var jy = y + (Math.random() - 0.5) * 9;
     commitDab(jx, jy, R, h, hold.col, seed, selected, 880, hold.water);
@@ -1929,7 +1926,7 @@
     }
     if (hold.isFlowing) {
       var stepDist = Math.hypot(e.clientX - hold.lastDropX, e.clientY - hold.lastDropY);
-      if (stepDist >= 24) {
+      if (stepDist >= 32) {
         flowDrop(e.clientX, e.clientY, cursor.speed);
         hold.lastDropX = e.clientX;
         hold.lastDropY = e.clientY;
