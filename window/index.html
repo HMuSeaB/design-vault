@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一扇窗 · Cinemagraph</title>
+<meta name="description" content="90% 静止，10% 活着。深夜电车与雨夜窗边，留给自己安静喘口气的角落。">
+<style>
+  :root {
+    --ink: rgba(242, 236, 226, 0.88);
+    --ink-soft: rgba(242, 236, 226, 0.54);
+    --glass: rgba(16, 18, 28, 0.42);
+    --glass-border: rgba(242, 236, 226, 0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #10131e;
+    color: var(--ink);
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Subtle cinematic vignette */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(82% 82% at 50% 48%, transparent 52%, rgba(8, 10, 18, 0.46) 100%);
+  }
+
+  .ui {
+    transition: opacity 900ms ease;
+  }
+  body.is-idle .ui {
+    opacity: 0.12;
+  }
+  body.is-idle .ui:hover {
+    opacity: 0.96;
+  }
+
+  .top-bar {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    right: 22px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    pointer-events: none;
+  }
+
+  .badge, .whisper {
+    pointer-events: auto;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+  }
+
+  .badge {
+    opacity: 0.85;
+  }
+  .badge .dot { margin: 0 6px; opacity: 0.6; }
+
+  .whisper {
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    max-width: min(56vw, 440px);
+    text-align: right;
+    opacity: 0.82;
+    transition: opacity 420ms ease, background-color 220ms ease;
+  }
+  .whisper:hover {
+    opacity: 1;
+    background: rgba(24, 27, 42, 0.62);
+  }
+  .whisper.is-fading { opacity: 0; }
+
+  .breath-cue {
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    margin: 0;
+    text-align: center;
+    font-size: 16px;
+    letter-spacing: 0.3em;
+    color: rgba(248, 242, 232, 0.86);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms ease;
+  }
+  .breath-cue.is-on { opacity: 1; }
+
+  .caption {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 84px;
+    z-index: 5;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+    color: rgba(246, 240, 230, 0.86);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 450ms ease;
+  }
+  .caption.is-on { opacity: 1; }
+
+  .dock {
+    position: fixed;
+    left: 22px;
+    right: 22px;
+    bottom: 20px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+  }
+
+  .pill-group {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .btn {
+    min-height: 34px;
+    padding: 6px 13px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    opacity: 0.72;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: opacity 200ms ease, background-color 200ms ease;
+  }
+  .btn:hover { opacity: 1; }
+  .btn.is-active {
+    opacity: 1;
+    background: rgba(242, 236, 226, 0.14);
+  }
+  .btn:focus-visible, .whisper:focus-visible {
+    outline: 1.5px solid var(--ink-soft);
+    outline-offset: 2px;
+  }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 18px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px dashed rgba(242, 236, 226, 0.45);
+    border-radius: 18px;
+    background: rgba(14, 16, 26, 0.72);
+    backdrop-filter: blur(8px);
+    font-size: 16px;
+    letter-spacing: 0.16em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+  }
+  .drop-overlay.is-on { opacity: 1; }
+
+  #fileInput { display: none; }
+
+  @media (max-width: 720px) {
+    .top-bar {
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .whisper { text-align: left; max-width: 92vw; font-size: 12px; }
+    .dock {
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn { font-size: 12px; padding: 6px 10px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="stage" aria-label="一扇窗，局部微动电影感场景"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="top-bar ui">
+    <div class="badge"><span id="sceneTitle">晴空鲸梦</span><span class="dot">·</span><span id="clockText"></span></div>
+    <button type="button" class="whisper" id="whisper" title="轻点换一句"></button>
+  </header>
+
+  <p class="breath-cue" id="breathCue" aria-live="polite"></p>
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <nav class="dock ui" aria-label="场景与控制">
+    <div class="pill-group" role="tablist" aria-label="场景切换">
+      <button type="button" class="btn is-active" id="btnWhale" role="tab" aria-selected="true">晴空鲸梦</button>
+      <button type="button" class="btn" id="btnTrain" role="tab" aria-selected="false">深夜电车</button>
+      <button type="button" class="btn" id="btnRoom" role="tab" aria-selected="false">雨夜窗边</button>
+      <button type="button" class="btn" id="btnCustom" title="选一张自己的静态图叠加雨夜微动">换自己的图</button>
+    </div>
+    <div class="pill-group">
+      <button type="button" class="btn" id="btnSound" aria-pressed="false">声音 · 关</button>
+      <button type="button" class="btn" id="btnBreath" aria-pressed="false">呼吸</button>
+      <a class="btn" href="../paper/" title="去「一张纸」涂点颜色">一张纸</a>
+    </div>
+  </nav>
+
+  <div class="drop-overlay" id="dropOverlay">松开，把这张画面放进窗里</div>
+  <input type="file" id="fileInput" accept="image/*">
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("stage");
+  var ctx = canvas.getContext("2d");
+  var whisperEl = $("whisper");
+  var captionEl = $("caption");
+  var breathCue = $("breathCue");
+
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* ---------------------------------------------------------------------
+     Scene definitions with normalized [0..1] cinemagraph masks
+     --------------------------------------------------------------------- */
+  var SCENES = {
+    whale: {
+      id: "whale",
+      title: "晴空鲸梦",
+      src: "./assets/whale.jpg",
+      whispers: [
+        "午后的阳光正好，像坐在开往海边的慢车里。",
+        "抬头看看天，偶尔允许自己做一个不切实际的梦。",
+        "不用急着去哪里，靠着车窗打个盹也很好。",
+        "风很轻，云很慢，这一刻什么都不用想。"
+      ],
+      glassMasks: [
+        [[0.212, 0.198], [0.494, 0.198], [0.494, 0.550], [0.212, 0.550]],
+        [[0.506, 0.198], [0.788, 0.198], [0.788, 0.550], [0.506, 0.550]],
+        [[0.000, 0.210], [0.032, 0.210], [0.032, 0.545], [0.000, 0.545]],
+        [[0.968, 0.210], [1.000, 0.210], [1.000, 0.545], [0.968, 0.545]]
+      ],
+      warmLights: [
+        { x: 0.34, y: 0.48, r: 0.40, col: [255, 232, 182], a: 0.12 },
+        { x: 0.68, y: 0.62, r: 0.38, col: [255, 224, 168], a: 0.10 }
+      ],
+      hasRain: false,
+      hasClouds: true,
+      hasSunbeams: true,
+      hasBokeh: false,
+      hasSteam: false,
+      hasTrainPulse: true
+    },
+    train: {
+      id: "train",
+      title: "深夜电车",
+      src: "./assets/train.jpg",
+      whispers: [
+        "坐上一班不赶时间的夜车，看着灯火慢慢往后退。",
+        "车厢很安静，这一站不用急着下车。",
+        "窗外的雨和城市都在流动，你只要坐着歇一会儿就好。",
+        "今天辛苦了，剩下的路交给这趟安静的电车吧。"
+      ],
+      /* Exact glass pane polygons mapped to train.jpg (16:9) */
+      glassMasks: [
+        [[0.058, 0.000], [0.364, 0.074], [0.364, 0.284], [0.058, 0.224]],
+        [[0.058, 0.296], [0.364, 0.336], [0.364, 0.504], [0.058, 0.542]],
+        [[0.058, 0.576], [0.364, 0.536], [0.364, 0.722], [0.062, 0.802]],
+        [[0.405, 0.092], [0.594, 0.145], [0.594, 0.314], [0.405, 0.294]],
+        [[0.405, 0.344], [0.594, 0.354], [0.594, 0.494], [0.405, 0.504]],
+        [[0.405, 0.534], [0.594, 0.514], [0.594, 0.654], [0.405, 0.714]],
+        [[0.736, 0.226], [0.774, 0.244], [0.774, 0.514], [0.736, 0.522]],
+        [[0.790, 0.256], [0.818, 0.268], [0.818, 0.514], [0.790, 0.514]]
+      ],
+      warmLights: [
+        { x: 0.67, y: 0.38, r: 0.30, col: [255, 214, 156], a: 0.08 },
+        { x: 0.91, y: 0.06, r: 0.26, col: [255, 228, 178], a: 0.12 }
+      ],
+      hasRain: true,
+      hasClouds: false,
+      hasSunbeams: false,
+      hasBokeh: true,
+      hasSteam: false,
+      hasTrainPulse: true
+    },
+    room: {
+      id: "room",
+      title: "雨夜窗边",
+      src: "./assets/room.jpg",
+      whispers: [
+        "窗外在下雨，台灯还亮着，茶还是温的。",
+        "关上门之后，今晚只需要照顾好自己。",
+        "不用急着把笔记本写满，发一会儿呆也很好。",
+        "世界很吵，但这盏灯下的小角落是安静的。"
+      ],
+      /* Left & right wooden window glass panes in room.jpg (16:9) */
+      glassMasks: [
+        [[0.096, 0.000], [0.314, 0.000], [0.314, 0.614], [0.112, 0.652]],
+        [[0.348, 0.000], [0.588, 0.000], [0.588, 0.562], [0.348, 0.610]]
+      ],
+      warmLights: [
+        { x: 0.81, y: 0.36, r: 0.36, col: [255, 206, 134], a: 0.16 },
+        { x: 0.76, y: 0.76, r: 0.28, col: [255, 196, 120], a: 0.09 }
+      ],
+      steamOrigin: { x: 0.592, y: 0.712, w: 0.052 },
+      hasRain: true,
+      hasClouds: false,
+      hasSunbeams: false,
+      hasBokeh: false,
+      hasSteam: true,
+      hasTrainPulse: false
+    },
+    custom: {
+      id: "custom",
+      title: "你的窗",
+      src: "",
+      whispers: [
+        "你挑的这幅画面，现在有了微风和细雨。",
+        "90% 静止，10% 活着，安静陪你一会儿。",
+        "把喜欢的风景留在这里，累了就点开看看。"
+      ],
+      glassMasks: [
+        [[0, 0], [1, 0], [1, 1], [0, 1]]
+      ],
+      warmLights: [
+        { x: 0.75, y: 0.35, r: 0.42, col: [255, 212, 152], a: 0.08 }
+      ],
+      hasRain: true,
+      hasClouds: false,
+      hasSunbeams: false,
+      hasBokeh: false,
+      hasSteam: false,
+      hasTrainPulse: false
+    }
+  };
+
+  var currentKey = "whale";
+  var loadedImages = {};
+  var W = 0, H = 0, DPR = 1;
+  var coverRect = { x: 0, y: 0, w: 0, h: 0 };
+
+  function loadImage(key, src, cb) {
+    if (loadedImages[key] && loadedImages[key].src === src && loadedImages[key].complete) {
+      if (cb) cb(loadedImages[key]);
+      return;
+    }
+    var img = new Image();
+    img.onload = function () {
+      loadedImages[key] = img;
+      computeCoverRect();
+      if (cb) cb(img);
+    };
+    img.src = src;
+  }
+
+  function computeCoverRect() {
+    var img = loadedImages[currentKey];
+    var iw = (img && img.naturalWidth) ? img.naturalWidth : 16;
+    var ih = (img && img.naturalHeight) ? img.naturalHeight : 9;
+    var scale = Math.max(W / iw, H / ih);
+    var cw = iw * scale;
+    var ch = ih * scale;
+    coverRect = {
+      x: (W - cw) * 0.5,
+      y: (H - ch) * 0.5,
+      w: cw,
+      h: ch
+    };
+  }
+
+  function nx(u) { return coverRect.x + u * coverRect.w; }
+  function ny(v) { return coverRect.y + v * coverRect.h; }
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    computeCoverRect();
+    initParticles();
+  }
+
+  /* ---------------------------------------------------------------------
+     Particles: rain streaks, sliding glass droplets, passing bokeh, steam, motes
+     --------------------------------------------------------------------- */
+  var rainStreaks = [];
+  var glassDrops = [];
+  var bokehs = [];
+  var cloudWisps = [];
+  var steamPuffs = [];
+  var motes = [];
+  var pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false };
+
+  function initParticles() {
+    rainStreaks = [];
+    for (var i = 0; i < 68; i++) {
+      rainStreaks.push({
+        u: Math.random(),
+        v: Math.random(),
+        len: 0.025 + Math.random() * 0.045,
+        spd: 0.008 + Math.random() * 0.009,
+        a: 0.14 + Math.random() * 0.22
+      });
+    }
+
+    glassDrops = [];
+    for (var j = 0; j < 26; j++) {
+      glassDrops.push({
+        u: Math.random(),
+        v: Math.random(),
+        r: 1.2 + Math.random() * 2.0,
+        vy: 0,
+        pause: Math.random() * 160,
+        trail: []
+      });
+    }
+
+    var bokehPalette = [
+      [255, 198, 126],
+      [255, 152, 134],
+      [186, 214, 255],
+      [255, 228, 168]
+    ];
+    bokehs = [];
+    for (var b = 0; b < 14; b++) {
+      bokehs.push({
+        u: Math.random(),
+        v: 0.26 + Math.random() * 0.44,
+        r: 0.012 + Math.random() * 0.026,
+        spd: 0.00055 + Math.random() * 0.0012,
+        col: bokehPalette[b % bokehPalette.length],
+        a: 0.09 + Math.random() * 0.16,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    cloudWisps = [];
+    for (var c = 0; c < 10; c++) {
+      cloudWisps.push({
+        u: 0.15 + Math.random() * 0.85,
+        v: 0.22 + Math.random() * 0.28,
+        rx: 0.06 + Math.random() * 0.08,
+        ry: 0.022 + Math.random() * 0.026,
+        spd: 0.00018 + Math.random() * 0.00026,
+        a: 0.08 + Math.random() * 0.10
+      });
+    }
+
+    steamPuffs = [];
+    for (var s = 0; s < 28; s++) {
+      steamPuffs.push(makeSteamPuff(Math.random()));
+    }
+
+    motes = [];
+    for (var m = 0; m < 18; m++) {
+      motes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: -0.05 - Math.random() * 0.12,
+        r: 1.0 + Math.random() * 1.8,
+        phase: Math.random() * Math.PI * 2,
+        a: 0.14 + Math.random() * 0.22
+      });
+    }
+  }
+
+  function makeSteamPuff(ageRatio) {
+    var orig = SCENES.room.steamOrigin;
+    return {
+      u: orig.x + (Math.random() - 0.5) * orig.w,
+      v: orig.y - (ageRatio || 0) * 0.22,
+      vu: (Math.random() - 0.5) * 0.00018,
+      vv: -0.00052 - Math.random() * 0.00038,
+      size: 0.012 + (ageRatio || 0) * 0.032,
+      life: ageRatio || 0,
+      phase: Math.random() * Math.PI * 2
+    };
+  }
+
+  function clipMasks(masks) {
+    ctx.beginPath();
+    for (var i = 0; i < masks.length; i++) {
+      var poly = masks[i];
+      ctx.moveTo(nx(poly[0][0]), ny(poly[0][1]));
+      for (var k = 1; k < poly.length; k++) {
+        ctx.lineTo(nx(poly[k][0]), ny(poly[k][1]));
+      }
+      ctx.closePath();
+    }
+    ctx.clip();
+  }
+
+  /* ---------------------------------------------------------------------
+     Procedural Web Audio: rain + gentle nocturnal train rail rhythm + breath
+     --------------------------------------------------------------------- */
+  var soundOn = false;
+  var AC = null;
+  var master = null;
+  var noiseBuf = null;
+  var ambientNodes = null;
+  var trainRailTimer = 0;
+  var breathAudio = null;
+
+  function ensureAC() {
+    if (!AC) {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+      master = AC.createGain();
+      master.gain.value = 0.85;
+      master.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume().catch(function () {});
+    return AC;
+  }
+
+  function getNoise(c) {
+    if (noiseBuf) return noiseBuf;
+    var len = Math.floor(c.sampleRate * 3);
+    noiseBuf = c.createBuffer(1, len, c.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    var last = 0;
+    for (var i = 0; i < len; i++) {
+      last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+      d[i] = last * 3.5;
+    }
+    return noiseBuf;
+  }
+
+  function playRailThump() {
+    if (!soundOn || !SCENES[currentKey].hasTrainPulse || !AC) return;
+    var c = AC;
+    var t = c.currentTime;
+    /* Classic gentle double rail click: ka-chunk ... ka-chunk */
+    [0, 0.22].forEach(function (offset, idx) {
+      var o = c.createOscillator();
+      o.type = "sine";
+      o.frequency.setValueAtTime(idx === 0 ? 64 : 56, t + offset);
+      o.frequency.exponentialRampToValueAtTime(34, t + offset + 0.14);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t + offset);
+      g.gain.linearRampToValueAtTime(0.032, t + offset + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.18);
+      o.connect(g);
+      g.connect(master);
+      o.start(t + offset);
+      o.stop(t + offset + 0.22);
+    });
+  }
+
+  function stopAmbient() {
+    clearInterval(trainRailTimer);
+    trainRailTimer = 0;
+    if (!ambientNodes || !AC) { ambientNodes = null; return; }
+    var an = ambientNodes;
+    ambientNodes = null;
+    var t = AC.currentTime;
+    an.gains.forEach(function (g) {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+    });
+    an.sources.forEach(function (s) {
+      try { s.stop(t + 0.9); } catch (_) {}
+    });
+  }
+
+  function startAmbient() {
+    stopAmbient();
+    if (!soundOn) return;
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+
+    /* Layer 1: Gentle window rain or sunlit afternoon breeze */
+    var rainSrc = c.createBufferSource();
+    rainSrc.buffer = getNoise(c);
+    rainSrc.loop = true;
+    var rainLP = c.createBiquadFilter();
+    var rainG = c.createGain();
+    rainG.gain.setValueAtTime(0.0001, t);
+    if (SCENES[currentKey].hasRain) {
+      rainLP.type = "lowpass";
+      rainLP.frequency.value = currentKey === "room" ? 960 : 720;
+      rainG.gain.exponentialRampToValueAtTime(currentKey === "room" ? 0.036 : 0.024, t + 1.2);
+    } else {
+      rainLP.type = "bandpass";
+      rainLP.frequency.value = 380;
+      rainLP.Q.value = 0.8;
+      rainG.gain.exponentialRampToValueAtTime(0.020, t + 1.2);
+    }
+    rainSrc.connect(rainLP);
+    rainLP.connect(rainG);
+    rainG.connect(master);
+    rainSrc.start(t);
+
+    var sources = [rainSrc];
+    var gains = [rainG];
+
+    /* Layer 2: Soft low cabin hum for train scenes */
+    if (SCENES[currentKey].hasTrainPulse) {
+      var humSrc = c.createBufferSource();
+      humSrc.buffer = getNoise(c);
+      humSrc.loop = true;
+      var humLP = c.createBiquadFilter();
+      humLP.type = "lowpass";
+      humLP.frequency.value = 140;
+      var humG = c.createGain();
+      humG.gain.setValueAtTime(0.0001, t);
+      humG.gain.exponentialRampToValueAtTime(currentKey === "whale" ? 0.030 : 0.045, t + 1.4);
+      humSrc.connect(humLP);
+      humLP.connect(humG);
+      humG.connect(master);
+      humSrc.start(t);
+      sources.push(humSrc);
+      gains.push(humG);
+
+      trainRailTimer = setInterval(playRailThump, currentKey === "whale" ? 3000 : 2600);
+      setTimeout(playRailThump, 700);
+    }
+
+    ambientNodes = { sources: sources, gains: gains };
+  }
+
+  function softChime(freq) {
+    if (!soundOn) return;
+    var c = ensureAC();
+    if (!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.value = freq || 440;
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.018, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 1.5);
+  }
+
+  /* ---------------------------------------------------------------------
+     4-2-6 Calm Breathing Overlay
+     --------------------------------------------------------------------- */
+  var breathing = false;
+  var breathStart = 0;
+  var lastBreathLabel = "";
+
+  function toggleBreath(force) {
+    breathing = typeof force === "boolean" ? force : !breathing;
+    $("btnBreath").classList.toggle("is-active", breathing);
+    $("btnBreath").setAttribute("aria-pressed", breathing ? "true" : "false");
+    breathCue.classList.toggle("is-on", breathing);
+    if (breathing) {
+      breathStart = performance.now();
+      lastBreathLabel = "";
+      softChime(329.63);
+    } else {
+      breathCue.textContent = "";
+    }
+  }
+
+  function drawBreath(now) {
+    if (!breathing) return;
+    var cycle = ((now - breathStart) / 1000) % 12;
+    var p = 0, label = "";
+    if (cycle < 4) {
+      p = 0.5 - 0.5 * Math.cos((cycle / 4) * Math.PI);
+      label = "慢慢吸气";
+    } else if (cycle < 6) {
+      p = 1;
+      label = "停一会儿";
+    } else {
+      p = 0.5 + 0.5 * Math.cos(((cycle - 6) / 6) * Math.PI);
+      label = "缓缓呼出去";
+    }
+    if (label !== lastBreathLabel) {
+      lastBreathLabel = label;
+      breathCue.textContent = label;
+    }
+
+    var cx = W * 0.5, cy = H * 0.5;
+    var r = Math.min(W, H) * (0.10 + 0.11 * p);
+    var g = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.4);
+    g.addColorStop(0, "rgba(255, 232, 198, " + (0.10 + 0.08 * p) + ")");
+    g.addColorStop(1, "rgba(255, 232, 198, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255, 240, 218, " + (0.28 + 0.22 * p) + ")";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  /* ---------------------------------------------------------------------
+     Main Cinemagraph Render Loop
+     --------------------------------------------------------------------- */
+  function frame(now) {
+    ctx.clearRect(0, 0, W, H);
+    var sc = SCENES[currentKey];
+    var img = loadedImages[currentKey];
+
+    /* 1. Draw crisp, untouched static illustration (90% still) */
+    if (img && img.complete && img.naturalWidth) {
+      var jiggleY = (!reduceMotion && sc.hasTrainPulse) ? Math.sin(now * 0.0065) * 0.55 : 0;
+      ctx.drawImage(img, coverRect.x, coverRect.y + jiggleY, coverRect.w, coverRect.h);
+    } else {
+      ctx.fillStyle = "#141826";
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    if (!reduceMotion) {
+      /* 2. Localized Glass Mask Effects (rain, sliding drops, passing bokeh) */
+      ctx.save();
+      clipMasks(sc.glassMasks);
+
+      /* Passing blurred nocturnal city bokeh (train scene) */
+      if (sc.hasBokeh) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (var b = 0; b < bokehs.length; b++) {
+          var bk = bokehs[b];
+          bk.u -= bk.spd;
+          if (bk.u < -0.06) {
+            bk.u = 1.04;
+            bk.v = 0.24 + Math.random() * 0.46;
+          }
+          var bx = nx(bk.u), by = ny(bk.v);
+          var br = bk.r * coverRect.w;
+          var pulse = 0.72 + 0.28 * Math.sin(now * 0.002 + bk.phase);
+          var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+          bg.addColorStop(0, "rgba(" + bk.col.join(",") + "," + (bk.a * pulse) + ")");
+          bg.addColorStop(0.55, "rgba(" + bk.col.join(",") + "," + (bk.a * 0.4 * pulse) + ")");
+          bg.addColorStop(1, "rgba(" + bk.col.join(",") + ",0)");
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(bx, by, br, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* Drifting sunlit cloud wisps inside daylight train windows */
+      if (sc.hasClouds) {
+        ctx.save();
+        for (var c = 0; c < cloudWisps.length; c++) {
+          var cw = cloudWisps[c];
+          cw.u -= cw.spd;
+          if (cw.u < 0.10) {
+            cw.u = 0.88;
+            cw.v = 0.21 + Math.random() * 0.28;
+          }
+          var cx = nx(cw.u), cy = ny(cw.v);
+          var rx = cw.rx * coverRect.w, ry = cw.ry * coverRect.h;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / Math.max(1, rx));
+          var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+          cg.addColorStop(0, "rgba(255, 253, 248, " + cw.a + ")");
+          cg.addColorStop(1, "rgba(255, 253, 248, 0)");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      /* Slanted rain streaks & viscous glass droplets (rainy scenes) */
+      if (sc.hasRain) {
+        ctx.lineCap = "round";
+        var wind = sc.hasBokeh ? -0.34 : -0.18;
+        for (var i = 0; i < rainStreaks.length; i++) {
+          var r = rainStreaks[i];
+          r.v += r.spd;
+          r.u += r.spd * wind;
+          if (r.v > 1.05 || r.u < -0.05) {
+            r.v = -0.05;
+            r.u = Math.random() * 1.15;
+          }
+          var x1 = nx(r.u), y1 = ny(r.v);
+          var x2 = nx(r.u + r.len * wind), y2 = ny(r.v + r.len);
+          ctx.strokeStyle = "rgba(218, 232, 250, " + r.a + ")";
+          ctx.lineWidth = 1.05;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+
+        for (var j = 0; j < glassDrops.length; j++) {
+          var gd = glassDrops[j];
+          if (gd.pause > 0) {
+            gd.pause--;
+            gd.vy *= 0.85;
+          } else {
+            gd.vy = Math.min(0.0022, gd.vy + 0.00009);
+            gd.v += gd.vy;
+            gd.u += (Math.random() - 0.5) * 0.00035;
+            if (Math.random() < 0.022) gd.pause = 40 + Math.random() * 120;
+          }
+          if (gd.v > 0.92) {
+            gd.v = 0.02 + Math.random() * 0.35;
+            gd.u = Math.random();
+            gd.vy = 0;
+            gd.pause = 60 + Math.random() * 140;
+          }
+          var gx = nx(gd.u), gy = ny(gd.v);
+          ctx.fillStyle = "rgba(232, 242, 255, 0.42)";
+          ctx.beginPath();
+          ctx.arc(gx, gy, gd.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.beginPath();
+          ctx.arc(gx - gd.r * 0.3, gy - gd.r * 0.3, gd.r * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+
+      /* 2.5 Gentle swaying afternoon sunbeams (whale sunlit train) */
+      if (sc.hasSunbeams) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        var drift = Math.sin(now * 0.00055) * W * 0.04;
+        var beams = [
+          { x: 0.24, w: 0.13, a: 0.085 },
+          { x: 0.56, w: 0.16, a: 0.075 },
+          { x: 0.78, w: 0.12, a: 0.065 }
+        ];
+        for (var sb = 0; sb < beams.length; sb++) {
+          var bm = beams[sb];
+          var pulse = 0.72 + 0.28 * Math.sin(now * 0.0009 + sb * 2.1);
+          var bx1 = nx(bm.x) + drift;
+          var bw = bm.w * coverRect.w;
+          var sg2 = ctx.createLinearGradient(bx1, 0, bx1 - H * 0.45, H);
+          sg2.addColorStop(0, "rgba(255, 242, 206, " + (bm.a * pulse) + ")");
+          sg2.addColorStop(0.65, "rgba(255, 232, 184, " + (bm.a * 0.55 * pulse) + ")");
+          sg2.addColorStop(1, "rgba(255, 232, 184, 0)");
+          ctx.fillStyle = sg2;
+          ctx.beginPath();
+          ctx.moveTo(bx1, 0);
+          ctx.lineTo(bx1 + bw, 0);
+          ctx.lineTo(bx1 + bw - H * 0.52, H);
+          ctx.lineTo(bx1 - H * 0.52, H);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* 3. Interactive Rising Mug Steam (room scene) */
+      if (sc.hasSteam) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (var s = 0; s < steamPuffs.length; s++) {
+          var sp = steamPuffs[s];
+          sp.life += 0.0042;
+          if (sp.life >= 1) {
+            steamPuffs[s] = makeSteamPuff(0);
+            continue;
+          }
+          var sx = nx(sp.u), sy = ny(sp.v);
+          /* Gentle pointer breeze disperses the steam interactively */
+          if (pointer.active) {
+            var dx = sx - pointer.x;
+            var dy = sy - pointer.y;
+            var dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 1) {
+              var force = (1 - dist / 110) * 0.00028;
+              sp.vu += (pointer.vx * 0.00004) + (dx / dist) * force;
+            }
+          }
+          sp.u += sp.vu + Math.sin(now * 0.0014 + sp.phase) * 0.00018;
+          sp.v += sp.vv;
+          sp.vu *= 0.96;
+          sp.size += 0.00014;
+
+          var alpha = Math.sin(sp.life * Math.PI) * 0.14;
+          var sr = sp.size * coverRect.w;
+          var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+          sg.addColorStop(0, "rgba(255, 244, 230, " + alpha + ")");
+          sg.addColorStop(0.55, "rgba(255, 240, 224, " + (alpha * 0.45) + ")");
+          sg.addColorStop(1, "rgba(255, 240, 224, 0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* 4. Subtle Breathing Warm Interior Lights + Passing Streetlight Sweep */
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (var l = 0; l < sc.warmLights.length; l++) {
+        var wl = sc.warmLights[l];
+        var breathe = 0.78 + 0.22 * Math.sin(now * 0.0012 + l * 1.7);
+        var lx = nx(wl.x), ly = ny(wl.y), lr = wl.r * coverRect.w;
+        var lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
+        lg.addColorStop(0, "rgba(" + wl.col.join(",") + "," + (wl.a * breathe) + ")");
+        lg.addColorStop(1, "rgba(" + wl.col.join(",") + ",0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      /* Occasional gentle passing streetlight sweep inside night train */
+      if (sc.hasBokeh) {
+        var sweepCycle = (now * 0.00016) % 1;
+        if (sweepCycle < 0.28) {
+          var p = sweepCycle / 0.28;
+          var swX = W * (1.2 - p * 1.4);
+          var swA = Math.sin(p * Math.PI) * 0.065;
+          var swG = ctx.createLinearGradient(swX - 180, 0, swX + 180, H * 0.4);
+          swG.addColorStop(0, "rgba(255, 214, 154, 0)");
+          swG.addColorStop(0.5, "rgba(255, 214, 154, " + swA + ")");
+          swG.addColorStop(1, "rgba(255, 214, 154, 0)");
+          ctx.fillStyle = swG;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+      ctx.restore();
+
+      /* 5. Floating Warm Dust Motes */
+      for (var m = 0; m < motes.length; m++) {
+        var mt = motes[m];
+        mt.x += mt.vx + Math.sin(now * 0.0005 + mt.phase) * 0.12;
+        mt.y += mt.vy;
+        if (mt.y < -10) { mt.y = H + 10; mt.x = Math.random() * W; }
+        if (mt.x < -10) mt.x = W + 10;
+        if (mt.x > W + 10) mt.x = -10;
+        var tw = 0.55 + 0.45 * Math.sin(now * 0.0016 + mt.phase);
+        ctx.fillStyle = "rgba(255, 236, 206, " + (mt.a * tw) + ")";
+        ctx.beginPath();
+        ctx.arc(mt.x, mt.y, mt.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawBreath(now);
+    pointer.vx *= 0.8;
+    pointer.vy *= 0.8;
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------------------------------------------------------------
+     UI Interactions, Whispers, Custom Image Drop, Idle Hide
+     --------------------------------------------------------------------- */
+  var captionTimer = 0;
+  function showCaption(text) {
+    captionEl.textContent = text;
+    captionEl.classList.add("is-on");
+    clearTimeout(captionTimer);
+    captionTimer = setTimeout(function () { captionEl.classList.remove("is-on"); }, 2800);
+  }
+
+  var whisperIdx = 0;
+  function setWhisper(forceNext) {
+    var list = SCENES[currentKey].whispers;
+    if (forceNext) whisperIdx = (whisperIdx + 1) % list.length;
+    else whisperIdx = Math.floor(Math.random() * list.length);
+    whisperEl.classList.add("is-fading");
+    setTimeout(function () {
+      whisperEl.textContent = list[whisperIdx];
+      whisperEl.classList.remove("is-fading");
+    }, 220);
+  }
+
+  whisperEl.addEventListener("click", function () {
+    setWhisper(true);
+    softChime(523.25);
+  });
+
+  function switchScene(key) {
+    currentKey = key;
+    $("sceneTitle").textContent = SCENES[key].title;
+    $("btnWhale").classList.toggle("is-active", key === "whale");
+    $("btnTrain").classList.toggle("is-active", key === "train");
+    $("btnRoom").classList.toggle("is-active", key === "room");
+    $("btnCustom").classList.toggle("is-active", key === "custom");
+    $("btnWhale").setAttribute("aria-selected", key === "whale" ? "true" : "false");
+    $("btnTrain").setAttribute("aria-selected", key === "train" ? "true" : "false");
+    $("btnRoom").setAttribute("aria-selected", key === "room" ? "true" : "false");
+
+    if (SCENES[key].src) {
+      loadImage(key, SCENES[key].src, function () { computeCoverRect(); });
+    }
+    setWhisper(false);
+    if (soundOn) startAmbient();
+    softChime(key === "whale" ? 523.25 : (key === "train" ? 392 : 440));
+    showCaption("已切到「" + SCENES[key].title + "」");
+  }
+
+  $("btnWhale").addEventListener("click", function () { switchScene("whale"); });
+  $("btnTrain").addEventListener("click", function () { switchScene("train"); });
+  $("btnRoom").addEventListener("click", function () { switchScene("room"); });
+
+  var fileInput = $("fileInput");
+  $("btnCustom").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) handleCustomFile(e.target.files[0]);
+    fileInput.value = "";
+  });
+
+  function handleCustomFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    var url = URL.createObjectURL(file);
+    SCENES.custom.src = url;
+    loadImage("custom", url, function () {
+      switchScene("custom");
+    });
+  }
+
+  /* Drag and drop any image onto the window */
+  var dropOverlay = $("dropOverlay");
+  window.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    dropOverlay.classList.add("is-on");
+  });
+  window.addEventListener("dragleave", function (e) {
+    if (e.relatedTarget === null) dropOverlay.classList.remove("is-on");
+  });
+  window.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dropOverlay.classList.remove("is-on");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleCustomFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  $("btnSound").addEventListener("click", function () {
+    soundOn = !soundOn;
+    $("btnSound").textContent = soundOn ? "声音 · 开" : "声音 · 关";
+    $("btnSound").classList.toggle("is-active", soundOn);
+    $("btnSound").setAttribute("aria-pressed", soundOn ? "true" : "false");
+    if (soundOn) {
+      startAmbient();
+      softChime(440);
+      showCaption(currentKey === "train" ? "已打开电车与窗外雨声" : "已打开窗外雨声");
+    } else {
+      stopAmbient();
+    }
+  });
+
+  $("btnBreath").addEventListener("click", function () { toggleBreath(); });
+
+  /* Idle UI auto-fade for pure cinema immersion */
+  var idleTimer = 0;
+  function pokeUI() {
+    document.body.classList.remove("is-idle");
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      document.body.classList.add("is-idle");
+    }, 4500);
+  }
+  window.addEventListener("pointermove", function (e) {
+    pointer.vx = e.clientX - pointer.x;
+    pointer.vy = e.clientY - pointer.y;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+    pokeUI();
+  });
+  window.addEventListener("pointerdown", pokeUI);
+  window.addEventListener("keydown", function (e) {
+    pokeUI();
+    if (e.key === "Escape" && breathing) toggleBreath(false);
+    if (e.key === "1") switchScene("whale");
+    if (e.key === "2") switchScene("train");
+    if (e.key === "3") switchScene("room");
+  });
+
+  function updateClock() {
+    var d = new Date();
+    $("clockText").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  }
+
+  /* Boot */
+  updateClock();
+  setInterval(updateClock, 15000);
+  resize();
+  window.addEventListener("resize", resize);
+  loadImage("whale", SCENES.whale.src);
+  loadImage("train", SCENES.train.src);
+  loadImage("room", SCENES.room.src);
+  setWhisper(false);
+  pokeUI();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
