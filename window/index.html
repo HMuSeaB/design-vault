@@ -640,15 +640,19 @@
         "今天辛苦了，剩下的路交给这趟安静的电车吧。"
       ],
       glassMasks: [
-        /* Left panoramic train window carving around the seated girl's head & hair */
-        [[0.082, 0.215], [0.105, 0.175], [0.494, 0.175], [0.494, 0.625], [0.172, 0.625], [0.158, 0.515], [0.135, 0.468], [0.105, 0.456], [0.082, 0.485]],
-        /* Right panoramic train window with glowing watercolor goldfish */
-        [[0.504, 0.175], [0.895, 0.175], [0.918, 0.215], [0.918, 0.595], [0.896, 0.625], [0.504, 0.625]]
+        /* Far-left train door window */
+        [[0.034, 0.206], [0.106, 0.206], [0.106, 0.542], [0.034, 0.542]],
+        /* Center-left panoramic window */
+        [[0.282, 0.228], [0.298, 0.204], [0.546, 0.204], [0.546, 0.538], [0.298, 0.538], [0.282, 0.514]],
+        /* Center-right panoramic window */
+        [[0.559, 0.204], [0.712, 0.204], [0.728, 0.228], [0.728, 0.514], [0.712, 0.538], [0.559, 0.538]],
+        /* Far-right train door window */
+        [[0.892, 0.206], [0.964, 0.206], [0.964, 0.542], [0.892, 0.542]]
       ],
-      noteCenter: { u: 0.32, v: 0.40, maxW: 0.28 },
-      defaultFog: 0.48,
-      fogRegen: 0.0036,
-      frostTint: "rgba(196, 212, 234, 0.22)",
+      noteCenter: { u: 0.415, v: 0.35, maxW: 0.24 },
+      defaultFog: 0.44,
+      fogRegen: 0.0034,
+      frostTint: "rgba(196, 212, 234, 0.20)",
       hasRain: true,
       hasClouds: false,
       hasSunbeams: false,
@@ -656,8 +660,8 @@
       hasSteam: false,
       hasTrainPulse: true,
       warmLights: [
-        { x: 0.64, y: 0.34, r: 0.24, col: [255, 166, 118], a: 0.14 },
-        { x: 0.72, y: 0.66, r: 0.34, col: [255, 206, 152], a: 0.08 }
+        { x: 0.52, y: 0.62, r: 0.38, col: [255, 224, 170], a: 0.08 },
+        { x: 0.46, y: 0.42, r: 0.22, col: [255, 198, 138], a: 0.09 }
       ]
     },
     room: {
@@ -672,19 +676,19 @@
         "世界很吵，但这盏灯下的小角落是安静的。"
       ],
       glassMasks: [
-        /* Left wooden window pane carving around the girl's sweeping hair */
-        [[0.118, 0.136], [0.336, 0.136], [0.336, 0.515], [0.295, 0.578], [0.278, 0.602], [0.118, 0.602]],
-        /* Right wooden window pane carving cleanly around the crown of her head */
-        [[0.354, 0.136], [0.572, 0.136], [0.572, 0.602], [0.478, 0.602], [0.472, 0.558], [0.448, 0.512], [0.402, 0.488], [0.354, 0.506]]
+        /* Left dark wooden window pane inside striped curtains */
+        [[0.128, 0.112], [0.296, 0.112], [0.296, 0.606], [0.128, 0.606]],
+        /* Right dark wooden window pane carving cleanly around the napping girl's head */
+        [[0.312, 0.112], [0.474, 0.112], [0.474, 0.452], [0.432, 0.464], [0.400, 0.506], [0.382, 0.562], [0.376, 0.606], [0.312, 0.606]]
       ],
-      noteCenter: { u: 0.46, v: 0.29, maxW: 0.21 },
-      lampBox: { u1: 0.67, v1: 0.18, u2: 0.90, v2: 0.54 },
+      noteCenter: { u: 0.30, v: 0.28, maxW: 0.30 },
+      lampBox: { u1: 0.70, v1: 0.30, u2: 0.92, v2: 0.68 },
       /* Warm indoor lamp reflection cast onto the dark rainy glass pane (toggles with lamp!) */
-      glassReflection: { u: 0.49, v: 0.34, r: 0.15 },
-      steamOrigin: { u: 0.608, v: 0.785, w: 0.042 },
-      defaultFog: 0.48,
-      fogRegen: 0.0038,
-      frostTint: "rgba(204, 218, 236, 0.20)",
+      glassReflection: { u: 0.41, v: 0.30, r: 0.14 },
+      steamOrigin: { u: 0.606, v: 0.842, w: 0.042 },
+      defaultFog: 0.46,
+      fogRegen: 0.0036,
+      frostTint: "rgba(196, 212, 232, 0.20)",
       hasRain: true,
       hasClouds: false,
       hasSunbeams: false,
@@ -692,8 +696,8 @@
       hasSteam: true,
       hasTrainPulse: false,
       warmLights: [
-        { x: 0.75, y: 0.42, r: 0.34, col: [255, 208, 132], a: 0.18 },
-        { x: 0.72, y: 0.76, r: 0.26, col: [255, 200, 126], a: 0.10 }
+        { x: 0.76, y: 0.48, r: 0.32, col: [255, 212, 138], a: 0.16 },
+        { x: 0.69, y: 0.76, r: 0.24, col: [255, 204, 130], a: 0.09 }
       ]
     },
     custom: {
