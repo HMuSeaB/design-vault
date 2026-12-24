@@ -48,22 +48,6 @@
     touch-action: none;
     z-index: 1;
   }
-  @media (hover: hover) and (pointer: fine) {
-    #stage.is-custom-cursor { cursor: none; }
-  }
-
-  /* Unified subtle paper & film grain binding artwork + cinemagraph layers */
-  .grain {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .56 0 0 0 0 .52 0 0 0 0 .46 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 220px 220px;
-    mix-blend-mode: soft-light;
-    opacity: 0.34;
-  }
 
   /* Gentle edge scrims so borderless typography stays crisp on both bright & dark scenes */
   .scrim {
@@ -508,7 +492,6 @@
 </head>
 <body>
   <canvas id="stage" aria-label="一扇窗。按住玻璃可擦开或哈出薄雾，点击台灯可开关，随时可留下一句心事或导出明信片。"></canvas>
-  <div class="grain" aria-hidden="true"></div>
   <div class="scrim" aria-hidden="true"></div>
 
   <button type="button" class="meta ui" id="skyBtn" title="点击可拨动窗外天色">
@@ -745,23 +728,52 @@
   var W = 0, H = 0, DPR = 1;
   var coverRect = { x: 0, y: 0, w: 0, h: 0 };
 
-  /* Offscreen optical layers (the secret to zero-plastic cinemagraph look) */
-  var blurCanvas = document.createElement("canvas");       /* Blurred + chilled copy of base artwork */
+  /* Lightweight half-res offscreen buffers (zero per-frame blur, 60fps locked) */
+  var FOG_SCALE = 0.5;
+  var FW = 1, FH = 1;
+  var blurCanvas = document.createElement("canvas");       /* Half-res blurred + chilled copy of base artwork */
   var bctx = blurCanvas.getContext("2d");
-  var glassMaskCanvas = document.createElement("canvas");  /* Feathered soft-edge glass mask */
-  var gmctx = glassMaskCanvas.getContext("2d");
-  var fogMaskCanvas = document.createElement("canvas");    /* Per-pixel condensation density alpha map */
+  var fogMaskCanvas = document.createElement("canvas");    /* Half-res condensation density alpha map */
   var fmctx = fogMaskCanvas.getContext("2d");
-  var fogCompCanvas = document.createElement("canvas");    /* Composite frosted glass (blur * fogMask) */
+  var fogCompCanvas = document.createElement("canvas");    /* Cached frosted glass (rebuilt ONLY when fogDirty) */
   var fcctx = fogCompCanvas.getContext("2d");
-  var glassFXCanvas = document.createElement("canvas");    /* All glass-only FX clipped with feathered mask */
-  var gxctx = glassFXCanvas.getContext("2d");
-  var steamCanvas = document.createElement("canvas");      /* Low-res offscreen steam buffer blurred as a whole */
-  steamCanvas.width = 220;
-  steamCanvas.height = 280;
+  var fogDirty = true;
+  var steamCanvas = document.createElement("canvas");      /* Ultra-light 72x96 steam buffer: bilinear upscale = free soft blur */
+  steamCanvas.width = 72;
+  steamCanvas.height = 96;
   var sctx = steamCanvas.getContext("2d");
+  var whaleSprite = document.createElement("canvas");      /* Pre-baked soft watercolor whale sprite (baked once) */
+  whaleSprite.width = 280;
+  whaleSprite.height = 140;
 
   var hasCanvasFilter = typeof bctx.filter === "string";
+
+  (function bakeWhaleSprite() {
+    var wctx = whaleSprite.getContext("2d");
+    wctx.save();
+    wctx.translate(135, 72);
+    if (hasCanvasFilter) wctx.filter = "blur(4px)";
+    var s = 150;
+    var grad = wctx.createLinearGradient(-s * 0.7, -s * 0.2, s * 0.7, s * 0.25);
+    grad.addColorStop(0, "rgba(104, 152, 206, 0.30)");
+    grad.addColorStop(0.55, "rgba(148, 192, 232, 0.23)");
+    grad.addColorStop(1, "rgba(220, 238, 255, 0.10)");
+    wctx.fillStyle = grad;
+    wctx.beginPath();
+    wctx.moveTo(-s * 0.68, s * 0.10);
+    wctx.bezierCurveTo(-s * 0.36, -s * 0.24, s * 0.24, -s * 0.22, s * 0.58, s * 0.12);
+    wctx.lineTo(s * 0.78, s * 0.01);
+    wctx.quadraticCurveTo(s * 0.68, s * 0.16, s * 0.80, s * 0.27);
+    wctx.lineTo(s * 0.54, s * 0.20);
+    wctx.bezierCurveTo(s * 0.16, -s * 0.01, -s * 0.28, s * 0.04, -s * 0.68, s * 0.10);
+    wctx.closePath();
+    wctx.fill();
+    wctx.fillStyle = "rgba(255, 252, 245, 0.20)";
+    wctx.beginPath();
+    wctx.ellipse(-s * 0.12, -s * 0.07, s * 0.28, s * 0.055, -0.08, 0, Math.PI * 2);
+    wctx.fill();
+    wctx.restore();
+  })();
 
   /* Interactive & physical states */
   var lampOn = true;
@@ -835,91 +847,99 @@
     return false;
   }
 
-  /* Pre-bake feathered glass mask + optical frosted blur copy of the current scene */
+  function clipGlassPaths(targetCtx, masks, ox, oy) {
+    targetCtx.beginPath();
+    for (var m = 0; m < masks.length; m++) {
+      var poly = masks[m];
+      for (var p = 0; p < poly.length; p++) {
+        var px = nxBase(poly[p][0]) + ox, py = nyBase(poly[p][1]) + oy;
+        if (p === 0) targetCtx.moveTo(px, py);
+        else targetCtx.lineTo(px, py);
+      }
+      targetCtx.closePath();
+    }
+    targetCtx.clip();
+  }
+
+  /* Pre-bake half-res optical frosted blur copy ONCE on image load / resize */
   function rebuildOpticalLayers() {
     var sc = SCENES[currentKey];
     var img = loadedImages[currentKey];
-
-    /* 1. Feathered soft-edge glass mask (eliminates harsh polygon clip edges) */
-    gmctx.clearRect(0, 0, W, H);
-    gmctx.save();
-    if (hasCanvasFilter) gmctx.filter = "blur(2.4px)";
-    gmctx.fillStyle = "#ffffff";
-    gmctx.beginPath();
-    for (var m = 0; m < sc.glassMasks.length; m++) {
-      var poly = sc.glassMasks[m];
-      for (var p = 0; p < poly.length; p++) {
-        var px = nxBase(poly[p][0]), py = nyBase(poly[p][1]);
-        if (p === 0) gmctx.moveTo(px, py);
-        else gmctx.lineTo(px, py);
-      }
-      gmctx.closePath();
-    }
-    gmctx.fill();
-    gmctx.restore();
-
-    /* 2. Optical frosted glass copy (blurred + subtly cooled base artwork) */
-    bctx.clearRect(0, 0, W, H);
+    bctx.clearRect(0, 0, FW, FH);
     if (img && img.complete && img.naturalWidth) {
       bctx.save();
       if (hasCanvasFilter) {
-        bctx.filter = "blur(10px) brightness(1.07) saturate(0.76)";
-        bctx.drawImage(img, coverRect.x, coverRect.y, coverRect.w, coverRect.h);
+        bctx.filter = "blur(6px) brightness(1.07) saturate(0.76)";
+        bctx.drawImage(img, coverRect.x * FOG_SCALE, coverRect.y * FOG_SCALE, coverRect.w * FOG_SCALE, coverRect.h * FOG_SCALE);
       } else {
-        /* Fallback smooth blur via downscale-upscale */
         var tmp = document.createElement("canvas");
         tmp.width = Math.max(48, Math.round(W * 0.08));
         tmp.height = Math.max(48, Math.round(H * 0.08));
-        var tctx = tmp.getContext("2d");
-        tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+        tmp.getContext("2d").drawImage(img, 0, 0, tmp.width, tmp.height);
         bctx.imageSmoothingEnabled = true;
-        bctx.drawImage(tmp, coverRect.x, coverRect.y, coverRect.w, coverRect.h);
+        bctx.drawImage(tmp, coverRect.x * FOG_SCALE, coverRect.y * FOG_SCALE, coverRect.w * FOG_SCALE, coverRect.h * FOG_SCALE);
       }
       bctx.restore();
       bctx.save();
       bctx.fillStyle = sc.frostTint;
-      bctx.fillRect(0, 0, W, H);
+      bctx.fillRect(0, 0, FW, FH);
       bctx.restore();
     }
+    fogDirty = true;
+  }
+
+  function refreshFogComp() {
+    fcctx.clearRect(0, 0, FW, FH);
+    fcctx.globalCompositeOperation = "source-over";
+    fcctx.drawImage(blurCanvas, 0, 0);
+    fcctx.globalCompositeOperation = "destination-in";
+    fcctx.drawImage(fogMaskCanvas, 0, 0);
+    fcctx.globalCompositeOperation = "source-over";
+    fogDirty = false;
   }
 
   function setFogLevel(alpha) {
-    fmctx.clearRect(0, 0, W, H);
+    fmctx.clearRect(0, 0, FW, FH);
     if (alpha > 0.005) {
       fmctx.globalCompositeOperation = "source-over";
       fmctx.fillStyle = "rgba(255, 255, 255, " + clamp(alpha, 0, 1) + ")";
-      fmctx.fillRect(0, 0, W, H);
+      fmctx.fillRect(0, 0, FW, FH);
     }
+    fogDirty = true;
   }
 
   function addMistBreath(cx, cy, radius, strength) {
+    var fx = cx * FOG_SCALE, fy = cy * FOG_SCALE, fr = radius * FOG_SCALE;
     fmctx.save();
     fmctx.globalCompositeOperation = "source-over";
-    var g = fmctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius);
+    var g = fmctx.createRadialGradient(fx, fy, fr * 0.1, fx, fy, fr);
     g.addColorStop(0, "rgba(255, 255, 255, " + (strength || 0.72) + ")");
     g.addColorStop(0.65, "rgba(255, 255, 255, " + ((strength || 0.72) * 0.45) + ")");
     g.addColorStop(1, "rgba(255, 255, 255, 0)");
     fmctx.fillStyle = g;
     fmctx.beginPath();
-    fmctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    fmctx.arc(fx, fy, fr, 0, Math.PI * 2);
     fmctx.fill();
     fmctx.restore();
+    fogDirty = true;
   }
 
   function wipeFog(x, y, radius, strength) {
-    var bx = x - parallax.x;
-    var by = y - parallax.y;
+    var bx = (x - parallax.x) * FOG_SCALE;
+    var by = (y - parallax.y) * FOG_SCALE;
+    var br = radius * FOG_SCALE;
     fmctx.save();
     fmctx.globalCompositeOperation = "destination-out";
-    var g = fmctx.createRadialGradient(bx, by, radius * 0.12, bx, by, radius);
+    var g = fmctx.createRadialGradient(bx, by, br * 0.12, bx, by, br);
     g.addColorStop(0, "rgba(0, 0, 0, " + (strength || 0.94) + ")");
     g.addColorStop(0.58, "rgba(0, 0, 0, " + ((strength || 0.94) * 0.62) + ")");
     g.addColorStop(1, "rgba(0, 0, 0, 0)");
     fmctx.fillStyle = g;
     fmctx.beginPath();
-    fmctx.arc(bx, by, radius, 0, Math.PI * 2);
+    fmctx.arc(bx, by, br, 0, Math.PI * 2);
     fmctx.fill();
     fmctx.restore();
+    fogDirty = true;
   }
 
   function wipeFogLine(x1, y1, x2, y2, radius) {
@@ -960,29 +980,30 @@
     if (currentKey === "whale") whaleFogEnergy = 1;
     addMistBreath(cx, cy, Math.max(coverRect.w * nc.maxW * 0.92, 190), 0.86);
 
-    var fontSize = clamp(Math.round((coverRect.w * nc.maxW) / Math.max(5.5, clean.length * 0.95)), 18, 38);
+    var fontSize = clamp(Math.round((coverRect.w * nc.maxW) / Math.max(5.5, clean.length * 0.95)), 18, 38) * FOG_SCALE;
+    var fcx = cx * FOG_SCALE, fcy = cy * FOG_SCALE;
     fmctx.save();
     fmctx.globalCompositeOperation = "destination-out";
-    if (hasCanvasFilter) fmctx.filter = "blur(0.75px)";
     fmctx.font = '400 ' + fontSize + 'px "Noto Serif SC", "Songti SC", "STSong", Georgia, serif';
     fmctx.textAlign = "center";
     fmctx.textBaseline = "middle";
-    fmctx.lineWidth = Math.max(2, fontSize * 0.09);
+    fmctx.lineWidth = Math.max(1.5, fontSize * 0.11);
     fmctx.strokeStyle = "rgba(0,0,0,0.92)";
     fmctx.fillStyle = "rgba(0,0,0,0.96)";
     /* Wrap if long */
     if (clean.length > 12) {
       var mid = Math.ceil(clean.length / 2);
       var l1 = clean.slice(0, mid), l2 = clean.slice(mid);
-      fmctx.strokeText(l1, cx, cy - fontSize * 0.68);
-      fmctx.fillText(l1, cx, cy - fontSize * 0.68);
-      fmctx.strokeText(l2, cx, cy + fontSize * 0.68);
-      fmctx.fillText(l2, cx, cy + fontSize * 0.68);
+      fmctx.strokeText(l1, fcx, fcy - fontSize * 0.68);
+      fmctx.fillText(l1, fcx, fcy - fontSize * 0.68);
+      fmctx.strokeText(l2, fcx, fcy + fontSize * 0.68);
+      fmctx.fillText(l2, fcx, fcy + fontSize * 0.68);
     } else {
-      fmctx.strokeText(clean, cx, cy);
-      fmctx.fillText(clean, cx, cy);
+      fmctx.strokeText(clean, fcx, fcy);
+      fmctx.fillText(clean, fcx, fcy);
     }
     fmctx.restore();
+    fogDirty = true;
 
     /* Spawn 2 gentle condensation droplets slipping down beneath the written words */
     for (var k = 0; k < 2; k++) {
@@ -1014,9 +1035,11 @@
   }
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5);
     W = window.innerWidth;
     H = window.innerHeight;
+    FW = Math.max(64, Math.round(W * FOG_SCALE));
+    FH = Math.max(64, Math.round(H * FOG_SCALE));
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     canvas.style.width = W + "px";
@@ -1025,22 +1048,23 @@
 
     /* Preserve fog density mask across resize */
     var oldFog = document.createElement("canvas");
-    if (fogMaskCanvas.width && fogMaskCanvas.height) {
+    if (fogMaskCanvas.width > 1 && fogMaskCanvas.height > 1) {
       oldFog.width = fogMaskCanvas.width;
       oldFog.height = fogMaskCanvas.height;
       oldFog.getContext("2d").drawImage(fogMaskCanvas, 0, 0);
     }
 
-    [blurCanvas, glassMaskCanvas, fogMaskCanvas, fogCompCanvas, glassFXCanvas].forEach(function (c) {
-      c.width = W;
-      c.height = H;
+    [blurCanvas, fogMaskCanvas, fogCompCanvas].forEach(function (c) {
+      c.width = FW;
+      c.height = FH;
     });
 
     computeCoverRect();
     rebuildOpticalLayers();
 
-    if (oldFog.width) {
-      fmctx.drawImage(oldFog, 0, 0, W, H);
+    if (oldFog.width > 1) {
+      fmctx.drawImage(oldFog, 0, 0, FW, FH);
+      fogDirty = true;
     } else {
       setFogLevel(SCENES[currentKey].defaultFog);
     }
@@ -1053,12 +1077,12 @@
   function makeSteamPuff(age) {
     return {
       age: age,
-      x0: 110 + (Math.random() - 0.5) * 34,
-      drift: 16 + Math.random() * 28,
-      sway: 8 + Math.random() * 14,
-      speed: 145 + Math.random() * 75,
-      r0: 8 + Math.random() * 9,
-      a: 0.14 + Math.random() * 0.14,
+      x0: 36 + (Math.random() - 0.5) * 11,
+      drift: 6 + Math.random() * 10,
+      sway: 3 + Math.random() * 5,
+      speed: 52 + Math.random() * 26,
+      r0: 3 + Math.random() * 3.5,
+      a: 0.16 + Math.random() * 0.15,
       phase: Math.random() * Math.PI * 2,
       vx: 0
     };
@@ -1157,44 +1181,22 @@
     showCaption("远方的云层里，游过了一道安静的蓝鲸光影");
   }
 
-  function drawDreamWhales(gctx, now) {
+  function drawDreamWhales(gctx, now, ox, oy) {
     if (!summonedWhales.length) return;
     summonedWhales = summonedWhales.filter(function (wh) {
       wh.u -= wh.spd;
       if (wh.u < 0.02) return false;
-      var x = nxBase(wh.u);
-      var y = nyBase(wh.v) + Math.sin(now * 0.0012 + wh.phase) * 6;
-      var s = wh.scale * coverRect.w;
+      var x = nxBase(wh.u) + ox;
+      var y = nyBase(wh.v) + oy + Math.sin(now * 0.0012 + wh.phase) * 6;
+      var dw = wh.scale * coverRect.w * 1.8;
+      var dh = dw * 0.5;
       var fade = Math.min(1, (wh.u - 0.02) / 0.18, (0.92 - wh.u) / 0.14);
-      var tailWag = Math.sin(now * 0.0022 + wh.phase) * s * 0.045;
 
       gctx.save();
+      gctx.globalAlpha = fade;
       gctx.translate(x, y);
       gctx.rotate(Math.sin(now * 0.001 + wh.phase) * 0.04 - 0.05);
-      if (hasCanvasFilter) gctx.filter = "blur(4.5px)";
-
-      /* Soft luminous watercolor wash body */
-      var grad = gctx.createLinearGradient(-s * 0.7, -s * 0.2, s * 0.7, s * 0.25);
-      grad.addColorStop(0, "rgba(104, 152, 206, " + (0.28 * fade) + ")");
-      grad.addColorStop(0.55, "rgba(148, 192, 232, " + (0.22 * fade) + ")");
-      grad.addColorStop(1, "rgba(220, 238, 255, " + (0.10 * fade) + ")");
-      gctx.fillStyle = grad;
-
-      gctx.beginPath();
-      gctx.moveTo(-s * 0.68, s * 0.10);
-      gctx.bezierCurveTo(-s * 0.36, -s * 0.24, s * 0.24, -s * 0.22, s * 0.58, s * 0.12 + tailWag * 0.4);
-      gctx.lineTo(s * 0.78, s * 0.01 + tailWag);
-      gctx.quadraticCurveTo(s * 0.68, s * 0.16 + tailWag * 0.6, s * 0.80, s * 0.27 + tailWag);
-      gctx.lineTo(s * 0.54, s * 0.20 + tailWag * 0.3);
-      gctx.bezierCurveTo(s * 0.16, -s * 0.01, -s * 0.28, s * 0.04, -s * 0.68, s * 0.10);
-      gctx.closePath();
-      gctx.fill();
-
-      /* Soft dorsal cloud-light edge */
-      gctx.fillStyle = "rgba(255, 252, 245, " + (0.18 * fade) + ")";
-      gctx.beginPath();
-      gctx.ellipse(-s * 0.12, -s * 0.07, s * 0.28, s * 0.055, -0.08, 0, Math.PI * 2);
-      gctx.fill();
+      gctx.drawImage(whaleSprite, -dw * 0.5, -dh * 0.5, dw, dh);
       gctx.restore();
       return true;
     });
@@ -1841,89 +1843,86 @@
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* 2. Build glass-only cinemagraph effects in offscreen buffer, then apply feathered mask */
-    gxctx.clearRect(0, 0, W, H);
+    /* 2. Hardware-clipped Glass Effects directly on main stage (zero full-screen offscreen copies!) */
+    var gxOff = parallax.x, gyOff = parallax.y + railBob;
+    ctx.save();
+    clipGlassPaths(ctx, sc.glassMasks, gxOff, gyOff);
 
-    /* 2a. Out-of-focus city bokeh & soft passing silhouettes (only moves when train rides) */
+    /* 2a. Out-of-focus city bokeh (only moves when train rides) */
     if (sc.hasBokeh) {
-      gxctx.save();
-      gxctx.globalCompositeOperation = "screen";
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
       for (var b = 0; b < bokehs.length; b++) {
         var bk = bokehs[b];
         if (sc.hasTrainPulse) {
           bk.u -= bk.spd * trainSpeed;
           if (bk.u < -0.06) { bk.u = 1.06; bk.v = 0.20 + Math.random() * 0.54; }
         }
-        var bx = nxBase(bk.u), by = nyBase(bk.v), br = bk.r * coverRect.w;
+        var bx = nxBase(bk.u) + gxOff, by = nyBase(bk.v) + gyOff, br = bk.r * coverRect.w;
         var pulse = 0.76 + 0.24 * Math.sin(now * 0.0018 + bk.phase);
         var bMult = currentKey === "room" ? (0.45 + 0.55 * (1 - lampFade)) : 1;
-        var bg = gxctx.createRadialGradient(bx, by, 0, bx, by, br);
+        var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
         bg.addColorStop(0, "rgba(" + bk.col.join(",") + "," + (bk.a * pulse * bMult) + ")");
         bg.addColorStop(0.5, "rgba(" + bk.col.join(",") + "," + (bk.a * 0.42 * pulse * bMult) + ")");
         bg.addColorStop(1, "rgba(" + bk.col.join(",") + ",0)");
-        gxctx.fillStyle = bg;
-        gxctx.beginPath();
-        gxctx.arc(bx, by, br, 0, Math.PI * 2);
-        gxctx.fill();
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fill();
       }
-      gxctx.restore();
+      ctx.restore();
     }
 
-    /* 2b. Sunlit clouds + defocused passing shadow + dreamy watercolor whale */
+    /* 2b. Sunlit clouds + defocused passing shadow + pre-baked watercolor whale sprite */
     if (sc.hasClouds) {
-      gxctx.save();
       for (var c = 0; c < cloudWisps.length; c++) {
         var cw = cloudWisps[c];
         cw.u -= cw.spd * (1 + trainSpeed * 2.2);
         if (cw.u < 0.02) { cw.u = 0.96; cw.v = 0.18 + Math.random() * 0.26; }
-        var cx = nxBase(cw.u), cy = nyBase(cw.v);
+        var cx = nxBase(cw.u) + gxOff, cy = nyBase(cw.v) + gyOff;
         var rx = cw.rx * coverRect.w, ry = cw.ry * coverRect.h;
-        gxctx.save();
-        gxctx.translate(cx, cy);
-        gxctx.scale(1, ry / Math.max(1, rx));
-        var cg = gxctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / Math.max(1, rx));
+        var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
         cg.addColorStop(0, "rgba(255, 253, 248, " + cw.a + ")");
         cg.addColorStop(1, "rgba(255, 253, 248, 0)");
-        gxctx.fillStyle = cg;
-        gxctx.beginPath();
-        gxctx.arc(0, 0, rx, 0, Math.PI * 2);
-        gxctx.fill();
-        gxctx.restore();
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
 
-      /* Soft defocused motion shadows gliding past outside ONLY while riding (zero hard vector poles) */
       if (trainSpeed > 0.02) {
         var passCycle = (trainDist * 0.00038) % 1;
         for (var ps = 0; ps < 2; ps++) {
           var pu = 1.08 - ((passCycle + ps * 0.54) % 1) * 1.16;
-          var px = nxBase(pu);
+          var px = nxBase(pu) + gxOff;
           var sw = coverRect.w * 0.075;
-          var shG = gxctx.createLinearGradient(px - sw, 0, px + sw, 0);
+          var shG = ctx.createLinearGradient(px - sw, 0, px + sw, 0);
           shG.addColorStop(0, "rgba(64, 92, 128, 0)");
           shG.addColorStop(0.5, "rgba(64, 92, 128, " + (0.095 * trainSpeed) + ")");
           shG.addColorStop(1, "rgba(64, 92, 128, 0)");
-          gxctx.fillStyle = shG;
-          gxctx.fillRect(px - sw, nyBase(0.16), sw * 2, coverRect.h * 0.50);
+          ctx.fillStyle = shG;
+          ctx.fillRect(px - sw, nyBase(0.16) + gyOff, sw * 2, coverRect.h * 0.50);
         }
-        /* Gentle warm glass sheen sweeping across the pane */
         var sheenU = 1.2 - ((trainDist * 0.00012) % 1.4);
-        var sx1 = nxBase(sheenU);
-        var glG = gxctx.createLinearGradient(sx1 - 110, nyBase(0.16), sx1 + 110, nyBase(0.64));
+        var sx1 = nxBase(sheenU) + gxOff;
+        var glG = ctx.createLinearGradient(sx1 - 110, nyBase(0.16) + gyOff, sx1 + 110, nyBase(0.64) + gyOff);
         glG.addColorStop(0, "rgba(255, 252, 242, 0)");
         glG.addColorStop(0.5, "rgba(255, 252, 242, " + (0.12 * trainSpeed) + ")");
         glG.addColorStop(1, "rgba(255, 252, 242, 0)");
-        gxctx.fillStyle = glG;
-        gxctx.fillRect(nxBase(0.06), nyBase(0.16), coverRect.w * 0.88, coverRect.h * 0.48);
+        ctx.fillStyle = glG;
+        ctx.fillRect(nxBase(0.06) + gxOff, nyBase(0.16) + gyOff, coverRect.w * 0.88, coverRect.h * 0.48);
       }
 
-      drawDreamWhales(gxctx, now);
-      gxctx.restore();
+      drawDreamWhales(ctx, now, gxOff, gyOff);
     }
 
     /* 2c. 3-Layer Depth Rain (Far / Mid / Near) */
     if (sc.hasRain) {
-      gxctx.save();
-      gxctx.lineCap = "round";
+      ctx.lineCap = "round";
       var wind = sc.hasTrainPulse ? (-0.18 - 0.24 * trainSpeed) : -0.14;
       for (var L = 0; L < 3; L++) {
         var arr = rainLayers[L];
@@ -1933,66 +1932,58 @@
           rd.v += rd.spd * speedMult;
           rd.u += rd.spd * wind * speedMult;
           if (rd.v > 1.08 || rd.u < -0.12) { rd.v = -0.06; rd.u = Math.random() * 1.25; }
-          gxctx.strokeStyle = "rgba(224, 236, 252, " + rd.a + ")";
-          gxctx.lineWidth = rd.w;
-          var rx1 = nxBase(rd.u), ry1 = nyBase(rd.v);
-          gxctx.beginPath();
-          gxctx.moveTo(rx1, ry1);
-          gxctx.lineTo(nxBase(rd.u + rd.len * wind), nyBase(rd.v + rd.len));
-          gxctx.stroke();
+          ctx.strokeStyle = "rgba(224, 236, 252, " + rd.a + ")";
+          ctx.lineWidth = rd.w;
+          ctx.beginPath();
+          ctx.moveTo(nxBase(rd.u) + gxOff, nyBase(rd.v) + gyOff);
+          ctx.lineTo(nxBase(rd.u + rd.len * wind) + gxOff, nyBase(rd.v + rd.len) + gyOff);
+          ctx.stroke();
         }
       }
-      gxctx.restore();
     }
 
-    /* 2d. Optical Frosted Condensation (Blurred copy * fogMask) */
+    /* 2d. Cached Half-Res Optical Frosted Condensation (rebuilt ONLY on wipe or 350ms regen tick) */
     var fogEnabled = sc.defaultFog > 0 || whaleFogEnergy > 0;
     if (fogEnabled) {
-      if (now - lastFogTick > 240) {
+      if (now - lastFogTick > 350) {
         lastFogTick = now;
         fmctx.save();
         if (currentKey === "whale") {
-          /* In sunny whale scene, mist slowly evaporates back to clear blue sky */
           fmctx.globalCompositeOperation = "destination-out";
-          fmctx.fillStyle = "rgba(0, 0, 0, 0.0055)";
-          fmctx.fillRect(0, 0, W, H);
-          whaleFogEnergy = Math.max(0, whaleFogEnergy - 0.0042);
-          if (whaleFogEnergy === 0) fmctx.clearRect(0, 0, W, H);
+          fmctx.fillStyle = "rgba(0, 0, 0, 0.008)";
+          fmctx.fillRect(0, 0, FW, FH);
+          whaleFogEnergy = Math.max(0, whaleFogEnergy - 0.006);
+          if (whaleFogEnergy === 0) fmctx.clearRect(0, 0, FW, FH);
         } else {
-          /* In rainy scenes, warm room moisture gently fogs the glass back up */
           fmctx.globalCompositeOperation = "source-over";
-          fmctx.fillStyle = "rgba(255, 255, 255, " + sc.fogRegen + ")";
-          fmctx.fillRect(0, 0, W, H);
+          fmctx.fillStyle = "rgba(255, 255, 255, " + (sc.fogRegen * 1.45) + ")";
+          fmctx.fillRect(0, 0, FW, FH);
         }
         fmctx.restore();
+        fogDirty = true;
       }
-      fcctx.clearRect(0, 0, W, H);
-      fcctx.globalCompositeOperation = "source-over";
-      fcctx.drawImage(blurCanvas, 0, 0);
-      fcctx.globalCompositeOperation = "destination-in";
-      fcctx.drawImage(fogMaskCanvas, 0, 0);
-      fcctx.globalCompositeOperation = "source-over";
-      gxctx.drawImage(fogCompCanvas, 0, 0);
+      if (fogDirty) refreshFogComp();
+      ctx.drawImage(fogCompCanvas, gxOff, gyOff, W, H);
     }
 
-    /* 2e. Indoor Lamp Reflection on Rainy Window Glass (toggles cleanly with lamp!) */
+    /* 2e. Indoor Lamp Reflection on Rainy Window Glass */
     if (sc.glassReflection && lampFade > 0.02) {
       var ref = sc.glassReflection;
-      var rx = nxBase(ref.u), ry = nyBase(ref.v), rr = ref.r * coverRect.w;
-      gxctx.save();
-      gxctx.globalCompositeOperation = "screen";
-      var rg = gxctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
+      var rx = nxBase(ref.u) + gxOff, ry = nyBase(ref.v) + gyOff, rr = ref.r * coverRect.w;
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      var rg = ctx.createRadialGradient(rx, ry, 0, rx, ry, rr);
       rg.addColorStop(0, "rgba(255, 206, 134, " + (0.20 * lampFade) + ")");
       rg.addColorStop(0.45, "rgba(255, 192, 118, " + (0.09 * lampFade) + ")");
       rg.addColorStop(1, "rgba(255, 192, 118, 0)");
-      gxctx.fillStyle = rg;
-      gxctx.beginPath();
-      gxctx.arc(rx, ry, rr, 0, Math.PI * 2);
-      gxctx.fill();
-      gxctx.restore();
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(rx, ry, rr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
-    /* 2f. Physical Glass Droplets carving thin clear trails through the frost */
+    /* 2f. Physical Glass Droplets carving clear trails through the frost */
     if (sc.hasRain || whaleFogEnergy > 0) {
       for (var j = glassDrops.length - 1; j >= 0; j--) {
         var gd = glassDrops[j];
@@ -2004,7 +1995,7 @@
           gd.vy = Math.min(0.0020, gd.vy + 0.000085);
           gd.v += gd.vy;
           gd.u += (Math.random() - 0.5) * 0.00028;
-          if (fogEnabled && gd.vy > 0.00045) {
+          if (fogEnabled && gd.vy > 0.0005) {
             wipeFog(nx(gd.u), ny(gd.v), gd.r * 2.5, 0.36);
           }
           if (Math.random() < 0.02) gd.pause = 45 + Math.random() * 130;
@@ -2016,28 +2007,22 @@
           gd.vy = 0;
           gd.pause = 60 + Math.random() * 150;
         }
-        var dx = nxBase(gd.u), dy = nyBase(gd.v);
-        /* Subtle dark underside shadow + crisp top refraction specular */
-        gxctx.fillStyle = "rgba(18, 28, 46, 0.24)";
-        gxctx.beginPath();
-        gxctx.arc(dx, dy + gd.r * 0.35, gd.r * 1.05, 0, Math.PI * 2);
-        gxctx.fill();
-        gxctx.fillStyle = "rgba(232, 242, 255, 0.42)";
-        gxctx.beginPath();
-        gxctx.arc(dx, dy, gd.r, 0, Math.PI * 2);
-        gxctx.fill();
-        gxctx.fillStyle = "rgba(255, 255, 255, 0.82)";
-        gxctx.beginPath();
-        gxctx.arc(dx - gd.r * 0.3, dy - gd.r * 0.32, gd.r * 0.34, 0, Math.PI * 2);
-        gxctx.fill();
+        var dx = nxBase(gd.u) + gxOff, dy = nyBase(gd.v) + gyOff;
+        ctx.fillStyle = "rgba(18, 28, 46, 0.24)";
+        ctx.beginPath();
+        ctx.arc(dx, dy + gd.r * 0.35, gd.r * 1.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(232, 242, 255, 0.42)";
+        ctx.beginPath();
+        ctx.arc(dx, dy, gd.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        ctx.beginPath();
+        ctx.arc(dx - gd.r * 0.3, dy - gd.r * 0.32, gd.r * 0.34, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-
-    /* Clip entire glassFX buffer with feathered soft-edge mask & composite onto main stage */
-    gxctx.globalCompositeOperation = "destination-in";
-    gxctx.drawImage(glassMaskCanvas, 0, 0);
-    gxctx.globalCompositeOperation = "source-over";
-    ctx.drawImage(glassFXCanvas, parallax.x, parallax.y + railBob);
+    ctx.restore();
 
     /* 3. Room Lamp-Off Moonlight Ambience */
     if (currentKey === "room" && lampFade < 0.99) {
@@ -2078,9 +2063,9 @@
       ctx.restore();
     }
 
-    /* 5. Offscreen Aggregated & Blurred Mug Steam (article's GaussianBlur technique) */
+    /* 5. Ultra-light Low-Res Mug Steam (bilinear upscale gives zero-cost natural soft blur) */
     if (sc.hasSteam && sc.steamOrigin) {
-      sctx.clearRect(0, 0, steamCanvas.width, steamCanvas.height);
+      sctx.clearRect(0, 0, 72, 96);
       var ox = nx(sc.steamOrigin.u), oy = ny(sc.steamOrigin.v);
       var scaleW = coverRect.w * 0.15;
       var scaleH = coverRect.h * 0.28;
@@ -2089,26 +2074,25 @@
         sp.age += 0.0046;
         if (sp.age >= 1) { steamPuffs[s] = makeSteamPuff(0); continue; }
         var px = sp.x0 + sp.drift * sp.age + Math.sin(sp.age * Math.PI * 2 + sp.phase) * sp.sway * sp.age + sp.vx;
-        var py = 264 - sp.age * sp.speed;
-        /* Interactive pointer breeze */
+        var py = 90 - sp.age * sp.speed;
         if (cursor.active) {
-          var worldX = ox + (px - 110) * (scaleW / 220);
-          var worldY = oy - (264 - py) * (scaleH / 264);
-          var dist = Math.hypot(worldX - cursor.x, worldY - cursor.y);
+          var worldX = ox + (px - 36) * (scaleW / 72);
+          var worldY = oy - (90 - py) * (scaleH / 90);
+          var dist = Math.hypot(worldX - cursor.tx, worldY - cursor.ty);
           if (dist < 105) {
-            sp.vx += clamp(cursor.vx * 0.32, -8, 8) * (1 - dist / 105);
+            sp.vx += clamp(cursor.vx * 0.12, -3, 3) * (1 - dist / 105);
           }
         }
-        sp.vx *= 0.95;
+        sp.vx *= 0.94;
         var al = sp.a * Math.pow(Math.sin(Math.PI * sp.age), 1.5) * (0.65 + 0.35 * lampFade);
         sctx.fillStyle = "rgba(255, 246, 236, " + al + ")";
         sctx.beginPath();
-        sctx.arc(px, py, sp.r0 + sp.age * 11, 0, Math.PI * 2);
+        sctx.arc(px, py, sp.r0 + sp.age * 4.5, 0, Math.PI * 2);
         sctx.fill();
       }
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      if (hasCanvasFilter) ctx.filter = "blur(6px)";
+      ctx.imageSmoothingEnabled = true;
       ctx.drawImage(steamCanvas, ox - scaleW * 0.5, oy - scaleH, scaleW, scaleH);
       ctx.restore();
     }
@@ -2199,22 +2183,6 @@
       return true;
     });
 
-    /* 9. Tactile Custom Halo Cursor (replaces ugly crosshair, same delicacy as 一张纸) */
-    if (cursor.active && (cursor.overGlass || cursor.overLamp)) {
-      var cr = isWiping ? 22 : (cursor.overLamp ? 16 : 12);
-      ctx.save();
-      ctx.strokeStyle = cursor.overLamp ? "rgba(255, 224, 166, 0.72)" : "rgba(252, 248, 240, 0.54)";
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.arc(cursor.x, cursor.y, cr, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = cursor.overLamp ? "rgba(255, 224, 166, 0.24)" : "rgba(252, 248, 240, 0.14)";
-      ctx.beginPath();
-      ctx.arc(cursor.x, cursor.y, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
     drawBreath(now);
     cursor.vx *= 0.8;
     cursor.vy *= 0.8;
@@ -2267,7 +2235,7 @@
     var overGlass = pointInMasks(u, v, sc.glassMasks);
     cursor.overLamp = overLamp;
     cursor.overGlass = overGlass;
-    canvas.classList.toggle("is-custom-cursor", overLamp || overGlass);
+    canvas.style.cursor = (overLamp || overGlass) ? "pointer" : "default";
 
     if (isWiping && lastWipe) {
       var spd = Math.hypot(e.clientX - lastWipe.x, e.clientY - lastWipe.y);
