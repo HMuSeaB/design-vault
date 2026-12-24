@@ -39,6 +39,19 @@
     user-select: none;
   }
 
+  #bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 460ms ease;
+    will-change: transform;
+  }
+  #bgVideo.is-live { opacity: 1; }
+
   #stage {
     position: fixed;
     inset: 0;
@@ -491,6 +504,7 @@
 </style>
 </head>
 <body>
+  <video id="bgVideo" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
   <canvas id="stage" aria-label="一扇窗。按住玻璃可擦开或哈出薄雾，点击台灯可开关，随时可留下一句心事或导出明信片。"></canvas>
   <div class="scrim" aria-hidden="true"></div>
 
@@ -561,6 +575,7 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
+  var bgVideo = $("bgVideo");
   var canvas = $("stage");
   var ctx = canvas.getContext("2d");
   var whisperEl = $("whisper");
@@ -601,6 +616,7 @@
       id: "whale",
       title: "晴空鲸梦",
       src: "./assets/whale.webp",
+      video: "./assets/whale.mp4",
       introTip: "点窗外蓝天可唤出柔光鲸影；按「哈口雾」或「留一句」可在车窗上擦雾写字",
       whispers: [
         "午后的阳光正好，像坐在开往海边的慢车里。",
@@ -632,6 +648,7 @@
       id: "train",
       title: "深夜电车",
       src: "./assets/train.jpg",
+      video: "./assets/train.mp4",
       introTip: "划过起雾的车窗，模糊的夜色会在指尖下变清澈；点「坐一站」发车前行",
       whispers: [
         "坐上一班不赶时间的夜车，看着灯火慢慢往后退。",
@@ -668,6 +685,7 @@
       id: "room",
       title: "雨夜窗边",
       src: "./assets/room.webp",
+      video: "./assets/room.mp4",
       introTip: "按住左侧格栅雨窗可擦雾写字；点上方墨绿吊灯开关灯，划过咖啡杯能吹散热气",
       whispers: [
         "窗外在下雨，墨绿吊灯还亮着，咖啡还是温的。",
@@ -733,8 +751,51 @@
 
   var currentKey = "whale";
   var loadedImages = {};
+  var videoReady = false;
+  var videoToken = 0;
   var W = 0, H = 0, DPR = 1;
   var coverRect = { x: 0, y: 0, w: 0, h: 0 };
+
+  function syncVideoGeometry() {
+    bgVideo.style.left = coverRect.x + "px";
+    bgVideo.style.top = coverRect.y + "px";
+    bgVideo.style.width = coverRect.w + "px";
+    bgVideo.style.height = coverRect.h + "px";
+  }
+
+  function loadSceneVideo(key) {
+    var sc = SCENES[key];
+    var tok = ++videoToken;
+    videoReady = false;
+    bgVideo.classList.remove("is-live");
+    if (!sc || !sc.video) {
+      bgVideo.pause();
+      bgVideo.removeAttribute("src");
+      bgVideo.load();
+      return;
+    }
+    bgVideo.poster = sc.src || "";
+    bgVideo.src = sc.video;
+    bgVideo.muted = true;
+    bgVideo.loop = true;
+    var onReady = function () {
+      if (tok !== videoToken) return;
+      videoReady = true;
+      syncVideoGeometry();
+      bgVideo.classList.add("is-live");
+      var p = bgVideo.play();
+      if (p && typeof p.catch === "function") p.catch(function () {});
+    };
+    bgVideo.oncanplay = onReady;
+    bgVideo.onerror = function () {
+      if (tok !== videoToken) return;
+      videoReady = false;
+      bgVideo.classList.remove("is-live");
+    };
+    bgVideo.load();
+    var playPromise = bgVideo.play();
+    if (playPromise && typeof playPromise.catch === "function") playPromise.catch(function () {});
+  }
 
   /* Lightweight half-res offscreen buffers (zero per-frame blur, 60fps locked) */
   var FOG_SCALE = 0.5;
@@ -829,6 +890,7 @@
       var h2 = w2 / ir;
       coverRect = { x: ox, y: oy + (vh - h2) * 0.5, w: w2, h: h2 };
     }
+    syncVideoGeometry();
   }
 
   function nx(u) { return coverRect.x + parallax.x + u * coverRect.w; }
@@ -1574,6 +1636,16 @@
       } else {
         dw = imgW; dh = dw / srcR; dx = padX; dy = padTop + (imgH - dh) * 0.5;
       }
+      if (videoReady && sc.video && bgVideo.readyState >= 2) {
+        var scaleX = dw / Math.max(1, W), scaleY = dh / Math.max(1, H);
+        pctx.drawImage(
+          bgVideo,
+          dx + (coverRect.x + parallax.x) * scaleX,
+          dy + (coverRect.y + parallax.y) * scaleY,
+          coverRect.w * scaleX,
+          coverRect.h * scaleY
+        );
+      }
       pctx.drawImage(canvas, dx, dy, dw, dh);
       pctx.restore();
       /* Probe if canvas readback is allowed (file:// may taint) */
@@ -1843,23 +1915,27 @@
       ? Math.sin(now * 0.0052) * 0.55 * trainSpeed
       : 0;
 
-    /* 1. Draw untouched static artwork (90% pixels pure) */
-    if (img && img.complete && img.naturalWidth) {
+    /* 1. Hybrid media base: hardware-decoded looping Cinemagraph MP4, or static artwork fallback */
+    var useVideo = videoReady && !!sc.video && bgVideo.readyState >= 2;
+    if (useVideo) {
+      bgVideo.style.transform = "translate3d(" + parallax.x.toFixed(2) + "px," + (parallax.y + railBob).toFixed(2) + "px,0)";
+    } else if (img && img.complete && img.naturalWidth) {
       ctx.drawImage(img, coverRect.x + parallax.x, coverRect.y + parallax.y + railBob, coverRect.w, coverRect.h);
     } else {
       ctx.fillStyle = "#141826";
       ctx.fillRect(0, 0, W, H);
     }
 
-    /* 2. Hardware-clipped Glass Effects directly on main stage (zero full-screen offscreen copies!) */
+    /* 2. Hardware-clipped Interactive Glass Layer (skips static rain/clouds already baked into MP4) */
     var gxOff = parallax.x, gyOff = parallax.y + railBob;
     ctx.save();
     clipGlassPaths(ctx, sc.glassMasks, gxOff, gyOff);
 
-    /* 2a. Out-of-focus city bokeh (only moves when train rides) */
-    if (sc.hasBokeh) {
+    /* 2a. Out-of-focus city bokeh (in video mode, only active when riding so passing lights glide) */
+    if (sc.hasBokeh && (!useVideo || (sc.hasTrainPulse && trainSpeed > 0.02))) {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
+      var bokehMult = (useVideo && sc.hasTrainPulse) ? trainSpeed : 1;
       for (var b = 0; b < bokehs.length; b++) {
         var bk = bokehs[b];
         if (sc.hasTrainPulse) {
@@ -1868,7 +1944,7 @@
         }
         var bx = nxBase(bk.u) + gxOff, by = nyBase(bk.v) + gyOff, br = bk.r * coverRect.w;
         var pulse = 0.76 + 0.24 * Math.sin(now * 0.0018 + bk.phase);
-        var bMult = currentKey === "room" ? (0.45 + 0.55 * (1 - lampFade)) : 1;
+        var bMult = (currentKey === "room" ? (0.45 + 0.55 * (1 - lampFade)) : 1) * bokehMult;
         var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
         bg.addColorStop(0, "rgba(" + bk.col.join(",") + "," + (bk.a * pulse * bMult) + ")");
         bg.addColorStop(0.5, "rgba(" + bk.col.join(",") + "," + (bk.a * 0.42 * pulse * bMult) + ")");
@@ -1881,25 +1957,27 @@
       ctx.restore();
     }
 
-    /* 2b. Sunlit clouds + defocused passing shadow + pre-baked watercolor whale sprite */
+    /* 2b. Sunlit clouds (fallback) + defocused passing shadow (riding) + summoned watercolor whale */
     if (sc.hasClouds) {
-      for (var c = 0; c < cloudWisps.length; c++) {
-        var cw = cloudWisps[c];
-        cw.u -= cw.spd * (1 + trainSpeed * 2.2);
-        if (cw.u < 0.02) { cw.u = 0.96; cw.v = 0.18 + Math.random() * 0.26; }
-        var cx = nxBase(cw.u) + gxOff, cy = nyBase(cw.v) + gyOff;
-        var rx = cw.rx * coverRect.w, ry = cw.ry * coverRect.h;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(1, ry / Math.max(1, rx));
-        var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-        cg.addColorStop(0, "rgba(255, 253, 248, " + cw.a + ")");
-        cg.addColorStop(1, "rgba(255, 253, 248, 0)");
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(0, 0, rx, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+      if (!useVideo) {
+        for (var c = 0; c < cloudWisps.length; c++) {
+          var cw = cloudWisps[c];
+          cw.u -= cw.spd * (1 + trainSpeed * 2.2);
+          if (cw.u < 0.02) { cw.u = 0.96; cw.v = 0.18 + Math.random() * 0.26; }
+          var cx = nxBase(cw.u) + gxOff, cy = nyBase(cw.v) + gyOff;
+          var rx = cw.rx * coverRect.w, ry = cw.ry * coverRect.h;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / Math.max(1, rx));
+          var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+          cg.addColorStop(0, "rgba(255, 253, 248, " + cw.a + ")");
+          cg.addColorStop(1, "rgba(255, 253, 248, 0)");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
       }
 
       if (trainSpeed > 0.02) {
@@ -1928,8 +2006,8 @@
       drawDreamWhales(ctx, now, gxOff, gyOff);
     }
 
-    /* 2c. 3-Layer Depth Rain (Far / Mid / Near) */
-    if (sc.hasRain) {
+    /* 2c. 3-Layer Depth Rain (skipped when offline Cinemagraph MP4 already renders rain) */
+    if (sc.hasRain && !useVideo) {
       ctx.lineCap = "round";
       var wind = sc.hasTrainPulse ? (-0.18 - 0.24 * trainSpeed) : -0.14;
       for (var L = 0; L < 3; L++) {
@@ -2040,8 +2118,8 @@
       ctx.restore();
     }
 
-    /* 4. Gentle Afternoon Sunbeams (softly breathing when parked, gliding slowly when riding) */
-    if (sc.hasSunbeams) {
+    /* 4. Gentle Afternoon Sunbeams (in video mode, only glides when train rides) */
+    if (sc.hasSunbeams && (!useVideo || trainSpeed > 0.02)) {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       var slide = (trainDist * 0.000085) % 1;
@@ -2071,8 +2149,8 @@
       ctx.restore();
     }
 
-    /* 5. Ultra-light Low-Res Mug Steam (bilinear upscale gives zero-cost natural soft blur) */
-    if (sc.hasSteam && sc.steamOrigin) {
+    /* 5. Ultra-light Low-Res Mug Steam (skipped when MP4 already bakes smooth Gaussian steam) */
+    if (sc.hasSteam && sc.steamOrigin && !useVideo) {
       sctx.clearRect(0, 0, 72, 96);
       var ox = nx(sc.steamOrigin.u), oy = ny(sc.steamOrigin.v);
       var scaleW = coverRect.w * 0.15;
@@ -2105,7 +2183,8 @@
       ctx.restore();
     }
 
-    /* 6. Breathing Warm Interior Glows */
+    /* 6. Breathing Warm Interior Glows (skipped when MP4 already bakes lamp breathing) */
+    if (!useVideo) {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     for (var l = 0; l < sc.warmLights.length; l++) {
@@ -2123,6 +2202,7 @@
       ctx.fill();
     }
     ctx.restore();
+    }
 
     /* 7. Sky Mood / Ride Progressive Dusk Tint */
     var skyTint = getActiveSkyTint();
@@ -2309,6 +2389,7 @@
     };
     if (loadedImages[key]) afterLoad();
     else if (SCENES[key].src) loadImage(key, SCENES[key].src, afterLoad);
+    loadSceneVideo(key);
     setWhisper(false);
     if (soundOn) startAmbient();
     softChime(key === "whale" ? 523.25 : (key === "train" ? 392 : 440));
@@ -2489,6 +2570,7 @@
   loadImage("whale", SCENES.whale.src);
   loadImage("train", SCENES.train.src);
   loadImage("room", SCENES.room.src);
+  loadSceneVideo(currentKey);
   setWhisper(false);
   showCaption(SCENES.whale.introTip);
   pokeUI();

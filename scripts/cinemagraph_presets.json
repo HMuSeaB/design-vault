@@ -12,14 +12,14 @@
     ],
     "luma_max": 185,
     "mask_feather": 1.2,
-    "window_bloom": { "strength": 0.34, "sigma": 1.6 },
-    "rain": { "enabled": true, "slant": -0.11, "strength": 1.1, "far_count": 95, "mid_count": 76, "near_count": 36 },
-    "droplets": { "enabled": true, "static_count": 72, "sliding_count": 18 },
+    "window_bloom": { "strength": 0.42, "sigma": 1.7 },
+    "rain": { "enabled": true, "slant": -0.11, "strength": 1.12, "far_count": 95, "mid_count": 76, "near_count": 36 },
+    "droplets": { "enabled": true, "static_count": 76, "sliding_count": 18 },
     "bokeh": { "enabled": true, "count": 10, "drift_cycles": 0, "strength": 0.45 },
-    "steam": { "enabled": true, "u": 0.518, "v": 0.728, "rise_v": 0.18, "drift_u": -0.024, "spread_u": 0.013, "count": 42, "period_divisor": 3, "strength": 1.05 },
+    "steam": { "enabled": true, "u": 0.518, "v": 0.728, "rise_v": 0.18, "drift_u": -0.024, "spread_u": 0.013, "count": 42, "period_divisor": 3, "strength": 1.08 },
     "warm_lights": [
-      { "u": 0.72, "v": 0.15, "r": 0.24, "amp": 0.055, "cycles": 2, "color_bgr": [128, 206, 255] },
-      { "u": 0.60, "v": 0.84, "r": 0.22, "amp": 0.04, "cycles": 2, "color_bgr": [118, 194, 255] }
+      { "u": 0.72, "v": 0.15, "r": 0.24, "amp": 0.065, "cycles": 2, "color_bgr": [128, 206, 255] },
+      { "u": 0.60, "v": 0.84, "r": 0.22, "amp": 0.045, "cycles": 2, "color_bgr": [118, 194, 255] }
     ],
     "blink": { "enabled": false }
   },
@@ -36,9 +36,9 @@
     "luma_max": 128,
     "mask_feather": 1.2,
     "window_bloom": { "strength": 0.28, "sigma": 1.8 },
-    "rain": { "enabled": true, "slant": -0.28, "strength": 1.0, "far_count": 95, "mid_count": 78, "near_count": 38 },
+    "rain": { "enabled": true, "slant": -0.18, "strength": 1.0, "far_count": 95, "mid_count": 78, "near_count": 38 },
     "droplets": { "enabled": true, "static_count": 64, "sliding_count": 18 },
-    "bokeh": { "enabled": true, "count": 18, "drift_cycles": 1, "strength": 0.85 },
+    "bokeh": { "enabled": true, "count": 16, "drift_cycles": 0, "strength": 0.75 },
     "steam": { "enabled": false },
     "warm_lights": [
       { "u": 0.52, "v": 0.58, "r": 0.34, "amp": 0.04, "cycles": 2, "color_bgr": [168, 224, 255] }
