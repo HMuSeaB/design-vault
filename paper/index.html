@@ -84,7 +84,7 @@
   #paint.is-clearing { opacity: 0; }
 
   #wet {
-    z-index: 2;
+    z-index: 3;
     touch-action: none;
     cursor: default;
     outline: none;
@@ -96,7 +96,7 @@
   .grain {
     position: fixed;
     inset: 0;
-    z-index: 3;
+    z-index: 2;
     pointer-events: none;
     background-image:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .37 0 0 0 0 .32 0 0 0 .46 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -193,7 +193,7 @@
     opacity: 0;
     pointer-events: none;
   }
-  .caption.is-on { opacity: 0.72; }
+  .caption.is-on { opacity: 0.86; }
 
   .undo-btn {
     pointer-events: auto;
@@ -497,8 +497,8 @@
     [12,   "#faf5e8", "#f6e5b4"],
     [15,   "#f7efe0", "#f4d7a6"],
     [17.5, "#f2e4d5", "#eda88c"],
-    [19,   "#e4dad4", "#b49cc9"],
-    [20.5, "#2b2e44", "#665994"],
+    [18.8, "#e9ddd3", "#c9a4b8"],
+    [19.8, "#2b2e44", "#665994"],
     [24,   "#1d2233", "#3a4978"]
   ];
 
@@ -1000,7 +1000,7 @@
   var motes = [];
   var ripples = [];
   var sparks = [];
-  var cursor = { x: -200, y: -200, tx: -200, ty: -200, visible: false, overUI: false, speed: 0 };
+  var cursor = { x: -200, y: -200, tx: -200, ty: -200, visible: false, overUI: false, speed: 0, trail: [] };
 
   function initMotes() {
     var count = reduceMotion ? 0 : Math.min(26, Math.max(12, Math.floor((W * H) / 48000)));
@@ -1412,35 +1412,66 @@
 
   function drawSoftCursor() {
     if (!finePointer || !cursor.visible || cursor.overUI) return;
-    cursor.x += (cursor.tx - cursor.x) * 0.28;
-    cursor.y += (cursor.ty - cursor.y) * 0.28;
+    cursor.x += (cursor.tx - cursor.x) * 0.44;
+    cursor.y += (cursor.ty - cursor.y) * 0.44;
+
+    cursor.trail.push({ x: cursor.x, y: cursor.y });
+    if (cursor.trail.length > 8) cursor.trail.shift();
 
     var col = displayColor(PIGMENTS[selected]);
-    var r = hold ? 15 : 10 + Math.min(5, cursor.speed * 0.18);
+    var deep = mix(col, [26, 22, 24], 0.32);
+    var light = mix(col, [255, 252, 246], 0.72);
+    var r = hold ? 16 : 11 + Math.min(5, cursor.speed * 0.16);
+
+    /* Delicate water-silk trail */
+    if (!reduceMotion && cursor.trail.length > 2 && cursor.speed > 1.2) {
+      for (var i = 1; i < cursor.trail.length; i++) {
+        var t = i / cursor.trail.length;
+        var a = cursor.trail[i - 1];
+        var b = cursor.trail[i];
+        wctx.strokeStyle = rgba(col, t * 0.34);
+        wctx.lineWidth = t * 3.2;
+        wctx.lineCap = "round";
+        wctx.beginPath();
+        wctx.moveTo(a.x, a.y);
+        wctx.lineTo(b.x, b.y);
+        wctx.stroke();
+      }
+    }
 
     /* Soft watercolor halo around pointer */
-    var halo = wctx.createRadialGradient(cursor.x, cursor.y, 0, cursor.x, cursor.y, r * 2.1);
-    halo.addColorStop(0, rgba(col, hold ? 0.28 : 0.18));
+    var halo = wctx.createRadialGradient(cursor.x, cursor.y, 0, cursor.x, cursor.y, r * 2.2);
+    halo.addColorStop(0, rgba(col, hold ? 0.34 : 0.24));
     halo.addColorStop(1, rgba(col, 0));
     wctx.fillStyle = halo;
     wctx.beginPath();
-    wctx.arc(cursor.x, cursor.y, r * 2.1, 0, Math.PI * 2);
+    wctx.arc(cursor.x, cursor.y, r * 2.2, 0, Math.PI * 2);
     wctx.fill();
 
-    /* Delicate ink ring */
-    wctx.strokeStyle = rgba(col, hold ? 0.55 : 0.42);
-    wctx.lineWidth = 1.25;
+    /* Dual-contrast ring so cursor stays crisp on both light, dusk and dark paper */
+    wctx.strokeStyle = isDark ? "rgba(255,250,242,0.58)" : "rgba(255,252,246,0.82)";
+    wctx.lineWidth = 3.2;
     wctx.beginPath();
     wctx.arc(cursor.x, cursor.y, r, 0, Math.PI * 2);
     wctx.stroke();
 
-    /* Tiny pigment drop center */
-    wctx.fillStyle = rgba(col, 0.78);
+    wctx.strokeStyle = rgba(isDark ? light : deep, hold ? 0.95 : 0.82);
+    wctx.lineWidth = 1.6;
     wctx.beginPath();
-    wctx.arc(cursor.x, cursor.y, hold ? 2.8 : 2.3, 0, Math.PI * 2);
+    wctx.arc(cursor.x, cursor.y, r, 0, Math.PI * 2);
+    wctx.stroke();
+
+    /* Crisp pigment droplet core with specular highlight */
+    wctx.fillStyle = rgba(col, 0.96);
+    wctx.beginPath();
+    wctx.arc(cursor.x, cursor.y, hold ? 4.0 : 3.4, 0, Math.PI * 2);
     wctx.fill();
 
-    cursor.speed *= 0.85;
+    wctx.strokeStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.85)";
+    wctx.lineWidth = 1;
+    wctx.stroke();
+
+    cursor.speed *= 0.82;
   }
 
   var lastFrame = performance.now();
@@ -1561,13 +1592,26 @@
     }
     if (hold.isFlowing) {
       var stepDist = Math.hypot(e.clientX - hold.lastDropX, e.clientY - hold.lastDropY);
-      if (stepDist >= 38) {
+      if (stepDist >= 24) {
         flowDrop(e.clientX, e.clientY, cursor.speed);
         hold.lastDropX = e.clientX;
         hold.lastDropY = e.clientY;
       }
     }
   });
+
+  /* Effortless wheel pigment switch on the canvas */
+  var lastWheel = 0;
+  wet.addEventListener("wheel", function (e) {
+    if (!$("days").hidden) return;
+    e.preventDefault();
+    var now = performance.now();
+    if (now - lastWheel < 110) return;
+    lastWheel = now;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    selectPigment((selected + dir + PIGMENTS.length) % PIGMENTS.length, true);
+    showCaption(PIGMENTS[selected].name);
+  }, { passive: false });
 
   function pointerEnd(e) {
     if (hold && hold.id === e.pointerId) end();
