@@ -406,6 +406,21 @@ def render_cinemagraph(
 
     sunbeams_cfg = cfg.get("sunbeams") or {}
     sunbeams_enabled = bool(sunbeams_cfg.get("enabled", False))
+    sun_strength = float(sunbeams_cfg.get("strength", 1.0))
+    sun_motes = []
+    if sunbeams_enabled:
+        for _ in range(int(sunbeams_cfg.get("motes_count", 42))):
+            sun_motes.append({
+                "x0": float(rng.uniform(0.08, 0.92) * w),
+                "y0": float(rng.uniform(0.14, 0.88) * h),
+                "rx": float(rng.uniform(0.008, 0.024) * w),
+                "ry": float(rng.uniform(0.012, 0.032) * h),
+                "r": float(rng.uniform(1.1, 2.6)),
+                "k": int(rng.integers(1, 3)),
+                "twinkle_k": int(rng.integers(2, 5)),
+                "phase": float(rng.uniform(0, 2 * math.pi)),
+                "a": float(rng.uniform(0.35, 0.82)),
+            })
 
     # 5. Prepare aggregated Gaussian-blurred mug steam (exact article formula)
     steam_cfg = cfg.get("steam") or {}
@@ -563,24 +578,60 @@ def render_cinemagraph(
                 frame = frame * (1.0 - np.clip(drop_sh * glass_mask, 0.0, 0.5)[..., None])
                 frame = frame + (np.array([255.0, 248.0, 240.0], dtype=np.float32) - frame) * np.clip(drop_hi * glass_mask, 0.0, 0.85)[..., None]
 
-            # E. Soft diagonal afternoon sunbeam breathing (daytime scenes)
+            # E. Cinematic warm-gold sunbeams vs cool cabin shadow contrast + sunlit dust motes
             if sunbeams_enabled:
                 beam_buf = np.zeros((h, w), dtype=np.float32)
-                pulse = 0.72 + 0.28 * math.sin(2.0 * math.pi * 1.0 * t_norm)
-                for off, bw_f, al in ((0.22, 0.14, 0.11), (0.62, 0.17, 0.09)):
-                    x_top = int(w * (off + 0.03 * math.sin(2.0 * math.pi * t_norm)))
+                sway = math.sin(2.0 * math.pi * t_norm)
+                pulse_a = 0.78 + 0.22 * math.sin(2.0 * math.pi * t_norm)
+                pulse_b = 0.76 + 0.24 * math.sin(2.0 * math.pi * t_norm + 1.7)
+                # Diagonal shafts aligned with the panoramic window panes sweeping across cabin & seats
+                beam_specs = [
+                    (0.24, 0.20, 0.78 * pulse_a, 0.032 * sway),
+                    (0.56, 0.24, 0.85 * pulse_b, 0.036 * sway),
+                    (0.86, 0.14, 0.65 * pulse_a, 0.024 * sway),
+                ]
+                slant_px = int(h * 0.42)
+                for off, bw_f, al, dx_f in beam_specs:
+                    x_top = int(w * (off + dx_f))
                     bw_px = int(w * bw_f)
-                    slant_px = int(h * 0.46)
                     poly = np.array([
-                        [x_top, 0],
-                        [x_top + bw_px, 0],
+                        [x_top, int(h * 0.14)],
+                        [x_top + bw_px, int(h * 0.14)],
                         [x_top + bw_px - slant_px, h],
                         [x_top - slant_px, h],
                     ], dtype=np.int32)
-                    cv2.fillPoly(beam_buf, [poly], al * pulse)
-                beam_buf = cv2.GaussianBlur(beam_buf, (0, 0), max(18.0, w * 0.025))
-                sun_col = np.array([196.0, 236.0, 255.0], dtype=np.float32)
-                frame = np.clip(frame + sun_col * beam_buf[..., None], 0.0, 255.0)
+                    cv2.fillPoly(beam_buf, [poly], float(al))
+                beam_soft = cv2.GaussianBlur(beam_buf, (0, 0), max(7.0, w * 0.008))
+                beam_norm = np.clip(beam_soft, 0.0, 1.0)[..., None]
+
+                # 1) Subtle cool cabin shade OUTSIDE sunbeams (strictly inside cabin, never darkens blue sky!)
+                cabin_mask = np.clip(1.0 - glass_mask * 0.85, 0.0, 1.0)[..., None]
+                shadow_w = (1.0 - beam_norm) * cabin_mask * (0.14 * sun_strength)
+                cool_shade = np.array([156.0, 134.0, 118.0], dtype=np.float32)  # Soft cool slate tint (BGR)
+                frame = frame * (1.0 - shadow_w) + cool_shade * shadow_w
+
+                # 2) Rich golden-amber sunlit shafts cutting across seats, coat & floor
+                v_grad = np.linspace(0.65, 1.15, h, dtype=np.float32)[:, None, None]
+                sun_w = np.clip(beam_norm * v_grad * (0.28 * sun_strength), 0.0, 0.55)
+                gold_tint = np.array([112.0, 204.0, 255.0], dtype=np.float32)  # Warm golden-amber (BGR)
+                screened = 255.0 - (255.0 - frame) * (1.0 - sun_w * (gold_tint / 255.0))
+                # Slight warm golden boost on interior seats/fabric where sunlight lands directly
+                frame = np.clip(screened + gold_tint * (sun_w * cabin_mask * 0.22), 0.0, 255.0)
+
+                # 3) Sunlit dust motes glittering brightly inside the golden shafts
+                if sun_motes:
+                    mote_buf = np.zeros((h, w), dtype=np.float32)
+                    for mt in sun_motes:
+                        mx = int(round(mt["x0"] + mt["rx"] * math.sin(2.0 * math.pi * mt["k"] * t_norm + mt["phase"])))
+                        my = int(round(mt["y0"] + mt["ry"] * math.cos(2.0 * math.pi * mt["k"] * t_norm + mt["phase"])))
+                        if 0 <= mx < w and 0 <= my < h:
+                            local_beam = float(beam_soft[my, mx])
+                            tw = 0.4 + 0.6 * math.sin(2.0 * math.pi * mt["twinkle_k"] * t_norm + mt["phase"])
+                            ma = mt["a"] * tw * min(1.0, 0.22 + local_beam * 1.1)
+                            cv2.circle(mote_buf, (mx, my), max(1, int(round(mt["r"]))), float(ma), -1, cv2.LINE_AA)
+                    mote_glow = cv2.GaussianBlur(mote_buf, (0, 0), 2.2)
+                    m_a = np.clip(mote_buf * 0.9 + mote_glow * 0.7, 0.0, 0.92)[..., None]
+                    frame = np.clip(frame + np.array([168.0, 232.0, 255.0], dtype=np.float32) * m_a, 0.0, 255.0)
 
             # F. Aggregated Gaussian-blurred mug steam (exact article formula)
             if steam_enabled:

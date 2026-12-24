@@ -55,13 +55,14 @@
     ],
     "luma_min": 85,
     "mask_feather": 1.6,
-    "window_bloom": { "strength": 0.08, "sigma": 1.5 },
+    "window_bloom": { "strength": 0.26, "sigma": 2.0 },
     "rain": { "enabled": false },
     "droplets": { "enabled": false },
     "clouds": { "enabled": true, "count": 9 },
-    "sunbeams": { "enabled": true },
+    "sunbeams": { "enabled": true, "strength": 1.15, "motes_count": 48 },
     "warm_lights": [
-      { "u": 0.36, "v": 0.55, "r": 0.36, "amp": 0.045, "cycles": 2, "color_bgr": [190, 234, 255] }
+      { "u": 0.34, "v": 0.56, "r": 0.38, "amp": 0.13, "cycles": 2, "color_bgr": [182, 230, 255] },
+      { "u": 0.72, "v": 0.66, "r": 0.34, "amp": 0.11, "cycles": 2, "phase": 1.6, "color_bgr": [174, 224, 255] }
     ],
     "blink": { "enabled": false }
   },
