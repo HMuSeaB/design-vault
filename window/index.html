@@ -563,6 +563,9 @@
   var lampOn = true;
   var lampFade = 1;
   var cabinSpring = { pos: 0, vel: 0 };
+  var trainSpeed = 0;
+  var trainDist = 0;
+  var lastFrameTime = performance.now();
   var summonedWhales = [];
   var lightSweeps = [];
 
@@ -899,7 +902,7 @@
   }
 
   function playRailThump() {
-    if (!soundOn || !SCENES[currentKey].hasTrainPulse || !AC) return;
+    if (!soundOn || !ride.active || !SCENES[currentKey].hasTrainPulse || !AC) return;
     var c = AC;
     var t = c.currentTime;
     [0, 0.22].forEach(function (offset, idx) {
@@ -966,7 +969,7 @@
     var sources = [rainSrc];
     var gains = [rainG];
 
-    if (SCENES[currentKey].hasTrainPulse) {
+    if (SCENES[currentKey].hasTrainPulse && ride.active) {
       var humSrc = c.createBufferSource();
       humSrc.buffer = getNoise(c);
       humSrc.loop = true;
@@ -1047,10 +1050,10 @@
       $("btnSound").textContent = "声音 · 开";
       $("btnSound").classList.add("is-active");
       $("btnSound").setAttribute("aria-pressed", "true");
-      startAmbient();
     }
+    startAmbient();
     softChime(523.25);
-    showCaption("列车发车了，开往「" + st.to + "」（" + mins + " 分钟）");
+    showCaption("列车缓缓发车，开往「" + st.to + "」（" + mins + " 分钟）");
     updateClock();
   }
 
@@ -1061,6 +1064,7 @@
     document.body.classList.remove("is-riding");
     $("btnRide").textContent = "上车";
     $("btnRide").classList.remove("is-active");
+    if (soundOn) startAmbient();
     updateClock();
 
     if (completed && st) {
@@ -1166,6 +1170,15 @@
     var sc = SCENES[currentKey];
     var img = loadedImages[currentKey];
 
+    var dt = Math.min(50, now - lastFrameTime);
+    lastFrameTime = now;
+
+    /* Smooth train acceleration on departure & gentle braking on arrival */
+    var targetSpeed = (ride.active && sc.hasTrainPulse) ? 1 : 0;
+    trainSpeed += (targetSpeed - trainSpeed) * 0.025;
+    if (trainSpeed < 0.002) trainSpeed = 0;
+    trainDist += dt * trainSpeed;
+
     /* Spring physics for subtle cabin jostle when user taps straps */
     cabinSpring.vel += -cabinSpring.pos * 0.12;
     cabinSpring.vel *= 0.86;
@@ -1177,7 +1190,7 @@
 
     /* 1. Draw untouched static artwork */
     if (img && img.complete && img.naturalWidth) {
-      var jiggleY = (!reduceMotion && sc.hasTrainPulse) ? (Math.sin(now * 0.0065) * 0.55 + cabinSpring.pos) : 0;
+      var jiggleY = sc.hasTrainPulse ? (Math.sin(now * 0.0065) * 0.65 * trainSpeed + cabinSpring.pos) : 0;
       ctx.drawImage(img, coverRect.x, coverRect.y + jiggleY, coverRect.w, coverRect.h);
     } else {
       ctx.fillStyle = "#141826";
@@ -1225,7 +1238,7 @@
         ctx.globalCompositeOperation = "screen";
         for (var b = 0; b < bokehs.length; b++) {
           var bk = bokehs[b];
-          bk.u -= bk.spd;
+          bk.u -= bk.spd * trainSpeed;
           if (bk.u < -0.06) { bk.u = 1.04; bk.v = 0.24 + Math.random() * 0.46; }
           var bx = nx(bk.u), by = ny(bk.v), br = bk.r * coverRect.w;
           var pulse = 0.72 + 0.28 * Math.sin(now * 0.002 + bk.phase);
@@ -1263,35 +1276,36 @@
           ctx.restore();
         }
 
-        /* Subtle watercolor utility poles gliding past in parallax behind the girl */
-        var poleCycle = (now * 0.00038) % 1;
-        for (var pp = 0; pp < 2; pp++) {
-          var pu = 0.98 - ((poleCycle + pp * 0.5) % 1) * 0.96;
-          var px = nx(pu);
-          var topY = ny(0.32), botY = ny(0.64);
-          ctx.strokeStyle = "rgba(82, 102, 128, 0.20)";
-          ctx.lineWidth = Math.max(1.5, coverRect.w * 0.0028);
-          ctx.beginPath();
-          ctx.moveTo(px, topY);
-          ctx.lineTo(px, botY);
-          ctx.stroke();
-          /* Crossarm */
-          ctx.lineWidth = Math.max(1.2, coverRect.w * 0.0018);
-          ctx.beginPath();
-          ctx.moveTo(px - coverRect.w * 0.014, topY + coverRect.h * 0.03);
-          ctx.lineTo(px + coverRect.w * 0.014, topY + coverRect.h * 0.03);
-          ctx.stroke();
-        }
+        /* Subtle watercolor utility poles gliding past only while train is moving */
+        if (trainSpeed > 0.02) {
+          var poleCycle = (trainDist * 0.00042) % 1;
+          for (var pp = 0; pp < 2; pp++) {
+            var pu = 0.98 - ((poleCycle + pp * 0.5) % 1) * 0.96;
+            var px = nx(pu);
+            var topY = ny(0.32), botY = ny(0.64);
+            ctx.strokeStyle = "rgba(82, 102, 128, " + (0.22 * trainSpeed) + ")";
+            ctx.lineWidth = Math.max(1.5, coverRect.w * 0.0028);
+            ctx.beginPath();
+            ctx.moveTo(px, topY);
+            ctx.lineTo(px, botY);
+            ctx.stroke();
+            ctx.lineWidth = Math.max(1.2, coverRect.w * 0.0018);
+            ctx.beginPath();
+            ctx.moveTo(px - coverRect.w * 0.014, topY + coverRect.h * 0.03);
+            ctx.lineTo(px + coverRect.w * 0.014, topY + coverRect.h * 0.03);
+            ctx.stroke();
+          }
 
-        /* Faint diagonal glass glare sweeping slowly across the window */
-        var glareU = 1.15 - ((now * 0.00009) % 1.35);
-        var gx1 = nx(glareU);
-        var glG = ctx.createLinearGradient(gx1 - 90, ny(0.16), gx1 + 90, ny(0.64));
-        glG.addColorStop(0, "rgba(255, 252, 242, 0)");
-        glG.addColorStop(0.5, "rgba(255, 252, 242, 0.14)");
-        glG.addColorStop(1, "rgba(255, 252, 242, 0)");
-        ctx.fillStyle = glG;
-        ctx.fillRect(nx(0.06), ny(0.16), coverRect.w * 0.88, coverRect.h * 0.48);
+          /* Faint diagonal glass glare sweeping while moving */
+          var glareU = 1.15 - ((trainDist * 0.00011) % 1.35);
+          var gx1 = nx(glareU);
+          var glG = ctx.createLinearGradient(gx1 - 90, ny(0.16), gx1 + 90, ny(0.64));
+          glG.addColorStop(0, "rgba(255, 252, 242, 0)");
+          glG.addColorStop(0.5, "rgba(255, 252, 242, " + (0.14 * trainSpeed) + ")");
+          glG.addColorStop(1, "rgba(255, 252, 242, 0)");
+          ctx.fillStyle = glG;
+          ctx.fillRect(nx(0.06), ny(0.16), coverRect.w * 0.88, coverRect.h * 0.48);
+        }
 
         drawSummonedWhales(now);
         ctx.restore();
@@ -1358,15 +1372,15 @@
       }
       ctx.restore();
 
-      /* 2.5 Moving afternoon sunbeams & shadow gaps gliding across the train interior */
+      /* 2.5 Afternoon sunbeams: rest softly when parked, glide smoothly when riding */
       if (sc.hasSunbeams) {
         ctx.save();
         ctx.globalCompositeOperation = "screen";
-        var slide = ((now * 0.000085) % 1);
+        var slide = ((trainDist * 0.000095) % 1);
         var beams = [
-          { off: 0.00, w: 0.16, a: 0.14 },
-          { off: 0.34, w: 0.19, a: 0.12 },
-          { off: 0.68, w: 0.14, a: 0.11 }
+          { off: 0.14, w: 0.16, a: 0.12 },
+          { off: 0.48, w: 0.19, a: 0.11 },
+          { off: 0.82, w: 0.14, a: 0.10 }
         ];
         for (var sb = 0; sb < beams.length; sb++) {
           var bm = beams[sb];
