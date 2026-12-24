@@ -699,6 +699,7 @@
 
     <div class="dock-group">
       <button type="button" class="txt" id="btnSound" aria-pressed="false">声音 · 关</button>
+      <button type="button" class="txt" id="btnRecord" title="录制 10 秒带擦雾与雨声的窗景短视频">录 10 秒</button>
       <button type="button" class="txt" id="btnSave" title="保存此刻带雾气与印章的车窗明信片">留一张</button>
       <button type="button" class="txt" id="btnMemory">车票簿</button>
       <span class="sep" aria-hidden="true"></span>
@@ -2885,7 +2886,137 @@
       stopWipeSound();
     }
   }
+  /* ---------------------------------------------------------------------
+     10-Second Live Video Clip Recorder (Video Base + Interactive Canvas + Audio)
+     --------------------------------------------------------------------- */
+  var recorderState = { active: false, mr: null, raf: 0, timer: 0, secLeft: 0 };
+
+  function pickRecordMime() {
+    if (typeof MediaRecorder === "undefined") return "";
+    var cands = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+    for (var i = 0; i < cands.length; i++) {
+      if (MediaRecorder.isTypeSupported(cands[i])) return cands[i];
+    }
+    return "";
+  }
+
+  function stopRecord10s() {
+    if (!recorderState.active) return;
+    recorderState.active = false;
+    cancelAnimationFrame(recorderState.raf);
+    clearInterval(recorderState.timer);
+    $("btnRecord").textContent = "录 10 秒";
+    $("btnRecord").classList.remove("is-active");
+    try {
+      if (recorderState.mr && recorderState.mr.state !== "inactive") recorderState.mr.stop();
+    } catch (_) {}
+  }
+
+  function startRecord10s() {
+    if (recorderState.active) { stopRecord10s(); return; }
+    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+      showCaption("当前浏览器不支持网页录屏，可用本地 scripts/cinemagraph.py 导出 MP4");
+      return;
+    }
+
+    var maxW = 1280;
+    var scale = Math.min(1, maxW / Math.max(1, W));
+    var rw = Math.max(320, Math.round((W * scale) / 2) * 2);
+    var rh = Math.max(240, Math.round((H * scale) / 2) * 2);
+    var rc = document.createElement("canvas");
+    rc.width = rw;
+    rc.height = rh;
+    var rctx = rc.getContext("2d");
+
+    function paintRecFrame() {
+      var sc = SCENES[currentKey];
+      rctx.fillStyle = "#10131e";
+      rctx.fillRect(0, 0, rw, rh);
+      var sx = rw / Math.max(1, W), sy = rh / Math.max(1, H);
+      if (videoReady && sc.video && bgVideo.readyState >= 2) {
+        rctx.drawImage(
+          bgVideo,
+          (coverRect.x + parallax.x) * sx,
+          (coverRect.y + parallax.y) * sy,
+          coverRect.w * sx,
+          coverRect.h * sy
+        );
+      }
+      rctx.drawImage(canvas, 0, 0, rw, rh);
+    }
+
+    try {
+      paintRecFrame();
+      /* Probe tainted canvas before launching MediaRecorder (file:// safety guard) */
+      rc.toDataURL("image/jpeg", 0.2);
+    } catch (_) {
+      showCaption("直接双击 file:// 受浏览器安全限制，用本地静态服务打开即可录 10 秒短片");
+      return;
+    }
+
+    var stream = rc.captureStream(30);
+    /* Attach live Web Audio stream (rain, glass wipe friction, chimes) when sound is enabled */
+    if (soundOn && AC && master && typeof AC.createMediaStreamDestination === "function") {
+      try {
+        var dest = AC.createMediaStreamDestination();
+        master.connect(dest);
+        dest.stream.getAudioTracks().forEach(function (tr) { stream.addTrack(tr); });
+      } catch (_) {}
+    }
+
+    var mime = pickRecordMime();
+    var chunks = [];
+    var mr;
+    try {
+      mr = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 3800000 }) : new MediaRecorder(stream);
+    } catch (_) {
+      showCaption("录制初始化失败，请改用 Chrome / Edge 或本地脚本导出 MP4");
+      return;
+    }
+
+    mr.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+    mr.onstop = function () {
+      if (!chunks.length) return;
+      var blob = new Blob(chunks, { type: mime || "video/webm" });
+      var ext = (mime && mime.indexOf("mp4") >= 0) ? "mp4" : "webm";
+      var d = new Date();
+      var stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes());
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.download = "window-clip-" + stamp + "." + ext;
+      a.href = url;
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      softChime(587.33, 0.018);
+      showCaption("10 秒窗景短片已保存（" + (blob.size / 1048576).toFixed(1) + " MB）");
+    };
+
+    recorderState.active = true;
+    recorderState.mr = mr;
+    recorderState.secLeft = 10;
+    $("btnRecord").classList.add("is-active");
+    $("btnRecord").textContent = "录制 · 10s";
+    mr.start(250);
+    showCaption("正在录制 10 秒窗景，现在可以在窗上擦雾写字或开关台灯");
+
+    (function loopRec() {
+      if (!recorderState.active) return;
+      try { paintRecFrame(); } catch (_) { stopRecord10s(); return; }
+      recorderState.raf = requestAnimationFrame(loopRec);
+    })();
+
+    recorderState.timer = setInterval(function () {
+      recorderState.secLeft--;
+      if (recorderState.secLeft <= 0) {
+        stopRecord10s();
+      } else {
+        $("btnRecord").textContent = "录制 · " + recorderState.secLeft + "s";
+      }
+    }, 1000);
+  }
+
   $("btnSound").addEventListener("click", function () { toggleSound(); });
+  $("btnRecord").addEventListener("click", startRecord10s);
   $("btnBreath").addEventListener("click", function () { toggleBreath(); });
   $("btnSave").addEventListener("click", savePostcard);
 

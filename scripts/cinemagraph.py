@@ -753,6 +753,191 @@ def render_cinemagraph(
     return out_path
 
 
+def run_interactive_picker(image_path: Path, base_cfg: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """
+    Visual OpenCV point-and-click annotator (--pick):
+    - [W] Window polygon: left-click vertices, right-click or Space to close pane (supports multiple panes)
+    - [S] Steam origin: left-click cup rim
+    - [E] Eye blink: left-click left/right eye centers (+/- adjusts ellipse size)
+    - [B] Breeze zone: left-click hair tips or hanging plants
+    - [L] Cycle luminance foreground cutout (off / dark-rain<=110 / mid-rain<=165 / daylight>=85)
+    - [Z] Undo last point or shape | [G] / [Enter] Save config & render | [Esc] Cancel
+    """
+    img = imread_unicode(image_path)
+    ih, iw = img.shape[:2]
+    max_disp_w, max_disp_h = 1280, 760
+    scale = min(1.0, max_disp_w / float(iw), max_disp_h / float(ih))
+    dw, dh = max(1, int(round(iw * scale))), max(1, int(round(ih * scale)))
+    disp_base = cv2.resize(img, (dw, dh), interpolation=cv2.INTER_AREA)
+
+    state: dict[str, Any] = {
+        "mode": "W",
+        "polys": [list(p) for p in (base_cfg or {}).get("glass_polygons", [])],
+        "cur_poly": [],
+        "steam": dict((base_cfg or {}).get("steam", {})) if (base_cfg or {}).get("steam", {}).get("enabled") else None,
+        "eyes": list(((base_cfg or {}).get("blink") or {}).get("eyes", [])),
+        "breeze": list((base_cfg or {}).get("breeze_zones", [])),
+        "eye_ru": 0.020,
+        "luma_idx": 1,  # 0=off, 1=luma_max 110, 2=luma_max 165, 3=luma_min 85
+    }
+    luma_modes = [
+        ("OFF", None, None),
+        ("DARK<=110", 110, None),
+        ("MID<=165", 165, None),
+        ("SKY>=85", None, 85),
+    ]
+
+    win_name = "Cinemagraph Picker  [W:Window  S:Steam  E:Eye  B:Breeze  L:Luma  Z:Undo  G/Enter:Render  Esc:Quit]"
+    print(
+        "\n=== Cinemagraph 交互标点器 ===\n"
+        "  [W] 框窗户多边形：左键加点，右键或空格闭合当前窗格（可框多扇窗）\n"
+        "  [S] 点杯口热气：左键点 1 下茶杯/咖啡杯口\n"
+        "  [E] 点眨眼眼睛：左键点眼中心（按 + / - 调椭圆大小）\n"
+        "  [B] 点发梢/绿萝微风：左键点需要轻拂的区域中心\n"
+        "  [L] 切换亮度自动抠前景（关闭 / 暗雨窗 / 中雨窗 / 晴空窗）\n"
+        "  [Z] 撤销  |  [G] 或 [Enter] 保存配置并直接导出 10s MP4  |  [Esc] 取消\n"
+    )
+
+    def redraw() -> np.ndarray:
+        canvas = disp_base.copy()
+        overlay = canvas.copy()
+        # Completed glass polygons (cyan)
+        for poly in state["polys"]:
+            pts = np.array([[int(round(u * dw)), int(round(v * dh))] for u, v in poly], dtype=np.int32)
+            cv2.fillPoly(overlay, [pts], (240, 196, 70))
+            cv2.polylines(canvas, [pts], True, (255, 224, 110), 2, cv2.LINE_AA)
+        canvas = cv2.addWeighted(canvas, 0.72, overlay, 0.28, 0)
+
+        # In-progress polygon
+        if state["cur_poly"]:
+            pts = [(int(round(u * dw)), int(round(v * dh))) for u, v in state["cur_poly"]]
+            for i, pt in enumerate(pts):
+                cv2.circle(canvas, pt, 4, (80, 240, 255), -1, cv2.LINE_AA)
+                if i > 0:
+                    cv2.line(canvas, pts[i - 1], pt, (80, 240, 255), 2, cv2.LINE_AA)
+
+        # Steam marker (green)
+        if state["steam"]:
+            sx = int(round(state["steam"]["u"] * dw))
+            sy = int(round(state["steam"]["v"] * dh))
+            cv2.circle(canvas, (sx, sy), 6, (100, 235, 130), -1, cv2.LINE_AA)
+            cv2.arrowedLine(canvas, (sx, sy), (sx - int(dw * 0.02), sy - int(dh * 0.18)), (100, 235, 130), 2, cv2.LINE_AA)
+
+        # Eyes (coral)
+        for eye in state["eyes"]:
+            cx, cy = int(round(eye["u"] * dw)), int(round(eye["v"] * dh))
+            rx, ry = max(4, int(round(eye["ru"] * dw))), max(3, int(round(eye["rv"] * dh)))
+            cv2.ellipse(canvas, (cx, cy), (rx, ry), 0, 0, 360, (90, 115, 248), 2, cv2.LINE_AA)
+
+        # Breeze zones (lavender)
+        for bz in state["breeze"]:
+            cx, cy = int(round(bz["u"] * dw)), int(round(bz["v"] * dh))
+            rx, ry = max(8, int(round(bz["ru"] * dw))), max(8, int(round(bz["rv"] * dh)))
+            cv2.ellipse(canvas, (cx, cy), (rx, ry), 0, 0, 360, (235, 155, 215), 2, cv2.LINE_AA)
+
+        # Minimal top HUD bar
+        cv2.rectangle(canvas, (0, 0), (dw, 30), (18, 22, 32), -1)
+        luma_label = luma_modes[state["luma_idx"]][0]
+        hud = f"MODE:[{state['mode']}]  Windows:{len(state['polys'])}  Steam:{'Y' if state['steam'] else 'N'}  Eyes:{len(state['eyes'])}  Breeze:{len(state['breeze'])}  Luma:{luma_label}   (G/Enter=Render  Z=Undo)"
+        cv2.putText(canvas, hud, (10, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (240, 236, 228), 1, cv2.LINE_AA)
+        return canvas
+
+    def on_mouse(event: int, x: int, y: int, _flags: int, _param: Any) -> None:
+        u = round(max(0.0, min(1.0, x / float(dw))), 4)
+        v = round(max(0.0, min(1.0, y / float(dh))), 4)
+        if event == cv2.EVENT_LBUTTONDOWN:
+            m = state["mode"]
+            if m == "W":
+                state["cur_poly"].append([u, v])
+            elif m == "S":
+                state["steam"] = {
+                    "enabled": True, "u": u, "v": v, "rise_v": 0.19, "drift_u": -0.024,
+                    "spread_u": 0.014, "count": 42, "period_divisor": 3, "strength": 1.05,
+                }
+            elif m == "E":
+                ru = state["eye_ru"]
+                state["eyes"].append({"u": u, "v": v, "ru": round(ru, 4), "rv": round(ru * 0.78, 4)})
+            elif m == "B":
+                state["breeze"].append({"u": u, "v": v, "ru": 0.048, "rv": 0.10, "amp_px": 1.7, "cycles": 1, "phase": round(len(state["breeze"]) * 1.1, 2)})
+        elif event == cv2.EVENT_RBUTTONDOWN:
+            if state["mode"] == "W" and len(state["cur_poly"]) >= 3:
+                state["polys"].append(state["cur_poly"])
+                state["cur_poly"] = []
+
+    cv2.namedWindow(win_name, cv2.WINDOW_AUTOSIZE)
+    cv2.setMouseCallback(win_name, on_mouse)
+
+    try:
+        while True:
+            cv2.imshow(win_name, redraw())
+            key = cv2.waitKey(30) & 0xFF
+            if key == 255:
+                if cv2.getWindowProperty(win_name, cv2.WND_PROP_VISIBLE) < 1:
+                    return None
+                continue
+            if key == 27:  # Esc
+                return None
+            if key in (ord("w"), ord("W")):
+                state["mode"] = "W"
+            elif key in (ord("s"), ord("S")):
+                state["mode"] = "S"
+            elif key in (ord("e"), ord("E")):
+                state["mode"] = "E"
+            elif key in (ord("b"), ord("B")):
+                state["mode"] = "B"
+            elif key in (ord("l"), ord("L")):
+                state["luma_idx"] = (state["luma_idx"] + 1) % len(luma_modes)
+            elif key == ord(" "):
+                if len(state["cur_poly"]) >= 3:
+                    state["polys"].append(state["cur_poly"])
+                    state["cur_poly"] = []
+            elif key in (ord("+"), ord("=")):
+                state["eye_ru"] = min(0.06, state["eye_ru"] + 0.004)
+            elif key in (ord("-"), ord("_")):
+                state["eye_ru"] = max(0.008, state["eye_ru"] - 0.004)
+            elif key in (ord("z"), ord("Z")):
+                if state["cur_poly"]:
+                    state["cur_poly"].pop()
+                elif state["mode"] == "W" and state["polys"]:
+                    state["polys"].pop()
+                elif state["mode"] == "S":
+                    state["steam"] = None
+                elif state["mode"] == "E" and state["eyes"]:
+                    state["eyes"].pop()
+                elif state["mode"] == "B" and state["breeze"]:
+                    state["breeze"].pop()
+            elif key in (13, 10, ord("g"), ord("G")):  # Enter or G
+                if len(state["cur_poly"]) >= 3:
+                    state["polys"].append(state["cur_poly"])
+                    state["cur_poly"] = []
+                break
+    finally:
+        cv2.destroyAllWindows()
+
+    _, luma_max, luma_min = luma_modes[state["luma_idx"]]
+    is_day = luma_min is not None
+    cfg: dict[str, Any] = {
+        "image": str(image_path),
+        "seed": 202612,
+        "glass_polygons": state["polys"],
+        "mask_feather": 1.2,
+        "window_bloom": {"strength": 0.28 if is_day else 0.36, "sigma": 1.7},
+        "rain": {"enabled": not is_day, "slant": -0.14, "strength": 1.08},
+        "droplets": {"enabled": not is_day, "static_count": 70, "sliding_count": 16},
+        "bokeh": {"enabled": not is_day, "count": 12, "drift_cycles": 0, "strength": 0.55},
+        "clouds": {"enabled": is_day, "count": 9},
+        "sunbeams": {"enabled": is_day, "strength": 1.1, "motes_count": 42},
+        "steam": state["steam"] or {"enabled": False},
+        "breeze_zones": state["breeze"],
+        "blink": {"enabled": bool(state["eyes"]), "eyes": state["eyes"]},
+    }
+    if luma_max is not None:
+        cfg["luma_max"] = luma_max
+    if luma_min is not None:
+        cfg["luma_min"] = luma_min
+    return cfg
+
+
 def load_preset(preset_name: str, presets_file: Path) -> dict[str, Any]:
     data = json.loads(presets_file.read_text(encoding="utf-8"))
     if preset_name not in data:
@@ -774,6 +959,7 @@ def main() -> int:
     parser.add_argument("--max-width", type=int, default=1920, help="Max output width (default: 1920)")
     parser.add_argument("--crf", type=int, default=17, help="H.264 CRF quality, lower=better (default: 17)")
     parser.add_argument("--luma-max", type=int, help="Override automatic dark-glass luminance cutout threshold (e.g. 90)")
+    parser.add_argument("--pick", action="store_true", help="Open interactive mouse picker to draw windows, steam, eyes, and breeze zones")
     parser.add_argument("--preview-only", action="store_true", help="Only export *_mask_preview.jpg for alignment inspection")
     parser.add_argument("--list-presets", action="store_true", help="List built-in presets and exit")
     args = parser.parse_args()
@@ -812,6 +998,17 @@ def main() -> int:
     image_path = Path(img_raw)
     if not image_path.is_absolute():
         image_path = (ROOT_DIR / image_path).resolve()
+
+    if args.pick:
+        picked = run_interactive_picker(image_path, cfg if (args.preset or args.config) else None)
+        if picked is None:
+            print("[cancel] Picker closed without rendering.")
+            return 0
+        cfg = picked
+        saved_cfg = ROOT_DIR / ".antigravity_docs" / "scratch" / f"{image_path.stem}_cinemagraph.json"
+        saved_cfg.parent.mkdir(parents=True, exist_ok=True)
+        saved_cfg.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"[config] Saved picked config -> {saved_cfg}")
 
     if args.out:
         out_path = Path(args.out)
