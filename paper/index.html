@@ -142,6 +142,33 @@
     opacity: 0.65;
   }
 
+  .whisper {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 5;
+    max-width: min(56vw, 420px);
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-align: right;
+    opacity: 0.64;
+    cursor: pointer;
+    transition: opacity 500ms ease, background-color 220ms ease;
+  }
+  .whisper:hover {
+    opacity: 0.96;
+    background: rgba(128, 128, 128, 0.08);
+  }
+  .whisper.is-fading { opacity: 0; }
+  body.is-holding .whisper,
+  body.is-breathing .whisper { opacity: 0.12; }
+
   .hint {
     left: 0;
     right: 0;
@@ -482,6 +509,14 @@
     }
     .swatch { width: 23px; height: 23px; }
     .txt { font-size: 12.5px; padding: 7px 8px; }
+    .whisper {
+      top: 52px;
+      left: 18px;
+      right: auto;
+      max-width: calc(100vw - 36px);
+      text-align: left;
+      font-size: 12px;
+    }
     .caption { bottom: 112px; }
     .release-box { bottom: 114px; }
   }
@@ -496,6 +531,7 @@
   <button type="button" class="meta" id="skyBtn" title="点击可拨动天色">
     <span id="date"></span><span class="dot">·</span><span id="phase"></span><span class="sky-tag" id="skyTag"></span>
   </button>
+  <button type="button" class="whisper" id="whisper" title="轻点换一句"></button>
 
   <p class="hint" id="hint">轻点或划过，让颜色散开</p>
   <p class="breath-cue" id="breathCue" aria-live="polite"></p>
@@ -548,16 +584,51 @@
      Pigments (authentic muted gouache) + clear water wash brush
      --------------------------------------------------------------------- */
   var PIGMENTS = [
-    { name: "雾蓝", hex: "#5f7d95", note: 220.00 },
-    { name: "暮粉", hex: "#c97b7b", note: 261.63 },
-    { name: "赭石", hex: "#c9974f", note: 293.66 },
-    { name: "苔绿", hex: "#7a8c5a", note: 329.63 },
-    { name: "群青", hex: "#3f5fa8", note: 392.00 },
-    { name: "砖红", hex: "#b5523b", note: 440.00 },
-    { name: "藤紫", hex: "#8a74a8", note: 523.25 },
-    { name: "墨灰", hex: "#4a4a52", note: 587.33 },
-    { name: "清水", hex: "#d8e6ee", note: 659.25, water: true }
+    { name: "雾蓝", hex: "#5f7d95", note: 220.00, lines: ["像雨后远处的山", "心里安静了一点", "把喧闹隔在窗外"] },
+    { name: "暮粉", hex: "#c97b7b", note: 261.63, lines: ["晚风里的一点暖意", "轻轻接住此刻", "柔软地歇一会儿"] },
+    { name: "赭石", hex: "#c9974f", note: 293.66, lines: ["像晒过太阳的旧纸", "稳稳地落在这里", "有一点慢下来的温度"] },
+    { name: "苔绿", hex: "#7a8c5a", note: 329.63, lines: ["墙角慢慢长出的绿", "慢慢来，不着急", "呼吸也跟着松了一点"] },
+    { name: "群青", hex: "#3f5fa8", note: 392.00, lines: ["很深很静的夜空", "把心事放进深海里", "安静下来也没关系"] },
+    { name: "砖红", hex: "#b5523b", note: 440.00, lines: ["有一点点温热", "允许自己有情绪", "像傍晚亮起的灯"] },
+    { name: "藤紫", hex: "#8a74a8", note: 523.25, lines: ["黄昏和夜的缝隙", "可以什么都不想", "柔软地放空一会儿"] },
+    { name: "墨灰", hex: "#4a4a52", note: 587.33, lines: ["灰的日子也算数", "不用勉强自己开心", "沉默也可以被留下"] },
+    { name: "清水", hex: "#d8e6ee", note: 659.25, water: true, lines: ["把太重的地方轻轻揉开", "让颜色慢慢散一点", "心里也松开了一点"] }
   ];
+
+  /* Quiet, grounded whispers by time of day (no toxic positivity) */
+  var WHISPERS = {
+    dawn: [
+      "天亮了，慢一点开始也没关系。",
+      "新的一天不是考卷，只是一张还没落笔的纸。",
+      "窗外的光已经到了，今天不用非得做到满分。",
+      "醒来就已经很好了，剩下的慢慢来。"
+    ],
+    day: [
+      "如果觉得累，就先放过自己十分钟。",
+      "不用一直向前赶，停在原地晒会儿太阳也算数。",
+      "事情做不完没关系，先照顾好此刻的自己。",
+      "你不必时刻都有意义，安静待着也很好。"
+    ],
+    dusk: [
+      "今天辛苦了，剩下的交给明天吧。",
+      "哪怕今天什么都没做成，你也好好走完了这一天。",
+      "太阳落下的时候，不完美也可以跟着收起来。",
+      "傍晚的风不催人，你也可以慢下来。"
+    ],
+    night: [
+      "卸下一天的紧绷，这里不需要你扮演任何人。",
+      "这么晚还没睡，不用急着想明白所有事。",
+      "心里乱的时候，就涂一团没有形状的颜色。",
+      "世界已经安静下来，你也可以先歇一会儿。"
+    ]
+  };
+  var RELEASE_LINES = [
+    "它已经散进今天的纸里了",
+    "不用一个人扛着了，纸替你收着",
+    "写完这一句，就先放过自己吧",
+    "它化成了颜色，不再压着你了"
+  ];
+  var pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
   var PENTATONIC = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
   var SWATCH_RADII = [
@@ -742,11 +813,48 @@
     return { hour: h, darkChanged: changed };
   }
 
+  var whisperEl = $("whisper");
+  var currentWhisper = "";
+  var lastWhisperBucket = "";
+
+  function whisperBucket(h) {
+    if (h >= 5.5 && h < 8.5) return "dawn";
+    if (h >= 8.5 && h < 17) return "day";
+    if (h >= 17 && h < 20) return "dusk";
+    return "night";
+  }
+
+  function setWhisper(hour, forceNext) {
+    var bucket = whisperBucket(hour);
+    if (!forceNext && bucket === lastWhisperBucket && currentWhisper) return;
+    lastWhisperBucket = bucket;
+    var pool = WHISPERS[bucket];
+    var next = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && next === currentWhisper) {
+      next = pool[(pool.indexOf(currentWhisper) + 1) % pool.length];
+    }
+    whisperEl.classList.add("is-fading");
+    setTimeout(function () {
+      currentWhisper = next;
+      whisperEl.textContent = next;
+      whisperEl.classList.remove("is-fading");
+    }, 220);
+  }
+
+  whisperEl.addEventListener("click", function () {
+    var p = SKY_PRESETS[skyIdx] || SKY_PRESETS[0];
+    var d = new Date();
+    var h = p.hour !== null ? p.hour : (d.getHours() + d.getMinutes() / 60);
+    setWhisper(h, true);
+    bell(PIGMENTS[selected].note * 2, 0.015, 1.1);
+  });
+
   $("skyBtn").addEventListener("click", function () {
     skyIdx = (skyIdx + 1) % SKY_PRESETS.length;
     store.skyIdx = skyIdx;
     save();
-    applySky();
+    var res = applySky();
+    setWhisper(res.hour, true);
     redrawToday();
     bell(PIGMENTS[selected].note * 2, 0.018, 1.3);
     var p = SKY_PRESETS[skyIdx];
@@ -1423,15 +1531,15 @@
 
     if (hold.isFlowing) {
       releaseTone(hold.tone, 0.3, true);
-      showCaption(hold.water ? "用清水轻轻揉开了一点" : (hold.pig.name + " · 顺着风流开了"));
+      showCaption(hold.pig.name + " · " + pick(hold.pig.lines));
     } else {
       var R = radiusAt(Math.max(sec, 0.12));
-      var total = commitDab(hold.x, hold.y, R, h, hold.col, hold.seed, selected, 1150 + 1100 * h, hold.water);
+      commitDab(hold.x, hold.y, R, h, hold.col, hold.seed, selected, 1150 + 1100 * h, hold.water);
       fades.push({ geo: hold.geo, x: hold.x, y: hold.y, R: R * 1.05, col: hold.col, start: now, t0: sec });
       spawnRipple(hold.x, hold.y, hold.col, R * 1.35);
       spawnSparks(hold.x, hold.y, hold.col, 6 + Math.round(h * 8), 1.0);
       releaseTone(hold.tone, h, false);
-      showCaption(hold.water ? "清水晕淡了一小块" : (hold.pig.name + " · 今天第 " + total + " 块"));
+      showCaption(hold.pig.name + " · " + pick(hold.pig.lines));
     }
 
     hold = null;
@@ -1498,8 +1606,10 @@
       if (soundOn) startBreathAudio();
       bell(220, 0.018, 2.2);
     } else {
+      var spent = (performance.now() - breathStart) / 1000;
       stopBreathAudio();
       breathCue.textContent = "";
+      if (spent > 8) showCaption("慢下来了一点，很好");
     }
   }
 
@@ -1614,7 +1724,7 @@
     releaseTimers.push(setTimeout(function () {
       floatingWord.classList.remove("is-show", "is-dissolve");
       floatingWord.textContent = "";
-      showCaption("它已经散进今天的纸里了");
+      showCaption(pick(RELEASE_LINES));
     }, 3400));
   }
 
@@ -1669,9 +1779,13 @@
     ctx.drawImage(pLayer, 0, 0);
     ctx.restore();
 
-    /* Subtle date stamp in bottom-right corner */
+    /* Subtle whisper + date stamp along bottom edge */
     ctx.fillStyle = isDark ? "rgba(236,232,224,0.58)" : "rgba(42,37,33,0.52)";
-    ctx.font = Math.round(Math.min(ow, oh) * 0.022) + 'px "Noto Serif SC", "Songti SC", Georgia, serif';
+    ctx.font = Math.round(Math.min(ow, oh) * 0.021) + 'px "Noto Serif SC", "Songti SC", Georgia, serif';
+    if (currentWhisper) {
+      ctx.textAlign = "left";
+      ctx.fillText(currentWhisper, 44, oh - 38);
+    }
     ctx.textAlign = "right";
     ctx.fillText($("date").textContent + " · " + $("phase").textContent + " · 一张纸", ow - 44, oh - 38);
 
@@ -2172,6 +2286,7 @@
      Boot & clock
      --------------------------------------------------------------------- */
   var bootSky = applySky();
+  setWhisper(bootSky.hour, true);
   selectPigment(defaultPigment(bootSky.hour), false);
   syncSound();
   syncWeather();
