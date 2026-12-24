@@ -4,29 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一张纸</title>
-<meta name="description" content="轻点、划过，或只是看着它呼吸。每天留下一点颜色，灰的日子也算数。">
+<meta name="description" content="轻点、划过，或听一会儿窗外的雨。每天留下一点颜色，灰的日子也算数。">
 <!--
   一张纸 · A sheet of paper
   Single file, zero dependency, works offline (file:// or any static server).
-  - Paper tint follows your real local time (dawn / noon / dusk / late night) with a subtle ambient breath.
-  - Tap to bloom effortlessly, drag to flow like wet brush on paper, or hold to linger.
-  - Soft floating dust motes respond gently to your pointer.
-  - Pentatonic resonance with warm delay echo.
-  - Optional 4-2-6 breathing guide & "放下一句" (release a thought into color).
-  - Today's dabs are stored as tiny seeds in localStorage and re-rendered deterministically.
+  - Paper tint follows your real local time, or click the top-left clock to shift the sky.
+  - True watercolor waterline & paper-grain rendering; includes a clear-water wash brush.
+  - Tap to bloom effortlessly, drag to flow, wheel to switch pigment.
+  - Window weather ambience (quiet / rain / breeze / hearth) with procedural Web Audio.
+  - 4-2-6 breathing guide, "放下一句" thought release, postcard export, and "这些天" archive.
 -->
 <style>
   :root {
     --paper: #f6eedd;
     --glow: #f1d2a0;
     --veil: rgba(246, 238, 221, 0.94);
-    --ink: rgba(42, 37, 33, 0.8);
-    --ink-soft: rgba(42, 37, 33, 0.44);
+    --ink: rgba(42, 37, 33, 0.82);
+    --ink-soft: rgba(42, 37, 33, 0.46);
     --accent: #5f7d95;
   }
   [data-dark] {
-    --ink: rgba(236, 232, 224, 0.84);
-    --ink-soft: rgba(236, 232, 224, 0.46);
+    --ink: rgba(236, 232, 224, 0.86);
+    --ink-soft: rgba(236, 232, 224, 0.48);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -44,24 +43,23 @@
     -webkit-font-smoothing: antialiased;
     -webkit-user-select: none;
     user-select: none;
-    transition: background-color 2s ease, color 1s ease;
+    transition: background-color 1.6s ease, color 0.9s ease;
   }
 
-  /* Soft ambient window light that breathes almost imperceptibly */
   .ambient-glow {
     position: fixed;
     inset: -10%;
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(68% 58% at 84% 6%, var(--glow) 0%, transparent 66%),
-      radial-gradient(55% 48% at 14% 92%, var(--glow) 0%, transparent 72%);
+      radial-gradient(68% 58% at 84% 6%, var(--glow) 0%, transparent 64%),
+      radial-gradient(52% 44% at 14% 92%, var(--glow) 0%, transparent 72%);
     opacity: 0.78;
     animation: skyBreath 14s ease-in-out infinite alternate;
   }
   @keyframes skyBreath {
     0%   { opacity: 0.68; transform: scale(1); }
-    100% { opacity: 0.92; transform: scale(1.04); }
+    100% { opacity: 0.92; transform: scale(1.035); }
   }
   @media (prefers-reduced-motion: reduce) {
     .ambient-glow { animation: none; }
@@ -83,6 +81,23 @@
   [data-dark] #paint { mix-blend-mode: normal; }
   #paint.is-clearing { opacity: 0; }
 
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .37 0 0 0 0 .32 0 0 0 .48 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .36 0 0 0 .20 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    background-size: 220px 220px, 900px 900px;
+    opacity: 0.58;
+    mix-blend-mode: multiply;
+  }
+  [data-dark] .grain {
+    mix-blend-mode: soft-light;
+    opacity: 0.34;
+  }
+
   #wet {
     z-index: 3;
     touch-action: none;
@@ -93,23 +108,6 @@
     #wet { cursor: none; }
   }
 
-  .grain {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .37 0 0 0 0 .32 0 0 0 .46 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .44 0 0 0 0 .36 0 0 0 .20 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
-    background-size: 220px 220px, 900px 900px;
-    opacity: 0.56;
-    mix-blend-mode: multiply;
-  }
-  [data-dark] .grain {
-    mix-blend-mode: soft-light;
-    opacity: 0.36;
-  }
-
   .meta, .hint, .caption, .dock, .breath-cue, .release-box, .floating-word {
     position: fixed;
     z-index: 5;
@@ -117,14 +115,32 @@
   }
 
   .meta {
-    top: 22px;
-    left: 26px;
+    top: 18px;
+    left: 20px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
     font-size: 13px;
     letter-spacing: 0.08em;
-    opacity: 0.62;
-    pointer-events: none;
+    opacity: 0.68;
+    cursor: pointer;
+    transition: opacity 220ms ease, background-color 220ms ease;
+  }
+  .meta:hover {
+    opacity: 1;
+    background: rgba(128, 128, 128, 0.09);
   }
   .meta .dot { margin: 0 6px; }
+  .meta .sky-tag {
+    margin-left: 6px;
+    font-size: 11px;
+    opacity: 0.65;
+  }
 
   .hint {
     left: 0;
@@ -153,7 +169,7 @@
     pointer-events: none;
     transition: opacity 900ms ease;
   }
-  .breath-cue.is-on { opacity: 0.72; }
+  .breath-cue.is-on { opacity: 0.78; }
 
   .floating-word {
     left: 50%;
@@ -170,7 +186,7 @@
     transition: opacity 1.1s ease, transform 2.6s ease, filter 1.8s ease;
   }
   .floating-word.is-show {
-    opacity: 0.82;
+    opacity: 0.86;
     transform: translate(-50%, -56%);
   }
   .floating-word.is-dissolve {
@@ -206,15 +222,14 @@
     font-size: 12px;
     letter-spacing: 0.08em;
     cursor: pointer;
-    opacity: 0.85;
+    opacity: 0.88;
     transition: opacity 180ms ease, background-color 180ms ease;
   }
   .undo-btn:hover {
     opacity: 1;
-    background: rgba(128, 128, 128, 0.1);
+    background: rgba(128, 128, 128, 0.12);
   }
 
-  /* Quiet single-line release input */
   .release-box {
     left: 50%;
     bottom: 84px;
@@ -247,9 +262,7 @@
     -webkit-user-select: text;
     user-select: text;
   }
-  .release-input::placeholder {
-    color: var(--ink-soft);
-  }
+  .release-input::placeholder { color: var(--ink-soft); }
   .release-send {
     border: 0;
     background: transparent;
@@ -257,7 +270,7 @@
     font: inherit;
     font-size: 12.5px;
     letter-spacing: 0.08em;
-    opacity: 0.65;
+    opacity: 0.68;
     cursor: pointer;
     padding: 4px 6px;
     transition: opacity 180ms ease;
@@ -265,13 +278,13 @@
   .release-send:hover { opacity: 1; }
 
   .dock {
-    left: 22px;
-    right: 22px;
-    bottom: 20px;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
   }
 
   body.is-holding .dock,
@@ -285,29 +298,31 @@
   .dock-left, .dock-right {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 1px;
   }
 
   .txt {
     min-height: 36px;
-    padding: 8px 11px;
+    padding: 8px 10px;
     border: 0;
     border-radius: 999px;
     background: none;
     color: var(--ink);
     font: inherit;
     font-size: 13px;
-    letter-spacing: 0.08em;
-    opacity: 0.66;
+    letter-spacing: 0.07em;
+    opacity: 0.68;
     cursor: pointer;
+    white-space: nowrap;
     transition: opacity 200ms ease, background-color 200ms ease;
   }
   .txt:hover { opacity: 1; }
-  .txt[aria-pressed="true"].is-toggle-active {
+  .txt.is-toggle-active {
     opacity: 1;
-    background: rgba(128, 128, 128, 0.11);
+    background: rgba(128, 128, 128, 0.12);
   }
   .txt:focus-visible,
+  .meta:focus-visible,
   .swatch:focus-visible,
   .undo-btn:focus-visible {
     outline: 1.5px solid var(--ink-soft);
@@ -317,25 +332,40 @@
   .pigments {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     transition: opacity 600ms ease;
   }
 
+  .swatch-sep {
+    width: 1px;
+    height: 14px;
+    margin: 0 2px;
+    background: var(--ink-soft);
+    opacity: 0.38;
+  }
+
   .swatch {
-    width: 26px;
-    height: 26px;
+    width: 25px;
+    height: 25px;
     padding: 0;
     border: 0;
     cursor: pointer;
     background-color: var(--c);
-    box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.12), inset 0 1.5px 2px rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.14), inset 0 1.5px 2px rgba(255, 255, 255, 0.24);
     transition: transform 240ms cubic-bezier(0.3, 1.35, 0.5, 1), box-shadow 200ms ease;
+  }
+  .swatch.is-water {
+    background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.88), rgba(215, 232, 242, 0.36) 56%, rgba(160, 185, 200, 0.22) 100%);
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.78),
+      inset 0 -2px 4px rgba(80, 105, 125, 0.16),
+      0 0 0 1px var(--ink-soft);
   }
   .swatch:hover { transform: scale(1.08); }
   .swatch[aria-checked="true"] {
     transform: scale(1.16);
     box-shadow:
-      inset 0 -2px 4px rgba(0, 0, 0, 0.12),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.14),
       0 0 0 2px var(--paper),
       0 0 0 3.5px var(--ink-soft);
   }
@@ -354,8 +384,8 @@
 
   .days-panel {
     width: 100%;
-    max-width: 640px;
-    max-height: 82vh;
+    max-width: 660px;
+    max-height: 84vh;
     overflow: auto;
     padding: 8px 4px;
   }
@@ -376,17 +406,56 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
     gap: 16px 12px;
   }
 
-  .day { margin: 0; text-align: center; }
+  .day {
+    margin: 0;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 6px 2px;
+    transition: background-color 180ms ease, transform 180ms ease;
+  }
+  .day:hover {
+    background: rgba(128, 128, 128, 0.09);
+    transform: translateY(-2px);
+  }
   .day canvas { display: block; margin: 0 auto; }
   .day figcaption {
     margin-top: 4px;
     font-size: 11px;
     letter-spacing: 0.06em;
-    opacity: 0.6;
+    opacity: 0.64;
+  }
+
+  .days-preview {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.07);
+    text-align: center;
+  }
+  .days-preview[hidden] { display: none; }
+  .days-preview canvas {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+    margin: 0 auto 10px;
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  }
+  .days-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    opacity: 0.78;
   }
 
   .days-note {
@@ -394,10 +463,10 @@
     font-size: 13px;
     line-height: 1.85;
     letter-spacing: 0.06em;
-    opacity: 0.72;
+    opacity: 0.74;
   }
 
-  @media (max-width: 680px) {
+  @media (max-width: 860px) {
     .dock {
       left: 12px;
       right: 12px;
@@ -409,9 +478,10 @@
       order: -1;
       width: 100%;
       justify-content: center;
-      gap: 10px;
+      gap: 9px;
     }
-    .swatch { width: 24px; height: 24px; }
+    .swatch { width: 23px; height: 23px; }
+    .txt { font-size: 12.5px; padding: 7px 8px; }
     .caption { bottom: 112px; }
     .release-box { bottom: 114px; }
   }
@@ -420,10 +490,13 @@
 <body>
   <div class="ambient-glow" aria-hidden="true"></div>
   <canvas class="sheet" id="paint" aria-hidden="true"></canvas>
-  <canvas class="sheet" id="wet" tabindex="0" aria-label="纸面。轻点、划过或按住，让颜色晕开。数字键 1 到 8 换颜料。"></canvas>
   <div class="grain" aria-hidden="true"></div>
+  <canvas class="sheet" id="wet" tabindex="0" aria-label="纸面。轻点、划过或按住，让颜色晕开。数字键 1 到 9 换颜料或清水。"></canvas>
 
-  <header class="meta"><span id="date"></span><span class="dot">·</span><span id="phase"></span></header>
+  <button type="button" class="meta" id="skyBtn" title="点击可拨动天色">
+    <span id="date"></span><span class="dot">·</span><span id="phase"></span><span class="sky-tag" id="skyTag"></span>
+  </button>
+
   <p class="hint" id="hint">轻点或划过，让颜色散开</p>
   <p class="breath-cue" id="breathCue" aria-live="polite"></p>
   <p class="floating-word" id="floatingWord" aria-live="polite"></p>
@@ -438,12 +511,14 @@
   <nav class="dock" aria-label="工具">
     <div class="dock-left">
       <button type="button" class="txt" id="daysBtn">这些天</button>
+      <button type="button" class="txt" id="weatherBtn">窗外 · 静</button>
       <button type="button" class="txt" id="breathBtn" aria-pressed="false">呼吸</button>
       <button type="button" class="txt" id="releaseBtn" aria-pressed="false">放下一句</button>
     </div>
-    <div class="pigments" id="pigments" role="radiogroup" aria-label="颜料"></div>
+    <div class="pigments" id="pigments" role="radiogroup" aria-label="颜料与清水"></div>
     <div class="dock-right">
       <button type="button" class="txt" id="soundBtn" aria-pressed="true">声音 · 开</button>
+      <button type="button" class="txt" id="saveBtn">留一张</button>
       <button type="button" class="txt" id="clearBtn">换一张纸</button>
     </div>
   </nav>
@@ -453,6 +528,13 @@
       <h2 id="daysTitle">这些天的颜色</h2>
       <div class="ribbon" id="ribbon"></div>
       <div class="grid" id="grid"></div>
+      <div class="days-preview" id="daysPreview" hidden>
+        <canvas id="previewCanvas" width="720" height="450"></canvas>
+        <div class="days-preview-bar">
+          <span id="previewMeta"></span>
+          <button type="button" class="txt" id="previewClose">收起</button>
+        </div>
+      </div>
       <p class="days-note" id="daysNote"></p>
       <button type="button" class="txt" id="daysClose">合上</button>
     </div>
@@ -463,17 +545,18 @@
   "use strict";
 
   /* ---------------------------------------------------------------------
-     Pigments (luminous muted gouache) · A-minor pentatonic scale
+     Pigments (authentic muted gouache) + clear water wash brush
      --------------------------------------------------------------------- */
   var PIGMENTS = [
-    { name: "雾蓝", hex: "#6a8ba6", note: 220.00 },
-    { name: "暮粉", hex: "#d68a8a", note: 261.63 },
-    { name: "暖杏", hex: "#d9a75f", note: 293.66 },
-    { name: "苔绿", hex: "#879c68", note: 329.63 },
-    { name: "晴蓝", hex: "#5476bd", note: 392.00 },
-    { name: "陶红", hex: "#c76850", note: 440.00 },
-    { name: "藤紫", hex: "#9c85bd", note: 523.25 },
-    { name: "烟灰", hex: "#696a75", note: 587.33 }
+    { name: "雾蓝", hex: "#5f7d95", note: 220.00 },
+    { name: "暮粉", hex: "#c97b7b", note: 261.63 },
+    { name: "赭石", hex: "#c9974f", note: 293.66 },
+    { name: "苔绿", hex: "#7a8c5a", note: 329.63 },
+    { name: "群青", hex: "#3f5fa8", note: 392.00 },
+    { name: "砖红", hex: "#b5523b", note: 440.00 },
+    { name: "藤紫", hex: "#8a74a8", note: 523.25 },
+    { name: "墨灰", hex: "#4a4a52", note: 587.33 },
+    { name: "清水", hex: "#d8e6ee", note: 659.25, water: true }
   ];
   var PENTATONIC = [220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
 
@@ -485,25 +568,43 @@
     "50% 50% 56% 44% / 46% 54% 48% 52%",
     "44% 56% 50% 50% / 56% 44% 52% 48%",
     "53% 47% 47% 53% / 50% 50% 45% 55%",
-    "49% 51% 54% 46% / 47% 53% 51% 49%"
+    "49% 51% 54% 46% / 47% 53% 51% 49%",
+    "50% 50% 54% 46% / 44% 44% 56% 56%"
   ];
 
   /* Paper + sky keyframes by local hour: [hour, paper, glow] */
   var SKY = [
-    [0,    "#1d2233", "#3a4978"],
-    [4.5,  "#25293e", "#544778"],
-    [6,    "#f2e8df", "#f5c4ab"],
-    [8,    "#f7f2e8", "#dce8ec"],
-    [12,   "#faf5e8", "#f6e5b4"],
-    [15,   "#f7efe0", "#f4d7a6"],
-    [17.5, "#f2e4d5", "#eda88c"],
-    [18.8, "#e9ddd3", "#c9a4b8"],
-    [19.8, "#2b2e44", "#665994"],
-    [24,   "#1d2233", "#3a4978"]
+    [0,    "#181d2e", "#2f3d6b"],
+    [4.5,  "#1f2438", "#443a68"],
+    [6,    "#efe6dd", "#f0bfa8"],
+    [8,    "#f5f0e6", "#dbe6ea"],
+    [12,   "#f8f3e6", "#f2e2b0"],
+    [15,   "#f6eedd", "#f1d2a0"],
+    [17.5, "#f0e2d2", "#e8a184"],
+    [19.5, "#e6dcd6", "#c6a3be"],
+    [21,   "#1c2235", "#3d4678"],
+    [24,   "#181d2e", "#2f3d6b"]
+  ];
+
+  /* Manual sky presets (click top-left clock to cycle) */
+  var SKY_PRESETS = [
+    { key: "auto",  label: "",     hour: null, name: null },
+    { key: "dawn",  label: "晨光", hour: 6.4,  name: "晨光" },
+    { key: "noon",  label: "暖午", hour: 14.5, name: "暖午" },
+    { key: "dusk",  label: "暮色", hour: 18.0, name: "暮色" },
+    { key: "night", label: "深夜", hour: 23.0, name: "深夜" }
+  ];
+
+  /* Window weather modes */
+  var WEATHERS = [
+    { key: "quiet",  label: "窗外 · 静", tip: "窗外安静下来了" },
+    { key: "rain",   label: "窗外 · 雨", tip: "窗外下起了细雨" },
+    { key: "breeze", label: "窗外 · 风", tip: "起了一阵轻风" },
+    { key: "hearth", label: "窗外 · 暖", tip: "点起了一盏暖灯" }
   ];
 
   var KEY = "paper.v1";
-  var LAYERS = 20;
+  var LAYERS = 22;
   var MAX_DABS = 140;
   var MAX_DAYS = 400;
 
@@ -546,14 +647,14 @@
   function pad(n) { return String(n).padStart(2, "0"); }
 
   /* ---------------------------------------------------------------------
-     Storage: each dab is a tiny seed, re-rendered deterministically
+     Storage
      --------------------------------------------------------------------- */
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
       if (s && typeof s === "object" && s.days && typeof s.days === "object") return s;
     } catch (_) {}
-    return { days: {}, sound: true };
+    return { days: {}, sound: true, skyIdx: 0, weather: 0 };
   }
   var store = load();
 
@@ -582,11 +683,12 @@
   }
 
   /* ---------------------------------------------------------------------
-     Sky: paper tint follows the real local time
+     Sky: follows real local time, or user-chosen sky preset
      --------------------------------------------------------------------- */
   var isDark = null;
   var paperRGB = rgb("#f6eedd");
   var glowRGB = rgb("#f1d2a0");
+  var skyIdx = typeof store.skyIdx === "number" ? clamp(store.skyIdx | 0, 0, SKY_PRESETS.length - 1) : 0;
 
   function phaseName(h) {
     if (h < 5) return "深夜";
@@ -610,7 +712,8 @@
 
   function applySky() {
     var d = new Date();
-    var h = d.getHours() + d.getMinutes() / 60;
+    var preset = SKY_PRESETS[skyIdx] || SKY_PRESETS[0];
+    var h = preset.hour !== null ? preset.hour : (d.getHours() + d.getMinutes() / 60);
     var paper = rgb(SKY[0][1]);
     var glow = rgb(SKY[0][2]);
     for (var i = 0; i < SKY.length - 1; i++) {
@@ -626,19 +729,32 @@
     root.style.setProperty("--paper", css(paper));
     root.style.setProperty("--glow", css(glow));
     root.style.setProperty("--veil", rgba(paper, 0.94));
-    var dark = lum(paper) < 0.42;
-    if (dark !== isDark) {
+    var dark = lum(paper) < 0.36;
+    var changed = dark !== isDark;
+    if (changed) {
       isDark = dark;
       if (dark) root.setAttribute("data-dark", "");
       else root.removeAttribute("data-dark");
     }
     $("date").textContent = (d.getMonth() + 1) + "月" + d.getDate() + "日";
-    $("phase").textContent = phaseName(h);
-    return h;
+    $("phase").textContent = preset.name || phaseName(h);
+    $("skyTag").textContent = preset.hour !== null ? "· 手动" : "";
+    return { hour: h, darkChanged: changed };
   }
 
+  $("skyBtn").addEventListener("click", function () {
+    skyIdx = (skyIdx + 1) % SKY_PRESETS.length;
+    store.skyIdx = skyIdx;
+    save();
+    applySky();
+    redrawToday();
+    bell(PIGMENTS[selected].note * 2, 0.018, 1.3);
+    var p = SKY_PRESETS[skyIdx];
+    showCaption(p.hour === null ? "天色已切回此刻" : "天色拨到了「" + p.label + "」");
+  });
+
   /* ---------------------------------------------------------------------
-     Watercolor geometry (seeded, recursive polygon deformation)
+     Watercolor geometry (authentic layered wet-edge watercolor)
      --------------------------------------------------------------------- */
   function mulberry32(a) {
     return function () {
@@ -664,7 +780,7 @@
         var dx = b[0] - a[0];
         var dy = b[1] - a[1];
         var len = Math.sqrt(dx * dx + dy * dy);
-        var ang = Math.atan2(dy, dx) + Math.PI / 2 + gauss(rng) * 0.55;
+        var ang = Math.atan2(dy, dx) + Math.PI / 2 + gauss(rng) * 0.6;
         var off = gauss(rng) * len * variance;
         out.push([(a[0] + b[0]) / 2 + Math.cos(ang) * off, (a[1] + b[1]) / 2 + Math.sin(ang) * off]);
       }
@@ -680,21 +796,21 @@
     var base = [];
     var n = 9;
     for (var i = 0; i < n; i++) {
-      var a = i / n * Math.PI * 2 + rng() * 0.28;
-      var rr = 1 + (rng() - 0.5) * 0.22;
+      var a = i / n * Math.PI * 2 + rng() * 0.3;
+      var rr = 1 + (rng() - 0.5) * 0.25;
       base.push([Math.cos(a) * rr, Math.sin(a) * rr]);
     }
-    base = deform(base, 3, 0.38, rng);
+    base = deform(base, 3, 0.42, rng);
     var layers = [];
-    for (var l = 0; l < LAYERS; l++) layers.push(deform(base, 2, 0.28, rng));
-    var edge = deform(base, 2, 0.18, rng);
+    for (var l = 0; l < LAYERS; l++) layers.push(deform(base, 2, 0.32, rng));
+    var edge = deform(base, 2, 0.2, rng);
     var specks = [];
-    for (var k = 0; k < 22; k++) {
+    for (var k = 0; k < 28; k++) {
       specks.push({
         ang: rng() * Math.PI * 2,
-        dist: Math.sqrt(rng()) * 0.92,
-        s: 0.004 + rng() * 0.010,
-        a: 0.035 + rng() * 0.08
+        dist: Math.sqrt(rng()) * 0.95,
+        s: 0.004 + rng() * 0.011,
+        a: 0.05 + rng() * 0.11
       });
     }
     var geo = { layers: layers, edge: edge, specks: specks };
@@ -703,8 +819,7 @@
     return geo;
   }
 
-  /* Translucent watercolor alpha so overlapping stays luminous instead of muddy black */
-  function alphaFor(h) { return 0.023 + 0.015 * h; }
+  function alphaFor(h) { return 0.033 + 0.022 * h; }
 
   function tracePath(ctx, pts, x, y, s) {
     ctx.beginPath();
@@ -713,49 +828,77 @@
     ctx.closePath();
   }
 
-  function drawLayers(ctx, geo, x, y, R, col, alpha, from, to) {
-    /* Blend slightly toward warm paper so layers feel airy and water-diluted */
-    var airy = isDark ? col : mix(col, paperRGB, 0.14);
-    ctx.fillStyle = rgba(airy, alpha);
+  function drawLayers(ctx, geo, x, y, R, col, alpha, from, to, isWater) {
+    if (isWater) {
+      /* Clear-water wash: gently lifts and softens heavy pigment back toward paper */
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      var g = ctx.createRadialGradient(x, y, 0, x, y, R * 1.12);
+      g.addColorStop(0, "rgba(0,0,0," + (0.045 * (to - from)) + ")");
+      g.addColorStop(0.65, "rgba(0,0,0," + (0.022 * (to - from)) + ")");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, R * 1.12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    ctx.fillStyle = rgba(col, isDark ? alpha * 0.88 : alpha);
     for (var i = from; i < to; i++) {
-      tracePath(ctx, geo.layers[i], x, y, R * (0.76 + 0.40 * i / (LAYERS - 1)));
+      tracePath(ctx, geo.layers[i], x, y, R * (0.78 + 0.38 * i / (LAYERS - 1)));
       ctx.fill();
     }
   }
 
-  function finishDab(ctx, geo, x, y, R, col, h) {
-    ctx.save();
-    /* Soft luminous center lift prevents muddiness when many dabs overlap */
-    ctx.globalCompositeOperation = "source-over";
-    var lift = isDark ? mix(col, [255, 248, 238], 0.45) : mix(col, [255, 250, 240], 0.55);
-    var g = ctx.createRadialGradient(x, y, 0, x, y, R * 0.85);
-    g.addColorStop(0, rgba(lift, 0.09 + 0.05 * h));
-    g.addColorStop(1, rgba(lift, 0));
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, R * 0.85, 0, Math.PI * 2);
-    ctx.fill();
+  function finishDab(ctx, geo, x, y, R, col, h, isWater) {
+    if (isWater) {
+      /* Faint crystalline waterline left by clean water */
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.lineWidth = Math.max(0.7, R * 0.008);
+      ctx.strokeStyle = isDark ? "rgba(220,234,248,0.12)" : "rgba(120,145,165,0.12)";
+      tracePath(ctx, geo.edge, x, y, R * 1.06);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
 
-    /* Delicate pigment edge (waterline) */
-    setOp(ctx);
-    var deep = mix(col, [48, 42, 40], 0.2);
-    ctx.lineWidth = Math.max(0.7, R * 0.009);
-    ctx.strokeStyle = rgba(deep, 0.075 + 0.04 * h);
-    tracePath(ctx, geo.edge, x, y, R * 1.07);
+    var deep = isDark ? mix(col, [255, 248, 236], 0.25) : mix(col, [30, 26, 24], 0.3);
+    ctx.lineWidth = Math.max(0.8, R * 0.01);
+    ctx.strokeStyle = rgba(deep, isDark ? (0.14 + 0.06 * h) : (0.11 + 0.055 * h));
+    tracePath(ctx, geo.edge, x, y, R * 1.08);
     ctx.stroke();
 
     for (var i = 0; i < geo.specks.length; i++) {
       var sp = geo.specks[i];
-      ctx.fillStyle = rgba(deep, sp.a);
+      ctx.fillStyle = rgba(deep, isDark ? sp.a * 0.7 : sp.a);
       ctx.beginPath();
       ctx.arc(x + Math.cos(sp.ang) * sp.dist * R, y + Math.sin(sp.ang) * sp.dist * R, Math.max(0.5, sp.s * R), 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.restore();
   }
 
   function setOp(ctx) {
     ctx.globalCompositeOperation = isDark ? "source-over" : "multiply";
+  }
+
+  function renderDabList(ctx, list, w, h, m) {
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, w, h);
+    setOp(ctx);
+    for (var i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!validDab(d)) continue;
+      var geo = buildGeo(d.s);
+      var col = rgb(d.c);
+      var x = d.x * w, y = d.y * h, R = d.r * m;
+      var water = d.w === 1;
+      setOp(ctx);
+      drawLayers(ctx, geo, x, y, R, col, alphaFor(d.h), 0, LAYERS, water);
+      finishDab(ctx, geo, x, y, R, col, d.h, water);
+    }
   }
 
   /* ---------------------------------------------------------------------
@@ -776,28 +919,18 @@
     wctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     commits = [];
     initMotes();
+    initRain();
     redrawToday();
   }
 
   function redrawToday() {
-    pctx.globalCompositeOperation = "source-over";
-    pctx.clearRect(0, 0, W, H);
-    setOp(pctx);
     var list = todayDabs();
-    for (var i = 0; i < list.length; i++) {
-      var d = list[i];
-      if (!validDab(d)) continue;
-      var geo = buildGeo(d.s);
-      var col = rgb(d.c);
-      var x = d.x * W, y = d.y * H, R = d.r * M;
-      drawLayers(pctx, geo, x, y, R, col, alphaFor(d.h), 0, LAYERS);
-      finishDab(pctx, geo, x, y, R, col, d.h);
-    }
+    renderDabList(pctx, list, W, H, M);
     hintEl.classList.toggle("is-gone", list.length > 0);
   }
 
   /* ---------------------------------------------------------------------
-     Warm acoustic soundscape: pentatonic bells with soft echo + breath surf
+     Warm acoustic soundscape: pentatonic bells + echo + weather + breath
      --------------------------------------------------------------------- */
   var soundOn = store.sound !== false;
   var AC = null;
@@ -820,7 +953,6 @@
       master.connect(comp);
       comp.connect(AC.destination);
 
-      /* Gentle warm delay echo for spatial calm */
       var delay = AC.createDelay(1.0);
       delay.delayTime.value = 0.38;
       var fb = AC.createGain();
@@ -924,7 +1056,6 @@
     var o = c.createOscillator();
     o.type = "sine";
     o.frequency.value = freq;
-    /* Soft overtone gives a singing-bowl warmth */
     var o2 = c.createOscillator();
     o2.type = "sine";
     o2.frequency.value = freq * 2.003;
@@ -946,6 +1077,25 @@
     o2.start(t);
     o.stop(t + dur + 0.06);
     o2.stop(t + dur + 0.06);
+  }
+
+  function waterDropSound() {
+    var c = ac();
+    if (!c) return;
+    var t = c.currentTime;
+    var o = c.createOscillator();
+    o.type = "sine";
+    o.frequency.setValueAtTime(480 + Math.random() * 140, t);
+    o.frequency.exponentialRampToValueAtTime(980 + Math.random() * 180, t + 0.09);
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.022, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    o.connect(g);
+    g.connect(master);
+    if (echoIn) g.connect(echoIn);
+    o.start(t);
+    o.stop(t + 0.22);
   }
 
   function releaseTone(tone, h, skipBell) {
@@ -994,10 +1144,83 @@
     try { ba.src.stop(t + 0.9); } catch (_) {}
   }
 
+  /* Window weather ambience audio (rain / breeze / hearth) */
+  var weatherIdx = typeof store.weather === "number" ? clamp(store.weather | 0, 0, WEATHERS.length - 1) : 0;
+  var weatherAudio = null;
+  var weatherBtn = $("weatherBtn");
+
+  function stopWeatherAudio() {
+    if (!weatherAudio || !AC) { weatherAudio = null; return; }
+    var wa = weatherAudio;
+    weatherAudio = null;
+    var t = AC.currentTime;
+    holdAt(wa.g.gain, t);
+    wa.g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+    try { wa.src.stop(t + 1.0); } catch (_) {}
+  }
+
+  function startWeatherAudio() {
+    stopWeatherAudio();
+    if (!soundOn || weatherIdx === 0) return;
+    var c = ac();
+    if (!c) return;
+    var t = c.currentTime;
+    var src = c.createBufferSource();
+    src.buffer = getNoise(c);
+    src.loop = true;
+
+    var flt = c.createBiquadFilter();
+    var g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+
+    if (weatherIdx === 1) {
+      /* Rain: soft warm lowpass shower */
+      flt.type = "lowpass";
+      flt.frequency.value = 920;
+      flt.Q.value = 0.4;
+      g.gain.exponentialRampToValueAtTime(0.026, t + 1.4);
+    } else if (weatherIdx === 2) {
+      /* Breeze: gentle bandpass swell */
+      flt.type = "bandpass";
+      flt.frequency.value = 420;
+      flt.Q.value = 0.9;
+      g.gain.exponentialRampToValueAtTime(0.022, t + 1.4);
+    } else {
+      /* Hearth: cozy low rumble */
+      flt.type = "lowpass";
+      flt.frequency.value = 210;
+      flt.Q.value = 0.7;
+      g.gain.exponentialRampToValueAtTime(0.032, t + 1.4);
+    }
+
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(master);
+    src.start(t);
+    weatherAudio = { src: src, flt: flt, g: g, mode: weatherIdx };
+  }
+
+  function syncWeather() {
+    var w = WEATHERS[weatherIdx];
+    weatherBtn.textContent = w.label;
+    weatherBtn.classList.toggle("is-toggle-active", weatherIdx > 0);
+  }
+
+  weatherBtn.addEventListener("click", function () {
+    weatherIdx = (weatherIdx + 1) % WEATHERS.length;
+    store.weather = weatherIdx;
+    save();
+    syncWeather();
+    if (weatherIdx > 0 && soundOn) startWeatherAudio();
+    else stopWeatherAudio();
+    showCaption(WEATHERS[weatherIdx].tip);
+  });
+
   /* ---------------------------------------------------------------------
-     Living atmosphere: floating dust motes, ripples, particles, soft cursor
+     Living atmosphere: floating motes, window rain/hearth, ripples, cursor
      --------------------------------------------------------------------- */
   var motes = [];
+  var rainDrops = [];
   var ripples = [];
   var sparks = [];
   var cursor = { x: -200, y: -200, tx: -200, ty: -200, visible: false, overUI: false, speed: 0, trail: [] };
@@ -1013,7 +1236,21 @@
         vy: -0.06 - Math.random() * 0.16,
         r: 1.1 + Math.random() * 2.0,
         phase: Math.random() * Math.PI * 2,
-        a: 0.16 + Math.random() * 0.24
+        a: 0.18 + Math.random() * 0.24
+      });
+    }
+  }
+
+  function initRain() {
+    var count = reduceMotion ? 0 : 34;
+    rainDrops = [];
+    for (var i = 0; i < count; i++) {
+      rainDrops.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        len: 14 + Math.random() * 24,
+        spd: 3.8 + Math.random() * 3.2,
+        a: 0.08 + Math.random() * 0.12
       });
     }
   }
@@ -1040,6 +1277,44 @@
     }
   }
 
+  function drawWeatherVisuals(now) {
+    if (weatherIdx === 1 && rainDrops.length) {
+      /* Subtle slanted window rain + occasional soft water ripple */
+      var rCol = isDark ? [210, 224, 245] : [95, 112, 130];
+      wctx.lineCap = "round";
+      wctx.lineWidth = 1;
+      for (var i = 0; i < rainDrops.length; i++) {
+        var d = rainDrops[i];
+        d.x -= d.spd * 0.16;
+        d.y += d.spd;
+        if (d.y > H + 30) {
+          if (Math.random() < 0.08) spawnRipple(d.x, H * (0.2 + Math.random() * 0.7), rCol, 24);
+          d.y = -30;
+          d.x = Math.random() * (W + 120);
+        }
+        wctx.strokeStyle = rgba(rCol, d.a);
+        wctx.beginPath();
+        wctx.moveTo(d.x, d.y);
+        wctx.lineTo(d.x - d.len * 0.16, d.y + d.len);
+        wctx.stroke();
+      }
+    } else if (weatherIdx === 2 && weatherAudio && AC) {
+      /* Slowly modulate breeze frequency */
+      var f = 320 + 180 * (0.5 + 0.5 * Math.sin(now * 0.00055));
+      weatherAudio.flt.frequency.setTargetAtTime(f, AC.currentTime, 0.3);
+    } else if (weatherIdx === 3) {
+      /* Warm hearth corner glow */
+      var flicker = 0.85 + 0.15 * Math.sin(now * 0.0037) * Math.cos(now * 0.0021);
+      var hr = Math.max(W, H) * 0.52;
+      var hg = wctx.createRadialGradient(W * 0.16, H * 0.96, 0, W * 0.16, H * 0.96, hr);
+      hg.addColorStop(0, "rgba(244, 174, 102, " + (0.16 * flicker) + ")");
+      hg.addColorStop(0.55, "rgba(232, 140, 76, " + (0.06 * flicker) + ")");
+      hg.addColorStop(1, "rgba(232, 140, 76, 0)");
+      wctx.fillStyle = hg;
+      wctx.fillRect(0, 0, W, H);
+    }
+  }
+
   /* ---------------------------------------------------------------------
      Effortless painting: tap to bloom, drag to flow, hold to linger
      --------------------------------------------------------------------- */
@@ -1052,17 +1327,17 @@
   var undoTimer = 0;
   var lastFlowSound = 0;
 
-  /* Generous initial radius so a gentle tap feels full without straining the finger */
   function radiusAt(sec) {
-    return M * (0.068 + 0.155 * (1 - Math.exp(-sec / 1.45)));
+    return M * (0.066 + 0.155 * (1 - Math.exp(-sec / 1.45)));
   }
 
   function displayColor(pig) {
     var c = rgb(pig.hex);
-    return isDark ? mix(c, [243, 238, 228], 0.24) : c;
+    if (pig.water) return c;
+    return isDark ? mix(c, [250, 244, 236], 0.12) : c;
   }
 
-  function commitDab(x, y, R, h, col, seed, pigIdx, durMs) {
+  function commitDab(x, y, R, h, col, seed, pigIdx, durMs, isWater) {
     clearUndo();
     var geo = buildGeo(seed);
     var dab = {
@@ -1074,19 +1349,27 @@
       h: +h.toFixed(3),
       p: pigIdx
     };
+    if (isWater) dab.w = 1;
     if (!store.days[curDay]) store.days[curDay] = { dabs: [] };
     var list = store.days[curDay].dabs;
     list.push(dab);
     while (list.length > MAX_DABS) list.shift();
     save();
     hintEl.classList.add("is-gone");
-    commits.push({ dab: dab, geo: geo, col: col, drawn: 0, start: performance.now(), dur: durMs || (1050 + 1200 * h) });
+    commits.push({
+      dab: dab, geo: geo, col: col, drawn: 0,
+      start: performance.now(), dur: durMs || (1050 + 1200 * h),
+      water: !!isWater
+    });
     return list.length;
   }
 
   function begin(x, y, id) {
     if (hold) return;
     if (releaseOpen) closeRelease();
+    /* Ensure weather audio starts smoothly on first user gesture if previously saved */
+    if (weatherIdx > 0 && soundOn && !weatherAudio) startWeatherAudio();
+
     var seed = (Math.random() * 2147483647) | 0;
     var pig = PIGMENTS[selected];
     var col = displayColor(pig);
@@ -1096,14 +1379,15 @@
       startX: x, startY: y,
       lastDropX: x, lastDropY: y,
       isFlowing: false,
-      flowCount: 0,
+      water: !!pig.water,
       start: performance.now(),
       seed: seed,
       geo: buildGeo(seed),
       pig: pig,
       col: col,
-      tone: startTone(pig.note)
+      tone: pig.water ? null : startTone(pig.note)
     };
+    if (pig.water) waterDropSound();
     spawnRipple(x, y, col, 48);
     body.classList.add("is-holding");
     hintEl.classList.add("is-gone");
@@ -1112,23 +1396,25 @@
   function flowDrop(x, y, speed) {
     if (!hold) return;
     var seed = (Math.random() * 2147483647) | 0;
-    /* Slower glide = fuller puddle; faster glide = airy brush wash */
     var sizeFactor = clamp(1 - speed * 0.012, 0.52, 1.05);
     var R = M * (0.048 + 0.036 * sizeFactor) * (0.9 + Math.random() * 0.22);
     var h = clamp(0.18 + 0.25 * sizeFactor, 0.15, 0.5);
-    var jx = x + (Math.random() - 0.5) * 10;
-    var jy = y + (Math.random() - 0.5) * 10;
-    commitDab(jx, jy, R, h, hold.col, seed, selected, 900);
+    var jx = x + (Math.random() - 0.5) * 9;
+    var jy = y + (Math.random() - 0.5) * 9;
+    commitDab(jx, jy, R, h, hold.col, seed, selected, 880, hold.water);
     fades.push({ geo: buildGeo(seed), x: jx, y: jy, R: R, col: hold.col, start: performance.now(), t0: 0.2 });
     spawnSparks(jx, jy, hold.col, 3, 0.7);
-    hold.flowCount++;
 
     var now = performance.now();
-    if (now - lastFlowSound > 155) {
+    if (now - lastFlowSound > 160) {
       lastFlowSound = now;
-      var idx = Math.floor(clamp(x / Math.max(1, W), 0, 0.999) * PENTATONIC.length);
-      var oct = y < H * 0.45 ? 2 : 1;
-      bell(PENTATONIC[idx] * oct, 0.014, 1.35);
+      if (hold.water) {
+        waterDropSound();
+      } else {
+        var idx = Math.floor(clamp(x / Math.max(1, W), 0, 0.999) * PENTATONIC.length);
+        var oct = y < H * 0.45 ? 2 : 1;
+        bell(PENTATONIC[idx] * oct, 0.014, 1.35);
+      }
     }
   }
 
@@ -1139,19 +1425,16 @@
     var h = clamp(sec / 3.4, 0.18, 1);
 
     if (hold.isFlowing) {
-      /* Finish stroke smoothly without a heavy redundant stamp */
       releaseTone(hold.tone, 0.3, true);
-      var count = todayDabs().length;
-      showCaption(hold.pig.name + " · 顺着风流开了（今天 " + count + " 块）");
+      showCaption(hold.water ? "用清水轻轻揉开了一点" : (hold.pig.name + " · 顺着风流开了"));
     } else {
-      /* Tap or hold: bloom generously with gentle ripple + motes */
       var R = radiusAt(Math.max(sec, 0.12));
-      var total = commitDab(hold.x, hold.y, R, h, hold.col, hold.seed, selected, 1150 + 1100 * h);
+      var total = commitDab(hold.x, hold.y, R, h, hold.col, hold.seed, selected, 1150 + 1100 * h, hold.water);
       fades.push({ geo: hold.geo, x: hold.x, y: hold.y, R: R * 1.05, col: hold.col, start: now, t0: sec });
       spawnRipple(hold.x, hold.y, hold.col, R * 1.35);
       spawnSparks(hold.x, hold.y, hold.col, 6 + Math.round(h * 8), 1.0);
       releaseTone(hold.tone, h, false);
-      showCaption(hold.pig.name + " · 今天第 " + total + " 块");
+      showCaption(hold.water ? "清水晕淡了一小块" : (hold.pig.name + " · 今天第 " + total + " 块"));
     }
 
     hold = null;
@@ -1225,20 +1508,17 @@
 
   function drawBreathGuide(now) {
     if (!breathing) return;
-    /* 12s cycle: 4s inhale, 2s gentle hold, 6s long exhale */
     var cycle = ((now - breathStart) / 1000) % 12;
     var p = 0;
     var label = "";
     if (cycle < 4) {
-      var t = cycle / 4;
-      p = 0.5 - 0.5 * Math.cos(t * Math.PI);
+      p = 0.5 - 0.5 * Math.cos((cycle / 4) * Math.PI);
       label = "慢慢吸气";
     } else if (cycle < 6) {
       p = 1;
       label = "停一会儿";
     } else {
-      var t2 = (cycle - 6) / 6;
-      p = 0.5 + 0.5 * Math.cos(t2 * Math.PI);
+      p = 0.5 + 0.5 * Math.cos(((cycle - 6) / 6) * Math.PI);
       label = "缓缓呼出去";
     }
 
@@ -1267,15 +1547,15 @@
     wctx.arc(cx, cy, baseR * 1.45, 0, Math.PI * 2);
     wctx.fill();
 
-    wctx.strokeStyle = rgba(halo, 0.24 + 0.14 * p);
-    wctx.lineWidth = 1.2;
+    wctx.strokeStyle = rgba(halo, 0.28 + 0.16 * p);
+    wctx.lineWidth = 1.3;
     wctx.beginPath();
     wctx.arc(cx, cy, baseR, 0, Math.PI * 2);
     wctx.stroke();
   }
 
   /* ---------------------------------------------------------------------
-     "放下一句": write a heavy thought, watch it dissolve into color & dust
+     "放下一句": dissolve a heavy thought into color & dust
      --------------------------------------------------------------------- */
   var releaseOpen = false;
   var releaseBox = $("releaseBox");
@@ -1318,8 +1598,9 @@
     void floatingWord.offsetWidth;
     floatingWord.classList.add("is-show");
 
-    var col = displayColor(PIGMENTS[selected]);
-    bell(PIGMENTS[selected].note * 2, 0.022, 2.4);
+    var pigIdx = PIGMENTS[selected].water ? 1 : selected;
+    var col = displayColor(PIGMENTS[pigIdx]);
+    bell(PIGMENTS[pigIdx].note * 2, 0.022, 2.4);
 
     releaseTimers.push(setTimeout(function () {
       floatingWord.classList.add("is-dissolve");
@@ -1327,10 +1608,10 @@
       var cy = H * 0.44;
       var seed = (Math.random() * 2147483647) | 0;
       var R = M * 0.145;
-      commitDab(cx, cy, R, 0.42, col, seed, selected, 2200);
+      commitDab(cx, cy, R, 0.45, col, seed, pigIdx, 2200, false);
       spawnRipple(cx, cy, col, R * 1.4);
       spawnSparks(cx, cy, col, 28, 1.6);
-      bell(PIGMENTS[selected].note * 3, 0.018, 2.6);
+      bell(PIGMENTS[pigIdx].note * 3, 0.018, 2.6);
     }, 1350));
 
     releaseTimers.push(setTimeout(function () {
@@ -1355,7 +1636,62 @@
   });
 
   /* ---------------------------------------------------------------------
-     Main animation loop (always alive, ultra-lightweight)
+     Export today's sheet as a clean postcard PNG ("留一张")
+     --------------------------------------------------------------------- */
+  $("saveBtn").addEventListener("click", function () {
+    var list = todayDabs();
+    if (!list.length) {
+      showCaption("先留下一点颜色，再把它存下来");
+      return;
+    }
+    var out = document.createElement("canvas");
+    var ow = Math.min(2400, Math.round(W * 2));
+    var oh = Math.min(1800, Math.round(H * 2));
+    out.width = ow;
+    out.height = oh;
+    var ctx = out.getContext("2d");
+
+    /* Paper base + warm window glow */
+    ctx.fillStyle = css(paperRGB);
+    ctx.fillRect(0, 0, ow, oh);
+    var g1 = ctx.createRadialGradient(ow * 0.84, oh * 0.06, 0, ow * 0.84, oh * 0.06, Math.max(ow, oh) * 0.72);
+    g1.addColorStop(0, rgba(glowRGB, 0.75));
+    g1.addColorStop(1, rgba(glowRGB, 0));
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, ow, oh);
+
+    /* Render watercolor onto offscreen layer and composite */
+    var pLayer = document.createElement("canvas");
+    pLayer.width = ow;
+    pLayer.height = oh;
+    var plCtx = pLayer.getContext("2d");
+    renderDabList(plCtx, list, ow, oh, Math.min(ow, oh));
+
+    ctx.save();
+    ctx.globalCompositeOperation = isDark ? "source-over" : "multiply";
+    ctx.drawImage(pLayer, 0, 0);
+    ctx.restore();
+
+    /* Subtle date stamp in bottom-right corner */
+    ctx.fillStyle = isDark ? "rgba(236,232,224,0.58)" : "rgba(42,37,33,0.52)";
+    ctx.font = Math.round(Math.min(ow, oh) * 0.022) + 'px "Noto Serif SC", "Songti SC", Georgia, serif';
+    ctx.textAlign = "right";
+    ctx.fillText($("date").textContent + " · " + $("phase").textContent + " · 一张纸", ow - 44, oh - 38);
+
+    try {
+      var a = document.createElement("a");
+      a.download = "一张纸-" + curDay + ".png";
+      a.href = out.toDataURL("image/png");
+      a.click();
+      bell(PIGMENTS[selected].note * 2, 0.02, 1.5);
+      showCaption("已存为明信片（一张纸-" + curDay + ".png）");
+    } catch (_) {
+      showCaption("当前浏览器环境暂不支持直接导出图片");
+    }
+  });
+
+  /* ---------------------------------------------------------------------
+     Main animation loop
      --------------------------------------------------------------------- */
   function drawWet(geo, x, y, R, col, mult, t) {
     wctx.save();
@@ -1364,7 +1700,7 @@
     var breath = reduceMotion ? 1 : 1 + Math.sin(t * 2.0) * 0.025;
     wctx.fillStyle = rgba(col, 0.05 * mult);
     for (var i = 0; i < LAYERS; i += 3) {
-      tracePath(wctx, geo.layers[i], 0, 0, R * breath * (0.76 + 0.4 * i / (LAYERS - 1)));
+      tracePath(wctx, geo.layers[i], 0, 0, R * breath * (0.78 + 0.38 * i / (LAYERS - 1)));
       wctx.fill();
     }
     var sheen = wctx.createRadialGradient(-R * 0.22, -R * 0.28, 0, -R * 0.22, -R * 0.28, R * 0.55);
@@ -1380,12 +1716,12 @@
   function drawMotes(now) {
     if (!motes.length) return;
     var col = isDark ? [246, 238, 224] : mix(glowRGB, [255, 248, 235], 0.5);
+    var windX = weatherIdx === 2 ? 0.42 : 0;
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
-      m.x += m.vx + Math.sin(now * 0.00045 + m.phase) * 0.14;
+      m.x += m.vx + windX + Math.sin(now * 0.00045 + m.phase) * 0.14;
       m.y += m.vy;
 
-      /* Gentle breeze away from pointer */
       if (cursor.visible) {
         var dx = m.x - cursor.x;
         var dy = m.y - cursor.y;
@@ -1412,24 +1748,24 @@
 
   function drawSoftCursor() {
     if (!finePointer || !cursor.visible || cursor.overUI) return;
-    cursor.x += (cursor.tx - cursor.x) * 0.44;
-    cursor.y += (cursor.ty - cursor.y) * 0.44;
+    cursor.x += (cursor.tx - cursor.x) * 0.46;
+    cursor.y += (cursor.ty - cursor.y) * 0.46;
 
     cursor.trail.push({ x: cursor.x, y: cursor.y });
     if (cursor.trail.length > 8) cursor.trail.shift();
 
-    var col = displayColor(PIGMENTS[selected]);
-    var deep = mix(col, [26, 22, 24], 0.32);
+    var pig = PIGMENTS[selected];
+    var col = displayColor(pig);
+    var deep = mix(col, [24, 20, 22], 0.34);
     var light = mix(col, [255, 252, 246], 0.72);
     var r = hold ? 16 : 11 + Math.min(5, cursor.speed * 0.16);
 
-    /* Delicate water-silk trail */
     if (!reduceMotion && cursor.trail.length > 2 && cursor.speed > 1.2) {
       for (var i = 1; i < cursor.trail.length; i++) {
         var t = i / cursor.trail.length;
         var a = cursor.trail[i - 1];
         var b = cursor.trail[i];
-        wctx.strokeStyle = rgba(col, t * 0.34);
+        wctx.strokeStyle = rgba(col, t * 0.36);
         wctx.lineWidth = t * 3.2;
         wctx.lineCap = "round";
         wctx.beginPath();
@@ -1439,7 +1775,6 @@
       }
     }
 
-    /* Soft watercolor halo around pointer */
     var halo = wctx.createRadialGradient(cursor.x, cursor.y, 0, cursor.x, cursor.y, r * 2.2);
     halo.addColorStop(0, rgba(col, hold ? 0.34 : 0.24));
     halo.addColorStop(1, rgba(col, 0));
@@ -1448,26 +1783,27 @@
     wctx.arc(cursor.x, cursor.y, r * 2.2, 0, Math.PI * 2);
     wctx.fill();
 
-    /* Dual-contrast ring so cursor stays crisp on both light, dusk and dark paper */
-    wctx.strokeStyle = isDark ? "rgba(255,250,242,0.58)" : "rgba(255,252,246,0.82)";
+    /* Dual-contrast outer + inner ring */
+    wctx.strokeStyle = isDark ? "rgba(255,250,242,0.62)" : "rgba(255,252,246,0.88)";
     wctx.lineWidth = 3.2;
     wctx.beginPath();
     wctx.arc(cursor.x, cursor.y, r, 0, Math.PI * 2);
     wctx.stroke();
 
-    wctx.strokeStyle = rgba(isDark ? light : deep, hold ? 0.95 : 0.82);
+    wctx.strokeStyle = pig.water
+      ? (isDark ? "rgba(210,234,248,0.9)" : "rgba(95,125,149,0.85)")
+      : rgba(isDark ? light : deep, hold ? 0.96 : 0.86);
     wctx.lineWidth = 1.6;
     wctx.beginPath();
     wctx.arc(cursor.x, cursor.y, r, 0, Math.PI * 2);
     wctx.stroke();
 
-    /* Crisp pigment droplet core with specular highlight */
-    wctx.fillStyle = rgba(col, 0.96);
+    wctx.fillStyle = pig.water ? "rgba(235,246,255,0.88)" : rgba(col, 0.96);
     wctx.beginPath();
     wctx.arc(cursor.x, cursor.y, hold ? 4.0 : 3.4, 0, Math.PI * 2);
     wctx.fill();
 
-    wctx.strokeStyle = isDark ? "rgba(255,255,255,0.65)" : "rgba(255,255,255,0.85)";
+    wctx.strokeStyle = isDark ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.9)";
     wctx.lineWidth = 1;
     wctx.stroke();
 
@@ -1480,6 +1816,7 @@
     lastFrame = now;
     wctx.clearRect(0, 0, W, H);
 
+    drawWeatherVisuals(now);
     drawMotes(now);
     drawBreathGuide(now);
 
@@ -1524,18 +1861,19 @@
       return true;
     });
 
-    setOp(pctx);
     commits = commits.filter(function (c) {
       var p = Math.min(1, (now - c.start) / c.dur);
       var eased = 1 - Math.pow(1 - p, 3);
       var k = Math.round(eased * LAYERS);
       var x = c.dab.x * W, y = c.dab.y * H, R = c.dab.r * M;
       if (k > c.drawn) {
-        drawLayers(pctx, c.geo, x, y, R, c.col, alphaFor(c.dab.h), c.drawn, k);
+        setOp(pctx);
+        drawLayers(pctx, c.geo, x, y, R, c.col, alphaFor(c.dab.h), c.drawn, k, c.water);
         c.drawn = k;
       }
       if (p >= 1) {
-        finishDab(pctx, c.geo, x, y, R, c.col, c.dab.h);
+        setOp(pctx);
+        finishDab(pctx, c.geo, x, y, R, c.col, c.dab.h, c.water);
         return false;
       }
       return true;
@@ -1546,7 +1884,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     Pointer & Keyboard
+     Pointer, Wheel & Keyboard
      --------------------------------------------------------------------- */
   window.addEventListener("pointermove", function (e) {
     var dx = e.clientX - cursor.tx;
@@ -1561,7 +1899,6 @@
     cursor.visible = true;
     cursor.overUI = e.target !== wet;
 
-    /* Subtle hover dust when gliding effortlessly without pressing */
     if (!hold && !cursor.overUI && cursor.speed > 7 && Math.random() < 0.24) {
       spawnSparks(e.clientX, e.clientY, displayColor(PIGMENTS[selected]), 1, 0.35);
     }
@@ -1584,7 +1921,7 @@
     hold.ty = e.clientY;
 
     var distFromStart = Math.hypot(e.clientX - hold.startX, e.clientY - hold.startY);
-    if (!hold.isFlowing && distFromStart > 26) {
+    if (!hold.isFlowing && distFromStart > 24) {
       hold.isFlowing = true;
       flowDrop(hold.startX, hold.startY, 4);
       hold.lastDropX = hold.startX;
@@ -1600,7 +1937,13 @@
     }
   });
 
-  /* Effortless wheel pigment switch on the canvas */
+  function pointerEnd(e) {
+    if (hold && hold.id === e.pointerId) end();
+  }
+  wet.addEventListener("pointerup", pointerEnd);
+  wet.addEventListener("pointercancel", pointerEnd);
+  wet.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
   var lastWheel = 0;
   wet.addEventListener("wheel", function (e) {
     if (!$("days").hidden) return;
@@ -1613,14 +1956,6 @@
     showCaption(PIGMENTS[selected].name);
   }, { passive: false });
 
-  function pointerEnd(e) {
-    if (hold && hold.id === e.pointerId) end();
-  }
-  wet.addEventListener("pointerup", pointerEnd);
-  wet.addEventListener("pointercancel", pointerEnd);
-  wet.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-
-  /* Keyboard: Space to bloom, 1-8 / arrows to switch pigment, Esc to close panels */
   document.addEventListener("keydown", function (e) {
     if (!$("days").hidden) {
       if (e.key === "Escape") closeDays();
@@ -1650,16 +1985,22 @@
   });
 
   /* ---------------------------------------------------------------------
-     Dock: pigments, sound, breath, one-click clear + undo
+     Dock: pigments + clear water, sound, breath, one-click clear + undo
      --------------------------------------------------------------------- */
   var pigWrap = $("pigments");
   var swatches = PIGMENTS.map(function (pig, i) {
+    if (pig.water) {
+      var sep = document.createElement("span");
+      sep.className = "swatch-sep";
+      sep.setAttribute("aria-hidden", "true");
+      pigWrap.appendChild(sep);
+    }
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "swatch";
+    b.className = "swatch" + (pig.water ? " is-water" : "");
     b.setAttribute("role", "radio");
     b.setAttribute("aria-label", pig.name);
-    b.title = pig.name + "（" + (i + 1) + "）";
+    b.title = pig.name + "（" + (i + 1) + (pig.water ? " · 晕淡颜料" : "") + "）";
     b.style.setProperty("--c", pig.hex);
     b.style.borderRadius = SWATCH_RADII[i];
     b.addEventListener("click", function () { selectPigment(i, true); });
@@ -1674,7 +2015,10 @@
       b.setAttribute("aria-checked", j === i ? "true" : "false");
       b.tabIndex = j === i ? 0 : -1;
     });
-    if (audible) bell(PIGMENTS[i].note * 2, 0.018, 1.1);
+    if (audible) {
+      if (PIGMENTS[i].water) waterDropSound();
+      else bell(PIGMENTS[i].note * 2, 0.018, 1.1);
+    }
   }
 
   breathBtn.addEventListener("click", function () { toggleBreath(); });
@@ -1692,12 +2036,13 @@
     if (soundOn) {
       bell(PIGMENTS[selected].note * 2, 0.022, 1.4);
       if (breathing) startBreathAudio();
+      if (weatherIdx > 0) startWeatherAudio();
     } else {
       stopBreathAudio();
+      stopWeatherAudio();
     }
   });
 
-  /* One-click new sheet with 6s undo */
   $("clearBtn").addEventListener("click", function () {
     var cur = todayDabs();
     if (!cur.length) {
@@ -1717,12 +2062,12 @@
   });
 
   /* ---------------------------------------------------------------------
-     These days: the colour each day left behind
+     These days: archive with click-to-preview full sheet
      --------------------------------------------------------------------- */
   function dayColor(dabs) {
     var sum = [0, 0, 0], w = 0;
     dabs.forEach(function (d) {
-      if (!validDab(d)) return;
+      if (!validDab(d) || d.w === 1) return;
       var c = rgb(d.c), k = d.r * d.r;
       sum[0] += c[0] * k; sum[1] += c[1] * k; sum[2] += c[2] * k;
       w += k;
@@ -1730,12 +2075,38 @@
     return w ? [sum[0] / w, sum[1] / w, sum[2] / w] : null;
   }
 
+  function showDayPreview(dateKey, dabs) {
+    var box = $("daysPreview");
+    var cv = $("previewCanvas");
+    var cx = cv.getContext("2d");
+    cx.fillStyle = css(paperRGB);
+    cx.fillRect(0, 0, cv.width, cv.height);
+
+    var tmp = document.createElement("canvas");
+    tmp.width = cv.width;
+    tmp.height = cv.height;
+    renderDabList(tmp.getContext("2d"), dabs, cv.width, cv.height, Math.min(cv.width, cv.height));
+    cx.save();
+    cx.globalCompositeOperation = isDark ? "source-over" : "multiply";
+    cx.drawImage(tmp, 0, 0);
+    cx.restore();
+
+    $("previewMeta").textContent = dateKey + " · 留下了 " + dabs.filter(function (d) { return d.w !== 1; }).length + " 块颜色";
+    box.hidden = false;
+  }
+
+  $("previewClose").addEventListener("click", function () {
+    $("daysPreview").hidden = true;
+  });
+
   function openDays() {
     var grid = $("grid");
     grid.innerHTML = "";
+    $("daysPreview").hidden = true;
+
     var keys = Object.keys(store.days).filter(function (k) {
       var d = store.days[k];
-      return d && Array.isArray(d.dabs) && d.dabs.some(validDab);
+      return d && Array.isArray(d.dabs) && d.dabs.some(function (x) { return validDab(x) && x.w !== 1; });
     }).sort().slice(-120);
 
     var cols = [];
@@ -1743,14 +2114,16 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     keys.forEach(function (k) {
       var dabs = store.days[k].dabs.filter(validDab);
-      var col = dayColor(dabs);
+      var paintDabs = dabs.filter(function (x) { return x.w !== 1; });
+      var col = dayColor(paintDabs);
       if (!col) return;
       cols.push(col);
-      total += dabs.length;
-      var big = dabs.reduce(function (a, b) { return b.r > a.r ? b : a; });
+      total += paintDabs.length;
+      var big = paintDabs.reduce(function (a, b) { return b.r > a.r ? b : a; });
       var fig = document.createElement("figure");
       fig.className = "day";
-      fig.title = k + " · " + dabs.length + " 块";
+      fig.title = k + " · 点击回看这一天";
+      fig.addEventListener("click", function () { showDayPreview(k, dabs); });
       var cv = document.createElement("canvas");
       cv.width = 72 * dpr;
       cv.height = 72 * dpr;
@@ -1760,8 +2133,8 @@
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       setOp(cx);
       var geo = buildGeo(big.s);
-      drawLayers(cx, geo, 36, 36, 24, col, 0.055, 0, LAYERS);
-      finishDab(cx, geo, 36, 36, 24, col, 0.45);
+      drawLayers(cx, geo, 36, 36, 24, col, 0.065, 0, LAYERS, false);
+      finishDab(cx, geo, 36, 36, 24, col, 0.5, false);
       var cap = document.createElement("figcaption");
       cap.textContent = k.slice(5).replace("-", "/");
       fig.appendChild(cv);
@@ -1780,8 +2153,8 @@
 
     var note = $("daysNote");
     if (!cols.length) note.textContent = "这里还空着。轻点或划过纸面，留下今天的第一块颜色。";
-    else if (cols.length === 1) note.textContent = "这是第一天。明天再来，颜色会慢慢多起来。";
-    else note.textContent = cols.length + " 天，" + total + " 块颜色。灰的日子也算数。";
+    else if (cols.length === 1) note.textContent = "这是第一天。点一下小圆块可以回看整张纸。";
+    else note.textContent = cols.length + " 天，" + total + " 块颜色。点任意一天可以回看。灰的日子也算数。";
 
     $("days").hidden = false;
     $("daysClose").focus();
@@ -1801,9 +2174,10 @@
   /* ---------------------------------------------------------------------
      Boot & clock
      --------------------------------------------------------------------- */
-  var hourNow = applySky();
-  selectPigment(defaultPigment(hourNow), false);
+  var bootSky = applySky();
+  selectPigment(defaultPigment(bootSky.hour), false);
   syncSound();
+  syncWeather();
   resize();
   requestAnimationFrame(frame);
 
@@ -1814,14 +2188,13 @@
   });
 
   setInterval(function () {
-    var wasDark = isDark;
-    applySky();
+    var res = applySky();
     var k = todayKey();
     if (k !== curDay) {
       curDay = k;
       commits = [];
       redrawToday();
-    } else if (wasDark !== isDark && !hold && !commits.length) {
+    } else if (res.darkChanged && !hold && !commits.length) {
       redrawToday();
     }
   }, 30000);
