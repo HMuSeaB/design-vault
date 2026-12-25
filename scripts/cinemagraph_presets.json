@@ -78,8 +78,9 @@
       "enabled": true,
       "clean_sky_image": "window/assets/whale_sky_clean.webp",
       "whale_sprite_image": "window/assets/whale_sprite.png",
-      "town_v0": 0.445,
+      "town_v0": 0.415,
       "town_v1": 0.628,
+      "erase_static_pole_tips": true,
       "town_slices_u": [[0.515, 0.908], [0.356, 0.490], [0.088, 0.212]],
       "town_cycles": 5,
       "whale_width_frac": 0.48,
@@ -87,9 +88,9 @@
       "whale_t0": 0.16,
       "whale_t1": 0.80,
       "wire_cycles": 5,
-      "pole_count": 6,
-      "pole_speed": 0.028,
-      "pole_alpha": 0.24
+      "pole_count": 5,
+      "pole_speed": 0.026,
+      "pole_alpha": 0.18
     },
     "rain": { "enabled": false },
     "droplets": { "enabled": false },

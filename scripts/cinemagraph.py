@@ -329,7 +329,23 @@ def render_cinemagraph(
             if sky_img is not None:
                 sky_img = cv2.resize(sky_img, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
                 # Blend clean sky strictly inside glass_mask above the town horizon so carriage & girl stay 100% original pixels
-                sky_v1 = float(twc_cfg.get("town_v0", 0.445)) * h
+                sky_v1 = float(twc_cfg.get("town_v0", 0.415)) * h
+                # Erase thin static pole tips protruding into upper sky (y in [0.28..town_v0+0.03]) so they don't double up with scrolling poles
+                if twc_cfg.get("erase_static_pole_tips", True):
+                    p_y0 = int(round(0.28 * h))
+                    p_y1 = int(round(min(0.50, float(twc_cfg.get("town_v0", 0.415)) + 0.035) * h))
+                    sky_u8 = np.clip(sky_img, 0, 255).astype(np.uint8)
+                    sky_gray = cv2.cvtColor(sky_u8, cv2.COLOR_BGR2GRAY)
+                    # Blackhat detects only thin dark strokes (poles & wires) without touching broad clouds or blue sky
+                    bh_k = cv2.getStructuringElement(cv2.MORPH_RECT, (11, 11))
+                    blackhat = cv2.morphologyEx(sky_gray, cv2.MORPH_BLACKHAT, bh_k)
+                    pole_tip_mask = np.zeros((h, w), dtype=np.uint8)
+                    pole_tip_mask[p_y0:p_y1, :] = ((blackhat[p_y0:p_y1, :] > 18) & (sky_gray[p_y0:p_y1, :] < 165)).astype(np.uint8) * 255
+                    # Keep mask strictly inside glass_mask (never touch window mullion or girl)
+                    pole_tip_mask = (pole_tip_mask & ((glass_mask > 0.7).astype(np.uint8) * 255))
+                    pole_tip_mask = cv2.dilate(pole_tip_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+                    if pole_tip_mask.any():
+                        sky_img = cv2.inpaint(sky_u8, pole_tip_mask, 5, cv2.INPAINT_TELEA).astype(np.float32)
                 sky_blend = np.clip((sky_v1 + h * 0.04 - np.arange(h, dtype=np.float32)[:, None]) / max(1.0, h * 0.08), 0.0, 1.0)
                 sky_blend = (sky_blend * glass_mask)[..., None]
                 clean_base = work_base * (1.0 - sky_blend) + sky_img * sky_blend
