@@ -663,19 +663,230 @@
     }
 
 
-    /* #10 改良版 · 液体旋钮对照（轨道全程不动不变薄，旋钮滑动拉长、落地过冲收圆） */
-    .liquid2 { position:relative; width:68px; height:34px; padding:0; border:0; background:transparent; cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
-    .liquid2:focus-visible { outline:2px solid var(--fg); outline-offset:3px; border-radius:999px; }
-    .liquid2-track { position:absolute; left:0; right:0; top:50%; height:34px; margin-top:-17px; border-radius:999px; background:#dcdce0; transition:background-color .3s ease; }
-    html[data-theme="dark"] .liquid2-track { background:#34343b; }
-    .liquid2[aria-checked="true"] .liquid2-track { background:#262629; }
-    html[data-theme="dark"] .liquid2[aria-checked="true"] .liquid2-track { background:#f0f0f4; }
-    .liquid2-knob { position:absolute; left:4px; top:50%; width:26px; height:26px; margin-top:-13px; border-radius:999px; background:#262629; transform-origin:50% 50%; transition:background-color .3s ease; will-change:transform; }
-    html[data-theme="dark"] .liquid2-knob { background:#f0f0f4; }
-    .liquid2[aria-checked="true"] .liquid2-knob { transform:translateX(34px); background:#fff; }
-    html[data-theme="dark"] .liquid2[aria-checked="true"] .liquid2-knob { background:#141416; }
-    .liquid2:active .liquid2-knob { scale:.94; }
-    @media (prefers-reduced-motion: reduce) { .liquid2-track,.liquid2-knob{transition:none} }
+    /* #10 改良版 · 液体旋钮三态对照（水银双弹簧 / Gooey 粘滞拉丝 / 充液饱满） */
+    .lq-lab {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .lq-stage-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lq-hint {
+      font-size: 11px;
+      color: var(--fg-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .lq-modes {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--card-border);
+      gap: 1px;
+    }
+    .lq-mode-btn {
+      position: relative;
+      z-index: 1;
+      height: 22px;
+      padding: 0 9px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg-muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+    .lq-mode-btn:hover {
+      color: var(--fg);
+    }
+    .lq-mode-btn[aria-selected="true"] {
+      color: var(--fg);
+      background: var(--card-elev);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+    html[data-theme="dark"] .lq-mode-btn[aria-selected="true"] {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .lq-mode-btn:focus-visible {
+      outline: 2px solid var(--mix-accent);
+      outline-offset: 2px;
+    }
+
+    .lq-switch {
+      position: relative;
+      width: 76px;
+      height: 38px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+      outline: none;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+    }
+    .lq-switch:focus-visible {
+      outline: 2px solid var(--mix-accent);
+      outline-offset: 3px;
+    }
+    .lq-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      box-shadow:
+        inset 0 1.5px 4px rgba(0, 0, 0, 0.12),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      transition: background-color 280ms ease, box-shadow 280ms ease;
+    }
+    html[data-theme="dark"] .lq-track {
+      box-shadow:
+        inset 0 1.5px 5px rgba(0, 0, 0, 0.42),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+    .lq-switch[data-mode="mercury"][aria-checked="true"] .lq-track,
+    .lq-switch[data-mode="gooey"][aria-checked="true"] .lq-track {
+      background: var(--mix-accent);
+      box-shadow:
+        inset 0 1.5px 4px rgba(0, 0, 0, 0.18),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Mode A: Mercury double-spring capsule */
+    .lq-mercury-knob {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3a3a40 0%, #222226 100%);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.22),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.28);
+      will-change: left, width, top, height;
+      transition: background 260ms ease, box-shadow 260ms ease;
+    }
+    html[data-theme="dark"] .lq-mercury-knob {
+      background: linear-gradient(180deg, #f8f8fb 0%, #dedee4 100%);
+      box-shadow:
+        0 2px 7px rgba(0, 0, 0, 0.45),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
+    }
+    .lq-switch[data-mode="mercury"][aria-checked="true"] .lq-mercury-knob {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(0, 0, 0, 0.06) 100%),
+        var(--mix-accent-ink);
+      box-shadow:
+        0 2px 7px rgba(0, 0, 0, 0.24),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.42);
+    }
+
+    /* Mode B: SVG Gooey metaball viscous neck */
+    .lq-goo-svg {
+      position: absolute;
+      inset: 0;
+      width: 76px;
+      height: 38px;
+      display: block;
+      pointer-events: none;
+    }
+    .lq-goo-fill {
+      fill: #26262b;
+      transition: fill 260ms ease;
+    }
+    html[data-theme="dark"] .lq-goo-fill {
+      fill: #f0f0f5;
+    }
+    .lq-switch[data-mode="gooey"][aria-checked="true"] .lq-goo-fill {
+      fill: var(--mix-accent-ink);
+    }
+    .lq-goo-spec {
+      position: absolute;
+      top: 9px;
+      left: 11px;
+      width: 9px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+      transform: rotate(-18deg);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .lq-switch[data-mode="gooey"][aria-checked="true"] .lq-goo-spec {
+      background: rgba(255, 255, 255, 0.62);
+    }
+    html[data-finish="mono"][data-theme="dark"] .lq-switch[data-mode="gooey"][aria-checked="true"] .lq-goo-spec {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Mode C: Liquid Fill (full pressurized capsule, opposite of drain) */
+    .lq-fill-liquid {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background:
+        radial-gradient(60% 90% at 30% 10%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 65%),
+        var(--mix-accent);
+      box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.16);
+      clip-path: inset(0 100% 0 0 round 999px);
+      will-change: clip-path;
+      pointer-events: none;
+    }
+    .lq-fill-sheen {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(105deg, transparent 22%, rgba(255, 255, 255, 0.36) 48%, transparent 72%);
+      opacity: 0;
+      transform: translateX(-100%);
+      pointer-events: none;
+    }
+    .lq-fill-knob {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f1f5 100%);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.2),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.95);
+      transform-origin: 50% 50%;
+      will-change: transform;
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .lq-fill-knob {
+      background: linear-gradient(180deg, #f8f8fb 0%, #dddde5 100%);
+    }
+    .lq-switch[data-mode="fill"][aria-checked="true"] .lq-fill-knob {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(0, 0, 0, 0.06) 100%),
+        var(--mix-accent-ink);
+      box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.26),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.4);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lq-track, .lq-mercury-knob, .lq-goo-fill, .lq-mode-btn { transition: none; }
+    }
 
     /* #10 老六：左·毛毛虫拉伸开关（控制 Expressive / Calm） */
     .c6-toggle-pill {
@@ -1586,12 +1797,14 @@
         {
           id: "c-drain2",
           cat: "classic",
-          badge: "模板 1 · #10 改良版",
-          title: "液体旋钮开关 · 改良对照",
-          desc: "弃排水机关（轨道变薄显泄气）：轨道全程不动，旋钮像液体滑动拉长、落地过冲收圆，开启态饱满站住。原版标本在 classic-six-original 页对照。",
+          badge: "模板 1 · #10 三态对照",
+          title: "液体旋钮开关 · 可切换对比",
+          desc: "弃排水（越开越薄显泄气），同卡切换三种液体机关：水银（双弹簧头尾滞后 + 按压蓄力 + 可拖拽）、拉丝（SVG Gooey 粘滞颈部）、充液（饱满注液波面 + 体积守恒弹性）。",
           href: "./yu1dot-classic-six-original.html",
           urlLabel: "yu1dot-classic-six-original.html",
           followed: false,
+          liquidOn: false,
+          liquidMode: "mercury",
           deck: 0,
           split: 0
         },
@@ -2380,35 +2593,385 @@
       }
 
 
-      function buildLiquidImproved() {
+      function ensureGooDefs() {
+        if (document.getElementById("lq-goo-defs")) return;
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.id = "lq-goo-defs";
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;";
+        svg.innerHTML =
+          '<defs>' +
+            '<filter id="lq-goo-filter">' +
+              '<feGaussianBlur in="SourceGraphic" stdDeviation="4.4" result="blur"/>' +
+              '<feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 21 -9" result="goo"/>' +
+              '<feComposite in="SourceGraphic" in2="goo" operator="atop"/>' +
+            '</filter>' +
+          '</defs>';
+        document.body.appendChild(svg);
+      }
+
+      function buildLiquidImproved(item) {
+        ensureGooDefs();
+        var W = 76, H = 38, PAD = 4, D = 30;
+        var OFF_L = PAD, ON_L = W - PAD - D; // 4, 42
+        var OFF_CX = OFF_L + D / 2, ON_CX = ON_L + D / 2; // 19, 57
+        var MODES = [
+          { key: "mercury", label: "水银", hint: "双弹簧 · 蓄力 · 可拖拽" },
+          { key: "gooey",   label: "拉丝", hint: "Gooey 粘滞融合" },
+          { key: "fill",    label: "充液", hint: "饱满注液 · 体积守恒" }
+        ];
+
+        var mode = item.liquidMode || "mercury";
+        var isOn = !!item.liquidOn;
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        var lab = document.createElement("div");
+        lab.className = "lq-lab";
+
+        var row = document.createElement("div");
+        row.className = "lq-stage-row";
+
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "liquid2";
+        btn.className = "lq-switch";
         btn.setAttribute("role", "switch");
-        btn.setAttribute("aria-checked", "false");
-        btn.setAttribute("aria-label", "#10 液体旋钮开关改良版");
-        btn.title = "#10 改良版 · 液体旋钮开关（轨道不动，旋钮拉长收圆）";
-        btn.innerHTML = '<span class="liquid2-track"></span><span class="liquid2-knob"></span>';
-        var knob = btn.querySelector(".liquid2-knob");
-        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        btn.addEventListener("click", function () {
-          var on = btn.getAttribute("aria-checked") !== "true";
-          btn.setAttribute("aria-checked", String(on));
-          if (!reduceMotion.matches && knob.animate) {
-            /* 液体感：出发先被拉长，途中拉到最长，落地越过终点一点再回弹收圆；
-               轨道全程不动，饱满感全靠旋钮的形变与过冲。 */
-            var from = on ? 0 : 34, to = on ? 34 : 0, dir = on ? 1 : -1;
-            knob.animate([
-              { transform: "translateX(" + from + "px) scale(1,1)", offset: 0 },
-              { transform: "translateX(" + (from + dir * 9) + "px) scale(1.42,.84)", offset: .28 },
-              { transform: "translateX(" + (to + dir * 3) + "px) scale(1.18,.92)", offset: .68 },
-              { transform: "translateX(" + (to - dir * 1.5) + "px) scale(.94,1.05)", offset: .86 },
-              { transform: "translateX(" + to + "px) scale(1,1)", offset: 1 }
-            ], { duration: 520, easing: "cubic-bezier(.3,1.25,.4,1)" });
-          }
-          if (typeof sfx !== "undefined" && sfx.mechClick) sfx.mechClick(on ? 520 : 380);
+        btn.setAttribute("aria-checked", String(isOn));
+        btn.setAttribute("data-mode", mode);
+        btn.setAttribute("aria-label", "#10 液体旋钮开关（可切换水银、拉丝、充液）");
+
+        var hint = document.createElement("span");
+        hint.className = "lq-hint";
+
+        var modesWrap = document.createElement("div");
+        modesWrap.className = "lq-modes";
+        modesWrap.setAttribute("role", "tablist");
+        modesWrap.setAttribute("aria-label", "液体开关方案切换");
+
+        var modeButtons = [];
+        MODES.forEach(function (m) {
+          var mb = document.createElement("button");
+          mb.type = "button";
+          mb.className = "lq-mode-btn";
+          mb.setAttribute("role", "tab");
+          mb.setAttribute("aria-selected", String(m.key === mode));
+          mb.textContent = m.label;
+          mb.title = m.hint;
+          mb.addEventListener("click", function () {
+            if (mode === m.key) return;
+            mode = m.key;
+            item.liquidMode = mode;
+            sfx.mechClick(560);
+            mountMode();
+          });
+          modesWrap.appendChild(mb);
+          modeButtons.push({ key: m.key, el: mb });
         });
-        return btn;
+
+        row.appendChild(btn);
+        row.appendChild(hint);
+        lab.appendChild(row);
+        lab.appendChild(modesWrap);
+
+        var lagTimer = 0;
+        var gooDropTimer = 0;
+        var sheenAnim = null;
+        var dragging = false;
+        var dragMoved = false;
+        var suppressClick = false;
+        var startX = 0;
+        var startPos = 0;
+
+        /* Active mode callbacks */
+        var api = {
+          jump: function () {},
+          set: function () {},
+          press: function () {},
+          drag: function () {},
+          release: function () {}
+        };
+
+        function clearTimers() {
+          if (lagTimer) { clearTimeout(lagTimer); lagTimer = 0; }
+          if (gooDropTimer) { clearTimeout(gooDropTimer); gooDropTimer = 0; }
+          if (sheenAnim) { try { sheenAnim.cancel(); } catch (_) {} sheenAnim = null; }
+        }
+
+        function setChecked(next, fromUser) {
+          isOn = !!next;
+          item.liquidOn = isOn;
+          btn.setAttribute("aria-checked", String(isOn));
+          if (reduceMotion.matches) {
+            api.jump(isOn);
+          } else {
+            api.set(isOn, fromUser);
+          }
+          if (fromUser) {
+            if (mode === "fill") {
+              sfx.liquidSweep(isOn);
+            } else if (mode === "gooey") {
+              sfx.waterDrop(isOn ? 460 : 320);
+              if (gooDropTimer) clearTimeout(gooDropTimer);
+              gooDropTimer = setTimeout(function () {
+                gooDropTimer = 0;
+                sfx.waterDrop(isOn ? 690 : 420);
+              }, Math.round(135 / effScale()));
+            } else {
+              sfx.waterDrop(isOn ? 540 : 350);
+            }
+          }
+        }
+
+        function mountMode() {
+          clearTimers();
+          dragging = false;
+          dragMoved = false;
+          btn.setAttribute("data-mode", mode);
+          var meta = MODES.filter(function (m) { return m.key === mode; })[0] || MODES[0];
+          hint.textContent = meta.hint;
+          modeButtons.forEach(function (mb) {
+            mb.el.setAttribute("aria-selected", String(mb.key === mode));
+          });
+
+          if (mode === "mercury") {
+            btn.innerHTML = '<span class="lq-track"><span class="lq-mercury-knob"></span></span>';
+            var knob = btn.querySelector(".lq-mercury-knob");
+            var pressed = false;
+
+            var leftSp = createSpring1D(isOn ? ON_L : OFF_L, renderMercury, 290, 17);
+            var rightSp = createSpring1D((isOn ? ON_L : OFF_L) + D, renderMercury, 290, 17);
+
+            function renderMercury() {
+              var lRaw = Math.min(leftSp.get(), rightSp.get() - 22);
+              var rRaw = Math.max(rightSp.get(), lRaw + 22);
+              /* Soft wall squish so the droplet compresses instead of clipping out */
+              var overL = Math.max(0, PAD - lRaw);
+              var overR = Math.max(0, rRaw - (W - PAD));
+              var l = Math.max(PAD - 1, lRaw);
+              var r = Math.min(W - PAD + 1, rRaw);
+              var width = Math.max(24, r - l);
+              var stretch = Math.max(0, width - D);
+              var wallSquish = Math.min(2.6, (overL + overR) * 0.65);
+              var height = D - Math.min(3.2, stretch * 0.14) - (pressed ? 2.6 : 0) + wallSquish * 0.45;
+              height = Math.max(23, Math.min(32, height));
+              knob.style.left = l.toFixed(2) + "px";
+              knob.style.width = width.toFixed(2) + "px";
+              knob.style.height = height.toFixed(2) + "px";
+              knob.style.top = ((H - height) / 2).toFixed(2) + "px";
+            }
+            renderMercury();
+
+            api = {
+              jump: function (on) {
+                pressed = false;
+                var l = on ? ON_L : OFF_L;
+                leftSp.jump(l);
+                rightSp.jump(l + D);
+              },
+              set: function (on) {
+                pressed = false;
+                clearTimers();
+                var targetL = on ? ON_L : OFF_L;
+                var targetR = targetL + D;
+                var lag = Math.round((state.feel === "calm" ? 26 : 68) / effScale());
+                if (on) {
+                  rightSp.set(targetR, 65);
+                  lagTimer = setTimeout(function () { lagTimer = 0; leftSp.set(targetL); }, lag);
+                } else {
+                  leftSp.set(targetL, -65);
+                  lagTimer = setTimeout(function () { lagTimer = 0; rightSp.set(targetR); }, lag);
+                }
+              },
+              press: function () {
+                pressed = true;
+                var curL = isOn ? ON_L : OFF_L;
+                var curR = curL + D;
+                var spread = state.feel === "calm" ? 2.5 : 5;
+                leftSp.set(Math.max(PAD, curL - spread));
+                rightSp.set(Math.min(W - PAD, curR + spread));
+              },
+              drag: function (dx) {
+                var targetL = Math.max(OFF_L, Math.min(ON_L, startPos + dx));
+                if (dx >= 0) {
+                  rightSp.set(Math.min(W - PAD, targetL + D + Math.min(6, dx * 0.14)));
+                  leftSp.set(targetL);
+                } else {
+                  leftSp.set(Math.max(PAD, targetL - Math.min(6, -dx * 0.14)));
+                  rightSp.set(targetL + D);
+                }
+              },
+              release: function (dx, moved) {
+                pressed = false;
+                if (!moved) return;
+                var endL = startPos + dx;
+                var nextOn = endL > (OFF_L + ON_L) / 2;
+                setChecked(nextOn, true);
+              }
+            };
+          } else if (mode === "gooey") {
+            btn.innerHTML =
+              '<span class="lq-track">' +
+                '<svg class="lq-goo-svg" viewBox="0 0 76 38" aria-hidden="true">' +
+                  '<g filter="url(#lq-goo-filter)">' +
+                    '<circle class="lq-goo-fill lq-goo-anchor" cx="' + (isOn ? ON_CX : OFF_CX) + '" cy="19" r="0"/>' +
+                    '<circle class="lq-goo-fill lq-goo-catch" cx="' + (isOn ? ON_CX : OFF_CX) + '" cy="19" r="0"/>' +
+                    '<circle class="lq-goo-fill lq-goo-main" cx="' + (isOn ? ON_CX : OFF_CX) + '" cy="19" r="14.2"/>' +
+                  '</g>' +
+                '</svg>' +
+                '<span class="lq-goo-spec"></span>' +
+              '</span>';
+            var mainC = btn.querySelector(".lq-goo-main");
+            var anchorC = btn.querySelector(".lq-goo-anchor");
+            var catchC = btn.querySelector(".lq-goo-catch");
+            var spec = btn.querySelector(".lq-goo-spec");
+            var originCX = isOn ? ON_CX : OFF_CX;
+            var targetCX = originCX;
+
+            var gooSp = createSpring1D(originCX, renderGoo, 225, 15.2);
+            function renderGoo(cx) {
+              var clamped = Math.max(OFF_CX - 1.5, Math.min(ON_CX + 1.5, cx));
+              mainC.setAttribute("cx", clamped.toFixed(2));
+              spec.style.transform = "translate3d(" + (clamped - OFF_CX).toFixed(2) + "px,0,0) rotate(-18deg)";
+
+              var dOrigin = Math.abs(clamped - originCX);
+              var anchorR = dOrigin < 25 ? 11.2 * Math.pow(1 - dOrigin / 25, 1.35) : 0;
+              anchorC.setAttribute("cx", originCX.toFixed(2));
+              anchorC.setAttribute("r", anchorR.toFixed(2));
+
+              var dTarget = Math.abs(clamped - targetCX);
+              var catchR = (originCX !== targetCX && dTarget < 20) ? 10.4 * (1 - dTarget / 20) : 0;
+              catchC.setAttribute("cx", targetCX.toFixed(2));
+              catchC.setAttribute("r", catchR.toFixed(2));
+            }
+            renderGoo(originCX);
+
+            api = {
+              jump: function (on) {
+                originCX = targetCX = on ? ON_CX : OFF_CX;
+                gooSp.jump(targetCX);
+              },
+              set: function (on) {
+                originCX = on ? OFF_CX : ON_CX;
+                targetCX = on ? ON_CX : OFF_CX;
+                gooSp.set(targetCX, on ? 70 : -70);
+              },
+              press: function () {
+                originCX = isOn ? ON_CX : OFF_CX;
+                targetCX = originCX;
+              },
+              drag: function (dx) {
+                var cx = Math.max(OFF_CX, Math.min(ON_CX, startPos + D / 2 + dx));
+                originCX = isOn ? ON_CX : OFF_CX;
+                targetCX = dx > 0 ? ON_CX : OFF_CX;
+                gooSp.set(cx);
+              },
+              release: function (dx, moved) {
+                if (!moved) return;
+                var nextOn = (startPos + D / 2 + dx) > (OFF_CX + ON_CX) / 2;
+                setChecked(nextOn, true);
+              }
+            };
+          } else {
+            /* Mode C: Liquid Fill (pressurized, full, volume-conserving squash & stretch) */
+            btn.innerHTML =
+              '<span class="lq-track">' +
+                '<span class="lq-fill-liquid"></span>' +
+                '<span class="lq-fill-sheen"></span>' +
+                '<span class="lq-fill-knob"></span>' +
+              '</span>';
+            var liquidEl = btn.querySelector(".lq-fill-liquid");
+            var sheenEl = btn.querySelector(".lq-fill-sheen");
+            var fillKnob = btn.querySelector(".lq-fill-knob");
+
+            var fillSp = createSpring1D(isOn ? ON_L : OFF_L, renderFill, 270, 18);
+            function renderFill(pos, vel) {
+              var p = Math.max(OFF_L - 1, Math.min(ON_L + 1, pos));
+              var speed = Math.abs(vel || 0);
+              var sx = 1 + Math.min(0.22, speed * 0.0005);
+              var sy = 1 / sx; // strict area conservation (sx * sy === 1)
+              /* Keep stretched edges inside the 76px track */
+              var halfW = (D * sx) / 2;
+              var cx = Math.max(PAD + halfW - 1, Math.min(W - PAD - halfW + 1, p + D / 2));
+              var tx = cx - D / 2 - OFF_L;
+              fillKnob.style.transform =
+                "translate3d(" + tx.toFixed(2) + "px,0,0) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+
+              var fillRightPx = Math.max(0, Math.min(W, W - (cx + 12)));
+              var rightPct = (fillRightPx / W) * 100;
+              if (p <= OFF_L + 0.5 && Math.abs(vel || 0) < 4) rightPct = 100;
+              if (p >= ON_L - 0.5 && Math.abs(vel || 0) < 4) rightPct = 0;
+              liquidEl.style.clipPath = "inset(0 " + rightPct.toFixed(2) + "% 0 0 round 999px)";
+            }
+            renderFill(isOn ? ON_L : OFF_L, 0);
+
+            api = {
+              jump: function (on) {
+                fillSp.jump(on ? ON_L : OFF_L);
+              },
+              set: function (on) {
+                fillSp.set(on ? ON_L : OFF_L, on ? 95 : -95);
+                if (sheenAnim) { try { sheenAnim.cancel(); } catch (_) {} sheenAnim = null; }
+                if (on && sheenEl.animate) {
+                  sheenAnim = sheenEl.animate([
+                    { transform: "translateX(-100%)", opacity: 0 },
+                    { transform: "translateX(-10%)", opacity: 0.72, offset: 0.35 },
+                    { transform: "translateX(110%)", opacity: 0 }
+                  ], {
+                    duration: Math.round(540 / effScale()),
+                    delay: Math.round(90 / effScale()),
+                    easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+                  });
+                }
+              },
+              press: function () {},
+              drag: function (dx) {
+                fillSp.set(Math.max(OFF_L, Math.min(ON_L, startPos + dx)));
+              },
+              release: function (dx, moved) {
+                if (!moved) return;
+                setChecked((startPos + dx) > (OFF_L + ON_L) / 2, true);
+              }
+            };
+          }
+        }
+
+        btn.addEventListener("pointerdown", function (e) {
+          if (e.button > 0) return;
+          dragging = true;
+          dragMoved = false;
+          startX = e.clientX;
+          startPos = isOn ? ON_L : OFF_L;
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+          if (!reduceMotion.matches) api.press();
+        });
+        btn.addEventListener("pointermove", function (e) {
+          if (!dragging) return;
+          var dx = e.clientX - startX;
+          if (!dragMoved && Math.abs(dx) > 4) dragMoved = true;
+          if (dragMoved) api.drag(dx);
+        });
+        function finishDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          var dx = e.clientX - startX;
+          if (dragMoved) {
+            suppressClick = true;
+            api.release(dx, true);
+            setTimeout(function () { suppressClick = false; }, 0);
+          }
+        }
+        btn.addEventListener("pointerup", finishDrag);
+        btn.addEventListener("pointercancel", function () {
+          if (!dragging) return;
+          dragging = false;
+          if (dragMoved) api.set(isOn);
+        });
+        btn.addEventListener("click", function () {
+          if (suppressClick) { suppressClick = false; return; }
+          setChecked(!isOn, true);
+        });
+
+        mountMode();
+        return lab;
       }
 
       function buildSplitCounter(item) {
@@ -2498,7 +3061,7 @@
           right.className = "card-ctrl-right";
 
           if (item.id === "c-drain2") {
-            left.appendChild(buildLiquidImproved());
+            left.appendChild(buildLiquidImproved(item));
             var origLink = document.createElement("a");
             origLink.className = "c6-mech-link";
             origLink.href = item.href;
