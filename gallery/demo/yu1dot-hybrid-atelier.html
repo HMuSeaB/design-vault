@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>yu1dot 奇妙混搭策展控制台 · Hybrid Atelier</title>
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css" />
+  <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.classic-physics.css" />
   <style>
     :root {
       --bg: #efefef;
@@ -1433,14 +1434,8 @@
         </div>
 
         <div class="cmd-right">
-          <!-- #12 老六：6px 精确握柄折叠生长搜索框 -->
-          <div class="c6-search-wrap">
-            <div class="c6-search" id="haSearchBox" role="search">
-              <input type="text" class="c6-search-input" id="haSearchInput" placeholder="搜机关、标签或编号…" aria-label="搜索策展藏品" />
-              <button type="button" class="c6-search-clear" id="haSearchClear" aria-label="清空搜索">×</button>
-              <span class="c6-search-handle" id="haSearchHandle" aria-hidden="true"></span>
-            </div>
-          </div>
+          <!-- #12 老六：6px 精确握柄折叠生长搜索框（复用 Classic Physics 单源扩展包） -->
+          <div id="haSearchMount"></div>
 
           <!-- #04 新六：2×2 ↔ 3杠 错峰视图钮 -->
           <button type="button" class="n6-view-btn" id="haViewBtn" aria-label="切换网格或列表视图" aria-pressed="false" title="2×2 ↔ 3杠 FLIP 视图切换">
@@ -1454,13 +1449,11 @@
         </div>
       </div>
 
-      <!-- 自举机关行：老六液体双开关 + 天降/洗牌密度加减双钮 -->
+      <!-- 自举机关行：老六液体双开关 + 天降/洗牌密度加减双钮（全部复用 Classic Physics 单源扩展包） -->
       <div class="boot-row">
         <div class="boot-group">
           <div class="boot-item">
-            <button type="button" class="c6-toggle-pill is-on" id="haFeelSwitch" role="switch" aria-checked="true" aria-label="切换高能或克制阻尼">
-              <span class="c6-toggle-pill-knob" id="haFeelKnob"></span>
-            </button>
+            <button type="button" id="haFeelSwitch" aria-label="切换高能或克制阻尼"></button>
             <div class="boot-label">
               <strong id="haFeelTitle">高能过渡 · Expressive</strong>
               <small>毛毛虫拉伸开关 · 控制台阻尼</small>
@@ -1468,10 +1461,7 @@
           </div>
 
           <div class="boot-item">
-            <button type="button" class="c6-toggle-slim is-on" id="haSfxSwitch" role="switch" aria-checked="true" aria-label="切换 Web Audio 拟音">
-              <span class="c6-toggle-slim-rail"></span>
-              <span class="c6-toggle-slim-knob" id="haSfxKnob"></span>
-            </button>
+            <button type="button" id="haSfxSwitch" aria-label="切换 Web Audio 拟音"></button>
             <div class="boot-label">
               <strong id="haSfxTitle">机械+水滴 SFX · ON</strong>
               <small>磁吸细轨开关 · 控制台拟音</small>
@@ -1485,13 +1475,9 @@
             <small>天降压垫 − / 真支点洗牌 +</small>
           </div>
           <div class="c6-pm-pair">
-            <button type="button" class="c6-pm-slot" id="haDensityMinus" aria-label="减小舞台间距（更紧凑）" title="天降压垫 · 更紧凑">
-              <span class="c6-pm-card is-minus">−</span>
-            </button>
+            <button type="button" id="haDensityMinus" aria-label="减小舞台间距（更紧凑）" title="天降压垫 · 更紧凑"></button>
             <span class="density-readout" id="haDensityText">标准</span>
-            <button type="button" class="c6-pm-slot" id="haDensityPlus" aria-label="增大舞台间距（更宽舒）" title="真支点洗牌 · 更宽舒">
-              <span class="c6-pm-card is-plus">+</span>
-            </button>
+            <button type="button" id="haDensityPlus" aria-label="增大舞台间距（更宽舒）" title="真支点洗牌 · 更宽舒"></button>
           </div>
         </div>
       </div>
@@ -1506,30 +1492,16 @@
     <!-- 策展卡片舞台 -->
     <main class="stage-grid" id="haStageGrid" aria-live="polite"></main>
 
-    <!-- 底栏：#08 拱门灌色气泡分页器 + #09 2×拉弓无损箭杆返回/前进（真双向耦合） -->
+    <!-- 底栏：#08 拱门灌色气泡分页器 + #09 2×拉弓无损箭杆返回/前进（真双向耦合 · 单源扩展包） -->
     <footer class="footer-dock" aria-label="分页导航">
-      <nav class="c6-pager" id="haPager" aria-label="拱门灌色分页器"></nav>
-
-      <div class="c6-step-nav" id="haStepNav" role="group" aria-label="拉弓前后翻页">
-        <button type="button" class="c6-step-btn" id="haPrevBtn" aria-label="上一页">
-          <svg viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <line id="haPrevShaft" x1="38" y1="12" x2="18" y2="12"/>
-            <polyline id="haPrevHead" points="25,6 18,12 25,18"/>
-          </svg>
-        </button>
-        <button type="button" class="c6-step-btn" id="haNextBtn" aria-label="下一页">
-          <svg viewBox="0 0 56 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <line id="haNextShaft" x1="18" y1="12" x2="38" y2="12"/>
-            <polyline id="haNextHead" points="31,6 38,12 31,18"/>
-          </svg>
-        </button>
-      </div>
-
+      <nav id="haPager" aria-label="拱门灌色分页器"></nav>
+      <div id="haStepNav" role="group" aria-label="拉弓前后翻页"></div>
       <span class="dock-hint">快捷键：<kbd>/</kbd> 搜索 · <kbd>←</kbd><kbd>→</kbd> 翻页 · 顶栏搅拌缸实时灌色全站</span>
     </footer>
   </div>
 
   <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="../../skills/design-vault/assets/ui-micro-controls.classic-physics.js"></script>
   <script>
     (function () {
       "use strict";
@@ -1757,12 +1729,19 @@
       /* ======================================================================
          2. 轻量 1D 弹簧引擎（对齐 classic-six / new-six 黄金基准节奏 0.65）
          ====================================================================== */
+      var CP = window.DVClassicPhysics;
       var BASE_PACE = 0.42; /* 混搭控制台实测舒展节奏（比此前整体放慢一倍，1.1x 略快） */
+      if (CP) CP.setBasePace(BASE_PACE);
       function effScale() {
         return BASE_PACE * state.speed * (state.feel === "calm" ? 1.12 : 1.0);
       }
       function syncPaceCss() {
         document.documentElement.style.setProperty("--pace", (1 / effScale()).toFixed(3));
+        if (CP) {
+          CP.setSpeed(state.speed);
+          CP.setFeel(state.feel);
+          CP.setSfx(state.sfx);
+        }
       }
       syncPaceCss();
 
@@ -2030,60 +2009,34 @@
       });
 
       /* ======================================================================
-         6. #10 老六液体双开关（自举：控制 Expressive/Calm 与 SFX）
+         6. #10 老六液体双开关（复用 Classic Physics 单源包 · 控制阻尼与 SFX）
          ====================================================================== */
-      var feelSwitch = document.getElementById("haFeelSwitch");
-      var feelKnob = document.getElementById("haFeelKnob");
       var feelTitle = document.getElementById("haFeelTitle");
-      var feelLeft = createSpring1D(36, renderFeelKnob, 240, 18);
-      var feelRight = createSpring1D(64, renderFeelKnob, 240, 18);
+      var sfxTitle = document.getElementById("haSfxTitle");
 
-      function renderFeelKnob() {
-        var l = Math.min(feelLeft.get(), feelRight.get() - 24);
-        var r = Math.max(feelRight.get(), l + 24);
-        feelKnob.style.left = l.toFixed(1) + "px";
-        feelKnob.style.width = (r - l).toFixed(1) + "px";
-      }
-      renderFeelKnob();
-
-        feelSwitch.addEventListener("click", function () {
-        var toExp = state.feel !== "expressive";
-        state.feel = toExp ? "expressive" : "calm";
-        document.documentElement.dataset.feel = state.feel;
-        syncPaceCss();
-        feelSwitch.classList.toggle("is-on", toExp);
-        feelSwitch.setAttribute("aria-checked", toExp ? "true" : "false");
-        feelTitle.textContent = toExp ? "高能过渡 · Expressive" : "克制微动 · Calm";
-        var lag = Math.round(62 / effScale());
-        if (toExp) {
-          feelRight.set(64);
-          setTimeout(function () { feelLeft.set(36); }, lag);
-        } else {
-          feelLeft.set(4);
-          setTimeout(function () { feelRight.set(32); }, lag);
+      CP.mountToggle(document.getElementById("haFeelSwitch"), {
+        variant: "pill",
+        checked: true,
+        onChange: function (toExp) {
+          state.feel = toExp ? "expressive" : "calm";
+          document.documentElement.dataset.feel = state.feel;
+          syncPaceCss();
+          feelTitle.textContent = toExp ? "高能过渡 · Expressive" : "克制微动 · Calm";
         }
-        sfx.waterDrop(toExp ? 540 : 340);
       });
 
-      var sfxSwitch = document.getElementById("haSfxSwitch");
-      var sfxKnob = document.getElementById("haSfxKnob");
-      var sfxTitle = document.getElementById("haSfxTitle");
-      var sfxSpring = createSpring1D(36, function (x) {
-        sfxKnob.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
-      }, 195, 13.6);
-      sfxSpring.jump(36);
-
-      sfxSwitch.addEventListener("click", function () {
-        state.sfx = !state.sfx;
-        sfxSwitch.classList.toggle("is-on", state.sfx);
-        sfxSwitch.setAttribute("aria-checked", state.sfx ? "true" : "false");
-        sfxTitle.textContent = state.sfx ? "机械+水滴 SFX · ON" : "拟音已静音 · OFF";
-        sfxSpring.set(state.sfx ? 36 : 0, state.sfx ? 140 : -140);
-        if (state.sfx) sfx.mechClick(640);
+      CP.mountToggle(document.getElementById("haSfxSwitch"), {
+        variant: "slim",
+        checked: true,
+        onChange: function (on) {
+          state.sfx = on;
+          syncPaceCss();
+          sfxTitle.textContent = on ? "机械+水滴 SFX · ON" : "拟音已静音 · OFF";
+        }
       });
 
       /* ======================================================================
-         7. #11 老六天降压垫 / 真支点洗牌加减双钮（控制舞台密度）
+         7. #11 老六天降压垫 / 真支点洗牌加减双钮（复用 Classic Physics 单源包）
          ====================================================================== */
       var DENSITY_LABELS = ["紧凑", "标准", "宽舒"];
       var dMinusBtn = document.getElementById("haDensityMinus");
@@ -2096,135 +2049,38 @@
         dMinusBtn.disabled = state.density <= 0;
         dPlusBtn.disabled = state.density >= 2;
       }
+
+      CP.mountPlusMinus(dMinusBtn, {
+        variant: "squash",
+        label: "−",
+        onTrigger: function () {
+          if (state.density <= 0) return;
+          state.density -= 1;
+          updateDensityUI();
+        }
+      });
+
+      CP.mountPlusMinus(dPlusBtn, {
+        variant: "shuffle",
+        label: "+",
+        onTrigger: function () {
+          if (state.density >= 2) return;
+          state.density += 1;
+          updateDensityUI();
+        }
+      });
       updateDensityUI();
 
-      /* 天降压垫物理动效 */
-      dMinusBtn.addEventListener("click", function () {
-        if (state.density <= 0) return;
-        state.density -= 1;
-        updateDensityUI();
-        sfx.cardSlam();
-
-        var oldCard = dMinusBtn.querySelector(".c6-pm-card");
-        var fresh = document.createElement("span");
-        fresh.className = "c6-pm-card is-minus";
-        fresh.textContent = "−";
-        fresh.style.transform = "translateY(-44px) scale(0.92)";
-        fresh.style.opacity = "0";
-        dMinusBtn.appendChild(fresh);
-
-        if (oldCard) {
-          oldCard.animate([
-            { transform: "translateY(0) scale(1,1)", opacity: 1 },
-            { transform: "translateY(17px) scale(1.26,0.20)", opacity: 0.85, offset: 0.45 },
-            { transform: "translateY(18px) scale(1.22,0.16)", opacity: 0.7, offset: 0.72 },
-            { transform: "translateY(19px) scale(1.08,0.08)", opacity: 0 }
-          ], { duration: Math.round(440 / effScale()), easing: "cubic-bezier(0.28, 0, 0.22, 1)", fill: "forwards" })
-            .onfinish = function () { oldCard.remove(); };
-        }
-        fresh.animate([
-          { transform: "translateY(-54px) scale(0.9)", opacity: 0 },
-          { transform: "translateY(5px) scale(1.10,0.86)", opacity: 1, offset: 0.52 },
-          { transform: "translateY(-5px) scale(0.95,1.06)", opacity: 1, offset: 0.74 },
-          { transform: "translateY(1.5px) scale(1.02,0.98)", opacity: 1, offset: 0.88 },
-          { transform: "translateY(0) scale(1,1)", opacity: 1 }
-        ], { duration: Math.round(560 / effScale()), delay: Math.round(65 / effScale()), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
-      });
-
-      /* 真支点洗牌物理动效（112% 94% 支点大弧翻转，92° 交错 z-index 钻到新卡背后） */
-      dPlusBtn.addEventListener("click", function () {
-        if (state.density >= 2) return;
-        state.density += 1;
-        updateDensityUI();
-        sfx.mechClick(680);
-
-        var oldCard = dPlusBtn.querySelector(".c6-pm-card");
-        var under = document.createElement("span");
-        under.className = "c6-pm-card is-plus";
-        under.textContent = "+";
-        under.style.zIndex = "1";
-        dPlusBtn.insertBefore(under, oldCard);
-
-        if (oldCard) {
-          oldCard.style.zIndex = "2";
-          oldCard.style.transformOrigin = "112% 94%";
-          var dur = Math.round(540 / effScale());
-          var anim = oldCard.animate([
-            { transform: "rotate(0deg) scale(1)", opacity: 1 },
-            { transform: "rotate(98deg) scale(0.98)", opacity: 0.96, offset: 0.48 },
-            { transform: "rotate(12deg) scale(0.94)", opacity: 0.75, offset: 0.84 },
-            { transform: "rotate(0deg) scale(0.92)", opacity: 0 }
-          ], { duration: dur, easing: "cubic-bezier(0.32, 0.05, 0.24, 1)", fill: "forwards" });
-          setTimeout(function () { if (oldCard.parentNode) oldCard.style.zIndex = "0"; }, Math.round(dur * 0.46));
-          anim.onfinish = function () { oldCard.remove(); };
-        }
-      });
-
       /* ======================================================================
-         8. #12 老六 6px 握柄生长搜索框（真过滤卡片）
+         8. #12 老六 6px 握柄生长搜索框（复用 Classic Physics 单源包 · 真过滤）
          ====================================================================== */
-      var searchBox = document.getElementById("haSearchBox");
-      var searchInput = document.getElementById("haSearchInput");
-      var searchClear = document.getElementById("haSearchClear");
-      var searchHandle = document.getElementById("haSearchHandle");
-      var searchOpen = false;
-
-      var searchW = createSpring1D(44, function (w, vel) {
-        var clamped = Math.max(38, w);
-        searchBox.style.width = clamped.toFixed(1) + "px";
-        /* 闭合瞬间产生轻微竖椭圆过冲 */
-        var sy = (!searchOpen && clamped < 46) ? (1 + Math.max(0, (44 - clamped) * 0.018)) : 1;
-        searchBox.style.transform = "scaleY(" + sy.toFixed(3) + ")";
-        var t = Math.max(0, Math.min(1, (clamped - 44) / 60));
-        searchHandle.style.opacity = (1 - t).toFixed(3);
-        searchHandle.style.transform = "rotate(45deg) scaleX(" + (1 - t * 0.8).toFixed(3) + ")";
-      }, 240, 17);
-
-      function setSearchOpen(next) {
-        if (searchOpen === next) return;
-        searchOpen = next;
-        searchBox.classList.toggle("is-open", searchOpen);
-        searchW.set(searchOpen ? 228 : 44, searchOpen ? 220 : -260);
-        sfx.mechClick(searchOpen ? 580 : 380);
-        if (searchOpen) {
-          setTimeout(function () { searchInput.focus(); }, 60);
-        } else {
-          searchInput.blur();
-        }
-      }
-
-      searchBox.addEventListener("click", function (e) {
-        if (e.target === searchClear) return;
-        if (!searchOpen) setSearchOpen(true);
-      });
-
-      searchClear.addEventListener("click", function (e) {
-        e.stopPropagation();
-        if (searchInput.value) {
-          searchInput.value = "";
-          state.query = "";
+      var searchApi = CP.mountSearch(document.getElementById("haSearchMount"), {
+        placeholder: "搜机关、标签或编号…",
+        openWidth: 228,
+        onInput: function (q) {
+          state.query = q.toLowerCase();
           state.page = 0;
           renderAll();
-          searchInput.focus();
-          sfx.mechClick(340);
-        } else {
-          setSearchOpen(false);
-        }
-      });
-
-      searchInput.addEventListener("input", function () {
-        state.query = searchInput.value.trim().toLowerCase();
-        state.page = 0;
-        renderAll();
-      });
-
-      searchInput.addEventListener("blur", function () {
-        if (!searchInput.value.trim()) {
-          setTimeout(function () {
-            if (document.activeElement !== searchInput && !searchInput.value.trim()) {
-              setSearchOpen(false);
-            }
-          }, 120);
         }
       });
 
@@ -2483,160 +2339,16 @@
 
       function buildDeckCounter(item) {
         var wrap = document.createElement("div");
-        wrap.className = "c6-counter";
-        wrap.title = "老六 · 叠卡砸落计数器（加页砸落 / 减页顶卡弹飞晋升）";
-
-        var minus = document.createElement("button");
-        minus.type = "button";
-        minus.className = "c6-cnt-btn";
-        minus.textContent = "−";
-        minus.setAttribute("aria-label", "减少叠卡");
-
-        var deck = document.createElement("div");
-        deck.className = "c6-cnt-deck";
-
-        var zeroEl = document.createElement("span");
-        zeroEl.className = "c6-cnt-zero";
-        zeroEl.textContent = "0";
-        deck.appendChild(zeroEl);
-
-        var plus = document.createElement("button");
-        plus.type = "button";
-        plus.className = "c6-cnt-btn";
-        plus.textContent = "+";
-        plus.setAttribute("aria-label", "增加叠卡");
-
-        var ANGLE_PATTERN = [4.5, -5.8, 4.8, -5.2, 5.2, -4.6];
-        var stack = [];
-
-        function cardAngleFor(val) {
-          return ANGLE_PATTERN[(val - 1) % ANGLE_PATTERN.length];
-        }
-        function layerPose(depthFromTop, restRot) {
-          if (depthFromTop === 0) return [0, 0, restRot, 1, 1];
-          if (depthFromTop === 1) return [4.0, 7.0, restRot, 0.98, 1];
-          return [-1.5, 12.5, restRot, 0.96, 1];
-        }
-        function makeCardSpring(el, initArr, isDrop) {
-          return createSpringND(initArr, function (u) {
-            var op = isDrop ? Math.max(0, Math.min(1, u[4] * 1.8)) : Math.max(0, Math.min(1, u[4]));
-            var sc = Math.max(0.84, Math.min(1.18, u[3]));
-            el.style.opacity = op.toFixed(3);
-            el.style.transform =
-              "translate3d(" + u[0].toFixed(2) + "px," + u[1].toFixed(2) + "px,0) rotate(" +
-              u[2].toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
-          }, 255, 17.0);
-        }
-
-        function syncDeckDepth() {
-          zeroEl.style.opacity = item.deck === 0 ? "0.55" : "0";
-          minus.disabled = item.deck <= 0;
-
-          while (stack.length > 3) {
-            var old = stack.shift();
-            old.spring.stop();
-            old.el.remove();
+        wrap.title = "老六 · 5 维弹簧叠卡计数器（Classic Physics 单源扩展包）";
+        CP.mountDeckCounter(wrap, {
+          value: item.deck,
+          min: 0,
+          max: 99,
+          onChange: function (val) {
+            item.deck = val;
+            updateTotals();
           }
-
-          for (var i = 0; i < stack.length; i++) {
-            var depthFromTop = stack.length - 1 - i;
-            var entry = stack[i];
-            entry.el.style.zIndex = String(10 + i);
-            entry.el.classList.toggle("is-under-1", depthFromTop === 1);
-            entry.el.classList.toggle("is-under-2", depthFromTop >= 2);
-            if (depthFromTop > 0) {
-              entry.spring.setParams(250, 21);
-              entry.spring.set(layerPose(depthFromTop, entry.restRot));
-            }
-          }
-        }
-
-        /* 初始化已有牌堆（静止就位） */
-        if (item.deck > 0) {
-          var initLayers = Math.min(3, item.deck);
-          for (var k = initLayers - 1; k >= 0; k--) {
-            var val = item.deck - k;
-            var rot = cardAngleFor(val);
-            var el = document.createElement("span");
-            el.className = "c6-cnt-card";
-            el.textContent = String(val);
-            deck.appendChild(el);
-            var pose = layerPose(k, rot);
-            var sp = makeCardSpring(el, pose, false);
-            sp.set(pose, true);
-            stack.push({ val: val, el: el, spring: sp, restRot: rot });
-          }
-        }
-        syncDeckDepth();
-
-        plus.addEventListener("click", function () {
-          item.deck += 1;
-          sfx.cardSlam();
-          var el = document.createElement("span");
-          el.className = "c6-cnt-card";
-          el.textContent = String(item.deck);
-          deck.appendChild(el);
-
-          var restRot = cardAngleFor(item.deck);
-          var startRot = restRot * 1.85;
-          var sp = makeCardSpring(el, [0, -34, startRot, 1.06, 0], true);
-          sp.set([0, -34, startRot, 1.06, 0], true);
-          sp.set([0, 0, restRot, 1, 1]);
-          sp.impulse([0, 92, -restRot * 12, -0.32, 4.5]);
-
-          stack.push({ val: item.deck, el: el, spring: sp, restRot: restRot });
-          syncDeckDepth();
-
-          if (stack.length >= 2) {
-            stack[stack.length - 2].spring.impulse([12, 36, 0, -0.1, 0]);
-          }
-          updateTotals();
         });
-
-        minus.addEventListener("click", function () {
-          if (item.deck <= 0) return;
-          item.deck -= 1;
-          sfx.mechClick(310);
-
-          var top = stack.pop();
-          if (top) {
-            top.el.style.zIndex = "30";
-            top.spring.setParams(235, 22);
-            top.spring.set([0, -44, top.restRot * 2.0, 1.04, 0]);
-            top.spring.impulse([0, -85, top.restRot * 14, 0.12, -1.6]);
-            setTimeout(function () {
-              top.spring.stop();
-              top.el.remove();
-            }, Math.round(380 / effScale()));
-          }
-
-          if (stack.length > 0) {
-            var nextTop = stack[stack.length - 1];
-            nextTop.spring.setParams(260, 17.5);
-            nextTop.spring.set([0, 0, nextTop.restRot, 1, 1]);
-            nextTop.spring.impulse([-11, -28, 0, 0.2, 0]);
-          }
-
-          if (item.deck >= 3 && stack.length < 3) {
-            var underVal = item.deck - 2;
-            var underRot = cardAngleFor(underVal);
-            var uEl = document.createElement("span");
-            uEl.className = "c6-cnt-card is-under-2";
-            uEl.textContent = String(underVal);
-            deck.insertBefore(uEl, stack[0] ? stack[0].el : null);
-            var uPose = layerPose(2, underRot);
-            var uSp = makeCardSpring(uEl, uPose, false);
-            uSp.set(uPose, true);
-            stack.unshift({ val: underVal, el: uEl, spring: uSp, restRot: underRot });
-          }
-
-          syncDeckDepth();
-          updateTotals();
-        });
-
-        wrap.appendChild(minus);
-        wrap.appendChild(deck);
-        wrap.appendChild(plus);
         return wrap;
       }
 
@@ -2756,141 +2468,50 @@
       }
 
       /* ======================================================================
-         12. 底栏双向耦合：#08 拱门灌色气泡分页器 + #09 2×拉弓返回/前进
+         12. 底栏双向耦合：#08 拱门分页器 + #09 2×拉弓前后键（复用 Classic Physics 单源包）
          ====================================================================== */
-      var pagerEl = document.getElementById("haPager");
-      var prevBtn = document.getElementById("haPrevBtn");
-      var nextBtn = document.getElementById("haNextBtn");
-      var prevShaft = document.getElementById("haPrevShaft");
-      var prevHead = document.getElementById("haPrevHead");
-      var nextShaft = document.getElementById("haNextShaft");
-      var nextHead = document.getElementById("haNextHead");
-
-      var prevW = createSpring1D(78, function (w) { prevBtn.style.width = w.toFixed(1) + "px"; }, 255, 19);
-      var nextW = createSpring1D(78, function (w) { nextBtn.style.width = w.toFixed(1) + "px"; }, 255, 19);
-      var prevBow = createSpring1D(0, function (p) {
-        /* x1 向右拉、x2 向左拉，保持箭头两翼无损 */
-        var x2 = 18 - p * 12;
-        var x1 = 38 + p * 8;
-        prevShaft.setAttribute("x1", x1.toFixed(1));
-        prevShaft.setAttribute("x2", x2.toFixed(1));
-        prevHead.setAttribute("transform", "translate(" + (x2 - 18).toFixed(1) + ",0)");
-      }, 230, 15.5);
-      var nextBow = createSpring1D(0, function (p) {
-        var x1 = 18 - p * 8;
-        var x2 = 38 + p * 12;
-        nextShaft.setAttribute("x1", x1.toFixed(1));
-        nextShaft.setAttribute("x2", x2.toFixed(1));
-        nextHead.setAttribute("transform", "translate(" + (x2 - 38).toFixed(1) + ",0)");
-      }, 230, 15.5);
-
-      function fireBowRecoil(dir) {
-        if (dir < 0) {
-          prevW.set(78, 320);
-          nextW.set(78, -240);
-          prevBow.set(0, 14);
-        } else {
-          nextW.set(78, 320);
-          prevW.set(78, -240);
-          nextBow.set(0, 14);
+      var stepNavApi = CP.mountStepNav(document.getElementById("haStepNav"), {
+        onStep: function (dir) {
+          var filtered = getFilteredItems(state.activeTab, state.query);
+          var totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
+          var next = state.page + dir;
+          if (next < 0 || next >= totalPages) return;
+          state.page = next;
+          renderAll();
         }
-        sfx.bowTwang(dir);
-      }
+      });
 
-      var pagerSlots = [];
+      var pagerApi = CP.mountPager(document.getElementById("haPager"), {
+        total: 4,
+        page: 0,
+        onChange: function (nextPage, total, dir) {
+          state.page = nextPage;
+          stepNavApi.recoil(dir);
+          renderAll();
+        }
+      });
+
       function renderPager(totalPages) {
         var pages = Math.max(1, totalPages);
-        if (pagerSlots.length !== pages) {
-          pagerEl.innerHTML = "";
-          pagerSlots = [];
-          for (var i = 0; i < pages; i++) {
-            (function (idx) {
-              var btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "c6-page-slot";
-              btn.setAttribute("aria-label", "第 " + (idx + 1) + " 页");
-              btn.innerHTML =
-                '<span class="c6-page-fill"></span>' +
-                '<span class="c6-page-num-mask"><span class="c6-page-num-track">' +
-                  '<span class="c6-page-num-idle">' + (idx + 1) + '</span>' +
-                  '<span class="c6-page-num-active">' + (idx + 1) + '</span>' +
-                '</span></span>';
-              var fill = btn.querySelector(".c6-page-fill");
-              var track = btn.querySelector(".c6-page-num-track");
-              var spW = createSpring1D(44, function (w) { btn.style.width = w.toFixed(1) + "px"; }, 225, 14.5);
-              var spH = createSpring1D(36, function (h) { btn.style.height = h.toFixed(1) + "px"; }, 185, 13.0);
-              var spFill = createSpring1D(0, function (f) {
-                fill.style.transform = "scaleY(" + Math.max(0, Math.min(1.06, f)).toFixed(3) + ")";
-              }, 240, 21);
-              var spRoll = createSpring1D(0, function (r) {
-                track.style.transform = "translateY(" + (-r * 22).toFixed(2) + "px)";
-              }, 270, 21);
-
-              btn.addEventListener("click", function () {
-                if (state.page === idx) return;
-                var dir = idx > state.page ? 1 : -1;
-                state.page = idx;
-                fireBowRecoil(dir);
-                renderAll();
-              });
-              pagerEl.appendChild(btn);
-              pagerSlots.push({ btn: btn, spW: spW, spH: spH, spFill: spFill, spRoll: spRoll });
-            })(i);
-          }
-        }
-
-        pagerSlots.forEach(function (slot, idx) {
-          var active = idx === state.page;
-          slot.btn.setAttribute("aria-current", active ? "page" : "false");
-          slot.spW.set(active ? 54 : 42);
-          setTimeout(function () {
-            slot.spH.set(active ? 52 : 34);
-          }, Math.round(14 / effScale()));
-          slot.spRoll.set(active ? 1 : 0);
-          setTimeout(function () {
-            slot.spFill.set(active ? 1 : 0);
-          }, Math.round(25 / effScale()));
-        });
-
-        prevBtn.disabled = state.page <= 0;
-        nextBtn.disabled = state.page >= pages - 1;
+        pagerApi.setTotal(pages, state.page);
+        stepNavApi.setDisabled(state.page <= 0, state.page >= pages - 1);
       }
-
-      prevBtn.addEventListener("click", function () {
-        if (state.page <= 0) return;
-        state.page -= 1;
-        fireBowRecoil(-1);
-        renderAll();
-      });
-
-      nextBtn.addEventListener("click", function () {
-        var filtered = getFilteredItems(state.activeTab, state.query);
-        var totalPages = Math.max(1, Math.ceil(filtered.length / state.perPage));
-        if (state.page >= totalPages - 1) return;
-        state.page += 1;
-        fireBowRecoil(1);
-        renderAll();
-      });
 
       /* 快捷键：/ 搜索，Esc 收起，← → 翻页 */
       document.addEventListener("keydown", function (e) {
         if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) {
           if (e.key === "Escape") {
-            searchInput.value = "";
-            state.query = "";
-            state.page = 0;
-            setSearchOpen(false);
-            renderAll();
+            searchApi.clear(true);
           }
           return;
         }
         if (e.key === "/") {
           e.preventDefault();
-          setSearchOpen(true);
-        } else if (e.key === "ArrowLeft" && !prevBtn.disabled) {
-          prevBtn.click();
-        } else if (e.key === "ArrowRight" && !nextBtn.disabled) {
-          nextBtn.click();
+          searchApi.open();
+        } else if (e.key === "ArrowLeft" && !stepNavApi.prevBtn.disabled) {
+          stepNavApi.prevBtn.click();
+        } else if (e.key === "ArrowRight" && !stepNavApi.nextBtn.disabled) {
+          stepNavApi.nextBtn.click();
         }
       });
 
