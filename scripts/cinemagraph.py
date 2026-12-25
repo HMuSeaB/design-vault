@@ -463,12 +463,62 @@ def render_cinemagraph(
             "phase": float(wl.get("phase", 0.0)),
         })
 
-    # 7. Prepare organic micro-motion fields: swaying straps + hair/plant breeze (single fast cv2.remap)
+    # 7. Prepare organic micro-motion fields: cabin tremor + window parallax + straps + breathe + breeze (single cv2.remap)
     sway_straps = cfg.get("sway_straps") or []
     breeze_zones = cfg.get("breeze_zones") or []
-    has_micro_warp = bool(sway_straps or breeze_zones)
+    breathe_zones = cfg.get("breathe_zones") or []
+    tremor_cfg = cfg.get("cabin_tremor") or {}
+    tremor_enabled = bool(tremor_cfg.get("enabled", False))
+    wpar_cfg = cfg.get("window_parallax") or {}
+    wpar_enabled = bool(wpar_cfg.get("enabled", False))
+    has_micro_warp = bool(sway_straps or breeze_zones or breathe_zones or tremor_enabled or wpar_enabled)
     if has_micro_warp:
         grid_y, grid_x = np.mgrid[0:h, 0:w].astype(np.float32)
+        if tremor_enabled:
+            tremor_zoom = float(tremor_cfg.get("zoom", 1.006))
+            tremor_ax = float(tremor_cfg.get("amp_x", 0.75)) * (w / 1440.0)
+            tremor_ay = float(tremor_cfg.get("amp_y", 1.85)) * (h / 810.0)
+            tremor_bump = float(tremor_cfg.get("bump_px", 1.35)) * (h / 810.0)
+            base_grid_x = (grid_x - w * 0.5) / tremor_zoom + w * 0.5
+            base_grid_y = (grid_y - h * 0.5) / tremor_zoom + h * 0.5
+        else:
+            base_grid_x = grid_x
+            base_grid_y = grid_y
+        if wpar_enabled:
+            # Smooth vertical split inside glass_mask: upper sky/whale vs lower town/wires
+            split_v = float(wpar_cfg.get("split_v", 0.44)) * h
+            sky_w = (glass_mask * np.clip((split_v + h * 0.06 - grid_y) / max(1.0, h * 0.12), 0.0, 1.0)).astype(np.float32)
+            town_w = (glass_mask * np.clip((grid_y - (split_v - h * 0.06)) / max(1.0, h * 0.12), 0.0, 1.0)).astype(np.float32)
+            # Subtle horizontal wave phase across window for whale breathing & wire shimmer
+            win_nx = ((grid_x - gx0) / max(1.0, float(gw))).astype(np.float32)
+            win_ny = ((grid_y - gy0) / max(1.0, float(gh))).astype(np.float32)
+            whale_amp_y = float(wpar_cfg.get("whale_amp_y", 2.6)) * (h / 810.0)
+            whale_amp_x = float(wpar_cfg.get("whale_amp_x", 1.8)) * (w / 1440.0)
+            town_amp_x = float(wpar_cfg.get("town_amp_x", 1.8)) * (w / 1440.0)
+            town_amp_y = float(wpar_cfg.get("town_amp_y", 1.4)) * (h / 810.0)
+            wire_shimmer = float(wpar_cfg.get("wire_shimmer", 0.95)) * (h / 810.0)
+        breathe_pre = []
+        for br in breathe_zones:
+            cx = float(br["u"] * w)
+            cy = float(br["v"] * h)
+            rx = max(12.0, float(br["ru"] * w))
+            ry = max(12.0, float(br["rv"] * h))
+            x0 = max(0, int(cx - rx * 1.15))
+            x1 = min(w, int(cx + rx * 1.15))
+            y0 = max(0, int(cy - ry * 1.15))
+            y1 = min(h, int(cy + ry * 1.15))
+            if x1 <= x0 or y1 <= y0:
+                continue
+            ly, lx = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+            r2 = ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2
+            weight = (np.clip(1.0 - r2, 0.0, 1.0) ** 2).astype(np.float32)
+            breathe_pre.append({
+                "x0": x0, "x1": x1, "y0": y0, "y1": y1,
+                "w": weight,
+                "amp_y": float(br.get("amp_y", 1.6)) * (h / 810.0),
+                "k": int(br.get("cycles", 2)),
+                "phase": float(br.get("phase", 0.0)),
+            })
         strap_pre = []
         for st in sway_straps:
             px = float(st["pivot_u"] * w)
@@ -566,10 +616,41 @@ def render_cinemagraph(
             t_norm = i / float(total_frames)  # [0, 1) exact seamless phase
             frame = work_base.copy()
 
-            # A0. Organic micro-motion warp (swaying commuter straps + hair/vine breeze, 100% seamless)
+            # A0. Organic micro-motion warp (cabin tremor + window parallax + straps + breathe + breeze, 100% seamless)
             if has_micro_warp:
-                map_x = grid_x.copy()
-                map_y = grid_y.copy()
+                map_x = base_grid_x.copy()
+                map_y = base_grid_y.copy()
+                if tremor_enabled:
+                    # Seamless multi-frequency rail tremor + subtle dual-click rail-joint bumps
+                    tx = (
+                        tremor_ax * math.sin(2.0 * math.pi * 2 * t_norm + 0.4)
+                        + tremor_ax * 0.38 * math.sin(2.0 * math.pi * 5 * t_norm + 1.9)
+                    )
+                    ty = (
+                        tremor_ay * math.sin(2.0 * math.pi * 3 * t_norm)
+                        + tremor_ay * 0.42 * math.sin(2.0 * math.pi * 7 * t_norm + 1.1)
+                    )
+                    # Gentle periodic rail-joint double-thump (ta-dum) wrapped seamlessly on [0, 1)
+                    for jp in (0.18, 0.225, 0.68, 0.725):
+                        dt_j = ((t_norm - jp + 0.5) % 1.0) - 0.5
+                        if abs(dt_j) < 0.045:
+                            env = math.exp(-0.5 * (dt_j / 0.011) ** 2)
+                            ty += tremor_bump * env * math.cos(dt_j * 160.0)
+                    map_x += np.float32(tx)
+                    map_y += np.float32(ty)
+                if wpar_enabled:
+                    # Upper glass: slow seamless whale & sky breathing float + gentle tail flex
+                    w_phase = 2.0 * math.pi * t_norm
+                    whale_dy = whale_amp_y * np.sin(w_phase + win_nx * 2.1)
+                    whale_dx = whale_amp_x * math.sin(w_phase + 0.9)
+                    map_x += (whale_dx * sky_w).astype(np.float32)
+                    map_y += (whale_dy * sky_w).astype(np.float32)
+                    # Lower glass: out-of-phase parallax micro-tremor on rooftops, poles & oblique wires
+                    town_dx = town_amp_x * math.sin(2.0 * math.pi * 2 * t_norm + 2.1) + town_amp_x * 0.45 * math.sin(2.0 * math.pi * 5 * t_norm + 0.5)
+                    town_dy = town_amp_y * math.sin(2.0 * math.pi * 3 * t_norm + 1.7)
+                    wire_wave = wire_shimmer * np.sin(2.0 * math.pi * 6 * t_norm + win_nx * 10.5 - win_ny * 5.0)
+                    map_x += (town_dx * town_w).astype(np.float32)
+                    map_y += ((town_dy + wire_wave) * town_w).astype(np.float32)
                 for sp in strap_pre:
                     ang = sp["rad"] * math.sin(2.0 * math.pi * sp["k"] * t_norm + sp["phase"])
                     # Small-angle inverse rotation around top hook pivot
@@ -577,6 +658,9 @@ def render_cinemagraph(
                     off_y = (-sp["dx"] * ang) * sp["w"]
                     map_x[sp["y0"]:sp["y1"], sp["x0"]:sp["x1"]] += off_x
                     map_y[sp["y0"]:sp["y1"], sp["x0"]:sp["x1"]] += off_y
+                for brp in breathe_pre:
+                    by = brp["amp_y"] * math.sin(2.0 * math.pi * brp["k"] * t_norm + brp["phase"])
+                    map_y[brp["y0"]:brp["y1"], brp["x0"]:brp["x1"]] += (by * brp["w"]).astype(np.float32)
                 for bp in breeze_pre:
                     wave = np.sin(2.0 * math.pi * bp["k"] * t_norm + (bp["ly"] - bp["cy"]) / max(12.0, bp["ry"] * 0.65) + bp["phase"])
                     map_x[bp["y0"]:bp["y1"], bp["x0"]:bp["x1"]] += (bp["amp"] * wave * bp["w"]).astype(np.float32)

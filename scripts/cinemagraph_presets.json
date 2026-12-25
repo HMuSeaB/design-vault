@@ -64,36 +64,56 @@
     "blink": { "enabled": false }
   },
   "whale": {
-    "desc": "晴空鲸梦午后电车（绕开女孩头部的晴空双窗 + 无缝慢云 + 午后斜阳呼吸）",
+    "desc": "晴空鲸梦午后电车（对标原视频逐帧拆解：全车厢刚体铁轨微颤 + 窗外蓝鲸长周期呼吸与电线轻颤 + 9吊环微晃 + 女孩肩部慢呼吸与发梢轻拂，零假光柱零圆圈）",
     "image": "window/assets/whale.webp",
     "seed": 202603,
     "glass_polygons": [
       [[0.080, 0.172], [0.496, 0.172], [0.496, 0.625], [0.356, 0.625], [0.342, 0.505], [0.290, 0.452], [0.236, 0.495], [0.214, 0.625], [0.080, 0.625]],
       [[0.506, 0.172], [0.920, 0.172], [0.920, 0.625], [0.506, 0.625]]
     ],
-    "luma_min": 85,
-    "mask_feather": 1.6,
-    "window_bloom": { "strength": 0.26, "sigma": 2.0 },
+    "luma_min": 65,
+    "mask_feather": 2.2,
+    "window_bloom": { "strength": 0.0, "sigma": 1.0 },
     "rain": { "enabled": false },
     "droplets": { "enabled": false },
-    "clouds": { "enabled": true, "count": 9 },
-    "sunbeams": { "enabled": true, "strength": 1.15, "motes_count": 48 },
+    "clouds": { "enabled": false },
+    "sunbeams": { "enabled": false },
     "warm_lights": [
-      { "u": 0.34, "v": 0.56, "r": 0.38, "amp": 0.13, "cycles": 2, "color_bgr": [182, 230, 255] },
-      { "u": 0.72, "v": 0.66, "r": 0.34, "amp": 0.11, "cycles": 2, "phase": 1.6, "color_bgr": [174, 224, 255] }
+      { "u": 0.50, "v": 0.44, "r": 0.78, "amp": 0.022, "cycles": 1, "color_bgr": [228, 242, 255] }
     ],
+    "cabin_tremor": {
+      "enabled": true,
+      "zoom": 1.007,
+      "amp_x": 0.85,
+      "amp_y": 1.95,
+      "bump_px": 1.45
+    },
+    "window_parallax": {
+      "enabled": true,
+      "split_v": 0.45,
+      "whale_amp_y": 2.8,
+      "whale_amp_x": 1.9,
+      "town_amp_x": 1.9,
+      "town_amp_y": 1.5,
+      "wire_shimmer": 1.05
+    },
     "sway_straps": [
-      { "pivot_u": 0.085, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.1, "cycles": 2, "phase": 0.0 },
-      { "pivot_u": 0.205, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.3, "cycles": 2, "phase": 0.6 },
-      { "pivot_u": 0.320, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.0, "cycles": 2, "phase": 1.2 },
-      { "pivot_u": 0.438, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.2, "cycles": 2, "phase": 1.8 },
-      { "pivot_u": 0.556, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 1.9, "cycles": 2, "phase": 2.4 },
-      { "pivot_u": 0.678, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.2, "cycles": 2, "phase": 3.0 },
-      { "pivot_u": 0.800, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.0, "cycles": 2, "phase": 3.6 },
-      { "pivot_u": 0.915, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.1, "cycles": 2, "phase": 4.2 }
+      { "pivot_u": 0.068, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.7, "cycles": 2, "phase": 0.0 },
+      { "pivot_u": 0.178, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.8, "cycles": 3, "phase": 0.7 },
+      { "pivot_u": 0.285, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.6, "cycles": 2, "phase": 1.5 },
+      { "pivot_u": 0.392, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.9, "cycles": 3, "phase": 2.2 },
+      { "pivot_u": 0.500, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.5, "cycles": 2, "phase": 2.9 },
+      { "pivot_u": 0.610, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.8, "cycles": 3, "phase": 3.6 },
+      { "pivot_u": 0.720, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.7, "cycles": 2, "phase": 4.3 },
+      { "pivot_u": 0.828, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.8, "cycles": 3, "phase": 5.0 },
+      { "pivot_u": 0.932, "pivot_v": 0.072, "w_u": 0.017, "h_v": 0.088, "deg": 1.6, "cycles": 2, "phase": 5.7 }
+    ],
+    "breathe_zones": [
+      { "u": 0.278, "v": 0.655, "ru": 0.068, "rv": 0.078, "amp_y": 1.6, "cycles": 2, "phase": 0.3 }
     ],
     "breeze_zones": [
-      { "u": 0.252, "v": 0.615, "ru": 0.054, "rv": 0.082, "amp_px": 1.8, "cycles": 1, "phase": 0.4 }
+      { "u": 0.252, "v": 0.600, "ru": 0.044, "rv": 0.068, "amp_px": 1.35, "cycles": 2, "phase": 0.5 },
+      { "u": 0.285, "v": 0.775, "ru": 0.062, "rv": 0.042, "amp_px": 1.15, "cycles": 3, "phase": 1.4 }
     ],
     "blink": { "enabled": false }
   },
