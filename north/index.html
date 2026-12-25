@@ -134,13 +134,14 @@
 
   .status-line {
     pointer-events: none;
-    max-width: min(46vw, 430px);
+    max-width: min(50vw, 468px);
     padding: 7px 10px;
     font-size: 12.5px;
     line-height: 1.65;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.065em;
     color: var(--ink-soft);
     text-align: right;
+    text-wrap: pretty;
     font-variant-numeric: tabular-nums;
     transition: opacity 450ms ease, color 600ms ease;
   }
@@ -164,20 +165,26 @@
     display: inline-block;
     padding: 12px 16px;
     border-radius: 10px;
-    background: transparent;
-    border: 1px solid transparent;
+    background: rgba(9, 14, 26, 0.48);
+    border: 1px solid rgba(238, 234, 226, 0.11);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     cursor: pointer;
     text-align: left;
     color: var(--ink);
     transition: background-color 260ms ease, border-color 260ms ease;
   }
   .whisper-card:hover {
-    background: rgba(14, 20, 34, 0.34);
-    border-color: rgba(238, 234, 226, 0.12);
+    background: rgba(12, 18, 32, 0.68);
+    border-color: rgba(238, 234, 226, 0.20);
+  }
+  [data-daylight="true"] .whisper-card {
+    background: rgba(245, 241, 233, 0.68);
+    border-color: rgba(32, 38, 48, 0.11);
   }
   [data-daylight="true"] .whisper-card:hover {
-    background: rgba(246, 242, 234, 0.50);
-    border-color: rgba(32, 38, 48, 0.10);
+    background: rgba(248, 244, 236, 0.84);
+    border-color: rgba(32, 38, 48, 0.18);
   }
   .whisper-text {
     margin: 0;
@@ -211,20 +218,26 @@
   /* Right vertical altitude rail */
   .altitude-rail {
     position: fixed;
-    right: 20px;
+    right: 18px;
     top: 50%;
     transform: translateY(-50%);
     z-index: 6;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 14px;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 16px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
   .alt-node {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 5px 8px;
+    padding: 4px 6px;
     border: 0;
     background: transparent;
     color: var(--ink-soft);
@@ -232,7 +245,7 @@
     font-size: 12px;
     letter-spacing: 0.09em;
     cursor: pointer;
-    opacity: 0.62;
+    opacity: 0.78;
     transition: opacity 220ms ease, color 220ms ease, transform 420ms var(--motion-snap-ease);
   }
   .alt-node:hover { opacity: 0.95; color: var(--ink); }
@@ -430,7 +443,91 @@
     transform: translate3d(0, 0, 0);
   }
 
-  /* Modal / Card for Bookmark Detail & Import Management */
+  /* h=1 3D Beacon Floating Labels & h=2 Seed Prompt Overlay */
+  .road-labels-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .road-node-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 7px;
+    border-radius: 999px;
+    background: rgba(9, 14, 26, 0.64);
+    border: 1px solid rgba(232, 236, 248, 0.16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    white-space: nowrap;
+    will-change: transform, opacity;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .road-node-label.is-current {
+    border-color: rgba(244, 202, 146, 0.68);
+    background: rgba(16, 22, 38, 0.82);
+  }
+  .road-node-label.is-hovered {
+    border-color: rgba(248, 226, 192, 0.92);
+  }
+  .road-orb-pip {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    flex-shrink: 0;
+  }
+  .road-node-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.28;
+  }
+  .road-node-title {
+    font-size: 12.5px;
+    color: rgba(246, 242, 234, 0.95);
+    letter-spacing: 0.06em;
+  }
+  .road-node-sub {
+    font-size: 10.5px;
+    color: rgba(232, 236, 246, 0.56);
+    letter-spacing: 0.04em;
+  }
+  .sky-seed-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translate3d(-50%, 0, 0);
+    z-index: 4;
+    pointer-events: none;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(10, 16, 30, 0.55);
+    border: 1px solid rgba(214, 228, 255, 0.16);
+    color: rgba(232, 238, 250, 0.78);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-align: center;
+    white-space: nowrap;
+    max-width: calc(100vw - 36px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 380ms ease, transform 380ms var(--motion-out-ease);
+  }
+  .sky-seed-banner.is-hidden {
+    opacity: 0;
+    transform: translate3d(-50%, 8px, 0);
+  }
+
+  /* Modal / Engraved Translucent Crystal Tablet (rune-sight double-hairline slab ritual) */
+  @keyframes crystal-tablet-rise {
+    0%   { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.985); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -439,9 +536,9 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(6, 10, 18, 0.56);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(5, 9, 18, 0.58);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     opacity: 1;
     transition: opacity 220ms ease;
   }
@@ -449,17 +546,27 @@
     display: none;
   }
   .modal-card {
+    position: relative;
     width: min(560px, 100%);
     max-height: min(82vh, 680px);
     overflow-y: auto;
-    padding: 24px 26px 22px;
-    border-radius: 14px;
-    background: rgba(14, 20, 34, 0.95);
-    border: 1px solid rgba(238, 234, 226, 0.16);
-    color: rgba(238, 234, 226, 0.92);
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.48);
+    padding: 28px 30px 24px;
+    border-radius: 6px;
+    background: linear-gradient(165deg, rgba(18, 26, 46, 0.90) 0%, rgba(10, 15, 28, 0.94) 100%);
+    border: 1px solid rgba(220, 228, 248, 0.30);
+    color: rgba(242, 239, 250, 0.94);
+    box-shadow: 0 26px 72px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(240, 245, 255, 0.22);
+    animation: crystal-tablet-rise 360ms var(--motion-out-ease) both;
     user-select: text;
     -webkit-user-select: text;
+  }
+  .modal-card::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 3px;
+    border: 1px solid rgba(214, 222, 246, 0.13);
+    pointer-events: none;
   }
   .modal-head {
     display: flex;
@@ -640,8 +747,10 @@
 </style>
 </head>
 <body>
-  <canvas id="stage" tabindex="0" aria-label="旧城以北画布。滚轮或上下方向键可在人间檐下、文艺之路与天空之城三层高度间抬升与降落。"></canvas>
+  <canvas id="stage" tabindex="0" aria-label="旧城以北三维画布。滚轮或上下方向键可在人间檐下、文艺之路与天空之城三层空间纵深间连续抬升与降落；在天空之城可横向拖动环视晶体城池。"></canvas>
   <div class="grain" aria-hidden="true"></div>
+  <div class="road-labels-layer" id="roadLabelsLayer" aria-hidden="true"></div>
+  <div class="sky-seed-banner is-hidden" id="skySeedBanner" aria-hidden="true">把阅读 App 导出的 bookmark-*.md 拖进城里，点亮那 842 盏夜晚的微光 · 按住可环视城池</div>
 
   <header class="topbar">
     <div class="top-left-group">
@@ -761,6 +870,8 @@
 
   <div class="drop-veil" id="dropVeil">松开手，把这些夜晚点亮进天空之城</div>
 
+<script src="./shaders.js"></script>
+<script src="./world3d.js"></script>
 <script>
 (function () {
   "use strict";
@@ -787,7 +898,7 @@
       lat: 32.06,
       lon: 118.80,
       elevM: 22,
-      crafted: false,
+      crafted: true,
       bookHint: "我的26岁女房客 / 我的郁金香小姐",
       note: "黄昏玻璃窗外的余晖，与夏夜月光落下的小院。"
     },
@@ -798,7 +909,7 @@
       lat: 31.30,
       lon: 120.62,
       elevM: 12,
-      crafted: false,
+      crafted: true,
       bookHint: "我的26岁女房客",
       note: "晚风吹过护城河，霓虹的倒影在水面轻轻晃动。"
     },
@@ -809,7 +920,7 @@
       lat: 30.94,
       lon: 120.89,
       elevM: 8,
-      crafted: false,
+      crafted: true,
       bookHint: "我的26岁女房客",
       note: "等一阵风，等一场雪，等一个走过廊棚的人。"
     },
@@ -820,7 +931,7 @@
       lat: 34.26,
       lon: 117.18,
       elevM: 36,
-      crafted: false,
+      crafted: true,
       bookHint: "我的26岁女房客",
       note: "路口两盏风化的煤油灯，不加糖的苦咖啡，与雨夜远去的火车。"
     },
@@ -831,7 +942,7 @@
       lat: 36.07,
       lon: 120.38,
       elevM: 18,
-      crafted: false,
+      crafted: true,
       bookHint: "我的青岛姑娘",
       note: "海水折射的光飞向夜空，身后是有温度的万家灯火。"
     }
@@ -918,7 +1029,10 @@
       cstMin: cstMin,
       sunriseCST: sunriseCST,
       sunsetCST: sunsetCST,
-      doy: doy
+      doy: doy,
+      utcMin: utcMinutes,
+      eqTime: eqTime,
+      decl: decl
     };
   }
 
@@ -1645,7 +1759,7 @@
   function rebuildCrystalPositions() {
     var list = state.entries;
     if (!list.length) {
-      /* 7 quiet guiding seed lights before user drops bookmark-*.md */
+      /* 7 quiet guiding 3D seed crystals before user drops bookmark-*.md */
       state.crystals = CITIES.map(function (c, idx) {
         var ang = (idx / CITIES.length) * Math.PI * 2 - Math.PI / 2;
         return {
@@ -1655,6 +1769,13 @@
           nx: 0.5 + Math.cos(ang) * 0.20,
           ny: 0.45 + Math.sin(ang) * 0.11,
           size: 3.0,
+          size3D: 1.95,
+          orbitAngle: ang,
+          orbitRad: 62,
+          orbitY: 14 + (idx % 2) * 5,
+          orbitSpeed: 0.032,
+          tiltX: 0.12,
+          tiltZ: -0.08,
           rgb: CITY_CRYSTAL_TINT[c.id] || [190, 215, 240],
           phase: idx * 1.1
         };
@@ -1666,6 +1787,13 @@
         nx: 0.5,
         ny: 0.34,
         size: 4.2,
+        size3D: 2.75,
+        orbitAngle: 0,
+        orbitRad: 0.2,
+        orbitY: 75,
+        orbitSpeed: 0.02,
+        tiltX: 0,
+        tiltZ: 0,
         rgb: [224, 238, 255],
         phase: 0
       });
@@ -1675,23 +1803,51 @@
     var rnd = mulberry32(8421999);
     state.crystals = list.map(function (e, i) {
       var u = i / Math.max(1, list.length - 1);
-      var nx, ny;
+      var nx, ny, orbitAngle, orbitRad, orbitY, orbitSpeed, tiltX, tiltZ, size3D;
       if (e.sky) {
-        /* Sky City core mentions crown the central upper spire */
+        /* Sky City core mentions crown the highest central crystal spire */
+        orbitAngle = rnd() * Math.PI * 2;
+        orbitRad = 9 + rnd() * 20;
+        orbitY = 54 + rnd() * 28;
+        orbitSpeed = 0.036 * (i % 2 ? 1 : -1);
+        tiltX = 0.06;
+        tiltZ = -0.05;
+        size3D = 1.48;
         nx = 0.5 + (rnd() - 0.5) * 0.13;
         ny = 0.22 + rnd() * 0.15;
       } else {
-        /* Three book districts arranged as floating terraced constellations around the citadel */
+        /* Three inclined orbital constellations around the floating citadel (rune-sight ORB rings) */
         var bSector = 0;
         if (e.book.indexOf("郁金香") !== -1) bSector = 1;
         else if (e.book.indexOf("青岛") !== -1) bSector = 2;
 
+        orbitAngle = u * Math.PI * 14 + rnd() * 0.85;
+        if (bSector === 0) {
+          orbitRad = 50 + Math.pow(rnd(), 0.72) * 44;
+          orbitY = -2 + (rnd() - 0.35) * 28;
+          orbitSpeed = 0.020 + (i % 5) * 0.002;
+          tiltX = 0.17;
+          tiltZ = 0.09;
+        } else if (bSector === 1) {
+          orbitRad = 68 + Math.pow(rnd(), 0.72) * 48;
+          orbitY = 4 + (rnd() - 0.35) * 30;
+          orbitSpeed = -(0.016 + (i % 5) * 0.002);
+          tiltX = -0.15;
+          tiltZ = -0.12;
+        } else {
+          orbitRad = 94 + rnd() * 24;
+          orbitY = -6 + (rnd() - 0.5) * 18;
+          orbitSpeed = 0.014;
+          tiltX = 0.08;
+          tiltZ = -0.19;
+        }
+        size3D = 0.92 + (i % 5) * 0.14;
+
         var bandCenter = bSector === 0 ? -0.15 : (bSector === 1 ? 0.16 : 0.0);
         var spreadX = bSector === 2 ? 0.08 : 0.21;
-        var angle = u * Math.PI * 11 + rnd() * 0.8;
-        var rad = Math.pow(rnd(), 0.62);
-        nx = 0.5 + bandCenter + Math.cos(angle) * spreadX * rad;
-        ny = 0.44 + (bSector === 2 ? 0.11 : 0) + Math.sin(angle) * 0.16 * rad - (1 - rad) * 0.04;
+        var rad2 = Math.pow(rnd(), 0.62);
+        nx = 0.5 + bandCenter + Math.cos(orbitAngle) * spreadX * rad2;
+        ny = 0.44 + (bSector === 2 ? 0.11 : 0) + Math.sin(orbitAngle) * 0.16 * rad2 - (1 - rad2) * 0.04;
       }
       return {
         seed: false,
@@ -1699,7 +1855,14 @@
         nx: clamp(nx, 0.11, 0.89),
         ny: clamp(ny, 0.18, 0.72),
         size: e.starred ? 3.4 : (e.sky ? 2.9 : (1.55 + (i % 5) * 0.24)),
-        rgb: e.sky ? [224, 240, 255] : (CITY_CRYSTAL_TINT[e.city] || [196, 216, 238]),
+        size3D: e.starred ? 1.55 : size3D,
+        orbitAngle: orbitAngle,
+        orbitRad: orbitRad,
+        orbitY: orbitY,
+        orbitSpeed: orbitSpeed,
+        tiltX: tiltX,
+        tiltZ: tiltZ,
+        rgb: e.sky ? [226, 242, 255] : (CITY_CRYSTAL_TINT[e.city] || [196, 216, 238]),
         phase: rnd() * Math.PI * 2
       };
     });
@@ -1715,19 +1878,24 @@
   }
 
   /* =====================================================================
-     7. SINGLE-CANVAS THREE-ALTITUDE RENDERER (h = 0 -> 1 -> 2)
+     7. WEBGL2 3D ENGINE INITIALIZATION (with graceful 2D Canvas fallback)
      ===================================================================== */
   var canvas = document.getElementById("stage");
-  var ctx = canvas.getContext("2d");
+  var engine3d = (window.NorthWorld3D && window.NorthWorld3D.createEngine)
+    ? window.NorthWorld3D.createEngine(canvas, CITIES, ROAD_EDGES)
+    : null;
+  var ctx = engine3d ? null : canvas.getContext("2d");
   var W = window.innerWidth, H = window.innerHeight, DPR = 1;
 
   function resizeCanvas() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, engine3d ? 1.65 : 2);
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (!engine3d && ctx) {
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
   }
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
@@ -2540,6 +2708,9 @@
   function setTargetAltitude(alt) {
     state.targetH = clamp(alt, 0, 2);
     state.rawScroll = altitudeToRaw(state.targetH);
+    state.hoveredRoadCity = null;
+    state.hoveredCrystal = null;
+    if (hoverTipEl) hoverTipEl.classList.remove("is-visible");
   }
 
   var lastHudUpdate = 0;
@@ -2653,19 +2824,42 @@
     state.targetH = rawToAltitude(state.rawScroll);
   }, { passive: false });
 
-  /* Touch vertical drag on canvas */
+  /* Touch vertical drag + Sky City 3D orbit drag on canvas */
   var touchStartY = null, touchStartRaw = 0, touchMoved = false;
+  var orbitDragId = null, orbitLastX = 0, orbitLastY = 0, orbitMoved = 0;
+
   canvas.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "touch") {
       touchStartY = e.clientY;
       touchStartRaw = state.rawScroll;
       touchMoved = false;
+      return;
+    }
+    if (e.button === 0 && engine3d && !isAnyModalOpen()) {
+      orbitDragId = e.pointerId;
+      orbitLastX = e.clientX;
+      orbitLastY = e.clientY;
+      orbitMoved = 0;
     }
   });
 
   window.addEventListener("pointermove", function (e) {
     state.pointerX = clamp(e.clientX / Math.max(1, W), 0, 1);
     state.pointerY = clamp(e.clientY / Math.max(1, H), 0, 1);
+
+    if (orbitDragId === e.pointerId && engine3d) {
+      var odx = e.clientX - orbitLastX;
+      var ody = e.clientY - orbitLastY;
+      orbitLastX = e.clientX;
+      orbitLastY = e.clientY;
+      orbitMoved += Math.hypot(odx, ody);
+      if (state.h >= 1.25 && orbitMoved > 4) {
+        engine3d.addOrbitDelta(odx, ody);
+        canvas.style.cursor = "grabbing";
+        hoverTipEl.classList.remove("is-visible");
+        return;
+      }
+    }
 
     if (touchStartY !== null && e.pointerType === "touch") {
       var dy = touchStartY - e.clientY;
@@ -2680,12 +2874,12 @@
       return;
     }
 
-    /* Hit test Sky City crystals when h >= 1.45 */
+    /* Hit test Sky City 3D crystals when h >= 1.45 */
     if (state.h >= 1.45) {
-      var best = null, bestD = 22;
+      var best = null, bestD = 24;
       for (var i = 0; i < state.crystals.length; i++) {
         var cr = state.crystals[i];
-        if (!doesCrystalMatchFilter(cr)) continue;
+        if (cr.screenVisible === false || !doesCrystalMatchFilter(cr)) continue;
         var dx = e.clientX - (cr.screenX || -999);
         var dy2 = e.clientY - (cr.screenY || -999);
         var dist = Math.sqrt(dx * dx + dy2 * dy2);
@@ -2696,7 +2890,7 @@
         if (best) soundEngine.playCrystalPing(best.entry ? best.entry.idx : 0);
       }
       state.hoveredRoadCity = null;
-      canvas.style.cursor = best ? "pointer" : "default";
+      canvas.style.cursor = best ? "pointer" : "grab";
       if (best) {
         hoverTipEl.textContent = best.seed
           ? best.label
@@ -2710,9 +2904,9 @@
       return;
     }
 
-    /* Hit test Literary Road city orbs when 0.58 <= h < 1.45 */
-    if (state.h >= 0.58) {
-      var bestCity = null, bestCD = 28;
+    /* Hit test Literary Road 3D city beacons when 0.52 <= h < 1.45 */
+    if (state.h >= 0.52) {
+      var bestCity = null, bestCD = 38;
       for (var j = 0; j < state.roadScreenNodes.length; j++) {
         var rn = state.roadScreenNodes[j];
         var cdx = e.clientX - rn.x, cdy = e.clientY - rn.y;
@@ -2723,7 +2917,7 @@
       state.hoveredCrystal = null;
       canvas.style.cursor = bestCity ? "pointer" : "default";
       if (bestCity) {
-        hoverTipEl.textContent = bestCity.city.name + " · 点击落回" + (bestCity.city.spot.split(" · ")[0]);
+        hoverTipEl.textContent = bestCity.city.name + " · 点击穿云落回" + (bestCity.city.spot.split(" · ")[0]);
         hoverTipEl.style.left = Math.min(W - 260, e.clientX + 14) + "px";
         hoverTipEl.style.top = Math.max(16, e.clientY - 34) + "px";
         hoverTipEl.classList.add("is-visible");
@@ -2739,14 +2933,24 @@
     hoverTipEl.classList.remove("is-visible");
   });
 
-  window.addEventListener("pointerup", function () { touchStartY = null; });
+  window.addEventListener("pointerup", function (e) {
+    touchStartY = null;
+    if (orbitDragId === e.pointerId) {
+      orbitDragId = null;
+      if (state.h >= 1.45 && !state.hoveredCrystal) canvas.style.cursor = "grab";
+    }
+  });
+  window.addEventListener("pointercancel", function () {
+    touchStartY = null;
+    orbitDragId = null;
+  });
 
   canvas.addEventListener("click", function () {
-    if (touchMoved || isAnyModalOpen()) return;
+    if (touchMoved || orbitMoved > 7 || isAnyModalOpen()) return;
     if (state.h >= 1.45 && state.hoveredCrystal) {
       if (state.hoveredCrystal.seed) openImportModal();
       else openMemoryModal(state.hoveredCrystal.entry);
-    } else if (state.h >= 0.58 && state.h < 1.45 && state.hoveredRoadCity) {
+    } else if (state.h >= 0.52 && state.h < 1.45 && state.hoveredRoadCity) {
       selectCity(state.hoveredRoadCity.city.id, true);
     }
   });
@@ -3012,9 +3216,74 @@
   });
 
   /* =====================================================================
-     10. MAIN ANIMATION LOOP
+     10. MAIN ANIMATION LOOP & 3D BEACON OVERLAY LABELS
      ===================================================================== */
   var altButtons = Array.prototype.slice.call(document.querySelectorAll(".alt-node"));
+  var roadLabelsLayerEl = document.getElementById("roadLabelsLayer");
+  var skySeedBannerEl = document.getElementById("skySeedBanner");
+  var roadLabelEls = {};
+
+  CITIES.forEach(function (c) {
+    var el = document.createElement("div");
+    el.className = "road-node-label";
+    var pip = document.createElement("span");
+    pip.className = "road-orb-pip";
+    var txt = document.createElement("div");
+    txt.className = "road-node-text";
+    var t1 = document.createElement("span");
+    t1.className = "road-node-title";
+    var t2 = document.createElement("span");
+    t2.className = "road-node-sub";
+    txt.appendChild(t1);
+    txt.appendChild(t2);
+    el.appendChild(pip);
+    el.appendChild(txt);
+    roadLabelsLayerEl.appendChild(el);
+    roadLabelEls[c.id] = { root: el, pip: pip, title: t1, sub: t2 };
+  });
+
+  function syncRoadDomLabels(simDate, nodes, surveyAlpha) {
+    if (!nodes || !nodes.length || surveyAlpha <= 0.03) {
+      roadLabelsLayerEl.style.opacity = "0";
+      return;
+    }
+    roadLabelsLayerEl.style.opacity = surveyAlpha.toFixed(3);
+    for (var i = 0; i < nodes.length; i++) {
+      var rn = nodes[i];
+      var dom = roadLabelEls[rn.city.id];
+      if (!dom) continue;
+      if (!rn.visible) {
+        dom.root.style.opacity = "0";
+        continue;
+      }
+      var cSol = computeSolar(simDate, rn.city.lat, rn.city.lon);
+      var cPal = evaluateSkyPalette(cSol, weatherMap[rn.city.id]);
+      var memCount = 0;
+      for (var m = 0; m < state.entries.length; m++) {
+        if (state.entries[m].city === rn.city.id) memCount++;
+      }
+      dom.root.style.opacity = "1";
+      dom.root.classList.toggle("is-current", rn.city.id === state.cityId);
+      dom.root.classList.toggle("is-hovered", !!(state.hoveredRoadCity && state.hoveredRoadCity.city.id === rn.city.id));
+      dom.pip.style.background = "linear-gradient(180deg, " + rgbStr(cPal.zenith) + " 0%, " + rgbStr(cPal.glow) + " 100%)";
+      dom.title.textContent = rn.city.name + " · " + cPal.phase;
+      var spotShort = rn.city.spot.split(" · ")[1] || rn.city.spot;
+      dom.sub.textContent = memCount > 0 ? (spotShort + " · " + memCount + " 盏") : spotShort;
+
+      /* Offset crowded Jiangnan trio cleanly in 3D screen projection & guarantee clearance from right altitude rail */
+      var ox = 10, oy = -34;
+      if (rn.city.id === "nanjing") { ox = -152; oy = -32; }
+      else if (rn.city.id === "suzhou") { ox = 10; oy = -46; }
+      else if (rn.city.id === "xitang") { ox = 10; oy = 8; }
+      else if (rn.city.id === "xuzhou") { ox = -136; oy = -36; }
+      else if (rn.city.id === "qingdao") { ox = -142; oy = -36; }
+      var badgeW = dom.root.offsetWidth || 176;
+      var railReserve = W <= 760 ? 52 : 134;
+      var safeX = clamp(Math.round(rn.x + ox), 14, Math.max(14, W - badgeW - railReserve));
+      var safeY = clamp(Math.round(rn.y + oy), 66, Math.max(66, H - 82));
+      dom.root.style.transform = "translate3d(" + safeX + "px, " + safeY + "px, 0)";
+    }
+  }
 
   function renderLoop(nowMs) {
     requestAnimationFrame(renderLoop);
@@ -3022,47 +3291,12 @@
 
     /* Smooth spring-like damping toward targetH */
     var diff = state.targetH - state.h;
-    state.h += Math.abs(diff) < 0.0005 ? diff : diff * 0.095;
+    state.h += Math.abs(diff) < 0.0005 ? diff : diff * 0.088;
 
     var simDate = currentSimDate();
     var city = CITY_MAP[state.cityId] || CITIES[0];
     var solar = computeSolar(simDate, city.lat, city.lon);
     var pal = evaluateSkyPalette(solar, weatherMap[city.id]);
-
-    /* High-altitude darkening as camera ascends past clouds into Sky City */
-    var highMix = smoothstep(0.65, 1.85, state.h);
-    var zTop = lerpRgb(pal.zenith, [7, 12, 26], highMix * 0.85);
-    var mMid = lerpRgb(pal.mid, [15, 25, 48], highMix * 0.80);
-    var hBot = lerpRgb(pal.horizon, [26, 40, 70], highMix * 0.78);
-
-    var skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-    skyGrad.addColorStop(0, rgbStr(zTop));
-    skyGrad.addColorStop(0.54, rgbStr(mMid));
-    skyGrad.addColorStop(1, rgbStr(hBot));
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, W, H);
-
-    /* Horizon solar glow */
-    var sunAzU = clamp(0.15 + ((solar.trueSolarMin - 360) / 720) * 0.70, 0.12, 0.88);
-    var glowAlpha = (1 - highMix * 0.7) * (0.28 + smoothstep(-8, 6, solar.alt) * 0.34);
-    var sunGlow = ctx.createRadialGradient(W * sunAzU, H * 0.56, 10, W * sunAzU, H * 0.56, Math.max(W, H) * 0.62);
-    sunGlow.addColorStop(0, rgbStr(pal.glow, glowAlpha));
-    sunGlow.addColorStop(1, rgbStr(pal.glow, 0));
-    ctx.fillStyle = sunGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    /* Plateau & stratospheric stars */
-    var starStrength = clamp(pal.star + highMix * 0.68, 0, 1);
-    if (starStrength > 0.02) {
-      for (var s = 0; s < STARS.length; s++) {
-        var st = STARS[s];
-        var tw = prefersReducedMotion ? 0.85 : (0.62 + 0.38 * Math.sin(timeSec * st.speed + st.phase));
-        ctx.fillStyle = "rgba(236, 242, 255, " + (starStrength * tw * 0.78).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(st.x * W, st.y * H, st.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
 
     /* Organic plateau wind gust (coprime harmonic sum) */
     var gust = prefersReducedMotion ? 0.2 : clamp(
@@ -3070,33 +3304,72 @@
       0, 1
     );
 
-    /* Layer 0: Human Sanctuary (h = 0 .. 0.92) */
-    var groundAlpha = 1 - smoothstep(0.32, 0.92, state.h);
-    if (groundAlpha > 0.005) {
-      var dwellTilt = clamp(state.rawScroll / 0.22, 0, 1) * 14;
-      var sinkY = dwellTilt + smoothstep(0.0, 0.95, state.h) * H * 0.36;
-      var eavesLiftY = smoothstep(0.02, 0.72, state.h) * H * 0.26;
-      if (city.id === "lijiang") {
-        drawLijiangSanctuary(pal, solar, timeSec, groundAlpha, sinkY, eavesLiftY, gust);
-      } else {
-        drawOtherCityHorizon(city.id, pal, solar, timeSec, groundAlpha, sinkY);
+    if (engine3d) {
+      var res3d = engine3d.renderFrame({
+        timeSec: timeSec,
+        width: W,
+        height: H,
+        dpr: DPR,
+        altitudeH: state.h,
+        dwellRatio: clamp(state.rawScroll / 0.22, 0, 1),
+        pointerX: state.pointerX,
+        pointerY: state.pointerY,
+        city: city,
+        solar: solar,
+        astro: { utcMin: solar.utcMin, eqTime: solar.eqTime, decl: solar.decl },
+        palette: pal,
+        gust: gust,
+        reducedMotion: prefersReducedMotion,
+        crystals: state.crystals,
+        hoveredCrystal: state.hoveredCrystal,
+        matchFilter: doesCrystalMatchFilter,
+        onBambooClack: function (vel) { soundEngine.playBambooClack(vel); }
+      });
+      state.roadScreenNodes = res3d.roadScreenNodes || [];
+      syncRoadDomLabels(simDate, state.roadScreenNodes, res3d.surveyAlpha);
+    } else if (ctx) {
+      syncRoadDomLabels(simDate, null, 0);
+      /* 2D Canvas graceful fallback when WebGL2 is disabled */
+      var highMix = smoothstep(0.65, 1.85, state.h);
+      var zTop = lerpRgb(pal.zenith, [7, 12, 26], highMix * 0.85);
+      var mMid = lerpRgb(pal.mid, [15, 25, 48], highMix * 0.80);
+      var hBot = lerpRgb(pal.horizon, [26, 40, 70], highMix * 0.78);
+
+      var skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, rgbStr(zTop));
+      skyGrad.addColorStop(0.54, rgbStr(mMid));
+      skyGrad.addColorStop(1, rgbStr(hBot));
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      var sunAzU = clamp(0.15 + ((solar.trueSolarMin - 360) / 720) * 0.70, 0.12, 0.88);
+      var glowAlpha = (1 - highMix * 0.7) * (0.28 + smoothstep(-8, 6, solar.alt) * 0.34);
+      var sunGlow = ctx.createRadialGradient(W * sunAzU, H * 0.56, 10, W * sunAzU, H * 0.56, Math.max(W, H) * 0.62);
+      sunGlow.addColorStop(0, rgbStr(pal.glow, glowAlpha));
+      sunGlow.addColorStop(1, rgbStr(pal.glow, 0));
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, W, H);
+
+      var groundAlpha = 1 - smoothstep(0.32, 0.92, state.h);
+      if (groundAlpha > 0.005) {
+        var dwellTilt = clamp(state.rawScroll / 0.22, 0, 1) * 14;
+        var sinkY = dwellTilt + smoothstep(0.0, 0.95, state.h) * H * 0.36;
+        var eavesLiftY = smoothstep(0.02, 0.72, state.h) * H * 0.26;
+        if (city.id === "lijiang") drawLijiangSanctuary(pal, solar, timeSec, groundAlpha, sinkY, eavesLiftY, gust);
+        else drawOtherCityHorizon(city.id, pal, solar, timeSec, groundAlpha, sinkY);
+        drawPrecipitation(city.id, pal, groundAlpha, timeSec);
       }
-      drawPrecipitation(city.id, pal, groundAlpha, timeSec);
+
+      var roadAlpha = smoothstep(0.38, 0.82, state.h) * (1 - smoothstep(1.18, 1.62, state.h));
+      drawLiteraryRoadLayer(simDate, roadAlpha, (1 - state.h) * H * 0.22, timeSec);
+      var skyCityAlpha = smoothstep(1.12, 1.68, state.h);
+      drawSkyCityLayer(pal, skyCityAlpha, (2.0 - state.h) * H * 0.24, timeSec);
     }
-
-    /* Layer 1: Mid-air Literary Road (h = 0.42 .. 1.58) */
-    var roadAlpha = smoothstep(0.38, 0.82, state.h) * (1 - smoothstep(1.18, 1.62, state.h));
-    var roadOffset = (1 - state.h) * H * 0.22;
-    drawLiteraryRoadLayer(simDate, roadAlpha, roadOffset, timeSec);
-
-    /* Layer 2: Cloud Sea & Crystalline Sky City (h = 1.15 .. 2.0) */
-    var skyCityAlpha = smoothstep(1.12, 1.68, state.h);
-    var skyDescend = (2.0 - state.h) * H * 0.24;
-    drawSkyCityLayer(pal, skyCityAlpha, skyDescend, timeSec);
 
     /* Sync HUD visibility & altitude indicator */
     whisperStageEl.classList.toggle("is-hidden", state.h > 0.36);
     skyFilterWrapEl.classList.toggle("is-hidden", state.h < 1.52);
+    skySeedBannerEl.classList.toggle("is-hidden", state.h < 1.52 || state.entries.length > 0);
 
     var activeBand = state.h < 0.55 ? "0" : (state.h < 1.45 ? "1" : "2");
     for (var ab = 0; ab < altButtons.length; ab++) {
@@ -3106,6 +3379,23 @@
     soundEngine.updateFrame(state.h, gust, solar.alt);
     updateHudLabels(false);
   }
+
+  /* Expose lightweight diagnostic handle for verification & visual inspection */
+  window.northApp = {
+    get state() { return state; },
+    get has3D() { return !!engine3d; },
+    setAltitude: setTargetAltitude,
+    selectCity: selectCity,
+    parseBookmarks: function (mdText) {
+      var parsed = parseMarkdownBookmarks(mdText);
+      if (parsed.rawEntries.length) {
+        state.books = parsed.books;
+        state.rawEntries = parsed.rawEntries;
+        rebuildBookmarkState();
+      }
+      return state.entries.length;
+    }
+  };
 
   /* Initialize */
   rebuildCrystalPositions();
