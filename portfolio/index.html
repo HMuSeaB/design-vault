@@ -100,7 +100,7 @@
       <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参" data-tooltip-en="01 · Overview &amp; Dialkit">
         <span>01</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 五件自研代表作" data-tooltip-en="02 · Selected Work (5)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 六件自研代表作" data-tooltip-en="02 · Selected Work (6)">
         <span>02</span>
       </button>
       <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="03 · 工程与设计纪律" data-tooltip-en="03 · Craft Principles">
@@ -145,8 +145,8 @@
               <dd><span class="pf-num">54</span><span class="pf-unit" data-i18n="hero.stat2.unit">件 · 0% 空闲 CPU</span></dd>
             </div>
             <div class="pf-ledger-cell">
-              <dt data-i18n="hero.stat3.label">2026 自研工具链</dt>
-              <dd><span class="pf-num">05</span><span class="pf-unit" data-i18n="hero.stat3.unit">套 · Go / C# / Web</span></dd>
+              <dt data-i18n="hero.stat3.label">2026 自研作品与工具</dt>
+              <dd><span class="pf-num">06</span><span class="pf-unit" data-i18n="hero.stat3.unit">件 · Go / C# / Web</span></dd>
             </div>
           </dl>
 
@@ -263,12 +263,12 @@
       <div class="pf-sec-head">
         <div>
           <span class="pf-sec-index">02 // SELECTED WORK · 2026</span>
-          <h2 class="pf-sec-title" data-i18n="work.title">五件自研作品与可玩机制切片</h2>
+          <h2 class="pf-sec-title" data-i18n="work.title">六件自研作品与可玩机制切片</h2>
         </div>
 
         <div class="pf-filter-bar" id="pf-work-filter" role="tablist" aria-label="Filter projects">
           <span class="pf-filter-glider" aria-hidden="true"></span>
-          <button type="button" role="tab" aria-selected="true" class="pf-filter-pill is-active" data-filter="all" data-i18n="work.filter.all">全部 (5)</button>
+          <button type="button" role="tab" aria-selected="true" class="pf-filter-pill is-active" data-filter="all" data-i18n="work.filter.all">全部 (6)</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="craft" data-i18n="work.filter.craft">设计系统与手感</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="systems" data-i18n="work.filter.systems">原生工具链</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="private" data-i18n="work.filter.private">私仓架构切片</button>
@@ -383,7 +383,67 @@
         </article>
 
         <!-- ---------------------------------------------------------------
-             PROJECT 02 · HMUCONTROL & CONSOLE DECLUTTER (Private Tool)
+             PROJECT 02 · PAPER × WINDOW (Emotional UI Diptych)
+             --------------------------------------------------------------- -->
+        <article class="pf-card pf-card-wide" data-cat="craft">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge pf-badge-accent">02 · EMOTIONAL UI</span>
+              <span class="pf-badge">PUBLIC · ZERO-DEP</span>
+              <span class="pf-badge">CANVAS · WEB AUDIO · CINEMAGRAPH</span>
+            </div>
+            <h3 class="pf-card-title" data-i18n="pw.title">一张纸 × 一扇窗</h3>
+            <p class="pf-card-desc" data-i18n="pw.desc">
+              两件共享记忆的零依赖情感交互双联作。在「一张纸」里用真实水彩混色与清水晕染涂抹情绪、写下并放飞一句心事；转身推开「一扇窗」，在无缝循环电车与雨夜书房中擦拭雾气、坐一站过隧道领实体硬券，今日画纸还会悄悄映在窗边相框里。
+            </p>
+
+            <ul class="pf-spec-list">
+              <li><strong data-i18n="pw.s1.k">双页记忆桥接</strong><span data-i18n="pw.s1.v">同源 localStorage 静默同步当日水彩缩略图与乘车票根，双向可追溯</span></li>
+              <li><strong data-i18n="pw.s2.k">离线电影底座</strong><span data-i18n="pw.s2.v">自研 Python + OpenCV + ffmpeg 无缝循环 MP4 引擎与实时 Web Audio 声景</span></li>
+            </ul>
+
+            <div class="pf-card-links">
+              <a href="../window/" class="pf-link-pill pf-link-solid" data-i18n="pw.link.window">推开「一扇窗」→</a>
+              <a href="../paper/" class="pf-link-pill" data-i18n="pw.link.paper">铺开「一张纸」→</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice: 3-Scene Cinemagraph Preview + Live Paper Memory Frame -->
+          <div class="pf-slice" aria-label="Paper and Window live diptych preview">
+            <div class="pf-slice-bar">
+              <span class="pf-slice-tag" data-i18n="pw.slice.tag">LIVE DIPTYCH · 三幕实景与画纸记忆联结</span>
+              <span class="pf-slice-readout" id="pw-scene-readout" data-i18n="pw.scene.whale">白昼 · 鲸鱼电车</span>
+            </div>
+
+            <div class="pf-diptych-stage">
+              <a href="../window/" class="pf-diptych-frame" aria-label="Open A Window">
+                <img id="pw-scene-img" src="../window/assets/whale.webp" alt="A Window cinemagraph scene preview" loading="lazy">
+                <span class="pf-diptych-badge" data-i18n="pw.openWindow">进入此幕 ↗</span>
+              </a>
+
+              <a href="../paper/" class="pf-paper-card" id="pw-paper-card" aria-label="Open A Sheet of Paper">
+                <div class="pf-paper-thumb" id="pw-paper-thumb">
+                  <span class="pf-paper-dab" style="--c:#c26a4b;left:22%;top:36%;width:34px;height:34px"></span>
+                  <span class="pf-paper-dab" style="--c:#4e8098;left:56%;top:48%;width:38px;height:38px"></span>
+                  <span class="pf-paper-dab" style="--c:#d6a756;left:38%;top:62%;width:28px;height:28px"></span>
+                </div>
+                <div class="pf-paper-meta">
+                  <span class="pf-paper-title" data-i18n="pw.paperCard">今日画纸</span>
+                  <span class="pf-paper-sub" id="pw-paper-sub" data-i18n="pw.paperHint">去涂几笔颜色 ↗</span>
+                </div>
+              </a>
+            </div>
+
+            <div class="pf-diptych-tabs" role="tablist" aria-label="Switch Window scene">
+              <button type="button" role="tab" aria-selected="true" class="pf-cmd-tab is-active" data-pw-scene="whale" data-src="../window/assets/whale.webp" data-i18n="pw.tab.whale">鲸鱼电车</button>
+              <button type="button" role="tab" aria-selected="false" class="pf-cmd-tab" data-pw-scene="train" data-src="../window/assets/train.jpg" data-i18n="pw.tab.train">深夜铁道</button>
+              <button type="button" role="tab" aria-selected="false" class="pf-cmd-tab" data-pw-scene="room" data-src="../window/assets/room.webp" data-i18n="pw.tab.room">雨夜书房</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 03 · HMUCONTROL & CONSOLE DECLUTTER (Private Tool)
              --------------------------------------------------------------- -->
         <article class="pf-card" data-cat="private craft">
           <div class="pf-card-info">
@@ -459,7 +519,7 @@
         <article class="pf-card" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">03 · PUBLIC · MIT</span>
+              <span class="pf-badge">04 · PUBLIC · MIT</span>
               <span class="pf-badge">GO 1.22+ · SINGLE BINARY</span>
             </div>
             <h3 class="pf-card-title">wbmux</h3>
@@ -503,7 +563,7 @@
         <article class="pf-card" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">04 · PUBLIC · MIT</span>
+              <span class="pf-badge">05 · PUBLIC · MIT</span>
               <span class="pf-badge">.NET 9 · C# · WINUI 3</span>
             </div>
             <h3 class="pf-card-title">DiskGuardian</h3>
@@ -565,7 +625,7 @@
         <article class="pf-card pf-card-wide" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">05 · PUBLIC · MIT</span>
+              <span class="pf-badge">06 · PUBLIC · MIT</span>
               <span class="pf-badge">GO 1.23 · WAILS · JEV COGNITIVE SCORE</span>
             </div>
             <h3 class="pf-card-title">NewsPocket</h3>

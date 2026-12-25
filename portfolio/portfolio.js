@@ -64,8 +64,8 @@
       "hero.stat1.unit": "套 (含 5 套原创)",
       "hero.stat2.label": "连续弹簧微控件",
       "hero.stat2.unit": "件 · 0% 空闲 CPU",
-      "hero.stat3.label": "2026 自研工具链",
-      "hero.stat3.unit": "套 · Go / C# / Web",
+      "hero.stat3.label": "2026 自研作品与工具",
+      "hero.stat3.unit": "件 · Go / C# / Web",
       "hero.cta.work": "检阅 2026 代表作",
       "hero.cta.vault": "打开 Design Vault 画廊",
       "dial.title": "全站弹簧与棘轮拟音调参台",
@@ -76,8 +76,8 @@
       "dial.stiffness": "刚度 Stiffness (k)",
       "dial.damping": "阻尼 Damping (c)",
       "dial.pitch": "刻度音高 Foley Pitch",
-      "work.title": "五件自研作品与可玩机制切片",
-      "work.filter.all": "全部 (5)",
+      "work.title": "六件自研作品与可玩机制切片",
+      "work.filter.all": "全部 (6)",
       "work.filter.craft": "设计系统与手感",
       "work.filter.systems": "原生工具链",
       "work.filter.private": "私仓架构切片",
@@ -97,6 +97,25 @@
       "p1.counterLabel": "规范计数滚轮",
       "p1.sealIdle": "向右拖到底：加盖 2026 封箱印记 →",
       "p1.sealDone": "已加盖 2026 封箱印 · 点击此处揭除重盖",
+      "pw.title": "一张纸 × 一扇窗",
+      "pw.desc": "两件共享记忆的零依赖情感交互双联作。在「一张纸」里用真实水彩混色与清水晕染涂抹情绪、写下并放飞一句心事；转身推开「一扇窗」，在无缝循环电车与雨夜书房中擦拭雾气、坐一站过隧道领实体硬券，今日画纸还会悄悄映在窗边相框里。",
+      "pw.s1.k": "双页记忆桥接",
+      "pw.s1.v": "同源 localStorage 静默同步当日水彩缩略图与乘车票根，双向可追溯",
+      "pw.s2.k": "离线电影底座",
+      "pw.s2.v": "自研 Python + OpenCV + ffmpeg 无缝循环 MP4 引擎与实时 Web Audio 声景",
+      "pw.link.window": "推开「一扇窗」→",
+      "pw.link.paper": "铺开「一张纸」→",
+      "pw.slice.tag": "LIVE DIPTYCH · 三幕实景与画纸记忆联结",
+      "pw.scene.whale": "白昼 · 鲸鱼电车",
+      "pw.scene.train": "深夜 · 通勤慢车",
+      "pw.scene.room": "雨夜 · 阁楼书房",
+      "pw.tab.whale": "鲸鱼电车",
+      "pw.tab.train": "深夜铁道",
+      "pw.tab.room": "雨夜书房",
+      "pw.openWindow": "进入此幕 ↗",
+      "pw.paperCard": "今日画纸",
+      "pw.paperHint": "去涂几笔颜色 ↗",
+      "pw.paperSynced": "已同步当日画作",
       "badge.private": "PRIVATE TOOL · 脱敏切片",
       "p2.title": "HmuControl & 高密度控制台降噪",
       "p2.desc": "个人多云算力、命名隧道与定时编排的统一控制平面（两张单源表治理全盘配置）；并针对工具后台常见的“满屏同等字重彩色按钮”完成三控件降噪重构。",
@@ -156,8 +175,8 @@
       "hero.stat1.unit": "styles (5 original)",
       "hero.stat2.label": "Spring Controls",
       "hero.stat2.unit": "units · 0% idle CPU",
-      "hero.stat3.label": "2026 Native Tools",
-      "hero.stat3.unit": "shipped · Go / C# / Web",
+      "hero.stat3.label": "2026 Shipped Works",
+      "hero.stat3.unit": "items · Go / C# / Web",
       "hero.cta.work": "Explore 2026 Work",
       "hero.cta.vault": "Open Design Vault Gallery",
       "dial.title": "Live Spring & Ratchet Foley Tuner",
@@ -168,8 +187,8 @@
       "dial.stiffness": "Stiffness (k)",
       "dial.damping": "Damping (c)",
       "dial.pitch": "Foley Pitch",
-      "work.title": "Five Self-Built Systems & Live Slices",
-      "work.filter.all": "All (5)",
+      "work.title": "Six Self-Built Works & Live Slices",
+      "work.filter.all": "All (6)",
       "work.filter.craft": "Design & Feel",
       "work.filter.systems": "Native Tooling",
       "work.filter.private": "Private Architecture",
@@ -189,6 +208,25 @@
       "p1.counterLabel": "Spec Counter",
       "p1.sealIdle": "Slide right to stamp the 2026 archive seal →",
       "p1.sealDone": "2026 Seal Stamped · Click track to unseal",
+      "pw.title": "A Sheet of Paper × A Window",
+      "pw.desc": "An emotional UI diptych with zero dependencies and shared memory. Paint watercolor emotions and release a thought on Paper; step over to Window to wipe fogged glass, ride a slow train through a tunnel for a printed ticket, and see today's painting framed beside the window.",
+      "pw.s1.k": "Memory Bridge",
+      "pw.s1.v": "Same-origin localStorage syncs today's watercolor thumbnail and train tickets both ways",
+      "pw.s2.k": "Cinemagraph Engine",
+      "pw.s2.v": "Custom Python + OpenCV + ffmpeg seamless MP4 loops paired with live Web Audio soundscapes",
+      "pw.link.window": "Open A Window →",
+      "pw.link.paper": "Open A Sheet of Paper →",
+      "pw.slice.tag": "LIVE DIPTYCH · 3 SCENES & PAPER MEMORY",
+      "pw.scene.whale": "Day · Whale Train",
+      "pw.scene.train": "Night · Slow Commuter",
+      "pw.scene.room": "Rain · Loft Study",
+      "pw.tab.whale": "Whale Train",
+      "pw.tab.train": "Night Train",
+      "pw.tab.room": "Rainy Study",
+      "pw.openWindow": "Enter Scene ↗",
+      "pw.paperCard": "Today's Paper",
+      "pw.paperHint": "Paint a few washes ↗",
+      "pw.paperSynced": "Synced from Paper",
       "badge.private": "PRIVATE TOOL · SANITIZED",
       "p2.title": "HmuControl & Console Declutter",
       "p2.desc": "Unified control plane governing multi-cloud compute, named tunnels, and scheduled jobs from two single-source JSON tables—paired with a 3-primitive UI declutter refactor eliminating loud rainbow button bars.",
@@ -1771,6 +1809,59 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && isOpen) closeTip(true);
     });
+  })();
+
+  /* ------------------------------------------------------------------------
+     9b. Paper × Window Diptych Scene Switcher & Live Paper Memory Sync
+     ------------------------------------------------------------------------ */
+  (function initPaperWindowSlice() {
+    var img = document.getElementById("pw-scene-img");
+    var readout = document.getElementById("pw-scene-readout");
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-pw-scene]"));
+    var activeScene = "whale";
+
+    function updateReadout() {
+      if (readout) {
+        readout.setAttribute("data-i18n", "pw.scene." + activeScene);
+        readout.textContent = t("pw.scene." + activeScene);
+      }
+    }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var scene = btn.getAttribute("data-pw-scene");
+        var src = btn.getAttribute("data-src");
+        if (!scene || !src) return;
+        activeScene = scene;
+        tabs.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        if (img) img.src = src;
+        updateReadout();
+        if (typeof playRatchetTick === "function") playRatchetTick(1.08, 0.7);
+      });
+    });
+
+    try {
+      var raw = JSON.parse(localStorage.getItem("paper.todayThumb.v1"));
+      if (raw && raw.thumb && raw.count > 0) {
+        var box = document.getElementById("pw-paper-thumb");
+        var sub = document.getElementById("pw-paper-sub");
+        if (box) {
+          box.innerHTML = "";
+          var thumbImg = document.createElement("img");
+          thumbImg.src = raw.thumb;
+          thumbImg.alt = "Today's watercolor painting";
+          box.appendChild(thumbImg);
+        }
+        if (sub) {
+          sub.removeAttribute("data-i18n");
+          sub.textContent = raw.date ? raw.date + " · " + raw.count + " 笔" : t("pw.paperSynced");
+        }
+      }
+    } catch (_) {}
   })();
 
   /* ------------------------------------------------------------------------
