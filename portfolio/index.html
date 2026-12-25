@@ -159,9 +159,9 @@
           </dl>
 
           <div class="pf-cta-row">
-            <a href="#work" class="pf-btn pf-btn-primary" data-elastic>
+            <a href="#work" class="pf-btn pf-btn-primary pf-has-arrow" data-arrow="down" data-elastic>
               <span data-i18n="hero.cta.work">检阅 2026 代表作</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg class="pf-arr pf-arr-down" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path d="M8 3.2V12.8M8 12.8L3.8 8.6M8 12.8L12.2 8.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </a>
@@ -305,7 +305,7 @@
             </ul>
 
             <div class="pf-card-links">
-              <a href="../gallery/index.html" class="pf-link-pill pf-link-solid" data-i18n="p1.link.gallery">交互画廊 Gallery →</a>
+              <a href="../gallery/index.html" class="pf-link-pill pf-link-solid pf-has-arrow" data-arrow="right"><span data-i18n="p1.link.gallery">交互画廊 Gallery</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
               <a href="../gallery/controls.html" class="pf-link-pill" data-i18n="p1.link.controls">64 件微控件工作台</a>
               <a href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub</a>
             </div>
@@ -411,8 +411,8 @@
             </ul>
 
             <div class="pf-card-links">
-              <a href="../window/" class="pf-link-pill pf-link-solid" data-i18n="pw.link.window">推开「一扇窗」→</a>
-              <a href="../paper/" class="pf-link-pill" data-i18n="pw.link.paper">铺开「一张纸」→</a>
+              <a href="../window/" class="pf-link-pill pf-link-solid pf-has-arrow" data-arrow="right"><span data-i18n="pw.link.window">推开「一扇窗」</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
+              <a href="../paper/" class="pf-link-pill pf-has-arrow" data-arrow="right"><span data-i18n="pw.link.paper">铺开「一张纸」</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
             </div>
           </div>
 
@@ -424,12 +424,12 @@
             </div>
 
             <div class="pf-diptych-stage">
-              <a href="../window/" class="pf-diptych-frame" aria-label="Open A Window">
+              <a href="../window/" class="pf-diptych-frame pf-has-arrow" data-arrow="diag" aria-label="Open A Window">
                 <img id="pw-scene-img" src="../window/assets/whale.webp" alt="A Window cinemagraph scene preview" loading="lazy">
-                <span class="pf-diptych-badge" data-i18n="pw.openWindow">进入此幕 ↗</span>
+                <span class="pf-diptych-badge"><span data-i18n="pw.openWindow">进入此幕</span><span class="pf-arr pf-arr-diag" aria-hidden="true">↗</span></span>
               </a>
 
-              <a href="../paper/" class="pf-paper-card" id="pw-paper-card" aria-label="Open A Sheet of Paper">
+              <a href="../paper/" class="pf-paper-card pf-has-arrow" data-arrow="diag" id="pw-paper-card" aria-label="Open A Sheet of Paper">
                 <div class="pf-paper-thumb" id="pw-paper-thumb">
                   <span class="pf-paper-dab" style="--c:#c26a4b;left:22%;top:36%;width:34px;height:34px"></span>
                   <span class="pf-paper-dab" style="--c:#4e8098;left:56%;top:48%;width:38px;height:38px"></span>
@@ -437,7 +437,7 @@
                 </div>
                 <div class="pf-paper-meta">
                   <span class="pf-paper-title" data-i18n="pw.paperCard">今日画纸</span>
-                  <span class="pf-paper-sub" id="pw-paper-sub" data-i18n="pw.paperHint">去涂几笔颜色 ↗</span>
+                  <span class="pf-paper-sub" id="pw-paper-sub"><span data-i18n="pw.paperHint">去涂几笔颜色</span><span class="pf-arr pf-arr-diag" aria-hidden="true">↗</span></span>
                 </div>
               </a>
             </div>
@@ -535,7 +535,7 @@
               跨平台开发者工作区协同单文件套件：连接多端本地开发环境，支持历史会话跨 IDE 归档导出、配置无损迁移与本地开发调试代理。
             </p>
             <div class="pf-card-links">
-              <a href="https://github.com/HMuSeaB/wbmux" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/wbmux →</a>
+              <a href="https://github.com/HMuSeaB/wbmux" target="_blank" rel="noopener noreferrer" class="pf-link-pill pf-has-arrow" data-arrow="right"><span>GitHub · HMuSeaB/wbmux</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
             </div>
           </div>
 
@@ -579,7 +579,7 @@
               Windows 高负载开发环境空间守护套件：专攻 Dism++ 盲区（着色器缓存与现代编译产物治理）、活跃 IDE 进程句柄防误杀保护，以及幽灵代理穿透自愈。
             </p>
             <div class="pf-card-links">
-              <a href="https://github.com/HMuSeaB/disk-guardian" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/disk-guardian →</a>
+              <a href="https://github.com/HMuSeaB/disk-guardian" target="_blank" rel="noopener noreferrer" class="pf-link-pill pf-has-arrow" data-arrow="right"><span>GitHub · HMuSeaB/disk-guardian</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
             </div>
           </div>
 
@@ -641,7 +641,7 @@
               从 Python 重写至 Go 的零服务器每日简报引擎：Goroutine 并发抓取全球 RSS 与热榜 JSON，结合 Jev 认知模型并发评分剔除营销水文、跨日持久化去重与 URL 追踪参数深度剥离，同时支持 Wails 桌面管理端。
             </p>
             <div class="pf-card-links">
-              <a href="https://github.com/HMuSeaB/NewsPocket" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub · HMuSeaB/NewsPocket →</a>
+              <a href="https://github.com/HMuSeaB/NewsPocket" target="_blank" rel="noopener noreferrer" class="pf-link-pill pf-has-arrow" data-arrow="right"><span>GitHub · HMuSeaB/NewsPocket</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
             </div>
           </div>
 
@@ -760,7 +760,7 @@
           </dl>
 
           <div class="pf-colo-actions">
-            <button type="button" class="pf-btn pf-btn-ghost" id="pf-scroll-top" data-i18n="colo.backTop">回到顶部 ↑</button>
+            <button type="button" class="pf-btn pf-btn-ghost pf-has-arrow" id="pf-scroll-top" data-arrow="up"><span data-i18n="colo.backTop">回到顶部</span><span class="pf-arr pf-arr-up" aria-hidden="true">↑</span></button>
           </div>
         </div>
       </div>

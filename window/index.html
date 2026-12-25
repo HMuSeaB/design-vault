@@ -101,11 +101,14 @@
     text-shadow: var(--shadow-text);
     opacity: 0.84;
     cursor: pointer;
-    transition: opacity 260ms ease, background-color 260ms ease;
+    transition: opacity 260ms ease, background-color 260ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .meta:hover {
     opacity: 1;
     background: rgba(255, 250, 242, 0.08);
+  }
+  .meta:active {
+    transform: translate3d(0, 1px, 0) scale(0.97);
   }
   .meta .dot { margin: 0 7px; opacity: 0.55; }
   .meta .sky-tag {
@@ -122,7 +125,10 @@
     box-shadow: 0 0 8px rgba(245, 201, 132, 0.85);
     display: none;
   }
-  body.is-riding .ride-dot { display: inline-block; }
+  body.is-riding .ride-dot {
+    display: inline-block;
+    animation: rideDotPulse 4300ms ease-in-out infinite;
+  }
 
   .whisper {
     position: fixed;
@@ -276,16 +282,19 @@
     white-space: nowrap;
     opacity: 0.68;
     cursor: pointer;
-    transition: opacity 220ms ease, background-color 220ms ease;
+    transition: opacity 220ms ease, background-color 220ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .txt:hover {
     opacity: 1;
     background: rgba(255, 250, 242, 0.08);
   }
+  .txt:active {
+    transform: translate3d(0, 1px, 0) scale(0.965);
+  }
   .txt.is-active {
     opacity: 1;
   }
-  .txt.is-active::after {
+  .txt::after {
     content: "";
     position: absolute;
     left: 12px;
@@ -294,6 +303,34 @@
     height: 1px;
     background: rgba(248, 243, 234, 0.72);
     border-radius: 1px;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    pointer-events: none;
+  }
+  .txt.is-active::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  #btnRide.is-active::before,
+  #btnRecord.is-active::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  #btnRide.is-active::before {
+    background: #f5c984;
+    box-shadow: 0 0 7px rgba(245, 201, 132, 0.78);
+    animation: rideDotPulse 3700ms ease-in-out infinite;
+  }
+  #btnRecord.is-active::before {
+    background: #e26d5c;
+    box-shadow: 0 0 8px rgba(226, 109, 92, 0.85);
+    animation: recDotPulse 2300ms ease-in-out infinite;
   }
   .txt:focus-visible, .meta:focus-visible, .whisper:focus-visible {
     outline: 1.5px solid var(--ink-soft);
@@ -323,6 +360,7 @@
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(248, 243, 234, 0.14);
+    animation: rideMenuIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .ride-menu[hidden] { display: none; }
   .ride-menu-label {
@@ -341,11 +379,12 @@
     letter-spacing: 0.08em;
     padding: 6px 11px;
     cursor: pointer;
-    transition: background-color 180ms ease;
+    transition: background-color 180ms ease, transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ride-opt:hover { background: rgba(248, 243, 234, 0.14); }
+  .ride-opt:active { transform: translate3d(0, 1px, 0) scale(0.96); }
 
-  /* Memory & Tickets Drawer (warm paper aesthetic matching 一张纸) */
+  /* Memory & Tickets Drawer (warm paper aesthetic matching 一张纸, asymmetric open-slow / close-fast) */
   .drawer {
     position: fixed;
     inset: 0;
@@ -357,8 +396,18 @@
     background: rgba(10, 12, 18, 0.68);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .drawer[hidden] { display: none; }
+  .drawer.is-open {
+    opacity: 1;
+  }
+  .drawer.is-closing {
+    opacity: 0;
+    transition: opacity 190ms cubic-bezier(0.4, 0, 1, 1) 35ms;
+    pointer-events: none;
+  }
   .drawer-panel {
     width: 100%;
     max-width: 680px;
@@ -369,6 +418,35 @@
     background: var(--paper);
     color: var(--paper-ink);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.985);
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+  .drawer.is-open .drawer-panel {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .drawer.is-closing .drawer-panel {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    transition: transform 190ms cubic-bezier(0.4, 0, 1, 1) 40ms, opacity 180ms ease-in 40ms;
+  }
+  .drawer-item {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+    transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(65ms + var(--stagger, 0) * 38ms);
+  }
+  .drawer.is-open .drawer-item {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  .drawer.is-closing .drawer-item {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: opacity 105ms ease-in, transform 105ms ease-in;
+    transition-delay: 0ms;
   }
   .drawer-head {
     display: flex;
@@ -394,8 +472,10 @@
     opacity: 0.62;
     cursor: pointer;
     padding: 4px 8px;
+    transition: opacity 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .drawer-close:hover { opacity: 1; }
+  .drawer-close:active { transform: translate3d(0, 1px, 0) scale(0.96); }
 
   .memory-grid {
     display: grid;
@@ -490,22 +570,49 @@
   }
   .paper-bridge-link:hover { opacity: 1; }
 
-  /* Physical arrival hard-ticket dispenser (吐票动画) */
+  /* Physical arrival hard-ticket dispenser (二段关键帧停顿吐票动画) */
   .ticket-pop {
     position: fixed;
     left: 50%;
     bottom: 72px;
     z-index: 22;
     width: min(90vw, 370px);
-    transform: translate(-50%, 140%);
+    transform: translate3d(-50%, 140%, 0);
     opacity: 0;
     pointer-events: none;
-    transition: transform 820ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+    transition: transform 220ms cubic-bezier(0.4, 0, 1, 1), opacity 180ms ease-in;
   }
   .ticket-pop.is-out {
-    transform: translate(-50%, 0);
+    transform: translate3d(-50%, 0, 0);
     opacity: 1;
     pointer-events: auto;
+    animation: ticketDispense 920ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .ticket-pop.is-out .ht-stamp {
+    animation: stampPress 260ms cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+  }
+  @keyframes ticketDispense {
+    0%   { transform: translate3d(-50%, 135%, 0) scale(0.97); opacity: 0; }
+    36%  { transform: translate3d(-50%, 36%, 0) scale(0.992); opacity: 1; }
+    52%  { transform: translate3d(-50%, 38%, 0) scale(0.992); opacity: 1; }
+    84%  { transform: translate3d(-50%, -3px, 0) scale(1.006); opacity: 1; }
+    100% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 1; }
+  }
+  @keyframes stampPress {
+    0%   { opacity: 0; transform: scale(1.26) rotate(-20deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-14deg); }
+  }
+  @keyframes rideMenuIn {
+    0%   { opacity: 0; transform: translate3d(-50%, 8px, 0) scale(0.97); }
+    100% { opacity: 1; transform: translate3d(-50%, 0, 0) scale(1); }
+  }
+  @keyframes rideDotPulse {
+    0%, 100% { opacity: 0.92; transform: scale(1); }
+    50%      { opacity: 0.42; transform: scale(0.84); }
+  }
+  @keyframes recDotPulse {
+    0%, 100% { opacity: 0.95; transform: scale(1); }
+    50%      { opacity: 0.38; transform: scale(0.82); }
   }
   .hard-ticket {
     position: relative;
@@ -587,9 +694,10 @@
     letter-spacing: 0.12em;
     padding: 5px 16px;
     cursor: pointer;
-    transition: background-color 180ms ease;
+    transition: background-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ht-keep:hover { background: rgba(43, 37, 32, 0.08); }
+  .ht-keep:active { transform: translate3d(0, 1px, 0) scale(0.96); }
 
   .drop-overlay {
     position: fixed;
@@ -635,6 +743,42 @@
     .caption { bottom: 92px; }
     .note-box { bottom: 102px; }
     .ride-menu { bottom: 92px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer,
+    .drawer.is-closing,
+    .drawer-panel,
+    .drawer.is-closing .drawer-panel,
+    .drawer-item,
+    .drawer.is-closing .drawer-item,
+    .ticket-pop,
+    .txt,
+    .txt::after,
+    .meta,
+    .ride-opt,
+    .ht-keep,
+    .drawer-close {
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+    .drawer-panel,
+    .drawer-item,
+    .txt:active,
+    .meta:active,
+    .ride-opt:active,
+    .ht-keep:active,
+    .drawer-close:active {
+      transform: none !important;
+    }
+    .ticket-pop.is-out,
+    .ticket-pop.is-out .ht-stamp,
+    .ride-menu,
+    body.is-riding .ride-dot,
+    #btnRide.is-active::before,
+    #btnRecord.is-active::before {
+      animation: none !important;
+    }
   }
 </style>
 </head>
@@ -725,6 +869,11 @@
   "use strict";
 
   var $ = function (id) { return document.getElementById(id); };
+  var reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  var prefersReducedMotion = !!(reducedMotionQuery && reducedMotionQuery.matches);
+  if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", function (e) { prefersReducedMotion = e.matches; });
+  }
   var bgVideo = $("bgVideo");
   var canvas = $("stage");
   var ctx = canvas.getContext("2d");
@@ -1464,7 +1613,7 @@
       wh.u -= wh.spd;
       if (wh.u < 0.02) return false;
       var x = nxBase(wh.u) + ox;
-      var y = nyBase(wh.v) + oy + Math.sin(now * 0.0012 + wh.phase) * 6;
+      var y = nyBase(wh.v) + oy + Math.sin(now * (Math.PI * 2 / 7100) + wh.phase) * 6;
       var dw = wh.scale * coverRect.w * 1.8;
       var dh = dw * 0.5;
       var fade = Math.min(1, (wh.u - 0.02) / 0.18, (0.92 - wh.u) / 0.14);
@@ -1472,7 +1621,7 @@
       gctx.save();
       gctx.globalAlpha = fade;
       gctx.translate(x, y);
-      gctx.rotate(Math.sin(now * 0.001 + wh.phase) * 0.04 - 0.05);
+      gctx.rotate(Math.sin(now * (Math.PI * 2 / 11300) + wh.phase) * 0.04 - 0.05);
       gctx.drawImage(whaleSprite, -dw * 0.5, -dh * 0.5, dw, dh);
       gctx.restore();
       return true;
@@ -1831,11 +1980,12 @@
     var body = $("memoryBody");
     var list = loadMemories();
     var html = "";
+    var staggerIdx = 0;
     if (paperShare.thumbUrl) {
       var dots = paperShare.colors.slice(-5).map(function (c) {
         return '<span class="paper-bridge-dot" style="background:' + escapeHtml(c) + '"></span>';
       }).join("");
-      html += '<div class="paper-bridge">' +
+      html += '<div class="paper-bridge drawer-item" style="--stagger:' + staggerIdx + '">' +
         '<img class="paper-bridge-thumb" src="' + paperShare.thumbUrl + '" alt="">' +
         '<div class="paper-bridge-info">' +
           '<div class="paper-bridge-title">来自「一张纸」· ' + escapeHtml(paperShare.date) + '</div>' +
@@ -1844,15 +1994,18 @@
         '</div>' +
         '<a class="paper-bridge-link" href="../paper/">去续画 →</a>' +
       '</div>';
+      staggerIdx++;
     }
     if (!list.length) {
-      html += '<p class="drawer-empty">车票簿还是空的。<br>你可以在起雾的窗上写一句后点「留一张」收下明信片，也可以点「坐一站」乘完一趟慢车，到站后会在这里盖下一张纪念车票。</p>';
+      html += '<p class="drawer-empty drawer-item" style="--stagger:' + staggerIdx + '">车票簿还是空的。<br>你可以在起雾的窗上写一句后点「留一张」收下明信片，也可以点「坐一站」乘完一趟慢车，到站后会在这里盖下一张纪念车票。</p>';
       body.innerHTML = html;
       return;
     }
     html += '<div class="memory-grid">';
     list.forEach(function (item) {
-      html += '<article class="card">';
+      var idx = Math.min(staggerIdx, 8);
+      staggerIdx++;
+      html += '<article class="card drawer-item" style="--stagger:' + idx + '">';
       if (item.thumb) {
         html += '<img class="card-thumb" src="' + item.thumb + '" alt="">';
       }
@@ -2024,7 +2177,12 @@
     $("htRoute").textContent = tk.title;
     $("htMeta").textContent = tk.meta;
     $("htNote").textContent = "“" + tk.note + "”";
-    $("ticketPop").classList.add("is-out");
+    var pop = $("ticketPop");
+    if (pop.classList.contains("is-out")) {
+      pop.classList.remove("is-out");
+      void pop.offsetWidth;
+    }
+    pop.classList.add("is-out");
     playTicketPrint();
   }
   $("htKeep").addEventListener("click", function () {
@@ -2242,9 +2400,9 @@
     var targetLamp = (currentKey === "room" && !lampOn) ? 0 : 1;
     lampFade += (targetLamp - lampFade) * 0.075;
 
-    /* Subtle organic cabin motion only when moving */
-    var railBob = sc.hasTrainPulse && trainSpeed > 0.01
-      ? Math.sin(now * 0.0052) * 0.55 * trainSpeed
+    /* Subtle organic cabin motion only when moving (coprime 1.31s & 2.93s rhythm) */
+    var railBob = (!prefersReducedMotion && sc.hasTrainPulse && trainSpeed > 0.01)
+      ? (Math.sin(now * (Math.PI * 2 / 1310)) * 0.38 + Math.sin(now * (Math.PI * 2 / 2930)) * 0.19) * trainSpeed
       : 0;
 
     /* 1. Hybrid media base: hardware-decoded looping Cinemagraph MP4, or static artwork fallback */
@@ -2275,7 +2433,7 @@
           if (bk.u < -0.06) { bk.u = 1.06; bk.v = 0.20 + Math.random() * 0.54; }
         }
         var bx = nxBase(bk.u) + gxOff, by = nyBase(bk.v) + gyOff, br = bk.r * coverRect.w;
-        var pulse = 0.76 + 0.24 * Math.sin(now * 0.0018 + bk.phase);
+        var pulse = 0.76 + 0.24 * Math.sin(now * (Math.PI * 2 / 5300) + bk.phase);
         var bMult = (currentKey === "room" ? (0.45 + 0.55 * (1 - lampFade)) : 1) * bokehMult;
         var bg = ctx.createRadialGradient(bx, by, 0, bx, by, br);
         bg.addColorStop(0, "rgba(" + bk.col.join(",") + "," + (bk.a * pulse * bMult) + ")");
@@ -2511,7 +2669,7 @@
       for (var sb = 0; sb < beams.length; sb++) {
         var bm = beams[sb];
         var uPos = 1.24 - ((slide + bm.off) % 1) * 1.52;
-        var pulse = 0.78 + 0.22 * Math.sin(now * 0.0011 + sb * 2.3);
+        var pulse = 0.78 + 0.22 * Math.sin(now * (Math.PI * 2 / 8300) + sb * 2.3);
         var bx1 = nx(uPos);
         var bw = bm.w * coverRect.w;
         var sg2 = ctx.createLinearGradient(bx1 - bw * 0.3, 0, bx1 + bw * 0.9, 0);
@@ -2572,7 +2730,7 @@
       var wl = sc.warmLights[l];
       var lMult = currentKey === "room" ? lampFade : 1;
       if (lMult < 0.02) continue;
-      var breathe = 0.80 + 0.20 * Math.sin(now * 0.0011 + l * 1.9);
+      var breathe = 0.80 + 0.20 * Math.sin(now * (Math.PI * 2 / 6700) + l * 1.9);
       var lx = nx(wl.x), ly = ny(wl.y), lr = wl.r * coverRect.w;
       var lg = ctx.createRadialGradient(lx, ly, 0, lx, ly, lr);
       lg.addColorStop(0, "rgba(" + wl.col.join(",") + "," + (wl.a * breathe * lMult) + ")");
@@ -2625,15 +2783,15 @@
       }
     }
 
-    /* 8. Soft Floating Dust Motes + Touch Ripples */
+    /* 8. Soft Floating Dust Motes + Touch Ripples (coprime 13.7s drift & 4.7s twinkle) */
     for (var m = 0; m < motes.length; m++) {
       var mt = motes[m];
-      mt.x += mt.vx + Math.sin(now * 0.0005 + mt.phase) * 0.12;
+      mt.x += mt.vx + Math.sin(now * (Math.PI * 2 / 13700) + mt.phase) * 0.12;
       mt.y += mt.vy;
       if (mt.y < -10) { mt.y = H + 10; mt.x = Math.random() * W; }
       if (mt.x < -10) mt.x = W + 10;
       if (mt.x > W + 10) mt.x = -10;
-      var tw = 0.5 + 0.5 * Math.sin(now * 0.0015 + mt.phase);
+      var tw = 0.5 + 0.5 * Math.sin(now * (Math.PI * 2 / 4700) + mt.phase);
       ctx.fillStyle = "rgba(255, 240, 214, " + (mt.a * tw) + ")";
       ctx.beginPath();
       ctx.arc(mt.x, mt.y, mt.r, 0, Math.PI * 2);
@@ -3020,14 +3178,45 @@
   $("btnBreath").addEventListener("click", function () { toggleBreath(); });
   $("btnSave").addEventListener("click", savePostcard);
 
-  /* Memory drawer */
-  $("btnMemory").addEventListener("click", function () {
+  /* Memory drawer (asymmetric open-slow / close-fast with reverse stagger) */
+  var drawerCloseTimer = 0;
+  function openMemoryDrawer() {
+    var dr = $("memoryDrawer");
+    clearTimeout(drawerCloseTimer);
     renderMemoryDrawer();
-    $("memoryDrawer").hidden = false;
-  });
-  $("memoryClose").addEventListener("click", function () { $("memoryDrawer").hidden = true; });
+    dr.classList.remove("is-closing");
+    dr.hidden = false;
+    if (prefersReducedMotion) {
+      dr.classList.add("is-open");
+      return;
+    }
+    dr.classList.remove("is-open");
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        dr.classList.add("is-open");
+      });
+    });
+  }
+  function closeMemoryDrawer() {
+    var dr = $("memoryDrawer");
+    if (dr.hidden || dr.classList.contains("is-closing")) return;
+    clearTimeout(drawerCloseTimer);
+    if (prefersReducedMotion) {
+      dr.classList.remove("is-open", "is-closing");
+      dr.hidden = true;
+      return;
+    }
+    dr.classList.remove("is-open");
+    dr.classList.add("is-closing");
+    drawerCloseTimer = setTimeout(function () {
+      dr.classList.remove("is-closing");
+      dr.hidden = true;
+    }, 235);
+  }
+  $("btnMemory").addEventListener("click", openMemoryDrawer);
+  $("memoryClose").addEventListener("click", closeMemoryDrawer);
   $("memoryDrawer").addEventListener("click", function (e) {
-    if (e.target === $("memoryDrawer")) $("memoryDrawer").hidden = true;
+    if (e.target === $("memoryDrawer")) closeMemoryDrawer();
   });
 
   /* Gentle UI auto-recede + micro-parallax tracking */
@@ -3047,9 +3236,14 @@
     cursor.tx = e.clientX;
     cursor.ty = e.clientY;
     cursor.active = true;
-    /* Gentle +-5px parallax depth */
-    parallax.tx = -((e.clientX / Math.max(1, W)) - 0.5) * 10;
-    parallax.ty = -((e.clientY / Math.max(1, H)) - 0.5) * 7;
+    /* Gentle +-5px parallax depth (disabled under reduced motion) */
+    if (prefersReducedMotion) {
+      parallax.tx = 0;
+      parallax.ty = 0;
+    } else {
+      parallax.tx = -((e.clientX / Math.max(1, W)) - 0.5) * 10;
+      parallax.ty = -((e.clientY / Math.max(1, H)) - 0.5) * 7;
+    }
     pokeUI();
   });
   window.addEventListener("pointerleave", function () {
@@ -3062,7 +3256,7 @@
     if (document.activeElement === noteInput) return;
     pokeUI();
     if (e.key === "Escape") {
-      if (!$("memoryDrawer").hidden) $("memoryDrawer").hidden = true;
+      if (!$("memoryDrawer").hidden) closeMemoryDrawer();
       else if (!$("rideMenu").hidden) $("rideMenu").hidden = true;
       else if (noteOpen) closeNoteBox();
       else if (breathing) toggleBreath(false);

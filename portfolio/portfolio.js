@@ -86,7 +86,7 @@
       "p1.s1.v": "audit_demos.py 自动比对生成页与 DESIGN.md 令牌零漂移",
       "p1.s2.k": "双动效分治",
       "p1.s2.v": "yu1dot CSS 时间线与 Guanmo 半隐式欧拉弹簧严格隔离",
-      "p1.link.gallery": "交互画廊 Gallery →",
+      "p1.link.gallery": "交互画廊 Gallery",
       "p1.link.controls": "64 件微控件工作台",
       "p1.slice.tag": "LIVE SLICE · 水粉混色、滚轮计数与滑动封箱",
       "p1.mixHint": "颜料混合 · 点击复制",
@@ -103,8 +103,8 @@
       "pw.s1.v": "同源 localStorage 静默同步当日水彩缩略图与乘车票根，双向可追溯",
       "pw.s2.k": "离线电影底座",
       "pw.s2.v": "自研 Python + OpenCV + ffmpeg 无缝循环 MP4 引擎与实时 Web Audio 声景",
-      "pw.link.window": "推开「一扇窗」→",
-      "pw.link.paper": "铺开「一张纸」→",
+      "pw.link.window": "推开「一扇窗」",
+      "pw.link.paper": "铺开「一张纸」",
       "pw.slice.tag": "LIVE DIPTYCH · 三幕实景与画纸记忆联结",
       "pw.scene.whale": "白昼 · 鲸鱼电车",
       "pw.scene.train": "深夜 · 通勤慢车",
@@ -112,9 +112,9 @@
       "pw.tab.whale": "鲸鱼电车",
       "pw.tab.train": "深夜铁道",
       "pw.tab.room": "雨夜书房",
-      "pw.openWindow": "进入此幕 ↗",
+      "pw.openWindow": "进入此幕",
       "pw.paperCard": "今日画纸",
-      "pw.paperHint": "去涂几笔颜色 ↗",
+      "pw.paperHint": "去涂几笔颜色",
       "pw.paperSynced": "已同步当日画作",
       "badge.private": "PRIVATE TOOL · 脱敏切片",
       "p2.title": "HmuControl & 高密度控制台降噪",
@@ -161,7 +161,7 @@
       "colo.m2.k": "物理与声音",
       "colo.m3.k": "色板真源",
       "colo.m4.k": "联系与主页",
-      "colo.backTop": "回到顶部 ↑"
+      "colo.backTop": "回到顶部"
     },
     en: {
       "nav.edition": "2026 · ARCHIVE",
@@ -197,7 +197,7 @@
       "p1.s1.v": "audit_demos.py verifies zero token drift against DESIGN.md",
       "p1.s2.k": "Dual Motion",
       "p1.s2.v": "Strict split between CSS timelines and Euler spring physics",
-      "p1.link.gallery": "Live Gallery →",
+      "p1.link.gallery": "Live Gallery",
       "p1.link.controls": "64-Control Workbench",
       "p1.slice.tag": "LIVE SLICE · PIGMENT MIX, DIGIT ROLL & SEAL",
       "p1.mixHint": "Mixed Swatch · Copy Hex",
@@ -214,8 +214,8 @@
       "pw.s1.v": "Same-origin localStorage syncs today's watercolor thumbnail and train tickets both ways",
       "pw.s2.k": "Cinemagraph Engine",
       "pw.s2.v": "Custom Python + OpenCV + ffmpeg seamless MP4 loops paired with live Web Audio soundscapes",
-      "pw.link.window": "Open A Window →",
-      "pw.link.paper": "Open A Sheet of Paper →",
+      "pw.link.window": "Open A Window",
+      "pw.link.paper": "Open A Sheet of Paper",
       "pw.slice.tag": "LIVE DIPTYCH · 3 SCENES & PAPER MEMORY",
       "pw.scene.whale": "Day · Whale Train",
       "pw.scene.train": "Night · Slow Commuter",
@@ -223,9 +223,9 @@
       "pw.tab.whale": "Whale Train",
       "pw.tab.train": "Night Train",
       "pw.tab.room": "Rainy Study",
-      "pw.openWindow": "Enter Scene ↗",
+      "pw.openWindow": "Enter Scene",
       "pw.paperCard": "Today's Paper",
-      "pw.paperHint": "Paint a few washes ↗",
+      "pw.paperHint": "Paint a few washes",
       "pw.paperSynced": "Synced from Paper",
       "badge.private": "PRIVATE TOOL · SANITIZED",
       "p2.title": "HmuControl & Console Declutter",
@@ -272,13 +272,26 @@
       "colo.m2.k": "Motion & Audio",
       "colo.m3.k": "Token Source",
       "colo.m4.k": "Links",
-      "colo.backTop": "Back to top ↑"
+      "colo.backTop": "Back to top"
     }
   };
 
   function t(key) {
     var dict = I18N[state.lang] || I18N.zh;
     return dict[key] !== undefined ? dict[key] : key;
+  }
+
+  /* One-shot keyframe detent helper (zero idle rAF, respects reduced motion) */
+  function pulseDetent(el, cls) {
+    if (!el || prefersReducedMotion()) return;
+    var name = cls || "is-detent";
+    el.classList.remove(name);
+    void el.offsetWidth;
+    el.classList.add(name);
+    clearTimeout(el._pfDetentTimer);
+    el._pfDetentTimer = setTimeout(function () {
+      el.classList.remove(name);
+    }, 240);
   }
 
   /* ------------------------------------------------------------------------
@@ -1223,6 +1236,10 @@
     filterGlider.style.transform = "translate3d(" + v[0].toFixed(2) + "px, 0, 0) scaleX(" + v[1].toFixed(4) + ")";
   });
 
+  var filterSeq = 0;
+  var filterSwapTimer = 0;
+  var filterCleanTimer = 0;
+
   function setWorkFilter(idx, immediate) {
     var btn = filterBtns[idx];
     if (!btn) return;
@@ -1240,13 +1257,82 @@
       else filterSpring.set([x, sw]);
     }
 
-    workCards.forEach(function (card) {
+    filterSeq++;
+    var seq = filterSeq;
+    clearTimeout(filterSwapTimer);
+    clearTimeout(filterCleanTimer);
+
+    var shouldShow = workCards.map(function (card) {
       var cats = (card.dataset.cat || "").split(/\s+/);
-      var show = cat === "all" || cats.indexOf(cat) !== -1;
-      card.classList.toggle("is-hidden", !show);
+      return cat === "all" || cats.indexOf(cat) !== -1;
     });
-    layoutVernierChapters();
-    vernierSpring.set([getScrollRatio()]);
+
+    if (immediate || prefersReducedMotion()) {
+      workCards.forEach(function (card, i) {
+        card.classList.remove("is-filtering-out", "is-filtering-in");
+        card.style.transitionDelay = "";
+        card.style.animationDelay = "";
+        card.classList.toggle("is-hidden", !shouldShow[i]);
+      });
+      layoutVernierChapters();
+      vernierSpring.set([getScrollRatio()]);
+      return;
+    }
+
+    /* Asymmetric fast-exit (reverse-order micro-stagger) -> slow-enter (forward stagger) */
+    var exiting = [];
+    workCards.forEach(function (card, i) {
+      card.classList.remove("is-filtering-in");
+      card.style.animationDelay = "";
+      if (!shouldShow[i] && !card.classList.contains("is-hidden")) {
+        exiting.push(card);
+      }
+    });
+
+    if (exiting.length) {
+      var exitLen = exiting.length;
+      exiting.forEach(function (card, pos) {
+        var revIdx = exitLen - 1 - pos;
+        card.style.transitionDelay = Math.min(36, revIdx * 12) + "ms";
+        card.classList.add("is-filtering-out");
+      });
+    }
+
+    var commitReveal = function () {
+      if (seq !== filterSeq) return;
+      var visOrder = 0;
+      workCards.forEach(function (card, i) {
+        var wasHidden = card.classList.contains("is-hidden") || card.classList.contains("is-filtering-out");
+        card.classList.remove("is-filtering-out");
+        card.style.transitionDelay = "";
+        if (shouldShow[i]) {
+          card.classList.remove("is-hidden");
+          if (wasHidden) {
+            card.style.animationDelay = Math.min(140, visOrder * 32) + "ms";
+            card.classList.add("is-filtering-in");
+            visOrder++;
+          }
+        } else {
+          card.classList.add("is-hidden");
+        }
+      });
+      layoutVernierChapters();
+      vernierSpring.set([getScrollRatio()]);
+
+      filterCleanTimer = setTimeout(function () {
+        if (seq !== filterSeq) return;
+        workCards.forEach(function (card) {
+          card.classList.remove("is-filtering-in");
+          card.style.animationDelay = "";
+        });
+      }, 360);
+    };
+
+    if (exiting.length) {
+      filterSwapTimer = setTimeout(commitReveal, 105);
+    } else {
+      commitReveal();
+    }
   }
 
   filterBtns.forEach(function (btn, idx) {
@@ -1256,13 +1342,13 @@
     });
   });
 
-  /* Elastic press feedback on [data-elastic] */
-  document.querySelectorAll("[data-elastic]").forEach(function (el) {
+  /* Restrained 1% tactile micro-press on non-arrow [data-elastic] buttons */
+  document.querySelectorAll("[data-elastic]:not(.pf-has-arrow)").forEach(function (el) {
     var sp = createLiveSpring([1], function (v) {
-      el.style.transform = Math.abs(1 - v[0]) < 0.002 ? "" : "scale(" + v[0].toFixed(3) + ")";
-    }, { kScale: 1.35, cScale: 1.1 });
-    el.addEventListener("pointerdown", function () { sp.set([0.96]); });
-    el.addEventListener("pointerup", function () { sp.set([1]); sp.impulse([0.55]); });
+      el.style.transform = Math.abs(1 - v[0]) < 0.0015 ? "" : "scale(" + v[0].toFixed(3) + ")";
+    }, { kScale: 1.5, cScale: 1.25 });
+    el.addEventListener("pointerdown", function () { sp.set([0.99]); });
+    el.addEventListener("pointerup", function () { sp.set([1]); sp.impulse([0.22]); });
     el.addEventListener("pointerleave", function () { sp.set([1]); });
   });
 
@@ -1341,6 +1427,7 @@
     applyAccentBtn.addEventListener("click", function () {
       state.p1Tinted = !state.p1Tinted;
       audio.droplet();
+      pulseDetent(applyAccentBtn);
       applyCustomPageTint(state.p1Tinted ? state.p1Hex : null);
     });
   }
@@ -1401,8 +1488,8 @@
     cntSpring.set([0]);
     audio.tap();
   }
-  if (cntDec) cntDec.addEventListener("click", function () { stepCounter(-1); });
-  if (cntInc) cntInc.addEventListener("click", function () { stepCounter(1); });
+  if (cntDec) cntDec.addEventListener("click", function () { pulseDetent(cntDec, "is-step-down"); stepCounter(-1); });
+  if (cntInc) cntInc.addEventListener("click", function () { pulseDetent(cntInc, "is-step-up"); stepCounter(1); });
 
   /* Slide-to-Seal 2026 Track & Spring Stamp Impact */
   var sealTrack = document.getElementById("p1-seal-track");
@@ -1547,7 +1634,8 @@
       declutterBtn.classList.toggle("is-after", state.p2Quiet);
       declutterBtn.setAttribute("aria-checked", state.p2Quiet ? "true" : "false");
       consoleStage.classList.toggle("is-quiet", state.p2Quiet);
-      stageSpring.snap([0.985]);
+      pulseDetent(declutterBtn);
+      stageSpring.snap([0.99]);
       stageSpring.set([1]);
       audio.tap();
     });
@@ -1616,12 +1704,13 @@
     ttyBox.textContent = view[state.lang] || view.zh;
   }
 
-  document.querySelectorAll(".pf-cmd-tab").forEach(function (tab) {
+  document.querySelectorAll(".pf-subcmd-tabs .pf-cmd-tab").forEach(function (tab) {
     tab.addEventListener("click", function () {
       state.p3Cmd = tab.dataset.cmd || "sessions";
-      document.querySelectorAll(".pf-cmd-tab").forEach(function (b) {
+      document.querySelectorAll(".pf-subcmd-tabs .pf-cmd-tab").forEach(function (b) {
         b.classList.toggle("is-active", b === tab);
       });
+      pulseDetent(tab);
       renderWbmuxTty();
       audio.tap();
     });
@@ -1631,9 +1720,6 @@
   var syncLbl = document.getElementById("p3-sync-label");
   var syncBusy = false;
   if (syncBtn) {
-    var syncSp = createLiveSpring([1], function (v) {
-      syncBtn.style.transform = Math.abs(1 - v[0]) < 0.002 ? "" : "scale(" + v[0].toFixed(3) + ")";
-    });
     syncBtn.addEventListener("click", function () {
       if (syncBusy) return;
       syncBusy = true;
@@ -1646,7 +1732,7 @@
         syncBtn.classList.remove("is-busy");
         syncBtn.classList.add("is-done");
         if (syncLbl) syncLbl.textContent = t("p3.syncDone");
-        syncSp.impulse([0.85]);
+        pulseDetent(syncBtn);
         audio.toggleOn();
 
         setTimeout(function () {
@@ -1729,8 +1815,12 @@
           if (valEl) valEl.textContent = "0.0 GB";
         }
       });
-      if (didPurgeAny) audio.seal();
-      else audio.tap();
+      if (didPurgeAny) {
+        pulseDetent(purgeBtn);
+        audio.seal();
+      } else {
+        audio.tap();
+      }
       updateDiskSummary();
     });
   }
@@ -1744,6 +1834,7 @@
         if (valEl) valEl.textContent = gb.toFixed(1) + " GB";
         diskSprings[idx].set([Math.min(0.95, gb / 10)]);
       });
+      pulseDetent(resetDiskBtn);
       audio.tap();
       updateDiskSummary();
     });
@@ -1822,6 +1913,7 @@
       state.lang = state.lang === "zh" ? "en" : "zh";
       try { localStorage.setItem("pf-lang", state.lang); } catch (_) {}
       audio.tap();
+      pulseDetent(langBtn);
       applyLanguage();
     });
   }
@@ -2075,6 +2167,7 @@
       document.querySelectorAll("[data-skin-pick]").forEach(function (c) {
         c.classList.toggle("is-active", c === chip);
       });
+      pulseDetent(chip);
       if (state.p1Tinted) {
         state.p1Tinted = false;
         applyCustomPageTint(null);
@@ -2205,7 +2298,11 @@
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
-        if (img) img.src = src;
+        pulseDetent(btn);
+        if (img) {
+          img.src = src;
+          pulseDetent(img, "is-settling");
+        }
         updateReadout();
         audio.tap();
       });
