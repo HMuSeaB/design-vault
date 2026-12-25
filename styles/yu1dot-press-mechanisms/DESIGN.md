@@ -109,3 +109,61 @@ The frame document marks these as unresolvable; the rebuild picks a visually mat
 ## Learned
 
 这套教了我什么：每个控件按下去都得有一个小机关，哪怕只是翻个面，用户才会想再按一次。
+
+## Motion Anatomy & Engineering Recipe
+
+以下全部参数直接提取自 [yu1dot-press-mechanisms.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-press-mechanisms.html) 源码，未做任何估算补造。
+
+### 实测动作拆解表
+
+| # 控件 | 核心动效原语 | 曲线 / 关键帧 | 时长与锁态 (ms) | `transform-origin` / 支点 | 状态机与触发机制 |
+|---|---|---|---|---|---|
+| 01 Tab (`.pm-tab`) | 黑胶囊纯平移 `translateX(idx * 56px)` + 双标签中段置灰再复色 | `ease-out` | 胶囊 `100ms`；文字变色 `80ms`；总锁 `180ms` | 默认居中 | `pointerdown` 触发 `tabGo`；先给双按钮挂 `.mid` (`#9A9A9A`)，180ms 后切 `.is-active`；自动轮播 `2000ms` |
+| 02 Counter (`.pm-counter`) | 数字滚轮 `translateY(-v * 26px)` + 按钮闪灰 + 归零双钮旋 `45deg` 居中合并 | `ease-out` | 滚轮 `110ms`；按钮闪灰 `300ms`（过渡 `100ms`）；合并/展开 `155ms`（锁 `160ms`） | 默认居中 | `n ∈ {0,1,2}`；边界点击仍闪灰 `300ms` 避免死按感；`n===0` 时延 `120ms` 触发 `.merging`+`.merged`（`−` 移 `+44px` 隐去，`+` 移 `-44px`） |
+| 03 Pagination (`.pm-pages`) | 拱门垂直沉入/升出黑底线 `translateY(20px) <-> 0` | `ease-out` | 常规步进 `165ms`；`3→4` 与 `4→1` 回绕 `250ms`；锁 `dur + 40ms` | `overflow: hidden` 槽底对齐 | `pageCur ∈ 0..3`；JS 动态写 `transitionDuration`；自动轮播 `1100ms` |
+| 04 Back/Fwd (`.pm-nav`) | 箭杆沿方向拉长 `scaleX(1.55)` + 箭头同步外移 `±13px` 停顿收回 | `ease-out` + `@keyframes pm-nav-shaft` / `pm-nav-head-*` | `360ms`（`55%–78%` 停顿）；清理 `380ms` | 箭杆 `transform-box: fill-box`；前进 `left center`、后退 `right center` | 按钮本体零变化；`pointerdown` 重排挂 `.go`；自动轮播 `1400ms` (`fwd/back/fwd`) |
+| 05 View format (`.pm-view`) | 两阶段变形：3 条隐藏第 3 条 → 停顿 → 4 方块过冲弹出 + 标签纵滚 | `ease-out` + `@keyframes pm-vsq-in` | 条隐 `165ms`；中段停顿 `415ms`；方块 `165ms`（`20%: scale(1.33) -> 1`）；标签 `130ms` | 默认居中 | `grid <-> list` 二态，经 `.mid` 过渡；解锁延迟 `200ms` |
+| 06 Follow (`.pm-follow`) | 黑胶囊从左侧圆钮向右横扫 `scaleX(0 <-> 1)` + 符号 `+ ↔ ✓` 端点切换 | `ease-out` | 关注 `180ms`；取关 `150ms`；`+ → ✓` 延迟 `150ms` 切换，取关即刻切回 `+` | `.pm-follow-black`: `left center` | `followOn` 布尔切换，未完成时 `clearTimeout` 防错乱 |
+| 07 Toggle (`.pm-tgl` / `.pm-thin`) | 三阶段同步翻转：退色成空心框 → 滑块横向挤压 `scale(1.3, 0.8)` 滑行 → 落位填色 | `ease-out` + `@keyframes pm-knob-r/l` / `pm-knob-thin-r/l` | 退色 `165ms`(开)/`130ms`(关)；滑行 `180ms`(标准)/`140ms`(细轨)；填色锁 `100ms`(开)/`200ms`(关) | `.pm-thin-fill`: `left center` | 两个开关共享 `tglFlip` 状态机，同步更新 `aria-checked`；自动轮播 `1150ms` |
+| 08 Menu (`.pm-menu-wrap`) | 卡片从 `…` 圆钮原地先横拉后纵展；关闭时同步缩回淡出 | `ease-out` + `@keyframes pm-menu-open/close/fade/del` | 展开 `460ms`（容器 `290ms` + 内容淡入 `170ms`；`消去 #B20217` 延 `340ms` 从 `0.35` 加深）；关闭 `250ms` | `.pm-menu-card`: `top right` | `pointerdown` 切换，点击外部或菜单项触发 `menuClose`（`260ms` 清 `.closing`） |
+| 09 Select (`.pm-sel-wrap`) | 箭头必经 `90deg` 转 `180deg` + 触发字纵滚 + 面板下拉与行错峰反转 | `ease-out` + `@keyframes pm-chev` / `pm-chev-rev` | 箭头与触发字 `130ms`；面板开 `150ms` / 关 `100ms`；行 `120ms`（开 `0/50/100ms`，关 `100/50/0ms`） | 默认居中 | 点击触发器开关，选行滚字并 `selClose`（`140ms` 清 `.closing`） |
+| 10 Hover card (`.pm-hover-wrap`) | 灰胶囊纹丝不动，白 URL 胶囊从其背后 `translateY(44px) -> 0` 滑出 + 文本横移 `12px` | `ease-out` | 展开 `260ms`；收起 `150ms`（清理 `200ms`）；灰钮图标淡隐 `150ms` | 默认居中 | 同时绑定 `mouseenter`/`mouseleave` 与 `pointerdown` 点击切换 |
+| 11 Search (`.pm-search-wrap`) | `clip-path: inset(0 160px 0 0)` 右向裁切 + 放大镜竖椭圆过冲落位 | `ease-out` + `@keyframes pm-pill-out/in`、`pm-mag-in/out` | 收起 `460ms`（锁 `470ms`）；展开 `380ms`（锁 `390ms`） | 放大镜柄 `left center` (`rotate(45deg)`) | `searchCollapsed` 切换；收起时放大镜 `scale(.55, 1.3) -> (.85, 1.12) -> (1, 1)`；展开时先 `scale(1.5, .75)`；自动轮播 `3200ms` |
+| 12 D-pad (`.pm-dpad`) | 入场整体横呼 `scaleX(1.11)` + 四向五边形键**向外**拉伸并越过原位回弹 | `ease-out` + `@keyframes pm-dpad-breath` / `pm-dpad-up/down/left/right` | 入场 `560ms`；单键 `480ms`（`42%–54%` 达峰停顿，`84%` 反向越界回弹）；清理 `500ms` | 默认居中（键体用 `clip-path: polygon`） | `down +36/-8px`、`up -31/+9px`、`left -41/+7px`、`right +41/-7px`；自动轮播 `900ms` |
+
+### 核心物理 / 曲线公式
+
+- **统一 `ease-out` + 差异化时间锚点**：12 个控件全部采用纯 `ease-out`，不依赖复杂自定义贝塞尔或 JS 弹簧，而是靠 **多阶段时间编排** 与 **非对称开关时长**（如 Menu 开 `460ms` / 关 `250ms`、Hover 开 `260ms` / 关 `150ms`、Search 收 `460ms` / 开 `380ms`、Follow 开 `180ms` / 关 `150ms`）做出清晰机关手感。
+- **典型机关关键帧摘录**：
+  ```css
+  /* 07 开关滑块中段横向挤压 */
+  @keyframes pm-knob-r {
+    0%   { transform: translateX(0)    scale(1, 1); }
+    50%  { transform: translateX(11px) scale(1.3, 0.8); }
+    100% { transform: translateX(22px) scale(1, 1); }
+  }
+  /* 08 菜单先横拉再纵展 */
+  @keyframes pm-menu-open {
+    0%   { opacity: 1; transform: scale(0.25); }
+    30%  { transform: scale(1, 0.3); }
+    63%, 100% { opacity: 1; transform: scale(1, 1); }
+  }
+  /* 12 十字键向外拉伸 + 84% 处越界回弹 */
+  @keyframes pm-dpad-left {
+    0%        { transform: translateX(0); }
+    42%, 54%  { transform: translateX(-41px); }
+    84%       { transform: translateX(7px); }
+    100%      { transform: translateX(0); }
+  }
+  ```
+- **交互接管协议（Auto-Play Yield）**：所有带自动演示的控件都在首次 `pointerdown` 时调用 `stopAuto(timer)` 永久停掉该控件自己的 `setInterval`，保证演示绝不与用户点击抢态。
+
+### 何时复用 / 何时禁用边界
+
+- **何时复用**：
+  - 常规表单/导航控件（Tab、计数器、分页、关注按钮、下拉选单、搜索框折叠）想做出“一次点击、一个明确机关”的记忆点时，直接按需摘取单个控件配方。
+  - 需要纯 CSS 实现带停顿与回弹的微交互且不引入物理库时，复用 `42%–54%` 峰值停顿 + `84%` 回弹越界的关键帧节奏。
+- **何时禁用**：
+  - 严禁把所有按钮统一套上 `scale(0.92)` 通用按压缩放来替代上述专属机关（会彻底抹掉本套风格的核心价值）。
+  - Counter、Toggle、View format、Search 均带有 `busy` 状态锁（`160ms–470ms`），**不适合**要求高频连点零阻塞的金融交易/游戏连发按钮（若需连点须改写为可中断的状态机）。
+  - 严禁在菜单删除项（`#B20217`）以外给其他控件随意加彩色。

@@ -97,3 +97,35 @@ Like, favourite, and reaction buttons on web or mobile, wherever a tap should fe
 ## Learned
 
 这套教了我什么：点赞的爽感不在按下去，在按完之后——六个拇指先摇摆，五颗心再飞出来，欢呼还要再响第二遍。
+
+## Motion Anatomy & Engineering Recipe
+
+以下参数均直接提取自 [yu1dot-like-button.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-like-button.html) 实测源码。
+
+### 实测动作拆解表
+
+| 元素 / 动作 | 驱动机制 | 核心原语 / 关键帧 | 时长 & 延迟 | 曲线 | 支点 & 状态机触发 |
+|---|---|---|---|---|---|
+| 6 枚拇指入场 `.sig-thumb` | CSS `@keyframes` | `prim-fadein` (`opacity: 0→1`) + `prim-scale0-1` (`scale(0→1)`) | `700ms`；6 枚依次错峰 `0.4s / 0.55s / 0.7s / 0.85s / 1s / 1.15s`（步进 `150ms`） | `cubic-bezier(0.97, 0.01, 0, 0.97) backwards` | `transform-origin: left bottom`；页面加载后自动播放，第 `800ms` 首枚红拇指自动触发一次 `playAt` |
+| 按压挤压 `.sig-thumb:active` | CSS `transition` | `scale(0.85, 0.9)`（常规态回归过渡 `600ms`） | 按下 `150ms`；抬起回归 `600ms` | 回归 `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | `transform-origin: left bottom`；`:active` 伪类即时反馈 |
+| 外层垂直弹跳 `.sig-thumb.play` | CSS `@keyframes` | `prim-bounce`：`0%/100%` `0` → `10%` `-6%` → `40%` `+6%` → `60%` `-3%` → `80%` `+3%`（`translateY`） | `1000ms`，延迟 `0s` | `ease-in-out backwards` | 元素自身；`pointerdown` 移除→强制回流 `offsetWidth`→重加 `.play`，同时附加持久描边 `.sig-liked` |
+| 内层手势摇摆 `.sig-thumb.play svg` | CSS `@keyframes` | `prim-swing`：`0%/100%` `0°` → `10%` `-12°` → `40%` `+3°` → `60%` `-6°` → `80%` `+1.5°`（`rotate`） | `1000ms`，延迟 `100ms`（与外层 `bounce` 错开半拍） | `ease-in-out backwards` | 继承或默认手腕支点（代码窗规范要求 `transform-origin: left bottom`）；随 `.play` 同步重触发 |
+| 5 颗爱心粒子 `.sig-like-heart` | CSS 双层独立 `@keyframes` | 外层 `prim-fly`：`opacity: 0 → 0.2 (30–70%) → 0`，`translateY(0 → -200%)`；内层 `svg` `prim-move`：`translate(var(--x), var(--y)) rotate(var(--r))` | `800ms`；5 颗错峰 `--d`: `0.4s / 0.5s / 0.75s / 0.9s / 1.1s` | 外层 `cubic-bezier(0.64, 0.08, 1, 0.97)`；内层 `cubic-bezier(0, 0.31, 0.18, 0.99)` | `playAt(btn)` 动态定位到点击按钮中心 `(cx-9, cy-9)`，重加 `.sig-poster.liked` 触发 |
+| 欢呼文字 `.sig-cheer` | CSS `transition` + JS 定时器 | `opacity: 0→1` + `translateX(-50%) scale(0.8 → 1)` | `transform 600ms`、`opacity 200ms`；二次弹跳节拍：`0ms` ON → `500ms` OFF → `600ms` ON → `1600ms` OFF | `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | 底部居中；每次 `pointerdown` 清空旧定时器并重播两段欢呼 |
+
+### 核心物理 / 曲线公式
+
+- **双动画相位错拍（无物理引擎）**：
+  - 将“上下起伏”（外层 `prim-bounce`，`delay: 0s`，振幅逐波减半 `±6% → ±3% → 0`）与“腕部摆动”（内层 `prim-swing`，`delay: 0.1s`，转角逐波衰减 `-12° → +3° → -6° → +1.5° → 0°`）拆到父子两层节点，用 `100ms` 延迟制造二次跟随的自然阻尼感。
+- **粒子双轴曲线解耦（抛物线合成）**：
+  - 竖向升空用先慢后急的 `cubic-bezier(0.64, 0.08, 1, 0.97)`，水平散射与旋转用急出缓停的 `cubic-bezier(0, 0.31, 0.18, 0.99)`，叠加 5 组预设向量：
+    - `(-150%, 60%, -20°, 0.4s)`、`(+120%, 60%, +20°, 0.5s)`、`(+80%, 60%, +10°, 0.75s)`、`(-100%, 60%, -10°, 0.9s)`、`(-10%, 20%, -4°, 1.1s)`。
+- **零重排重播技巧**：重复点击时执行 `el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);` 立即重置 CSS 动画状态机。
+
+### 何时复用 / 何时禁用边界
+
+- **推荐复用**：社交点赞、收藏、打卡鼓励、轻量情感化反馈按钮，或把 CSS 源码本身作为海报视觉主角的创意落地页。只需复制 `prim-swing` + `prim-bounce` 即可零 JS 依赖实现核心微交互。
+- **严禁使用**：
+  - **高密度信息流每条卡片同时自动循环播放**（摇摆与粒子仅应在用户主动 `pointerdown` 后触发一次，避免视觉噪声）。
+  - **需要精准表单提交/破坏性确认的按钮**（如删除、支付），大幅度摇摆与二次欢呼会削弱操作确定性。
+  - **把摇摆角度或位移放大数倍**：原规范限定 `-12°` / `±6%` 的克制幅度，超过即沦为“抖动报错”观感。

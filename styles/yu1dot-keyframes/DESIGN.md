@@ -77,3 +77,48 @@ Tuning any CSS animation in this vault: when a motion feels wrong, check the key
 ## Learned
 
 这套教了我什么：关键帧的落点位置就是设计，0%、50%、100% 放在哪，感觉就落在哪。
+
+## Motion Anatomy & Engineering Recipe
+
+以下全部参数直接提取自 [yu1dot-keyframes.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-keyframes.html) 源码，未做任何估算补造。
+
+### 实测动作拆解表
+
+| 轨道 / 布局 | 原帖设计落点 | Demo 实测关键帧（映射到 `0%–84%` 有效窗） | 空间位移占比（总程 `100cqi - 36px`） | 视觉标尺刻度 | 体感节奏 |
+|---|---|---|---|---|---|
+| 01 (`sig-kf1`) | `from, 30%, 70%, to` | `0%` → `25%` → `59%` → `84%` | `0` → `0.62` → `0.62`（驻留）→ `1.0` | `62%` | 先快进、中间长停（溜め）、再快速收尾 |
+| 02 (`sig-kf2`) | `from, 60%, to` | `0%` → `50%` → `84%` | `0` → `0.86` → `1.0` | `86%` | 前半程走完 86% 路程，后半程缓慢余韵收口 |
+| 03 (`sig-kf3`) | `from, to, 50%, 75%` | `0%` → `42%` → `63%` → `84%` | `0` → `0.42` → `0.78` → `1.0` | `42%`, `78%` | 先定头尾再调后半段双停点（验证 CSS 按百分比而非行序执行） |
+| 04 (`sig-kf4`) | `from, 50%, 75%, to` | `0%` → `42%` → `63%` → `84%` | `0` → `0.45` → `0.72` → `1.0` | `45%`, `72%` | 后半段均匀分拍（`+0.45 / +0.27 / +0.28`），明确的分步顿挫感 |
+
+### 核心物理 / 曲线公式
+
+- **基础缓动与周期**：4 条轨道共享完全相同的时长与缓动（默认 `2.4s ease-in-out infinite`，滑块可在 `0.6s–4.8s` 以 `0.2s` 步长实时改写 `animationDuration`），以控制变量法凸显“落点百分比即节奏设计”。
+- **容器查询无 JS 响应式行程**：轨道容器声明 `container-type: inline-size`（`.sig-track`），圆球仅操作 `transform` 与 `opacity`（`will-change: transform, opacity`），行程表达式为 `calc((100cqi - 36px) * ratio)`，缩放窗口无需 JS 重新算像素。
+- **循环无缝复位尾段（`84%–100%` 隐身回程配方）**：
+  ```css
+  /* 有效运动压缩在 0%–84%（原帖百分比 × 0.84），后 16% 专用于终点停顿与隐身瞬移回起点，避免循环生硬倒弹 */
+  @keyframes sig-kf1 {
+    0%       { transform: translateX(0); opacity: 1; }
+    25%      { transform: translateX(calc((100cqi - 36px) * 0.62)); opacity: 1; }
+    59%      { transform: translateX(calc((100cqi - 36px) * 0.62)); opacity: 1; }
+    84%, 92% { transform: translateX(calc(100cqi - 36px)); opacity: 1; }
+    96%      { transform: translateX(calc(100cqi - 36px)); opacity: 0; }
+    97%      { transform: translateX(0); opacity: 0; }
+    100%     { transform: translateX(0); opacity: 1; }
+  }
+  ```
+- **播放与单轨重播状态机**：
+  - `.kf-live` 启动无限循环；`.kf-paused` 通过 `animation-play-state: paused !important` 冻结当前帧。
+  - 播放中点击单轨：置 `animation: none` → `void offsetWidth` → 恢复，立即单独重播该轨；暂停中点击单轨：挂载 `.kf-once`（`2.4s ease-in-out 1 both`），在 `animationend` 时移除。
+  - `Replay all` 清空全部状态类并强制重排，确保 4 轨严格同相起跑。
+
+### 何时复用 / 何时禁用边界
+
+- **何时复用**：
+  - 当单一 `cubic-bezier(...)` 调不出“先冲刺再停顿”（如强调停帧、分段进度、标题滑入驻留）时，直接套用 `01 (30%/70%)` 的平台停顿或 `02 (60%)` 的长尾收口结构，比手搓高阶弹簧更易控。
+  - 编写循环教学演示、骨架屏扫光或单向滑入循环动画时，直接复用 `84%–92% 停顿 / 96% 隐身 / 97% 复位 / 100% 现身` 尾段防回弹模板。
+  - 响应式组件内需要按父容器宽度做百分比位移时，优先用 `container-type: inline-size` + `100cqi` 替代 `left` 或 JS 读取 `offsetWidth`。
+- **何时禁用**：
+  - 禁止在单次用户交互反馈（如按钮点击、下拉开关）里直接复制带 `84%–100%` 隐身回程的循环关键帧（交互态应停留在 `to` 状态而非消失回零）。
+  - 禁止超过 4–5 个无意义中间停点堆砌；若删掉某个百分比停点肉眼感受不到节奏变化，就必须删掉。

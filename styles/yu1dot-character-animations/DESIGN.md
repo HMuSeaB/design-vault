@@ -141,3 +141,67 @@ Loading states, empty states, stickers, and reaction animations on web or mobile
 ## Learned
 
 这套教了我什么：把代码窗口本身当海报，生物跟着代码跳，教程感就没了，只剩玩具。
+
+## Motion Anatomy & Engineering Recipe
+
+以下全部参数直接提取自 [yu1dot-character-animations.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-character-animations.html) 源码，未做任何估算补造。
+
+### 实测动作拆解表
+
+| 角色 / 海报 | 核心动效原语 | 曲线 / 关键帧 | 时长与延迟 (ms) | `transform-origin` / 支点 | 状态机与触发机制 |
+|---|---|---|---|---|---|
+| 卡片入场 (`.sig-poster-card`) | 纵向淡入 `translateY(12px) -> 0` | `cubic-bezier(0.97, 0.01, 0, 0.97)` + `@keyframes sig-cell-in` | `700ms`，3 列模余错峰 `0 / 200 / 400ms` (`both`) | 默认居中 | 视口可见触发；非首屏 `[data-io]` 卡片离屏时由 `IntersectionObserver` 暂停无限循环节省 GPU |
+| 01 鱼扑腾 (`.sig-fish`, `魚ピチピチ.css`) | 单层 3 拍：起跳 → 落地压扁 → 二次小跳歪头 `-40deg` | `ease-in-out` + `@keyframes sig-flop` | `600ms`，`0ms` 延迟，`infinite` | `bottom`（腹部着地支点） | 无限循环；点击海报卡片强制单次重播（`animationIterationCount = '1'`），`2600ms` 后恢复循环 |
+| 02 虾舞 / 04 耳机 (`.sig-dance` + `span`, `海老ダンス.css` / `ヘッドフォン.css`) | **双层异步复节奏**：外层大幅摆旋（`10deg ↔ -100deg`）+ 内层独立蓄力跳跃挤压 | `ease-in-out` + `@keyframes sig-rotate`（外）+ `@keyframes prim-jump`（内） | 外层 `1300ms`（`delay: 100ms`）；内层 `700ms`（`delay: 0ms`），均 `infinite` | 外层 `bottom center` | `1.3s` 与 `0.7s` 互质错拍，每轮姿态自然错位不显机械；04 仅替换元素为 `🎧` 复用全部 CSS |
+| 03 急刹车 (`.sig-gag`, `急ブレーキ.css`) | 右侧 `200%` 冲入 → 急刹前倾翻倒 `-140deg` → 3 拍微幅减振停在 `-10deg` | `cubic-bezier(0, 0.7, 0.6, 1)` + `@keyframes sig-gag-in` | `2400ms`，`infinite` | `left bottom`（前轮/左下角急刹支点） | 移植自 `yui540/css-animations` `2026-04-17/tips-4.html` 减速曲线，保留 11 月帖 `-140deg -> -10deg` 翻倒角 |
+| 05 水母漂浮 (`.sig-jelly`, `クラゲ.css`) | 垂直缓浮 `translateY(0 <-> -10px)`（原帖媒体未找回，demo 占位实现） | `cubic-bezier(0.64, 0.08, 1, 0.97)` + `@keyframes sig-float` | `2000ms`，`infinite` | 默认居中 | 占位实现，点击与调速逻辑同其他海报 |
+| 调速控制台 (`.sig-params`) | Web Animations API 动态变速（不断帧） | `Animation.playbackRate` | 范围 `0.5×–2.0×`，步长 `0.1×` | 作用域 `#sig-poster-*` 子树 | `input` 事件遍历 `t.getAnimations({ subtree: true })` 实时改写 `playbackRate`，并在单次重播时保留 `card.__speed` |
+
+### 核心物理 / 曲线公式
+
+- **单层 3 拍挤压扑腾（`0.6s`）**：
+  ```css
+  .sig-fish { transform-origin: bottom; animation: sig-flop 0.6s ease-in-out 0s infinite; }
+  @keyframes sig-flop {
+    from, to { transform: translateY(0)     rotate(0deg); }
+    40%      { transform: translateY(-25px) rotate(0deg)   scale(0.98, 1.00); }
+    60%      { transform: translateY(0)     rotate(0deg)   scale(1.1,  0.95); } /* 落地压扁 */
+    80%      { transform: translateY(-15px) rotate(-40deg) scale(0.98, 1.00); } /* 二次歪头 */
+  }
+  ```
+- **双层职责分离 + 独立变换属性（`translate` / `scale` / `rotate`）**：
+  ```css
+  /* 外层只管旋转（1.3s），内层只管蓄力跳与挤压（0.7s），互不污染矩阵 */
+  .sig-dance { transform-origin: bottom center; animation: sig-rotate 1.3s ease-in-out 0.1s infinite; }
+  .sig-dance span { display: inline-block; animation: prim-jump 0.7s ease-in-out 0s infinite; }
+  @keyframes sig-rotate { from, to { rotate: 10deg; } 45%, 55% { rotate: -100deg; } }
+  @keyframes prim-jump {
+    0%   { translate: 0 0;    scale: 1    1; }
+    20%  { translate: 0 0;    scale: 1.08 0.9; }  /* 起跳前预备下蹲 */
+    50%  { translate: 0 -30%; scale: 1    1.1; }  /* 腾空拉长 */
+    80%  { translate: 0 0;    scale: 1.08 0.9; }  /* 落地缓冲压扁 */
+    100% { translate: 0 0;    scale: 1    1; }
+  }
+  ```
+- **强缓出急刹翻倒（左下支点 + 减振尾声）**：
+  ```css
+  .sig-gag { transform-origin: left bottom; animation: sig-gag-in 2.4s cubic-bezier(0, 0.7, 0.6, 1) infinite; }
+  @keyframes sig-gag-in {
+    0%        { translate: 200% 0; rotate: 0deg; }
+    42%       { translate: 0 0;    rotate: -140deg; }
+    58%       { translate: 0 0;    rotate: -12deg; }
+    66%       { translate: 0 0;    rotate: -11deg; }
+    71%, 100% { translate: 0 0;    rotate: -10deg; }
+  }
+  ```
+
+### 何时复用 / 何时禁用边界
+
+- **何时复用**：
+  - 空状态插画、加载等待吉祥物、成就贴纸、情绪化 Toast 图标，直接套用“外层 `rotate` (`1.3s`) + 内层 `jump/squash` (`0.7s`)”双层架构，换掉内部 Emoji/SVG 即可零成本复用整套律动。
+  - 制作急刹、撞停、弹入类喜剧强调动效时，直接复用 `transform-origin: left bottom` + `cubic-bezier(0, 0.7, 0.6, 1)` + 尾段 3 帧小角度减振配方。
+  - 需要给用户提供动效变速预览或暗背景降速时，复用 WAAPI `el.getAnimations({ subtree: true }).forEach(a => a.playbackRate = v)`，比动态改 `animationDuration` 更顺滑且不跳帧。
+- **何时禁用**：
+  - 严禁把超过 `1.5s` 的慢速循环套在“活泼生物”上（慢速会让可爱角色显得卡顿死板；仅 `sig-gag-in` 因包含停顿留白为 `2.4s`）。
+  - 严禁在单层元素里把旋转和跳跃挤压塞进同一个 `transform` 关键帧（周期不同步时极易产生支点漂移和矩阵畸变）。
+  - 严禁在长页面同时放大量无限循环生物而不接 `IntersectionObserver` 离屏暂停与 `prefers-reduced-motion: reduce` 降级。

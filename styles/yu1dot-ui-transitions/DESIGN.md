@@ -117,3 +117,57 @@ Counters, toggles, layout switchers, menu buttons, typing indicators, and loadin
 ## Learned
 
 这套教了我什么：图标不用换，蓝色的那个直接变形，变化本身就是过渡。
+
+## Motion Anatomy & Engineering Recipe
+
+以下全部参数直接提取自 [yu1dot-ui-transitions.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-ui-transitions.html) 源码，未做任何估算补造。
+
+### 实测动作拆解表
+
+| 控件 / 层级 | 核心动效原语 | 曲线 / 关键帧 | 时长与延迟 (ms) | `transform-origin` / 支点 | 状态机与触发机制 |
+|---|---|---|---|---|---|
+| 组切换 (`.ut-track`) | 200% 宽轨道 `translateX(-50%)` 左滑 + DOM 首尾轮转 | `cubic-bezier(0.4, 0, 0.2, 1)` | `550ms`（`transitionend` 后复位，兜底 `650ms`） | 默认居中 | `Group A <-> Group B`；自动演示每组内 `450/950/1450/1950/2450ms` 步进（`500ms` 错峰），`3100ms` 切组；点击任意卡片立即 `setAuto(false)` 让位 |
+| 01 Counter (`.ut-counter`) | 背景胶囊 `scaleX(0.373)` 折叠为圆 + 数字纵向位移动效 + 3 碎片飞散 | `cubic-bezier(0.4, 0, 0.2, 1)` + `@keyframes ut-cnt-shatter` (`ease-out`) | 背景 `280ms`；数字位移 `260ms` / 透明度 `220ms`；减号 `240ms`；碎片 `240ms` | `.ut-cnt-bg`: `right center`（锚定右侧 `+`） | `data-state="2" \| "1" \| "0"`；仅 `2 -> 1` 触发 `.shatter`（`void offsetWidth` 强制重排） |
+| 02 Toggle + Slider (`.ut-toggle`) | 三段式空心环擦除（浅蓝退场 → 滑块穿过 → 深蓝扫入）+ 右侧滑轨同步变色 | 滑块 `cubic-bezier(0.4, 0, 0.2, 1)`；双色填充 `ease-out`；滑轨 `ease` | 填充各 `160ms`（`0ms` / `160ms` 错峰反转）；滑块 `240ms`（`delay: 60ms`）；滑轨变色 `300ms` | 浅蓝填充 `right center`；深蓝填充 `left center` | `data-on="0" \| "1"`；切开时浅蓝 `delay: 0s` 先缩、深蓝 `delay: 160ms` 后进，切关时延迟对调 |
+| 03 Devices (`.ut-devices`) | 机身宽高比翻转 `scale(1.08, 0.69) <-> scale(0.69, 1.08)` + 支架位移 + 左侧摆动 | `cubic-bezier(0.4, 0, 0.2, 1)` + `@keyframes ut-dev-swing` | 机身与支架 `340ms`；左设备摆动 `420ms` | `.ut-dev-l`: `50% 32px` | `data-phone="0" \| "1"` + `.flipping` 一次性关键帧；右设备仅变纵横比不旋转 |
+| 04 Layout (`.ut-layout`) | 单蓝块内 4 条白色遮罩缝（`scaleX`/`scaleY`）开合 + 块体圆角 `8px <-> 20px` | `cubic-bezier(0.4, 0, 0.2, 1)` + 透明度 `ease` | 缝隙形变 `260ms` / 透明度 `220ms`；圆角 `280ms`；`h2` 滞后 `70ms` | 默认居中 | `data-lay="0" \| "1" \| "2" \| "3"` 模 4 循环（3 块 → 2 列 → 整块 → 3 横条） |
+| 05 Command (`.ut-command`) | 框体微旋 `8deg` + 四角圆环 `scale(0 -> 1)` 且描边 `#B9C4F7 -> #2E4CE2` | `cubic-bezier(0.4, 0, 0.2, 1)` + 透明度 `ease` | 框体旋转 `420ms`；圆环 `220ms`；开环 `0/80/160/240ms` 顺时针，收环 `0/70/140/210ms` 逆序 | 默认居中 | `data-cmd="0" \| "1"`；`tl -> tr -> br -> bl` 开，`bl -> br -> tr -> tl` 收 |
+| 06 Menu (`.ut-menu`) | 双斜杠（`±45deg`, `#2E4CE2`/`#5C75EE`）缩放归零 ↔ 中心圆点 ↔ 3 异色圆点横向分裂 `±22px` | `cubic-bezier(0.4, 0, 0.2, 1)` + 透明度 `ease` | 形变 `260ms`；透明度 `220ms` | 默认居中 | `data-menu="x" \| "dot" \| "dots"` 三态循环 |
+| 07 Message (`.ut-message`) | 气泡居中收缩 + `L/O/A/D` 逐字 `width -> 0`、`scale(0.4) translateY(3px)` 折叠，保留 3 白方块 | `cubic-bezier(0.4, 0, 0.2, 1)` + 透明度 `ease` | 气泡 `280ms`；字宽 `240ms` / 位移 `200ms` / 透明度 `160ms`；逐字 `50ms` 错峰 | `.ut-msg-bubble`: `center` | `data-msg="full" \| "dots"`；输入顺向 `L→D` (`0/50/100/150ms`)，删除逆向 `D→L` (`0/50/100/150ms`) |
+| 08 Indicator (`.ut-indicator`) | 胶囊 `scaleX(0.78 <-> 1)` 呼吸 + 内层反向补偿 `scaleX(1.28 <-> 1)` + 左侧落入 / 右侧跃出 | `cubic-bezier(0.4, 0, 0.2, 1)` + 透明度 `ease` | 胶囊与圆点位移 `300ms`；透明度 `240ms` | `.ut-ind-pill` 与 `.ut-ind-dots`: `left center` | `data-ind="2" \| "3"`；左点 `translateY(-18px) -> 0`，右点 `translateY(-16px) scale(0.7) -> 0 / 1` |
+
+### 核心物理 / 曲线公式
+
+- **主缓动曲线（零过冲顺滑变形）**：全套 8 个控件与组切换统一使用标准减速曲线 `cubic-bezier(0.4, 0, 0.2, 1)`，摒弃弹簧过冲，用时间错峰（`delay` 反转）和几何共享制造丝滑感（页面入场与共享按钮底座另用 `cubic-bezier(0.87, 0.05, 0.02, 0.97)`，`600ms–700ms`）。
+- **无畸变胶囊宽度变形（Counter-Scale 技巧）**：
+  ```css
+  /* 0.78 * 1.28 ≈ 0.9984，胶囊水平缩放时不压扁内部正圆点 */
+  .ut-ind-pill { transform-origin: left center; transform: scaleX(0.78); }
+  .ut-ind-dots { transform-origin: left center; transform: scaleX(1.28); }
+  .ut-indicator[data-ind="3"] .ut-ind-pill,
+  .ut-indicator[data-ind="3"] .ut-ind-dots { transform: scaleX(1); }
+  ```
+- **左设备翻转关键帧与计数碎裂关键帧**：
+  ```css
+  @keyframes ut-dev-swing {
+    0% { transform: rotate(0deg); }
+    45% { transform: rotate(45deg); }
+    75% { transform: rotate(-18deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes ut-cnt-shatter {
+    0% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: translate(3px, -5px) scale(0.4); }
+  }
+  ```
+
+### 何时复用 / 何时禁用边界
+
+- **何时复用**：
+  - 高频工具栏图标切换（菜单 `X ↔ ⋯`、视图布局切换、设备预览切换、加载队列胶囊）需要“单元素连续变形”而非淡入淡出硬切时。
+  - 开关/计数等二态或三态控件，希望通过 **反转 `transition-delay`**（如 Toggle 的 `0ms/160ms` 互换、Command 的顺逆时针错峰）做到纯 CSS 零 JS 计时器的精细编排时。
+  - 需要纯 GPU 合成（`transform` + `opacity`）实现宽度变化但又要保护内部圆形图标不被拉扁时，直接复用 Indicator 的 `scaleX(s)` + `scaleX(1/s)` 反向补偿。
+- **何时禁用**：
+  - 需要强物理弹性、橡胶挤压或拖拽惯性的游戏化/拟物交互（本套刻意无过冲，改用弹簧或 `yu1dot-elastic-ui`）。
+  - 同一视口内同时触发超过 3–4 个重度变形控件（会破坏视线焦点；demo 即使在 2×2 网格内也强制 `500ms` 错峰触发）。
+  - Message 气泡逐字 `width` 过渡涉及布局回流，严禁套用到长段落或高频滚动列表中，仅限短标签（≤6 字符）。

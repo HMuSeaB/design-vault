@@ -107,3 +107,44 @@ Buttons, toggles, sliders, tabs, date pickers, and radio controls on web or mobi
 ## Learned
 
 这套教了我什么：弹性要刚刚好，秘诀是缓动本身不超调，超调只写在关键帧的多段落点里。
+
+## Motion Anatomy & Engineering Recipe
+
+以下参数均直接提取自 [yu1dot-elastic-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-elastic-ui.html) 实测源码。
+
+### 实测动作拆解表
+
+| 组件 / 层级 | 驱动机制 | 核心原语 / 关键帧 | 时长 & 延迟 | 曲线 / 物理参数 | 支点 & 状态机触发 |
+|---|---|---|---|---|---|
+| 翻页网格 `.eu-track` | CSS `transition` | `translateX(0 → -50%)` | `617ms`；底行 `.eu-row-bot` 延迟 `150ms` | `cubic-bezier(.22, 1, .36, 1)` | 默认中心；点击 `Page A / B / All 8` 切换 `.is-b` / `.is-all` |
+| 01 下载 / 上传图标 | `rAF` 分段曲线 `duCurve` | 仅 SVG 箭头 `translateY` + 托盘/横线二次贝塞尔控制点 `midY` 弯曲（白底按钮完全刚性） | 总 `730ms`：`0–260ms` 压下、`260–320ms` 保持、`320–580ms` 单次过冲至 `-0.36`、`580–730ms` 回正 | `easeOutCubic` + `easeInOutQuad` | SVG 路径坐标变形；`pointerdown` 触发（手动冷却 `4000ms`，自动周期 `980ms`） |
+| 02 摇杆 `#eu-stick-svg` | `rAF` 二阶弹簧积分 | 黑球保持正圆（最大半径 `25`），外圆 `r=53` + 跟随圆 `r=45`（偏移 `1.12×`）经 `#eu-stick-goo` 融合 | 连续积分（`dt ≤ 0.032s`）；自动路径 `3167ms`（18 个 `STICK_STOPS`） | 弹簧 `k = 270`, `d = 19`（阻尼比 `ζ ≈ 0.578`）；Gooey `stdDeviation="6"` + `20a - 8` | 圆心 `(0,0)`；`pointerdown/move/up` + `setPointerCapture` 拖拽，松手归零 |
+| 03 指示器 `#eu-ind-wrap` | `rAF` `stepInd` + SVG Gooey | 中心圆 `r: 42→44→37→47→42`、`cx` 偏移 `±10`；目标侧圆 `r: 22→33→22`；桥接圆 `r: 0→24→0`（`t ∈ 0.08–0.56`）；遮罩字母横滑 `±2.1r` | `883ms`（字母滑移段 `t ∈ 0.30–0.78`） | `sin` + `easeInOutQuad` + `easeOutCubic`；Gooey `stdDeviation="8.5"` + `26a - 10` | 各圆心 `cy=52`；点击左右热区触发（自动周期 `1500ms`），动画中锁重入 |
+| 04 双态按钮 `-` / `+` | `rAF` `stepMinus` / `stepPlus` | 改 `width / height / borderRadius / marginBottom / boxShadow`（3D 底座 `11px → 0 → 13px → 11px`）：`-` 平滑横摊 `78×96 → 108×68 → 74×102 → 78×96`；`+` 第 `360ms` 单帧宽跳 `74→106`、第 `760ms` 单帧回跳 `74` | `-` 总 `1080ms`（`440 / 300 / 180 / 160ms`）；`+` 总 `1160ms`（`360 / 400 / 200 / 200ms`） | `easeOutCubic`（按压/回弹/落定） | `align-items: flex-end` 贴底压缩；`pointerdown` 触发（自动周期 `1700ms`） |
+| 05 信号灯 `.eu-sig-btn` | CSS `@keyframes` | `eu-sig-y` (`54→82×80→78×76→54→49→54`)、`eu-sig-g` (`54→58×84→57×80→54→49→54`)、`eu-sig-r` (`54→76×82→73×79→54→49→54`)；内图标 `scale(1.06)` `180ms ease` | 黄 `1240ms` / 绿 `1450ms` / 红 `1400ms` | `linear`（超调与末尾 `49px` 下冲直接写在关键帧节点） | 元素中心；`click` 触发，`animationend` 清理类名（自动周期 `1450ms`） |
+| 06 标签页 `.eu-tab` | CSS `transition` + `@keyframes` | 关闭左标签：激活块 `translateX(-100%)` 覆盖左块、`+` 左移 `-w`；关闭激活块：`opacity: 0`；新增：`eu-tab-pop` `scale(0 → 1.09 → 0.985 → 1)` + `eu-plus-pop` `translateX(-1 → +0.09 → -0.015 → 0) × var(--tabw)` | 左关交替 `417ms / 317ms`；激活关 `240ms`；新增 `220ms` | 关闭 `cubic-bezier(.22, 1, .36, 1)`；新增 `linear forwards` | 新增标签 `transform-origin: left bottom`；`animationend` 必须移除 `.is-new` 防锁死 `transform` |
+| 07 当前位置 `#eu-date-wrap` | `rAF` `stepDate` | 底轨横移（步距 `86px`）含 `1.05×` 过冲；中心黑圆镜 `92×92` 先横拉胶囊 `120×74`（`0–54%`），再竖向过冲 `82×102`（`54–80%`），最后回正 `92×92` | `490ms`（滑移 `0–72%` / 回正 `72–100%`） | `easeInOutQuad` + `sin` + `easeOutCubic` | 镜框居中 `translate(-50%,-50%)`，内部反色轨实时反向补偿 `invX/invY`；点击日期触发（自动 `1450ms`） |
+| 08 单选框 `.eu-rad` | `rAF` `stepRad` + CSS 过渡 | 两段式：1) 旧实心点 `r: 8.2→15.5` 填满外环；2) 灰底高光胶囊 `.eu-rad-hl` 滑过，旧点坍缩 `15.5→0` 变灰环，新点 `0→11.0→8.2` 且新环 `scale(1→1.08→1)` | 总 `840ms`（阶段 1 `360ms`，阶段 2 `480ms`）；高光胶囊 `240ms` 位移 / `220ms` 淡出 | `easeOutCubic`；高光胶囊 `cubic-bezier(.22, 1, .36, 1)` | SVG 圆心 `(0,0)`；`click` 触发（自动 `1900ms`），动画期锁重入 |
+| 通用底座按钮 / 开关 | CSS `transition` | `.btn:hover` `scale(1.04) rotate(-1.5deg)`；`.btn:active` `scale(0.92)`；开关滑块 `translateX(24px)` | 常规 `600ms`；`:active` `150ms` | `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | 元素中心；CSS 伪类 / `:checked` 触发 |
+
+### 核心物理 / 曲线公式
+
+- **通用无超调缓动**：
+  - 网格与标签位移：`cubic-bezier(.22, 1, .36, 1)`（快启柔收，零超调）。
+  - 底座交互与开关：`cubic-bezier(0.87, 0.05, 0.02, 0.97)`（高张力蓄力快切）。
+  - JS 缓动：`easeOutCubic(t) = 1 - (1 - t)^3`、`easeInOutQuad(t) = t < 0.5 ? 2t^2 : 1 - (-2t + 2)^2 / 2`。
+- **摇杆二阶弹簧（欧拉积分）**：
+  - `a = 270 * (target - pos) - 19 * v`（`k = 270, d = 19`, `dt = min(0.032, Δt)`），欠阻尼系数 `ζ = 19 / (2√270) ≈ 0.578`，恰产生一次干净回弹后收敛。
+- **SVG 液态融合（Gooey Filter）**：
+  - 摇杆底座：`feGaussianBlur(stdDeviation=6)` + `feColorMatrix(alpha = 20a - 8)`。
+  - 指示器液桥：`feGaussianBlur(stdDeviation=8.5)` + `feColorMatrix(alpha = 26a - 10)`。
+- **多段节点过冲范式**：缓动函数本身保持单调，单次过冲/下冲显式写在关键帧停靠点（如 `eu-tab-pop: 0 → 1.09 → 0.985 → 1`、`eu-sig-*: 54 → peak → 54 → 49 → 54`、`duCurve: 0 → 1 → -0.36 → 0`）。
+
+### 何时复用 / 何时禁用边界
+
+- **推荐复用**：高触感消费级工具、轻量桌面/移动端核心控件（开关、标签栏、分段指示器、日期步进器、主操作图标），需要“单次过冲、体积守恒、黑白极简”的玩具质感时，按需挑 1–2 个组件移植。
+- **严禁使用**：
+  - **高频批量列表/数据表格**（如 50+ 行同时挂载 SVG `feGaussianBlur` Gooey 滤镜或 `width/height` 布局动画，会导致严重重排与合成开销）。
+  - **严肃金融/医疗/工业监控面板**，或要求严格遵循系统原生控件规范的场景。
+  - **忘记清理 `animation-fill-mode: forwards`** 的动态位移元素（如 Tabs 新增后未移除 `.is-new` 将阻断后续 `translateX`）。
+  - **二次以上往复弹跳**：若调整弹簧使 `ζ < 0.45` 出现多次晃动，即违背本体系“程良く弾力がある”边界。

@@ -120,3 +120,37 @@ Deck readers, settings panels, onboarding screens, and preference pages on web o
 ## Learned
 
 这套教了我什么：单色世界里动效不能多，一块面板轻轻挪一下位置，就够了。
+
+## Motion Anatomy & Engineering Recipe
+
+以下参数均直接提取自 [yu1dot-moving-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-moving-ui.html) 实测源码。
+
+### 实测动作拆解表
+
+| 场景 / 控件 | 驱动机制 | 核心原语 / 关键帧 | 时长 & 节拍（`23500ms` 循环） | 曲线 | 支点 & 状态机触发 |
+|---|---|---|---|---|---|
+| 场景切镜 `.mv-scene` | CSS `transition` | 仅 `opacity: 0 ↔ 1` 交叉淡入淡出（禁用 `blur` 滤镜动画） | `200ms`；切镜点：`0ms` 兔 → `2600ms` 书架 → `6300ms` 快捷键 → `8300ms` 书架 → `10600ms` 设置 → `21000ms` 终点胶囊 | `ease-out` | 全屏叠层；`showScene(name)` 切换 `.active` |
+| 加载兔眨眼 & 省略号 | CSS `@keyframes` | `mv-blink-open` / `mv-blink-closed`（`6%–13%` 闭眼）；`mv-dot-wave`（`opacity: 1 → 0.25 (35%) → 1 (70%)`）；失败兔完全静止 | 眨眼周期 `1600ms`（闭眼约 `112–208ms`）；三点周期 `800ms`，错峰 `0s / 0.27s / 0.53s` | 眨眼 `linear infinite`；三点 `ease-in-out infinite` | 仅在 `.mv-scene-rabbits.active` 时激活 |
+| 书架镜头推进 `.mv-deck-zoom` | CSS `transition` | `scale(1 → 1.06)`（慢速镜头推近，不重建透视压平） | `1600ms`（`2600ms` 触发） | `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | 容器中心；进入 `deck` 场景自动添加 `.zoomed` |
+| 汉堡变叉 `.mv-burger` & 菜单 `.mv-menu` | CSS `transition` | 三横线：`bar1` `translateY(6px) rotate(45deg)`、`bar2` `opacity: 0`、`bar3` `translateY(-6px) rotate(-45deg)`；菜单 `translateY(-6px→0)` + `opacity`；行悬停仅背景淡入 `#EFEFEF` | 变叉/菜单 `150ms`（`4300ms` 触发）；行悬停 `200ms`（`5300ms` 触发） | `ease-out` | 按钮中心；支持点击 `.mv-burger` 手动切换 |
+| 快捷键页 `.mv-sc-content` | CSS `transition` | 先以 `scale(1.12)` 放大入场，再回缩至 `scale(1)` | 回缩 `100ms`（`6300ms` 放大入场，`7100ms` 移除 `.zoomed`） | `ease-out` | 容器中心；定时节拍触发 |
+| 设置面板 `.mv-panel` | CSS `transition` | 入场 `scale(0.85→1)` + `opacity: 0→1`（无行错峰）；离场 `.leaving` `scale(0.95)` + `opacity: 0` | 入场 `transform 1200ms` / `opacity 300ms`（`10600ms`）；离场 `150ms`（`20800ms`） | 入场 `cubic-bezier(0.87, 0.05, 0.02, 0.97)` + `ease-out`；离场 `ease-out` | `transform-origin: right center`；单面板整体缩放 |
+| 开关 `.mv-tog` | CSS `transition` | 四通道同步插值：轨道 `background-color`、滑块 `translateX(24px)` 与 `background-color`、ON/OFF 文字叠影 `opacity` 交叉淡化 | `200ms`（`表紙あり` `13200/14200ms`；`アニメーション` `16200/16800ms`） | `ease-out` | 滑块左上基准；支持点击手动切换 `.on` |
+| 滑块 `.mv-sld-track` | JS 写内联 `transition` | 填充条 `scaleX(pct)` + 旋钮 `translateX(pct * w)`（`pct = clamp(0,30,v)/30`）；数字按 `100ms` 步进更新 `7,11,13,16,17,19,20` | 跳变 `100ms`（`10→6秒` @ `19200ms`）；拖拽 `600ms`（`6→20秒` @ `19800ms`） | `ease-out` | 填充条 `transform-origin: left center`；点击轨道可重播 `replaySlider()` |
+| 终点胶囊 `.mv-pill` | CSS `transition` | `translate(-50%, -50%) translateX(120px) scale(0.6)` → `translateX(0) scale(1)`（全程无按压态） | `200ms`（`21000ms` 切入 `pill` 场景并加 `.in`） | `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | 居中定位；全片唯一高对比收敛动作 |
+
+### 核心物理 / 曲线公式
+
+- **无弹簧纯 CSS 缓动体系**：
+  - 常规微控件（切镜、变叉、开关、滑块、菜单、离场）：统一 `ease-out`（`100ms–200ms`），保证“同一时刻只动一处、干脆不粘滞”。
+  - 宏观视角与主角进场（书架推镜 `1.6s`、设置面板 `1.2s`、终点胶囊 `0.2s`）：统一 `cubic-bezier(0.87, 0.05, 0.02, 0.97)`，无任何超调或物理弹簧积分。
+- **滑块归一化映射**：`pct = Math.max(0, Math.min(30, v)) / 30`，填充条走 GPU 合成属性 `scaleX(pct)` 而非 `width`，避免布局重排。
+- **单线时间轴状态机**：`run()` 清空 `timers` 后通过 15 个 `setTimeout` 串联完整 `23.5s` 叙事，同时为开关、汉堡按钮、滑块保留 `stopPropagation()` 独立点击交互，点击空白舞台重播全片。
+
+### 何时复用 / 何时禁用边界
+
+- **推荐复用**：阅读器、文档/幻灯片工具、偏好设置抽屉、引导演示页等需要“安静、克制、低干扰”的单色界面；尤其适合复用其 `200ms` 四通道同步开关与 `scaleX` 滑块实现。
+- **严禁使用**：
+  - **强娱乐/强反馈场景**（如游戏大厅、抽奖弹窗），这套体系刻意去除了弹性过冲与色彩刺激。
+  - **把滑块/开关改成重弹簧或多元素同时错峰飞入**：一旦面板内 5 行表单各自交错弹入，即破坏“镜头动、面板静、一次只动一处”的核心原则。
+  - **给切镜加 `filter: blur()` 过渡**，或为终点胶囊强行编造按压回弹动画。

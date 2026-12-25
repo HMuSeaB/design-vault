@@ -84,3 +84,61 @@ Like buttons, delete actions, loading states, picture-in-picture, and expand con
 ## Learned
 
 这套教了我什么：情绪不用画出来，爱心涨满、垃圾桶开盖、圆点等得不耐烦，动作本身就是表情。
+
+## Motion Anatomy & Engineering Recipe
+
+以下全部参数直接提取自 [yu1dot-expressive-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-expressive-ui.html) 源码（Like 动效移植自原作者 `yui540/css-animations` `2026-06-07/tips-2.html`），未做任何估算补造。
+
+### 实测动作拆解表
+
+| 动效层级 | 核心动效原语 | 曲线 / 关键帧 | 时长与延迟 (ms) | `transform-origin` / 支点 | 状态机与触发机制 |
+|---|---|---|---|---|---|
+| 爱心实心弹出 (`.sig-exp-fill`) | 双峰过冲缩放弹出（`0 → 1.6 → 1.04 → 1.1 → 1.04`） | `ease-in-out` + `@keyframes prim-popup-b` | `700ms`，`delay: 150ms`，`both` | `transform-box: fill-box; transform-origin: center` | 页面加载 `400ms` 自动添加 `.liked`；`pointerdown` 移除 `.liked` → `void offsetWidth` 重排 → 重新挂载实现瞬时重播 |
+| 细描边扩散波 (`.sig-exp-pulse`) | `0.1px` 粉色轮廓从 `1x` 扩至 `1.8x` 并先显后隐 | `cubic-bezier(0.71, 0, 0.23, 0.99)` + `@keyframes sig-exp-scale` | `1000ms`，`delay: 200ms`，`both` | `transform-box: fill-box; transform-origin: center` | 与 `.sig-exp-fill` 同受 `.liked` 驱动，滞后 `50ms` 发射形成冲击波余韵 |
+| 5 枚飘浮小心心 — 纵向轨迹 (`.sig-exp-deco`) | 沿 Y 轴上飘 `-200%`，透明度 `0 → 0.2 (30%–70%) → 0` | `cubic-bezier(0.64, 0.08, 1, 0.97)` + `@keyframes prim-fly` | `800ms`，按 CSS 变量 `--d` 错峰（`400/500/750/900/1100ms`），`both` | 容器定位 `top: 15%; left: 15%; 70%×70%` | 外层 `<span>` 专司纵向浮升与淡入淡出 |
+| 5 枚飘浮小心心 — 横向散射 (`.sig-exp-deco svg`) | 横向散开 + 轻微下坠偏移 + 倾角旋转 | `cubic-bezier(0, 0.31, 0.18, 0.99)` + `@keyframes prim-move` | `800ms`，共享同枚粒子 `--d`，`both` | SVG 自身中心 | 内层 `<svg>` 专司横向冲量与旋转，与外层不同缓动曲线合成非线性弧线 |
+| 共享底座交互 (`.btn` / `.switch` / `.sig-hero`) | 悬停微放偏转 + 按压缩放 + 开关滑动 + 页面入场 | `cubic-bezier(0.87, 0.05, 0.02, 0.97)` | 按钮/开关 `600ms`；`:active` `150ms` (`scale(0.92)`)；入场 `700ms` | 默认中心 | `:hover` `scale(1.04) rotate(-1.5deg)`；开关滑块 `translateX(24px)` |
+
+### 核心物理 / 曲线公式
+
+- **三层错峰 + 双轴分离曲线合成（Like 核心配方）**：
+  ```css
+  /* 1) 主体过冲弹起：40% 冲到 1.6 倍，80% 二次回弹至 1.1 倍 */
+  @keyframes prim-popup-b {
+    0%   { transform: scale(0); }
+    40%  { transform: scale(1.6); }
+    60%  { transform: scale(1.04); }
+    80%  { transform: scale(1.1); }
+    100% { transform: scale(1.04); }
+  }
+  /* 2) 外圈描边脉冲：50% 达峰值不透明，全程平滑扩至 1.8 倍 */
+  @keyframes sig-exp-scale {
+    from, to { opacity: 0; }
+    50%      { opacity: 1; }
+    from     { transform: translateY(4%) scale(1); }
+    to       { transform: translateY(4%) scale(1.8); }
+  }
+  /* 3) 双轴分离：外层先慢后快上飘，内层极快初速横向散开，合成柔和抛物弧 */
+  /* 外层 prim-fly:  cubic-bezier(0.64, 0.08, 1, 0.97)  -> translateY(0 -> -200%), opacity 0 -> 0.2 -> 0 */
+  /* 内层 prim-move: cubic-bezier(0, 0.31, 0.18, 0.99) -> translate(var(--x), var(--y)) rotate(var(--r)) */
+  ```
+- **5 枚飘浮粒子实测参数表（CSS Custom Properties）**：
+  - 粒子 #1：`--d: 0.9s; --x: -100%; --y: 60%; --r: -10deg`
+  - 粒子 #2：`--d: 0.4s; --x: -150%; --y: 60%; --r: -20deg`
+  - 粒子 #3：`--d: 0.75s; --x: 80%; --y: 60%; --r: 10deg`
+  - 粒子 #4：`--d: 0.5s; --x: 120%; --y: 60%; --r: 20deg`
+  - 粒子 #5：`--d: 1.1s; --x: -10%; --y: 20%; --r: -4deg`
+- **demo 内置通用情绪原语库（可直接复用）**：
+  - `prim-popup-a`（柔和弹性出现）：`50% scale(1.2, 1.25) -> 75% scale(0.9, 0.95) -> 1`
+  - `prim-swing`（减幅摇摆）：`10% -12deg -> 40% 3deg -> 60% -6deg -> 80% 1.5deg -> 0`
+  - `prim-bounce`（减幅弹跳）：`10% -6% -> 40% 6% -> 60% -3% -> 80% 3% -> 0`
+
+### 何时复用 / 何时禁用边界
+
+- **何时复用**：
+  - 点赞、收藏、关注成功、里程碑打卡等需要“瞬时正向情绪反馈”的单点图标，直接复用 **主体弹出 (`prim-popup-b`) + 描边脉冲 + 外/内层双曲线粒子弧线** 三段结构。
+  - 想在纯 CSS 下不用 JS 物理引擎就画出弧线运动轨迹时，复用“外层 `Y` 轴缓入 + 内层 `X/rotate` 强缓出”的双轴分离模式。
+- **何时禁用**：
+  - 严肃表单提交、删除确认、高频批量列表项（`prim-popup-b` 的 `1.6x` 过冲与 `1.1s` 延迟粒子会造成视觉噪音与误触错觉）。
+  - 需要频繁连续点击计数的按钮若不做防抖或独立粒子池，直接用 `offsetWidth` 强制重排会打断上一轮粒子浮升，此时应将粒子节点改为动态创建销毁。
+  - 严禁将 `#F5467D` / `#FE587A` 粉色扩散到非情绪主图标以外的普通控件。

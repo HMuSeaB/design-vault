@@ -103,3 +103,37 @@ Anyone building CSS animation by hand: copy the layout, not the tool. Layer tree
 ## Learned
 
 这套教了我什么：同一段动画同时是代码、图层树、检查器和时间轴，点任意一层，四处都对上。
+
+## Motion Anatomy & Engineering Recipe
+
+以下参数均直接提取自 [yu1dot-ultra-css-animation.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-ultra-css-animation.html) 实测源码。
+
+### 实测动作拆解表
+
+| 图层 / 轨道 | 驱动机制 | 核心原语 / 关键帧（绑定 `6.27s` 主时钟） | 关键帧百分比 & 对应原片 Clip | 曲线 | 支点 & 联动机制 |
+|---|---|---|---|---|---|
+| 片头标题卡 `.ul-title` | CSS `@keyframes` | `ul-title`：`visibility: visible → hidden`（零淡入硬切） | `0%–21.8%` 显示（`1370ms`），`21.9%` 硬切至编辑器 | `linear infinite` | 全屏遮罩；点击标题卡或舞台触发 `restart()` |
+| 兔子主体 `.ul-group` | CSS `@keyframes` | `ul-group`：`translateY(100px → 40px → 47px → 0px)`（单次上冲 `7px` 回落再登顶） | `0–25%` 潜伏、`29.8%` `40px`、`33–44.2%` `47px`、`48.5%` 归 `0`；对应 `popup` (`0.5s +0.2s`)、`popup2` (`0.3s +1.4s`) | `ease-in-out infinite` | SVG 组坐标系；入场两段式上升 |
+| 左右兔耳 `.ul-ear-l` / `.ul-ear-r` | CSS `@keyframes` | `ul-ear-l/r`：先 `scaleY(0 → 0.25 → 1)` 萌出，尾部两次对称摆动 `rotate(0° → ±20° → 0° → ±20° → 0°)` | 萌出 `44.2%–48.5%`；摆耳 `87.2%–100%`；对应 `mimi1/2` (`0.4s +0.6s ×2` & `0.44s +4.1s ×2`) | `ease-in-out infinite` | `transform-box: fill-box; transform-origin: 50% 100%`（耳根支点） |
+| 兔眼 `.ul-eyes` | CSS `@keyframes` | `ul-eyes`：`scale(0.5 → 1)` 后左移 `translateX(-7px)` | 显形 `46.9%–48.5%`；左移 `53.7%–60.1%`；对应 `moveEye` (`0.4s +2s`) | `ease-in-out infinite` | `transform-box: fill-box; transform-origin: center` |
+| 兔子微压 `.ul-bunny` | CSS `@keyframes` | `ul-squash`：极克制 `~1%` 微搏（`scale(1.013, 1.013)` + 三次 `scale(1.01, 0.99)`） | `48.5%` 预备；`60.9% / 67.3% / 73.7%` 三次微压；对应 `standby` (`0.55s +1.4s`) & `down` (`0.3s`, `+2.3/2.7/3.1s`) | `ease-in-out infinite` | 兔子 SVG 中心；绝不放大成夸张挤压 |
+| 字标容器 `.ul-typo` | CSS `@keyframes` | `ul-typo`：三段跳步入场 `translateX(120% → 80% → 40% → 0%)`，每段中点上跳 `translateY(-15px / -12px / -10px)` | `55.3%–72.9%`；对应 `move1/2/3`（各 `0.3s`，延迟 `2.1s / 2.5s / 2.9s`） | `ease-in-out infinite` | 容器基准；水平步进与递减抛物跳结合 |
+| 单字翻滚 `.ul-ch-a/b/c` | CSS `@keyframes` | `ul-tilt-a` (`-12°→+8°→-4°→0°`)、`b` (`+12°→-8°→+4°→0°`)、`c` (`-8°→+6°→-3°→0°`) | `55.3%–78.1%`（与容器三段跳同步） | `ease-in-out infinite` | `inline-block` 字符中心；视觉近似补充 |
+| `i` 点变心 `.ul-idot` / `.ul-iheart` | CSS `@keyframes` | `opacity` 互换（圆点淡出、手绘 SVG 爱心淡入） | `84.1%–87.7%`（约 4.9s 循环中的 `3.90s–4.13s`） | `linear infinite` | 绝对定位于无点 `ı` 顶部 |
+| 播放头 & 四视图同步 | `rAF` + Web Animations API | `tick()` 计算主时钟 `a = (m - 1370) % 4900` 更新时间码与播放头 `left%`；点选图层同步高亮树、舞台选框、检查器、关键帧轨 | 主循环 `T = 6270ms`（`TITLE = 1370ms` + `LOOP = 4900ms`）；9 个快进锚点 `STOPS` | 线性时间映射；暂停走 `.ul-paused * { animation-play-state: paused !important; }` | `editor.getAnimations({ subtree: true })` 逐一写入 `anim.currentTime = ms` 实现精准步进 |
+
+### 核心物理 / 曲线公式
+
+- **主时钟归一化与 Web Animations 精准步进**：
+  - 将“片头 `1.37s` + 动画本体 `4.90s`”合并为单条 `6.27s` CSS 周期，所有子动画共享同一绝对百分比坐标，避免多组 `animation-delay` 长时间循环后漂移。
+  - 传输条上一帧/下一帧跳转直接遍历 `STOPS = [0, 1370, 1570, 2770, 3470, 3870, 4270, 4900, 5270]`（ms），通过 Web Animations API `anim.currentTime = ms` 同步校准所有子树 CSS 动画与播放头位置。
+- **阶梯式减速跳步**：`ul-typo` 每段水平推进恒为 `40%`（`120% → 80% → 40% → 0%`），纵向峰值按 `-15px → -12px → -10px` 线性衰减，配合 `ease-in-out` 模拟三跳落定。
+- **四视图单源状态机**：`LAYERS` 字典统一维护 `path / cls / fill / live / size / clips / box`，`selectLayer(key)` 一次切换图层树选中态、舞台虚线选框、右侧检查器与底部关键帧视图；未选中时 `mouseover` 仅渲染实线轻量预览框 `.ul-sel.hover`。
+
+### 何时复用 / 何时禁用边界
+
+- **推荐复用**：动画调试器、动效规范文档的交互式预览器、设计工具原型、Logo 分段入场编排教学；尤其适合复用“单主时钟 + Web Animations `currentTime` 步进 + 四视图同步”的工程架构。
+- **严禁使用**：
+  - **作为普通业务网站的页面布局框架**（这是工具 chrome，不是内容站点样式）。
+  - **把编辑器伪装成可实时双向编译的真 IDE**：演示中代码面板为只读文本、导出按钮为静态装饰，复用时须明确标注边界。
+  - **用 `setInterval` 轮询同步播放头与 CSS 动画**，或随意把 `1%` 的 `ul-squash` 夸张改成大幅果冻弹跳。
