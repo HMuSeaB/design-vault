@@ -64,37 +64,40 @@
     "blink": { "enabled": false }
   },
   "whale": {
-    "desc": "晴空鲸梦午后电车（绕开女孩头部的晴空双窗 + 无缝慢云 + 午后斜阳呼吸）",
+    "desc": "晴空鲸梦午后电车（忠实对标 Opus 5.6 原片 4 层窗内架构：前景 100% 锁死零抖动 + 民居带 R→L 无缝滚动 + 蓝鲸 L→R 反向拱形巡游与留白 + 悬链电线 + 高速模糊支柱掠过）",
     "image": "window/assets/whale.webp",
     "seed": 202603,
     "glass_polygons": [
       [[0.080, 0.172], [0.496, 0.172], [0.496, 0.625], [0.356, 0.625], [0.342, 0.505], [0.290, 0.452], [0.236, 0.495], [0.214, 0.625], [0.080, 0.625]],
       [[0.506, 0.172], [0.920, 0.172], [0.920, 0.625], [0.506, 0.625]]
     ],
-    "luma_min": 85,
-    "mask_feather": 1.6,
-    "window_bloom": { "strength": 0.26, "sigma": 2.0 },
+    "luma_min": 55,
+    "mask_feather": 1.3,
+    "window_bloom": { "strength": 0.0, "sigma": 1.0 },
+    "train_window_cinema": {
+      "enabled": true,
+      "clean_sky_image": "window/assets/whale_sky_clean.webp",
+      "whale_sprite_image": "window/assets/whale_sprite.png",
+      "town_v0": 0.445,
+      "town_v1": 0.628,
+      "town_slices_u": [[0.515, 0.908], [0.356, 0.490], [0.088, 0.212]],
+      "town_cycles": 5,
+      "whale_width_frac": 0.48,
+      "whale_opacity": 0.92,
+      "whale_t0": 0.16,
+      "whale_t1": 0.80,
+      "wire_cycles": 5,
+      "pole_count": 6,
+      "pole_speed": 0.028,
+      "pole_alpha": 0.24
+    },
     "rain": { "enabled": false },
     "droplets": { "enabled": false },
-    "clouds": { "enabled": true, "count": 9 },
-    "sunbeams": { "enabled": true, "strength": 1.15, "motes_count": 48 },
-    "warm_lights": [
-      { "u": 0.34, "v": 0.56, "r": 0.38, "amp": 0.13, "cycles": 2, "color_bgr": [182, 230, 255] },
-      { "u": 0.72, "v": 0.66, "r": 0.34, "amp": 0.11, "cycles": 2, "phase": 1.6, "color_bgr": [174, 224, 255] }
-    ],
-    "sway_straps": [
-      { "pivot_u": 0.085, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.1, "cycles": 2, "phase": 0.0 },
-      { "pivot_u": 0.205, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.3, "cycles": 2, "phase": 0.6 },
-      { "pivot_u": 0.320, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.0, "cycles": 2, "phase": 1.2 },
-      { "pivot_u": 0.438, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.2, "cycles": 2, "phase": 1.8 },
-      { "pivot_u": 0.556, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 1.9, "cycles": 2, "phase": 2.4 },
-      { "pivot_u": 0.678, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.2, "cycles": 2, "phase": 3.0 },
-      { "pivot_u": 0.800, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.0, "cycles": 2, "phase": 3.6 },
-      { "pivot_u": 0.915, "pivot_v": 0.032, "w_u": 0.030, "h_v": 0.115, "deg": 2.1, "cycles": 2, "phase": 4.2 }
-    ],
-    "breeze_zones": [
-      { "u": 0.252, "v": 0.615, "ru": 0.054, "rv": 0.082, "amp_px": 1.8, "cycles": 1, "phase": 0.4 }
-    ],
+    "clouds": { "enabled": false },
+    "sunbeams": { "enabled": false },
+    "warm_lights": [],
+    "sway_straps": [],
+    "breeze_zones": [],
     "blink": { "enabled": false }
   },
   "author_room_blink": {

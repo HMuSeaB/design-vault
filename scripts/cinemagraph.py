@@ -313,6 +313,129 @@ def render_cinemagraph(
     gw = max(64, gx1 - gx0)
     gh = max(64, gy1 - gy0)
 
+    # 0. Prepare train_window_cinema (true Opus 5.6 4-layer window-only cinemagraph:
+    #    100% locked foreground + R->L town scroll + L->R reverse whale glide + catenary wires + blurred poles)
+    twc_cfg = cfg.get("train_window_cinema") or {}
+    twc_enabled = bool(twc_cfg.get("enabled", False))
+    twc_state = None
+    if twc_enabled:
+        # (a) Replace sky inside glass_mask with clean watercolor sky asset (or fallback to Telea inpaint)
+        clean_base = work_base.copy()
+        clean_sky_rel = twc_cfg.get("clean_sky_image")
+        repo_root = Path(__file__).resolve().parent.parent
+        clean_sky_path = (Path(clean_sky_rel) if Path(clean_sky_rel).is_absolute() else (repo_root / clean_sky_rel)) if clean_sky_rel else None
+        if clean_sky_path and clean_sky_path.exists():
+            sky_img = cv2.imread(str(clean_sky_path), cv2.IMREAD_COLOR)
+            if sky_img is not None:
+                sky_img = cv2.resize(sky_img, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
+                # Blend clean sky strictly inside glass_mask above the town horizon so carriage & girl stay 100% original pixels
+                sky_v1 = float(twc_cfg.get("town_v0", 0.445)) * h
+                sky_blend = np.clip((sky_v1 + h * 0.04 - np.arange(h, dtype=np.float32)[:, None]) / max(1.0, h * 0.08), 0.0, 1.0)
+                sky_blend = (sky_blend * glass_mask)[..., None]
+                clean_base = work_base * (1.0 - sky_blend) + sky_img * sky_blend
+        else:
+            erase_polys = twc_cfg.get("erase_whale_polygons") or []
+            if erase_polys:
+                er_mask = np.zeros((h, w), dtype=np.uint8)
+                for poly in erase_polys:
+                    pts = np.array([[int(round(p[0] * w)), int(round(p[1] * h))] for p in poly], dtype=np.int32)
+                    cv2.fillPoly(er_mask, [pts], 255)
+                er_mask = cv2.dilate(er_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+                inpainted = cv2.inpaint(np.clip(work_base, 0, 255).astype(np.uint8), er_mask, 16, cv2.INPAINT_TELEA).astype(np.float32)
+                er_soft = cv2.GaussianBlur((er_mask.astype(np.float32) / 255.0), (0, 0), max(5.0, w * 0.005)) * glass_mask
+                clean_base = work_base * (1.0 - er_soft[..., None]) + inpainted * er_soft[..., None]
+        work_base = clean_base
+
+        # (b) Build seamless horizontal town/rooftop scrolling strip from original image's own window town slices
+        town_y0 = int(round(float(twc_cfg.get("town_v0", 0.44)) * h))
+        town_y1 = int(round(float(twc_cfg.get("town_v1", 0.635)) * h))
+        town_h = max(16, town_y1 - town_y0)
+        slices_u = twc_cfg.get("town_slices_u") or [[0.515, 0.905], [0.355, 0.488], [0.090, 0.215]]
+        parts = []
+        for u0, u1 in slices_u:
+            px0 = max(0, int(round(u0 * w)))
+            px1 = min(w, int(round(u1 * w)))
+            if px1 - px0 > 24:
+                parts.append(base_f[town_y0:town_y1, px0:px1].copy())
+        # Cross-fade stitch parts into a seamless cyclic strip
+        blend_w = max(18, int(round(w * 0.025)))
+        if len(parts) >= 2:
+            strip = parts[0]
+            for nxt in parts[1:]:
+                bw = min(blend_w, strip.shape[1] // 3, nxt.shape[1] // 3)
+                alpha_r = np.linspace(0.0, 1.0, bw, dtype=np.float32)[None, :, None]
+                seam = strip[:, -bw:] * (1.0 - alpha_r) + nxt[:, :bw] * alpha_r
+                strip = np.concatenate([strip[:, :-bw], seam, nxt[:, bw:]], axis=1)
+        else:
+            strip = parts[0] if parts else base_f[town_y0:town_y1, gx0:gx1].copy()
+        # Ensure cyclic wrap seam between right end and left start is also seamless
+        bw = min(blend_w, strip.shape[1] // 4)
+        alpha_r = np.linspace(0.0, 1.0, bw, dtype=np.float32)[None, :, None]
+        loop_seam = strip[:, -bw:] * (1.0 - alpha_r) + strip[:, :bw] * alpha_r
+        town_strip = np.concatenate([loop_seam, strip[:, bw:-bw]], axis=1)
+        # Repeat horizontally enough to cover full frame width cleanly
+        while town_strip.shape[1] < w + 64:
+            town_strip = np.concatenate([town_strip, town_strip], axis=1)
+        # Vertical fade mask for town strip (soft blend at top sky horizon, full opaque down to window sill)
+        town_v_mask = np.zeros((h, w), dtype=np.float32)
+        fade_h = max(10, int(round(town_h * 0.22)))
+        vy = np.ones((town_h, 1), dtype=np.float32)
+        vy[:fade_h, 0] = np.linspace(0.0, 1.0, fade_h, dtype=np.float32) ** 1.3
+        town_v_mask[town_y0:town_y1, :] = vy
+        town_alpha_mask = (town_v_mask * glass_mask)[..., None]
+
+        # (c) Load real hand-painted watercolor whale sprite (or fallback procedural)
+        sp_w = int(round(w * float(twc_cfg.get("whale_width_frac", 0.46))))
+        sp_h = int(round(sp_w * 0.34))
+        sprite_rel = twc_cfg.get("whale_sprite_image")
+        sprite_path = (Path(sprite_rel) if Path(sprite_rel).is_absolute() else (repo_root / sprite_rel)) if sprite_rel else None
+        whale_bgr = None
+        whale_a = None
+        if sprite_path and sprite_path.exists():
+            sp_raw = cv2.imread(str(sprite_path), cv2.IMREAD_UNCHANGED)
+            if sp_raw is not None and sp_raw.ndim == 3 and sp_raw.shape[2] == 4:
+                sp_h = max(32, int(round(sp_w * (sp_raw.shape[0] / float(sp_raw.shape[1])))))
+                sp_rs = cv2.resize(sp_raw, (sp_w, sp_h), interpolation=cv2.INTER_AREA)
+                whale_bgr = sp_rs[:, :, :3].astype(np.float32)
+                whale_a = (sp_rs[:, :, 3].astype(np.float32) / 255.0) * float(twc_cfg.get("whale_opacity", 0.92))
+        if whale_bgr is None or whale_a is None:
+            whale_bgr = np.zeros((sp_h, sp_w, 3), dtype=np.float32)
+            whale_a = np.zeros((sp_h, sp_w), dtype=np.float32)
+            body_pts = np.array([
+                [0.95, 0.52], [0.91, 0.42], [0.81, 0.31], [0.66, 0.23],
+                [0.50, 0.22], [0.36, 0.26], [0.33, 0.21], [0.31, 0.27],
+                [0.21, 0.36], [0.11, 0.45],
+                [0.03, 0.28], [0.01, 0.34], [0.07, 0.49],
+                [0.01, 0.64], [0.05, 0.69], [0.13, 0.54],
+                [0.24, 0.55], [0.38, 0.59], [0.54, 0.63],
+                [0.57, 0.78], [0.63, 0.77], [0.66, 0.63],
+                [0.78, 0.62], [0.89, 0.58],
+            ], dtype=np.float32)
+            body_px = np.stack([body_pts[:, 0] * sp_w, body_pts[:, 1] * sp_h], axis=1).astype(np.int32)
+            cv2.fillPoly(whale_a, [body_px], 1.0)
+            whale_a = cv2.GaussianBlur(whale_a, (0, 0), max(1.8, sp_w * 0.004)) * float(twc_cfg.get("whale_opacity", 0.75))
+            whale_bgr[:] = np.array([196.0, 148.0, 96.0], dtype=np.float32)
+
+        # Sky-only mask for whale (whale stays ABOVE/BEHIND the scrolling rooftops, clipped by window & girl!)
+        sky_only_mask = np.clip(glass_mask * (1.0 - town_v_mask * 0.92), 0.0, 1.0)
+
+        twc_state = {
+            "town_strip": town_strip,
+            "town_y0": town_y0,
+            "town_y1": town_y1,
+            "town_alpha_mask": town_alpha_mask,
+            "town_cycles": int(twc_cfg.get("town_cycles", 5)),
+            "whale_bgr": whale_bgr,
+            "whale_a": whale_a,
+            "sky_only_mask": sky_only_mask,
+            "whale_t0": float(twc_cfg.get("whale_t0", 0.20)),
+            "whale_t1": float(twc_cfg.get("whale_t1", 0.72)),
+            "pole_count": int(twc_cfg.get("pole_count", 6)),
+            "pole_speed": float(twc_cfg.get("pole_speed", 0.028)),  # fraction of total loop to cross window
+            "pole_alpha": float(twc_cfg.get("pole_alpha", 0.34)),
+            "wire_cycles": int(twc_cfg.get("wire_cycles", 5)),
+        }
+
     # 1. Prepare 3-layer seamless integer-period rain
     rain_cfg = cfg.get("rain") or {}
     rain_enabled = bool(rain_cfg.get("enabled", False))
@@ -565,6 +688,91 @@ def render_cinemagraph(
         for i in range(total_frames):
             t_norm = i / float(total_frames)  # [0, 1) exact seamless phase
             frame = work_base.copy()
+
+            # A00. True Opus 5.6 4-layer window-only cinema (100% locked foreground, zero cabin shake!)
+            if twc_state is not None:
+                # Layer 1 (Far): Reverse L->R blue whale gliding along an arched curve behind rooftops & mullions
+                wt0, wt1 = twc_state["whale_t0"], twc_state["whale_t1"]
+                if wt0 <= t_norm <= wt1:
+                    u_w = (t_norm - wt0) / max(1e-4, (wt1 - wt0))  # 0 -> 1 across active window
+                    # Smooth cloud entry / dive exit opacity envelope (rich mid-glide visibility)
+                    env_a = math.sin(math.pi * u_w) ** 0.35
+                    # Arch trajectory: L->R across [gx0 - 0.20*gw .. gx1 + 0.18*gw], arching up in middle
+                    wx_c = (gx0 - 0.14 * gw) + u_w * (gw * 1.28)
+                    wy_c = (gy0 + 0.54 * gh) - math.sin(math.pi * u_w) * (0.28 * gh)
+                    # Tangent pitch angle: climbs +22 deg on left, levels at apex, dives -22 deg on right
+                    pitch_deg = -22.0 * math.cos(math.pi * u_w)
+
+                    wbgr = twc_state["whale_bgr"]
+                    wa = twc_state["whale_a"]
+                    sh_s, sw_s = wa.shape
+                    # Organic slow spine wave (0.32 Hz swimming flex, stronger toward tail on left)
+                    sy_g, sx_g = np.mgrid[0:sh_s, 0:sw_s].astype(np.float32)
+                    tail_flex = np.clip(1.0 - sx_g / max(1.0, float(sw_s)), 0.0, 1.0) ** 1.35
+                    wave_amp = (sp_h * 0.068) * tail_flex
+                    wave_phase = 2.0 * math.pi * (u_w * 2.4) - (sx_g / max(1.0, float(sw_s))) * 4.2
+                    wy_map = sy_g + (wave_amp * np.sin(wave_phase)).astype(np.float32)
+                    wbgr_w = cv2.remap(wbgr, sx_g, wy_map, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
+                    wa_w = cv2.remap(wa, sx_g, wy_map, interpolation=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+
+                    # Rotate & place onto full-frame canvas via single warpAffine
+                    M_rot = cv2.getRotationMatrix2D((sw_s * 0.5, sh_s * 0.5), -pitch_deg, 1.0)
+                    M_rot[0, 2] += wx_c - sw_s * 0.5
+                    M_rot[1, 2] += wy_c - sh_s * 0.5
+                    w_canvas = cv2.warpAffine(wbgr_w, M_rot, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
+                    a_canvas = cv2.warpAffine(wa_w, M_rot, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+                    a_eff = np.clip(a_canvas * env_a * twc_state["sky_only_mask"], 0.0, 0.85)[..., None]
+                    frame = frame * (1.0 - a_eff) + w_canvas * a_eff
+
+                # Layer 2 (Mid): R->L seamless scrolling Japanese town rooftops & utility poles
+                strip = twc_state["town_strip"]
+                sw_t = strip.shape[1]
+                # Scroll R->L by advancing source x offset forward
+                shift_x = int(round((t_norm * twc_state["town_cycles"] * sw_t) % sw_t))
+                rolled = np.roll(strip, -shift_x, axis=1)[:, :w]
+                ty0, ty1 = twc_state["town_y0"], twc_state["town_y1"]
+                t_mask = twc_state["town_alpha_mask"][ty0:ty1, :]
+                frame[ty0:ty1, :] = frame[ty0:ty1, :] * (1.0 - t_mask) + rolled * t_mask
+
+                # Layer 3 (Mid-Near): R->L scrolling catenary overhead wires with gentle sag
+                wire_buf = np.zeros((h, w), dtype=np.float32)
+                wire_span = max(120.0, gw * 0.52)
+                wire_shift = (t_norm * twc_state["wire_cycles"] * wire_span) % wire_span
+                for wy_base, sag, w_alpha in ((0.445, 0.022, 0.44), (0.478, 0.018, 0.38), (0.512, 0.014, 0.30)):
+                    pts_w = []
+                    for k_seg in range(0, 65):
+                        px = gx0 + (k_seg / 64.0) * gw
+                        local_u = ((px + wire_shift) % wire_span) / wire_span
+                        py = (wy_base + sag * 4.0 * local_u * (1.0 - local_u)) * h
+                        pts_w.append([int(round(px)), int(round(py))])
+                    cv2.polylines(wire_buf, [np.array(pts_w, dtype=np.int32)], False, w_alpha, 1, cv2.LINE_AA)
+                w_a = np.clip(wire_buf * glass_mask, 0.0, 0.65)[..., None]
+                frame = frame * (1.0 - w_a) + np.array([72.0, 66.0, 62.0], dtype=np.float32) * w_a
+
+                # Layer 4 (Near): Fast motion-blurred overhead line poles zipping R->L across window
+                p_cnt = twc_state["pole_count"]
+                p_dur = twc_state["pole_speed"]
+                pole_w = max(12, int(round(w * 0.024)))
+                pole_buf = np.zeros((h, w), dtype=np.float32)
+                has_pole = False
+                for pk in range(p_cnt):
+                    t_start = (pk + 0.15) / float(p_cnt)
+                    dt_p = (t_norm - t_start) % 1.0
+                    if dt_p < p_dur:
+                        u_p = dt_p / p_dur  # 0 (right edge) -> 1 (left edge)
+                        px_c = int(round((gx1 + pole_w * 2) - u_p * (gw + pole_w * 4)))
+                        cv2.rectangle(pole_buf, (px_c - pole_w // 2, gy0), (px_c + pole_w // 2, gy1), twc_state["pole_alpha"], -1)
+                        # Faint crossbar near top of pole
+                        cv2.rectangle(pole_buf, (px_c - pole_w * 2, gy0 + int(gh * 0.18)), (px_c + pole_w * 2, gy0 + int(gh * 0.21)), twc_state["pole_alpha"] * 0.75, -1)
+                        has_pole = True
+                if has_pole:
+                    # Horizontal motion blur kernel
+                    k_mb = max(15, int(round(w * 0.025))) | 1
+                    mb_kernel = np.zeros((1, k_mb), dtype=np.float32)
+                    mb_kernel[0, :] = 1.0 / k_mb
+                    pole_buf = cv2.filter2D(pole_buf, -1, mb_kernel)
+                    p_a = np.clip(pole_buf * glass_mask, 0.0, 0.60)[..., None]
+                    frame = frame * (1.0 - p_a) + np.array([54.0, 50.0, 48.0], dtype=np.float32) * p_a
 
             # A0. Organic micro-motion warp (swaying commuter straps + hair/vine breeze, 100% seamless)
             if has_micro_warp:
