@@ -291,6 +291,8 @@
     var vel = new Array(n).fill(0);
     var kScale = (mulOpts && mulOpts.kScale) || 1;
     var cScale = (mulOpts && mulOpts.cScale) || 1;
+    var kScales = (mulOpts && mulOpts.kScales) || null;
+    var cScales = (mulOpts && mulOpts.cScales) || null;
     var epsV = (mulOpts && mulOpts.epsV) || 0.003;
     var epsU = (mulOpts && mulOpts.epsU) || 0.018;
     var raf = 0;
@@ -309,12 +311,14 @@
 
       var dt = Math.min((now - last) / 1000 || 1 / 60, 1 / 30);
       last = now;
-      var k = state.k * kScale;
-      var c = state.c * cScale;
+      var baseK = state.k * kScale;
+      var baseC = state.c * cScale;
       var settled = true;
 
       for (var i = 0; i < n; i++) {
-        var acc = (target[i] - v[i]) * k - vel[i] * c;
+        var ki = kScales ? baseK * (kScales[i] || 1) : baseK;
+        var ci = cScales ? baseC * (cScales[i] || 1) : baseC;
+        var acc = (target[i] - v[i]) * ki - vel[i] * ci;
         vel[i] += acc * dt;
         v[i] += vel[i] * dt;
         if (Math.abs(target[i] - v[i]) > epsV || Math.abs(vel[i]) > epsU) {
@@ -352,10 +356,14 @@
 
     return {
       set: function (next) {
+        var needsWake = false;
         for (var i = 0; i < n; i++) {
           if (next[i] !== undefined) target[i] = next[i];
+          if (Math.abs(target[i] - v[i]) > epsV || Math.abs(vel[i]) > epsU) {
+            needsWake = true;
+          }
         }
-        wake();
+        if (needsWake || raf) wake();
       },
       snap: function (next) {
         if (raf) {
@@ -514,6 +522,13 @@
           scheduleTone(c, t0, 740, 245, 0.036, 0.16, "triangle");
         });
       },
+      cordPreClick: function () {
+        if (!state.soundOn) return;
+        withRunningCtx(function (c, t0) {
+          scheduleClickNoise(c, t0, 0.01, 3400, 3.2, 0.095);
+          scheduleTone(c, t0, 1460, 1080, 0.016, 0.055, "sine");
+        });
+      },
       toggleOn: function () {
         if (!state.soundOn) return;
         withRunningCtx(function (c, t0) {
@@ -599,31 +614,74 @@
   }, { capture: true });
 
   /* ------------------------------------------------------------------------
-     4. Dialkit Live Oscilloscope + Pluckable Test Puck + Sliders
+     4. Centralized Layout Metrics Cache + Dialkit Oscilloscope & Test Puck
      ------------------------------------------------------------------------ */
+  var layoutMetrics = {
+    innerWidth: window.innerWidth || 1280,
+    innerHeight: window.innerHeight || 800,
+    maxScroll: 1,
+    vernierTrackHeight: 0,
+    puckMaxTravel: 220,
+    sealMaxTravel: 240,
+    chapterTops: [0, 0, 0, 0],
+    scopeW: 0,
+    scopeH: 0
+  };
+
   var scopeCanvas = document.getElementById("pf-scope-canvas");
   var scopeRegime = document.getElementById("pf-scope-regime");
   var scopeSettle = document.getElementById("pf-scope-settle");
+  var lastScopeKey = "";
+  var lastScopeColorKey = "";
+  var cachedScopeColors = {
+    border: "#DAD4C3",
+    accent: "#24837B",
+    muted: "#6F6E69"
+  };
 
-  function drawStepResponse() {
-    if (!scopeCanvas) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var rect = scopeCanvas.getBoundingClientRect();
-    var w = Math.max(260, Math.floor(rect.width || 440));
-    var h = Math.max(76, Math.floor(rect.height || 96));
-    if (scopeCanvas.width !== w * dpr || scopeCanvas.height !== h * dpr) {
-      scopeCanvas.width = w * dpr;
-      scopeCanvas.height = h * dpr;
+  function getScopeColors() {
+    var colorKey = state.theme + "|" + state.skin + "|" + (state.p1Tinted ? state.p1Hex : "");
+    if (colorKey !== lastScopeColorKey) {
+      lastScopeColorKey = colorKey;
+      var cs = getComputedStyle(root);
+      cachedScopeColors.border = cs.getPropertyValue("--dv-border").trim() || "#DAD4C3";
+      cachedScopeColors.accent = cs.getPropertyValue("--dv-accent").trim() || "#24837B";
+      cachedScopeColors.muted = cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69";
     }
+    return cachedScopeColors;
+  }
+
+  function drawStepResponse(force) {
+    if (!scopeCanvas) return;
+    if (!layoutMetrics.scopeW || !layoutMetrics.scopeH) {
+      var rect = scopeCanvas.getBoundingClientRect();
+      layoutMetrics.scopeW = Math.max(260, Math.floor(rect.width || 440));
+      layoutMetrics.scopeH = Math.max(76, Math.floor(rect.height || 96));
+    }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = layoutMetrics.scopeW;
+    var h = layoutMetrics.scopeH;
+    var scopeKey = state.k + "|" + state.c + "|" + state.lang + "|" + state.theme + "|" + state.skin + "|" + (state.p1Tinted ? state.p1Hex : "") + "|" + w + "|" + h + "|" + dpr;
+    if (!force && scopeKey === lastScopeKey) return;
+    lastScopeKey = scopeKey;
+
+    var targetW = Math.round(w * dpr);
+    var targetH = Math.round(h * dpr);
+    if (scopeCanvas.width !== targetW || scopeCanvas.height !== targetH) {
+      scopeCanvas.width = targetW;
+      scopeCanvas.height = targetH;
+    }
+
     var ctx = scopeCanvas.getContext("2d");
+    if (!ctx) return;
     ctx.save();
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    var cs = getComputedStyle(root);
-    var borderCol = cs.getPropertyValue("--dv-border").trim() || "#DAD4C3";
-    var accentCol = cs.getPropertyValue("--dv-accent").trim() || "#24837B";
-    var mutedCol = cs.getPropertyValue("--dv-fg-muted").trim() || "#6F6E69";
+    var cols = getScopeColors();
+    var borderCol = cols.border;
+    var accentCol = cols.accent;
+    var mutedCol = cols.muted;
 
     /* Simulate 0 -> 1 step over 1.8s for accurate overdamped settle, plot 0..0.9s */
     var plotSec = 0.9;
@@ -668,43 +726,98 @@
     var padX = 10;
     var topY = 18;
     var botY = h - 12;
+    var plotW = w - padX * 2;
     var targetY = topY + (botY - topY) * 0.28;
+    var midY = (botY + targetY) * 0.5;
     var zeroY = botY;
 
-    /* Baseline & Target 1.0 dashed line */
+    /* Precision oscilloscope grid (0.15s vertical divisions + 0.0 / 0.5 / 1.0 horizontal refs) */
     ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1;
-    ctx.setLineDash([4, 4]);
+    ctx.globalAlpha = 0.42;
     ctx.beginPath();
-    ctx.moveTo(padX, targetY);
-    ctx.lineTo(w - padX, targetY);
+    for (var g = 1; g <= 5; g++) {
+      var gx = Math.round(padX + (g / 6) * plotW) + 0.5;
+      ctx.moveTo(gx, topY - 4);
+      ctx.lineTo(gx, botY);
+    }
+    var midLineY = Math.round(midY) + 0.5;
+    ctx.moveTo(padX, midLineY);
+    ctx.lineTo(w - padX, midLineY);
+    var baseLineY = Math.round(zeroY) + 0.5;
+    ctx.moveTo(padX, baseLineY);
+    ctx.lineTo(w - padX, baseLineY);
+    ctx.stroke();
+
+    /* Target 1.0 dashed line */
+    ctx.globalAlpha = 0.85;
+    ctx.setLineDash([4, 4]);
+    var targetLineY = Math.round(targetY) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(padX, targetLineY);
+    ctx.lineTo(w - padX, targetLineY);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.globalAlpha = 1;
 
-    /* Response curve over 0..0.9s */
+    /* Area fill under response curve */
+    ctx.beginPath();
+    for (var f = 0; f < plotSteps; f++) {
+      var fx = padX + (f / (plotSteps - 1)) * plotW;
+      var fy = zeroY - samples[f] * (zeroY - targetY);
+      if (f === 0) ctx.moveTo(fx, fy);
+      else ctx.lineTo(fx, fy);
+    }
+    ctx.lineTo(w - padX, zeroY);
+    ctx.lineTo(padX, zeroY);
+    ctx.closePath();
+    ctx.fillStyle = accentCol;
+    ctx.globalAlpha = state.theme === "dark" ? 0.11 : 0.08;
+    ctx.fill();
+
+    /* Build waveform path once for glow + crisp stroke */
     ctx.beginPath();
     for (var j = 0; j < plotSteps; j++) {
-      var x = padX + (j / (plotSteps - 1)) * (w - padX * 2);
+      var x = padX + (j / (plotSteps - 1)) * plotW;
       var y = zeroY - samples[j] * (zeroY - targetY);
       if (j === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    /* Soft phosphor glow pass */
     ctx.strokeStyle = accentCol;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 5;
+    ctx.globalAlpha = state.theme === "dark" ? 0.22 : 0.14;
     ctx.stroke();
 
-    /* Settling marker dot (clamped within plot window) */
+    /* Primary razor-sharp waveform stroke */
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 1;
+    ctx.stroke();
+
+    /* Settling marker dot with subtle halo */
     var dotIdx = Math.min(plotSteps - 1, settleIdx);
-    var sx = padX + (dotIdx / (plotSteps - 1)) * (w - padX * 2);
+    var sx = padX + (dotIdx / (plotSteps - 1)) * plotW;
     var sy = zeroY - samples[dotIdx] * (zeroY - targetY);
     ctx.fillStyle = accentCol;
+    ctx.globalAlpha = state.theme === "dark" ? 0.28 : 0.2;
     ctx.beginPath();
-    ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+    ctx.arc(sx, sy, 6.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3.1, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = mutedCol;
     ctx.font = "10px Consolas, monospace";
     ctx.fillText("1.0", padX, targetY - 5);
+    ctx.textAlign = "right";
+    ctx.fillText("0.9s", w - padX, botY - 3);
+    ctx.textAlign = "left";
 
     ctx.restore();
   }
@@ -723,9 +836,14 @@
     pluckPuck.style.transform = "translate3d(" + val[0].toFixed(2) + "px, 0, 0) scale(" + val[1].toFixed(3) + ")";
   });
 
-  function maxPuckTravel() {
+  function refreshPuckTravel() {
     if (!pluckRail || !pluckPuck) return 220;
-    return Math.max(40, pluckRail.clientWidth - pluckPuck.offsetWidth - 8);
+    layoutMetrics.puckMaxTravel = Math.max(40, pluckRail.clientWidth - pluckPuck.offsetWidth - 8);
+    return layoutMetrics.puckMaxTravel;
+  }
+
+  function maxPuckTravel() {
+    return layoutMetrics.puckMaxTravel;
   }
 
   function pluckTestPuck() {
@@ -738,6 +856,7 @@
   if (pluckPuck && pluckRail) {
     pluckPuck.addEventListener("pointerdown", function (e) {
       e.stopPropagation();
+      refreshPuckTravel();
       puckDragging = true;
       puckDragMoved = false;
       puckStartX = e.clientX;
@@ -900,7 +1019,7 @@
 
   var vernierSpring = createLiveSpring([0], function (val) {
     if (!vernierCursor || !vernierTrack) return;
-    var h = vernierTrack.clientHeight;
+    var h = layoutMetrics.vernierTrackHeight;
     var y = Math.max(0, Math.min(1, val[0])) * h;
     vernierCursor.style.transform = "translate3d(0, " + y.toFixed(2) + "px, 0)";
     if (vernierReadout) {
@@ -912,9 +1031,9 @@
   var lastScrollTs = performance.now();
   var lastTickStep = Math.floor((window.scrollY || 0) / 28);
 
-  function getScrollRatio() {
-    var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    return Math.max(0, Math.min(1, (window.scrollY || 0) / maxScroll));
+  function getScrollRatio(scrollY) {
+    var y = scrollY !== undefined ? scrollY : (window.scrollY || 0);
+    return Math.max(0, Math.min(1, y / Math.max(1, layoutMetrics.maxScroll)));
   }
 
   function onWindowScroll() {
@@ -925,7 +1044,7 @@
     lastScrollY = y;
     lastScrollTs = now;
 
-    var ratio = getScrollRatio();
+    var ratio = getScrollRatio(y);
     vernierSpring.set([ratio]);
 
     /* Trigger crisp ratchet click every 28px of travel (major accent every 5th notch) */
@@ -936,7 +1055,7 @@
       audio.scrollTick(speed, isMajor);
     }
 
-    syncActiveChapter();
+    syncActiveChapter(y, ratio);
   }
 
   window.addEventListener("scroll", onWindowScroll, { passive: true });
@@ -944,15 +1063,19 @@
   /* Drag-to-scrub along Vernier Track */
   if (vernierTrack) {
     var scrubbing = false;
+    var scrubTop = 0;
+    var scrubHeight = 1;
     var scrubToEvent = function (clientY) {
-      var rect = vernierTrack.getBoundingClientRect();
-      var ratio = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
-      var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo(0, ratio * maxScroll);
+      var ratio = Math.max(0, Math.min(1, (clientY - scrubTop) / scrubHeight));
+      window.scrollTo(0, ratio * layoutMetrics.maxScroll);
     };
 
     vernierTrack.addEventListener("pointerdown", function (e) {
       if (e.target.closest(".pf-vernier-chapter")) return;
+      var rect = vernierTrack.getBoundingClientRect();
+      scrubTop = rect.top;
+      scrubHeight = Math.max(1, rect.height);
+      layoutMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       scrubbing = true;
       vernierTrack.setPointerCapture(e.pointerId);
       scrubToEvent(e.clientY);
@@ -1039,33 +1162,38 @@
   });
 
   var chapters = ["hero", "work", "craft", "colophon"];
+  var chapterEls = chapters.map(function (id) { return document.getElementById(id); });
   var chapterBtns = Array.prototype.slice.call(document.querySelectorAll(".pf-vernier-chapter"));
+  var lastChapterIdx = -1;
 
   function layoutVernierChapters() {
     var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    layoutMetrics.maxScroll = maxScroll;
     var prevPct = -10;
-    chapters.forEach(function (id, idx) {
-      var sec = document.getElementById(id);
+    for (var idx = 0; idx < chapters.length; idx++) {
+      var sec = chapterEls[idx];
       var btn = chapterBtns[idx];
-      if (!sec || !btn) return;
-      var pct = idx === 0 ? 0 : Math.min(96, Math.max(0, (sec.offsetTop / maxScroll) * 100));
+      var top = sec ? sec.offsetTop : 0;
+      layoutMetrics.chapterTops[idx] = top;
+      if (!sec || !btn) continue;
+      var pct = idx === 0 ? 0 : Math.min(96, Math.max(0, (top / maxScroll) * 100));
       if (idx === chapters.length - 1) pct = Math.max(pct, 93);
       if (pct < prevPct + 7) pct = Math.min(97, prevPct + 7);
       prevPct = pct;
       btn.style.top = pct.toFixed(1) + "%";
-    });
+    }
   }
 
-  function syncActiveChapter() {
-    var ratio = getScrollRatio();
+  function syncActiveChapter(scrollY, scrollRatio) {
+    var y = scrollY !== undefined ? scrollY : (window.scrollY || 0);
+    var ratio = scrollRatio !== undefined ? scrollRatio : getScrollRatio(y);
     var found = 0;
     if (ratio >= 0.96) {
       found = chapters.length - 1;
     } else {
-      var mid = window.innerHeight * 0.38;
+      var probeY = y + layoutMetrics.innerHeight * 0.38;
       for (var i = 0; i < chapters.length; i++) {
-        var sec = document.getElementById(chapters[i]);
-        if (sec && sec.getBoundingClientRect().top <= mid) {
+        if (chapterEls[i] && layoutMetrics.chapterTops[i] <= probeY) {
           found = i;
         }
       }
@@ -1073,9 +1201,12 @@
     if (found !== activeNavIdx) {
       moveNavPill(found, false);
     }
-    chapterBtns.forEach(function (b, idx) {
-      b.classList.toggle("is-active", idx === found);
-    });
+    if (found !== lastChapterIdx) {
+      lastChapterIdx = found;
+      chapterBtns.forEach(function (b, idx) {
+        b.classList.toggle("is-active", idx === found);
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1291,9 +1422,14 @@
     specimenCard.style.transform = Math.abs(1 - v[0]) < 0.002 ? "" : "scale(" + v[0].toFixed(3) + ")";
   });
 
-  function sealMaxX() {
+  function refreshSealTravel() {
     if (!sealTrack || !sealThumb) return 240;
-    return Math.max(40, sealTrack.clientWidth - sealThumb.offsetWidth - 6);
+    layoutMetrics.sealMaxTravel = Math.max(40, sealTrack.clientWidth - sealThumb.offsetWidth - 6);
+    return layoutMetrics.sealMaxTravel;
+  }
+
+  function sealMaxX() {
+    return layoutMetrics.sealMaxTravel;
   }
 
   var sealSpring = createLiveSpring([0], function (v) {
@@ -1350,6 +1486,7 @@
     sealThumb.addEventListener("pointerdown", function (e) {
       if (state.p1Sealed) return;
       e.stopPropagation();
+      refreshSealTravel();
       draggingSeal = true;
       sealStartX = e.clientX;
       sealOriginX = sealSpring.values()[0];
@@ -1673,6 +1810,7 @@
     updateDiskSummary();
     applyJevFilter(false);
     requestAnimationFrame(function () {
+      refreshLayoutMetrics();
       moveNavPill(activeNavIdx, true);
       setWorkFilter(activeFilterIdx, true);
     });
@@ -1688,16 +1826,27 @@
     });
   }
 
-  /* Pull-Cord Day/Night Theme Switch (semi-implicit Euler spring + rubber-band drag) */
+  /* Pull-Cord Day/Night Theme Switch (3-DOF flexible Bezier cord spring + velocity inheritance) */
   (function initThemePullCord() {
     var cordWrap = document.getElementById("pf-cord-switch");
     var themeBtn = document.getElementById("pf-theme-toggle");
+    var pathShadow = document.getElementById("pf-cord-path-shadow");
+    var pathMain = document.getElementById("pf-cord-path");
+    var pathWeave = document.getElementById("pf-cord-path-weave");
     if (!cordWrap || !themeBtn) return;
 
-    var BASE_WIRE = 38;
+    var BASE_LEN = 44;
+    var PRE_CLICK_Y = 11.5;
     var TRIGGER_Y = 18;
-    var MAX_PULL = 42;
+    var MAX_PULL = 46;
     var dragState = null;
+    var tapTimer = 0;
+    var lastPathD = "";
+    var swaySign = 1;
+
+    function clamp(val, lo, hi) {
+      return val < lo ? lo : (val > hi ? hi : val);
+    }
 
     function syncAria() {
       themeBtn.setAttribute("aria-checked", state.theme === "dark" ? "true" : "false");
@@ -1715,34 +1864,85 @@
       }
     }
 
-    var cordSpring = createLiveSpring([0, 0], function (v) {
-      var pull = Math.max(-6, v[0]);
-      var sway = Math.max(-22, Math.min(22, v[1]));
+    function renderCord(v) {
+      var pull = clamp(v[0], -8, MAX_PULL + 14);
+      var tipX = clamp(v[1], -18, 18);
+      var bendX = clamp(v[2], -16, 16);
+      var len = Math.max(26, BASE_LEN + pull);
+      var ctrlX = 24 + bendX;
+      var ctrlY = len * 0.52;
+      var endX = 24 + tipX;
+
+      var d = "M24 0 Q" + ctrlX.toFixed(2) + " " + ctrlY.toFixed(2) + " " + endX.toFixed(2) + " " + len.toFixed(2);
+      if (d !== lastPathD) {
+        lastPathD = d;
+        if (pathShadow) pathShadow.setAttribute("d", d);
+        if (pathMain) pathMain.setAttribute("d", d);
+        if (pathWeave) pathWeave.setAttribute("d", d);
+      }
+
+      var swayDeg = clamp(-Math.atan2(tipX, len) * (180 / Math.PI) * 1.15, -24, 24);
+      var tension = clamp(pull / TRIGGER_Y, 0, 1);
       cordWrap.style.setProperty("--cord-pull", pull.toFixed(2) + "px");
-      cordWrap.style.setProperty("--cord-scale", ((BASE_WIRE + pull) / BASE_WIRE).toFixed(4));
-      cordWrap.style.setProperty("--cord-sway", sway.toFixed(2) + "deg");
-    }, { kMul: 0.92, cMul: 0.72 });
+      cordWrap.style.setProperty("--cord-tip-x", tipX.toFixed(2) + "px");
+      cordWrap.style.setProperty("--cord-sway", swayDeg.toFixed(2) + "deg");
+      cordWrap.style.setProperty("--cord-tension", tension.toFixed(3));
+      cordWrap.style.setProperty("--cord-scale", (len / BASE_LEN).toFixed(4));
+    }
+
+    var cordSpring = createLiveSpring([0, 0, 0], renderCord, {
+      kScales: [1.05, 0.62, 0.52],
+      cScales: [0.76, 0.48, 0.42],
+      epsV: 0.015,
+      epsU: 0.08
+    });
 
     function rubberBand(d) {
-      if (d <= 0) return d * 0.2;
+      if (d <= 0) return d * 0.18;
       if (d <= MAX_PULL) return d;
-      return MAX_PULL + (d - MAX_PULL) * 0.25;
+      return MAX_PULL + (d - MAX_PULL) * 0.24;
+    }
+
+    function triggerPullSequence() {
+      clearTimeout(tapTimer);
+      toggleThemeWithClick();
+      if (prefersReducedMotion()) {
+        cordSpring.snap([0, 0, 0]);
+        return;
+      }
+      swaySign = -swaySign;
+      var dir = swaySign;
+      cordWrap.classList.add("is-triggered");
+      cordSpring.set([21, dir * 3.4, dir * 2.0]);
+      cordSpring.impulse([210, dir * 36, dir * 22]);
+      tapTimer = setTimeout(function () {
+        cordWrap.classList.remove("is-triggered");
+        cordSpring.set([0, 0, 0]);
+        cordSpring.impulse([-125, -dir * 68, -dir * 46]);
+      }, 92);
     }
 
     themeBtn.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       e.preventDefault();
+      clearTimeout(tapTimer);
       try { themeBtn.setPointerCapture(e.pointerId); } catch (_) {}
       cordWrap.classList.add("is-pulling");
+      cordWrap.classList.remove("is-triggered");
+      var now = performance.now();
       dragState = {
         id: e.pointerId,
         startX: e.clientX,
         startY: e.clientY,
+        lastX: e.clientX,
         lastY: e.clientY,
-        lastT: performance.now(),
+        lastT: now,
+        vx: 0,
         vy: 0,
         moved: 0,
-        triggered: false
+        preClicked: false,
+        triggered: false,
+        detentUntil: 0
       };
     });
 
@@ -1752,19 +1952,34 @@
       var dx = e.clientX - dragState.startX;
       var now = performance.now();
       var dt = Math.max(8, now - dragState.lastT);
-      dragState.vy = ((e.clientY - dragState.lastY) / dt) * 1000;
+      var instVx = ((e.clientX - dragState.lastX) / dt) * 1000;
+      var instVy = ((e.clientY - dragState.lastY) / dt) * 1000;
+      dragState.vx = dragState.vx * 0.45 + instVx * 0.55;
+      dragState.vy = dragState.vy * 0.45 + instVy * 0.55;
+      dragState.lastX = e.clientX;
       dragState.lastY = e.clientY;
       dragState.lastT = now;
       dragState.moved = Math.max(dragState.moved, Math.hypot(dx, dy));
 
       var pull = rubberBand(dy);
-      var sway = Math.max(-18, Math.min(18, -dx * 0.32));
-      cordSpring.snap([pull, sway]);
+      var tipX = clamp(dx * 0.42, -16, 16);
+      var bendX = clamp(tipX * 0.54 - dragState.vx * 0.0025, -14, 14);
+
+      if (!dragState.preClicked && pull >= PRE_CLICK_Y && pull < TRIGGER_Y) {
+        dragState.preClicked = true;
+        audio.cordPreClick();
+      }
 
       if (!dragState.triggered && pull >= TRIGGER_Y) {
         dragState.triggered = true;
+        dragState.detentUntil = now + 75;
+        cordWrap.classList.add("is-triggered");
         toggleThemeWithClick();
       }
+
+      /* Subtle mechanical detent kickback right as the switch clicks over */
+      var detentOffset = (dragState.detentUntil > now) ? -2.4 : 0;
+      cordSpring.snap([pull + detentOffset, tipX, bendX]);
     });
 
     function finishPull(e) {
@@ -1772,17 +1987,31 @@
       var info = dragState;
       dragState = null;
       cordWrap.classList.remove("is-pulling");
+      cordWrap.classList.remove("is-triggered");
       try { if (e) themeBtn.releasePointerCapture(e.pointerId); } catch (_) {}
 
       if (!info.triggered && info.moved < 5) {
-        toggleThemeWithClick();
-        if (!prefersReducedMotion()) {
-          cordSpring.snap([22, (Math.random() > 0.5 ? 1 : -1) * 5]);
-        }
-      } else if (!info.triggered && info.vy > 320 && (e ? e.clientY - info.startY : 0) > 8) {
+        triggerPullSequence();
+        return;
+      }
+
+      var dy = e ? (e.clientY - info.startY) : 0;
+      if (!info.triggered && info.vy > 320 && dy > 8) {
+        info.triggered = true;
         toggleThemeWithClick();
       }
-      cordSpring.to([0, 0]);
+
+      if (prefersReducedMotion()) {
+        cordSpring.snap([0, 0, 0]);
+        return;
+      }
+
+      var cur = cordSpring.values();
+      var relVy = clamp(info.vy * 0.28, -420, 280) + (info.triggered ? -95 : 0);
+      var relVx = clamp(info.vx * 0.26, -260, 260);
+      var relBend = clamp(relVx * 0.62 - cur[1] * 4.5, -220, 220);
+      cordSpring.set([0, 0, 0]);
+      cordSpring.impulse([relVy, relVx, relBend]);
     }
 
     themeBtn.addEventListener("pointerup", finishPull);
@@ -1791,15 +2020,12 @@
     themeBtn.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        toggleThemeWithClick();
-        if (!prefersReducedMotion()) {
-          cordSpring.snap([22, 4]);
-          cordSpring.to([0, 0]);
-        }
+        triggerPullSequence();
       }
     });
 
     syncAria();
+    cordSpring.snap([0, 0, 0]);
   })();
 
   document.querySelectorAll("[data-skin-pick]").forEach(function (chip) {
@@ -1968,16 +2194,45 @@
   })();
 
   /* ------------------------------------------------------------------------
-     10. Initial Hydration & Resize Sync
+     10. Initial Hydration & rAF-Throttled Resize Sync
      ------------------------------------------------------------------------ */
-  window.addEventListener("resize", function () {
-    drawStepResponse();
-    layoutVernierChapters();
-    moveNavPill(activeNavIdx, true);
-    setWorkFilter(activeFilterIdx, true);
-    vernierSpring.snap([getScrollRatio()]);
-  });
+  function refreshLayoutMetrics() {
+    layoutMetrics.innerWidth = window.innerWidth || 1280;
+    layoutMetrics.innerHeight = window.innerHeight || 800;
+    layoutMetrics.maxScroll = Math.max(1, document.documentElement.scrollHeight - layoutMetrics.innerHeight);
+    if (vernierTrack) {
+      layoutMetrics.vernierTrackHeight = vernierTrack.clientHeight;
+    }
+    refreshPuckTravel();
+    refreshSealTravel();
+    if (scopeCanvas) {
+      var rect = scopeCanvas.getBoundingClientRect();
+      layoutMetrics.scopeW = Math.max(260, Math.floor(rect.width || 440));
+      layoutMetrics.scopeH = Math.max(76, Math.floor(rect.height || 96));
+    }
+  }
 
+  var resizeRaf = 0;
+  window.addEventListener("resize", function () {
+    if (resizeRaf) return;
+    resizeRaf = requestAnimationFrame(function () {
+      resizeRaf = 0;
+      refreshLayoutMetrics();
+      drawStepResponse();
+      layoutVernierChapters();
+      moveNavPill(activeNavIdx, true);
+      setWorkFilter(activeFilterIdx, true);
+      vernierSpring.snap([getScrollRatio()]);
+    });
+  }, { passive: true });
+
+  window.addEventListener("load", function () {
+    refreshLayoutMetrics();
+    layoutVernierChapters();
+    vernierSpring.snap([getScrollRatio()]);
+  }, { passive: true });
+
+  refreshLayoutMetrics();
   updateSliderFills();
   computePigmentMix();
   applyLanguage();
