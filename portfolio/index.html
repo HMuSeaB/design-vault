@@ -68,15 +68,21 @@
           <span class="pf-lang-opt" data-lang-label="en">EN</span>
         </button>
 
-        <button type="button" class="pf-icon-btn" id="pf-theme-toggle" data-tooltip="切换亮暗模式" data-tooltip-en="Toggle Light / Dark Theme" aria-label="Toggle dark mode">
-          <svg class="pf-icon-sun" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.4"/>
-            <path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-          </svg>
-          <svg class="pf-icon-moon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.6 5.6 0 1 0 7.4 7.4Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-          </svg>
-        </button>
+        <div class="pf-cord-switch" id="pf-cord-switch" data-tooltip="向下拉绳或点击切换日/夜" data-tooltip-en="Pull cord or click to toggle Light / Dark">
+          <span class="pf-cord-eyelet" aria-hidden="true"></span>
+          <div class="pf-cord-rig" id="pf-cord-rig">
+            <span class="pf-cord-wire" aria-hidden="true"></span>
+            <button type="button" class="pf-cord-bead" id="pf-theme-toggle" role="switch" aria-checked="false" aria-label="Pull cord to toggle dark mode">
+              <svg class="pf-icon-sun" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M8 1.5V3.2M8 12.8V14.5M1.5 8H3.2M12.8 8H14.5M3.4 3.4L4.6 4.6M11.4 11.4L12.6 12.6M12.6 3.4L11.4 4.6M4.6 11.4L3.4 12.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <svg class="pf-icon-moon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M13.2 10.2A5.5 5.5 0 0 1 5.8 2.8a5.6 5.6 0 1 0 7.4 7.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </header>
@@ -138,11 +144,11 @@
           <dl class="pf-ledger" aria-label="2026 Quantified Output">
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat1.label">量化设计规范</dt>
-              <dd><span class="pf-num">109</span><span class="pf-unit" data-i18n="hero.stat1.unit">套 (含 5 套原创)</span></dd>
+              <dd><span class="pf-num">112</span><span class="pf-unit" data-i18n="hero.stat1.unit">套 (含 5 套原创)</span></dd>
             </div>
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat2.label">连续弹簧微控件</dt>
-              <dd><span class="pf-num">54</span><span class="pf-unit" data-i18n="hero.stat2.unit">件 · 0% 空闲 CPU</span></dd>
+              <dd><span class="pf-num">64</span><span class="pf-unit" data-i18n="hero.stat2.unit">件 · 0% 空闲 CPU</span></dd>
             </div>
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat3.label">2026 自研作品与工具</dt>
@@ -288,7 +294,7 @@
             </div>
             <h3 class="pf-card-title">Design Vault</h3>
             <p class="pf-card-desc" data-i18n="p1.desc">
-              把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 109 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 54 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。
+              把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 112 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。
             </p>
 
             <ul class="pf-spec-list">
@@ -298,7 +304,7 @@
 
             <div class="pf-card-links">
               <a href="../gallery/index.html" class="pf-link-pill pf-link-solid" data-i18n="p1.link.gallery">交互画廊 Gallery →</a>
-              <a href="../gallery/controls.html" class="pf-link-pill" data-i18n="p1.link.controls">54 件微控件工作台</a>
+              <a href="../gallery/controls.html" class="pf-link-pill" data-i18n="p1.link.controls">64 件微控件工作台</a>
               <a href="https://github.com/HMuSeaB/design-vault" target="_blank" rel="noopener noreferrer" class="pf-link-pill">GitHub</a>
             </div>
           </div>
@@ -314,7 +320,7 @@
             <div class="pf-specimen" id="p1-specimen">
               <div class="pf-specimen-left">
                 <div class="pf-specimen-head">
-                  <span class="pf-specimen-no" id="p1-specimen-no">SPECIMEN #109 · 2026</span>
+                  <span class="pf-specimen-no" id="p1-specimen-no">SPECIMEN #112 · 2026</span>
                 </div>
                 <div class="pf-specimen-ribbon" id="p1-specimen-ribbon"></div>
                 <div class="pf-specimen-foot">
@@ -359,7 +365,7 @@
                 <div class="pf-counter-ctrl">
                   <button type="button" class="pf-step-btn" id="p1-cnt-dec" aria-label="Decrease count">−</button>
                   <span class="pf-digit-viewport" aria-live="polite">
-                    <span class="pf-digit-strip" id="p1-cnt-val">109</span>
+                    <span class="pf-digit-strip" id="p1-cnt-val">112</span>
                   </span>
                   <button type="button" class="pf-step-btn" id="p1-cnt-inc" aria-label="Increase count">+</button>
                 </div>

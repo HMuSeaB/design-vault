@@ -25,7 +25,7 @@
     theme: root.dataset.theme === "dark" ? "dark" : "light",
     skin: root.dataset.skin || "flexoki",
     soundOn: savedSoundPref !== "0",
-    p1Count: 109,
+    p1Count: 112,
     p1Hex: "#378DA3",
     p1Rgb: [55, 141, 163],
     p1Tinted: false,
@@ -81,13 +81,13 @@
       "work.filter.craft": "设计系统与手感",
       "work.filter.systems": "原生工具链",
       "work.filter.private": "私仓架构切片",
-      "p1.desc": "把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 109 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 54 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。",
+      "p1.desc": "把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 112 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。",
       "p1.s1.k": "规范校验",
       "p1.s1.v": "audit_demos.py 自动比对生成页与 DESIGN.md 令牌零漂移",
       "p1.s2.k": "双动效分治",
       "p1.s2.v": "yu1dot CSS 时间线与 Guanmo 半隐式欧拉弹簧严格隔离",
       "p1.link.gallery": "交互画廊 Gallery →",
-      "p1.link.controls": "54 件微控件工作台",
+      "p1.link.controls": "64 件微控件工作台",
       "p1.slice.tag": "LIVE SLICE · 水粉混色、滚轮计数与滑动封箱",
       "p1.mixHint": "颜料混合 · 点击复制",
       "p1.copied": "已复制色值 ",
@@ -192,13 +192,13 @@
       "work.filter.craft": "Design & Feel",
       "work.filter.systems": "Native Tooling",
       "work.filter.private": "Private Architecture",
-      "p1.desc": "Curated web designs distilled into exact numerical DESIGN.md specs so AI stops inventing purple-blue gradients. Ships 109 styles, the original Gouache Atelier system, 11 light/dark skins, and 54 zero-dependency spring micro-controls with procedural Web Audio foley.",
+      "p1.desc": "Curated web designs distilled into exact numerical DESIGN.md specs so AI stops inventing purple-blue gradients. Ships 112 styles, the original Gouache Atelier system, 11 light/dark skins, and 64 zero-dependency spring micro-controls with procedural Web Audio foley.",
       "p1.s1.k": "Spec Audit",
       "p1.s1.v": "audit_demos.py verifies zero token drift against DESIGN.md",
       "p1.s2.k": "Dual Motion",
       "p1.s2.v": "Strict split between CSS timelines and Euler spring physics",
       "p1.link.gallery": "Live Gallery →",
-      "p1.link.controls": "54-Control Workbench",
+      "p1.link.controls": "64-Control Workbench",
       "p1.slice.tag": "LIVE SLICE · PIGMENT MIX, DIGIT ROLL & SEAL",
       "p1.mixHint": "Mixed Swatch · Copy Hex",
       "p1.copied": "Copied ",
@@ -1688,16 +1688,119 @@
     });
   }
 
-  var themeBtn = document.getElementById("pf-theme-toggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", function () {
+  /* Pull-Cord Day/Night Theme Switch (semi-implicit Euler spring + rubber-band drag) */
+  (function initThemePullCord() {
+    var cordWrap = document.getElementById("pf-cord-switch");
+    var themeBtn = document.getElementById("pf-theme-toggle");
+    if (!cordWrap || !themeBtn) return;
+
+    var BASE_WIRE = 38;
+    var TRIGGER_Y = 18;
+    var MAX_PULL = 42;
+    var dragState = null;
+
+    function syncAria() {
+      themeBtn.setAttribute("aria-checked", state.theme === "dark" ? "true" : "false");
+    }
+
+    function toggleThemeWithClick() {
       state.theme = state.theme === "dark" ? "light" : "dark";
       root.dataset.theme = state.theme;
       try { localStorage.setItem("pf-theme", state.theme); } catch (_) {}
-      audio.tap();
+      syncAria();
+      audio.toggleOn();
       drawStepResponse();
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (_) {}
+      }
+    }
+
+    var cordSpring = createLiveSpring([0, 0], function (v) {
+      var pull = Math.max(-6, v[0]);
+      var sway = Math.max(-22, Math.min(22, v[1]));
+      cordWrap.style.setProperty("--cord-pull", pull.toFixed(2) + "px");
+      cordWrap.style.setProperty("--cord-scale", ((BASE_WIRE + pull) / BASE_WIRE).toFixed(4));
+      cordWrap.style.setProperty("--cord-sway", sway.toFixed(2) + "deg");
+    }, { kMul: 0.92, cMul: 0.72 });
+
+    function rubberBand(d) {
+      if (d <= 0) return d * 0.2;
+      if (d <= MAX_PULL) return d;
+      return MAX_PULL + (d - MAX_PULL) * 0.25;
+    }
+
+    themeBtn.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      try { themeBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      cordWrap.classList.add("is-pulling");
+      dragState = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        lastY: e.clientY,
+        lastT: performance.now(),
+        vy: 0,
+        moved: 0,
+        triggered: false
+      };
     });
-  }
+
+    themeBtn.addEventListener("pointermove", function (e) {
+      if (!dragState || e.pointerId !== dragState.id) return;
+      var dy = e.clientY - dragState.startY;
+      var dx = e.clientX - dragState.startX;
+      var now = performance.now();
+      var dt = Math.max(8, now - dragState.lastT);
+      dragState.vy = ((e.clientY - dragState.lastY) / dt) * 1000;
+      dragState.lastY = e.clientY;
+      dragState.lastT = now;
+      dragState.moved = Math.max(dragState.moved, Math.hypot(dx, dy));
+
+      var pull = rubberBand(dy);
+      var sway = Math.max(-18, Math.min(18, -dx * 0.32));
+      cordSpring.snap([pull, sway]);
+
+      if (!dragState.triggered && pull >= TRIGGER_Y) {
+        dragState.triggered = true;
+        toggleThemeWithClick();
+      }
+    });
+
+    function finishPull(e) {
+      if (!dragState || (e && e.pointerId !== dragState.id)) return;
+      var info = dragState;
+      dragState = null;
+      cordWrap.classList.remove("is-pulling");
+      try { if (e) themeBtn.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (!info.triggered && info.moved < 5) {
+        toggleThemeWithClick();
+        if (!prefersReducedMotion()) {
+          cordSpring.snap([22, (Math.random() > 0.5 ? 1 : -1) * 5]);
+        }
+      } else if (!info.triggered && info.vy > 320 && (e ? e.clientY - info.startY : 0) > 8) {
+        toggleThemeWithClick();
+      }
+      cordSpring.to([0, 0]);
+    }
+
+    themeBtn.addEventListener("pointerup", finishPull);
+    themeBtn.addEventListener("pointercancel", finishPull);
+
+    themeBtn.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleThemeWithClick();
+        if (!prefersReducedMotion()) {
+          cordSpring.snap([22, 4]);
+          cordSpring.to([0, 0]);
+        }
+      }
+    });
+
+    syncAria();
+  })();
 
   document.querySelectorAll("[data-skin-pick]").forEach(function (chip) {
     chip.classList.toggle("is-active", chip.dataset.skinPick === state.skin);
@@ -1840,7 +1943,7 @@
         });
         if (img) img.src = src;
         updateReadout();
-        if (typeof playRatchetTick === "function") playRatchetTick(1.08, 0.7);
+        audio.tap();
       });
     });
 
