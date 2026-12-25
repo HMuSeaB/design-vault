@@ -81,19 +81,16 @@ html[data-skin="flexoki"] {
     0 1px 0 rgba(255, 255, 248, 0.65),
     0 4px 14px -8px rgba(24, 21, 16, 0.08);
   --pf-scope-glare: linear-gradient(156deg, rgba(255, 255, 248, 0.42) 0%, rgba(255, 255, 248, 0.06) 24%, transparent 46%);
-  --pf-cord-strand: #82796c;
-  --pf-cord-weave: rgba(255, 250, 238, 0.56);
-  --pf-cord-shadow-stroke: rgba(24, 21, 16, 0.15);
-  --pf-brass-hi: #e2cfa4;
-  --pf-brass-mid: #b39864;
-  --pf-brass-lo: #6c5937;
-  --pf-bead-bg: radial-gradient(circle at 33% 28%, #fffdf7 0%, #f5efe0 48%, #dfd5be 100%);
-  --pf-bead-rim: rgba(114, 102, 82, 0.42);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
-    inset 0 -3px 5px rgba(96, 82, 58, 0.18),
-    0 1.5px 3px rgba(24, 21, 16, 0.18),
-    0 7px 14px -4px rgba(24, 21, 16, 0.16);
+  --pf-cord-strand: #878580;
+  --pf-cord-eyelet-bg: #d8d4c8;
+  --pf-cord-eyelet-border: rgba(16, 15, 15, 0.18);
+  --pf-key-bg: linear-gradient(180deg, #fffdf6 0%, #f5f1e4 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #ffffff 0%, #f8f4e8 100%);
+  --pf-key-border: #cbc5b4;
+  --pf-key-hi: rgba(255, 255, 255, 0.88);
+  --pf-key-lip: #c5beab;
+  --pf-key-shadow: rgba(24, 21, 16, 0.14);
+  --pf-key-fg: #282726;
 }
 
 html[data-theme="dark"],
@@ -115,20 +112,16 @@ html[data-theme="dark"][data-skin="flexoki"] {
     0 1px 0 rgba(0, 0, 0, 0.45),
     0 8px 20px -10px rgba(0, 0, 0, 0.55);
   --pf-scope-glare: linear-gradient(156deg, rgba(255, 252, 240, 0.065) 0%, rgba(255, 252, 240, 0.015) 26%, transparent 48%);
-  --pf-cord-strand: #7b776e;
-  --pf-cord-weave: rgba(236, 228, 210, 0.28);
-  --pf-cord-shadow-stroke: rgba(0, 0, 0, 0.46);
-  --pf-brass-hi: #b59e72;
-  --pf-brass-mid: #7d6b4b;
-  --pf-brass-lo: #3c3324;
-  --pf-bead-bg: radial-gradient(circle at 33% 26%, #454139 0%, #2a2723 52%, #191816 100%);
-  --pf-bead-rim: rgba(230, 200, 144, 0.34);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(255, 236, 194, 0.26),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.55),
-    0 0 0 1px rgba(235, 198, 130, 0.12),
-    0 0 14px -2px rgba(232, 186, 108, 0.24),
-    0 6px 14px -2px rgba(0, 0, 0, 0.58);
+  --pf-cord-strand: #6f6e69;
+  --pf-cord-eyelet-bg: #343331;
+  --pf-cord-eyelet-border: rgba(255, 252, 240, 0.14);
+  --pf-key-bg: linear-gradient(180deg, #2b2926 0%, #21201d 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #32302c 0%, #262522 100%);
+  --pf-key-border: #403e3a;
+  --pf-key-hi: rgba(255, 252, 240, 0.11);
+  --pf-key-lip: #121110;
+  --pf-key-shadow: rgba(0, 0, 0, 0.48);
+  --pf-key-fg: #ece6d8;
 }
 
 html[data-skin="titanium"] {
@@ -150,19 +143,16 @@ html[data-skin="titanium"] {
     0 1px 0 rgba(255, 255, 255, 0.7),
     0 5px 16px -8px rgba(20, 24, 25, 0.12);
   --pf-scope-glare: linear-gradient(152deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.08) 25%, transparent 46%);
-  --pf-cord-strand: #636e68;
-  --pf-cord-weave: rgba(242, 246, 243, 0.56);
-  --pf-cord-shadow-stroke: rgba(20, 24, 25, 0.18);
-  --pf-brass-hi: #dce3df;
-  --pf-brass-mid: #9aa59f;
-  --pf-brass-lo: #57615c;
-  --pf-bead-bg: radial-gradient(circle at 32% 26%, #ffffff 0%, #e7ece9 48%, #c9d2cd 100%);
-  --pf-bead-rim: rgba(82, 91, 86, 0.46);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 5px rgba(20, 24, 25, 0.16),
-    0 1.5px 3px rgba(20, 24, 25, 0.2),
-    0 8px 16px -4px rgba(20, 24, 25, 0.18);
+  --pf-cord-strand: #6e7872;
+  --pf-cord-eyelet-bg: #c6cec9;
+  --pf-cord-eyelet-border: rgba(20, 24, 25, 0.2);
+  --pf-key-bg: linear-gradient(180deg, #f6f8f7 0%, #e5eae7 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #fbfcfc 0%, #ebf0ed 100%);
+  --pf-key-border: #b8c2bc;
+  --pf-key-hi: rgba(255, 255, 255, 0.92);
+  --pf-key-lip: #adb8b1;
+  --pf-key-shadow: rgba(20, 24, 25, 0.16);
+  --pf-key-fg: #212724;
 }
 
 html[data-theme="dark"][data-skin="titanium"] {
@@ -184,20 +174,16 @@ html[data-theme="dark"][data-skin="titanium"] {
     0 1px 0 rgba(0, 0, 0, 0.5),
     0 8px 22px -10px rgba(0, 0, 0, 0.6);
   --pf-scope-glare: linear-gradient(152deg, rgba(230, 240, 224, 0.08) 0%, rgba(230, 240, 224, 0.02) 26%, transparent 48%);
-  --pf-cord-strand: #7b8680;
-  --pf-cord-weave: rgba(230, 240, 224, 0.34);
-  --pf-cord-shadow-stroke: rgba(0, 0, 0, 0.52);
-  --pf-brass-hi: #9aa79f;
-  --pf-brass-mid: #616d66;
-  --pf-brass-lo: #2e3631;
-  --pf-bead-bg: radial-gradient(circle at 33% 26%, #39423d 0%, #222825 52%, #131715 100%);
-  --pf-bead-rim: rgba(196, 219, 157, 0.34);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(230, 240, 224, 0.24),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.62),
-    0 0 0 1px rgba(196, 219, 157, 0.14),
-    0 0 14px -2px rgba(196, 219, 157, 0.22),
-    0 6px 14px -2px rgba(0, 0, 0, 0.62);
+  --pf-cord-strand: #6f7a74;
+  --pf-cord-eyelet-bg: #2e3531;
+  --pf-cord-eyelet-border: rgba(230, 240, 224, 0.15);
+  --pf-key-bg: linear-gradient(180deg, #2a312d 0%, #1f2522 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #313935 0%, #252c28 100%);
+  --pf-key-border: #3d4741;
+  --pf-key-hi: rgba(230, 240, 224, 0.12);
+  --pf-key-lip: #101412;
+  --pf-key-shadow: rgba(0, 0, 0, 0.52);
+  --pf-key-fg: #e2ebe5;
 }
 
 html[data-skin="gouache"] {
@@ -218,19 +204,16 @@ html[data-skin="gouache"] {
     0 1px 0 rgba(255, 255, 255, 0.8),
     0 4px 14px -8px rgba(45, 45, 43, 0.07);
   --pf-scope-glare: linear-gradient(158deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.08) 24%, transparent 45%);
-  --pf-cord-strand: #8b8276;
-  --pf-cord-weave: rgba(255, 253, 248, 0.65);
-  --pf-cord-shadow-stroke: rgba(45, 45, 43, 0.13);
-  --pf-brass-hi: #ebd7ad;
-  --pf-brass-mid: #bfa26e;
-  --pf-brass-lo: #75603c;
-  --pf-bead-bg: radial-gradient(circle at 33% 26%, #ffffff 0%, #f9f6ef 50%, #e5dfd1 100%);
-  --pf-bead-rim: rgba(120, 117, 110, 0.38);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -3px 5px rgba(90, 82, 68, 0.14),
-    0 1.5px 3px rgba(45, 45, 43, 0.15),
-    0 8px 16px -4px rgba(45, 45, 43, 0.14);
+  --pf-cord-strand: #8a8378;
+  --pf-cord-eyelet-bg: #dbd6cb;
+  --pf-cord-eyelet-border: rgba(45, 45, 43, 0.16);
+  --pf-key-bg: linear-gradient(180deg, #ffffff 0%, #f4f1ea 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #ffffff 0%, #f8f6f0 100%);
+  --pf-key-border: #d0cabd;
+  --pf-key-hi: rgba(255, 255, 255, 0.95);
+  --pf-key-lip: #c7c0b2;
+  --pf-key-shadow: rgba(45, 45, 43, 0.13);
+  --pf-key-fg: #2d2d2b;
 }
 
 html[data-theme="dark"][data-skin="gouache"] {
@@ -251,20 +234,16 @@ html[data-theme="dark"][data-skin="gouache"] {
     0 1px 0 rgba(0, 0, 0, 0.45),
     0 8px 20px -10px rgba(0, 0, 0, 0.55);
   --pf-scope-glare: linear-gradient(158deg, rgba(244, 241, 234, 0.06) 0%, rgba(244, 241, 234, 0.015) 25%, transparent 46%);
-  --pf-cord-strand: #868076;
-  --pf-cord-weave: rgba(244, 241, 234, 0.3);
-  --pf-cord-shadow-stroke: rgba(0, 0, 0, 0.48);
-  --pf-brass-hi: #c4a97d;
-  --pf-brass-mid: #8b7453;
-  --pf-brass-lo: #453a2a;
-  --pf-bead-bg: radial-gradient(circle at 33% 26%, #45413c 0%, #2a2824 52%, #191816 100%);
-  --pf-bead-rim: rgba(254, 161, 130, 0.36);
-  --pf-bead-shadow:
-    inset 0 1.5px 2px rgba(255, 224, 198, 0.25),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.58),
-    0 0 0 1px rgba(254, 161, 130, 0.14),
-    0 0 15px -2px rgba(245, 196, 132, 0.24),
-    0 6px 14px -2px rgba(0, 0, 0, 0.6);
+  --pf-cord-strand: #7b766e;
+  --pf-cord-eyelet-bg: #36332f;
+  --pf-cord-eyelet-border: rgba(244, 241, 234, 0.14);
+  --pf-key-bg: linear-gradient(180deg, #2e2c28 0%, #23211e 100%);
+  --pf-key-bg-hover: linear-gradient(180deg, #35322e 0%, #292723 100%);
+  --pf-key-border: #43403b;
+  --pf-key-hi: rgba(244, 241, 234, 0.11);
+  --pf-key-lip: #141311;
+  --pf-key-shadow: rgba(0, 0, 0, 0.5);
+  --pf-key-fg: #ede9e0;
 }
 
 /* --------------------------------------------------------------------------
@@ -446,15 +425,15 @@ html[data-theme="dark"][data-skin="gouache"] {
 }
 
 /* --------------------------------------------------------------------------
-   Tactile SVG Pull-Cord Light/Dark Switch
+   Precision Tactile Pull-Cord & Keycap Light/Dark Switch
    Contract with portfolio.js:
    - #pf-cord-switch holds --cord-pull, --cord-tip-x, --cord-sway, --cord-tension
-   - #pf-cord-rig contains 48x110 SVG (top anchor x=24, y=0; rest length 44)
-   - #pf-theme-toggle bead tracks exact cord end (24 + tipX, 44 + pullY)
+   - #pf-cord-rig contains 48x96 SVG (top anchor x=24, y=0; rest length 28)
+   - #pf-theme-toggle keycap pendant (36x36) tracks exact cord end (24+tipX, 28+pullY)
    -------------------------------------------------------------------------- */
 .pf-cord-switch {
   position: relative;
-  width: 32px;
+  width: 38px;
   height: 30px;
   display: inline-flex;
   align-items: flex-start;
@@ -463,38 +442,25 @@ html[data-theme="dark"][data-skin="gouache"] {
   --cord-tip-x: 0px;
   --cord-sway: 0deg;
   --cord-tension: 0;
+  --cord-sx: 1;
+  --cord-sy: 1;
 }
 
-/* Brushed brass / titanium top grommet anchored flush to topbar ceiling */
+/* Minimalist 12x4 precision cord anchor slot flush with topbar ceiling */
 .pf-cord-eyelet {
   position: absolute;
   top: -13px;
   left: 50%;
-  width: 14px;
-  height: 6px;
-  margin-left: -7px;
-  border-radius: 0 0 6px 6px;
-  background: linear-gradient(90deg, var(--pf-brass-lo) 0%, var(--pf-brass-hi) 38%, var(--pf-brass-mid) 68%, var(--pf-brass-lo) 100%);
-  border: 1px solid rgba(0, 0, 0, 0.22);
+  width: 12px;
+  height: 4px;
+  margin-left: -6px;
+  border-radius: 0 0 3px 3px;
+  background-color: var(--pf-cord-eyelet-bg);
+  border: 1px solid var(--pf-cord-eyelet-border);
   border-top: 0;
-  box-shadow:
-    inset 0 -1.5px 2px rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.14);
   z-index: 3;
   pointer-events: none;
-}
-
-.pf-cord-eyelet::after {
-  content: "";
-  position: absolute;
-  bottom: 1px;
-  left: 50%;
-  width: 4px;
-  height: 2px;
-  margin-left: -2px;
-  border-radius: 999px;
-  background: rgba(10, 10, 10, 0.55);
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .pf-cord-rig {
@@ -502,7 +468,7 @@ html[data-theme="dark"][data-skin="gouache"] {
   top: -11px;
   left: 50%;
   width: 48px;
-  height: 110px;
+  height: 96px;
   margin-left: -24px;
   pointer-events: none;
 }
@@ -512,122 +478,112 @@ html[data-theme="dark"][data-skin="gouache"] {
   top: 0;
   left: 0;
   width: 48px;
-  height: 110px;
+  height: 96px;
   overflow: visible;
   pointer-events: none;
 }
 
-.pf-cord-path-shadow,
-.pf-cord-path,
-.pf-cord-path-weave {
+.pf-cord-path {
   fill: none;
+  stroke: var(--pf-cord-strand);
+  stroke-width: 2;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+  transition: stroke 160ms ease;
 }
 
-.pf-cord-path-shadow {
-  stroke: var(--pf-cord-shadow-stroke);
-  stroke-width: 3;
-  transform: translate(1.2px, 1.6px);
-}
-
-.pf-cord-path {
-  stroke: var(--pf-cord-strand);
-  stroke-width: 2.1;
-}
-
-.pf-cord-path-weave {
-  stroke: var(--pf-cord-weave);
-  stroke-width: 1.4;
-  stroke-dasharray: 2 3.2;
-}
-
-/* Sculpted ceramic / frosted-glass lamp bead */
+/* Medium 36x36 Swiss-precision matte tactile keycap pendant */
 .pf-cord-bead {
   position: absolute;
-  top: 43px;
+  top: 27px;
   left: 50%;
-  width: 26px;
-  height: 26px;
-  margin-left: -13px;
+  width: 36px;
+  height: 36px;
+  margin-left: -18px;
   padding: 0;
-  border-radius: 999px;
-  border: 1px solid var(--pf-bead-rim);
-  background: var(--pf-bead-bg);
-  color: var(--dv-fg);
-  box-shadow: var(--pf-bead-shadow);
+  border-radius: 12px;
+  border: 1px solid var(--pf-key-border);
+  background: var(--pf-key-bg);
+  color: var(--pf-key-fg);
+  box-shadow:
+    inset 0 1px 0 var(--pf-key-hi),
+    0 2px 0 var(--pf-key-lip),
+    0 5px 12px -4px var(--pf-key-shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: grab;
+  cursor: pointer;
   touch-action: none;
   user-select: none;
   pointer-events: auto;
   transform-origin: 50% 0%;
-  transform: translate3d(var(--cord-tip-x, 0px), var(--cord-pull, 0px), 0) rotate(var(--cord-sway, 0deg));
-  transition: border-color 160ms ease, box-shadow 180ms ease, color 160ms ease;
-}
-
-/* Metal ferrule collar clasping the cord end */
-.pf-cord-bead::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 7px;
-  height: 5px;
-  margin-left: -3.5px;
-  border-radius: 2.5px 2.5px 1.5px 1.5px;
-  background: linear-gradient(90deg, var(--pf-brass-lo) 0%, var(--pf-brass-hi) 40%, var(--pf-brass-mid) 72%, var(--pf-brass-lo) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 1px 2px rgba(0, 0, 0, 0.24);
-  pointer-events: none;
-}
-
-/* Subtle curved ceramic specular reflection */
-.pf-cord-bead::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border-radius: 999px;
-  background: radial-gradient(ellipse 68% 42% at 36% 22%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 72%);
-  pointer-events: none;
-}
-
-html[data-theme="dark"] .pf-cord-bead::after {
-  background: radial-gradient(ellipse 68% 42% at 36% 22%, rgba(255, 240, 208, 0.22) 0%, rgba(255, 240, 208, 0) 72%);
-}
-
-.pf-cord-bead svg {
-  position: relative;
-  z-index: 1;
+  transform:
+    translate3d(var(--cord-tip-x, 0px), var(--cord-pull, 0px), 0)
+    rotate(var(--cord-sway, 0deg))
+    scale(var(--cord-sx, 1), var(--cord-sy, 1));
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    box-shadow 100ms ease,
+    color 160ms ease;
 }
 
 .pf-cord-bead:hover {
+  background: var(--pf-key-bg-hover);
   border-color: var(--dv-accent);
   will-change: transform;
   box-shadow:
-    var(--pf-bead-shadow),
-    0 0 0 2px var(--dv-accent-subtle);
+    inset 0 1px 0 var(--pf-key-hi),
+    0 2px 0 var(--pf-key-lip),
+    0 6px 14px -4px var(--pf-key-shadow);
 }
 
-.pf-cord-bead:active,
-.pf-cord-switch.is-pulling .pf-cord-bead {
+.pf-cord-switch.is-pressed .pf-cord-bead,
+.pf-cord-bead:active {
+  --cord-sx: 0.95;
+  --cord-sy: 0.92;
   cursor: grabbing;
   border-color: var(--dv-accent);
   will-change: transform;
   box-shadow:
-    var(--pf-bead-shadow),
-    0 0 0 calc(2px + var(--cord-tension, 0) * 2px) var(--dv-accent-subtle);
+    inset 0 1px 0 var(--pf-key-hi),
+    0 0px 0 var(--pf-key-lip),
+    0 1px 3px -1px var(--pf-key-shadow);
 }
 
-html[data-theme="dark"] .pf-cord-bead {
-  color: #f3e4c3;
+.pf-cord-switch.is-pulling .pf-cord-bead {
+  cursor: grabbing;
+  border-color: var(--dv-accent);
+  will-change: transform;
 }
 
-[data-theme="light"] .pf-icon-moon { display: none; }
-[data-theme="dark"] .pf-icon-sun { display: none; }
+.pf-cord-bead svg {
+  position: absolute;
+  pointer-events: none;
+  transition:
+    opacity 170ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 230ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pf-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.pf-icon-moon {
+  opacity: 0;
+  transform: rotate(-28deg) scale(0.72);
+}
+
+html[data-theme="dark"] .pf-icon-sun {
+  opacity: 0;
+  transform: rotate(28deg) scale(0.72);
+}
+
+html[data-theme="dark"] .pf-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
 
 /* --------------------------------------------------------------------------
    Right-Edge Precision Vernier Scroll Ruler

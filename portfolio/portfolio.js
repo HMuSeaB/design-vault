@@ -1826,26 +1826,31 @@
     });
   }
 
-  /* Pull-Cord Day/Night Theme Switch (3-DOF flexible Bezier cord spring + velocity inheritance) */
+  /* Precision Tactile Press + Pull-Cord Day/Night Theme Switch */
   (function initThemePullCord() {
     var cordWrap = document.getElementById("pf-cord-switch");
     var themeBtn = document.getElementById("pf-theme-toggle");
-    var pathShadow = document.getElementById("pf-cord-path-shadow");
     var pathMain = document.getElementById("pf-cord-path");
-    var pathWeave = document.getElementById("pf-cord-path-weave");
     if (!cordWrap || !themeBtn) return;
 
-    var BASE_LEN = 44;
-    var PRE_CLICK_Y = 11.5;
-    var TRIGGER_Y = 18;
-    var MAX_PULL = 46;
+    var BASE_LEN = 28;
+    var HOVER_PULL = 2;
+    var PRESS_PULL = 4;
+    var CLICK_PULL = 14;
+    var TRIGGER_Y = 16;
+    var MAX_PULL = 34;
     var dragState = null;
     var tapTimer = 0;
     var lastPathD = "";
     var swaySign = 1;
+    var isHovered = false;
 
     function clamp(val, lo, hi) {
       return val < lo ? lo : (val > hi ? hi : val);
+    }
+
+    function restY() {
+      return isHovered ? HOVER_PULL : 0;
     }
 
     function syncAria() {
@@ -1865,10 +1870,10 @@
     }
 
     function renderCord(v) {
-      var pull = clamp(v[0], -8, MAX_PULL + 14);
-      var tipX = clamp(v[1], -18, 18);
-      var bendX = clamp(v[2], -16, 16);
-      var len = Math.max(26, BASE_LEN + pull);
+      var pull = clamp(v[0], -5, MAX_PULL + 10);
+      var tipX = clamp(v[1], -14, 14);
+      var bendX = clamp(v[2], -12, 12);
+      var len = Math.max(18, BASE_LEN + pull);
       var ctrlX = 24 + bendX;
       var ctrlY = len * 0.52;
       var endX = 24 + tipX;
@@ -1876,59 +1881,96 @@
       var d = "M24 0 Q" + ctrlX.toFixed(2) + " " + ctrlY.toFixed(2) + " " + endX.toFixed(2) + " " + len.toFixed(2);
       if (d !== lastPathD) {
         lastPathD = d;
-        if (pathShadow) pathShadow.setAttribute("d", d);
         if (pathMain) pathMain.setAttribute("d", d);
-        if (pathWeave) pathWeave.setAttribute("d", d);
       }
 
-      var swayDeg = clamp(-Math.atan2(tipX, len) * (180 / Math.PI) * 1.15, -24, 24);
+      var swayDeg = clamp(-Math.atan2(tipX, len) * (180 / Math.PI) * 0.85, -14, 14);
       var tension = clamp(pull / TRIGGER_Y, 0, 1);
       cordWrap.style.setProperty("--cord-pull", pull.toFixed(2) + "px");
       cordWrap.style.setProperty("--cord-tip-x", tipX.toFixed(2) + "px");
       cordWrap.style.setProperty("--cord-sway", swayDeg.toFixed(2) + "deg");
       cordWrap.style.setProperty("--cord-tension", tension.toFixed(3));
-      cordWrap.style.setProperty("--cord-scale", (len / BASE_LEN).toFixed(4));
     }
 
+    /* Crisp, well-damped mechanical switch spring (snappy return, minimal wobble) */
     var cordSpring = createLiveSpring([0, 0, 0], renderCord, {
-      kScales: [1.05, 0.62, 0.52],
-      cScales: [0.76, 0.48, 0.42],
-      epsV: 0.015,
-      epsU: 0.08
+      kScales: [1.45, 1.15, 1.05],
+      cScales: [1.28, 1.10, 1.05],
+      epsV: 0.02,
+      epsU: 0.12
     });
 
-    function rubberBand(d) {
-      if (d <= 0) return d * 0.18;
-      if (d <= MAX_PULL) return d;
-      return MAX_PULL + (d - MAX_PULL) * 0.24;
+    function rubberBand(raw) {
+      if (raw <= 0) return raw * 0.16;
+      if (raw <= TRIGGER_Y) return raw;
+      var over = raw - TRIGGER_Y;
+      var soft = TRIGGER_Y + over * 0.45;
+      if (soft <= MAX_PULL) return soft;
+      return MAX_PULL + (soft - MAX_PULL) * 0.22;
     }
 
     function triggerPullSequence() {
       clearTimeout(tapTimer);
+      tapTimer = 0;
       toggleThemeWithClick();
       if (prefersReducedMotion()) {
-        cordSpring.snap([0, 0, 0]);
+        cordSpring.snap([restY(), 0, 0]);
         return;
       }
       swaySign = -swaySign;
       var dir = swaySign;
       cordWrap.classList.add("is-triggered");
-      cordSpring.set([21, dir * 3.4, dir * 2.0]);
-      cordSpring.impulse([210, dir * 36, dir * 22]);
+      cordSpring.set([CLICK_PULL, dir * 1.1, dir * 0.6]);
+      cordSpring.impulse([145, dir * 12, dir * 7]);
       tapTimer = setTimeout(function () {
+        tapTimer = 0;
         cordWrap.classList.remove("is-triggered");
-        cordSpring.set([0, 0, 0]);
-        cordSpring.impulse([-125, -dir * 68, -dir * 46]);
-      }, 92);
+        if (!dragState) {
+          cordSpring.set([restY(), 0, 0]);
+          cordSpring.impulse([-75, -dir * 16, -dir * 10]);
+        }
+      }, 72);
     }
+
+    themeBtn.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "touch") return;
+      isHovered = true;
+      if (dragState || tapTimer) return;
+      if (prefersReducedMotion()) {
+        cordSpring.snap([HOVER_PULL, 0, 0]);
+      } else {
+        cordSpring.set([HOVER_PULL, 0, 0]);
+      }
+    });
+
+    themeBtn.addEventListener("pointerleave", function (e) {
+      if (e.pointerType === "touch") return;
+      isHovered = false;
+      if (dragState || tapTimer) return;
+      if (prefersReducedMotion()) {
+        cordSpring.snap([0, 0, 0]);
+      } else {
+        cordSpring.set([0, 0, 0]);
+      }
+    });
 
     themeBtn.addEventListener("pointerdown", function (e) {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       e.preventDefault();
       clearTimeout(tapTimer);
+      tapTimer = 0;
       try { themeBtn.setPointerCapture(e.pointerId); } catch (_) {}
-      cordWrap.classList.add("is-pulling");
+      themeBtn.dispatchEvent(new Event("focusout", { bubbles: true }));
+      cordWrap.classList.add("is-pressed", "is-pulling");
       cordWrap.classList.remove("is-triggered");
+      audio.cordPreClick();
+
+      if (prefersReducedMotion()) {
+        cordSpring.snap([PRESS_PULL, 0, 0]);
+      } else {
+        cordSpring.set([PRESS_PULL, 0, 0]);
+      }
+
       var now = performance.now();
       dragState = {
         id: e.pointerId,
@@ -1940,7 +1982,6 @@
         vx: 0,
         vy: 0,
         moved: 0,
-        preClicked: false,
         triggered: false,
         detentUntil: 0
       };
@@ -1961,24 +2002,21 @@
       dragState.lastT = now;
       dragState.moved = Math.max(dragState.moved, Math.hypot(dx, dy));
 
-      var pull = rubberBand(dy);
-      var tipX = clamp(dx * 0.42, -16, 16);
-      var bendX = clamp(tipX * 0.54 - dragState.vx * 0.0025, -14, 14);
+      if (dragState.moved < 3) return;
 
-      if (!dragState.preClicked && pull >= PRE_CLICK_Y && pull < TRIGGER_Y) {
-        dragState.preClicked = true;
-        audio.cordPreClick();
-      }
+      var pull = rubberBand(PRESS_PULL + dy);
+      var tipX = clamp(dx * 0.30, -12, 12);
+      var bendX = clamp(tipX * 0.52 - dragState.vx * 0.0018, -10, 10);
 
       if (!dragState.triggered && pull >= TRIGGER_Y) {
         dragState.triggered = true;
-        dragState.detentUntil = now + 75;
+        dragState.detentUntil = now + 65;
         cordWrap.classList.add("is-triggered");
         toggleThemeWithClick();
       }
 
-      /* Subtle mechanical detent kickback right as the switch clicks over */
-      var detentOffset = (dragState.detentUntil > now) ? -2.4 : 0;
+      /* Crisp two-stage mechanical detent kickback on trigger */
+      var detentOffset = (dragState.detentUntil > now) ? -2.0 : 0;
       cordSpring.snap([pull + detentOffset, tipX, bendX]);
     });
 
@@ -1986,31 +2024,31 @@
       if (!dragState || (e && e.pointerId !== dragState.id)) return;
       var info = dragState;
       dragState = null;
-      cordWrap.classList.remove("is-pulling");
-      cordWrap.classList.remove("is-triggered");
+      cordWrap.classList.remove("is-pressed", "is-pulling", "is-triggered");
       try { if (e) themeBtn.releasePointerCapture(e.pointerId); } catch (_) {}
 
-      if (!info.triggered && info.moved < 5) {
+      if (!info.triggered && info.moved < 6) {
         triggerPullSequence();
         return;
       }
 
       var dy = e ? (e.clientY - info.startY) : 0;
-      if (!info.triggered && info.vy > 320 && dy > 8) {
+      if (!info.triggered && info.vy > 280 && dy > 6) {
         info.triggered = true;
         toggleThemeWithClick();
       }
 
+      var targetY = restY();
       if (prefersReducedMotion()) {
-        cordSpring.snap([0, 0, 0]);
+        cordSpring.snap([targetY, 0, 0]);
         return;
       }
 
       var cur = cordSpring.values();
-      var relVy = clamp(info.vy * 0.28, -420, 280) + (info.triggered ? -95 : 0);
-      var relVx = clamp(info.vx * 0.26, -260, 260);
-      var relBend = clamp(relVx * 0.62 - cur[1] * 4.5, -220, 220);
-      cordSpring.set([0, 0, 0]);
+      var relVy = clamp(info.vy * 0.18, -260, 160) + (info.triggered ? -65 : 0);
+      var relVx = clamp(info.vx * 0.16, -140, 140);
+      var relBend = clamp(relVx * 0.55 - cur[1] * 3.0, -120, 120);
+      cordSpring.set([targetY, 0, 0]);
       cordSpring.impulse([relVy, relVx, relBend]);
     }
 
