@@ -570,6 +570,137 @@
   }
   .paper-bridge-link:hover { opacity: 1; }
 
+  /* Drawer tabs & Craft Notes (幕后与配方) */
+  .drawer-tabs {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .drawer-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--paper-ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    padding: 0 0 6px;
+    opacity: 0.45;
+    cursor: pointer;
+    transition: opacity 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 1.5px;
+    background: var(--paper-ink);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer-tab:hover { opacity: 0.8; }
+  .drawer-tab:active { transform: translate3d(0, 1px, 0); }
+  .drawer-tab.is-active { opacity: 1; }
+  .drawer-tab.is-active::after { transform: scaleX(1); }
+
+  .craft-sec { margin-bottom: 22px; }
+  .craft-sec:last-child { margin-bottom: 4px; }
+  .craft-sec-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    opacity: 0.56;
+    margin: 0 0 10px;
+  }
+  .craft-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .craft-card {
+    background: #fcf8ef;
+    border: 1px solid rgba(43, 37, 32, 0.12);
+    border-radius: 6px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 10px rgba(43, 37, 32, 0.05);
+  }
+  .craft-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .craft-card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .craft-card-desc {
+    font-size: 12px;
+    line-height: 1.65;
+    opacity: 0.72;
+    margin: 0 0 8px;
+  }
+  .craft-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .craft-link {
+    color: var(--paper-ink);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(43, 37, 32, 0.28);
+    padding-bottom: 1px;
+    opacity: 0.82;
+    transition: opacity 150ms ease, border-color 150ms ease;
+  }
+  .craft-link:hover { opacity: 1; border-color: var(--paper-ink); }
+  .craft-pre {
+    margin: 0;
+    padding: 9px 11px;
+    border-radius: 4px;
+    background: rgba(43, 37, 32, 0.055);
+    border: 1px dashed rgba(43, 37, 32, 0.16);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.58;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--paper-ink);
+    opacity: 0.88;
+  }
+  .craft-copy {
+    border: 1px solid rgba(43, 37, 32, 0.22);
+    background: #f6eedd;
+    color: var(--paper-ink);
+    font: inherit;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1.5px 0 rgba(43, 37, 32, 0.18);
+    transition: background-color 150ms ease, transform 120ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease;
+  }
+  .craft-copy:hover { background: #efe4cd; }
+  .craft-copy:active {
+    transform: translate3d(0, 1.5px, 0);
+    box-shadow: 0 0 0 rgba(43, 37, 32, 0.18);
+  }
+  .craft-copy.is-copied {
+    background: var(--paper-ink);
+    color: var(--paper);
+    border-color: var(--paper-ink);
+  }
+
   /* Physical arrival hard-ticket dispenser (二段关键帧停顿吐票动画) */
   .ticket-pop {
     position: fixed;
@@ -854,7 +985,10 @@
   <div class="drawer" id="memoryDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
     <div class="drawer-panel">
       <div class="drawer-head">
-        <h2 id="memoryTitle">窗边车票与明信片</h2>
+        <div class="drawer-tabs" role="tablist" aria-label="抽屉视图">
+          <button type="button" class="drawer-tab is-active" id="memoryTitle" role="tab" aria-selected="true" data-dtab="memories">窗边车票与明信片</button>
+          <button type="button" class="drawer-tab" id="craftTabBtn" role="tab" aria-selected="false" data-dtab="craft">幕后与配方</button>
+        </div>
         <button type="button" class="drawer-close" id="memoryClose">合上</button>
       </div>
       <div id="memoryBody"></div>
@@ -1974,6 +2108,128 @@
   function syncMemoryBtn() {
     var n = loadMemories().length;
     $("btnMemory").textContent = n ? ("车票簿 · " + n) : "车票簿";
+  }
+
+  var drawerTab = "memories";
+
+  var CRAFT_PROMPTS = [
+    {
+      id: "jp-cinemagraph",
+      title: "① 原版日文 Cinemagraph 代码合成指令（@shironagasu_ai）",
+      desc: "把静图发给 AI，不靠视频生成模型，直接用 Python + OpenCV + ffmpeg 局部合成 10 秒无缝循环，不动区 100% 保留原图像素。",
+      code: "添付イラストのシネマグラフ動画を作って。生成AIは使わずコードで合成し、動く部分以外は元絵のピクセルを維持。\n・窓ガラスだけに雨と水滴\n・キャラがたまに瞬き\n・コップから湯気（顔にかからないように）\n・動きはスマホでも分かる強さで\n・10秒ループのmp4"
+    },
+    {
+      id: "watercolor-whale",
+      title: "② 晴空鲸梦 · 淡彩水彩鲸鱼电车生图模子",
+      desc: "诀窍：脸小且低头闭眼、大块暗发遮半脸、全图灰调水彩只在天空蓝与座椅橙点睛，事件物只放一条半透明弓形蓝鲸。",
+      code: "watercolor on textured paper, pigment bleeding, soft muted tones with saturated sky blue and orange accents only, small downcast face, closed eyes, large blush, hair mass covering half the face, sketchy broken linework, nijijourney style. A girl leaning peacefully on a retro patterned train bench beside hanging straps, warm afternoon sunlight stripes across her coat. Outside the large window: bright coastal town rooftops, cumulus clouds, and one translucent bowed-arc blue whale swimming quietly through the sky, wide 16:9 composition, no text."
+    },
+    {
+      id: "ink-cel-tokyo",
+      title: "③ 深夜电车 / 雨夜书房 · 清脆黑线 × 硬边平涂 × 高器物密度模子",
+      desc: "对标 @shironagasu_ai 原作拉片：沾水笔黑线 + 锐利硬边平涂（零柔焦喷枪），高生活器物密度 + 东京松弛穿搭 + 防伪文字补丁。",
+      code: "Japanese indie anime illustration in crisp hand-drawn black ink linework (ligne claire precision with slight organic pen wobble), flat cel-shaded graphic color blocks with sharp hard-edged shadows, ZERO soft airbrushing, ZERO blurry watercolor washes. Dense cluttered authentic Tokyo everyday life details (cassette decks, packed bookshelves, overhead luggage racks, wood grain). Delicate petite slender face, closed lashes, subtle coral blush, airy bangs with thin rim-light. Blank lined notebook pages only, strictly no readable text or faux calligraphy, wide 16:9 framing."
+    },
+    {
+      id: "cli-pick",
+      title: "④ 本地 Python 引擎 · 鼠标点框一键出 10 秒无缝 MP4",
+      desc: "仓库内置 scripts/cinemagraph.py（弹窗内 W 框窗玻璃多边形、S 点杯口热气、E 点左右眼眨眼，回车直接渲染无缝循环 MP4）。",
+      code: "python scripts/cinemagraph.py --pick --input your_art.png --out out.mp4\n# 或按已标定预设重编三幕底片（whale / train / room）：\npython scripts/cinemagraph.py --preset whale"
+    }
+  ];
+
+  function copyCraftText(text, btn) {
+    function markCopied() {
+      btn.textContent = "已复制 ✓";
+      btn.classList.add("is-copied");
+      setTimeout(function () {
+        btn.textContent = "复制";
+        btn.classList.remove("is-copied");
+      }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(function () {
+        fallbackCopy(text, markCopied);
+      });
+    } else {
+      fallbackCopy(text, markCopied);
+    }
+  }
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      done();
+    } catch (_) {}
+  }
+
+  function renderCraftNotes() {
+    var body = $("memoryBody");
+    var html = "";
+    html += '<section class="craft-sec drawer-item" style="--stagger:0">' +
+      '<h3 class="craft-sec-title">灵感推文与参考来源</h3>' +
+      '<div class="craft-list">' +
+        '<article class="craft-card">' +
+          '<div class="craft-card-head"><span class="craft-card-title">@shironagasu_ai · 用代码做 10 秒 Cinemagraph</span></div>' +
+          '<p class="craft-card-desc">不靠视频生成 AI，而是用 Python + OpenCV + ffmpeg 在静态插画上逐帧合成三层景深雨丝、离屏模糊热气与 4 帧自然眨眼；90% 静止衬托 10% 局部微动，原画笔触零崩坏。</p>' +
+          '<div class="craft-links">' +
+            '<a class="craft-link" href="https://x.com/shironagasu_ai/status/2105793357452829056" target="_blank" rel="noopener noreferrer">Opus 5.5 教程推文 ↗</a>' +
+            '<a class="craft-link" href="https://x.com/i/article/2013569913949167618" target="_blank" rel="noopener noreferrer">原版长文 Article ↗</a>' +
+            '<a class="craft-link" href="https://x.com/shironagasu_ai/status/2135653947344101427" target="_blank" rel="noopener noreferrer">Opus 5.6 蓝鲸电车新帖 ↗</a>' +
+          '</div>' +
+        '</article>' +
+        '<article class="craft-card">' +
+          '<div class="craft-card-head"><span class="craft-card-title">@guanmo_ai · 静态底图 + 实时重照明氛围单页</span></div>' +
+          '<p class="craft-card-desc">以一张克制底图配合实时光线与物理微交互营造安静沉浸感，同时保留仓库内完整 Python 引擎源码与三幕预设。</p>' +
+          '<div class="craft-links">' +
+            '<a class="craft-link" href="https://x.com/guanmo_ai/status/2132386358450930061" target="_blank" rel="noopener noreferrer">观默玻璃时钟推文 ↗</a>' +
+            '<a class="craft-link" href="https://github.com/HMuSeaB/design-vault/blob/main/scripts/cinemagraph.py" target="_blank" rel="noopener noreferrer">cinemagraph.py 源码 ↗</a>' +
+            '<a class="craft-link" href="https://github.com/HMuSeaB/design-vault/blob/main/scripts/cinemagraph_presets.json" target="_blank" rel="noopener noreferrer">三幕坐标预设 JSON ↗</a>' +
+          '</div>' +
+        '</article>' +
+      '</div>' +
+    '</section>';
+
+    html += '<section class="craft-sec">' +
+      '<h3 class="craft-sec-title">提示词模子与本地出片命令</h3>' +
+      '<div class="craft-list">';
+    CRAFT_PROMPTS.forEach(function (item, idx) {
+      html += '<article class="craft-card drawer-item" style="--stagger:' + Math.min(idx + 1, 8) + '">' +
+        '<div class="craft-card-head">' +
+          '<span class="craft-card-title">' + escapeHtml(item.title) + '</span>' +
+          '<button type="button" class="craft-copy" data-craft-copy="' + escapeHtml(item.id) + '">复制</button>' +
+        '</div>' +
+        '<p class="craft-card-desc">' + escapeHtml(item.desc) + '</p>' +
+        '<pre class="craft-pre">' + escapeHtml(item.code) + '</pre>' +
+      '</article>';
+    });
+    html += '</div></section>';
+
+    body.innerHTML = html;
+    body.querySelectorAll("[data-craft-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-craft-copy");
+        var found = CRAFT_PROMPTS.filter(function (p) { return p.id === id; })[0];
+        if (found) copyCraftText(found.code, btn);
+      });
+    });
+  }
+
+  function renderActiveDrawerTab() {
+    document.querySelectorAll("[data-dtab]").forEach(function (btn) {
+      var on = btn.getAttribute("data-dtab") === drawerTab;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (drawerTab === "craft") renderCraftNotes();
+    else renderMemoryDrawer();
   }
 
   function renderMemoryDrawer() {
@@ -3183,7 +3439,7 @@
   function openMemoryDrawer() {
     var dr = $("memoryDrawer");
     clearTimeout(drawerCloseTimer);
-    renderMemoryDrawer();
+    renderActiveDrawerTab();
     dr.classList.remove("is-closing");
     dr.hidden = false;
     if (prefersReducedMotion) {
@@ -3197,6 +3453,14 @@
       });
     });
   }
+  document.querySelectorAll("[data-dtab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var next = btn.getAttribute("data-dtab") || "memories";
+      if (next === drawerTab) return;
+      drawerTab = next;
+      renderActiveDrawerTab();
+    });
+  });
   function closeMemoryDrawer() {
     var dr = $("memoryDrawer");
     if (dr.hidden || dr.classList.contains("is-closing")) return;
