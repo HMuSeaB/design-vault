@@ -1134,23 +1134,8 @@
       );
     }
 
-    /* Poetic still-life vignette on the south-east courtyard wall coping ("她曾坐在墙头上": vintage film camera, folded cream scarf, stubborn grass & tiny white blossoms) */
-    var xaX = 3.78, xaY = 2.88, xaZ = 7.06;
-    var scarfOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.92, ao: 0.98 };
-    var bodyOpt   = { kind: KIND.timber,  depth: 0.92, tone: 0.22, ao: 0.88 };
-    var chromeOpt = { kind: KIND.stoneArch, depth: 0.92, tone: 0.78, ao: 0.96 };
+    /* Tiny white wildflower blossoms beside the stubborn coping grass tuft */
     var blossomOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.96, ao: 0.98 };
-    /* Soft cream scarf resting on the coping tiles and gently draping down the inner wall edge */
-    k.box(xaX - 0.14, xaY + 0.015, xaZ - 0.04, 0.36, 0.032, 0.24, scarfOpt);
-    k.box(xaX - 0.22, xaY - 0.16,  xaZ - 0.21, 0.18, 0.34, 0.032, scarfOpt);
-    k.box(xaX - 0.18, xaY - 0.28,  xaZ - 0.23, 0.14, 0.18, 0.026, scarfOpt);
-    /* Vintage film camera resting gently beside the grass tuft (echoing her photos on the wall) */
-    k.box(xaX + 0.16, xaY + 0.00,  xaZ - 0.02, 0.16, 0.10, 0.085, bodyOpt);
-    k.box(xaX + 0.16, xaY + 0.088, xaZ - 0.02, 0.162, 0.026, 0.087, chromeOpt);
-    k.box(xaX + 0.19, xaY + 0.114, xaZ - 0.02, 0.052, 0.024, 0.052, chromeOpt);
-    k.limb([xaX + 0.15, xaY + 0.052, xaZ - 0.06], [xaX + 0.15, xaY + 0.052, xaZ - 0.115], 0.036, 0.032, chromeOpt);
-    k.limb([xaX + 0.15, xaY + 0.052, xaZ - 0.112], [xaX + 0.15, xaY + 0.052, xaZ - 0.122], 0.026, 0.026, bodyOpt);
-    /* Two tiny white wildflower blossoms beside the stubborn coping grass tuft */
     k.foliageLobe(gxW - 0.06, gyW + 0.15, gzW - 0.03, 0.024, 0.024, 0.024, blossomOpt);
     k.foliageLobe(gxW + 0.07, gyW + 0.19, gzW + 0.02, 0.020, 0.020, 0.020, blossomOpt);
     k.box(-1.62, 2.08, 7.46, 0.08, 0.08, 0.24, { kind: KIND.timber, depth: 0.9, tone: 0.26, ao: 0.9 });
@@ -2033,16 +2018,20 @@
     var xiaoaiReady = false;
     var xiaoaiImg = new Image();
     xiaoaiImg.onload = function () {
-      gl.bindTexture(gl.TEXTURE_2D, xiaoaiTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, xiaoaiImg);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      xiaoaiReady = true;
+      try {
+        gl.bindTexture(gl.TEXTURE_2D, xiaoaiTex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, xiaoaiImg);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        xiaoaiReady = true;
+      } catch (err) {
+        console.error("[North3D] Xiao Ai texture upload failed:", err);
+      }
     };
-    xiaoaiImg.src = "./assets/xiaoai.png";
+    xiaoaiImg.src = (window.NORTH_XIAOAI_DATA_URL) ? window.NORTH_XIAOAI_DATA_URL : "./assets/xiaoai.png";
 
     /* Tileable 256x256 multi-octave FBM texture (concrete-core noiseTex) */
     var noiseTex = (function () {
@@ -3772,14 +3761,14 @@
 
         /* Illustrated 2.5D Xiao Ai seated gently on the Nanjing south-east courtyard wall coping */
         if (isWalkable && xiaoaiReady && sanctuaryAlpha > 0.02) {
-          var sxO = 3.78, syO = 2.48 + worldOffY, szO = 6.90;
+          var sxO = 3.78, syO = 2.40 + worldOffY, szO = 6.90;
           var tcX = camEye[0] - sxO, tcZ = camEye[2] - szO;
           var tcL = Math.hypot(tcX, tcZ) || 1;
           var spRx = tcZ / tcL, spRz = -tcX / tcL;
           var dayT = smoothstep(-4.0, 18.0, solar.alt);
-          var tintR = lerp(0.56, 1.00, dayT);
-          var tintG = lerp(0.62, 0.98, dayT);
-          var tintB = lerp(0.76, 0.94, dayT);
+          var tintR = lerp(0.68, 1.00, dayT);
+          var tintG = lerp(0.72, 0.98, dayT);
+          var tintB = lerp(0.84, 0.94, dayT);
           gl.useProgram(progs.sprite.prog);
           gl.bindVertexArray(spriteVao);
           gl.activeTexture(gl.TEXTURE0);
@@ -3789,7 +3778,7 @@
           gl.uniform3f(progs.sprite.u.uOrigin, sxO, syO, szO);
           gl.uniform3f(progs.sprite.u.uRight, spRx, 0.0, spRz);
           gl.uniform3f(progs.sprite.u.uUp, 0.0, 1.0, 0.0);
-          gl.uniform2f(progs.sprite.u.uSize, 0.84, 1.36);
+          gl.uniform2f(progs.sprite.u.uSize, 0.86, 1.38);
           gl.uniform1f(progs.sprite.u.uTime, reduced ? 0.0 : timeSec);
           gl.uniform3f(progs.sprite.u.uTint, tintR, tintG, tintB);
           gl.uniform1f(progs.sprite.u.uAlpha, sanctuaryAlpha);
