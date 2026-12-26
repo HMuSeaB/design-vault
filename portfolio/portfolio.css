@@ -3078,6 +3078,235 @@ html[data-theme="dark"] .pf-paper-thumb {
   }
 }
 
+/* --------------------------------------------------------------------------
+   North 3D Sanctuary — 3-Tier Spatial Depth & Dual-Style Preview Slice
+   -------------------------------------------------------------------------- */
+.pf-north-stage {
+  --n-sky-a: #141c2a;
+  --n-sky-b: #28364b;
+  --n-sky-c: #4f5e70;
+  --n-ink: #e8eef6;
+  --n-line: rgba(212, 224, 240, 0.42);
+  --n-glow: #f2be79;
+  --n-glass-a: rgba(196, 218, 242, 0.62);
+  --n-glass-b: rgba(108, 134, 168, 0.36);
+  --n-cloud: rgba(214, 222, 234, 0.46);
+  --n-water: rgba(34, 50, 70, 0.85);
+  --n-mtn: #1d2738;
+  --n-eave: #0f1520;
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 7.4;
+  min-height: 158px;
+  border-radius: calc(var(--dv-radius-card) - 3px);
+  overflow: hidden;
+  border: 1px solid var(--dv-border);
+  text-decoration: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 1px 2px rgba(16, 15, 15, 0.14),
+    0 10px 22px -10px rgba(16, 15, 15, 0.24);
+  transition: border-color 180ms ease, box-shadow 220ms ease;
+}
+
+.pf-north-stage[data-style="dream"] {
+  --n-sky-a: #8abbe0;
+  --n-sky-b: #c7d9ec;
+  --n-sky-c: #f1dce6;
+  --n-ink: #243647;
+  --n-line: rgba(255, 255, 255, 0.72);
+  --n-glow: #ffd59a;
+  --n-glass-a: rgba(255, 248, 252, 0.84);
+  --n-glass-b: rgba(128, 198, 214, 0.56);
+  --n-cloud: rgba(255, 251, 253, 0.9);
+  --n-water: rgba(118, 188, 198, 0.62);
+  --n-mtn: #6f94b4;
+  --n-eave: #31465c;
+}
+
+.pf-north-stage:hover {
+  border-color: var(--dv-accent-border);
+}
+
+.pf-north-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--n-sky-a) 0%, var(--n-sky-b) 56%, var(--n-sky-c) 100%);
+  transition: background 320ms ease;
+}
+
+.pf-north-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.pf-north-stage.is-h0 .pf-north-h0,
+.pf-north-stage.is-h1 .pf-north-h1,
+.pf-north-stage.is-h2 .pf-north-h2 {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* h = 0 · Under the Eaves */
+.pf-n-mtn {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: 24%;
+  height: 44%;
+  background: var(--n-mtn);
+  clip-path: polygon(0 100%, 16% 36%, 32% 62%, 52% 18%, 70% 54%, 84% 28%, 100% 68%, 100% 100%);
+  opacity: 0.9;
+}
+
+.pf-n-water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, var(--n-water), rgba(18, 28, 42, 0.45));
+  border-top: 1px solid var(--n-line);
+}
+
+.pf-n-eave {
+  position: absolute;
+  left: -4%;
+  top: 10%;
+  width: 58%;
+  height: 16%;
+  background: var(--n-eave);
+  clip-path: polygon(0 0, 100% 24%, 92% 72%, 0 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.pf-n-lantern {
+  position: absolute;
+  left: 34%;
+  top: 24%;
+  width: 12px;
+  height: 18px;
+  border-radius: 5px;
+  background: radial-gradient(circle at 50% 45%, #fff3d2 0%, var(--n-glow) 60%, rgba(226, 128, 62, 0.9) 100%);
+  box-shadow: 0 0 18px 6px rgba(242, 190, 121, 0.55);
+}
+
+/* h = 1 · Solar Terminator Survey Map */
+.pf-n-term {
+  position: absolute;
+  inset: -12% -10%;
+  background: linear-gradient(108deg, rgba(255, 224, 180, 0.24) 0%, rgba(255, 206, 160, 0.08) 42%, rgba(255, 196, 146, 0.52) 48%, rgba(18, 26, 40, 0.34) 55%, rgba(10, 16, 28, 0.62) 100%);
+}
+
+.pf-n-arc {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: -12%;
+  bottom: -24%;
+  border-radius: 50%;
+  border: 1px dashed var(--n-line);
+}
+
+.pf-n-pin {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--n-glow);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.24), 0 0 12px var(--n-glow);
+}
+
+/* h = 2 · Refractive Sky City */
+.pf-n-ring {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 220px;
+  height: 70px;
+  margin: -35px 0 0 -110px;
+  border-radius: 50%;
+  border: 1px solid var(--n-line);
+  transform: rotate(-8deg);
+}
+
+.pf-n-ring.is-inner {
+  width: 146px;
+  height: 46px;
+  margin: -23px 0 0 -73px;
+  border-style: dashed;
+  transform: rotate(10deg);
+}
+
+.pf-n-citadel {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 72px;
+  height: 84px;
+  margin: -42px 0 0 -36px;
+  background: linear-gradient(155deg, var(--n-glass-a) 0%, var(--n-glass-b) 58%, rgba(30, 44, 62, 0.55) 100%);
+  clip-path: polygon(50% 0%, 84% 38%, 68% 50%, 50% 100%, 32% 50%, 16% 38%);
+  border: 1px solid var(--n-line);
+  box-shadow: 0 0 28px rgba(196, 224, 255, 0.34);
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.72));
+}
+
+.pf-n-cloud {
+  position: absolute;
+  left: -6%;
+  right: -6%;
+  bottom: -14%;
+  height: 36%;
+  border-radius: 50% 50% 0 0;
+  background: radial-gradient(circle at 22% 58%, var(--n-cloud) 0 16%, transparent 32%),
+              radial-gradient(circle at 54% 48%, var(--n-cloud) 0 20%, transparent 36%),
+              radial-gradient(circle at 82% 60%, var(--n-cloud) 0 15%, transparent 30%);
+}
+
+.pf-north-meta {
+  position: absolute;
+  left: 12px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pf-north-caption {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #fffcf0;
+  text-shadow: 0 1px 6px rgba(10, 14, 22, 0.52);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 22, 32, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.pf-north-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pf-north-controls .pf-diptych-tabs {
+  flex: 1;
+  min-width: 210px;
+}
+
 html[data-motion="off"] *,
 html[data-motion="off"] *::before,
 html[data-motion="off"] *::after {

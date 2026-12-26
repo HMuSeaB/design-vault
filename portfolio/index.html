@@ -154,7 +154,7 @@
             </div>
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat3.label">2026 自研作品与工具</dt>
-              <dd><span class="pf-num">06</span><span class="pf-unit" data-i18n="hero.stat3.unit">件 · Go / C# / Web</span></dd>
+              <dd><span class="pf-num">07</span><span class="pf-unit" data-i18n="hero.stat3.unit">件 · Go / C# / Web</span></dd>
             </div>
           </dl>
 
@@ -271,12 +271,12 @@
       <div class="pf-sec-head">
         <div>
           <span class="pf-sec-index">02 // SELECTED WORK · 2026</span>
-          <h2 class="pf-sec-title" data-i18n="work.title">六件自研作品与可玩机制切片</h2>
+          <h2 class="pf-sec-title" data-i18n="work.title">七件自研作品与可玩机制切片</h2>
         </div>
 
         <div class="pf-filter-bar" id="pf-work-filter" role="tablist" aria-label="Filter projects">
           <span class="pf-filter-glider" aria-hidden="true"></span>
-          <button type="button" role="tab" aria-selected="true" class="pf-filter-pill is-active" data-filter="all" data-i18n="work.filter.all">全部 (6)</button>
+          <button type="button" role="tab" aria-selected="true" class="pf-filter-pill is-active" data-filter="all" data-i18n="work.filter.all">全部 (7)</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="craft" data-i18n="work.filter.craft">设计系统与手感</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="systems" data-i18n="work.filter.systems">原生工具链</button>
           <button type="button" role="tab" aria-selected="false" class="pf-filter-pill" data-filter="private" data-i18n="work.filter.private">私仓架构切片</button>
@@ -451,12 +451,89 @@
         </article>
 
         <!-- ---------------------------------------------------------------
-             PROJECT 03 · HMUCONTROL & CONSOLE DECLUTTER (Private Tool)
+             PROJECT 03 · NORTH (Zero-Dependency WebGL2 3D Sanctuary)
+             --------------------------------------------------------------- -->
+        <article class="pf-card pf-card-wide" data-cat="craft">
+          <div class="pf-card-info">
+            <div class="pf-card-badges">
+              <span class="pf-badge pf-badge-accent">03 · WEBGL2 3D</span>
+              <span class="pf-badge">PUBLIC · ZERO-DEP</span>
+              <span class="pf-badge">GLSL 300 ES · WEB AUDIO</span>
+            </div>
+            <h3 class="pf-card-title" data-i18n="pn.title">旧城以北 · North</h3>
+            <p class="pf-card-desc" data-i18n="pn.desc">
+              零构建、零外部贴图与模型依赖的三维文学天色空间。单画布一镜到底串联「人间檐下 → 文艺之路 → 天空之城」三层空间纵深：实时按真实经纬度解算 NOAA 晨昏交界线，云上浮岛以屏幕空间 RGB 微色散折射呈现书签晶簇，并支持「旧城墨灰 / 梦核晴澜」双风格切换。
+            </p>
+
+            <ul class="pf-spec-list">
+              <li><strong data-i18n="pn.s1.k">天文晨昏引擎</strong><span data-i18n="pn.s1.v">片元着色器逐像素反算经纬度太阳高度角，呈现 20° 经度真实昼夜光带</span></li>
+              <li><strong data-i18n="pn.s2.k">折光与拟音</strong><span data-i18n="pn.s2.v">uBehind 双遍屏幕空间折光 + 1px 双细线银棱 + 纯合成风竹/冰晶音效</span></li>
+            </ul>
+
+            <div class="pf-card-links">
+              <a href="../north/" class="pf-link-pill pf-link-solid pf-has-arrow" data-arrow="right"><span data-i18n="pn.link.enter">进入「旧城以北」</span><span class="pf-arr pf-arr-right" aria-hidden="true">→</span></a>
+              <a href="https://github.com/HMuSeaB/design-vault/tree/main/north" target="_blank" rel="noopener noreferrer" class="pf-link-pill" data-i18n="pn.link.src">源码与说明</a>
+            </div>
+          </div>
+
+          <!-- Interactive Mechanism Slice: 3-Tier Altitude Preview + Slate/Dreamcore Style Toggle -->
+          <div class="pf-slice" aria-label="North three-tier spatial depth preview">
+            <div class="pf-slice-bar">
+              <span class="pf-slice-tag" data-i18n="pn.slice.tag">LIVE SLICE · 三层纵深与双风格切换</span>
+              <span class="pf-slice-readout" id="pn-tier-readout" data-i18n="pn.tier.h2">h = 2 · 天空之城</span>
+            </div>
+
+            <a href="../north/" class="pf-north-stage is-h2" id="pn-stage" data-style="slate" aria-label="Open North 3D Sanctuary">
+              <span class="pf-north-sky" aria-hidden="true"></span>
+              <span class="pf-north-layer pf-north-h0" aria-hidden="true">
+                <span class="pf-n-mtn"></span>
+                <span class="pf-n-water"></span>
+                <span class="pf-n-eave"></span>
+                <span class="pf-n-lantern"></span>
+              </span>
+              <span class="pf-north-layer pf-north-h1" aria-hidden="true">
+                <span class="pf-n-term"></span>
+                <span class="pf-n-arc"></span>
+                <span class="pf-n-pin" style="left:22%;top:62%"></span>
+                <span class="pf-n-pin" style="left:41%;top:48%"></span>
+                <span class="pf-n-pin" style="left:58%;top:53%"></span>
+                <span class="pf-n-pin" style="left:67%;top:36%"></span>
+                <span class="pf-n-pin" style="left:75%;top:57%"></span>
+                <span class="pf-n-pin" style="left:82%;top:41%"></span>
+              </span>
+              <span class="pf-north-layer pf-north-h2" aria-hidden="true">
+                <span class="pf-n-ring"></span>
+                <span class="pf-n-ring is-inner"></span>
+                <span class="pf-n-citadel"></span>
+                <span class="pf-n-cloud"></span>
+              </span>
+              <span class="pf-north-meta">
+                <span class="pf-north-caption" id="pn-caption" data-i18n="pn.cap.h2">uBehind 色散折光浮岛 · 双细线银棱 · 晶簇星环</span>
+                <span class="pf-diptych-badge"><span data-i18n="pn.open">进入空间</span><span class="pf-arr pf-arr-diag" aria-hidden="true">↗</span></span>
+              </span>
+            </a>
+
+            <div class="pf-north-controls">
+              <div class="pf-diptych-tabs" role="tablist" aria-label="Switch North altitude layer">
+                <button type="button" role="tab" aria-selected="false" class="pf-cmd-tab" data-pn-tier="h0" data-i18n="pn.tab.h0">h=0 人间檐下</button>
+                <button type="button" role="tab" aria-selected="false" class="pf-cmd-tab" data-pn-tier="h1" data-i18n="pn.tab.h1">h=1 晨昏测绘</button>
+                <button type="button" role="tab" aria-selected="true" class="pf-cmd-tab is-active" data-pn-tier="h2" data-i18n="pn.tab.h2">h=2 天空之城</button>
+              </div>
+              <button type="button" class="pf-diff-switch" id="pn-style-btn" role="switch" aria-checked="false" aria-label="Toggle Slate and Dreamcore style">
+                <span class="pf-diff-opt" data-mode="slate" data-i18n="pn.style.slate">墨灰</span>
+                <span class="pf-diff-opt" data-mode="dream" data-i18n="pn.style.dream">梦核</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ---------------------------------------------------------------
+             PROJECT 04 · HMUCONTROL & CONSOLE DECLUTTER (Private Tool)
              --------------------------------------------------------------- -->
         <article class="pf-card" data-cat="private craft">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge pf-badge-private" data-i18n="badge.private">PRIVATE TOOL · 脱敏切片</span>
+              <span class="pf-badge pf-badge-private" data-i18n="badge.private">04 · PRIVATE TOOL · 脱敏切片</span>
               <span class="pf-badge">CONTROL PLANE &amp; UI REFACTOR</span>
             </div>
             <h3 class="pf-card-title" data-i18n="p2.title">HmuControl &amp; 高密度控制台降噪</h3>
@@ -527,7 +604,7 @@
         <article class="pf-card" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">04 · PUBLIC · MIT</span>
+              <span class="pf-badge">05 · PUBLIC · MIT</span>
               <span class="pf-badge">GO 1.22+ · SINGLE BINARY</span>
             </div>
             <h3 class="pf-card-title">wbmux</h3>
@@ -571,7 +648,7 @@
         <article class="pf-card" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">05 · PUBLIC · MIT</span>
+              <span class="pf-badge">06 · PUBLIC · MIT</span>
               <span class="pf-badge">.NET 9 · C# · WINUI 3</span>
             </div>
             <h3 class="pf-card-title">DiskGuardian</h3>
@@ -633,7 +710,7 @@
         <article class="pf-card pf-card-wide" data-cat="systems">
           <div class="pf-card-info">
             <div class="pf-card-badges">
-              <span class="pf-badge">06 · PUBLIC · MIT</span>
+              <span class="pf-badge">07 · PUBLIC · MIT</span>
               <span class="pf-badge">GO 1.23 · WAILS · JEV COGNITIVE SCORE</span>
             </div>
             <h3 class="pf-card-title">NewsPocket</h3>

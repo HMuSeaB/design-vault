@@ -76,8 +76,8 @@
       "dial.stiffness": "刚度 Stiffness (k)",
       "dial.damping": "阻尼 Damping (c)",
       "dial.pitch": "刻度音高 Foley Pitch",
-      "work.title": "六件自研作品与可玩机制切片",
-      "work.filter.all": "全部 (6)",
+      "work.title": "七件自研作品与可玩机制切片",
+      "work.filter.all": "全部 (7)",
       "work.filter.craft": "设计系统与手感",
       "work.filter.systems": "原生工具链",
       "work.filter.private": "私仓架构切片",
@@ -116,7 +116,28 @@
       "pw.paperCard": "今日画纸",
       "pw.paperHint": "去涂几笔颜色",
       "pw.paperSynced": "已同步当日画作",
-      "badge.private": "PRIVATE TOOL · 脱敏切片",
+      "pn.title": "旧城以北 · North",
+      "pn.desc": "零构建、零外部贴图与模型依赖的三维文学天色空间。单画布一镜到底串联「人间檐下 → 文艺之路 → 天空之城」三层空间纵深：实时按真实经纬度解算 NOAA 晨昏交界线，云上浮岛以屏幕空间 RGB 微色散折射呈现书签晶簇，并支持「旧城墨灰 / 梦核晴澜」双风格切换。",
+      "pn.s1.k": "天文晨昏引擎",
+      "pn.s1.v": "片元着色器逐像素反算经纬度太阳高度角，呈现 20° 经度真实昼夜光带",
+      "pn.s2.k": "折光与拟音",
+      "pn.s2.v": "uBehind 双遍屏幕空间折光 + 1px 双细线银棱 + 纯合成风竹/冰晶音效",
+      "pn.link.enter": "进入「旧城以北」",
+      "pn.link.src": "源码与说明",
+      "pn.slice.tag": "LIVE SLICE · 三层纵深与双风格切换",
+      "pn.tier.h0": "h = 0 · 人间檐下",
+      "pn.tier.h1": "h = 1 · 晨昏测绘",
+      "pn.tier.h2": "h = 2 · 天空之城",
+      "pn.tab.h0": "h=0 人间檐下",
+      "pn.tab.h1": "h=1 晨昏测绘",
+      "pn.tab.h2": "h=2 天空之城",
+      "pn.cap.h0": "六座书中城市实时太阳天色 · 飞檐灯笼与水波倒影",
+      "pn.cap.h1": "2048px 程序化大地测绘 · 跨越 20° 经度实时晨昏线",
+      "pn.cap.h2": "uBehind 色散折光浮岛 · 双细线银棱 · 晶簇星环",
+      "pn.style.slate": "墨灰",
+      "pn.style.dream": "梦核",
+      "pn.open": "进入空间",
+      "badge.private": "04 · PRIVATE TOOL · 脱敏切片",
       "p2.title": "HmuControl & 高密度控制台降噪",
       "p2.desc": "个人多云算力、命名隧道与定时编排的统一控制平面（两张单源表治理全盘配置）；并针对工具后台常见的“满屏同等字重彩色按钮”完成三控件降噪重构。",
       "p2.slice.tag": "LIVE DIFF · 拨动对比降噪前后层级",
@@ -187,8 +208,8 @@
       "dial.stiffness": "Stiffness (k)",
       "dial.damping": "Damping (c)",
       "dial.pitch": "Foley Pitch",
-      "work.title": "Six Self-Built Works & Live Slices",
-      "work.filter.all": "All (6)",
+      "work.title": "Seven Self-Built Works & Live Slices",
+      "work.filter.all": "All (7)",
       "work.filter.craft": "Design & Feel",
       "work.filter.systems": "Native Tooling",
       "work.filter.private": "Private Architecture",
@@ -227,7 +248,28 @@
       "pw.paperCard": "Today's Paper",
       "pw.paperHint": "Paint a few washes",
       "pw.paperSynced": "Synced from Paper",
-      "badge.private": "PRIVATE TOOL · SANITIZED",
+      "pn.title": "North · Beyond the Old City",
+      "pn.desc": "A zero-build, zero-asset WebGL2 3D literary sky sanctuary. One continuous canvas links three spatial tiers—eaves below, the solar terminator survey map, and a refractive glass Sky City—with real-time NOAA solar lighting and a Slate / Dreamcore dual-style toggle.",
+      "pn.s1.k": "Solar Terminator",
+      "pn.s1.v": "Fragment shader computes real solar altitude per longitude across a 20° span",
+      "pn.s2.k": "Refraction & Foley",
+      "pn.s2.v": "Two-pass uBehind dispersion, 1px dual silver hairlines, and procedural Web Audio",
+      "pn.link.enter": "Enter North",
+      "pn.link.src": "Source & README",
+      "pn.slice.tag": "LIVE SLICE · 3 TIERS & DUAL STYLE",
+      "pn.tier.h0": "h = 0 · Under the Eaves",
+      "pn.tier.h1": "h = 1 · Solar Survey",
+      "pn.tier.h2": "h = 2 · Sky City",
+      "pn.tab.h0": "h=0 Eaves",
+      "pn.tab.h1": "h=1 Survey",
+      "pn.tab.h2": "h=2 Sky City",
+      "pn.cap.h0": "Six literary cities lit by real-time solar altitude & lantern glow",
+      "pn.cap.h1": "2048px procedural survey map with live 20° terminator band",
+      "pn.cap.h2": "uBehind refractive glass citadel, dual hairlines & crystal rings",
+      "pn.style.slate": "Slate",
+      "pn.style.dream": "Dreamcore",
+      "pn.open": "Enter Space",
+      "badge.private": "04 · PRIVATE TOOL · SANITIZED",
       "p2.title": "HmuControl & Console Declutter",
       "p2.desc": "Unified control plane governing multi-cloud compute, named tunnels, and scheduled jobs from two single-source JSON tables—paired with a 3-primitive UI declutter refactor eliminating loud rainbow button bars.",
       "p2.slice.tag": "LIVE DIFF · TOGGLE BEFORE VS AFTER",
@@ -2326,6 +2368,59 @@
         }
       }
     } catch (_) {}
+  })();
+
+  /* ------------------------------------------------------------------------
+     9c. North 3D Sanctuary Altitude & Dual-Style Preview Slice
+     ------------------------------------------------------------------------ */
+  (function initNorthSlice() {
+    var stage = document.getElementById("pn-stage");
+    var readout = document.getElementById("pn-tier-readout");
+    var caption = document.getElementById("pn-caption");
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-pn-tier]"));
+    var styleBtn = document.getElementById("pn-style-btn");
+    var activeTier = "h2";
+    var isDream = false;
+
+    function syncText() {
+      if (readout) {
+        readout.setAttribute("data-i18n", "pn.tier." + activeTier);
+        readout.textContent = t("pn.tier." + activeTier);
+      }
+      if (caption) {
+        caption.setAttribute("data-i18n", "pn.cap." + activeTier);
+        caption.textContent = t("pn.cap." + activeTier);
+      }
+    }
+
+    tabs.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var tier = btn.getAttribute("data-pn-tier");
+        if (!tier || !stage) return;
+        activeTier = tier;
+        stage.classList.remove("is-h0", "is-h1", "is-h2");
+        stage.classList.add("is-" + tier);
+        tabs.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        pulseDetent(btn);
+        syncText();
+        audio.tap();
+      });
+    });
+
+    if (styleBtn && stage) {
+      styleBtn.addEventListener("click", function () {
+        isDream = !isDream;
+        styleBtn.classList.toggle("is-after", isDream);
+        styleBtn.setAttribute("aria-checked", isDream ? "true" : "false");
+        stage.setAttribute("data-style", isDream ? "dream" : "slate");
+        pulseDetent(styleBtn);
+        audio.tap();
+      });
+    }
   })();
 
   /* ------------------------------------------------------------------------
