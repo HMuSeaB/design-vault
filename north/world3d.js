@@ -2493,6 +2493,7 @@
        ----------------------------------------------------------------------- */
     var STAND_EYE = 1.68;
     var walkKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
+    var walkTune = { moveSpeed: 1.0, lookSens: 1.0 };
     var walkState = {
       x: 1.55,
       z: 5.10,
@@ -2610,6 +2611,16 @@
       if (!nextKeys) return;
       for (var k in walkKeys) {
         if (nextKeys[k] !== undefined) walkKeys[k] = nextKeys[k] ? 1 : 0;
+      }
+    }
+
+    function setWalkTuning(next) {
+      if (!next) return;
+      if (typeof next.moveSpeed === "number" && isFinite(next.moveSpeed)) {
+        walkTune.moveSpeed = clamp(next.moveSpeed, 0.4, 3.0);
+      }
+      if (typeof next.lookSens === "number" && isFinite(next.lookSens)) {
+        walkTune.lookSens = clamp(next.lookSens, 0.3, 3.0);
       }
     }
 
@@ -2735,12 +2746,12 @@
         walkState.manualLookUntil = (lastFrameSec || 0) + 1.4;
         if (isDirectLook) {
           /* PointerLock / Right-button FPS look: mouse right turns head right, mouse up tilts head up */
-          walkState.targetYaw -= dx * 0.0024;
-          walkState.targetPitch = clamp(walkState.targetPitch - dy * 0.0020, -0.68, 0.85);
+          walkState.targetYaw -= dx * 0.0024 * walkTune.lookSens;
+          walkState.targetPitch = clamp(walkState.targetPitch - dy * 0.0020 * walkTune.lookSens, -0.68, 0.85);
         } else {
           /* Left-button canvas grab-pan: pull scenery naturally with smooth inertia */
-          walkState.targetYaw += dx * 0.0032;
-          walkState.targetPitch = clamp(walkState.targetPitch + dy * 0.0024, -0.68, 0.85);
+          walkState.targetYaw += dx * 0.0032 * walkTune.lookSens;
+          walkState.targetPitch = clamp(walkState.targetPitch + dy * 0.0024 * walkTune.lookSens, -0.68, 0.85);
         }
         return;
       }
@@ -2848,7 +2859,7 @@
       /* Update First-Person Walking & Daily Ritual Physics when in Walkable City */
       if (isWalkable) {
         if (altH < 0.45 && (walkKeys.turnL || walkKeys.turnR)) {
-          walkState.targetYaw += (walkKeys.turnL - walkKeys.turnR) * 1.55 * dt;
+          walkState.targetYaw += (walkKeys.turnL - walkKeys.turnR) * 1.55 * walkTune.lookSens * dt;
           walkState.manualLookUntil = timeSec + 0.6;
         }
         var lookLerp = 1.0 - Math.exp(-dt * 11.5);
@@ -2867,7 +2878,7 @@
         }
 
         var desVx = 0, desVz = 0;
-        var maxSpd = walkKeys.sprint ? 5.4 : 3.15;
+        var maxSpd = (walkKeys.sprint ? 5.4 : 3.15) * walkTune.moveSpeed;
         if (moveF !== 0 || moveR !== 0) {
           var fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
           var rgtX =  Math.cos(walkState.yaw), rgtZ = -Math.sin(walkState.yaw);
@@ -2887,7 +2898,7 @@
             walkState.onPendingArrive = null;
             if (arrivedCb) arrivedCb();
           } else {
-            var arriveSpd = Math.min(2.85, 0.85 + tDist * 1.45);
+            var arriveSpd = Math.min(2.85 * walkTune.moveSpeed, 0.85 + tDist * 1.45);
             desVx = (tdx / tDist) * arriveSpd;
             desVz = (tdz / tDist) * arriveSpd;
             /* Naturally turn head toward walking destination (unless user is actively looking around!) */
@@ -3803,6 +3814,7 @@
       resetOrbit: resetOrbit,
       isCityWalkable: isCityWalkable,
       setMoveKeys: setMoveKeys,
+      setWalkTuning: setWalkTuning,
       walkToScreenPoint: walkToScreenPoint,
       walkToPoint: walkToPoint,
       performAnchorAction: performAnchorAction,

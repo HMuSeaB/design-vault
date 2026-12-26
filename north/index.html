@@ -921,6 +921,67 @@
   }
   .drop-veil.is-active { opacity: 1; }
 
+  .dock-tools {
+    position: relative;
+  }
+  .walk-tune-panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    width: 236px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(11, 17, 30, 0.88);
+    border: 1px solid rgba(232, 236, 248, 0.16);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    color: rgba(238, 241, 248, 0.92);
+    font-size: 12px;
+    z-index: 12;
+  }
+  .walk-tune-panel[hidden] { display: none; }
+  .walk-tune-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: rgba(238, 241, 248, 0.78);
+  }
+  .walk-tune-reset {
+    background: transparent;
+    border: 0;
+    padding: 2px 4px;
+    color: rgba(240, 190, 134, 0.85);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .walk-tune-reset:hover { color: #f6cfa0; }
+  .walk-tune-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .walk-tune-row:last-child { margin-bottom: 0; }
+  .walk-tune-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: rgba(232, 236, 248, 0.8);
+  }
+  .walk-tune-val {
+    font-variant-numeric: tabular-nums;
+    color: #f0be86;
+  }
+  .walk-tune-row input[type="range"] {
+    width: 100%;
+    height: 16px;
+    margin: 0;
+    accent-color: #e4a96d;
+    cursor: pointer;
+  }
+
   @media (max-width: 760px) {
     .dock-cities {
       max-width: calc(100vw - 40px);
@@ -1007,11 +1068,28 @@
     </div>
 
     <div class="dock-tools">
+      <button type="button" class="dock-btn ui-btn" id="walkTuneBtn" aria-expanded="false" aria-controls="walkTunePanel" title="调节漫步移动速度与视角灵敏度">手感</button>
+      <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="styleBtn" aria-pressed="false" title="在原版清冷「旧城墨灰」与浅水软云「梦核晴澜」之间切换">风格 · 墨灰</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="importBtn">书签 · 未点亮</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="soundBtn" aria-pressed="false">声音 · 关</button>
+
+      <div class="walk-tune-panel" id="walkTunePanel" hidden role="region" aria-label="漫步手感调节">
+        <div class="walk-tune-head">
+          <span>漫步手感</span>
+          <button type="button" class="walk-tune-reset" id="walkTuneResetBtn">重置</button>
+        </div>
+        <label class="walk-tune-row" for="walkSpeedRange">
+          <span class="walk-tune-label"><span>移动速度</span><span class="walk-tune-val" id="walkSpeedVal">1.0×</span></span>
+          <input type="range" id="walkSpeedRange" min="0.5" max="2.5" step="0.1" value="1.0">
+        </label>
+        <label class="walk-tune-row" for="walkSensRange">
+          <span class="walk-tune-label"><span>视角灵敏度</span><span class="walk-tune-val" id="walkSensVal">1.0×</span></span>
+          <input type="range" id="walkSensRange" min="0.4" max="2.5" step="0.1" value="1.0">
+        </label>
+      </div>
     </div>
   </footer>
 
@@ -3623,6 +3701,75 @@
     soundBtnEl.setAttribute("aria-pressed", on ? "true" : "false");
     soundBtnEl.textContent = on ? "声音 · 开" : "声音 · 关";
   });
+
+  /* Walk speed & look sensitivity popover (persisted locally) */
+  var WALK_TUNE_KEY = "north.walkTune.v1";
+  var walkTuneBtnEl = document.getElementById("walkTuneBtn");
+  var walkTunePanelEl = document.getElementById("walkTunePanel");
+  var walkTuneResetBtnEl = document.getElementById("walkTuneResetBtn");
+  var walkSpeedRangeEl = document.getElementById("walkSpeedRange");
+  var walkSensRangeEl = document.getElementById("walkSensRange");
+  var walkSpeedValEl = document.getElementById("walkSpeedVal");
+  var walkSensValEl = document.getElementById("walkSensVal");
+  var walkTuneState = { moveSpeed: 1.0, lookSens: 1.0 };
+
+  function applyWalkTune(save) {
+    walkTuneState.moveSpeed = clamp(Number(walkTuneState.moveSpeed) || 1.0, 0.5, 2.5);
+    walkTuneState.lookSens = clamp(Number(walkTuneState.lookSens) || 1.0, 0.4, 2.5);
+    if (walkSpeedRangeEl) walkSpeedRangeEl.value = walkTuneState.moveSpeed.toFixed(1);
+    if (walkSensRangeEl) walkSensRangeEl.value = walkTuneState.lookSens.toFixed(1);
+    if (walkSpeedValEl) walkSpeedValEl.textContent = walkTuneState.moveSpeed.toFixed(1) + "×";
+    if (walkSensValEl) walkSensValEl.textContent = walkTuneState.lookSens.toFixed(1) + "×";
+    if (engine3d && engine3d.setWalkTuning) engine3d.setWalkTuning(walkTuneState);
+    if (save) {
+      try { localStorage.setItem(WALK_TUNE_KEY, JSON.stringify(walkTuneState)); } catch (e) {}
+    }
+  }
+  try {
+    var savedTune = JSON.parse(localStorage.getItem(WALK_TUNE_KEY) || "null");
+    if (savedTune && typeof savedTune === "object") {
+      if (typeof savedTune.moveSpeed === "number") walkTuneState.moveSpeed = savedTune.moveSpeed;
+      if (typeof savedTune.lookSens === "number") walkTuneState.lookSens = savedTune.lookSens;
+    }
+  } catch (e) {}
+  applyWalkTune(false);
+
+  if (walkTuneBtnEl && walkTunePanelEl) {
+    walkTuneBtnEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = walkTunePanelEl.hidden;
+      walkTunePanelEl.hidden = !open;
+      walkTuneBtnEl.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    walkTunePanelEl.addEventListener("click", function (ev) { ev.stopPropagation(); });
+    walkTunePanelEl.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+    walkTunePanelEl.addEventListener("wheel", function (ev) { ev.stopPropagation(); });
+    document.addEventListener("click", function () {
+      if (!walkTunePanelEl.hidden) {
+        walkTunePanelEl.hidden = true;
+        walkTuneBtnEl.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+  if (walkSpeedRangeEl) {
+    walkSpeedRangeEl.addEventListener("input", function () {
+      walkTuneState.moveSpeed = parseFloat(walkSpeedRangeEl.value) || 1.0;
+      applyWalkTune(true);
+    });
+  }
+  if (walkSensRangeEl) {
+    walkSensRangeEl.addEventListener("input", function () {
+      walkTuneState.lookSens = parseFloat(walkSensRangeEl.value) || 1.0;
+      applyWalkTune(true);
+    });
+  }
+  if (walkTuneResetBtnEl) {
+    walkTuneResetBtnEl.addEventListener("click", function () {
+      walkTuneState.moveSpeed = 1.0;
+      walkTuneState.lookSens = 1.0;
+      applyWalkTune(true);
+    });
+  }
 
   /* Memory Detail Modal */
   var memBookEl = document.getElementById("memBook");
