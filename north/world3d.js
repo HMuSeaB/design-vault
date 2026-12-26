@@ -528,45 +528,98 @@
     k.mountainRange(-355, 760, 120, -24, 96, 12401, 0.0);
     k.mountainRange(-235, 560, 80,  -26, 46, 12402, 0.42);
 
-    /* 2. Rain-glazed valley & horizon skirt floor beneath Lijiang Ancient Town */
-    k.quad([-320, -10, 28], [320, -10, 28], [360, -24, -85], [-360, -24, -85], { kind: KIND.mirrorGround, depth: 0.88, tone: 0.38, ao: 0.90 });
-    k.quad([-360, -24, -85], [360, -24, -85], [460, -15, -250], [-460, -15, -250], { kind: KIND.mirrorGround, depth: 0.52, tone: 0.32, ao: 0.92 });
-    k.quad([-460, -15, -250], [460, -15, -250], [540, -22, -460], [-540, -22, -460], { kind: KIND.mirrorGround, depth: 0.22, tone: 0.25, ao: 0.94 });
+    /* 2. Smooth amphitheater valley terrain mesh (every Naxi house sits 100% flush on this exact surface) */
+    function valleyY(x, z) {
+      var zNorm = clamp((28 - z) / 113, 0, 1);
+      var basin = -7.2 - 12.6 * Math.sin(zNorm * Math.PI * 0.5);
+      if (z < -85) {
+        basin = lerp(-19.8, -24.5, smoothstep(0, 1, clamp((-85 - z) / 155, 0, 1)));
+      }
+      var dishFade = 1.0 - smoothstep(-145, -245, z);
+      var dish = Math.pow(Math.min(Math.abs(x) / 168, 1.45), 1.65) * 9.2 * dishFade;
+      return basin + dish;
+    }
+    (function buildValleyTerrain() {
+      var vCols = 28, vRows = 14;
+      var baseV = k.pos.length / 3;
+      var zStops = [28, 14, 0, -16, -34, -56, -82, -112, -146, -184, -225, -270, -330, -400, -465];
+      for (var r = 0; r <= vRows; r++) {
+        var zz = zStops[r];
+        var halfW = lerp(310, 520, r / vRows);
+        var dT = clamp(0.90 - (r / vRows) * 0.72, 0.18, 0.90);
+        for (var c = 0; c <= vCols; c++) {
+          var u = c / vCols - 0.5;
+          var xx = u * halfW * 2;
+          var yy = valleyY(xx, zz);
+          var dx = 2.0, dz = 2.0;
+          var sx = valleyY(xx + dx, zz) - valleyY(xx - dx, zz);
+          var sz = valleyY(xx, zz - dz) - valleyY(xx, zz + dz);
+          var nx = -sx, ny = 2 * dx, nz = sz;
+          var nl = Math.hypot(nx, ny, nz) || 1;
+          k.pos.push(xx, yy, zz);
+          k.nor.push(nx / nl, ny / nl, nz / nl);
+          k.uv.push((xx + 520) * 0.05, (28 - zz) * 0.05);
+          k.dat.push(KIND.mirrorGround, dT, 0.36, 0.92);
+          k.bon.push(0);
+        }
+      }
+      var st = vCols + 1;
+      for (var r2 = 0; r2 < vRows; r2++) {
+        for (var c2 = 0; c2 < vCols; c2++) {
+          var i0 = baseV + r2 * st + c2;
+          k.idx.push(i0, i0 + 1, i0 + st + 1, i0, i0 + st + 1, i0 + st);
+        }
+      }
+    })();
 
-    /* 3. 152 true 3D Naxi pitched-roof courtyard houses across 7 receding valley tiers */
-    var tiersZ = [10, -4, -20, -42, -72, -112, -162];
-    var tiersY = [2.2, -3.5, -8.8, -14.2, -18.5, -13.5, -6.5];
-    var tiersN = [12, 16, 22, 26, 28, 26, 24];
+    /* 3. Non-overlapping 3D Naxi pitched-roof courtyard houses anchored flush into valleyY(hx, hz) */
+    var tiersZ = [10, -5, -22, -43, -70, -106, -152];
+    var tiersN = [10, 13, 17, 20, 22, 21, 19];
+    var placedHouses = [];
 
     for (var t = 0; t < tiersZ.length; t++) {
       var depthT = 1.0 - t / (tiersZ.length - 1);
       var zBase = tiersZ[t];
-      var yBase = tiersY[t];
       var count = tiersN[t];
-      var spanX = 34 + t * 26;
+      var spanX = 44 + t * 25;
+      var slotW = (spanX * 2) / count;
       for (var i = 0; i < count; i++) {
         var u = (i + 0.5) / count - 0.5;
-        var hx = u * spanX * 2 + (rnd() - 0.5) * (3.5 + t * 1.4);
-        var hz = zBase + (rnd() - 0.5) * (4.5 + t * 2.2);
-        var hy = yBase + Math.abs(u) * (3.0 + t * 1.8) + (rnd() - 0.5) * 1.2;
-        var sc = 0.85 + rnd() * 0.45 + (1 - depthT) * 0.35;
-        var hw = (3.4 + rnd() * 2.2) * sc;
-        var hd = (2.6 + rnd() * 1.6) * sc;
-        var wallH = (2.1 + rnd() * 1.4) * sc;
-        var roofH = (1.35 + rnd() * 0.65) * sc;
-        var ry = (rnd() - 0.5) * 0.48 + (i % 3 === 0 ? Math.PI * 0.5 : 0);
+        var hx = u * spanX * 2 + (rnd() - 0.5) * Math.min(slotW * 0.24, 2.2);
+        var hz = zBase + (rnd() - 0.5) * (2.2 + t * 1.3);
+        var sc = (t === 0 ? 0.80 : 0.84) + rnd() * 0.32 + (1 - depthT) * 0.30;
+        var hw = Math.min((3.2 + rnd() * 1.7) * sc, slotW * 0.72);
+        var hd = Math.min((2.5 + rnd() * 1.3) * sc, hw * 0.88);
+        var ry = (rnd() - 0.5) * 0.32 + (i % 4 === 0 ? Math.PI * 0.5 : 0);
+        var footR = Math.max(hw, hd) * 0.62 + 0.55;
 
-        k.gableHouse(hx, hy, hz, hw, wallH, roofH, hd, ry, {
+        var collides = false;
+        for (var pi = 0; pi < placedHouses.length; pi++) {
+          var ph = placedHouses[pi];
+          if (Math.hypot(hx - ph[0], hz - ph[1]) < footR + ph[2]) {
+            collides = true;
+            break;
+          }
+        }
+        if (collides) continue;
+        placedHouses.push([hx, hz, footR]);
+
+        var groundH = valleyY(hx, hz);
+        var wallH = (2.1 + rnd() * 1.25) * sc + 0.45;
+        var roofH = (1.30 + rnd() * 0.55) * sc;
+
+        /* Tuck base 0.45m into hillside so downhill corners never hover above sloped ground */
+        k.gableHouse(hx, groundH - 0.45, hz, hw, wallH, roofH, hd, ry, {
           depth: depthT,
           tone: 0.25 + rnd() * 0.55
         });
 
         /* Warm amber courtyard / street lantern nestled beside eaves */
         if (rnd() < 0.82) {
-          var lx = hx + (rnd() - 0.5) * hw * 0.85;
-          var lz = hz + hd * 0.52;
-          var ly = hy + wallH * (0.68 + rnd() * 0.24);
-          var ls = 0.24 + (1 - depthT) * 0.24 + rnd() * 0.14;
+          var lx = hx + (rnd() - 0.5) * hw * 0.82;
+          var lz = hz + hd * 0.54;
+          var ly = groundH - 0.45 + wallH * (0.70 + rnd() * 0.22);
+          var ls = 0.24 + (1 - depthT) * 0.22 + rnd() * 0.12;
           k.box(lx, ly, lz, ls, ls * 1.25, ls, {
             kind: KIND.lampGlow,
             depth: rnd(),
@@ -578,49 +631,66 @@
       }
     }
 
-    /* 4. Foreground High-Terrace Wooden Eaves, Rafters, Balustrade, Bamboo Slips & Lantern
-          (bone 9 = lower window sill glides down/behind lens on ascent; bone 8 = upper eave glides up/behind lens) */
+    /* 4. Architectural Foreground Cedar Veranda Corner, Pitched Roof Overhang, Bamboo Slips & Lantern
+          (Extends past top & left viewport edges so upward dwell glance never reveals a floating detached beam) */
     k.bone = 9;
-    k.box(0, 9.1, 27.2, 34, 0.38, 0.45, { kind: KIND.timber, depth: 1.0, tone: 0.42, ao: 0.85 });
-    k.box(0, 2.2, 27.35, 34, 5.0, 0.55, { kind: KIND.stoneArch, depth: 1.0, tone: 0.44, ao: 0.82 });
-    for (var post = -6; post <= 6; post++) {
+    k.box(-4.0, 9.1, 27.2, 44, 0.38, 0.48, { kind: KIND.timber, depth: 1.0, tone: 0.42, ao: 0.85 });
+    k.box(-4.0, 1.6, 27.35, 44, 5.6, 0.58, { kind: KIND.stoneArch, depth: 1.0, tone: 0.44, ao: 0.82 });
+    for (var post = -8; post <= 6; post++) {
       k.box(post * 2.4, 7.2, 27.2, 0.24, 1.95, 0.24, { kind: KIND.timber, depth: 1.0, tone: 0.35, ao: 0.75 });
     }
 
-    /* Diagonal cedar terrace eave beam & upturned flying corner rafter (top-left -> top-center) */
     k.bone = 8;
-    k.at(-4.2, 22.8, 25.8, 0.08, -0.075);
-    k.box(0, 0, 0, 17.5, 0.52, 0.75, { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.82, bottom: true });
-    /* Carved projecting rafter tails under the eave */
-    for (var rf = -7; rf <= 7; rf++) {
-      k.box(rf * 1.08, -0.22, 0.55, 0.20, 0.22, 1.45, { kind: KIND.timber, depth: 1.0, tone: 0.3 + (rf & 1) * 0.15, ao: 0.72, bottom: true });
+    var eaveSlope = -0.036;
+    function eaveYAt(x) { return 22.52 + (x + 2.0) * eaveSlope; }
+
+    /* Left cedar veranda corner pillar & carved bracket connecting lower terrace to upper roof eave */
+    var colX = -15.2, colTopY = eaveYAt(colX);
+    k.box(colX, 8.8, 26.25, 0.62, colTopY - 8.6, 0.62, { kind: KIND.timber, depth: 1.0, tone: 0.34, ao: 0.80 });
+    k.box(colX + 0.85, colTopY - 0.75, 26.15, 1.5, 0.34, 0.42, { kind: KIND.timber, depth: 1.0, tone: 0.40, ao: 0.78, bottom: true });
+
+    /* Main eave purlin beam spanning far-left (-26.5) to flying right corner (+5.4) */
+    var xL = -26.5, xR = 5.4;
+    var yL = eaveYAt(xL), yR = eaveYAt(xR);
+    k.quad([xL, yL, 26.35], [xR, yR, 26.35], [xR, yR + 0.54, 26.35], [xL, yL + 0.54, 26.35], { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.82 });
+    k.quad([xL, yL, 25.55], [xR, yR, 25.55], [xR, yR, 26.35], [xL, yL, 26.35], { kind: KIND.timber, depth: 1.0, tone: 0.32, ao: 0.58 });
+    k.quad([xR, yR, 25.55], [xL, yL, 25.55], [xL, yL + 0.54, 25.55], [xR, yR + 0.54, 25.55], { kind: KIND.timber, depth: 1.0, tone: 0.36, ao: 0.76 });
+
+    /* Projecting rafter tails under the eave + full pitched roof canopy rising above top edge of screen */
+    for (var rf = -18; rf <= 4; rf++) {
+      var rx = rf * 1.18;
+      var ry0 = eaveYAt(rx);
+      k.box(rx, ry0 - 0.16, 25.75, 0.19, 0.22, 1.85, { kind: KIND.timber, depth: 1.0, tone: 0.30 + (rf & 1) * 0.14, ao: 0.72, bottom: true });
     }
-    /* Pitched dark tile eave lip above rafters */
-    k.box(0, 0.34, 0.22, 17.8, 0.24, 1.85, { kind: KIND.roofTile, depth: 1.0, tone: 0.36, ao: 0.92, bottom: true });
-    /* Upturned flying corner tip on the right end of the eave */
-    k.box(9.2, 0.42, 0.35, 1.8, 0.22, 0.65, { kind: KIND.roofTile, depth: 1.0, tone: 0.48, sx: 0.45, sz: 0.2, ao: 0.95, bottom: true });
-    k.resetAt();
+    /* Upper pitched tile roof slope & dark cedar ceiling soffit rising to y ~ 30, z = 36 (seals top of viewport) */
+    k.quad([xL, yL + 0.52, 24.85], [xR + 0.45, yR + 0.52, 24.85], [xR - 0.85, yR + 7.2, 36.5], [xL, yL + 7.2, 36.5],
+      { kind: KIND.roofTile, depth: 1.0, tone: 0.38, ao: 0.94 }, [0, 0, 26, 0, 26, 9, 0, 9]);
+    k.quad([xR + 0.45, yR + 0.36, 24.95], [xL, yL + 0.36, 24.95], [xL, yL + 6.95, 36.5], [xR - 0.85, yR + 6.95, 36.5],
+      { kind: KIND.timber, depth: 1.0, tone: 0.26, ao: 0.56 }, [0, 0, 24, 0, 24, 8, 0, 8]);
+    /* Front eave fascia lip & clean closed cedar gable bargeboard on the right edge (no detached protruding tab) */
+    k.quad([xL, yL + 0.34, 24.85], [xR + 0.45, yR + 0.34, 24.85], [xR + 0.45, yR + 0.56, 24.85], [xL, yL + 0.56, 24.85],
+      { kind: KIND.roofTile, depth: 1.0, tone: 0.36, ao: 0.90 });
+    k.quad([xR + 0.45, yR + 0.22, 24.85], [xR - 0.85, yR + 6.85, 36.5], [xR - 0.85, yR + 7.22, 36.5], [xR + 0.45, yR + 0.56, 24.85],
+      { kind: KIND.timber, depth: 1.0, tone: 0.34, ao: 0.84 });
     k.bone = 0;
 
-    /* 5 Hanging Wish Bamboo Slips (bones 2..6, framed inside narrow & wide viewports alike) */
+    /* 5 Hanging Wish Bamboo Slips anchored flush into eaveYAt(bx) (bones 2..6) */
     var bambooPivots = [];
     for (var b = 0; b < 5; b++) {
       var bx = -6.35 + b * 1.42;
-      var by = 22.88 - b * 0.11;
-      var bz = 26.15;
+      var by = eaveYAt(bx) + 0.04;
+      var bz = 25.95;
       var cordL = 1.35 + (b % 3) * 0.34;
       var slipH = 1.72 + (b % 2) * 0.24;
       bambooPivots.push({ bone: 2 + b, x: bx, y: by, z: bz, freq: 1.15 + b * 0.11, phase: b * 0.92 });
 
       k.bone = 2 + b;
-      /* Hemp suspension cord */
       k.box(bx, by - cordL, bz, 0.032, cordL, 0.032, { kind: KIND.timber, depth: 1.0, tone: 0.6, ao: 0.9 });
-      /* Aged bamboo wish plaque */
       k.box(bx, by - cordL - slipH, bz, 0.36, slipH, 0.055, { kind: KIND.bamboo, depth: 1.0, tone: 0.2 + b * 0.16, ao: 0.96, bottom: true });
     }
 
-    /* Swaying Mulberry-Paper & Cedar Lantern (bone 1) */
-    var lx0 = 1.85, ly0 = 22.15, lz0 = 25.95;
+    /* Swaying Mulberry-Paper & Cedar Lantern anchored flush into eaveYAt(lx0) (bone 1) */
+    var lx0 = 1.85, ly0 = eaveYAt(lx0) + 0.04, lz0 = 25.95;
     var lCord = 1.75, lBodyH = 1.68;
     var lanternPivot = { bone: 1, x: lx0, y: ly0, z: lz0, bodyY: ly0 - lCord - lBodyH * 0.5 };
     k.bone = 1;
@@ -705,17 +775,20 @@
       k.mountainRange(-345, 680, 95, -14, 20, 3094, 0.3);
       k.quad([-380, 2.0, 28], [380, 2.0, 28], [420, 2.0, -340], [-420, 2.0, -340], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
 
-      /* Covered corridor roof overhang ("烟雨长廊", framed on upper-left clear of top-right companion line) */
+      /* Covered corridor roof overhang ("烟雨长廊", complete pitched roof canopy sealing top-left viewport) */
       k.bone = 8;
-      k.at(-4.5, 22.7, 25.8, 0.06, -0.06);
-      k.box(0, 0, 0, 17.5, 0.42, 1.9, { kind: KIND.roofTile, depth: 1.0, tone: 0.42, ao: 0.9, bottom: true });
-      k.resetAt();
-      k.box(-8.8, 8.0, 26.2, 0.42, 14.8, 0.42, { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.85 });
+      var xtL = -26.5, xtR = 2.6, xtY = 22.35;
+      k.quad([xtL, xtY + 0.38, 24.9], [xtR, xtY + 0.38, 24.9], [xtR - 1.0, xtY + 7.0, 36.5], [xtL, xtY + 7.0, 36.5],
+        { kind: KIND.roofTile, depth: 1.0, tone: 0.42, ao: 0.92 }, [0, 0, 24, 0, 24, 8, 0, 8]);
+      k.quad([xtR, xtY + 0.20, 25.0], [xtL, xtY + 0.20, 25.0], [xtL, xtY + 6.75, 36.5], [xtR - 1.0, xtY + 6.75, 36.5],
+        { kind: KIND.timber, depth: 1.0, tone: 0.28, ao: 0.56 }, [0, 0, 24, 0, 24, 8, 0, 8]);
+      k.box((xtL + xtR) * 0.5, xtY - 0.18, 25.95, xtR - xtL, 0.42, 0.65, { kind: KIND.timber, depth: 1.0, tone: 0.36, ao: 0.80, bottom: true });
+      k.box(-10.5, 8.0, 26.2, 0.48, 14.3, 0.48, { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.85 });
       k.bone = 9;
-      k.box(-6.5, 1.4, 26.8, 22, 6.8, 0.8, { kind: KIND.stoneArch, depth: 1.0, tone: 0.52, ao: 0.86 });
+      k.box(-8.5, 1.4, 26.8, 28, 6.8, 0.8, { kind: KIND.stoneArch, depth: 1.0, tone: 0.52, ao: 0.86 });
       k.bone = 0;
 
-      lanternPivot = { bone: 1, x: -1.8, y: 22.2, z: 26.0, bodyY: 19.6 };
+      lanternPivot = { bone: 1, x: -1.8, y: xtY - 0.15, z: 25.95, bodyY: 19.6 };
       k.bone = 1;
       k.box(-1.8, 20.6, 26.0, 0.04, 1.6, 0.04, { kind: KIND.timber, depth: 1.0, tone: 0.5, ao: 0.9 });
       k.box(-1.8, 19.2, 26.0, 0.82, 1.4, 0.82, { kind: KIND.lantern, depth: 1.0, tone: 0.5, ao: 1.0, bottom: true });
@@ -900,26 +973,33 @@
       k.prismSpire(-28, 1.1, -80, 10, 8.2, 2.4, 0.8, { kind: KIND.stoneArch, depth: 0.55, tone: 0.52, ao: 0.92 });
       k.prismSpire(-28, 3.0, -79, 10, 2.2, 12.4, 2.6, { kind: KIND.stoneArch, depth: 0.55, tone: 0.92, ao: 0.98 });
       k.box(-28, 15.0, -79, 1.5, 1.4, 1.5, { kind: KIND.lampGlow, depth: 0.02, tone: 0.96, ao: 1.0 });
+      var qPlaced = [];
       for (var q = 0; q < 34; q++) {
         var uQ = (q + 0.5) / 34;
         var ang = 0.14 + uQ * 1.26;
         var tier = q % 3;
         var baseX = -28 - (1 - Math.cos(ang)) * 185;
         var baseZ = -78 - Math.sin(ang) * 145;
-        var backOff = 10 + tier * 14 + rnd() * 6;
+        var backOff = 11 + tier * 15 + rnd() * 5;
         var qx = baseX - backOff * 0.65;
         var qz = baseZ - backOff;
-        var qy = 2.4 + uQ * 4.5 + tier * 1.8;
+        var qHit = false;
+        for (var qi = 0; qi < qPlaced.length; qi++) {
+          if (Math.hypot(qx - qPlaced[qi][0], qz - qPlaced[qi][1]) < 9.6) { qHit = true; break; }
+        }
+        if (qHit) continue;
+        qPlaced.push([qx, qz]);
+        var qy = 2.0 + uQ * 4.5 + tier * 1.8;
         if (q % 3 === 2) {
-          var qh = 6.5 + rnd() * 6.5;
+          var qh = 6.8 + rnd() * 6.2;
           k.box(qx, qy, qz, 5.2, qh, 5.2, { kind: KIND.wall, depth: 0.42, tone: 0.48 + rnd() * 0.42, ao: 0.88 });
         } else {
-          k.gableHouse(qx, qy, qz, 6.2 + rnd() * 2.4, 3.6 + rnd() * 1.8, 2.2, 5.4, ang * 0.5, {
+          k.gableHouse(qx, qy, qz, 6.2 + rnd() * 2.0, 4.0 + rnd() * 1.8, 2.2, 5.4, ang * 0.5, {
             depth: 0.44, tone: 0.52 + rnd() * 0.4
           });
         }
         if (q % 2 === 0) {
-          k.box(qx, qy + 3.2, qz + 2.8, 0.58, 0.58, 0.58, { kind: KIND.lampGlow, depth: rnd() * 0.55, tone: 0.52, ao: 1.0 });
+          k.box(qx, qy + 3.4, qz + 2.8, 0.58, 0.58, 0.58, { kind: KIND.lampGlow, depth: rnd() * 0.55, tone: 0.52, ao: 1.0 });
         }
       }
     }
@@ -1836,6 +1916,7 @@
       if (u.uStarStrength) gl.uniform1f(u.uStarStrength, env.starStrength);
       if (u.uMistStrength) gl.uniform1f(u.uMistStrength, env.mistStrength);
       if (u.uHighMix)      gl.uniform1f(u.uHighMix, env.highMix);
+      if (u.uDreamMode)    gl.uniform1f(u.uDreamMode, env.dreamMode);
     }
 
     function blitPass(progObj, targetFbo, srcTex, extraFn) {
@@ -1935,6 +2016,7 @@
       var poleDir = [0, Math.sin(cityLatRad), -Math.cos(cityLatRad)];
       var moonDir = [0.44, 0.56, -0.70];
 
+      var dreamMode = clamp(params.dreamMode || 0, 0, 1);
       var env = {
         timeSec: timeSec,
         skyZenith: n3(pal.zenith),
@@ -1945,7 +2027,8 @@
         solarAlt: solar.alt,
         starStrength: pal.star,
         mistStrength: pal.mist,
-        highMix: smoothstep(0.68, 1.88, altH)
+        highMix: smoothstep(0.68, 1.88, altH),
+        dreamMode: dreamMode
       };
 
       /* Foreground close window-frame retreat as camera flies out of the h = 0 window */
@@ -2028,7 +2111,53 @@
       gl.clearColor(0.03, 0.05, 0.09, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-      /* 1A. Sky Dome */
+      function drawPuffGroup(targetGroup, groupAlpha) {
+        if (groupAlpha <= 0.006) return;
+        var activeLobes = [];
+        for (var pi = 0; pi < FUWAFUWA_LOBES.length; pi++) {
+          var lb = FUWAFUWA_LOBES[pi];
+          if (lb.group !== targetGroup) continue;
+          var driftX = reduced ? 0 : Math.sin(timeSec * 0.075 + lb.phase) * (targetGroup === 0 ? 3.2 : 5.5);
+          var bobY   = reduced ? 0 : Math.cos(timeSec * 0.14 + lb.phase * 1.3) * (targetGroup === 0 ? 0.85 : 1.6) - (targetGroup === 0 ? altH * 28.0 : 0);
+          var wxP = lb.x + driftX;
+          var wyP = lb.y + bobY;
+          var wzP = lb.z;
+          var ddx = wxP - camEye[0], ddy = wyP - camEye[1], ddz = wzP - camEye[2];
+          lb._wx = wxP; lb._wy = wyP; lb._wz = wzP;
+          lb.dist2 = ddx * ddx + ddy * ddy + ddz * ddz;
+          activeLobes.push(lb);
+        }
+        if (!activeLobes.length) return;
+        activeLobes.sort(function (a, b) { return b.dist2 - a.dist2; });
+        for (var ai = 0; ai < activeLobes.length; ai++) {
+          var al = activeLobes[ai];
+          var ob = ai * 8;
+          puffInstanceData[ob]     = al._wx;
+          puffInstanceData[ob + 1] = al._wy;
+          puffInstanceData[ob + 2] = al._wz;
+          puffInstanceData[ob + 3] = al.r;
+          puffInstanceData[ob + 4] = al.hRatio;
+          puffInstanceData[ob + 5] = al.seed;
+          puffInstanceData[ob + 6] = al.sx;
+          puffInstanceData[ob + 7] = al.weight * groupAlpha;
+        }
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LESS);
+        gl.depthMask(false);
+        gl.useProgram(progs.puff.prog);
+        bindAirUniforms(progs.puff, env);
+        gl.uniformMatrix4fv(progs.puff.u.uProj, false, mProj);
+        gl.uniformMatrix4fv(progs.puff.u.uView, false, mView);
+        gl.uniform1f(progs.puff.u.uPuffAlpha, 1.0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, puffInstanceBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, puffInstanceData.subarray(0, activeLobes.length * 8));
+        gl.bindVertexArray(puffVao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeLobes.length);
+      }
+
+      /* 1A. Sky Dome + Far Horizon Fuwafuwa Clouds (drawn BEFORE mountains so mountains occlude clouds cleanly with 0 depth-slice clipping!) */
       gl.depthFunc(gl.LEQUAL);
       gl.depthMask(false);
       gl.useProgram(progs.sky.prog);
@@ -2039,6 +2168,10 @@
       gl.uniform3fv(progs.sky.u.uMoonDir, moonDir);
       gl.bindVertexArray(skyCube.vao);
       gl.drawElements(gl.TRIANGLES, skyCube.count, gl.UNSIGNED_SHORT, 0);
+
+      var horizonPuffAlpha = (1.0 - smoothstep(0.32, 0.80, altH)) * 0.94 * dreamMode;
+      drawPuffGroup(0, horizonPuffAlpha);
+      gl.disable(gl.BLEND);
 
       /* 1B. h = 1 Cartographic Survey Continent + Live Solar Terminator */
       if (surveyAlpha > 0.004) {
@@ -2171,55 +2304,8 @@
         }
       }
 
-      var horizonPuffAlpha = (1.0 - smoothstep(0.32, 0.80, altH)) * 0.94;
-      var skyPuffAlpha = smoothstep(0.96, 1.56, altH) * 0.90;
-      if (horizonPuffAlpha > 0.006 || skyPuffAlpha > 0.006) {
-        var activeLobes = [];
-        for (var pi = 0; pi < FUWAFUWA_LOBES.length; pi++) {
-          var lb = FUWAFUWA_LOBES[pi];
-          var gAlpha = lb.group === 0 ? horizonPuffAlpha : skyPuffAlpha;
-          if (gAlpha <= 0.006) continue;
-          var driftX = reduced ? 0 : Math.sin(timeSec * 0.075 + lb.phase) * (lb.group === 0 ? 3.2 : 5.5);
-          var bobY   = reduced ? 0 : Math.cos(timeSec * 0.14 + lb.phase * 1.3) * (lb.group === 0 ? 0.85 : 1.6) - (lb.group === 0 ? altH * 28.0 : 0);
-          var wxP = lb.x + driftX;
-          var wyP = lb.y + bobY;
-          var wzP = lb.z;
-          var ddx = wxP - camEye[0], ddy = wyP - camEye[1], ddz = wzP - camEye[2];
-          lb._wx = wxP; lb._wy = wyP; lb._wz = wzP;
-          lb._ga = gAlpha;
-          lb.dist2 = ddx * ddx + ddy * ddy + ddz * ddz;
-          activeLobes.push(lb);
-        }
-        if (activeLobes.length > 0) {
-          activeLobes.sort(function (a, b) { return b.dist2 - a.dist2; });
-          for (var ai = 0; ai < activeLobes.length; ai++) {
-            var al = activeLobes[ai];
-            var ob = ai * 8;
-            puffInstanceData[ob]     = al._wx;
-            puffInstanceData[ob + 1] = al._wy;
-            puffInstanceData[ob + 2] = al._wz;
-            puffInstanceData[ob + 3] = al.r;
-            puffInstanceData[ob + 4] = al.hRatio;
-            puffInstanceData[ob + 5] = al.seed;
-            puffInstanceData[ob + 6] = al.sx;
-            puffInstanceData[ob + 7] = al.weight * al._ga;
-          }
-          gl.enable(gl.BLEND);
-          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-          gl.enable(gl.DEPTH_TEST);
-          gl.depthFunc(gl.LESS);
-          gl.depthMask(false);
-          gl.useProgram(progs.puff.prog);
-          bindAirUniforms(progs.puff, env);
-          gl.uniformMatrix4fv(progs.puff.u.uProj, false, mProj);
-          gl.uniformMatrix4fv(progs.puff.u.uView, false, mView);
-          gl.uniform1f(progs.puff.u.uPuffAlpha, 1.0);
-          gl.bindBuffer(gl.ARRAY_BUFFER, puffInstanceBuf);
-          gl.bufferSubData(gl.ARRAY_BUFFER, 0, puffInstanceData.subarray(0, activeLobes.length * 8));
-          gl.bindVertexArray(puffVao);
-          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeLobes.length);
-        }
-      }
+      var skyPuffAlpha = smoothstep(0.96, 1.56, altH) * 0.90 * dreamMode;
+      drawPuffGroup(1, skyPuffAlpha);
 
       /* ==================== PASS 2: SNAPSHOT uBehind & DRAW REFRACTIVE CRYSTALS ==================== */
       if (citadelAlpha > 0.004) {

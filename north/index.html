@@ -7,20 +7,43 @@
 <meta name="description" content="从丽江高处的屋檐与灯笼，沿着书里的文艺之路抬升，穿过云层抵达沉默而晶莹的天空之城。">
 <style>
   :root {
+    --bg-deep: #0b1120;
+    --ink: rgba(238, 234, 226, 0.92);
+    --ink-soft: rgba(238, 234, 226, 0.60);
+    --ink-faint: rgba(238, 234, 226, 0.28);
+    --panel-bg: rgba(13, 19, 33, 0.80);
+    --panel-border: rgba(238, 234, 226, 0.14);
+    --panel-shadow: 0 10px 30px rgba(4, 8, 18, 0.34), inset 0 1px 0 rgba(244, 240, 232, 0.08);
+    --accent-warm: #e4a96d;
+    --accent-crystal: #9ec5e8;
+    --motion-snap-ease: cubic-bezier(0.87, 0.05, 0.02, 0.97);
+    --motion-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-daylight="true"] {
+    --ink: rgba(28, 35, 46, 0.92);
+    --ink-soft: rgba(40, 50, 64, 0.68);
+    --ink-faint: rgba(40, 50, 64, 0.30);
+    --panel-bg: rgba(243, 239, 231, 0.82);
+    --panel-border: rgba(32, 38, 48, 0.13);
+    --panel-shadow: 0 10px 28px rgba(24, 34, 48, 0.08), inset 0 1px 0 rgba(255, 253, 248, 0.58);
+    --accent-warm: #b5652d;
+    --accent-crystal: #2f628f;
+  }
+
+  [data-style="dream"] {
     --bg-deep: #0b1426;
     --ink: rgba(238, 243, 250, 0.92);
-    --ink-soft: rgba(212, 224, 242, 0.60);
+    --ink-soft: rgba(212, 224, 242, 0.62);
     --ink-faint: rgba(212, 224, 242, 0.28);
     --panel-bg: rgba(15, 25, 44, 0.66);
     --panel-border: rgba(206, 222, 246, 0.18);
     --panel-shadow: 0 10px 30px rgba(4, 9, 20, 0.34), inset 0 1px 0 rgba(230, 240, 255, 0.10);
     --accent-warm: #e6b076;
     --accent-crystal: #a4cdf0;
-    --motion-snap-ease: cubic-bezier(0.87, 0.05, 0.02, 0.97);
-    --motion-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  [data-daylight="true"] {
+  [data-style="dream"][data-daylight="true"] {
     --ink: rgba(20, 38, 58, 0.93);
     --ink-soft: rgba(30, 54, 78, 0.74);
     --ink-faint: rgba(30, 54, 78, 0.34);
@@ -187,12 +210,20 @@
     border-color: rgba(220, 234, 255, 0.28);
   }
   [data-daylight="true"] .whisper-card {
-    background: rgba(235, 245, 251, 0.60);
-    border-color: rgba(255, 255, 255, 0.60);
+    background: rgba(244, 240, 232, 0.74);
+    border-color: rgba(32, 38, 48, 0.12);
   }
   [data-daylight="true"] .whisper-card:hover {
-    background: rgba(242, 249, 253, 0.76);
-    border-color: rgba(255, 255, 255, 0.80);
+    background: rgba(248, 244, 236, 0.88);
+    border-color: rgba(32, 38, 48, 0.20);
+  }
+  [data-style="dream"][data-daylight="true"] .whisper-card {
+    background: rgba(235, 245, 251, 0.62);
+    border-color: rgba(255, 255, 255, 0.62);
+  }
+  [data-style="dream"][data-daylight="true"] .whisper-card:hover {
+    background: rgba(242, 249, 253, 0.78);
+    border-color: rgba(255, 255, 255, 0.82);
   }
   .whisper-text {
     margin: 0;
@@ -822,6 +853,8 @@
     </div>
 
     <div class="dock-tools">
+      <button type="button" class="dock-btn ui-btn" id="styleBtn" aria-pressed="false" title="在原版清冷「旧城墨灰」与浅水软云「梦核晴澜」之间切换">风格 · 墨灰</button>
+      <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="importBtn">书签 · 未点亮</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="soundBtn" aria-pressed="false">声音 · 关</button>
@@ -1064,8 +1097,31 @@
     return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha.toFixed(3) + ")";
   }
 
-  /* Atmospheric elevation stops: Dreamcore Eye-Spa cerulean/milk-mist daylight & velvety twilight-indigo night */
-  var SKY_STOPS = [
+  function parseSkyStops(list) {
+    return list.map(function (s) {
+      return {
+        alt: s.alt,
+        z: hexToRgb(s.z), m: hexToRgb(s.m), h: hexToRgb(s.h), g: hexToRgb(s.g),
+        rf: hexToRgb(s.rf), rn: hexToRgb(s.rn), ev: hexToRgb(s.ev),
+        lamp: s.lamp, star: s.star
+      };
+    });
+  }
+
+  /* Style A (Default): Original Moody Literary Slate & Twilight Ink ("旧城墨灰") */
+  var SKY_STOPS_SLATE = parseSkyStops([
+    { alt: -22, z: "#060a14", m: "#0e172a", h: "#17253f", g: "#223252", rf: "#10192c", rn: "#090e1a", ev: "#05070e", lamp: 1.00, star: 0.95 },
+    { alt: -11, z: "#0b1326", m: "#192846", h: "#2d3d5e", g: "#484d6e", rf: "#17223a", rn: "#0d1424", ev: "#070a12", lamp: 0.94, star: 0.62 },
+    { alt: -5.5, z: "#162647", m: "#32496f", h: "#756778", g: "#b07466", rf: "#27334c", rn: "#161e30", ev: "#0b101b", lamp: 0.80, star: 0.22 },
+    { alt: -1.2, z: "#233c66", m: "#596a88", h: "#cc7d57", g: "#e89c66", rf: "#3c4359", rn: "#232838", ev: "#121520", lamp: 0.56, star: 0.03 },
+    { alt: 3.2,  z: "#305482", m: "#788ea8", h: "#e2a66f", g: "#f2c385", rf: "#556075", rn: "#343c4d", ev: "#1b202b", lamp: 0.22, star: 0.00 },
+    { alt: 12.0, z: "#356696", m: "#7ca3c2", h: "#d8cfc0", g: "#efe3cd", rf: "#6a839c", rn: "#45586e", ev: "#232d3a", lamp: 0.00, star: 0.00 },
+    { alt: 34.0, z: "#2a5d90", m: "#6b9ac0", h: "#c6d7e2", g: "#e3ecf0", rf: "#718fa9", rn: "#4b647b", ev: "#253240", lamp: 0.00, star: 0.00 },
+    { alt: 65.0, z: "#225285", m: "#5f92bc", h: "#bcd0de", g: "#dde9f0", rf: "#6c8ba6", rn: "#476178", ev: "#23303d", lamp: 0.00, star: 0.00 }
+  ]);
+
+  /* Style B (Toggle): Dreamcore Eye-Spa Cerulean, Shallow Aqua & Milk-Mist ("梦核晴澜") */
+  var SKY_STOPS_DREAM = parseSkyStops([
     { alt: -22, z: "#091224", m: "#162642", h: "#293d5f", g: "#3a5073", rf: "#172640", rn: "#0f1a2d", ev: "#080e1a", lamp: 1.00, star: 0.95 },
     { alt: -11, z: "#0f1c36", m: "#203356", h: "#3b4f72", g: "#576285", rf: "#20304d", rn: "#142036", ev: "#0a1120", lamp: 0.94, star: 0.62 },
     { alt: -5.5, z: "#1c3158", m: "#3c5680", h: "#827488", g: "#bc8174", rf: "#31425f", rn: "#1e2a40", ev: "#101828", lamp: 0.80, star: 0.22 },
@@ -1074,22 +1130,14 @@
     { alt: 12.0, z: "#5d90ba", m: "#95bcd8", h: "#dfeaf2", g: "#f5efe6", rf: "#9bb6cb", rn: "#7493ac", ev: "#48627a", lamp: 0.00, star: 0.00 },
     { alt: 34.0, z: "#689cc5", m: "#9fc5e0", h: "#e6f1f7", g: "#f5f9fc", rf: "#a5c0d5", rn: "#7d9cb5", ev: "#4e6981", lamp: 0.00, star: 0.00 },
     { alt: 65.0, z: "#6095c0", m: "#98c0de", h: "#e3eff6", g: "#f3f8fb", rf: "#a0bcd2", rn: "#7999b3", ev: "#4b667e", lamp: 0.00, star: 0.00 }
-  ].map(function (s) {
-    return {
-      alt: s.alt,
-      z: hexToRgb(s.z), m: hexToRgb(s.m), h: hexToRgb(s.h), g: hexToRgb(s.g),
-      rf: hexToRgb(s.rf), rn: hexToRgb(s.rn), ev: hexToRgb(s.ev),
-      lamp: s.lamp, star: s.star
-    };
-  });
+  ]);
 
-  function evaluateSkyPalette(solar, weather) {
-    var a = clamp(solar.alt, -22, 65);
-    var s0 = SKY_STOPS[0], s1 = SKY_STOPS[SKY_STOPS.length - 1], t = 0;
-    for (var i = 0; i < SKY_STOPS.length - 1; i++) {
-      if (a >= SKY_STOPS[i].alt && a <= SKY_STOPS[i + 1].alt) {
-        s0 = SKY_STOPS[i];
-        s1 = SKY_STOPS[i + 1];
+  function evalStopSet(stops, a, cloud, isDream) {
+    var s0 = stops[0], s1 = stops[stops.length - 1], t = 0;
+    for (var i = 0; i < stops.length - 1; i++) {
+      if (a >= stops[i].alt && a <= stops[i + 1].alt) {
+        s0 = stops[i];
+        s1 = stops[i + 1];
         t = (a - s0.alt) / (s1.alt - s0.alt);
         break;
       }
@@ -1102,22 +1150,50 @@
     var rn = lerpRgb(s0.rn, s1.rn, t);
     var ev = lerpRgb(s0.ev, s1.ev, t);
 
+    if (cloud > 0.05) {
+      if (isDream) {
+        var dayMix = smoothstep(-3.0, 12.0, a);
+        var pearlMist = lerpRgb([34, 48, 72], [218, 231, 240], dayMix);
+        var dPull = cloud * 0.18;
+        z = lerpRgb(z, pearlMist, dPull * 0.55);
+        m = lerpRgb(m, pearlMist, dPull * 0.65);
+        h = lerpRgb(h, pearlMist, dPull * 0.45);
+      } else {
+        var lum = Math.round((m[0] * 0.3 + m[1] * 0.5 + m[2] * 0.2));
+        var overcast = [lum, lum + 2, lum + 6];
+        var sPull = cloud * 0.42;
+        z = lerpRgb(z, overcast, sPull * 0.65);
+        m = lerpRgb(m, overcast, sPull * 0.75);
+        h = lerpRgb(h, overcast, sPull * 0.82);
+      }
+    }
+    return {
+      z: z, m: m, h: h, g: g, rf: rf, rn: rn, ev: ev,
+      lamp: lerp(s0.lamp, s1.lamp, t),
+      star: lerp(s0.star, s1.star, t)
+    };
+  }
+
+  function evaluateSkyPalette(solar, weather, dreamMixOpt) {
+    var a = clamp(solar.alt, -22, 65);
+    var dm = dreamMixOpt !== undefined ? clamp(dreamMixOpt, 0, 1) : (state && state.dreamMix ? state.dreamMix : 0);
+    var cloud = weather ? clamp((weather.cloud || 0) / 100, 0, 1) : 0.18;
+    var pS = evalStopSet(SKY_STOPS_SLATE, a, cloud, false);
+    var pD = evalStopSet(SKY_STOPS_DREAM, a, cloud, true);
+
+    var z  = dm <= 0.001 ? pS.z  : (dm >= 0.999 ? pD.z  : lerpRgb(pS.z,  pD.z,  dm));
+    var m  = dm <= 0.001 ? pS.m  : (dm >= 0.999 ? pD.m  : lerpRgb(pS.m,  pD.m,  dm));
+    var h  = dm <= 0.001 ? pS.h  : (dm >= 0.999 ? pD.h  : lerpRgb(pS.h,  pD.h,  dm));
+    var g  = dm <= 0.001 ? pS.g  : (dm >= 0.999 ? pD.g  : lerpRgb(pS.g,  pD.g,  dm));
+    var rf = dm <= 0.001 ? pS.rf : (dm >= 0.999 ? pD.rf : lerpRgb(pS.rf, pD.rf, dm));
+    var rn = dm <= 0.001 ? pS.rn : (dm >= 0.999 ? pD.rn : lerpRgb(pS.rn, pD.rn, dm));
+    var ev = dm <= 0.001 ? pS.ev : (dm >= 0.999 ? pD.ev : lerpRgb(pS.ev, pD.ev, dm));
+
     /* Subtle morning cool rose vs evening warm amber shift */
     if (solar.isMorning && a > -7 && a < 8) {
       var mw = 1 - Math.abs(a - 0.5) / 7.5;
-      h = lerpRgb(h, [214, 168, 184], mw * 0.26);
-      g = lerpRgb(g, [238, 202, 210], mw * 0.24);
-    }
-
-    /* Gentle pearl-mist cloud softening (never muddies daytime into dark cement grey) */
-    var cloud = weather ? clamp((weather.cloud || 0) / 100, 0, 1) : 0.18;
-    if (cloud > 0.05) {
-      var dayMix = smoothstep(-3.0, 12.0, a);
-      var pearlMist = lerpRgb([34, 48, 72], [218, 231, 240], dayMix);
-      var pull = cloud * 0.18;
-      z = lerpRgb(z, pearlMist, pull * 0.55);
-      m = lerpRgb(m, pearlMist, pull * 0.65);
-      h = lerpRgb(h, pearlMist, pull * 0.45);
+      h = lerpRgb(h, [210, 160, 176], mw * 0.27);
+      g = lerpRgb(g, [235, 195, 203], mw * 0.24);
     }
 
     var phase = "夜深";
@@ -1135,8 +1211,8 @@
       ridgeFar: rf,
       ridgeNear: rn,
       eaves: ev,
-      lamp: lerp(s0.lamp, s1.lamp, t),
-      star: lerp(s0.star, s1.star, t) * (1 - cloud * 0.75),
+      lamp: lerp(pS.lamp, pD.lamp, dm),
+      star: lerp(pS.star, pD.star, dm) * (1 - cloud * 0.75),
       mist: 0.16 + cloud * 0.28 + (solar.isMorning && a > -4 && a < 14 ? 0.14 : 0),
       isDaylight: a > 5.5,
       phase: phase
@@ -1700,6 +1776,8 @@
 
   var state = {
     cityId: "lijiang",
+    styleMode: "slate",
+    dreamMix: 0,
     timeOffsetMin: 0,
     rawScroll: 0,
     targetH: 0,
@@ -1732,6 +1810,10 @@
 
   function loadStoredBookmarks() {
     try {
+      var savedStyle = localStorage.getItem("north.style.v1");
+      if (savedStyle === "dream" || savedStyle === "slate") {
+        setStyleMode(savedStyle, true);
+      }
       var savedCity = localStorage.getItem("north.city.v1");
       if (savedCity && CITY_MAP[savedCity]) state.cityId = savedCity;
       var rawJson = localStorage.getItem(STORE_KEY);
@@ -3030,6 +3112,26 @@
     else openImportModal();
   });
 
+  /* Dual-style toggle: "slate" (旧城墨灰, default) <-> "dream" (梦核晴澜) */
+  var styleBtnEl = document.getElementById("styleBtn");
+  function setStyleMode(mode, instant) {
+    var isDream = mode === "dream";
+    state.styleMode = isDream ? "dream" : "slate";
+    if (instant) state.dreamMix = isDream ? 1 : 0;
+    document.documentElement.setAttribute("data-style", state.styleMode);
+    if (styleBtnEl) {
+      styleBtnEl.setAttribute("aria-pressed", isDream ? "true" : "false");
+      styleBtnEl.textContent = isDream ? "风格 · 梦核" : "风格 · 墨灰";
+    }
+    try { localStorage.setItem("north.style.v1", state.styleMode); } catch (e) {}
+    updateHudLabels(true);
+  }
+  if (styleBtnEl) {
+    styleBtnEl.addEventListener("click", function () {
+      setStyleMode(state.styleMode === "dream" ? "slate" : "dream", false);
+    });
+  }
+
   /* Sound toggle */
   soundBtnEl.addEventListener("click", function () {
     var next = soundBtnEl.getAttribute("aria-pressed") !== "true";
@@ -3310,9 +3412,12 @@
     requestAnimationFrame(renderLoop);
     var timeSec = nowMs * 0.001;
 
-    /* Smooth spring-like damping toward targetH */
+    /* Smooth spring-like damping toward targetH & target style dreamMix */
     var diff = state.targetH - state.h;
     state.h += Math.abs(diff) < 0.0005 ? diff : diff * 0.088;
+    var targetDream = state.styleMode === "dream" ? 1 : 0;
+    var dDiff = targetDream - state.dreamMix;
+    state.dreamMix += Math.abs(dDiff) < 0.001 ? dDiff : dDiff * (prefersReducedMotion ? 1.0 : 0.095);
 
     var simDate = currentSimDate();
     var city = CITY_MAP[state.cityId] || CITIES[0];
@@ -3339,6 +3444,7 @@
         solar: solar,
         astro: { utcMin: solar.utcMin, eqTime: solar.eqTime, decl: solar.decl },
         palette: pal,
+        dreamMode: state.dreamMix,
         gust: gust,
         reducedMotion: prefersReducedMotion,
         crystals: state.crystals,
@@ -3413,6 +3519,7 @@
     get has3D() { return !!engine3d; },
     setAltitude: setTargetAltitude,
     selectCity: selectCity,
+    setStyle: setStyleMode,
     parseBookmarks: function (mdText) {
       var parsed = parseMarkdownBookmarks(mdText);
       if (parsed.rawEntries.length) {
