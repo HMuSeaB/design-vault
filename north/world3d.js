@@ -577,58 +577,73 @@
      3. BUILD ALL 6 LITERARY CITIES' 3D h = 0 SANCTUARIES
      ------------------------------------------------------------------------- */
   /* -------------------------------------------------------------------------
-     Phase 1: 丽江 · 冰火酒吧真 3D 封闭纳西院落（零幕布穿模 · 复用漫步/俯瞰/巡游底座）
+     Phase 1: 丽江 · 冰火酒吧真 3D 两层纳西木楼与水渠古城院落（与南京完全不同的空间构图）
      ------------------------------------------------------------------------- */
   function buildLijiangWalkable3D() {
     var k = new Kit(false);
-    var rnd = mulberry32(497061);
+    var rnd = mulberry32(497062);
 
-    /* 0. Far misty Jade Dragon ridge & continuous bluestone ground */
-    k.mountainRange(-275, 680, 120, -10, 48, 49711, 0.22);
+    /* 0. Far misty Jade Dragon ridge & continuous dark cobblestone ground */
+    k.mountainRange(-275, 680, 120, -10, 52, 49711, 0.22);
     k.quad([-420, 0.0, 420], [420, 0.0, 420], [420, 0.0, -420], [-420, 0.0, -420], {
-      kind: KIND.mirrorGround, depth: 0.72, tone: 0.48, ao: 0.96
+      kind: KIND.mirrorGround, depth: 0.72, tone: 0.44, ao: 0.96
     });
 
-    var wallOpt   = { kind: KIND.limeWall, depth: 0.88, tone: 0.76, ao: 0.90, bottom: true };
-    var copingOpt = { kind: KIND.roofTile, depth: 0.90, tone: 0.34, ao: 0.86, bottom: true };
-    var beamOpt   = { kind: KIND.timber,   depth: 0.92, tone: 0.30, ao: 0.84, bottom: true };
-    var deckOpt   = { kind: KIND.timber,   depth: 0.90, tone: 0.40, ao: 0.88, bottom: true };
-    var stoneOpt  = { kind: KIND.stoneArch, depth: 0.88, tone: 0.56, ao: 0.92, bottom: true };
-    var ratOpt    = { kind: KIND.rattan,   depth: 0.94, tone: 0.58, ao: 0.92, bottom: true };
+    var wallOpt   = { kind: KIND.timber,    depth: 0.90, tone: 0.36, ao: 0.86, bottom: true };
+    var copingOpt = { kind: KIND.roofTile,  depth: 0.90, tone: 0.30, ao: 0.86, bottom: true };
+    var beamOpt   = { kind: KIND.timber,    depth: 0.92, tone: 0.26, ao: 0.84, bottom: true };
+    var deckOpt   = { kind: KIND.timber,    depth: 0.90, tone: 0.38, ao: 0.88, bottom: true };
+    var stoneOpt  = { kind: KIND.stoneArch, depth: 0.88, tone: 0.54, ao: 0.92, bottom: true };
+    var ratOpt    = { kind: KIND.rattan,    depth: 0.94, tone: 0.60, ao: 0.92, bottom: true };
 
-    /* 1. NORTH "冰火酒吧" TIMBER MAIN HALL & RAISED VERANDA (z < -3.0, y = 0.36) */
-    k.box(0, 0.0, -4.6, 15.6, 0.36, 3.2, deckOpt);
-    k.box(0, 0.0, -2.85, 3.4, 0.18, 0.42, stoneOpt);
-    k.box(0, 0.18, -3.08, 3.4, 0.18, 0.32, stoneOpt);
-    /* Warm Naxi hall back facade with glowing lattice bar windows */
-    k.box(0, 0.36, -6.15, 15.6, 3.35, 0.36, wallOpt);
-    k.box(-3.6, 1.35, -5.94, 2.6, 1.45, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.72, ao: 1.0 });
-    k.box( 0.0, 0.36, -5.94, 1.9, 2.35, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.66, ao: 1.0 });
-    k.box( 3.6, 1.35, -5.94, 2.6, 1.45, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.72, ao: 1.0 });
-    /* Timber veranda columns & carved fascia beam */
-    var colXs = [-6.8, -3.8, -1.85, 1.85, 3.8, 6.8];
+    /* 1. SIGNATURE LIJIANG STREAM (flowing stone canal cutting across the courtyard) & ARCHED TIMBER BRIDGE */
+    k.box(-1.5, -0.02, 2.35, 19.2, 0.04, 2.35, { kind: KIND.water, depth: 0.96, tone: 0.62, ao: 1.0 });
+    k.box(-1.5, 0.0, 1.12, 19.2, 0.14, 0.22, stoneOpt);
+    k.box(-1.5, 0.0, 3.58, 19.2, 0.14, 0.22, stoneOpt);
+    /* Timber footbridge crossing the stream at x = 0 */
+    k.box(0, 0.14, 2.35, 2.45, 0.09, 2.85, deckOpt);
+    k.box(-1.18, 0.22, 2.35, 0.10, 0.72, 2.75, beamOpt);
+    k.box( 1.18, 0.22, 2.35, 0.10, 0.72, 2.75, beamOpt);
+    k.box(-1.18, 0.92, 2.35, 0.14, 0.08, 2.85, beamOpt);
+    k.box( 1.18, 0.92, 2.35, 0.14, 0.08, 2.85, beamOpt);
+
+    /* 2. TWO-STORY NAXI "冰火酒吧" TIMBER PAVILION (much taller & unmistakably Lijiang!) */
+    k.box(0, 0.0, -3.2, 15.2, 0.36, 5.2, deckOpt);
+    k.box(0, 0.0, -0.45, 3.6, 0.18, 0.42, stoneOpt);
+    k.box(0, 0.18, -0.68, 3.6, 0.18, 0.34, stoneOpt);
+    /* Ground-floor dark timber bar facade with warm amber glow windows */
+    k.box(0, 0.36, -5.65, 14.8, 3.10, 0.38, wallOpt);
+    k.box(-4.2, 1.18, -5.42, 2.8, 1.55, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.74, ao: 1.0 });
+    k.box( 0.0, 0.36, -5.42, 2.1, 2.45, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.68, ao: 1.0 });
+    k.box( 4.2, 1.18, -5.42, 2.8, 1.55, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.74, ao: 1.0 });
+    /* Tall timber columns supporting the cantilevered 2nd-story balcony */
+    var colXs = [-6.8, -3.6, -1.65, 1.65, 3.6, 6.8];
     for (var ci = 0; ci < colXs.length; ci++) {
-      k.box(colXs[ci], 0.36, -3.22, 0.22, 2.95, 0.22, beamOpt);
+      k.box(colXs[ci], 0.36, -1.15, 0.24, 6.10, 0.24, beamOpt);
     }
-    k.box(0, 3.26, -3.22, 15.8, 0.22, 0.28, beamOpt);
-    /* Solid pitched Naxi slate-tile roof & soffit */
-    k.quad([-8.4, 3.16, -2.15], [8.4, 3.16, -2.15], [8.2, 5.25, -5.85], [-8.2, 5.25, -5.85], copingOpt, [0, 0, 14, 0, 14, 4, 0, 4]);
-    k.quad([8.4, 3.16, -8.35], [-8.4, 3.16, -8.35], [-8.2, 5.25, -5.85], [8.2, 5.25, -5.85], copingOpt, [0, 0, 14, 0, 14, 4, 0, 4]);
-    k.quad([8.2, 3.08, -2.20], [-8.2, 3.08, -2.20], [-8.0, 5.10, -5.85], [8.0, 5.10, -5.85], beamOpt);
-    k.box(0, 5.22, -5.85, 16.5, 0.22, 0.24, copingOpt);
-    /* Veranda timber railings flanking central steps */
-    for (var rlS = -1; rlS <= 1; rlS += 2) {
-      k.box(rlS * 4.55, 1.18, -3.22, 5.4, 0.08, 0.12, beamOpt);
-      for (var rp = 0; rp < 6; rp++) {
-        k.box(rlS * (2.25 + rp * 0.92), 0.36, -3.22, 0.07, 0.82, 0.07, beamOpt);
-      }
+    /* Second-story cantilevered balcony floor + full carved wooden balustrade */
+    k.box(0, 3.38, -3.15, 15.6, 0.22, 4.9, deckOpt);
+    k.box(0, 4.38, -0.78, 15.6, 0.09, 0.14, beamOpt);
+    for (var rp = -12; rp <= 12; rp++) {
+      k.box(rp * 0.62, 3.58, -0.78, 0.07, 0.80, 0.07, beamOpt);
     }
+    /* Second-story glowing lattice bar hall */
+    k.box(0, 3.60, -5.55, 14.4, 2.85, 0.36, wallOpt);
+    for (var gw = -2; gw <= 2; gw++) {
+      k.box(gw * 2.65, 4.25, -5.32, 1.95, 1.50, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.76, ao: 1.0 });
+    }
+    /* Grand Naxi overhanging slate-tile double-slope roof */
+    k.box(0, 6.38, -0.95, 16.0, 0.24, 0.32, beamOpt);
+    k.quad([-8.8, 6.26, 0.35], [8.8, 6.26, 0.35], [8.4, 8.65, -3.85], [-8.4, 8.65, -3.85], copingOpt, [0, 0, 14, 0, 14, 4, 0, 4]);
+    k.quad([8.8, 6.26, -7.85], [-8.8, 6.26, -7.85], [-8.4, 8.65, -3.85], [8.4, 8.65, -3.85], copingOpt, [0, 0, 14, 0, 14, 4, 0, 4]);
+    k.quad([8.6, 6.18, 0.28], [-8.6, 6.18, 0.28], [-8.2, 8.50, -3.85], [8.2, 8.50, -3.85], beamOpt);
+    k.box(0, 8.62, -3.85, 17.0, 0.24, 0.28, copingOpt);
 
-    /* 5 Hanging Wish Bamboo Slips (bones 2..6) & Swaying Paper Lantern (bone 1) mounted flush to the real veranda beam */
+    /* 5 Hanging Wish Bamboo Slips (bones 2..6) & Row of Warm Lanterns under the 2nd-story eave */
     var bambooPivots = [];
     for (var b = 0; b < 5; b++) {
-      var bx = -4.2 + b * 0.72;
-      var by = 3.26, bz = -3.02;
+      var bx = -4.2 + b * 0.76;
+      var by = 3.38, bz = -0.85;
       var cordL = 0.42 + (b % 3) * 0.12;
       var slipH = 0.62 + (b % 2) * 0.10;
       bambooPivots.push({ bone: 2 + b, x: bx, y: by, z: bz, freq: 1.15 + b * 0.11, phase: b * 0.92 });
@@ -636,110 +651,80 @@
       k.box(bx, by - cordL, bz, 0.022, cordL, 0.022, beamOpt);
       k.box(bx, by - cordL - slipH, bz, 0.16, slipH, 0.032, { kind: KIND.bamboo, depth: 0.96, tone: 0.25 + b * 0.14, ao: 0.96, bottom: true });
     }
-    var lx0 = 2.85, ly0 = 3.26, lz0 = -3.02;
+    var lx0 = 3.2, ly0 = 3.38, lz0 = -0.85;
     var lanternPivot = { bone: 1, x: lx0, y: ly0, z: lz0, bodyY: ly0 - 0.72 };
     k.bone = 1;
-    k.box(lx0, ly0 - 0.38, lz0, 0.028, 0.38, 0.028, beamOpt);
-    k.box(lx0, ly0 - 0.96, lz0, 0.34, 0.56, 0.34, { kind: KIND.lantern, depth: 0.96, tone: 0.62, ao: 1.0, bottom: true });
+    k.box(lx0, ly0 - 0.36, lz0, 0.028, 0.36, 0.028, beamOpt);
+    k.box(lx0, ly0 - 0.96, lz0, 0.36, 0.58, 0.36, { kind: KIND.lantern, depth: 0.96, tone: 0.66, ao: 1.0, bottom: true });
     k.box(lx0, ly0 - 1.32, lz0, 0.032, 0.36, 0.032, { kind: KIND.bamboo, depth: 0.96, tone: 0.72, ao: 0.95 });
     k.bone = 0;
+    /* Upper balcony lantern string */
+    for (var ul = -3; ul <= 3; ul++) {
+      if (ul === 0) continue;
+      k.box(ul * 2.1, 6.26, -0.88, 0.024, 0.42, 0.024, beamOpt);
+      k.box(ul * 2.1, 5.56, -0.88, 0.28, 0.44, 0.28, { kind: KIND.lantern, depth: 0.96, tone: 0.62 + (Math.abs(ul) % 2) * 0.08, ao: 1.0, bottom: true });
+    }
 
-    /* 2. ENCLOSING 360° LOW CARVED COURTYARD WALLS & SOUTH COBBLESTONE ARCHWAY (z = 7.20) */
-    k.box(-7.85, 0.0, 0.9, 0.32, 2.35, 13.0, wallOpt);
-    k.box(-7.85, 2.35, 0.9, 0.54, 0.14, 13.2, copingOpt);
-    k.box( 7.85, 0.0, 0.9, 0.32, 2.35, 13.0, wallOpt);
-    k.box( 7.85, 2.35, 0.9, 0.54, 0.14, 13.2, copingOpt);
-    /* South wall with wide open Naxi archway doorway (x in [-1.15, 1.15]) */
-    k.box(-4.65, 0.0, 7.20, 6.7, 2.35, 0.32, wallOpt);
-    k.box( 4.65, 0.0, 7.20, 6.7, 2.35, 0.32, wallOpt);
-    k.box(-4.75, 2.35, 7.20, 6.8, 0.14, 0.52, copingOpt);
-    k.box( 4.75, 2.35, 7.20, 6.8, 0.14, 0.52, copingOpt);
-    k.box(-1.28, 0.0, 7.20, 0.34, 2.65, 0.44, beamOpt);
-    k.box( 1.28, 0.0, 7.20, 0.34, 2.65, 0.44, beamOpt);
-    k.box(0, 2.52, 7.20, 2.95, 0.22, 0.52, beamOpt);
-    k.box(0, 2.74, 7.20, 3.6, 0.16, 1.05, copingOpt);
-    /* Warm gatepost lanterns */
-    k.box(-1.55, 1.85, 7.42, 0.20, 0.26, 0.20, { kind: KIND.lampGlow, depth: 0.16, tone: 0.65, ao: 1.0, bottom: true });
-    k.box( 1.55, 1.85, 7.42, 0.20, 0.26, 0.20, { kind: KIND.lampGlow, depth: 0.16, tone: 0.65, ao: 1.0, bottom: true });
-
-    /* 3. COURTYARD HEART: ICONIC RATTAN CHAIRS, COFFEE TABLE, OLD TREE & FLOWER POTS */
+    /* 3. EAST OPEN-AIR RATTAN LOUNGE BY THE STREAM (NOT copied from Nanjing's center!) */
+    k.box(4.8, 0.0, 4.95, 4.6, 0.14, 3.1, deckOpt);
     for (var chS = -1; chS <= 1; chS += 2) {
-      var cxL = -1.25 + chS * 1.15, czL = 0.85 + chS * 0.22;
-      k.at(cxL, 0.0, czL, -chS * 0.52, 0);
-      k.box(0, 0.36, 0, 0.72, 0.08, 0.68, ratOpt);
-      k.box(0, 0.44, 0.29, 0.72, 0.58, 0.08, ratOpt);
-      k.box(-0.32, 0.44, 0, 0.08, 0.20, 0.64, ratOpt);
-      k.box( 0.32, 0.44, 0, 0.08, 0.20, 0.64, ratOpt);
-      k.box(-0.28, 0, -0.26, 0.06, 0.36, 0.06, beamOpt);
-      k.box( 0.28, 0, -0.26, 0.06, 0.36, 0.06, beamOpt);
-      k.box(-0.28, 0,  0.26, 0.06, 0.36, 0.06, beamOpt);
-      k.box( 0.28, 0,  0.26, 0.06, 0.36, 0.06, beamOpt);
+      var cxL = 4.8 + chS * 1.25, czL = 4.95;
+      k.at(cxL, 0.14, czL, -chS * 1.1, 0);
+      k.box(0, 0.36, 0, 0.74, 0.08, 0.70, ratOpt);
+      k.box(0, 0.44, 0.30, 0.74, 0.58, 0.08, ratOpt);
+      k.box(-0.33, 0.44, 0, 0.08, 0.20, 0.66, ratOpt);
+      k.box( 0.33, 0.44, 0, 0.08, 0.20, 0.66, ratOpt);
+      k.box(-0.29, 0, -0.27, 0.06, 0.36, 0.06, beamOpt);
+      k.box( 0.29, 0, -0.27, 0.06, 0.36, 0.06, beamOpt);
+      k.box(-0.29, 0,  0.27, 0.06, 0.36, 0.06, beamOpt);
+      k.box( 0.29, 0,  0.27, 0.06, 0.36, 0.06, beamOpt);
       k.resetAt();
     }
-    /* Stone coffee table with glowing oil lamp & two porcelain cups */
-    k.box(-1.25, 0.46, 0.85, 0.88, 0.06, 0.66, stoneOpt);
-    k.box(-1.25, 0.0,  0.85, 0.28, 0.46, 0.28, stoneOpt);
-    k.box(-1.25, 0.52, 0.85, 0.16, 0.22, 0.16, { kind: KIND.lampGlow, depth: 0.14, tone: 0.70, ao: 1.0, bottom: true });
-    k.limb([-1.50, 0.52, 0.92], [-1.50, 0.60, 0.92], 0.04, 0.048, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
-    k.limb([-1.00, 0.52, 0.80], [-1.00, 0.60, 0.80], 0.04, 0.048, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
+    k.box(4.8, 0.60, 4.95, 0.96, 0.06, 0.68, stoneOpt);
+    k.box(4.8, 0.14, 4.95, 0.30, 0.46, 0.30, stoneOpt);
+    k.box(4.8, 0.66, 4.95, 0.16, 0.24, 0.16, { kind: KIND.lampGlow, depth: 0.14, tone: 0.72, ao: 1.0, bottom: true });
 
-    /* Old flowering Naxi courtyard tree & planter wildflowers */
-    var txW = -4.25, tzW = 1.65;
-    k.box(txW, 0.0, tzW - 0.82, 1.80, 0.20, 0.16, stoneOpt);
-    k.box(txW, 0.0, tzW + 0.82, 1.80, 0.20, 0.16, stoneOpt);
-    k.box(txW - 0.82, 0.0, tzW, 0.16, 0.20, 1.48, stoneOpt);
-    k.box(txW + 0.82, 0.0, tzW, 0.16, 0.20, 1.48, stoneOpt);
-    k.courtyardTree(txW, 0.0, tzW, 0.98, rnd, 0.94);
-    for (var fi = 0; fi < 8; fi++) {
-      var fa = (fi / 8) * TAU + 0.2;
-      var fx = txW + Math.cos(fa) * 0.48, fz = tzW + Math.sin(fa) * 0.48;
-      k.foliageLobe(fx, 0.22, fz, 0.16, 0.09, 0.16, { kind: KIND.foliage, depth: 0.90, tone: 0.52 + (fi % 2) * 0.08, ao: 0.94 });
-      if (fi % 2 === 0) k.foliageLobe(fx, 0.30, fz, 0.04, 0.04, 0.04, { kind: KIND.ceramic, depth: 0.94, tone: 0.95, ao: 0.98 });
-    }
-
-    /* Terracotta pots of slender plateau cosmos & tulips around walls & veranda steps */
-    var ljPots = [
-      [-6.8, 2.2], [-6.8, 3.2], [-6.8, 4.2], [-6.8, 5.4],
-      [ 6.8, 0.4], [ 6.8, 1.6], [ 6.8, 2.8], [ 6.8, 4.0], [ 6.8, 5.2],
-      [-2.6, 6.5], [-3.6, 6.5], [-4.8, 6.5], [ 2.6, 6.5], [ 3.6, 6.5], [ 4.8, 6.5],
-      [-2.35, -2.55], [ 2.35, -2.55], [ 3.25, -2.55]
-    ];
-    var ljPotOpt = { kind: KIND.timber, depth: 0.90, tone: 0.56, ao: 0.90, bottom: true };
-    var ljSoilOpt = { kind: KIND.timber, depth: 0.88, tone: 0.18, ao: 0.82 };
-    for (var pi = 0; pi < ljPots.length; pi++) {
-      var pxL = ljPots[pi][0], pzL = ljPots[pi][1];
-      var pR = 0.19 + (pi % 2) * 0.04, pH = 0.22 + (pi % 2) * 0.05;
-      k.limb([pxL, 0.0, pzL], [pxL, pH, pzL], pR * 0.78, pR, ljPotOpt);
-      k.limb([pxL, pH - 0.02, pzL], [pxL, pH + 0.01, pzL], pR * 0.88, pR * 0.88, ljSoilOpt);
-      for (var stI = 0; stI < 4; stI++) {
-        var sa = stI * 1.57 + pi * 0.5;
-        var bxP = pxL + Math.cos(sa) * (pR * 0.34), bzP = pzL + Math.sin(sa) * (pR * 0.34);
-        var sh = 0.26 + (stI % 2) * 0.10;
-        var txP = bxP + Math.cos(sa) * 0.06, tzP = bzP + Math.sin(sa) * 0.06;
-        k.limb([bxP, pH, bzP], [txP, pH + sh, tzP], 0.012, 0.008, { kind: KIND.foliage, depth: 0.92, tone: 0.58, ao: 0.96 });
-        k.foliageLobe(txP, pH + sh + 0.025, tzP, 0.042, 0.056, 0.042, { kind: KIND.ceramic, depth: 0.94, tone: 0.92 + (stI % 2) * 0.04, ao: 0.98 });
+    /* 4. WEST RAISED FLOWERBED & LUSH STREAM-SIDE GARDEN (NO bare lonely pots!) */
+    k.box(-4.85, 0.0, 5.15, 4.6, 0.26, 2.75, stoneOpt);
+    for (var gf = 0; gf < 14; gf++) {
+      var gxF = -6.7 + (gf % 7) * 0.62;
+      var gzF = 4.25 + Math.floor(gf / 7) * 1.45;
+      k.foliageLobe(gxF, 0.42, gzF, 0.38, 0.18, 0.36, { kind: KIND.foliage, depth: 0.90, tone: 0.50 + (gf % 3) * 0.08, ao: 0.94 });
+      if (gf % 2 === 0) {
+        k.foliageLobe(gxF + 0.08, 0.58, gzF - 0.04, 0.11, 0.09, 0.11, { kind: KIND.ceramic, depth: 0.95, tone: 0.94 + (gf % 2) * 0.03, ao: 0.98 });
       }
     }
+    /* Graceful flowering tree leaning gently over the west canal bank */
+    k.courtyardTree(-6.2, 0.0, 0.45, 0.92, rnd, 0.94);
 
-    /* 4. ORTHOGONAL SURROUNDING NAXI OLD-TOWN ROOFTOP GRID (melting softly into mountain mist) */
+    /* Low carved Naxi riverside timber balustrade along the south street edge (open vista!) */
+    k.box(-5.2, 0.0, 7.6, 7.4, 0.92, 0.26, stoneOpt);
+    k.box( 5.2, 0.0, 7.6, 7.4, 0.92, 0.26, stoneOpt);
+    k.box(-5.2, 0.92, 7.6, 7.6, 0.10, 0.38, beamOpt);
+    k.box( 5.2, 0.92, 7.6, 7.6, 0.10, 0.38, beamOpt);
+    k.box(-1.6, 0.0, 7.6, 0.34, 2.15, 0.34, beamOpt);
+    k.box( 1.6, 0.0, 7.6, 0.34, 2.15, 0.34, beamOpt);
+    k.box(-1.6, 2.15, 7.6, 0.22, 0.28, 0.22, { kind: KIND.lampGlow, depth: 0.16, tone: 0.68, ao: 1.0, bottom: true });
+    k.box( 1.6, 2.15, 7.6, 0.22, 0.28, 0.22, { kind: KIND.lampGlow, depth: 0.16, tone: 0.68, ao: 1.0, bottom: true });
+
+    /* 5. SURROUNDING NAXI SLATE-ROOF OLD TOWN (aligned along the canal axis) */
     var nRows = [
-      { z: -13.5, xs: [-28, -19, -10, -1, 8, 17, 26], h: 3.9, d: 0.58 },
-      { z: -24.0, xs: [-34, -24, -14, -4, 6, 16, 26, 36], h: 4.3, d: 0.42 },
-      { z: -35.5, xs: [-38, -26, -14, -2, 10, 22, 34], h: 4.8, d: 0.28 }
+      { z: -13.5, xs: [-28, -19, -10, -1, 8, 17, 26], h: 4.4, d: 0.56 },
+      { z: -24.5, xs: [-34, -24, -14, -4, 6, 16, 26, 36], h: 5.0, d: 0.40 }
     ];
     for (var nr = 0; nr < nRows.length; nr++) {
       var rObj = nRows[nr];
       for (var xi = 0; xi < rObj.xs.length; xi++) {
-        k.gableHouse(rObj.xs[xi], 0.0, rObj.z, 8.2, rObj.h + (xi % 2) * 0.7, 2.0, 6.2, 0, {
-          depth: rObj.d, tone: 0.42 + ((xi + nr) % 4) * 0.07
+        k.gableHouse(rObj.xs[xi], 0.0, rObj.z, 8.2, rObj.h + (xi % 2) * 0.8, 2.1, 6.4, 0, {
+          depth: rObj.d, tone: 0.38 + ((xi + nr) % 4) * 0.06
         });
       }
     }
     for (var sd = -1; sd <= 1; sd += 2) {
-      var szList = [-12.0, -3.2, 5.2, 16.5];
+      var szList = [-11.5, -2.5, 6.2, 16.5];
       for (var szi = 0; szi < szList.length; szi++) {
-        k.gableHouse(sd * 15.8, 0.0, szList[szi], 7.4, 3.8 + (szi % 2) * 0.7, 1.9, 6.0, sd * Math.PI * 0.5, {
-          depth: 0.54, tone: 0.46 + (szi % 3) * 0.06
+        k.gableHouse(sd * 16.2, 0.0, szList[szi], 7.6, 4.2 + (szi % 2) * 0.9, 2.0, 6.0, sd * Math.PI * 0.5, {
+          depth: 0.50, tone: 0.40 + (szi % 3) * 0.06
         });
       }
     }
@@ -747,35 +732,35 @@
     var anchors = [
       {
         id: "lj_rattan",
-        pos: [-2.40, 0.85, 0.65],
-        title: "院中藤椅 · 冰火酒吧小院",
-        reach: 6.5,
+        pos: [4.80, 0.95, 4.95],
+        title: "溪边藤椅 · 冰火酒吧卡座",
+        reach: 8.5,
         keywords: "藤椅|藤编|椅子|院子|阳光|蓝天|丽江|发呆",
-        fallback: "坐在藤编的椅子上，抬头就是高原干净的天空。古城瓦顶在檐外安静起伏，风从远处慢慢吹进来。"
+        fallback: "坐在溪边的藤编椅子上，抬头就是两层暖灯木楼与高原星空。流水从脚边穿过小桥，风轻轻吹过。"
       },
       {
         id: "lj_lamp",
-        pos: [-1.25, 0.85, 0.85],
-        title: "石桌风灯 · 一杯酒",
-        reach: 5.5,
-        keywords: "酒|茶|灯|夜|音乐|酒吧|冰火",
-        fallback: "石桌上的小灯暖暖亮着，院里很安静，风穿过木廊轻轻响了一声。"
+        pos: [0.0, 1.05, 2.35],
+        title: "流水石渠 · 木栈小桥",
+        reach: 7.5,
+        keywords: "水|桥|溪|倒影|灯|夜|音乐|酒吧|冰火",
+        fallback: "清浅的古城流水穿过石渠，把二楼一整排暖黄灯笼的倒影轻轻揉碎。"
       },
       {
         id: "lj_veranda",
-        pos: [-2.80, 2.25, -3.02],
-        title: "冰火酒吧木廊 · 许愿竹牌",
-        reach: 7.5,
+        pos: [-2.80, 2.45, -0.85],
+        title: "冰火二楼木廊 · 许愿竹牌",
+        reach: 8.5,
         keywords: "竹|许愿|风|屋檐|木|歌|吉他|廊",
-        fallback: "檐下五块许愿竹牌随晚风轻轻相碰，敲出一声清脆的木响。"
+        fallback: "二楼飞檐下的许愿竹牌随晚风轻轻相碰，敲出一声清脆的木响。"
       },
       {
         id: "lj_arch",
-        pos: [0.0, 1.45, 7.20],
-        title: "古城石巷门 · 出去走走",
-        reach: 6.5,
+        pos: [0.0, 1.45, 7.60],
+        title: "古城临河石栏 · 出去走走",
+        reach: 7.5,
         keywords: "门|巷|石板|街|走|回来|离开",
-        fallback: "门外是长满青石板和暖灯的古城小巷，往里转身就是安静的冰火小院。"
+        fallback: "低矮石栏外就是灯火起伏的丽江石板街，转身就是那座亮着灯的两层木楼。"
       }
     ];
 
@@ -3295,9 +3280,9 @@
         }
         walkState.walkTarget = null;
         walkState.posture = "lj_rattan";
-        walkState.seatEye = [-2.35, 1.08, 0.72];
-        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -0.58);
-        walkState.targetPitch = 0.14;
+        walkState.seatEye = [3.55, 1.18, 4.95];
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.62);
+        walkState.targetPitch = 0.22;
         return { action: "sit_rattan", sound: "rattan" };
       }
       if (anchorId === "lj_lamp") {
