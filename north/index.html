@@ -3248,7 +3248,6 @@
     var kwRe = anchor.keywords ? new RegExp(anchor.keywords) : null;
     var CITY_BOOK_RE = {
       nanjing: /郁金香小姐/,
-      lijiang: /26岁女房客/,
       qingdao: /青岛姑娘/
     };
     var bookRe = CITY_BOOK_RE[city.id] || null;
@@ -3305,7 +3304,6 @@
     if (whisperHeadEl && state.cityId !== "nanjing") whisperHeadEl.hidden = true;
     var CITY_BOOK_RE_W = {
       nanjing: /郁金香小姐/,
-      lijiang: /26岁女房客/,
       qingdao: /青岛姑娘/
     };
     var baseBookRe = CITY_BOOK_RE_W[city.id] || null;
@@ -3657,7 +3655,7 @@
     var res = engine3d.performAnchorAction(anchor.id);
     if (res) {
       if (res.sound === "guitar") {
-        if (res.action === "sit_veranda") {
+        if (res.action === "sit_veranda" || res.action === "listen_stage") {
           soundEngine.playFolkSong(true);
           soundBtnEl.setAttribute("aria-pressed", "true");
           soundBtnEl.textContent = "声音 · 开";
@@ -4216,10 +4214,9 @@
     if (anchorId === "courtyard_gate") return wh.gateOpen ? "合上院门" : "推开院门";
     if (anchorId === "street_bench") return wh.posture === "street_bench" ? "从长椅起身" : "坐下回望小院";
     if (anchorId === "wall_xiaoai") return "抬头看墙上";
-    if (anchorId === "lj_rattan") return wh.posture === "lj_rattan" ? "从藤椅起身" : "坐下看星空";
-    if (anchorId === "lj_lamp") return wh.oilLampLit ? "吹熄风灯" : "点亮风灯";
+    if (anchorId === "lj_rattan") return wh.posture === "lj_rattan" ? "从藤椅起身" : "坐下俯瞰古城";
+    if (anchorId === "lj_stage") return "驻足听歌";
     if (anchorId === "lj_veranda") return "抬头听竹牌";
-    if (anchorId === "lj_arch") return "望向石巷门外";
     return "互动";
   }
 
