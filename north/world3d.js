@@ -601,8 +601,8 @@
     var stoneOpt  = { kind: KIND.stoneArch, depth: 0.88, tone: 0.50, ao: 0.90, bottom: true };
     var ratOpt    = { kind: KIND.rattan,    depth: 0.96, tone: 0.60, ao: 0.92, bottom: true };
 
-    /* 1. SOLID HILLTOP STONE PLINTH & ELEVATED CEDAR BAR TERRACE (y = 6.20, zero floating!) */
-    k.box(0, 0.0, -1.6, 17.6, TER_Y, 12.2, stoneOpt);
+    /* 1. SOLID HILLTOP STONE PLINTH & ELEVATED CEDAR BAR TERRACE (zero Z-fighting: plinth stops 0.16m under wood deck!) */
+    k.box(0, 0.0, -1.6, 17.6, TER_Y - 0.16, 12.2, stoneOpt);
     k.box(0, TER_Y - 0.16, -0.6, 16.8, 0.16, 10.2, deckOpt);
 
     /* Low carved timber balustrade overlooking the Lijiang valley (z = 4.25) */
@@ -619,11 +619,32 @@
       }
     }
 
-    /* 2. "冰火酒吧" TIMBER HALL BEHIND TERRACE + OVERHANGING EAVES WITH BAMBOO SLIPS & LANTERN */
+    /* 2. "冰火酒吧" TIMBER HALL BEHIND TERRACE + SOFT WARM LATTICE WINDOWS & DOOR (no blinding flat slabs!) */
     k.box(0, TER_Y, -4.15, 16.0, 3.25, 0.36, wallOpt);
-    k.box(-4.2, TER_Y + 0.95, -3.92, 2.8, 1.48, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.72, ao: 1.0 });
-    k.box( 0.0, TER_Y,        -3.92, 2.0, 2.38, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.66, ao: 1.0 });
-    k.box( 4.2, TER_Y + 0.95, -3.92, 2.8, 1.48, 0.08, { kind: KIND.lampGlow, depth: 0.14, tone: 0.72, ao: 1.0 });
+    var softWinOpt = { kind: KIND.lampGlow, depth: 0.42, tone: 0.32, ao: 0.92 };
+    var softDoorOpt = { kind: KIND.lampGlow, depth: 0.46, tone: 0.28, ao: 0.90 };
+    k.box(-4.2, TER_Y + 0.95, -3.95, 2.8, 1.48, 0.05, softWinOpt);
+    k.box( 0.0, TER_Y,        -3.95, 2.0, 2.38, 0.05, softDoorOpt);
+    k.box( 4.2, TER_Y + 0.95, -3.95, 2.8, 1.48, 0.05, softWinOpt);
+    /* Crisp dark cedar frames & Naxi lattice mullions over both windows & doorway */
+    for (var wIdx = -1; wIdx <= 1; wIdx += 2) {
+      var wxL = wIdx * 4.2;
+      k.box(wxL, TER_Y + 0.93, -3.90, 2.94, 0.09, 0.09, beamOpt);
+      k.box(wxL, TER_Y + 2.41, -3.90, 2.94, 0.09, 0.09, beamOpt);
+      k.box(wxL - 1.42, TER_Y + 0.93, -3.90, 0.10, 1.56, 0.09, beamOpt);
+      k.box(wxL + 1.42, TER_Y + 0.93, -3.90, 0.10, 1.56, 0.09, beamOpt);
+      k.box(wxL - 0.48, TER_Y + 0.95, -3.91, 0.05, 1.48, 0.05, beamOpt);
+      k.box(wxL + 0.48, TER_Y + 0.95, -3.91, 0.05, 1.48, 0.05, beamOpt);
+      k.box(wxL, TER_Y + 1.44, -3.91, 2.82, 0.05, 0.05, beamOpt);
+      k.box(wxL, TER_Y + 1.94, -3.91, 2.82, 0.05, 0.05, beamOpt);
+    }
+    /* Bar double doorway frame & lattice bars */
+    k.box(-1.04, TER_Y, -3.90, 0.10, 2.44, 0.10, beamOpt);
+    k.box( 1.04, TER_Y, -3.90, 0.10, 2.44, 0.10, beamOpt);
+    k.box( 0.0,  TER_Y + 2.38, -3.90, 2.18, 0.10, 0.10, beamOpt);
+    k.box( 0.0,  TER_Y, -3.90, 0.07, 2.38, 0.07, beamOpt);
+    k.box( 0.0,  TER_Y + 1.18, -3.91, 2.02, 0.06, 0.06, beamOpt);
+    k.box( 0.0,  TER_Y + 1.78, -3.91, 2.02, 0.05, 0.05, beamOpt);
     /* Timber veranda columns holding up the deep eaves */
     var colXs = [-7.2, -3.8, -1.6, 1.6, 3.8, 7.2];
     for (var ci = 0; ci < colXs.length; ci++) {
@@ -672,7 +693,7 @@
     }
     k.box(-2.2, TER_Y + 0.46, 2.25, 0.88, 0.06, 0.66, beamOpt);
     k.box(-2.2, TER_Y,        2.25, 0.24, 0.46, 0.24, beamOpt);
-    k.box(-2.2, TER_Y + 0.52, 2.25, 0.16, 0.22, 0.16, { kind: KIND.lampGlow, depth: 0.14, tone: 0.70, ao: 1.0, bottom: true });
+    k.box(-2.2, TER_Y + 0.52, 2.25, 0.16, 0.22, 0.16, { kind: KIND.lampGlow, depth: 0.38, tone: 0.36, ao: 0.94, bottom: true });
     /* Small wooden singing stage for CC (mic stand + stool) on east end of terrace */
     k.box(4.6, TER_Y, 0.8, 3.4, 0.22, 2.8, deckOpt);
     k.limb([4.2, TER_Y + 0.22, 1.45], [4.2, TER_Y + 1.56, 1.45], 0.018, 0.014, { kind: KIND.stoneArch, depth: 0.94, tone: 0.32, ao: 0.92 });
