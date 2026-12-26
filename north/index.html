@@ -179,12 +179,15 @@
   /* Floating bookmark passage in h=0 */
   .whisper-stage {
     position: fixed;
-    left: clamp(24px, 7vw, 96px);
-    bottom: clamp(86px, 14vh, 146px);
+    left: clamp(20px, 4.5vw, 56px);
+    bottom: clamp(68px, 9.5vh, 108px);
     z-index: 5;
-    max-width: min(560px, calc(100vw - 92px));
+    max-width: min(468px, calc(100vw - 84px));
     pointer-events: none;
-    transition: opacity 700ms var(--motion-out-ease), transform 700ms var(--motion-out-ease);
+    transition: opacity 420ms var(--motion-out-ease), transform 520ms var(--motion-out-ease);
+  }
+  .whisper-stage.is-walking {
+    opacity: 0.56;
   }
   .whisper-stage.is-hidden {
     opacity: 0;
@@ -253,6 +256,161 @@
     transition: opacity 200ms ease;
   }
   .whisper-card:hover .whisper-cite-hint { opacity: 0.88; }
+  .whisper-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .whisper-head[hidden] { display: none; }
+  .whisper-spot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    letter-spacing: 0.10em;
+    color: var(--accent-warm);
+    opacity: 0.92;
+  }
+  .whisper-spot::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+  .whisper-spot[hidden] { display: none; }
+
+  /* 3D Spatial Living Anchor Beacons & Ground Step Ripple (h=0 Walkable Sanctuary) */
+  .walk-anchors-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    overflow: hidden;
+    transition: opacity 280ms ease;
+  }
+  .walk-step-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 14px;
+    margin-left: -15px;
+    margin-top: -7px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(236, 192, 132, 0.82);
+    box-shadow: 0 0 12px rgba(236, 192, 132, 0.35);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+  }
+  .walk-anchor-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px 4px 8px;
+    border-radius: 999px;
+    background: rgba(12, 19, 34, 0.62);
+    border: 1px solid rgba(226, 234, 248, 0.22);
+    color: rgba(244, 240, 232, 0.92);
+    font: inherit;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    will-change: transform, opacity;
+    transition: background-color 180ms ease, border-color 180ms ease, padding 180ms ease;
+  }
+  .walk-anchor-pin.is-compact {
+    padding: 6px;
+    gap: 0;
+    background: rgba(12, 19, 34, 0.42);
+  }
+  .walk-anchor-pin.is-compact .walk-anchor-label,
+  .walk-anchor-pin.is-compact .walk-anchor-act {
+    display: none;
+  }
+  .walk-anchor-pin.is-compact:hover {
+    padding: 4px 11px 4px 8px;
+    gap: 7px;
+  }
+  .walk-anchor-pin.is-compact:hover .walk-anchor-label,
+  .walk-anchor-pin.is-compact:hover .walk-anchor-act {
+    display: inline;
+  }
+  .walk-anchor-pin:hover,
+  .walk-anchor-pin.is-nearest {
+    background: rgba(16, 25, 44, 0.84);
+    border-color: rgba(240, 196, 136, 0.72);
+    color: rgba(252, 248, 240, 0.98);
+  }
+  [data-daylight="true"] .walk-anchor-pin {
+    background: rgba(248, 244, 236, 0.76);
+    border-color: rgba(28, 36, 48, 0.16);
+    color: rgba(24, 30, 40, 0.88);
+  }
+  [data-daylight="true"] .walk-anchor-pin.is-compact {
+    background: rgba(248, 244, 236, 0.56);
+  }
+  [data-daylight="true"] .walk-anchor-pin:hover,
+  [data-daylight="true"] .walk-anchor-pin.is-nearest {
+    background: rgba(252, 249, 242, 0.94);
+    border-color: rgba(176, 110, 40, 0.55);
+    color: rgba(18, 22, 30, 0.98);
+  }
+  .walk-anchor-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent-warm);
+    box-shadow: 0 0 8px rgba(232, 184, 122, 0.75);
+    flex-shrink: 0;
+  }
+  .walk-anchor-act {
+    color: var(--accent-warm);
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .walk-roam-btn {
+    border: 1px solid rgba(232, 184, 122, 0.44);
+    background: rgba(232, 184, 122, 0.13);
+    color: var(--accent-warm);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .walk-roam-btn:hover {
+    background: rgba(232, 184, 122, 0.25);
+  }
+  [data-daylight="true"] .walk-roam-btn {
+    border-color: rgba(168, 102, 32, 0.38);
+    background: rgba(184, 116, 42, 0.10);
+    color: #8f5319;
+  }
+  .walk-roam-btn[hidden] { display: none; }
+  .dock-live-dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-left: 4px;
+    vertical-align: middle;
+    border-radius: 999px;
+    background: var(--accent-warm);
+    opacity: 0.85;
+  }
 
   /* Right vertical altitude rail */
   .altitude-rail {
@@ -791,6 +949,9 @@
   <canvas id="stage" tabindex="0" aria-label="旧城以北三维画布。滚轮或上下方向键可在人间檐下、文艺之路与天空之城三层空间纵深间连续抬升与降落；在天空之城可横向拖动环视晶体城池。"></canvas>
   <div class="grain" aria-hidden="true"></div>
   <div class="road-labels-layer" id="roadLabelsLayer" aria-hidden="true"></div>
+  <div class="walk-anchors-layer" id="walkAnchorsLayer">
+    <div class="walk-step-ring" id="walkStepRing" aria-hidden="true"></div>
+  </div>
   <div class="sky-seed-banner is-hidden" id="skySeedBanner" aria-hidden="true">把阅读 App 导出的 bookmark-*.md 拖进城里，点亮那 842 盏夜晚的微光 · 按住可环视城池</div>
 
   <header class="topbar">
@@ -822,6 +983,10 @@
 
   <section class="whisper-stage" id="whisperStage" aria-live="polite">
     <div class="whisper-card" id="whisperCard" role="button" tabindex="0" title="轻点换一句，双击打开详情或补全文字">
+      <div class="whisper-head" id="whisperHead" hidden>
+        <div class="whisper-spot" id="whisperSpot" hidden></div>
+        <button type="button" class="walk-roam-btn" id="walkQuickActBtn" hidden></button>
+      </div>
       <p class="whisper-text" id="whisperText"></p>
       <div class="whisper-cite">
         <span id="whisperCite"></span>
@@ -845,7 +1010,7 @@
   <footer class="dock">
     <div class="dock-cities" id="cityBar" role="tablist" aria-label="书中城市">
       <button type="button" role="tab" class="dock-btn is-active ui-btn" data-city="lijiang">丽江</button>
-      <button type="button" role="tab" class="dock-btn ui-btn" data-city="nanjing">南京</button>
+      <button type="button" role="tab" class="dock-btn ui-btn" data-city="nanjing" title="南京 · 郁金香路 17 号小院（支持 1:1 第一人称院内与老街漫步）">南京<span class="dock-live-dot" aria-hidden="true"></span></button>
       <button type="button" role="tab" class="dock-btn ui-btn" data-city="suzhou">苏州</button>
       <button type="button" role="tab" class="dock-btn ui-btn" data-city="xitang">西塘</button>
       <button type="button" role="tab" class="dock-btn ui-btn" data-city="xuzhou">徐州</button>
@@ -1757,11 +1922,141 @@
       osc.stop(now + 1.2);
     }
 
+    /* Soft first-person footsteps on courtyard bluestone pavers vs cedar veranda planks */
+    function playFootstep(surface, vel) {
+      if (!enabled || !ctx) return;
+      var now = ctx.currentTime;
+      var v = clamp(vel || 0.6, 0.25, 1.0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      var isWood = surface === "wood";
+      osc.type = isWood ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(isWood ? (168 + Math.random() * 18) : (124 + Math.random() * 16), now);
+      osc.frequency.exponentialRampToValueAtTime(isWood ? 86 : 64, now + (isWood ? 0.075 : 0.052));
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime((isWood ? 0.048 : 0.032) * v, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (isWood ? 0.085 : 0.058));
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    /* Aged wooden courtyard gate hinge creak & soft latch */
+    function playGateCreak() {
+      if (!enabled || !ctx) return;
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var lp = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(146, now);
+      osc.frequency.linearRampToValueAtTime(118, now + 0.20);
+      osc.frequency.linearRampToValueAtTime(134, now + 0.42);
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(340, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.032, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.48);
+    }
+
+    /* Gentle woven rattan lounge-chair settle or porcelain tea-lamp chime */
+    function playRattanSit() {
+      if (!enabled || !ctx) return;
+      var now = ctx.currentTime;
+      [240, 315].forEach(function (f, idx) {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f, now + idx * 0.035);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + idx * 0.035 + 0.11);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.035);
+        g.gain.linearRampToValueAtTime(0.026, now + idx * 0.035 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.035 + 0.13);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + idx * 0.035);
+        osc.stop(now + idx * 0.035 + 0.15);
+      });
+    }
+
+    function playTeaLamp() {
+      if (!enabled || !ctx) return;
+      var now = ctx.currentTime;
+      [1174.66, 1760.0].forEach(function (f, idx) {
+        var osc = ctx.createOscillator();
+        var g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + idx * 0.025);
+        g.gain.setValueAtTime(0.0001, now + idx * 0.025);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.028 : 0.014, now + idx * 0.025 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.025 + 0.42);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now + idx * 0.025);
+        osc.stop(now + idx * 0.025 + 0.45);
+      });
+    }
+
+    /* Warm fingerpicked acoustic folk guitar chords on the veranda ("廊下旧木吉他") */
+    var GUITAR_CHORDS = [
+      [146.83, 220.00, 293.66, 329.63, 369.99], /* Dadd9 */
+      [123.47, 185.00, 220.00, 293.66, 369.99], /* Bm7   */
+      [98.00,  146.83, 220.00, 246.94, 293.66], /* Gadd9 */
+      [110.00, 164.81, 220.00, 293.66, 329.63]  /* Asus4 */
+    ];
+    var guitarChordIdx = 0;
+    function playFolkGuitar() {
+      if (!enabled) setEnabled(true);
+      if (!ctx) return;
+      var chord = GUITAR_CHORDS[guitarChordIdx % GUITAR_CHORDS.length];
+      guitarChordIdx++;
+      var now = ctx.currentTime;
+      chord.forEach(function (freq, sIdx) {
+        var t0 = now + sIdx * 0.052;
+        var osc = ctx.createOscillator();
+        var sub = ctx.createOscillator();
+        var lp = ctx.createBiquadFilter();
+        var g = ctx.createGain();
+        osc.type = "triangle";
+        sub.type = "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        sub.frequency.setValueAtTime(freq * 2.0, t0);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(1450, t0);
+        lp.frequency.exponentialRampToValueAtTime(420, t0 + 1.85);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.042, t0 + 0.010);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.15);
+        var subG = ctx.createGain();
+        subG.gain.value = 0.22;
+        osc.connect(lp);
+        sub.connect(subG);
+        subG.connect(lp);
+        lp.connect(g);
+        g.connect(master);
+        osc.start(t0);
+        sub.start(t0);
+        osc.stop(t0 + 2.2);
+        sub.stop(t0 + 2.2);
+      });
+    }
+
     return {
       setEnabled: setEnabled,
       updateFrame: updateFrame,
       playBambooClack: playBambooClack,
-      playCrystalPing: playCrystalPing
+      playCrystalPing: playCrystalPing,
+      playFootstep: playFootstep,
+      playGateCreak: playGateCreak,
+      playRattanSit: playRattanSit,
+      playTeaLamp: playTeaLamp,
+      playFolkGuitar: playFolkGuitar
     };
   })();
 
@@ -1795,17 +2090,22 @@
     hoveredCrystal: null,
     hoveredRoadCity: null,
     activeWhisperEntry: null,
-    whisperIdxByCity: {}
+    activeAnchorId: null,
+    walkHud: null,
+    whisperIdxByCity: {},
+    whisperIdxByAnchor: {}
   };
 
-  /* Map rawScroll [0 .. 2.22] -> camera altitude [0 .. 2] with comfortable h=0 dwell zone */
+  /* Map rawScroll [0 .. 2.22] -> camera altitude [0 .. 2] (instant lift-off in walkable courtyard, dwell zone in window cities) */
   function rawToAltitude(raw) {
-    if (raw <= 0.22) return 0;
-    return clamp(((raw - 0.22) / 2.0) * 2.0, 0, 2);
+    var dwell = (state.cityId === "nanjing") ? 0.05 : 0.22;
+    if (raw <= dwell) return 0;
+    return clamp(((raw - dwell) / (2.22 - dwell)) * 2.0, 0, 2);
   }
   function altitudeToRaw(alt) {
+    var dwell = (state.cityId === "nanjing") ? 0.05 : 0.22;
     if (alt <= 0.001) return 0;
-    return 0.22 + (clamp(alt, 0, 2) / 2.0) * 2.0;
+    return dwell + (clamp(alt, 0, 2) / 2.0) * (2.22 - dwell);
   }
 
   function loadStoredBookmarks() {
@@ -1816,6 +2116,9 @@
       }
       var savedCity = localStorage.getItem("north.city.v1");
       if (savedCity && CITY_MAP[savedCity]) state.cityId = savedCity;
+      var urlParams = new URLSearchParams(window.location.search || "");
+      var qCity = urlParams.get("city");
+      if (qCity && CITY_MAP[qCity]) state.cityId = qCity;
       var rawJson = localStorage.getItem(STORE_KEY);
       if (!rawJson) return;
       var parsed = JSON.parse(rawJson);
@@ -2741,9 +3044,68 @@
   var syncCityPill = attachSlidingPill("#cityBar", ".dock-btn");
   var syncFilterPill = attachSlidingPill("#skyFilterBar", "button");
 
+  var whisperHeadEl = document.getElementById("whisperHead");
+  var whisperSpotEl = document.getElementById("whisperSpot");
+
+  function isWalkableGroundActive() {
+    return !!(engine3d && engine3d.isCityWalkable && engine3d.isCityWalkable(state.cityId) && state.h < 0.42);
+  }
+
+  /* Spatialized Bookmark Memory: match real book highlights to courtyard corners (rattan chair, tea lamp, study guitar, gate, Mochou street bench) */
+  function refreshAnchorWhisper(anchor, advance, fade) {
+    if (!anchor) return;
+    var city = CITY_MAP[state.cityId] || CITIES[0];
+    var kwRe = anchor.keywords ? new RegExp(anchor.keywords) : null;
+    var cityPool = state.entries.filter(function (e) { return e.city === city.id; });
+    var matched = kwRe ? cityPool.filter(function (e) { return kwRe.test(e.text); }) : [];
+    if (!matched.length && kwRe) {
+      matched = state.entries.filter(function (e) { return e.isWindow && kwRe.test(e.text); });
+    }
+    if (!matched.length) matched = cityPool;
+
+    function applyAnchor() {
+      state.activeAnchorId = anchor.id;
+      if (whisperSpotEl) {
+        whisperSpotEl.textContent = anchor.title;
+        whisperSpotEl.hidden = false;
+      }
+      if (whisperHeadEl) whisperHeadEl.hidden = false;
+      if (matched.length) {
+        var cur = state.whisperIdxByAnchor[anchor.id];
+        var next = (cur === undefined) ? 0 : (advance ? ((cur + 1) % matched.length) : (cur % matched.length));
+        state.whisperIdxByAnchor[anchor.id] = next;
+        var item = matched[next];
+        state.activeWhisperEntry = item;
+        whisperTextEl.textContent = item.text;
+        whisperCiteEl.textContent = "《" + item.book + "》 · " + item.chap;
+      } else {
+        state.activeWhisperEntry = null;
+        whisperTextEl.textContent = anchor.fallback || city.note;
+        whisperCiteEl.textContent = anchor.title + " · 拖入书签 .md 后将在此浮现你划下的原句";
+      }
+    }
+
+    if (fade) {
+      whisperStageEl.classList.add("is-hidden");
+      setTimeout(function () {
+        applyAnchor();
+        if (state.h < 0.45) whisperStageEl.classList.remove("is-hidden");
+      }, 220);
+    } else {
+      applyAnchor();
+    }
+  }
+
   /* Pick next atmospheric bookmark whisper for current city (or poetic factual fallback if none imported) */
   function refreshCityWhisper(fade) {
+    if (state.walkHud && state.walkHud.active && state.walkHud.nearest && state.cityId === "nanjing") {
+      refreshAnchorWhisper(state.walkHud.nearest.anchor, true, fade);
+      return;
+    }
     var city = CITY_MAP[state.cityId] || CITIES[0];
+    state.activeAnchorId = null;
+    if (whisperSpotEl) whisperSpotEl.hidden = true;
+    if (whisperHeadEl && state.cityId !== "nanjing") whisperHeadEl.hidden = true;
     var pool = state.entries.filter(function (e) { return e.city === city.id && e.isWindow; });
     if (!pool.length) {
       pool = state.entries.filter(function (e) { return e.city === city.id && e.complete; });
@@ -2782,6 +3144,7 @@
     }
   }
 
+  var bootReady = false;
   function selectCity(cityId, descendToGround) {
     if (!CITY_MAP[cityId]) return;
     state.cityId = cityId;
@@ -2790,7 +3153,8 @@
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle("is-active", btns[i].dataset.city === cityId);
     }
-    refreshCityWhisper(true);
+    refreshCityWhisper(bootReady);
+    bootReady = true;
     updateHudLabels(true);
     if (descendToGround) {
       setTargetAltitude(0);
@@ -2848,7 +3212,19 @@
     } else {
       var sunsetStr = sol.sunsetCST !== null ? formatCSTClock(sol.sunsetCST) : "--:--";
       var sunriseStr = sol.sunriseCST !== null ? formatCSTClock(sol.sunriseCST) : "--:--";
-      if (sol.alt > 0 && sol.sunsetCST !== null) {
+      if (city.id === "nanjing" && engine3d && engine3d.isCityWalkable && engine3d.isCityWalkable("nanjing")) {
+        var routineLine = "";
+        if (sol.cstMin >= 300 && sol.cstMin < 570) {
+          routineLine = "清晨院里茶烟正温，梧桐叶上还带着露气。";
+        } else if (sol.cstMin >= 570 && sol.cstMin < 990) {
+          routineLine = "午后阳光穿过老梧桐，树影正落在青石板与藤椅上。";
+        } else if (sol.cstMin >= 990 && sol.cstMin < 1160) {
+          routineLine = "黄昏余晖斜穿过西墙漏窗，门外莫愁路的路灯快亮了。";
+        } else {
+          routineLine = "夜深了，院里落着月光，书房木格窗后还亮着一盏暖台灯。";
+        }
+        companionLineEl.textContent = routineLine + "（今日日落 " + sunsetStr + "）";
+      } else if (sol.alt > 0 && sol.sunsetCST !== null) {
         var rem = Math.max(1, Math.round(sol.sunsetCST - sol.cstMin));
         companionLineEl.textContent = rem < 120
           ? ("今天 " + city.name + " 的日落在 " + sunsetStr + "，还有 " + rem + " 分钟。")
@@ -2916,26 +3292,49 @@
     state.targetH = rawToAltitude(state.rawScroll);
   }, { passive: false });
 
-  /* Touch vertical drag + Sky City 3D orbit drag on canvas */
+  /* Touch vertical drag + Left/Right mouse look & PointerLock FPS look on canvas */
   var touchStartY = null, touchStartRaw = 0, touchMoved = false;
-  var orbitDragId = null, orbitLastX = 0, orbitLastY = 0, orbitMoved = 0;
+  var orbitDragId = null, orbitDragBtn = 0, orbitLastX = 0, orbitLastY = 0, orbitMoved = 0, rightDragMoved = 0;
+
+  canvas.addEventListener("contextmenu", function (e) {
+    if (isWalkableGroundActive() || rightDragMoved > 4) {
+      e.preventDefault();
+    }
+  });
 
   canvas.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "touch") {
+      if (isWalkableGroundActive()) {
+        orbitDragId = e.pointerId;
+        orbitDragBtn = 0;
+        orbitLastX = e.clientX;
+        orbitLastY = e.clientY;
+        orbitMoved = 0;
+        return;
+      }
       touchStartY = e.clientY;
       touchStartRaw = state.rawScroll;
       touchMoved = false;
       return;
     }
-    if (e.button === 0 && engine3d && !isAnyModalOpen()) {
+    if ((e.button === 0 || e.button === 2) && engine3d && !isAnyModalOpen()) {
       orbitDragId = e.pointerId;
+      orbitDragBtn = e.button;
       orbitLastX = e.clientX;
       orbitLastY = e.clientY;
       orbitMoved = 0;
+      if (e.button === 2) rightDragMoved = 0;
+    }
+  });
+
+  window.addEventListener("mousemove", function (e) {
+    if (document.pointerLockElement === canvas && engine3d && !isAnyModalOpen()) {
+      engine3d.addOrbitDelta(e.movementX || 0, e.movementY || 0, state.h, true);
     }
   });
 
   window.addEventListener("pointermove", function (e) {
+    if (document.pointerLockElement === canvas) return;
     state.pointerX = clamp(e.clientX / Math.max(1, W), 0, 1);
     state.pointerY = clamp(e.clientY / Math.max(1, H), 0, 1);
 
@@ -2944,9 +3343,11 @@
       var ody = e.clientY - orbitLastY;
       orbitLastX = e.clientX;
       orbitLastY = e.clientY;
-      orbitMoved += Math.hypot(odx, ody);
-      if (orbitMoved > 4) {
-        engine3d.addOrbitDelta(odx, ody, state.h);
+      var stepM = Math.hypot(odx, ody);
+      orbitMoved += stepM;
+      if (orbitDragBtn === 2) rightDragMoved += stepM;
+      if (orbitMoved > 1.5) {
+        engine3d.addOrbitDelta(odx, ody, state.h, orbitDragBtn === 2);
         canvas.style.cursor = "grabbing";
         hoverTipEl.classList.remove("is-visible");
         return;
@@ -3043,17 +3444,63 @@
     }
   });
 
-  canvas.addEventListener("click", function () {
-    if (touchMoved || orbitMoved > 7 || isAnyModalOpen()) return;
+  function triggerWalkRitual(anchor) {
+    if (!engine3d || !engine3d.performAnchorAction || !anchor) return;
+    var res = engine3d.performAnchorAction(anchor.id);
+    if (res) {
+      if (res.sound === "guitar") {
+        soundEngine.playFolkGuitar();
+        soundBtnEl.setAttribute("aria-pressed", "true");
+        soundBtnEl.textContent = "声音 · 开";
+      } else if (res.sound === "gate") {
+        soundEngine.playGateCreak();
+      } else if (res.sound === "tea_lamp") {
+        soundEngine.playTeaLamp();
+      } else if (res.sound === "rattan") {
+        soundEngine.playRattanSit();
+      }
+    }
+    refreshAnchorWhisper(anchor, false, true);
+  }
+
+  canvas.addEventListener("click", function (e) {
+    if (document.pointerLockElement === canvas) {
+      if (document.exitPointerLock) document.exitPointerLock();
+      return;
+    }
+    if (touchMoved || orbitMoved > 6 || isAnyModalOpen()) return;
     if (state.h >= 1.45 && state.hoveredCrystal) {
       if (state.hoveredCrystal.seed) openImportModal();
       else openMemoryModal(state.hoveredCrystal.entry);
     } else if (state.h >= 0.52 && state.h < 1.45 && state.hoveredRoadCity) {
       selectCity(state.hoveredRoadCity.city.id, true);
+    } else if (isWalkableGroundActive() && engine3d.walkToScreenPoint) {
+      engine3d.walkToScreenPoint(e.clientX, e.clientY, W, H);
     }
   });
 
-  /* Keyboard navigation */
+  /* Keyboard navigation & First-Person Walkable Sanctuary WASD / Q / E / Tab controls */
+  var activeMoveKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
+  function syncMoveKey(e, down) {
+    var code = e.code || "";
+    var key = (e.key || "").toLowerCase();
+    var hit = false;
+    if (code === "KeyW" || key === "w") { activeMoveKeys.fwd = down; hit = true; }
+    else if (code === "KeyS" || key === "s") { activeMoveKeys.back = down; hit = true; }
+    else if (code === "KeyA" || key === "a") { activeMoveKeys.left = down; hit = true; }
+    else if (code === "KeyD" || key === "d") { activeMoveKeys.right = down; hit = true; }
+    else if ((code === "KeyQ" || key === "q") && isWalkableGroundActive()) { activeMoveKeys.turnL = down; hit = true; }
+    else if (key === "shift") { activeMoveKeys.sprint = down; hit = true; }
+    else if (e.key === "ArrowUp" && isWalkableGroundActive()) { activeMoveKeys.fwd = down; hit = true; }
+    else if (e.key === "ArrowDown" && isWalkableGroundActive()) { activeMoveKeys.back = down; hit = true; }
+    else if (e.key === "ArrowLeft" && isWalkableGroundActive()) { activeMoveKeys.turnL = down; hit = true; }
+    else if (e.key === "ArrowRight" && isWalkableGroundActive()) { activeMoveKeys.turnR = down; hit = true; }
+    if (hit && engine3d && engine3d.setMoveKeys) {
+      engine3d.setMoveKeys(activeMoveKeys);
+    }
+    return hit;
+  }
+
   window.addEventListener("keydown", function (e) {
     if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
     if (e.key === "Escape") {
@@ -3062,11 +3509,45 @@
       return;
     }
     if (isAnyModalOpen()) return;
+    if (isWalkableGroundActive()) {
+      if (e.key === "Tab") {
+        e.preventDefault();
+        if (document.pointerLockElement === canvas) {
+          if (document.exitPointerLock) document.exitPointerLock();
+        } else if (canvas.requestPointerLock) {
+          canvas.requestPointerLock();
+        }
+        return;
+      }
+      if (syncMoveKey(e, 1)) {
+        if (e.key.indexOf("Arrow") === 0) e.preventDefault();
+        return;
+      }
+      if ((e.code === "KeyE" || e.key === "e" || e.key === "E") && !e.repeat) {
+        if (state.walkHud && state.walkHud.nearest) {
+          e.preventDefault();
+          triggerWalkRitual(state.walkHud.nearest.anchor);
+          return;
+        }
+      }
+      if ((e.code === "KeyR" || e.key === "r" || e.key === "R") && !e.repeat && engine3d.resetWalkPosition) {
+        engine3d.resetWalkPosition();
+        return;
+      }
+    }
     if (e.key === "1") setTargetAltitude(0);
     else if (e.key === "2") setTargetAltitude(1);
     else if (e.key === "3") setTargetAltitude(2);
-    else if (e.key === "ArrowUp") setTargetAltitude(state.targetH + 0.35);
-    else if (e.key === "ArrowDown") setTargetAltitude(state.targetH - 0.35);
+    else if (e.key === "PageUp" || e.key === "ArrowUp") setTargetAltitude(state.targetH + 0.35);
+    else if (e.key === "PageDown" || e.key === "ArrowDown") setTargetAltitude(state.targetH - 0.35);
+  });
+
+  window.addEventListener("keyup", function (e) {
+    syncMoveKey(e, 0);
+  });
+  window.addEventListener("blur", function () {
+    for (var k in activeMoveKeys) activeMoveKeys[k] = 0;
+    if (engine3d && engine3d.setMoveKeys) engine3d.setMoveKeys(activeMoveKeys);
   });
 
   /* Altitude rail clicks */
@@ -3338,8 +3819,151 @@
      ===================================================================== */
   var altButtons = Array.prototype.slice.call(document.querySelectorAll(".alt-node"));
   var roadLabelsLayerEl = document.getElementById("roadLabelsLayer");
+  var walkAnchorsLayerEl = document.getElementById("walkAnchorsLayer");
+  var walkStepRingEl = document.getElementById("walkStepRing");
+  var walkQuickActBtnEl = document.getElementById("walkQuickActBtn");
   var skySeedBannerEl = document.getElementById("skySeedBanner");
   var roadLabelEls = {};
+  var walkPinEls = {};
+
+  function describeAnchorVerb(anchorId, wh) {
+    if (anchorId === "rattan_chair") return wh.posture === "rattan_chair" ? "从藤椅起身" : "坐下看天";
+    if (anchorId === "tea_lamp") return wh.oilLampLit ? "吹熄风灯" : "点亮风灯";
+    if (anchorId === "study_guitar") return wh.posture === "veranda_bench" ? "起身离廊" : "拨弦 · 靠坐木廊";
+    if (anchorId === "courtyard_gate") return wh.gateOpen ? "合上院门" : "推开院门";
+    if (anchorId === "street_bench") return wh.posture === "street_bench" ? "从长椅起身" : "坐下回望小院";
+    return "互动";
+  }
+
+  walkQuickActBtnEl.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    if (state.walkHud && state.walkHud.nearest) {
+      triggerWalkRitual(state.walkHud.nearest.anchor);
+    }
+  });
+
+  function syncWalkDomOverlay(wh) {
+    state.walkHud = wh;
+    if (!wh || !wh.active || wh.alpha <= 0.02) {
+      walkAnchorsLayerEl.style.opacity = "0";
+      walkAnchorsLayerEl.style.pointerEvents = "none";
+      whisperStageEl.classList.remove("is-walking");
+      walkQuickActBtnEl.hidden = true;
+      if (state.activeAnchorId && state.cityId !== "nanjing") {
+        state.activeAnchorId = null;
+        if (whisperSpotEl) whisperSpotEl.hidden = true;
+        if (whisperHeadEl) whisperHeadEl.hidden = true;
+      }
+      return;
+    }
+
+    walkAnchorsLayerEl.style.opacity = wh.alpha.toFixed(3);
+    walkAnchorsLayerEl.style.pointerEvents = "none";
+    whisperStageEl.classList.toggle("is-walking", !!wh.moving);
+
+    /* Ground click destination ripple ring */
+    if (walkStepRingEl) {
+      if (wh.targetScreen) {
+        var pulse = 0.85 + 0.25 * Math.sin(wh.targetScreen.age * 5.0);
+        walkStepRingEl.style.opacity = "0.86";
+        walkStepRingEl.style.transform = "translate3d(" + Math.round(wh.targetScreen.x) + "px, " + Math.round(wh.targetScreen.y) + "px, 0) scale(" + pulse.toFixed(2) + ")";
+      } else {
+        walkStepRingEl.style.opacity = "0";
+      }
+    }
+
+    /* Auto-surface spatialized bookmark memory when walking up to a new courtyard corner */
+    if (wh.nearest && wh.nearest.anchor.id !== state.activeAnchorId) {
+      refreshAnchorWhisper(wh.nearest.anchor, false, true);
+    }
+
+    if (wh.nearest) {
+      var actVerb = describeAnchorVerb(wh.nearest.anchor.id, wh);
+      walkQuickActBtnEl.textContent = actVerb + " · E";
+      walkQuickActBtnEl.hidden = false;
+      if (whisperHeadEl) whisperHeadEl.hidden = false;
+    } else {
+      walkQuickActBtnEl.hidden = true;
+      if (whisperHeadEl && (!whisperSpotEl || whisperSpotEl.hidden)) whisperHeadEl.hidden = true;
+    }
+
+    for (var i = 0; i < wh.anchors.length; i++) {
+      var item = wh.anchors[i];
+      var aid = item.anchor.id;
+      var dom = walkPinEls[aid];
+      if (!dom) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "walk-anchor-pin";
+        var dot = document.createElement("span");
+        dot.className = "walk-anchor-dot";
+        var titleSpan = document.createElement("span");
+        titleSpan.className = "walk-anchor-label";
+        var actSpan = document.createElement("span");
+        actSpan.className = "walk-anchor-act";
+        btn.appendChild(dot);
+        btn.appendChild(titleSpan);
+        btn.appendChild(actSpan);
+        (function (boundId) {
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            if (!state.walkHud) return;
+            var found = null;
+            for (var k = 0; k < state.walkHud.anchors.length; k++) {
+              if (state.walkHud.anchors[k].anchor.id === boundId) { found = state.walkHud.anchors[k]; break; }
+            }
+            if (!found) return;
+            if (found.inReach) {
+              triggerWalkRitual(found.anchor);
+            } else if (engine3d && engine3d.walkToPoint) {
+              /* One-click walk-and-perform: auto-open gate if crossing threshold, stroll over with natural head turn, then execute ritual! */
+              if (boundId === "street_bench" && !state.walkHud.outside && !state.walkHud.gateOpen) {
+                triggerWalkRitual({ id: "courtyard_gate", title: "郁金香路 17 号 · 小院木门", keywords: "门", fallback: "" });
+              }
+              var tx = found.anchor.pos[0], tz = found.anchor.pos[2];
+              if (boundId === "study_guitar") { tx = 2.45; tz = -3.95; }
+              else if (boundId === "rattan_chair") { tx = -1.78; tz = -0.12; }
+              else if (boundId === "tea_lamp") { tx = -0.78; tz = 0.25; }
+              else if (boundId === "courtyard_gate") { tx = 0.0; tz = state.walkHud.outside ? 8.15 : 6.10; }
+              else if (boundId === "street_bench") { tx = 4.65; tz = 12.70; }
+              refreshAnchorWhisper(found.anchor, false, true);
+              engine3d.walkToPoint(tx, tz, boundId, function () {
+                triggerWalkRitual(found.anchor);
+              });
+            }
+          });
+        })(aid);
+        walkAnchorsLayerEl.appendChild(btn);
+        dom = walkPinEls[aid] = { root: btn, title: titleSpan, act: actSpan };
+      }
+
+      var isSelfSeat = (wh.posture === "rattan_chair" && aid === "rattan_chair")
+                    || (wh.posture === "veranda_bench" && aid === "study_guitar")
+                    || (wh.posture === "street_bench" && aid === "street_bench");
+      if (!item.visible || isSelfSeat) {
+        dom.root.style.opacity = "0";
+        dom.root.style.pointerEvents = "none";
+        continue;
+      }
+
+      var isNear = !!(wh.nearest && wh.nearest.anchor.id === aid);
+      var distFade = 1.0 - smoothstep(10.0, 16.5, item.dist);
+      dom.root.style.opacity = (distFade * (isNear ? 0.96 : 0.76)).toFixed(3);
+      dom.root.style.pointerEvents = distFade > 0.15 ? "auto" : "none";
+      /* Expand ONLY the single nearest in-reach anchor; render all other corners as quiet 18px breathing beacons (zero clutter/overlap!) */
+      dom.root.classList.toggle("is-nearest", isNear);
+      dom.root.classList.toggle("is-compact", !isNear);
+      var shortName = item.anchor.title.split(" · ")[1] || item.anchor.title;
+      var verb = describeAnchorVerb(aid, wh);
+      dom.title.textContent = shortName;
+      dom.act.textContent = "· " + verb + (isNear ? " [E]" : "");
+
+      var pw = isNear ? (dom.root.offsetWidth || 148) : 20;
+      var sx = clamp(Math.round(item.x - pw * 0.5), 14, Math.max(14, W - pw - 86));
+      var sy = clamp(Math.round(item.y - 14), 58, Math.max(58, H - 108));
+      dom.root.style.transform = "translate3d(" + sx + "px, " + sy + "px, 0)";
+    }
+  }
 
   CITIES.forEach(function (c) {
     var el = document.createElement("div");
@@ -3456,12 +4080,16 @@
         crystals: state.crystals,
         hoveredCrystal: state.hoveredCrystal,
         matchFilter: doesCrystalMatchFilter,
-        onBambooClack: function (vel) { soundEngine.playBambooClack(vel); }
+        onBambooClack: function (vel) { soundEngine.playBambooClack(vel); },
+        onFootstep: function (surf, vel) { soundEngine.playFootstep(surf, vel); },
+        onGateCreak: function () { soundEngine.playGateCreak(); }
       });
       state.roadScreenNodes = res3d.roadScreenNodes || [];
       syncRoadDomLabels(simDate, state.roadScreenNodes, res3d.surveyAlpha);
+      syncWalkDomOverlay(res3d.walkHud || null);
     } else if (ctx) {
       syncRoadDomLabels(simDate, null, 0);
+      syncWalkDomOverlay(null);
       /* 2D Canvas graceful fallback when WebGL2 is disabled */
       var highMix = smoothstep(0.65, 1.85, state.h);
       var zTop = lerpRgb(pal.zenith, [7, 12, 26], highMix * 0.85);
@@ -3523,9 +4151,20 @@
   window.northApp = {
     get state() { return state; },
     get has3D() { return !!engine3d; },
+    get engine3d() { return engine3d; },
     setAltitude: setTargetAltitude,
     selectCity: selectCity,
     setStyle: setStyleMode,
+    triggerRitual: function (id) {
+      if (!state.walkHud) return;
+      for (var i = 0; i < state.walkHud.anchors.length; i++) {
+        if (state.walkHud.anchors[i].anchor.id === id) {
+          triggerWalkRitual(state.walkHud.anchors[i].anchor);
+          return true;
+        }
+      }
+      return false;
+    },
     parseBookmarks: function (mdText) {
       var parsed = parseMarkdownBookmarks(mdText);
       if (parsed.rawEntries.length) {

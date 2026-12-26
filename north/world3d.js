@@ -31,8 +31,12 @@
     mirrorGround: 11,
     portalGlow: 12,
     foliage: 13,
+    limeWall: 14,
+    rattan: 15,
     citadelGlass: 16,
-    citadelRune: 18
+    citadelRune: 18,
+    ceramic: 19,
+    teaSteam: 20
   };
 
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
@@ -71,6 +75,21 @@
     out[10] = (far + near) * nf;
     out[11] = -1;
     out[14] = (2 * far * near) * nf;
+    return out;
+  }
+
+  function mat4Ortho(out, left, right, bottom, top, near, far) {
+    var lr = 1.0 / (left - right);
+    var bt = 1.0 / (bottom - top);
+    var nf = 1.0 / (near - far);
+    out.fill(0);
+    out[0] = -2.0 * lr;
+    out[5] = -2.0 * bt;
+    out[10] = 2.0 * nf;
+    out[12] = (left + right) * lr;
+    out[13] = (top + bottom) * bt;
+    out[14] = (far + near) * nf;
+    out[15] = 1.0;
     return out;
   }
 
@@ -159,6 +178,8 @@
     this.dat = [];
     this.bon = [];
     this.idx = [];
+    this.transIdx = [];
+    this.transMode = false;
     this.hPos = [];
     this.hNor = [];
     this.hBon = [];
@@ -229,7 +250,8 @@
       this.dat.push(k, d, t, ao);
       this.bon.push(this.bone);
     }
-    this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    var targetIdx = this.transMode ? this.transIdx : this.idx;
+    targetIdx.push(base, base + 1, base + 2, base, base + 2, base + 3);
 
     if (this.hair && emitEdges !== false) {
       var n = [nx, ny, nz];
@@ -266,7 +288,8 @@
       this.dat.push(k, d, t, ao);
       this.bon.push(this.bone);
     }
-    this.idx.push(base, base + 1, base + 2);
+    var targetTriIdx = this.transMode ? this.transIdx : this.idx;
+    targetTriIdx.push(base, base + 1, base + 2);
 
     if (this.hair) {
       this.hPos.push(
@@ -493,27 +516,60 @@
     }
   };
 
+  /* Architectural layered tree: mottled bark trunk, 2-stage limbs & airy flattened leaf-cloud pads (zero giant spheres) */
   Kit.prototype.courtyardTree = function (x, y0, z, scale, rnd, depthT) {
     this.resetAt();
     var s = scale || 1.0;
-    var dOpt = { kind: KIND.timber, depth: depthT || 0.65, tone: 0.34, ao: 0.85 };
-    var root = [x, y0 - 0.18, z];
-    var fork = [x + (rnd() - 0.5) * 0.45 * s, y0 + 2.85 * s, z + (rnd() - 0.5) * 0.35 * s];
-    this.limb(root, fork, 0.25 * s, 0.17 * s, dOpt);
+    var barkOpt = { kind: KIND.timber, depth: depthT || 0.72, tone: 0.94, ao: 0.90 };
+    var root = [x, y0 - 0.12, z];
+    var leanX = (rnd() - 0.5) * 0.34 * s, leanZ = (rnd() - 0.5) * 0.30 * s;
+    var knee = [x + leanX * 0.55, y0 + 1.65 * s, z + leanZ * 0.55];
+    var fork = [x + leanX, y0 + 3.05 * s, z + leanZ];
+    this.limb(root, knee, 0.21 * s, 0.16 * s, barkOpt);
+    this.limb(knee, fork, 0.16 * s, 0.125 * s, barkOpt);
 
-    var tips = [
-      [fork[0] - 1.35 * s, fork[1] + 2.15 * s, fork[2] + 0.55 * s],
-      [fork[0] + 1.28 * s, fork[1] + 2.35 * s, fork[2] - 0.45 * s],
-      [fork[0] + 0.15 * s, fork[1] + 2.85 * s, fork[2] + 0.25 * s]
+    var dirs = [
+      [-1.35, 1.45,  0.85],
+      [ 1.38, 1.55,  0.72],
+      [-0.92, 1.62, -1.25],
+      [ 1.05, 1.50, -1.10]
     ];
-    for (var i = 0; i < tips.length; i++) {
-      /* Exact shared fork vertex -> mathematically impossible to disconnect */
-      this.limb(fork, tips[i], 0.15 * s, 0.07 * s, dOpt);
-      var fOpt = { kind: KIND.foliage, depth: depthT || 0.65, tone: 0.32 + i * 0.18 + rnd() * 0.15, ao: 0.94 };
-      this.foliageLobe(tips[i][0], tips[i][1] + 0.45 * s, tips[i][2], 1.75 * s, 1.28 * s, 1.65 * s, fOpt);
+    for (var i = 0; i < dirs.length; i++) {
+      var d = dirs[i];
+      var mid = [
+        fork[0] + d[0] * 0.58 * s + (rnd() - 0.5) * 0.22 * s,
+        fork[1] + d[1] * 0.56 * s,
+        fork[2] + d[2] * 0.58 * s + (rnd() - 0.5) * 0.22 * s
+      ];
+      var tipA = [
+        fork[0] + d[0] * 1.12 * s,
+        fork[1] + d[1] * 1.05 * s,
+        fork[2] + d[2] * 1.12 * s
+      ];
+      var tipB = [
+        mid[0] + d[2] * 0.42 * s,
+        mid[1] + 0.88 * s,
+        mid[2] - d[0] * 0.42 * s
+      ];
+      this.limb(fork, mid, 0.105 * s, 0.062 * s, barkOpt);
+      this.limb(mid, tipA, 0.060 * s, 0.028 * s, barkOpt);
+      this.limb(mid, tipB, 0.052 * s, 0.024 * s, barkOpt);
+
+      /* Layered thin horizontal leaf-cloud pads (ry = 0.28..0.36 * s) with airy gaps */
+      var tBase = 0.36 + (i % 3) * 0.16;
+      this.foliageLobe(tipA[0], tipA[1] + 0.16 * s, tipA[2], 1.12 * s, 0.32 * s, 1.04 * s, {
+        kind: KIND.foliage, depth: depthT || 0.72, tone: tBase + rnd() * 0.18, ao: 0.96
+      });
+      this.foliageLobe(tipB[0], tipB[1] + 0.18 * s, tipB[2], 0.94 * s, 0.28 * s, 0.88 * s, {
+        kind: KIND.foliage, depth: depthT || 0.72, tone: tBase + 0.14 + rnd() * 0.14, ao: 0.97
+      });
     }
-    this.foliageLobe(fork[0], fork[1] + 3.05 * s, fork[2], 2.15 * s, 1.48 * s, 2.05 * s, {
-      kind: KIND.foliage, depth: depthT || 0.65, tone: 0.68, ao: 0.98
+    /* Upper crown skylight pads */
+    this.foliageLobe(fork[0] - 0.35 * s, fork[1] + 2.05 * s, fork[2] + 0.20 * s, 1.28 * s, 0.34 * s, 1.18 * s, {
+      kind: KIND.foliage, depth: depthT || 0.72, tone: 0.76, ao: 0.99
+    });
+    this.foliageLobe(fork[0] + 0.48 * s, fork[1] + 2.28 * s, fork[2] - 0.28 * s, 1.10 * s, 0.30 * s, 1.02 * s, {
+      kind: KIND.foliage, depth: depthT || 0.72, tone: 0.84, ao: 1.0
     });
   };
 
@@ -727,6 +783,577 @@
     return { kit: k, bambooPivots: bambooPivots, lanternPivot: lanternPivot, cityKind: 1 };
   }
 
+  /* -------------------------------------------------------------------------
+     3B. FLAGSHIP WALKABLE 1:1 HUMAN-SCALE SANCTUARY:
+         南京 · 郁金香路 17 号小院 & 莫愁路梧桐老街 (360° Enclosed Living World)
+     ------------------------------------------------------------------------- */
+  function buildNanjingWalkable3D() {
+    var k = new Kit(false);
+    var rnd = mulberry32(32061188);
+
+    /* 0. 360° Misty Nanjing Hills (Purple Mountain 紫金山 to NE + distant river ridges) & Bluestone Ground */
+    k.mountainRange(-310, 760, 110, -10, 38, 32061, 0.24);
+    (function addSouthWestHills() {
+      var cols = 48, rows = 8, base = k.pos.length / 3;
+      for (var r = 0; r <= rows; r++) {
+        var v = r / rows, envR = Math.sin(Math.pow(v, 0.85) * Math.PI);
+        for (var c = 0; c <= cols; c++) {
+          var u = c / cols;
+          var x = (0.5 - u) * 720;
+          var z = 295 + v * 95;
+          var h = envR * (0.35 + 0.65 * Math.sin(u * Math.PI)) * 24 * (0.62 + 0.25 * Math.sin(u * 6.1 + 1.2) + 0.13 * Math.cos(u * 13.0));
+          k.pos.push(x, -10 + Math.max(0, h), z);
+          k.nor.push(0, 0.85, -0.52);
+          k.uv.push(u, v);
+          k.dat.push(KIND.mountain, 0.22, 0.45, 0.94);
+          k.bon.push(0);
+        }
+      }
+      var st = cols + 1;
+      for (var r2 = 0; r2 < rows; r2++) {
+        for (var c2 = 0; c2 < cols; c2++) {
+          var i0 = base + r2 * st + c2;
+          k.idx.push(i0, i0 + 1, i0 + st + 1, i0, i0 + st + 1, i0 + st);
+        }
+      }
+    })();
+
+    /* Continuous running-bond bluestone courtyard & neighborhood ground plane (y = 0.0) */
+    k.quad([-420, 0.0, 420], [420, 0.0, 420], [420, 0.0, -420], [-420, 0.0, -420], {
+      kind: KIND.mirrorGround, depth: 0.75, tone: 0.52, ao: 0.98
+    });
+
+    /* 1. NORTH MAIN HOUSE (北侧正房) & VERANDA WITH MEIRENKAO (美人靠木廊, y = 0.24m) */
+    /* Bluestone house plinth + two wide central entrance steps */
+    k.box(0, 0.0, -7.15, 16.5, 0.24, 7.80, { kind: KIND.stoneArch, depth: 0.82, tone: 0.52, ao: 0.90 });
+    k.box(-0.25, 0.0, -2.96, 3.85, 0.12, 0.62, { kind: KIND.stoneArch, depth: 0.84, tone: 0.60, ao: 0.92 });
+    k.box(-0.25, 0.12, -3.14, 3.65, 0.12, 0.36, { kind: KIND.stoneArch, depth: 0.84, tone: 0.64, ao: 0.94 });
+    /* Warm aged cedar veranda floor planks */
+    k.box(0, 0.24, -4.26, 16.0, 0.025, 1.96, { kind: KIND.timber, depth: 0.85, tone: 0.44, ao: 0.88 });
+
+    /* 4 Veranda cedar columns + carved stone bases (柱础) + front eave purlin & brackets (雀替) */
+    var vColsX = [-7.72, -2.42, 1.95, 7.72];
+    for (var vc = 0; vc < vColsX.length; vc++) {
+      var cx = vColsX[vc];
+      k.box(cx, 0.24, -3.38, 0.34, 0.11, 0.34, { kind: KIND.stoneArch, depth: 0.85, tone: 0.62, ao: 0.90 });
+      k.box(cx, 0.35, -3.38, 0.21, 2.74, 0.21, { kind: KIND.timber, depth: 0.88, tone: 0.34, ao: 0.86 });
+      if (vc > 0 && vc < 3) {
+        k.box(cx - 0.36, 2.86, -3.38, 0.52, 0.18, 0.14, { kind: KIND.timber, depth: 0.88, tone: 0.42, ao: 0.82, bottom: true });
+        k.box(cx + 0.36, 2.86, -3.38, 0.52, 0.18, 0.14, { kind: KIND.timber, depth: 0.88, tone: 0.42, ao: 0.82, bottom: true });
+      }
+    }
+    k.box(0, 3.02, -3.38, 16.1, 0.20, 0.22, { kind: KIND.timber, depth: 0.88, tone: 0.36, ao: 0.82, bottom: true });
+
+    /* Jiangnan curved backrest veranda bench "美人靠" along East veranda (x: 2.08 .. 7.60) */
+    k.box(4.84, 0.24, -3.38, 5.46, 0.38, 0.08, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.78 });
+    k.box(4.84, 0.62, -3.40, 5.54, 0.055, 0.42, { kind: KIND.timber, depth: 0.86, tone: 0.52, ao: 0.92, bottom: true });
+    k.box(4.84, 1.06, -3.22, 5.54, 0.065, 0.11, { kind: KIND.timber, depth: 0.86, tone: 0.48, ao: 0.94, bottom: true });
+    for (var mr = 0; mr <= 9; mr++) {
+      var mx = 2.22 + mr * 0.58;
+      k.box(mx, 0.67, -3.36, 0.055, 0.40, 0.055, { kind: KIND.timber, depth: 0.86, tone: 0.40, ao: 0.86, sz: 0.14 });
+    }
+    /* West veranda low wooden balustrade (x: -7.60 .. -2.55) */
+    k.box(-5.08, 0.92, -3.38, 5.02, 0.07, 0.10, { kind: KIND.timber, depth: 0.85, tone: 0.44, ao: 0.90, bottom: true });
+    k.box(-5.08, 0.38, -3.38, 5.02, 0.06, 0.08, { kind: KIND.timber, depth: 0.85, tone: 0.36, ao: 0.82 });
+    for (var wb = 0; wb <= 8; wb++) {
+      k.box(-7.45 + wb * 0.59, 0.44, -3.38, 0.05, 0.48, 0.05, { kind: KIND.timber, depth: 0.85, tone: 0.38, ao: 0.85 });
+    }
+
+    /* Main house front whitewashed lime-plaster wall (z = -5.25) segmented cleanly around doors & windows */
+    var houseWallOpt = { kind: KIND.limeWall, depth: 0.24, tone: 0.58, ao: 0.92 };
+    /* Left pier (-8.0 .. -6.2), mid-left pier (-3.7 .. -1.45), mid-right pier (0.95 .. 2.45), right pier (5.85 .. 8.0) */
+    k.box(-7.10, 0.24, -5.25, 1.80, 3.32, 0.28, houseWallOpt);
+    k.box(-2.575, 0.24, -5.25, 2.25, 3.32, 0.28, houseWallOpt);
+    k.box(1.70, 0.24, -5.25, 1.50, 3.32, 0.28, houseWallOpt);
+    k.box(6.925, 0.24, -5.25, 2.15, 3.32, 0.28, houseWallOpt);
+    /* Under-window aprons & over-opening headers */
+    k.box(-4.95, 0.24, -5.25, 2.50, 0.92, 0.28, houseWallOpt);
+    k.box(-4.95, 2.38, -5.25, 2.50, 1.18, 0.28, houseWallOpt);
+    k.box(-0.25, 2.52, -5.25, 2.40, 1.04, 0.28, houseWallOpt);
+    k.box(4.15, 0.24, -5.25, 3.40, 0.84, 0.28, houseWallOpt);
+    k.box(4.15, 2.46, -5.25, 3.40, 1.10, 0.28, houseWallOpt);
+
+    /* Main house back & side walls + interior study room alcove behind study window */
+    k.box(0, 0.24, -10.85, 16.0, 3.32, 0.30, houseWallOpt);
+    k.box(-8.0, 0.24, -8.05, 0.30, 3.32, 5.60, houseWallOpt);
+    k.box(8.0, 0.24, -8.05, 0.30, 3.32, 5.60, houseWallOpt);
+
+    /* Central Double Walnut-Lattice French Doors (堂屋双扇木格玻璃门, x: -1.45 .. 0.95) */
+    k.box(-0.25, 0.24, -5.22, 2.44, 0.08, 0.34, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.85 });
+    k.box(-1.41, 0.32, -5.22, 0.10, 2.20, 0.32, { kind: KIND.timber, depth: 0.85, tone: 0.30, ao: 0.85 });
+    k.box( 0.91, 0.32, -5.22, 0.10, 2.20, 0.32, { kind: KIND.timber, depth: 0.85, tone: 0.30, ao: 0.85 });
+    k.box(-0.25, 0.32, -5.21, 0.08, 2.20, 0.24, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.85 });
+    k.box(-0.25, 2.46, -5.22, 2.44, 0.10, 0.32, { kind: KIND.timber, depth: 0.85, tone: 0.30, ao: 0.85 });
+    k.quad([-1.36, 0.32, -5.23], [0.86, 0.32, -5.23], [0.86, 2.46, -5.23], [-1.36, 2.46, -5.23],
+      { kind: KIND.portalGlow, depth: 0.85, tone: 0.55, ao: 0.95 }, [0, 0, 2.2, 0, 2.2, 2.1, 0, 2.1]);
+
+    /* East Study Lattice Window (书房亮灯木格窗, x: 2.45 .. 5.85, y: 1.08 .. 2.46) + Interior Desk Lamp */
+    k.box(4.15, 1.02, -5.15, 3.56, 0.08, 0.38, { kind: KIND.stoneArch, depth: 0.86, tone: 0.64, ao: 0.92, bottom: true });
+    k.box(2.49, 1.10, -5.22, 0.09, 1.36, 0.30, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.86 });
+    k.box(5.81, 1.10, -5.22, 0.09, 1.36, 0.30, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.86 });
+    k.box(4.15, 2.42, -5.22, 3.44, 0.09, 0.30, { kind: KIND.timber, depth: 0.85, tone: 0.32, ao: 0.86 });
+    /* Small celadon potted plant resting on the study windowsill */
+    k.prismSpire(5.25, 1.10, -5.06, 8, 0.11, 0.14, 0.01, { kind: KIND.ceramic, depth: 0.9, tone: 0.48, ao: 0.92 });
+    k.foliageLobe(5.25, 1.32, -5.06, 0.17, 0.14, 0.16, { kind: KIND.foliage, depth: 0.9, tone: 0.62, ao: 0.95 });
+    /* Warm glowing study window panes (tone 0.92 -> stays softly lit deep into the night) */
+    k.quad([2.54, 1.10, -5.24], [5.76, 1.10, -5.24], [5.76, 2.42, -5.24], [2.54, 2.42, -5.24],
+      { kind: KIND.portalGlow, depth: 0.85, tone: 0.92, ao: 1.0 }, [0, 0, 3.2, 0, 3.2, 1.3, 0, 1.3]);
+
+    /* West Parlor Lattice Window (x: -6.20 .. -3.70) */
+    k.box(-4.95, 1.10, -5.16, 2.60, 0.07, 0.34, { kind: KIND.stoneArch, depth: 0.85, tone: 0.60, ao: 0.90 });
+    k.quad([-6.16, 1.17, -5.24], [-3.74, 1.17, -5.24], [-3.74, 2.38, -5.24], [-6.16, 2.38, -5.24],
+      { kind: KIND.portalGlow, depth: 0.85, tone: 0.48, ao: 0.95 }, [0, 0, 2.4, 0, 2.4, 1.2, 0, 1.2]);
+
+    /* Acoustic Wooden Guitar leaning beside the study window on the veranda (廊下木吉他, x = 1.66, z = -4.98) */
+    k.at(1.66, 0.25, -4.96, -0.22, 0.0);
+    k.box(0, 0.02, 0, 0.36, 0.24, 0.10, { kind: KIND.timber, depth: 0.92, tone: 0.84, ao: 0.94, sz: -0.04, tx: 0.78 });
+    k.box(0, 0.25, -0.04, 0.27, 0.21, 0.095, { kind: KIND.timber, depth: 0.92, tone: 0.84, ao: 0.95, sz: -0.035, tx: 0.86 });
+    k.box(0, 0.22, 0.012, 0.10, 0.10, 0.02, { kind: KIND.timber, depth: 0.92, tone: 0.08, ao: 0.45 });
+    k.box(0, 0.45, -0.08, 0.052, 0.46, 0.032, { kind: KIND.timber, depth: 0.92, tone: 0.30, ao: 0.92, sz: -0.08 });
+    k.box(0, 0.90, -0.16, 0.072, 0.14, 0.028, { kind: KIND.timber, depth: 0.92, tone: 0.26, ao: 0.92, sz: -0.03 });
+    k.resetAt();
+
+    /* Swaying Veranda Mulberry-Paper Lantern (bone 1) */
+    var lxV = -2.18, lyV = 2.98, lzV = -3.38;
+    var lanternPivot = { bone: 1, x: lxV, y: lyV, z: lzV, bodyY: 2.34 };
+    k.bone = 1;
+    k.box(lxV, 2.62, lzV, 0.024, 0.36, 0.024, { kind: KIND.timber, depth: 0.95, tone: 0.35, ao: 0.9 });
+    k.prismSpire(lxV, 2.54, lzV, 8, 0.20, 0.07, 0.05, { kind: KIND.timber, depth: 0.95, tone: 0.32, ao: 0.9 });
+    for (var ls = 0; ls < 8; ls++) {
+      var la0 = (ls / 8) * TAU, la1 = ((ls + 1) / 8) * TAU, lR = 0.22;
+      k.quad(
+        [lxV + Math.cos(la0) * lR, 2.14, lzV + Math.sin(la0) * lR],
+        [lxV + Math.cos(la1) * lR, 2.14, lzV + Math.sin(la1) * lR],
+        [lxV + Math.cos(la1) * lR * 0.86, 2.54, lzV + Math.sin(la1) * lR * 0.86],
+        [lxV + Math.cos(la0) * lR * 0.86, 2.54, lzV + Math.sin(la0) * lR * 0.86],
+        { kind: KIND.lantern, depth: 0.95, tone: 0.65, ao: 1.0 }, [0, 0, 1, 0, 1, 1, 0, 1]
+      );
+    }
+    k.box(lxV, 2.09, lzV, 0.28, 0.05, 0.28, { kind: KIND.timber, depth: 0.95, tone: 0.32, ao: 0.9, bottom: true });
+    k.box(lxV, 1.82, lzV, 0.025, 0.27, 0.025, { kind: KIND.bamboo, depth: 0.95, tone: 0.72, ao: 0.95 });
+    k.bone = 0;
+
+    /* Main House Concave Curved Pitched Tile Roof + Exposed Veranda Rafters + Horse-Head Gables (马头墙) */
+    var rX0 = -8.22, rX1 = 8.22;
+    var roofOptMain = { kind: KIND.roofTile, depth: 0.85, tone: 0.44, ao: 0.98 };
+    /* Front concave roof slope (ridge z=-7.4, y=5.28 -> mid z=-5.1, y=3.92 -> eave z=-2.74, y=2.86) */
+    k.quad([rX0, 3.92, -5.10], [rX1, 3.92, -5.10], [rX1, 5.28, -7.40], [rX0, 5.28, -7.40], roofOptMain, [0, 2.5, 16.4, 2.5, 16.4, 5.2, 0, 5.2]);
+    k.quad([rX0, 2.86, -2.74], [rX1, 2.86, -2.74], [rX1, 3.92, -5.10], [rX0, 3.92, -5.10], roofOptMain, [0, 0, 16.4, 0, 16.4, 2.5, 0, 2.5]);
+    /* Dark cedar ceiling soffit, solid eave drip fascia & 24 exposed rafters under veranda overhang */
+    k.box(0, 2.78, -2.74, 16.46, 0.09, 0.08, { kind: KIND.timber, depth: 0.88, tone: 0.26, ao: 0.84, bottom: true });
+    k.quad([rX1, 2.80, -2.78], [rX0, 2.80, -2.78], [rX0, 3.84, -5.15], [rX1, 3.84, -5.15],
+      { kind: KIND.timber, depth: 0.85, tone: 0.28, ao: 0.62 }, [0, 0, 16.4, 0, 16.4, 2.5, 0, 2.5]);
+    for (var rfI = -11; rfI <= 11; rfI++) {
+      var rfx = rfI * 0.70;
+      k.limb([rfx, 3.82, -5.22], [rfx, 2.76, -2.70], 0.048, 0.042, { kind: KIND.timber, depth: 0.88, tone: 0.34, ao: 0.74 });
+    }
+    /* Back roof slope */
+    k.quad([rX1, 3.50, -11.25], [rX0, 3.50, -11.25], [rX0, 5.28, -7.40], [rX1, 5.28, -7.40], roofOptMain, [0, 0, 16.4, 0, 16.4, 4.5, 0, 4.5]);
+    k.box(0, 5.22, -7.40, 16.7, 0.24, 0.28, { kind: KIND.roofTile, depth: 0.88, tone: 0.58, ao: 1.0 });
+
+    /* Authentic Stepped Jiangnan Horse-Head Gable Walls (东西两侧马头墙) */
+    for (var mhSide = -1; mhSide <= 1; mhSide += 2) {
+      var mxG = mhSide * 8.15;
+      k.box(mxG, 0.24, -9.2, 0.34, 5.25, 3.8, houseWallOpt);
+      k.box(mxG, 5.49, -9.2, 0.52, 0.14, 4.0, roofOptMain);
+      k.box(mxG, 0.24, -6.1, 0.34, 4.48, 2.5, houseWallOpt);
+      k.box(mxG, 4.72, -6.1, 0.52, 0.14, 2.7, roofOptMain);
+      k.box(mxG, 0.24, -4.0, 0.34, 3.56, 1.8, houseWallOpt);
+      k.box(mxG, 3.80, -4.0, 0.52, 0.14, 2.0, roofOptMain);
+    }
+
+    /* 2. 360° COURTYARD ENCLOSURE WALLS (粉墙黛瓦围墙), LEAK WINDOWS, WATER BASIN & BAMBOO/HYDRANGEA */
+    var cyWallOpt = { kind: KIND.limeWall, depth: 0.0, tone: 0.62, ao: 0.94 };
+    var copingOpt = { kind: KIND.roofTile, depth: 0.82, tone: 0.42, ao: 0.96, bottom: true };
+
+    /* East Wall (x = 8.15, z: -3.1 .. 7.25) */
+    k.box(8.15, 0.0, 2.08, 0.32, 2.72, 10.36, cyWallOpt);
+    k.box(8.15, 2.72, 2.08, 0.62, 0.16, 10.55, copingOpt);
+    /* East garden low stone planter + graceful segmented bamboo culms with willow-leaf sprays (bone 5) + delicate hydrangeas */
+    k.box(7.46, 0.0, 1.35, 1.08, 0.24, 5.40, { kind: KIND.stoneArch, depth: 0.85, tone: 0.54, ao: 0.90 });
+    var bambooPivots = [{ bone: 5, x: 7.45, y: 0.24, z: 1.20, freq: 0.85, phase: 0.4 }];
+    k.bone = 5;
+    function addBambooLeafSpray(lx, ly, lz, yawB, toneB) {
+      k.at(lx, ly, lz, yawB, 0);
+      var lOpt = { kind: KIND.foliage, depth: 0.90, tone: toneB, ao: 0.98 };
+      /* 3 slender pointed bamboo-leaf blades fanning outward (zero spheres!) */
+      k.tri([0, 0, 0], [-0.26, 0.05,  0.07], [-0.34, -0.04, 0.0], lOpt);
+      k.tri([0, 0, 0], [-0.34, -0.04, 0.0],  [-0.24, 0.04, -0.07], lOpt);
+      k.tri([0, 0.02, 0], [-0.18, 0.11, 0.16], [-0.26, 0.03, 0.11], lOpt);
+      k.tri([0, 0.02, 0], [-0.18, 0.09, -0.15], [-0.25, 0.01, -0.10], lOpt);
+      k.resetAt();
+    }
+    for (var bm = 0; bm < 13; bm++) {
+      var bmx = 7.22 + (bm % 3) * 0.18 + (rnd() - 0.5) * 0.08;
+      var bmz = -1.05 + bm * 0.39;
+      var bmH = 2.45 + (bm % 4) * 0.38;
+      var leanX = -0.22 - (bm % 3) * 0.09;
+      var leanZ = (rnd() - 0.5) * 0.24;
+      var midP = [bmx + leanX * 0.42, 0.24 + bmH * 0.52, bmz + leanZ * 0.42];
+      var tipP = [bmx + leanX, 0.24 + bmH, bmz + leanZ];
+      var culmOpt = { kind: KIND.bamboo, depth: 0.88, tone: 0.92, ao: 0.96 };
+      k.limb([bmx, 0.22, bmz], midP, 0.024, 0.017, culmOpt);
+      k.limb(midP, tipP, 0.017, 0.009, culmOpt);
+      addBambooLeafSpray(midP[0], midP[1] + 0.18, midP[2], 0.35 + (bm % 3) * 0.4, 0.68);
+      addBambooLeafSpray(tipP[0] + 0.04, tipP[1] - 0.24, tipP[2], -0.45 + (bm % 2) * 0.5, 0.76);
+      addBambooLeafSpray(tipP[0], tipP[1], tipP[2], 0.12 + (bm % 4) * 0.3, 0.84);
+    }
+    k.bone = 0;
+    /* Delicate garden-scale Hydrangea clusters tucked along the stone planter */
+    var hydZ = [-1.10, 0.25, 2.25, 3.35];
+    for (var hzI = 0; hzI < hydZ.length; hzI++) {
+      var hzz = hydZ[hzI];
+      k.foliageLobe(7.24, 0.34, hzz, 0.28, 0.12, 0.28, { kind: KIND.foliage, depth: 0.88, tone: 0.48, ao: 0.92 });
+      k.foliageLobe(7.14, 0.32, hzz + 0.12, 0.22, 0.10, 0.22, { kind: KIND.foliage, depth: 0.88, tone: 0.56, ao: 0.94 });
+      var flOffsets = [[-0.06, 0.44, -0.05, 0.085, 0.91], [0.06, 0.46, 0.04, 0.092, 0.95], [-0.02, 0.42, 0.12, 0.076, 0.97]];
+      for (var flI = 0; flI < flOffsets.length; flI++) {
+        var fo = flOffsets[flI];
+        k.foliageLobe(7.20 + fo[0], fo[1], hzz + fo[2], fo[3], fo[3] * 0.78, fo[3], {
+          kind: KIND.ceramic, depth: 0.90, tone: fo[4], ao: 0.98
+        });
+      }
+    }
+
+    /* West Wall with Real Open-Cut Geometric Lattice Leak-Windows (真镂空十字漏窗) & Stone Water Basin */
+    /* North solid section (-3.1 .. 1.4), mid pier (2.5 .. 3.7), south pier (4.8 .. 7.25) */
+    k.box(-8.15, 0.0, -0.85, 0.32, 2.86, 4.50, cyWallOpt);
+    k.box(-7.62, 2.68, -0.85, 1.25, 0.14, 4.55, copingOpt);
+    k.box(-8.15, 0.0, 3.10, 0.32, 2.72, 1.20, cyWallOpt);
+    k.box(-8.15, 0.0, 6.02, 0.32, 2.72, 2.45, cyWallOpt);
+    /* Two open-cut leak windows at z = [1.4..2.5] and z = [3.7..4.8] */
+    var lwCenters = [1.95, 4.25];
+    for (var lw = 0; lw < 2; lw++) {
+      var lwz = lwCenters[lw];
+      k.box(-8.15, 0.0, lwz, 0.32, 1.12, 1.10, cyWallOpt);
+      k.box(-8.15, 2.08, lwz, 0.32, 0.64, 1.10, cyWallOpt);
+      /* Carved stone frame & open lattice mullions (sunlight shines directly through!) */
+      k.box(-8.15, 1.10, lwz, 0.36, 0.05, 1.10, { kind: KIND.stoneArch, depth: 0.85, tone: 0.52, ao: 0.9 });
+      k.box(-8.15, 2.04, lwz, 0.36, 0.05, 1.10, { kind: KIND.stoneArch, depth: 0.85, tone: 0.52, ao: 0.9 });
+      k.box(-8.15, 1.15, lwz, 0.12, 0.90, 0.045, { kind: KIND.stoneArch, depth: 0.85, tone: 0.45, ao: 0.88 });
+      k.box(-8.15, 1.58, lwz, 0.12, 0.045, 1.08, { kind: KIND.stoneArch, depth: 0.85, tone: 0.45, ao: 0.88 });
+      k.box(-8.15, 1.36, lwz - 0.26, 0.10, 0.44, 0.038, { kind: KIND.stoneArch, depth: 0.85, tone: 0.45, ao: 0.88 });
+      k.box(-8.15, 1.36, lwz + 0.26, 0.10, 0.44, 0.038, { kind: KIND.stoneArch, depth: 0.85, tone: 0.45, ao: 0.88 });
+    }
+    k.box(-8.15, 2.72, 4.32, 0.62, 0.16, 5.88, copingOpt);
+
+    /* Carved Bluestone Courtyard Water Basin (西墙青石方水池, x = -6.75, z = -1.35) */
+    var bxW = -6.75, bzW = -1.35, bwW = 2.05, bdW = 1.52;
+    k.box(bxW, 0.0, bzW - bdW * 0.5, bwW, 0.52, 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.54, ao: 0.92 });
+    k.box(bxW, 0.0, bzW + bdW * 0.5, bwW, 0.52, 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.54, ao: 0.92 });
+    k.box(bxW - bwW * 0.5 + 0.08, 0.0, bzW, 0.16, 0.52, bdW - 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.54, ao: 0.92 });
+    k.box(bxW + bwW * 0.5 - 0.08, 0.0, bzW, 0.16, 0.52, bdW - 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.54, ao: 0.92 });
+    k.quad([bxW - 0.88, 0.45, bzW + 0.68], [bxW + 0.88, 0.45, bzW + 0.68],
+           [bxW + 0.88, 0.45, bzW - 0.68], [bxW - 0.88, 0.45, bzW - 0.68],
+           { kind: KIND.water, depth: 0.88, tone: 0.65, ao: 1.0 });
+
+    /* 3. SOUTH COURTYARD WALL, GATEHOUSE (门楼) & INTERACTIVE DOUBLE WOODEN DOORS (bones 2 & 3) */
+    k.box(-4.72, 0.0, 7.20, 7.16, 2.72, 0.34, cyWallOpt);
+    k.box( 4.72, 0.0, 7.20, 7.16, 2.72, 0.34, cyWallOpt);
+    k.box(-4.85, 2.72, 7.20, 6.95, 0.16, 0.64, copingOpt);
+    k.box( 4.85, 2.72, 7.20, 6.95, 0.16, 0.64, copingOpt);
+
+    /* Central Gatehouse Frame, Bluestone Threshold, Drum-Stones (抱鼓石) & Pitched Tile Canopy */
+    k.box(0, 0.0, 7.20, 2.36, 0.06, 0.48, { kind: KIND.stoneArch, depth: 0.88, tone: 0.64, ao: 0.92 });
+    k.box(-1.26, 0.0, 7.20, 0.36, 2.95, 0.46, cyWallOpt);
+    k.box( 1.26, 0.0, 7.20, 0.36, 2.95, 0.46, cyWallOpt);
+    k.box(0, 2.44, 7.20, 2.20, 0.52, 0.40, cyWallOpt);
+    /* Walnut timber gate jambs & lintel beam */
+    k.box(-1.09, 0.06, 7.20, 0.09, 2.38, 0.38, { kind: KIND.timber, depth: 0.90, tone: 0.30, ao: 0.86 });
+    k.box( 1.09, 0.06, 7.20, 0.09, 2.38, 0.38, { kind: KIND.timber, depth: 0.90, tone: 0.30, ao: 0.86 });
+    k.box(0, 2.38, 7.20, 2.26, 0.11, 0.40, { kind: KIND.timber, depth: 0.90, tone: 0.32, ao: 0.86, bottom: true });
+    /* Pair of carved stone drum-stones (抱鼓石) outside the gate */
+    for (var ds = -1; ds <= 1; ds += 2) {
+      k.box(ds * 1.24, 0.08, 7.60, 0.28, 0.36, 0.54, { kind: KIND.stoneArch, depth: 0.90, tone: 0.56, ao: 0.90 });
+      k.arcBlock(ds * 1.24, 0.56, 7.66, 0.02, 0.26, -0.14, 0.14, -Math.PI, Math.PI, 12,
+        { kind: KIND.stoneArch, depth: 0.90, tone: 0.62, ao: 0.94 }, true);
+    }
+    /* Overhanging Double-Slope Gatehouse Tile Canopy + Cedar Soffit, Eave Fascias & Gable Bargeboards (zero paper-thin edges!) */
+    var gateSoffitOpt = { kind: KIND.timber, depth: 0.88, tone: 0.28, ao: 0.72 };
+    k.quad([-1.82, 2.88, 8.12], [1.82, 2.88, 8.12], [1.76, 3.54, 7.20], [-1.76, 3.54, 7.20], copingOpt, [0, 0, 3.6, 0, 3.6, 1.2, 0, 1.2]);
+    k.quad([1.82, 2.88, 6.28], [-1.82, 2.88, 6.28], [-1.76, 3.54, 7.20], [1.76, 3.54, 7.20], copingOpt, [0, 0, 3.6, 0, 3.6, 1.2, 0, 1.2]);
+    /* Solid undersides & drip fascias */
+    k.quad([1.80, 2.81, 8.08], [-1.80, 2.81, 8.08], [-1.74, 3.46, 7.20], [1.74, 3.46, 7.20], gateSoffitOpt);
+    k.quad([-1.80, 2.81, 6.32], [1.80, 2.81, 6.32], [1.74, 3.46, 7.20], [-1.74, 3.46, 7.20], gateSoffitOpt);
+    k.box(0, 2.80, 8.10, 3.64, 0.08, 0.06, { kind: KIND.timber, depth: 0.88, tone: 0.26, ao: 0.86, bottom: true });
+    k.box(0, 2.80, 6.30, 3.64, 0.08, 0.06, { kind: KIND.timber, depth: 0.88, tone: 0.26, ao: 0.86, bottom: true });
+    k.tri([-1.78, 2.84, 6.32], [-1.78, 2.84, 8.08], [-1.74, 3.48, 7.20], gateSoffitOpt);
+    k.tri([ 1.78, 2.84, 8.08], [ 1.78, 2.84, 6.32], [ 1.74, 3.48, 7.20], gateSoffitOpt);
+    k.box(0, 3.48, 7.20, 3.64, 0.16, 0.20, copingOpt);
+    /* Warm Gatehouse Wall Lamp & Brass Plaque ("郁金香路 17 号") */
+    k.box(1.66, 1.62, 7.38, 0.22, 0.14, 0.02, { kind: KIND.ceramic, depth: 0.9, tone: 0.78, ao: 0.95 });
+    k.box(-1.62, 2.08, 7.46, 0.08, 0.08, 0.24, { kind: KIND.timber, depth: 0.9, tone: 0.26, ao: 0.9 });
+    k.box(-1.62, 1.92, 7.56, 0.20, 0.28, 0.20, { kind: KIND.lampGlow, depth: 0.12, tone: 0.65, ao: 1.0, bottom: true });
+
+    /* Helper: Framed & Recessed-Panel Jiangnan Walnut Gate Leaf (门框梃枨 + 竖纹门芯板 + 铺首铜环) */
+    function buildWoodenGateLeaf(sign) {
+      var cx = sign * 0.53;
+      var frameOpt = { kind: KIND.timber, depth: 0.92, tone: 0.28, ao: 0.90, bottom: true };
+      var panelOpt = { kind: KIND.timber, depth: 0.92, tone: 0.44, ao: 0.94, bottom: true };
+      /* Recessed inner door panel */
+      k.box(cx, 0.09, 7.20, 0.88, 2.24, 0.042, panelOpt);
+      /* Outer vertical stiles (边梃) */
+      k.box(sign * 0.97, 0.07, 7.20, 0.13, 2.30, 0.074, frameOpt);
+      k.box(sign * 0.08, 0.07, 7.20, 0.13, 2.30, 0.074, frameOpt);
+      /* Top, mid-waist & bottom horizontal rails (上抹头、腰枨、下抹头) */
+      k.box(cx, 2.25, 7.20, 1.02, 0.12, 0.074, frameOpt);
+      k.box(cx, 1.06, 7.20, 1.02, 0.11, 0.072, frameOpt);
+      k.box(cx, 0.07, 7.20, 1.02, 0.14, 0.074, frameOpt);
+      /* Aged brass door escutcheon & knocker ring on both sides */
+      k.box(sign * 0.14, 1.18, 7.244, 0.065, 0.085, 0.022, { kind: KIND.ceramic, depth: 0.95, tone: 0.24, ao: 0.95 });
+      k.box(sign * 0.14, 1.18, 7.156, 0.065, 0.085, 0.022, { kind: KIND.ceramic, depth: 0.95, tone: 0.24, ao: 0.95 });
+    }
+    k.bone = 2;
+    buildWoodenGateLeaf(-1);
+    k.bone = 3;
+    buildWoodenGateLeaf(1);
+    k.bone = 0;
+
+    /* 4. HEART OF THE COURTYARD: OLD FRENCH WUTONG TREE (老法国梧桐), RATTAN CHAIRS & TEA TABLE */
+    var txW = -3.65, tzW = 1.35;
+    /* Low bluestone tree planter curb */
+    k.box(txW, 0.0, tzW - 0.78, 1.72, 0.20, 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.52, ao: 0.90 });
+    k.box(txW, 0.0, tzW + 0.78, 1.72, 0.20, 0.16, { kind: KIND.stoneArch, depth: 0.86, tone: 0.52, ao: 0.90 });
+    k.box(txW - 0.78, 0.0, tzW, 0.16, 0.20, 1.40, { kind: KIND.stoneArch, depth: 0.86, tone: 0.52, ao: 0.90 });
+    k.box(txW + 0.78, 0.0, tzW, 0.16, 0.20, 1.40, { kind: KIND.stoneArch, depth: 0.86, tone: 0.52, ao: 0.90 });
+
+    /* Gnarled leaning French Wutong trunk with mottled silver-ash / olive Platanus bark (tone 0.95) */
+    var barkOpt = { kind: KIND.timber, depth: 0.90, tone: 0.95, ao: 0.92 };
+    var wRoot = [txW, -0.05, tzW];
+    var wKnee = [txW + 0.26, 1.62, tzW - 0.14];
+    var wCrown = [txW + 0.56, 3.02, tzW - 0.28];
+    k.limb(wRoot, wKnee, 0.34, 0.26, barkOpt);
+    k.limb(wKnee, wCrown, 0.26, 0.20, barkOpt);
+
+    var boughs = [
+      [[-1.30, 4.45, 0.52], [ 0.35, 5.42, 0.18], [-0.80, 5.62, 1.92]],
+      [[-2.50, 4.65, 3.30], [-1.35, 5.48, 4.42], [-3.85, 5.30, 4.10]],
+      [[-5.30, 4.40, 0.45], [-6.20, 5.20, -0.65], [-5.60, 5.32, 1.95]],
+      [[-2.95, 4.78, -1.25], [-1.55, 5.58, -2.08], [-4.15, 5.45, -2.15]]
+    ];
+    for (var bi = 0; bi < boughs.length; bi++) {
+      var bMid = boughs[bi][0];
+      k.limb(wCrown, bMid, 0.16, 0.095, barkOpt);
+      k.limb(bMid, boughs[bi][1], 0.092, 0.042, barkOpt);
+      k.limb(bMid, boughs[bi][2], 0.084, 0.038, barkOpt);
+    }
+
+    /* Airy multi-tier sun-dappled Wutong leaf-cloud pads (bone 4 -> ry = 0.28..0.42m with open sky gaps!) */
+    k.bone = 4;
+    var canopyPads = [
+      [-1.15, 5.38,  0.42, 1.38, 0.34, 1.28, 0.58],
+      [ 0.42, 5.54,  0.18, 1.24, 0.30, 1.15, 0.72],
+      [ 1.18, 5.72, -0.35, 0.96, 0.26, 0.92, 0.80],
+      [-0.78, 5.74,  1.95, 1.28, 0.32, 1.22, 0.62],
+      [ 0.28, 5.88,  1.65, 1.02, 0.28, 0.96, 0.76],
+      [-2.35, 5.52,  3.42, 1.36, 0.34, 1.26, 0.64],
+      [-1.30, 5.62,  4.45, 1.12, 0.28, 1.08, 0.78],
+      [-3.88, 5.42,  4.05, 1.22, 0.30, 1.14, 0.54],
+      [-5.35, 5.28,  0.48, 1.34, 0.32, 1.25, 0.50],
+      [-6.18, 5.36, -0.68, 1.12, 0.28, 1.08, 0.60],
+      [-5.58, 5.45,  1.98, 1.15, 0.28, 1.08, 0.56],
+      [-2.90, 5.66, -1.32, 1.38, 0.34, 1.26, 0.66],
+      [-1.50, 5.72, -2.10, 1.18, 0.30, 1.12, 0.74],
+      [-4.18, 5.58, -2.15, 1.18, 0.30, 1.12, 0.56],
+      [-2.45, 6.22,  0.65, 1.52, 0.36, 1.42, 0.80],
+      [-3.55, 6.38,  1.55, 1.38, 0.34, 1.28, 0.84],
+      [-1.65, 6.48, -0.45, 1.26, 0.32, 1.18, 0.88]
+    ];
+    for (var cl = 0; cl < canopyPads.length; cl++) {
+      var cb = canopyPads[cl];
+      k.foliageLobe(cb[0], cb[1], cb[2], cb[3], cb[4], cb[5], {
+        kind: KIND.foliage, depth: 0.90, tone: cb[6], ao: 0.97
+      });
+    }
+    k.bone = 0;
+
+    /* Helper: Handcrafted Woven Rattan Courtyard Lounge Chair (藤编靠背躺椅) */
+    function addRattanLoungeChair(cx, cz, ry) {
+      k.at(cx, 0.0, cz, ry, 0);
+      var fOpt = { kind: KIND.timber, depth: 0.92, tone: 0.56, ao: 0.90 };
+      var rOpt = { kind: KIND.rattan, depth: 0.94, tone: 0.58, ao: 0.95, bottom: true };
+      /* 4 solid wooden legs & side stretchers */
+      k.box(-0.28, 0.0,  0.26, 0.045, 0.36, 0.045, fOpt);
+      k.box( 0.28, 0.0,  0.26, 0.045, 0.36, 0.045, fOpt);
+      k.box(-0.28, 0.0, -0.28, 0.045, 0.54, 0.045, fOpt);
+      k.box( 0.28, 0.0, -0.28, 0.045, 0.54, 0.045, fOpt);
+      k.box(-0.28, 0.14, -0.01, 0.038, 0.04, 0.54, fOpt);
+      k.box( 0.28, 0.14, -0.01, 0.038, 0.04, 0.54, fOpt);
+      /* Woven rattan seat cushion */
+      k.box(0.0, 0.34, 0.01, 0.58, 0.048, 0.58, rOpt);
+      /* Reclined woven rattan backrest & top wooden crest rail */
+      k.box(0.0, 0.38, -0.26, 0.54, 0.56, 0.042, { kind: KIND.rattan, depth: 0.94, tone: 0.66, ao: 0.96, sz: -0.17, bottom: true });
+      k.box(-0.28, 0.38, -0.26, 0.042, 0.58, 0.048, { kind: KIND.timber, depth: 0.92, tone: 0.52, ao: 0.92, sz: -0.175 });
+      k.box( 0.28, 0.38, -0.26, 0.042, 0.58, 0.048, { kind: KIND.timber, depth: 0.92, tone: 0.52, ao: 0.92, sz: -0.175 });
+      k.box(0.0, 0.94, -0.43, 0.60, 0.048, 0.055, fOpt);
+      /* Wide curved armrests */
+      k.box(-0.29, 0.53, -0.03, 0.068, 0.036, 0.62, fOpt);
+      k.box( 0.29, 0.53, -0.03, 0.068, 0.036, 0.62, fOpt);
+      k.box(-0.28, 0.36,  0.24, 0.042, 0.17, 0.042, fOpt);
+      k.box( 0.28, 0.36,  0.24, 0.042, 0.17, 0.042, fOpt);
+      k.resetAt();
+    }
+    addRattanLoungeChair(-2.34, 0.38, 0.54);
+    addRattanLoungeChair(-0.68, 1.42, -2.08);
+
+    /* Carved Bluestone Courtyard Tea Table + Yixing Teapot, 2 Porcelain Cups, Open Book & Oil Lamp */
+    var tbX = -1.50, tbZ = 0.88;
+    k.prismSpire(tbX, 0.0, tbZ, 8, 0.24, 0.56, 0.01, { kind: KIND.stoneArch, depth: 0.90, tone: 0.48, ao: 0.86 });
+    k.prismSpire(tbX, 0.56, tbZ, 12, 0.54, 0.075, 0.005, { kind: KIND.stoneArch, depth: 0.92, tone: 0.66, ao: 0.96 });
+    var topY = 0.64;
+    /* Yixing Purple-Clay Teapot (紫砂壶) */
+    k.prismSpire(tbX - 0.12, topY, tbZ - 0.08, 10, 0.078, 0.085, 0.032, { kind: KIND.ceramic, depth: 0.95, tone: 0.16, ao: 0.95 });
+    k.limb([tbX - 0.06, topY + 0.05, tbZ - 0.08], [tbX + 0.01, topY + 0.095, tbZ - 0.06], 0.016, 0.009, { kind: KIND.ceramic, depth: 0.95, tone: 0.16, ao: 0.95 });
+    /* Two Celadon-White Porcelain Teacups filled with warm amber tea (ao < 0.68 marks liquid top) */
+    k.prismSpire(tbX - 0.24, topY, tbZ + 0.08, 8, 0.038, 0.046, 0.0, { kind: KIND.ceramic, depth: 0.95, tone: 0.46, ao: 0.60 });
+    k.prismSpire(tbX + 0.08, topY, tbZ + 0.16, 8, 0.038, 0.046, 0.0, { kind: KIND.ceramic, depth: 0.95, tone: 0.46, ao: 0.60 });
+    /* Open Paperback Book resting on the stone table */
+    k.at(tbX - 0.14, topY, tbZ + 0.24, 0.36, 0);
+    k.box(-0.075, 0.0, 0, 0.145, 0.016, 0.20, { kind: KIND.ceramic, depth: 0.95, tone: 0.74, ao: 0.96 });
+    k.box( 0.075, 0.0, 0, 0.145, 0.016, 0.20, { kind: KIND.ceramic, depth: 0.95, tone: 0.76, ao: 0.96 });
+    k.resetAt();
+    /* Brass & Glass Courtyard Oil Wind-Lamp (小风灯) */
+    var olX = tbX + 0.16, olZ = tbZ - 0.14;
+    k.prismSpire(olX, topY, olZ, 8, 0.062, 0.035, 0.01, { kind: KIND.timber, depth: 0.95, tone: 0.26, ao: 0.92 });
+    k.prismSpire(olX, topY + 0.04, olZ, 8, 0.048, 0.13, 0.02, { kind: KIND.lantern, depth: 0.95, tone: 0.75, ao: 1.0 });
+    k.box(olX, topY + 0.06, olZ, 0.036, 0.065, 0.036, { kind: KIND.lampGlow, depth: 0.05, tone: 0.89, ao: 1.0 });
+
+    /* 5. OUTSIDE THE GATE: 莫愁路 · 郁金香路梧桐老街 (360° Walkable Tree-Lined Old Street, z: 7.25 .. 24) */
+    /* North & South raised bluestone sidewalks + street curbs */
+    k.box(0, 0.0, 8.05, 42.0, 0.08, 1.56, { kind: KIND.stoneArch, depth: 0.82, tone: 0.56, ao: 0.94 });
+    k.box(0, 0.0, 13.95, 42.0, 0.08, 2.20, { kind: KIND.stoneArch, depth: 0.80, tone: 0.54, ao: 0.94 });
+
+    /* Vintage Cast-Iron Mochou Road Streetlamp & Old Wooden Street Bench (x = 3.8..4.8, z = 13.45) */
+    var slX = 3.72, slZ = 13.38;
+    k.prismSpire(slX, 0.08, slZ, 8, 0.14, 0.42, 0.06, { kind: KIND.timber, depth: 0.85, tone: 0.14, ao: 0.88 });
+    k.box(slX, 0.50, slZ, 0.085, 3.35, 0.085, { kind: KIND.timber, depth: 0.85, tone: 0.14, ao: 0.90 });
+    k.limb([slX, 3.78, slZ], [slX, 4.06, slZ - 0.58], 0.042, 0.032, { kind: KIND.timber, depth: 0.85, tone: 0.14, ao: 0.90 });
+    k.prismSpire(slX, 3.72, slZ - 0.58, 8, 0.18, 0.28, 0.08, { kind: KIND.lampGlow, depth: 0.08, tone: 0.76, ao: 1.0 });
+
+    /* Street Bench under the Wutong & Streetlamp (facing North toward our courtyard gatehouse) */
+    var bnX = 4.78, bnZ = 13.56;
+    k.box(bnX - 0.62, 0.08, bnZ, 0.07, 0.38, 0.46, { kind: KIND.timber, depth: 0.85, tone: 0.20, ao: 0.86 });
+    k.box(bnX + 0.62, 0.08, bnZ, 0.07, 0.38, 0.46, { kind: KIND.timber, depth: 0.85, tone: 0.20, ao: 0.86 });
+    k.box(bnX, 0.45, bnZ - 0.02, 1.52, 0.05, 0.46, { kind: KIND.timber, depth: 0.86, tone: 0.52, ao: 0.94, bottom: true });
+    k.box(bnX, 0.62, bnZ + 0.20, 1.52, 0.34, 0.045, { kind: KIND.timber, depth: 0.86, tone: 0.48, ao: 0.94, sz: 0.08, bottom: true });
+
+    /* Avenue of Tall Nanjing French Wutong Street Trees forming an overhead leafy tunnel */
+    var streetTrees = [
+      [-11.2, 8.25, 1.38], [-5.35, 8.25, 1.44], [5.45, 8.25, 1.42], [11.4, 8.25, 1.36],
+      [-8.6, 13.45, 1.46], [-1.65, 13.45, 1.40], [7.85, 13.45, 1.45]
+    ];
+    for (var stI = 0; stI < streetTrees.length; stI++) {
+      var stT = streetTrees[stI];
+      k.courtyardTree(stT[0], 0.08, stT[1], stT[2], rnd, 0.78);
+    }
+
+    /* 360° Surrounding Jiangnan & Republic-Era Neighborhood (closes all 4 directions seamlessly) */
+    /* South side across Mochou/Tulip street (z: 15.1 .. 26.0) */
+    k.box(-7.5, 0.08, 15.05, 13.2, 2.75, 0.32, cyWallOpt);
+    k.box(-7.5, 2.83, 15.05, 13.5, 0.16, 0.58, copingOpt);
+    k.box( 7.8, 0.08, 15.05, 13.6, 2.75, 0.32, cyWallOpt);
+    k.box( 7.8, 2.83, 15.05, 13.9, 0.16, 0.58, copingOpt);
+    for (var sh = -2; sh <= 2; sh++) {
+      k.gableHouse(sh * 9.2 + (sh % 2) * 1.1, 0.0, 18.8 + Math.abs(sh) * 1.2, 7.6, 4.8 + (Math.abs(sh) % 2) * 1.4, 2.2, 5.8, 0, {
+        depth: 0.66, tone: 0.46 + rnd() * 0.34
+      });
+    }
+    /* Neighboring East & West courtyard compounds + curved lane end walls at x = ±16.8 */
+    for (var ew = -1; ew <= 1; ew += 2) {
+      k.gableHouse(ew * 14.2, 0.0, -3.5, 7.4, 4.5, 2.2, 6.2, ew * Math.PI * 0.5, { depth: 0.72, tone: 0.52 });
+      k.gableHouse(ew * 14.6, 0.0,  4.2, 7.0, 4.1, 2.1, 5.8, 0, { depth: 0.74, tone: 0.48 });
+      /* Angled lane bend wall closing the far street vista naturally */
+      k.at(ew * 16.8, 0.0, 11.0, ew * 0.28, 0);
+      k.box(0, 0, 0, 0.36, 3.1, 9.4, cyWallOpt);
+      k.box(0, 3.1, 0, 0.64, 0.18, 9.6, copingOpt);
+      k.resetAt();
+      k.gableHouse(ew * 21.5, 0.0, 11.2, 7.8, 5.2, 2.3, 6.4, -ew * 0.22, { depth: 0.62, tone: 0.50 });
+    }
+    /* Outer ring of distant pitched roofs visible when ascending h = 0 -> 0.45 */
+    for (var nr = 0; nr < 18; nr++) {
+      var angN = (nr / 18) * TAU + 0.18;
+      var radN = 32 + (nr % 3) * 14;
+      var rxN = Math.cos(angN) * radN;
+      var rzN = Math.sin(angN) * radN - 4.0;
+      if (Math.abs(rxN) < 22 && rzN > -14 && rzN < 22) continue;
+      k.gableHouse(rxN, 0.0, rzN, 7.4 + (nr % 3) * 1.4, 4.2 + (nr % 2) * 1.6, 2.2, 5.8, (nr % 4) * 0.4, {
+        depth: clamp(0.56 - (radN - 30) * 0.008, 0.24, 0.58),
+        tone: 0.42 + rnd() * 0.40
+      });
+    }
+
+    /* 6. TRANSLUCENT TAIL: RISING WARM TEA STEAM WISPS ABOVE TEAPOT & PORCELAIN CUPS */
+    k.transMode = true;
+    var steamSpots = [
+      [tbX - 0.24, topY + 0.05, tbZ + 0.08, 0.11, 0.26, 0.17],
+      [tbX + 0.08, topY + 0.05, tbZ + 0.16, 0.11, 0.25, 0.53],
+      [tbX + 0.01, topY + 0.10, tbZ - 0.06, 0.09, 0.22, 0.81]
+    ];
+    for (var ss = 0; ss < steamSpots.length; ss++) {
+      var sp0 = steamSpots[ss];
+      var sw = sp0[3] * 0.5, sh2 = sp0[4], stOpt = { kind: KIND.teaSteam, depth: 1.0, tone: sp0[5], ao: 0.92 };
+      k.quad([sp0[0] - sw, sp0[1], sp0[2]], [sp0[0] + sw, sp0[1], sp0[2]],
+             [sp0[0] + sw * 1.35, sp0[1] + sh2, sp0[2]], [sp0[0] - sw * 1.35, sp0[1] + sh2, sp0[2]],
+             stOpt, [0, 0, 1, 0, 1, 1, 0, 1]);
+      k.quad([sp0[0], sp0[1], sp0[2] - sw], [sp0[0], sp0[1], sp0[2] + sw],
+             [sp0[0], sp0[1] + sh2, sp0[2] + sw * 1.35], [sp0[0], sp0[1] + sh2, sp0[2] - sw * 1.35],
+             stOpt, [0, 0, 1, 0, 1, 1, 0, 1]);
+    }
+    k.transMode = false;
+
+    /* 7. LIVING SPATIAL ANCHORS (For Daily Rituals & Spatialized Novel Memories) */
+    var anchors = [
+      {
+        id: "rattan_chair",
+        pos: [-2.30, 0.88, 0.40],
+        title: "梧桐树下 · 藤编躺椅",
+        reach: 3.6,
+        keywords: "院|藤|椅|树|梧桐|茶|阳光|月光|夏|风|安静",
+        fallback: "梧桐叶影落在藤椅扶手上。茶还温着，风从院墙外慢慢吹进来。"
+      },
+      {
+        id: "tea_lamp",
+        pos: [olX, topY + 0.24, olZ],
+        title: "青石茶几 · 风灯与热茶",
+        reach: 3.2,
+        keywords: "茶|灯|烟|杯|夜|桌|酒|温暖",
+        fallback: "紫砂壶口的白雾散进风里，玻璃罩里的灯芯轻轻跳了一下。"
+      },
+      {
+        id: "study_guitar",
+        pos: [2.15, 1.48, -4.55],
+        title: "美人靠木廊 · 书房窗与吉他",
+        reach: 3.8,
+        keywords: "窗|吉他|歌|琴|屋|台灯|书|郁金香|爸爸",
+        fallback: "屋里的台灯隔着木格窗亮着，廊角那把旧木吉他还留着黄昏的余温。"
+      },
+      {
+        id: "courtyard_gate",
+        pos: [0.0, 1.36, 7.12],
+        title: "郁金香路 17 号 · 小院木门",
+        reach: 3.6,
+        keywords: "门|钥匙|巷|回来|离开|转身|院门|站在",
+        fallback: "老木门轴轻响了一声。门里是安静的院子，门外是长满梧桐的街。"
+      },
+      {
+        id: "street_bench",
+        pos: [bnX, 0.96, bnZ - 0.10],
+        title: "门外老街 · 莫愁路长椅",
+        reach: 4.2,
+        keywords: "莫愁|街|路灯|黄昏|背影|南京|车|夕阳|晚风",
+        fallback: "坐在街对面的梧桐树下回望，自家门楼的暖灯在暮色里格外安静。"
+      }
+    ];
+
+    return {
+      kit: k,
+      walkable: true,
+      anchors: anchors,
+      bambooPivots: bambooPivots,
+      lanternPivot: lanternPivot,
+      cityKind: 2
+    };
+  }
+
   function buildOtherCity3D(cityId) {
     var k = new Kit(false);
     var rnd = mulberry32(cityId.charCodeAt(0) * 977 + cityId.charCodeAt(1) * 31);
@@ -820,92 +1447,7 @@
       k.courtyardTree(-25, 2.6, -24, 1.05, rnd, 0.62);
       k.courtyardTree(26, 2.6, -58, 1.10, rnd, 0.48);
     } else if (cityId === "nanjing") {
-      /* Nanjing: Tulip Road Dreamcore Rain-Mirror Courtyard, Luminous Threshold & Grounded Plane Trees */
-      cityKind = 2;
-      k.mountainRange(-340, 720, 105, -12, 34, 3206, 0.25);
-      k.quad([-440, 1.0, 28], [440, 1.0, 28], [480, 1.0, -420], [-480, 1.0, -420], { kind: KIND.mirrorGround, depth: 0.72, tone: 0.74, ao: 0.95 });
-
-      /* Foreground bluestone veranda sill (glides cleanly away on ascent via bone 9) */
-      k.bone = 9;
-      k.box(0, 1.0, 27.2, 36, 7.6, 0.75, { kind: KIND.stoneArch, depth: 1.0, tone: 0.62, ao: 0.88 });
-      k.bone = 0;
-
-      /* Central sunken dreamcore shallow mirror courtyard pool (submerged porcelain tiles & caustics) */
-      k.quad([-23.5, 1.09, 13.5], [23.5, 1.09, 13.5], [23.5, 1.09, -45.5], [-23.5, 1.09, -45.5], {
-        kind: KIND.water, depth: 0.75, tone: 0.6, ao: 1.0
-      });
-      /* Crisp bluestone pool curbing */
-      k.box(0, 1.0, 13.8, 48.2, 0.34, 0.75, { kind: KIND.stoneArch, depth: 0.82, tone: 0.68, ao: 0.92 });
-      k.box(-23.9, 1.0, -16.0, 0.75, 0.34, 60.2, { kind: KIND.stoneArch, depth: 0.75, tone: 0.68, ao: 0.92 });
-      k.box(23.9,  1.0, -16.0, 0.75, 0.34, 60.2, { kind: KIND.stoneArch, depth: 0.75, tone: 0.68, ao: 0.92 });
-
-      /* Grounded whitewashed Jiangnan courtyard enclosure walls with dark slate tile coping (NO fake window holes!) */
-      k.box(-25.2, 1.0, -16.0, 0.65, 3.1, 56.0, { kind: KIND.stoneArch, depth: 0.74, tone: 0.80, ao: 0.90 });
-      k.box(-25.2, 4.1, -16.0, 1.05, 0.28, 56.6, { kind: KIND.roofTile, depth: 0.74, tone: 0.42, ao: 0.95 });
-      k.box(25.2,  1.0, -16.0, 0.65, 3.1, 56.0, { kind: KIND.stoneArch, depth: 0.74, tone: 0.80, ao: 0.90 });
-      k.box(25.2,  4.1, -16.0, 1.05, 0.28, 56.6, { kind: KIND.roofTile, depth: 0.74, tone: 0.42, ao: 0.95 });
-      k.box(-14.5, 1.0, -45.8, 22.0, 3.2, 0.65, { kind: KIND.stoneArch, depth: 0.62, tone: 0.80, ao: 0.90 });
-      k.box(-14.5, 4.2, -45.8, 22.6, 0.28, 1.05, { kind: KIND.roofTile, depth: 0.62, tone: 0.42, ao: 0.95 });
-      k.box(14.5,  1.0, -45.8, 22.0, 3.2, 0.65, { kind: KIND.stoneArch, depth: 0.62, tone: 0.80, ao: 0.90 });
-      k.box(14.5,  4.2, -45.8, 22.6, 0.28, 1.05, { kind: KIND.roofTile, depth: 0.62, tone: 0.42, ao: 0.95 });
-
-      /* Tranquil bluestone stepping stones across the shallow mirror water */
-      for (var st = 0; st < 6; st++) {
-        var sz = 10.2 - st * 4.4;
-        var sxOff = Math.sin(st * 0.9) * 0.45;
-        k.box(sxOff, 1.06, sz, 2.35, 0.16, 1.45, { kind: KIND.stoneArch, depth: 0.8, tone: 0.66, ao: 0.94 });
-      }
-
-      /* Dreamcore Luminous Threshold Doorway standing serenely in the shallow mirror pool */
-      var pZ = -18.0, pY = 1.08, pW = 4.5, pH = 9.2, frameT = 0.34;
-      k.box(0, pY, pZ, pW + 1.4, 0.22, 1.6, { kind: KIND.stoneArch, depth: 0.72, tone: 0.86, ao: 0.95 });
-      k.box(-pW * 0.5 - frameT * 0.5, pY + 0.22, pZ, frameT, pH, 0.62, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
-      k.box( pW * 0.5 + frameT * 0.5, pY + 0.22, pZ, frameT, pH, 0.62, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
-      k.box(0, pY + 0.22 + pH, pZ, pW + frameT * 2.2, frameT * 1.05, 0.68, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
-      /* Double-sided luminous portal inner pane */
-      k.quad([-pW * 0.5, pY + 0.22, pZ + 0.06], [pW * 0.5, pY + 0.22, pZ + 0.06],
-             [pW * 0.5, pY + 0.22 + pH, pZ + 0.06], [-pW * 0.5, pY + 0.22 + pH, pZ + 0.06],
-             { kind: KIND.portalGlow, depth: 0.72, tone: 0.9, ao: 1.0 }, [0, 0, 1, 0, 1, 1, 0, 1]);
-      k.quad([pW * 0.5, pY + 0.22, pZ - 0.06], [-pW * 0.5, pY + 0.22, pZ - 0.06],
-             [-pW * 0.5, pY + 0.22 + pH, pZ - 0.06], [pW * 0.5, pY + 0.22 + pH, pZ - 0.06],
-             { kind: KIND.portalGlow, depth: 0.72, tone: 0.9, ao: 1.0 }, [0, 0, 1, 0, 1, 1, 0, 1]);
-
-      /* Warm 2700K grounded courtyard lamp on the right of the stepping stones (clear of bottom-left whisper card) */
-      k.box(6.8, 1.08, -10.2, 0.22, 4.35, 0.22, { kind: KIND.timber, depth: 0.78, tone: 0.36, ao: 0.88 });
-      k.box(6.8, 5.42, -10.2, 0.62, 0.78, 0.62, { kind: KIND.lampGlow, depth: 0.05, tone: 0.72, ao: 1.0, bottom: true });
-      lanternPivot = { bone: 0, x: 6.8, y: 5.75, z: -10.2, bodyY: 5.75, fixed: true };
-
-      /* Grounded multi-lobe Wutong (plane trees) framing the courtyard & lanes */
-      k.courtyardTree(16.2, 1.05, -11.5, 1.28, rnd, 0.76);
-      k.courtyardTree(-16.8, 1.05, -22.5, 1.22, rnd, 0.72);
-      k.courtyardTree(28.5, 1.0, -3.5, 1.15, rnd, 0.78);
-      k.courtyardTree(-29.0, 1.0, -34.0, 1.18, rnd, 0.65);
-
-      /* Orderly Jiangnan residential courtyard lanes flanking East, West & North avenues */
-      for (var side = -1; side <= 1; side += 2) {
-        for (var rLane = 0; rLane < 4; rLane++) {
-          for (var cLane = 0; cLane < 3; cLane++) {
-            var lx = side * (36 + cLane * 17.5 + (rLane % 2) * 2.5);
-            var lz = 2 - rLane * 22.0 - (cLane % 2) * 3.5;
-            k.gableHouse(lx, 1.05, lz, 7.2 + (cLane % 2) * 1.6, 3.8 + ((rLane + cLane) % 2) * 1.8, 2.2, 5.8,
-              side * (rLane % 2 === 0 ? 0 : Math.PI * 0.5) * 0.12, {
-                depth: clamp(0.72 - rLane * 0.14, 0.22, 0.76),
-                tone: 0.45 + rnd() * 0.42
-              });
-            if (cLane === 0) {
-              k.courtyardTree(side * 29.5, 1.0, lz + 6.5, 0.92 + rnd() * 0.2, rnd, 0.65 - rLane * 0.1);
-            }
-          }
-        }
-      }
-      for (var back = 0; back < 11; back++) {
-        var bxN = (back / 10 - 0.5) * 146;
-        if (Math.abs(bxN) < 11) continue;
-        var bzN = -64 - (back % 3) * 22;
-        k.gableHouse(bxN, 1.05, bzN, 7.6, 4.4 + (back % 2) * 1.8, 2.3, 6.0, 0, {
-          depth: 0.34, tone: 0.44 + rnd() * 0.4
-        });
-      }
+      return buildNanjingWalkable3D();
     } else if (cityId === "xuzhou") {
       cityKind = 5;
       k.mountainRange(-345, 720, 100, -13, 28, 3426, 0.3);
@@ -1367,6 +1909,7 @@
 
     var progs = {
       sky:       createProgram(Sh.SKY_V, Sh.SKY_F),
+      shadow:    createProgram(Sh.SHADOW_V, Sh.SHADOW_F),
       sanctuary: createProgram(Sh.SANCTUARY_V, Sh.SANCTUARY_F),
       survey:    createProgram(Sh.SURVEY_V, Sh.SURVEY_F),
       cloud:     createProgram(Sh.CLOUD_V, Sh.CLOUD_F),
@@ -1469,9 +2012,15 @@
       bindAttr(3, kit.dat, 4);
       bindAttr(4, kit.bon, 1);
 
+      var opaqueCount = kit.idx.length;
+      var transCount = (kit.transIdx && kit.transIdx.length) ? kit.transIdx.length : 0;
+      var allIdx = new Uint32Array(opaqueCount + transCount);
+      allIdx.set(kit.idx, 0);
+      if (transCount) allIdx.set(kit.transIdx, opaqueCount);
+
       var ib = gl.createBuffer();
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(kit.idx), gl.STATIC_DRAW);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, allIdx, gl.STATIC_DRAW);
       gl.bindVertexArray(null);
 
       var hairVao = null, hairCount = 0;
@@ -1484,7 +2033,14 @@
         hairCount = kit.hPos.length / 3;
         gl.bindVertexArray(null);
       }
-      return { vao: vao, count: kit.idx.length, hairVao: hairVao, hairCount: hairCount };
+      return {
+        vao: vao,
+        count: opaqueCount,
+        transCount: transCount,
+        transOffset: opaqueCount * 4,
+        hairVao: hairVao,
+        hairCount: hairCount
+      };
     }
 
     /* Fullscreen quad VAO + Sky cube VAO + Survey/Cloud plane VAO */
@@ -1577,6 +2133,8 @@
         var built = cityId === "lijiang" ? buildLijiang3D() : buildOtherCity3D(cityId);
         cityMeshes[cityId] = {
           gpu: uploadKit(built.kit),
+          walkable: !!built.walkable,
+          anchors: built.anchors || [],
           bambooPivots: built.bambooPivots,
           lanternPivot: built.lanternPivot,
           cityKind: built.cityKind
@@ -1772,8 +2330,30 @@
     })();
 
     /* -----------------------------------------------------------------------
-       7. FRAMEBUFFER OBJECTS (main HDR + behind refraction + 2-cascade Bloom)
+       7. FRAMEBUFFER OBJECTS (2048px Hardware PCF Shadow + main HDR + Bloom)
        ----------------------------------------------------------------------- */
+    var SHADOW_RES = 2048;
+    var shadowFbo = (function () {
+      var depthTex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, depthTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW_RES, SHADOW_RES, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+
+      var fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depthTex, 0);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
+      var ok = (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { fbo: fbo, depthTex: depthTex, res: SHADOW_RES, ok: ok };
+    })();
+
     var fbos = {};
     var fbW = 2, fbH = 2;
 
@@ -1876,11 +2456,17 @@
       hermite("look", outLook);
     }
 
-    /* Preallocated matrices & bone uniform buffer */
+    /* Preallocated matrices, shadow buffers, local light arrays & bone uniform buffer */
     var mProj = new Float32Array(16);
     var mView = new Float32Array(16);
     var mViewRot = new Float32Array(16);
     var mVP = new Float32Array(16);
+    var mShadowProj = new Float32Array(16);
+    var mShadowView = new Float32Array(16);
+    var mShadowVP = new Float32Array(16);
+    var pointLightsFlat = new Float32Array(16);
+    var pointColorsFlat = new Float32Array(12);
+    var zeroPointLights = new Float32Array(16);
     var bonesFlat = new Float32Array(16 * 16);
     var tmpBone = new Float32Array(16);
     for (var bi = 0; bi < 16; bi++) {
@@ -1889,13 +2475,270 @@
     }
 
     var camEye = [0, 18, 44], camLook = [0, 9.5, -135], camUp = [0, 1, 0];
+    var railEye = [0, 18, 44], railLook = [0, 9.5, -135];
+    var lastFovRad = 42 * Math.PI / 180, lastAspect = 1.6;
     var orbitYaw = 0, orbitPitch = 0, targetYaw = 0, targetPitch = 0;
     var sceneYaw = 0, scenePitch = 0, targetSceneYaw = 0, targetScenePitch = 0;
+    var activeCityId = "lijiang";
     var lastFrameSec = 0;
 
-    function addOrbitDelta(dx, dy, altH) {
+    /* -----------------------------------------------------------------------
+       8B. 1:1 HUMAN-SCALE FIRST-PERSON LIVING CONTROLLER (Nanjing Courtyard)
+       ----------------------------------------------------------------------- */
+    var STAND_EYE = 1.68;
+    var walkKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
+    var walkState = {
+      x: 1.55,
+      z: 5.10,
+      yFloor: 0.0,
+      vx: 0,
+      vz: 0,
+      yaw: 0.24,
+      pitch: 0.03,
+      targetYaw: 0.24,
+      targetPitch: 0.03,
+      manualLookUntil: 0,
+      bobPhase: 0,
+      bobAmp: 0,
+      stepDist: 0,
+      walkTarget: null,
+      pendingAnchorId: null,
+      onPendingArrive: null,
+      posture: "stand",
+      seatBlend: 0,
+      seatEye: [1.55, 1.68, 5.10],
+      gateOpen: 0.24,
+      gateTarget: 0.24,
+      oilLampUser: null,
+      lastOilAuto: false,
+      steamBoost: 0
+    };
+
+    function isCityWalkable(cityId) {
+      return !!getCityMesh(cityId || activeCityId).walkable;
+    }
+
+    function evalWalkFloorY(x, z) {
+      if (z < -3.26 && x > -8.1 && x < 8.1) return 0.265;
+      if (z >= -3.26 && z < -2.62 && x > -2.18 && x < 1.68) {
+        return lerp(0.265, 0.0, clamp((z - (-3.26)) / 0.64, 0, 1));
+      }
+      if ((z >= 7.25 && z <= 8.85) || (z >= 12.85 && z <= 15.0)) return 0.08;
+      return 0.0;
+    }
+
+    var WALK_CIRCLES = [
+      /* Old French Wutong tree planter, stone tea table & 2 rattan lounge chairs */
+      { x: -3.65, z: 1.35, r: 1.18 },
+      { x: -1.50, z: 0.88, r: 0.84 },
+      { x: -2.34, z: 0.38, r: 0.56 },
+      { x: -0.68, z: 1.42, r: 0.56 },
+      /* Gatehouse carved drum-stones & 4 veranda columns */
+      { x: -1.24, z: 7.60, r: 0.46 },
+      { x:  1.24, z: 7.60, r: 0.46 },
+      { x: -2.42, z: -3.38, r: 0.32 },
+      { x:  1.95, z: -3.38, r: 0.32 },
+      /* Outside Mochou Road Wutong avenue trunks, streetlamp & wooden bench */
+      { x: -11.2, z: 8.25, r: 0.56 },
+      { x: -5.35, z: 8.25, r: 0.56 },
+      { x:  5.45, z: 8.25, r: 0.56 },
+      { x: 11.4,  z: 8.25, r: 0.56 },
+      { x: -8.6,  z: 13.45, r: 0.56 },
+      { x: -1.65, z: 13.45, r: 0.56 },
+      { x:  7.85, z: 13.45, r: 0.56 },
+      { x:  3.72, z: 13.38, r: 0.38 },
+      { x:  4.78, z: 13.56, r: 0.60 }
+    ];
+
+    function resolveWalkCollision(prevX, prevZ, nx, nz, onAutoGate) {
+      /* 1. Courtyard vs Street South Gate Wall at z = 7.20 (doorway span x in [-0.74, 0.74]) */
+      var inDoorX = Math.abs(nx) < 0.74;
+      if (inDoorX && ((prevZ < 7.15 && nz > 6.25) || (prevZ > 7.25 && nz < 8.15)) && walkState.gateTarget < 0.85) {
+        walkState.gateTarget = 1.0;
+        if (onAutoGate) onAutoGate();
+      }
+      var gatePassable = inDoorX && walkState.gateOpen > 0.48;
+      if (!gatePassable) {
+        if (prevZ <= 6.60 && nz > 6.32) nz = 6.32;
+        if (prevZ >= 7.80 && nz < 8.08) nz = 8.08;
+      } else if (nz > 6.28 && nz < 8.12) {
+        nx = clamp(nx, -0.68, 0.68);
+      }
+
+      /* 2. Comfortable 0.92m architectural wall cushion so camera never slams 20cm into wall stucco */
+      if (nz < 7.20) {
+        nx = clamp(nx, -7.12, 7.12);
+        nz = clamp(nz, -4.36, 7.19);
+        var inStepsX = (nx > -1.96 && nx < 1.48);
+        if (!inStepsX) {
+          if (prevZ >= -2.72 && nz < -2.62) nz = -2.62;
+          if (prevZ <= -3.72 && nz > -3.82) nz = -3.82;
+        }
+        /* East bamboo & hydrangea stone planter */
+        if (nz > -1.72 && nz < 4.42 && nx > 6.28) nx = 6.28;
+        /* West carved bluestone water basin */
+        if (nz > -2.42 && nz < -0.28 && nx < -5.28) {
+          if (prevX >= -5.28) nx = -5.28;
+          else nz = (prevZ < -1.35) ? -2.42 : -0.28;
+        }
+      } else {
+        nx = clamp(nx, -14.2, 14.2);
+        nz = clamp(nz, 7.20, 14.10);
+      }
+
+      /* 3. Smooth radial sliding around Wutong tree curb, stone tea table, rattan chairs & street trees */
+      for (var ci = 0; ci < WALK_CIRCLES.length; ci++) {
+        var c = WALK_CIRCLES[ci];
+        var dx = nx - c.x, dz = nz - c.z;
+        var d = Math.hypot(dx, dz);
+        if (d < c.r) {
+          var inv = d > 0.0001 ? (c.r / d) : 1.0;
+          nx = c.x + (d > 0.0001 ? dx * inv : 0);
+          nz = c.z + (d > 0.0001 ? dz * inv : c.r);
+        }
+      }
+      return [nx, nz];
+    }
+
+    function setMoveKeys(nextKeys) {
+      if (!nextKeys) return;
+      for (var k in walkKeys) {
+        if (nextKeys[k] !== undefined) walkKeys[k] = nextKeys[k] ? 1 : 0;
+      }
+    }
+
+    function standUpFromSeat() {
+      if (walkState.posture !== "stand") {
+        walkState.posture = "stand";
+      }
+    }
+
+    function shortestYawTarget(curYaw, desiredYaw) {
+      var diff = ((desiredYaw - curYaw + Math.PI) % TAU + TAU) % TAU - Math.PI;
+      return curYaw + diff;
+    }
+
+    function walkToScreenPoint(clientX, clientY, W, H) {
+      if (!isCityWalkable(activeCityId)) return false;
+      var fx = camLook[0] - camEye[0], fy = camLook[1] - camEye[1], fz = camLook[2] - camEye[2];
+      var fLen = Math.hypot(fx, fy, fz) || 1;
+      fx /= fLen; fy /= fLen; fz /= fLen;
+      var rx = fy * camUp[2] - fz * camUp[1];
+      var ry = fz * camUp[0] - fx * camUp[2];
+      var rz = fx * camUp[1] - fy * camUp[0];
+      var rLen = Math.hypot(rx, ry, rz) || 1;
+      rx /= rLen; ry /= rLen; rz /= rLen;
+      var ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
+
+      var ndcX = (clientX / Math.max(1, W)) * 2.0 - 1.0;
+      var ndcY = 1.0 - (clientY / Math.max(1, H)) * 2.0;
+      var tanH = Math.tan(lastFovRad * 0.5);
+      var dx = fx + rx * (ndcX * lastAspect * tanH) + ux * (ndcY * tanH);
+      var dy = fy + ry * (ndcX * lastAspect * tanH) + uy * (ndcY * tanH);
+      var dz = fz + rz * (ndcX * lastAspect * tanH) + uz * (ndcY * tanH);
+      var dLen = Math.hypot(dx, dy, dz) || 1;
+      dx /= dLen; dy /= dLen; dz /= dLen;
+
+      if (dy > -0.024) return false;
+      var t = (walkState.yFloor - camEye[1]) / dy;
+      if (t < 0.35 || t > 22.0) return false;
+      var hx = clamp(camEye[0] + dx * t, -14.2, 14.2);
+      var hz = clamp(camEye[2] + dz * t, -4.35, 14.08);
+      standUpFromSeat();
+      walkState.pendingAnchorId = null;
+      walkState.onPendingArrive = null;
+      walkState.walkTarget = { x: hx, z: hz, born: lastFrameSec };
+      return true;
+    }
+
+    function walkToPoint(tx, tz, pendingAnchorId, onArriveCb) {
+      standUpFromSeat();
+      walkState.pendingAnchorId = pendingAnchorId || null;
+      walkState.onPendingArrive = onArriveCb || null;
+      walkState.walkTarget = { x: tx, z: tz, born: lastFrameSec };
+    }
+
+    function performAnchorAction(anchorId) {
+      walkState.pendingAnchorId = null;
+      walkState.onPendingArrive = null;
+      if (anchorId === "rattan_chair") {
+        if (walkState.posture === "rattan_chair") {
+          walkState.posture = "stand";
+          return { action: "stand", sound: "rattan" };
+        }
+        walkState.walkTarget = null;
+        /* Keep stand (x, z) steady so sitting/standing interpolates smoothly with ZERO teleport jump! */
+        if (Math.hypot(walkState.x - (-1.78), walkState.z - (-0.12)) > 2.6) {
+          walkState.x = -1.78;
+          walkState.z = -0.12;
+        }
+        walkState.posture = "rattan_chair";
+        walkState.seatEye = [-2.22, 1.10, 0.42];
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -0.42);
+        walkState.targetPitch = 0.14;
+        return { action: "sit_rattan", sound: "rattan" };
+      }
+      if (anchorId === "tea_lamp") {
+        var curLit = walkState.oilLampUser !== null ? walkState.oilLampUser : !!walkState.lastOilAuto;
+        walkState.oilLampUser = !curLit;
+        walkState.steamBoost = 1.0;
+        return { action: walkState.oilLampUser ? "lamp_on" : "lamp_off", sound: "tea_lamp" };
+      }
+      if (anchorId === "study_guitar") {
+        if (walkState.posture === "veranda_bench") {
+          walkState.posture = "stand";
+          return { action: "stand", sound: "guitar" };
+        }
+        walkState.walkTarget = null;
+        if (Math.hypot(walkState.x - 2.65, walkState.z - (-3.95)) > 2.8) {
+          walkState.x = 2.65;
+          walkState.z = -3.95;
+        }
+        walkState.posture = "veranda_bench";
+        walkState.seatEye = [3.35, 1.36, -3.52];
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 2.82);
+        walkState.targetPitch = -0.02;
+        return { action: "sit_veranda", sound: "guitar" };
+      }
+      if (anchorId === "courtyard_gate") {
+        var nextOpen = walkState.gateTarget > 0.55 ? 0.0 : 1.0;
+        walkState.gateTarget = nextOpen;
+        return { action: nextOpen > 0.5 ? "gate_open" : "gate_close", sound: "gate" };
+      }
+      if (anchorId === "street_bench") {
+        if (walkState.posture === "street_bench") {
+          walkState.posture = "stand";
+          return { action: "stand", sound: "rattan" };
+        }
+        walkState.walkTarget = null;
+        if (Math.hypot(walkState.x - 4.65, walkState.z - 12.75) > 2.8) {
+          walkState.x = 4.65;
+          walkState.z = 12.75;
+        }
+        walkState.posture = "street_bench";
+        walkState.seatEye = [4.78, 1.18, 13.42];
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.32);
+        walkState.targetPitch = 0.05;
+        return { action: "sit_street", sound: "rattan" };
+      }
+      return null;
+    }
+
+    function addOrbitDelta(dx, dy, altH, isDirectLook) {
+      if (altH !== undefined && altH < 0.85 && isCityWalkable(activeCityId)) {
+        walkState.manualLookUntil = (lastFrameSec || 0) + 1.4;
+        if (isDirectLook) {
+          /* PointerLock / Right-button FPS look: mouse right turns head right, mouse up tilts head up */
+          walkState.targetYaw -= dx * 0.0024;
+          walkState.targetPitch = clamp(walkState.targetPitch - dy * 0.0020, -0.68, 0.85);
+        } else {
+          /* Left-button canvas grab-pan: pull scenery naturally with smooth inertia */
+          walkState.targetYaw += dx * 0.0032;
+          walkState.targetPitch = clamp(walkState.targetPitch + dy * 0.0024, -0.68, 0.85);
+        }
+        return;
+      }
       if (altH !== undefined && altH < 1.25) {
-        /* Safe bounded orbit for ground (h=0) & survey map (h=1) so stage edges never clip */
         var yawLimit = altH < 0.7 ? 0.50 : 0.62;
         var pitchMin = altH < 0.7 ? -0.14 : -0.22;
         var pitchMax = altH < 0.7 ? 0.28 : 0.26;
@@ -1910,6 +2753,22 @@
     function resetOrbit() {
       targetYaw = 0; targetPitch = 0;
       targetSceneYaw = 0; targetScenePitch = 0;
+      if (isCityWalkable(activeCityId)) {
+        standUpFromSeat();
+        walkState.targetPitch = 0.02;
+      }
+    }
+
+    function resetWalkPosition() {
+      walkState.posture = "stand";
+      walkState.walkTarget = null;
+      walkState.pendingAnchorId = null;
+      walkState.x = 1.55;
+      walkState.z = 5.10;
+      walkState.vx = 0;
+      walkState.vz = 0;
+      walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.24);
+      walkState.targetPitch = 0.03;
     }
 
     /* Bind shared atmospheric & sky uniforms to any active program */
@@ -1962,6 +2821,10 @@
       var solar = params.solar;
       var gust = params.gust;
       var reduced = params.reducedMotion;
+      activeCityId = params.city.id;
+      var activeCityMesh = getCityMesh(activeCityId);
+      var isWalkable = !!activeCityMesh.walkable;
+      var walkMix = isWalkable ? (1.0 - smoothstep(0.02, 0.58, altH)) : 0.0;
 
       /* Smooth orbit damping */
       orbitYaw += (targetYaw - orbitYaw) * (1 - Math.exp(-dt * 6.5));
@@ -1969,17 +2832,111 @@
       sceneYaw += (targetSceneYaw - sceneYaw) * (1 - Math.exp(-dt * 6.5));
       scenePitch += (targetScenePitch - scenePitch) * (1 - Math.exp(-dt * 6.5));
       if (altH < 1.25) {
-        /* Gently return Sky City orbit toward center when descending to ground/map */
         targetYaw *= Math.exp(-dt * 1.8);
         targetPitch *= Math.exp(-dt * 1.8);
       } else {
-        /* Gently recenter ground/map orbit when ascending to Sky City */
         targetSceneYaw *= Math.exp(-dt * 1.8);
         targetScenePitch *= Math.exp(-dt * 1.8);
       }
 
-      /* Compute continuous camera position & look target */
-      evalCameraRail(altH, camEye, camLook);
+      /* Update First-Person Walking & Daily Ritual Physics when in Walkable City */
+      if (isWalkable) {
+        if (altH < 0.45 && (walkKeys.turnL || walkKeys.turnR)) {
+          walkState.targetYaw += (walkKeys.turnL - walkKeys.turnR) * 1.55 * dt;
+          walkState.manualLookUntil = timeSec + 0.6;
+        }
+        var lookLerp = 1.0 - Math.exp(-dt * 11.5);
+        walkState.yaw += (walkState.targetYaw - walkState.yaw) * lookLerp;
+        walkState.pitch += (walkState.targetPitch - walkState.pitch) * lookLerp;
+        walkState.gateOpen += (walkState.gateTarget - walkState.gateOpen) * (1.0 - Math.exp(-dt * 3.8));
+        if (walkState.steamBoost > 0) walkState.steamBoost = Math.max(0, walkState.steamBoost - dt * 0.04);
+
+        var moveF = (altH < 0.42) ? (walkKeys.fwd - walkKeys.back) : 0;
+        var moveR = (altH < 0.42) ? (walkKeys.right - walkKeys.left) : 0;
+        if (moveF !== 0 || moveR !== 0) {
+          walkState.walkTarget = null;
+          walkState.pendingAnchorId = null;
+          walkState.onPendingArrive = null;
+          standUpFromSeat();
+        }
+
+        var desVx = 0, desVz = 0;
+        var maxSpd = walkKeys.sprint ? 2.85 : 1.72;
+        if (moveF !== 0 || moveR !== 0) {
+          var fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
+          var rgtX =  Math.cos(walkState.yaw), rgtZ = -Math.sin(walkState.yaw);
+          var mx = fwdX * moveF + rgtX * (moveR * 0.82);
+          var mz = fwdZ * moveF + rgtZ * (moveR * 0.82);
+          var mLen = Math.hypot(mx, mz) || 1;
+          desVx = (mx / mLen) * maxSpd;
+          desVz = (mz / mLen) * maxSpd;
+        } else if (walkState.walkTarget && altH < 0.42 && walkState.posture === "stand") {
+          var tdx = walkState.walkTarget.x - walkState.x;
+          var tdz = walkState.walkTarget.z - walkState.z;
+          var tDist = Math.hypot(tdx, tdz);
+          if (tDist < 0.22) {
+            var arrivedCb = walkState.onPendingArrive;
+            walkState.walkTarget = null;
+            walkState.pendingAnchorId = null;
+            walkState.onPendingArrive = null;
+            if (arrivedCb) arrivedCb();
+          } else {
+            var arriveSpd = Math.min(1.68, 0.55 + tDist * 1.15);
+            desVx = (tdx / tDist) * arriveSpd;
+            desVz = (tdz / tDist) * arriveSpd;
+            /* Naturally turn head toward walking destination (unless user is actively looking around!) */
+            if (timeSec > walkState.manualLookUntil && tDist > 0.45) {
+              var walkHeadingYaw = Math.atan2(-tdx, -tdz);
+              var desiredYaw = shortestYawTarget(walkState.targetYaw, walkHeadingYaw);
+              walkState.targetYaw += (desiredYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 4.2));
+              walkState.targetPitch += (0.01 - walkState.targetPitch) * (1.0 - Math.exp(-dt * 2.4));
+            }
+          }
+        }
+
+        var velLerp = 1.0 - Math.exp(-dt * 7.2);
+        walkState.vx += (desVx - walkState.vx) * velLerp;
+        walkState.vz += (desVz - walkState.vz) * velLerp;
+        var spd = Math.hypot(walkState.vx, walkState.vz);
+
+        if (spd > 0.012 && walkState.posture === "stand") {
+          var prevX = walkState.x, prevZ = walkState.z;
+          var candX = prevX + walkState.vx * dt;
+          var candZ = prevZ + walkState.vz * dt;
+          var resXZ = resolveWalkCollision(prevX, prevZ, candX, candZ, params.onGateCreak);
+          var moved = Math.hypot(resXZ[0] - prevX, resXZ[1] - prevZ);
+          walkState.x = resXZ[0];
+          walkState.z = resXZ[1];
+          if (walkState.walkTarget && moved < spd * dt * 0.22) {
+            var blockedCb = walkState.onPendingArrive;
+            walkState.walkTarget = null;
+            walkState.pendingAnchorId = null;
+            walkState.onPendingArrive = null;
+            if (blockedCb) blockedCb();
+          }
+          walkState.stepDist += moved;
+          if (walkState.stepDist >= 1.18) {
+            walkState.stepDist = 0;
+            if (params.onFootstep) {
+              var onWood = (walkState.z < -3.22 && Math.abs(walkState.x) < 8.1);
+              params.onFootstep(onWood ? "wood" : "stone", clamp(spd / 2.4, 0.28, 0.9));
+            }
+          }
+        }
+
+        var floorTarget = evalWalkFloorY(walkState.x, walkState.z);
+        walkState.yFloor += (floorTarget - walkState.yFloor) * (1.0 - Math.exp(-dt * 12.0));
+        var targetBobAmp = (!reduced && walkState.posture === "stand") ? clamp(spd / 1.8, 0, 1) : 0;
+        walkState.bobAmp += (targetBobAmp - walkState.bobAmp) * (1.0 - Math.exp(-dt * 7.0));
+        walkState.bobPhase += dt * (4.4 + spd * 1.45);
+        var targetSeat = walkState.posture === "stand" ? 0.0 : 1.0;
+        walkState.seatBlend += (targetSeat - walkState.seatBlend) * (1.0 - Math.exp(-dt * 4.2));
+      }
+
+      /* Compute continuous Hermite rail camera position & look target */
+      evalCameraRail(altH, railEye, railLook);
+      camEye[0] = railEye[0]; camEye[1] = railEye[1]; camEye[2] = railEye[2];
+      camLook[0] = railLook[0]; camLook[1] = railLook[1]; camLook[2] = railLook[2];
 
       var aspect = Math.max(0.2, W / Math.max(1, H));
       /* Aspect-adaptive pullback so square/narrow viewports (~980px or portrait) never clip Lijiang..Qingdao or guardian rings */
@@ -1998,13 +2955,18 @@
       var groundWeight = 1.0 - smoothstep(0.0, 0.75, altH);
       var skyWeight = smoothstep(1.35, 1.95, altH);
 
-      camLook[1] += params.dwellRatio * 5.2 * groundWeight;
-      camEye[0] += pxOff * (1.8 * groundWeight + 8.0 * (1 - groundWeight - skyWeight));
-      camEye[1] -= pyOff * (1.0 * groundWeight + 4.0 * (1 - groundWeight));
+      if (!isWalkable) {
+        camLook[1] += params.dwellRatio * 5.2 * groundWeight;
+        camEye[0] += pxOff * (1.8 * groundWeight + 8.0 * (1 - groundWeight - skyWeight));
+        camEye[1] -= pyOff * (1.0 * groundWeight + 4.0 * (1 - groundWeight));
+      } else {
+        camEye[0] += pxOff * 8.0 * (1 - groundWeight - skyWeight);
+        camEye[1] -= pyOff * 4.0 * (1 - groundWeight);
+      }
 
-      /* Bounded scenic orbit for ground (h = 0) & solar survey map (h = 1) */
-      if (skyWeight < 0.99 && (Math.abs(sceneYaw) > 0.0005 || Math.abs(scenePitch) > 0.0005)) {
-        var sceneMix = 1.0 - skyWeight;
+      /* Bounded scenic orbit for non-walkable ground (h = 0) & solar survey map (h = 1) */
+      if (skyWeight < 0.99 && (!isWalkable || altH > 0.35) && (Math.abs(sceneYaw) > 0.0005 || Math.abs(scenePitch) > 0.0005)) {
+        var sceneMix = (1.0 - skyWeight) * (isWalkable ? (1.0 - walkMix) : 1.0);
         var mapWeight = 1.0 - groundWeight - skyWeight;
         var sYaw = sceneYaw * sceneMix * (0.92 * groundWeight + 0.72 * Math.max(0, mapWeight) + 0.55 * (1 - groundWeight - Math.max(0, mapWeight)));
         var sPitch = scenePitch * sceneMix;
@@ -2020,9 +2982,38 @@
         camEye[2] = pivZ + Math.cos(sBaseAng) * sRad;
         camEye[1] = pivY + sdy + sPitch * lerp(42.0, 150.0, smoothstep(0.35, 1.0, altH));
         if (groundWeight > 0.5 && camEye[1] < 9.0) camEye[1] = 9.0;
-        /* Gently shift look target horizontally with yaw for natural side-glancing parallax */
         camLook[0] += Math.sin(sYaw) * lerp(26.0, 48.0, smoothstep(0.35, 1.0, altH));
         camLook[1] -= sPitch * lerp(14.0, 42.0, smoothstep(0.35, 1.0, altH));
+      }
+
+      /* Seamless Steadicam First-Person Eye <-> High-Altitude Hermite Rail Blend (zero idle cursor drift!) */
+      if (walkMix > 0.001) {
+        var breatheY = reduced ? 0 : Math.sin(timeSec * 1.25) * 0.004;
+        var bobY = Math.sin(walkState.bobPhase) * 0.011 * walkState.bobAmp;
+        var bobSway = Math.cos(walkState.bobPhase * 0.5) * 0.004 * walkState.bobAmp;
+        var standEyeX = walkState.x + Math.cos(walkState.yaw) * bobSway;
+        var standEyeY = walkState.yFloor + STAND_EYE + breatheY + bobY;
+        var standEyeZ = walkState.z - Math.sin(walkState.yaw) * bobSway;
+
+        var sCurve = walkState.seatBlend * walkState.seatBlend * (3.0 - 2.0 * walkState.seatBlend);
+        var fpEyeX = lerp(standEyeX, walkState.seatEye[0], sCurve);
+        var fpEyeY = lerp(standEyeY, walkState.seatEye[1] + breatheY * 0.5, sCurve);
+        var fpEyeZ = lerp(standEyeZ, walkState.seatEye[2], sCurve);
+
+        var effPitch = clamp(walkState.pitch, -0.72, 0.88);
+        var effYaw = walkState.yaw;
+        var cp = Math.cos(effPitch), sp2 = Math.sin(effPitch);
+        var lookDist = 14.0;
+        var fpLookX = fpEyeX - Math.sin(effYaw) * cp * lookDist;
+        var fpLookY = fpEyeY + sp2 * lookDist;
+        var fpLookZ = fpEyeZ - Math.cos(effYaw) * cp * lookDist;
+
+        camEye[0] = lerp(camEye[0], fpEyeX, walkMix);
+        camEye[1] = lerp(camEye[1], fpEyeY, walkMix);
+        camEye[2] = lerp(camEye[2], fpEyeZ, walkMix);
+        camLook[0] = lerp(camLook[0], fpLookX, walkMix);
+        camLook[1] = lerp(camLook[1], fpLookY, walkMix);
+        camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
       }
 
       /* Full 3D spherical orbit around CITADEL_CENTER when in Sky City (h -> 2) */
@@ -2040,8 +3031,14 @@
         camEye[1] = CITADEL_CENTER[1] + dy + Math.sin(pitch) * rad * 0.65;
       }
 
-      var fovDeg = aspect < 0.85 ? 54 : 42;
-      mat4Perspective(mProj, fovDeg * Math.PI / 180, aspect, 1.2, 2400.0);
+      var railFovDeg = aspect < 0.85 ? 54 : 42;
+      /* Cinematic 48° natural human-eye lens (eliminates wide-angle distortion & wall crowding) */
+      var walkFovDeg = aspect < 0.85 ? 58 : 48;
+      var fovDeg = lerp(railFovDeg, walkFovDeg, walkMix);
+      var nearClip = lerp(1.2, 0.18, walkMix);
+      lastFovRad = fovDeg * Math.PI / 180;
+      lastAspect = aspect;
+      mat4Perspective(mProj, lastFovRad, aspect, nearClip, 2400.0);
       mat4LookAt(mView, camEye, camLook, camUp);
       mViewRot.set(mView);
       mViewRot[12] = mViewRot[13] = mViewRot[14] = 0;
@@ -2049,16 +3046,28 @@
 
       /* Convert RGB [0..255] palette -> linear-ish normalized [0..1] floats */
       var n3 = function (rgb) { return [rgb[0] / 255, rgb[1] / 255, rgb[2] / 255]; };
-      var sunAz = ((solar.trueSolarMin / 1440) * TAU) - Math.PI;
       var sunEl = solar.alt * Math.PI / 180;
-      var sunDir = [
-        Math.sin(sunAz) * Math.cos(sunEl),
+      var legacyAz = ((solar.trueSolarMin / 1440) * TAU) - Math.PI;
+      var legacySunDir = [
+        Math.sin(legacyAz) * Math.cos(sunEl),
         Math.sin(sunEl),
-        -Math.cos(sunAz) * Math.cos(sunEl)
+        -Math.cos(legacyAz) * Math.cos(sunEl)
       ];
+      /* True Northern-Hemisphere Southern Solar Arc for 360° Walkable Jiangnan Courtyard (+X=East, +Z=South, -X=West) */
+      var southAz = ((solar.trueSolarMin - 720) / 1440) * TAU;
+      var compassSunDir = [
+        -Math.sin(southAz) * Math.cos(sunEl),
+        Math.sin(sunEl),
+        Math.cos(southAz) * Math.cos(sunEl)
+      ];
+      var sDx = lerp(legacySunDir[0], compassSunDir[0], walkMix);
+      var sDy = lerp(legacySunDir[1], compassSunDir[1], walkMix);
+      var sDz = lerp(legacySunDir[2], compassSunDir[2], walkMix);
+      var sDL = Math.hypot(sDx, sDy, sDz) || 1;
+      var sunDir = [sDx / sDL, sDy / sDL, sDz / sDL];
       var cityLatRad = (params.city.lat || 26.87) * Math.PI / 180;
       var poleDir = [0, Math.sin(cityLatRad), -Math.cos(cityLatRad)];
-      var moonDir = [0.44, 0.56, -0.70];
+      var moonDir = walkMix > 0.5 ? [-0.38, 0.58, 0.72] : [0.44, 0.56, -0.70];
 
       var dreamMode = clamp(params.dreamMode || 0, 0, 1);
       var env = {
@@ -2075,14 +3084,13 @@
         dreamMode: dreamMode
       };
 
-      /* Foreground close window-frame retreat as camera flies out of the h = 0 window */
-      var frameRetreat = smoothstep(0.03, 0.24, altH);
+      /* Foreground close window-frame retreat as camera flies out of the h = 0 window (disabled in 1:1 walkable courtyard) */
+      var frameRetreat = isWalkable ? 0.0 : smoothstep(0.03, 0.24, altH);
       var eaveShiftY = frameRetreat * 38.0;
       var sillShiftY = -frameRetreat * 24.0;
       var frameShiftZ = frameRetreat * 82.0;
 
-      /* Update dynamic 3D bones (lantern, 5 bamboo slips, Xuzhou train, astrolabe & guardian rings) */
-      var activeCityMesh = getCityMesh(params.city.id);
+      /* Update dynamic 3D bones (lantern, bamboo, courtyard wooden doors, Wutong canopy, Xuzhou train, astrolabes & guardian rings) */
       var lanternWorldPos = [1.85, 19.5, 25.95];
       var lanternPower = 0;
 
@@ -2098,19 +3106,40 @@
           bonesFlat.set(tmpBone, lp.bone * 16);
           var drop = lp.y - lp.bodyY;
           lanternWorldPos = [lp.x + Math.sin(swZ) * drop, lp.bodyY + eaveShiftY, lp.z + frameShiftZ];
-          lanternPower = pal.lamp * 1.65 * (1.0 - frameRetreat);
+          lanternPower = pal.lamp * (isWalkable ? 1.15 : (1.65 * (1.0 - frameRetreat)));
         }
+      }
+
+      if (isWalkable) {
+        /* Bones 2 & 3: Double wooden courtyard doors swinging smoothly inward (±1.42 rad) */
+        var gateAng = walkState.gateOpen * 1.42;
+        mat4PivotEuler(tmpBone, -1.05, 0.0, 7.20, 0,  gateAng, 0, 0, 0, 0);
+        bonesFlat.set(tmpBone, 2 * 16);
+        mat4PivotEuler(tmpBone,  1.05, 0.0, 7.20, 0, -gateAng, 0, 0, 0, 0);
+        bonesFlat.set(tmpBone, 3 * 16);
+
+        /* Bone 4: Wind-breathing French Wutong umbrella canopy (casts swaying dappled shadows!) */
+        var canSwayZ = reduced ? 0 : (Math.sin(timeSec * 0.68 + 0.3) * 0.018 + gust * 0.028);
+        var canSwayX = reduced ? 0 : (Math.cos(timeSec * 0.52 + 1.2) * 0.014);
+        mat4PivotEuler(tmpBone, -3.10, 4.85, 1.15, canSwayX, canSwayZ * 0.5, canSwayZ, 0, 0, 0);
+        bonesFlat.set(tmpBone, 4 * 16);
+      } else {
+        mat4Identity(tmpBone);
+        bonesFlat.set(tmpBone, 2 * 16);
+        bonesFlat.set(tmpBone, 3 * 16);
+        bonesFlat.set(tmpBone, 4 * 16);
       }
 
       var prevWave = null;
       for (var bi2 = 0; bi2 < activeCityMesh.bambooPivots.length; bi2++) {
         var bp = activeCityMesh.bambooPivots[bi2];
+        var waveAmp = isWalkable ? 0.38 : 1.0;
         var wave = reduced ? 0 : (
           Math.sin(timeSec * bp.freq + bp.phase) * 0.065 +
           Math.sin(timeSec * 0.53 + bp.phase * 0.7) * 0.042 +
           gust * (0.115 + (bi2 % 2) * 0.032)
-        );
-        if (prevWave !== null && !reduced && altH < 0.35 && Math.abs(wave - prevWave) > 0.115 && gust > 0.56) {
+        ) * waveAmp;
+        if (!isWalkable && prevWave !== null && !reduced && altH < 0.35 && Math.abs(wave - prevWave) > 0.115 && gust > 0.56) {
           if (params.onBambooClack) params.onBambooClack(gust);
         }
         prevWave = wave;
@@ -2145,6 +3174,91 @@
       var surveyAlpha    = smoothstep(0.26, 0.76, altH) * (1.0 - smoothstep(1.18, 1.66, altH));
       var cloudAlpha     = smoothstep(0.62, 1.15, altH);
       var citadelAlpha   = smoothstep(1.10, 1.66, altH);
+      var worldOffY      = -altH * 28.0;
+
+      /* Set bones 8 (upper window eave) & 9 (lower window sill) BEFORE shadow pass */
+      mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, eaveShiftY, frameShiftZ);
+      bonesFlat.set(tmpBone, 8 * 16);
+      mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, sillShiftY, frameShiftZ);
+      bonesFlat.set(tmpBone, 9 * 16);
+
+      /* Compute directional Sun / Moon shadow light vector & texel-stabilized orthographic shadow frustum */
+      var dayShadowK = smoothstep(-2.0, 5.5, solar.alt);
+      var nightShadowK = smoothstep(-3.0, -9.5, solar.alt);
+      var useMoonLight = (solar.alt < -2.5);
+      var rawLx = useMoonLight ? moonDir[0] : sunDir[0];
+      var rawLy = useMoonLight ? Math.max(0.38, moonDir[1]) : Math.max(0.24, sunDir[1]);
+      var rawLz = useMoonLight ? moonDir[2] : sunDir[2];
+      var rawLLen = Math.hypot(rawLx, rawLy, rawLz) || 1;
+      var shadowLightDir = [rawLx / rawLLen, rawLy / rawLLen, rawLz / rawLLen];
+      var shadowStrength = shadowFbo.ok
+        ? clamp(dayShadowK * 0.86 + nightShadowK * 0.44, 0.0, 0.88) * sanctuaryAlpha
+        : 0.0;
+
+      var orthoHalf = isWalkable ? 23.0 : 84.0;
+      var shFocusX = isWalkable ? Math.round(walkState.x * 0.5) * 2.0 : 0.0;
+      var shFocusY = isWalkable ? 1.2 + worldOffY : 6.0 + worldOffY;
+      var shFocusZ = isWalkable ? Math.round(walkState.z * 0.5) * 2.0 : -34.0;
+      var shDist = isWalkable ? 44.0 : 128.0;
+      var shEye = [
+        shFocusX + shadowLightDir[0] * shDist,
+        shFocusY + shadowLightDir[1] * shDist,
+        shFocusZ + shadowLightDir[2] * shDist
+      ];
+      mat4LookAt(mShadowView, shEye, [shFocusX, shFocusY, shFocusZ], camUp);
+      /* Snap light-space XY translation to shadow texel grid to eliminate walking shimmer */
+      var shTexel = (orthoHalf * 2.0) / SHADOW_RES;
+      mShadowView[12] = Math.round(mShadowView[12] / shTexel) * shTexel;
+      mShadowView[13] = Math.round(mShadowView[13] / shTexel) * shTexel;
+      mat4Ortho(mShadowProj, -orthoHalf, orthoHalf, -orthoHalf, orthoHalf, 1.0, isWalkable ? 98.0 : 280.0);
+      mat4Mul(mShadowVP, mShadowProj, mShadowView);
+
+      /* Populate 4 warm spatial living lights for Nanjing courtyard & Mochou street */
+      pointLightsFlat.fill(0);
+      var oilAuto = pal.lamp > 0.28;
+      walkState.lastOilAuto = oilAuto;
+      var oilLampLit = walkState.oilLampUser !== null ? walkState.oilLampUser : oilAuto;
+      if (isWalkable && sanctuaryAlpha > 0.01) {
+        var flkOil = 0.92 + 0.08 * Math.sin(timeSec * 4.3 + 1.1);
+        var studyGlow = clamp(pal.lamp * 1.15 + (1.0 - smoothstep(-2.0, 14.0, solar.alt)) * 0.42, 0.0, 1.15);
+        /* 0: Gatehouse / porch warm lamp */
+        pointLightsFlat[0] = -1.62; pointLightsFlat[1] = 1.95 + worldOffY; pointLightsFlat[2] = 7.56;
+        pointLightsFlat[3] = pal.lamp * 0.95 * sanctuaryAlpha;
+        pointColorsFlat[0] = 1.15;  pointColorsFlat[1] = 0.72;             pointColorsFlat[2] = 0.36;
+        /* 1: Study window warm desk lamp spilling onto Meirenkao veranda & guitar */
+        pointLightsFlat[4] = 4.15;  pointLightsFlat[5] = 1.68 + worldOffY; pointLightsFlat[6] = -4.65;
+        pointLightsFlat[7] = studyGlow * 1.05 * sanctuaryAlpha;
+        pointColorsFlat[3] = 1.24;  pointColorsFlat[4] = 0.82;             pointColorsFlat[5] = 0.42;
+        /* 2: Stone tea-table brass wind-lamp under the Wutong tree */
+        pointLightsFlat[8] = -1.34; pointLightsFlat[9] = 0.86 + worldOffY; pointLightsFlat[10] = 0.74;
+        pointLightsFlat[11] = (oilLampLit ? 1.08 * flkOil : 0.0) * sanctuaryAlpha;
+        pointColorsFlat[6] = 1.32;  pointColorsFlat[7] = 0.84;             pointColorsFlat[8] = 0.38;
+        /* 3: Mochou Road vintage cast-iron streetlamp above the wooden bench */
+        pointLightsFlat[12] = 3.72; pointLightsFlat[13] = 3.58 + worldOffY; pointLightsFlat[14] = 12.80;
+        pointLightsFlat[15] = pal.lamp * 1.35 * sanctuaryAlpha;
+        pointColorsFlat[9] = 1.18;  pointColorsFlat[10] = 0.78;             pointColorsFlat[11] = 0.44;
+      }
+
+      /* ==================== PASS 0: 2048px REAL-TIME SHADOW MAP ==================== */
+      if (shadowStrength > 0.008 && sanctuaryAlpha > 0.01) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo.fbo);
+        gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LESS);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1.6, 3.2);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+
+        gl.useProgram(progs.shadow.prog);
+        gl.uniformMatrix4fv(progs.shadow.u.uShadowVP, false, mShadowVP);
+        gl.uniformMatrix4fv(progs.shadow.u.uBones, false, bonesFlat);
+        gl.uniform3f(progs.shadow.u.uWorldOffset, 0, worldOffY, 0);
+        gl.bindVertexArray(activeCityMesh.gpu.vao);
+        gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.count, gl.UNSIGNED_INT, 0);
+        gl.disable(gl.POLYGON_OFFSET_FILL);
+      }
 
       /* ==================== PASS 1: OPAQUE & BACKGROUND INTO mainFBO ==================== */
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbos.main.fbo);
@@ -2253,18 +3367,20 @@
         gl.uniform3f(progs.sanctuary.u.uLanternPos, 0, -500, 0);
         gl.uniform1f(progs.sanctuary.u.uLanternPower, 0.0);
         gl.uniform1f(progs.sanctuary.u.uCityKind, 0.0);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, shadowFbo.depthTex);
+        gl.uniform1i(progs.sanctuary.u.uShadowMap, 2);
+        gl.uniformMatrix4fv(progs.sanctuary.u.uShadowVP, false, mShadowVP);
+        gl.uniform3fv(progs.sanctuary.u.uLightDir, shadowLightDir);
+        gl.uniform1f(progs.sanctuary.u.uShadowStrength, 0.0);
+        if (progs.sanctuary.u.uPointLights) gl.uniform4fv(progs.sanctuary.u.uPointLights, zeroPointLights);
+        if (progs.sanctuary.u.uPointColors) gl.uniform3fv(progs.sanctuary.u.uPointColors, pointColorsFlat);
         gl.bindVertexArray(roadBeaconsGpu.vao);
         gl.drawElements(gl.TRIANGLES, roadBeaconsGpu.count, gl.UNSIGNED_INT, 0);
       }
 
-      /* 1C. h = 0 Active Literary City 3D Sanctuary */
+      /* 1C. h = 0 Active Literary City 3D Sanctuary (+ Real-Time Shadows & Rising Tea Steam) */
       if (sanctuaryAlpha > 0.004) {
-        /* Set bones 8 (upper window eave) & 9 (lower window sill) for smooth window fly-through */
-        mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, eaveShiftY, frameShiftZ);
-        bonesFlat.set(tmpBone, 8 * 16);
-        mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, sillShiftY, frameShiftZ);
-        bonesFlat.set(tmpBone, 9 * 16);
-
         gl.depthFunc(gl.LESS);
         gl.depthMask(true);
         if (sanctuaryAlpha < 0.995) {
@@ -2278,17 +3394,37 @@
         gl.uniformMatrix4fv(progs.sanctuary.u.uProj, false, mProj);
         gl.uniformMatrix4fv(progs.sanctuary.u.uView, false, mView);
         gl.uniformMatrix4fv(progs.sanctuary.u.uBones, false, bonesFlat);
-        gl.uniform3f(progs.sanctuary.u.uWorldOffset, 0, -altH * 28.0, 0);
+        gl.uniform3f(progs.sanctuary.u.uWorldOffset, 0, worldOffY, 0);
         gl.uniform1f(progs.sanctuary.u.uAlpha, sanctuaryAlpha);
         gl.uniform1f(progs.sanctuary.u.uLamp, pal.lamp);
         gl.uniform3fv(progs.sanctuary.u.uRidgeFar, n3(pal.ridgeFar));
         gl.uniform3fv(progs.sanctuary.u.uRidgeNear, n3(pal.ridgeNear));
         gl.uniform3fv(progs.sanctuary.u.uEavesCol, n3(pal.eaves));
-        gl.uniform3f(progs.sanctuary.u.uLanternPos, lanternWorldPos[0], lanternWorldPos[1] - altH * 28.0, lanternWorldPos[2]);
+        gl.uniform3f(progs.sanctuary.u.uLanternPos, lanternWorldPos[0], lanternWorldPos[1] + worldOffY, lanternWorldPos[2]);
         gl.uniform1f(progs.sanctuary.u.uLanternPower, lanternPower * sanctuaryAlpha);
         gl.uniform1f(progs.sanctuary.u.uCityKind, activeCityMesh.cityKind);
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, shadowFbo.depthTex);
+        gl.uniform1i(progs.sanctuary.u.uShadowMap, 2);
+        gl.uniformMatrix4fv(progs.sanctuary.u.uShadowVP, false, mShadowVP);
+        gl.uniform3fv(progs.sanctuary.u.uLightDir, shadowLightDir);
+        gl.uniform1f(progs.sanctuary.u.uShadowStrength, shadowStrength);
+        if (progs.sanctuary.u.uPointLights) gl.uniform4fv(progs.sanctuary.u.uPointLights, pointLightsFlat);
+        if (progs.sanctuary.u.uPointColors) gl.uniform3fv(progs.sanctuary.u.uPointColors, pointColorsFlat);
         gl.bindVertexArray(activeCityMesh.gpu.vao);
         gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.count, gl.UNSIGNED_INT, 0);
+
+        /* Translucent sanctuary tail (KIND 20 curling morning/evening tea steam above porcelain cups) */
+        if (activeCityMesh.gpu.transCount > 0) {
+          var isMorningCool = (solar.trueSolarMin >= 300 && solar.trueSolarMin <= 580) ? 1.28 : 0.86;
+          var steamAlpha = clamp(sanctuaryAlpha * (isMorningCool + walkState.steamBoost * 0.65), 0, 1.45);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.uniform1f(progs.sanctuary.u.uAlpha, steamAlpha);
+          gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.transCount, gl.UNSIGNED_INT, activeCityMesh.gpu.transOffset);
+          gl.depthMask(true);
+        }
       }
 
       /* 1D. Sky City Opaque Stone Islands, Guardian Rings & Stone Hairlines (drawn BEFORE transparent clouds!) */
@@ -2513,7 +3649,7 @@
         }
       }
 
-      /* Project 6 Literary Road 3D beacons to 2D screen coordinates for labels & picking */
+      /* Project 6 Literary Road 3D beacons & Walkable Sanctuary Living Anchors to 2D screen */
       var roadScreenNodes = [];
       if (surveyAlpha > 0.02) {
         cities.forEach(function (c) {
@@ -2528,6 +3664,67 @@
             alpha: surveyAlpha
           });
         });
+      }
+
+      var walkHud = null;
+      if (isWalkable && altH < 0.42 && activeCityMesh.anchors && activeCityMesh.anchors.length) {
+        var projAnchors = [];
+        var nearest = null, bestScore = 1e9;
+        var lookDirX = -Math.sin(walkState.yaw), lookDirZ = -Math.cos(walkState.yaw);
+        for (var ai2 = 0; ai2 < activeCityMesh.anchors.length; ai2++) {
+          var anc = activeCityMesh.anchors[ai2];
+          var adx = anc.pos[0] - camEye[0], adz = anc.pos[2] - camEye[2];
+          var dist = Math.hypot(adx, adz);
+          var prA = projectToScreen(mVP, anc.pos[0], anc.pos[1] + worldOffY, anc.pos[2], W, H);
+          var inReach = dist <= anc.reach;
+          var dotFwd = dist > 0.05 ? ((adx / dist) * lookDirX + (adz / dist) * lookDirZ) : 1.0;
+          var itemA = {
+            anchor: anc,
+            x: prA.x,
+            y: prA.y,
+            visible: prA.visible && dist < 16.5,
+            dist: dist,
+            inReach: inReach,
+            dotFwd: dotFwd
+          };
+          projAnchors.push(itemA);
+          /* Prefer seated anchor if sitting, otherwise closest in-reach anchor weighted gently by gaze */
+          var isSeatedHere = (walkState.posture === "rattan_chair" && anc.id === "rattan_chair")
+                          || (walkState.posture === "veranda_bench" && anc.id === "study_guitar")
+                          || (walkState.posture === "street_bench" && anc.id === "street_bench");
+          if (isSeatedHere) {
+            nearest = itemA;
+            bestScore = -100;
+          } else if (inReach) {
+            var score = dist - dotFwd * 0.85;
+            if (score < bestScore) {
+              bestScore = score;
+              nearest = itemA;
+            }
+          }
+        }
+        var targetScreen = null;
+        if (walkState.walkTarget) {
+          var wtFloor = evalWalkFloorY(walkState.walkTarget.x, walkState.walkTarget.z);
+          var prT = projectToScreen(mVP, walkState.walkTarget.x, wtFloor + 0.02 + worldOffY, walkState.walkTarget.z, W, H);
+          if (prT.visible) {
+            targetScreen = { x: prT.x, y: prT.y, age: Math.max(0, timeSec - (walkState.walkTarget.born || timeSec)) };
+          }
+        }
+        walkHud = {
+          active: true,
+          alpha: 1.0 - smoothstep(0.18, 0.38, altH),
+          x: walkState.x,
+          z: walkState.z,
+          moving: Math.hypot(walkState.vx, walkState.vz) > 0.14,
+          outside: walkState.z > 7.25,
+          posture: walkState.posture,
+          gateOpen: walkState.gateTarget > 0.55,
+          oilLampLit: oilLampLit,
+          targetScreen: targetScreen,
+          anchors: projAnchors,
+          nearest: nearest
+        };
       }
 
       /* ==================== PASS 3: 2-CASCADE BLOOM & FILMIC POST ==================== */
@@ -2565,14 +3762,22 @@
 
       return {
         roadScreenNodes: roadScreenNodes,
-        surveyAlpha: surveyAlpha
+        surveyAlpha: surveyAlpha,
+        walkHud: walkHud
       };
     }
 
     return {
       renderFrame: renderFrame,
       addOrbitDelta: addOrbitDelta,
-      resetOrbit: resetOrbit
+      resetOrbit: resetOrbit,
+      isCityWalkable: isCityWalkable,
+      setMoveKeys: setMoveKeys,
+      walkToScreenPoint: walkToScreenPoint,
+      walkToPoint: walkToPoint,
+      performAnchorAction: performAnchorAction,
+      resetWalkPosition: resetWalkPosition,
+      getWalkState: function () { return walkState; }
     };
   }
 
