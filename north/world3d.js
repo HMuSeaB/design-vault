@@ -770,6 +770,137 @@
     };
   }
 
+  /* -------------------------------------------------------------------------
+     Phase 2: 青岛 · 海滨石堤栈桥与灯塔（保留原版弯弧海岸与灯塔灵魂，零套用南京/丽江模板）
+     ------------------------------------------------------------------------- */
+  function buildQingdaoWalkable3D() {
+    var k = new Kit(false);
+    var rnd = mulberry32(532100);
+    var PROM_Y = 2.0;
+
+    /* 0. Wide shimmering Yellow Sea (y = 0.0) & far coastal mist */
+    k.quad([-420, 0.0, 420], [420, 0.0, 420], [420, 0.0, -420], [-420, 0.0, -420], {
+      kind: KIND.water, depth: 0.90, tone: 0.62, ao: 1.0
+    });
+
+    var stoneOpt = { kind: KIND.stoneArch, depth: 0.90, tone: 0.56, ao: 0.90, bottom: true };
+    var deckOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.42, ao: 0.88, bottom: true };
+    var postOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.28, ao: 0.84, bottom: true };
+    var wallOpt  = { kind: KIND.limeWall,  depth: 0.90, tone: 0.78, ao: 0.92, bottom: true };
+
+    /* 1. ELEVATED COASTAL STONE PROMENADE (y = 2.0) & SEAFRONT BALUSTRADE */
+    k.box(0, 0.0, 2.2, 24.0, PROM_Y - 0.14, 9.6, stoneOpt);
+    k.box(0, PROM_Y - 0.14, 2.2, 24.2, 0.14, 9.8, { kind: KIND.stoneArch, depth: 0.92, tone: 0.62, ao: 0.94, bottom: true });
+    /* Stone seawall parapet with wide opening at x in [-2.0, 2.0] for the wooden pier */
+    for (var sS = -1; sS <= 1; sS += 2) {
+      k.box(sS * 7.0, PROM_Y, -2.55, 10.0, 0.92, 0.28, stoneOpt);
+      k.box(sS * 7.0, PROM_Y + 0.92, -2.55, 10.2, 0.09, 0.36, { kind: KIND.stoneArch, depth: 0.92, tone: 0.68, ao: 0.94 });
+    }
+
+    /* 2. WOODEN PIER EXTENDING OUT OVER THE SEA TOWARD THE LIGHTHOUSE (-z) */
+    k.box(0, PROM_Y - 0.12, -11.5, 3.8, 0.14, 18.2, deckOpt);
+    for (var zp = -3.6; zp >= -19.8; zp -= 3.2) {
+      k.box(-1.62, 0.0, zp, 0.26, PROM_Y - 0.06, 0.26, postOpt);
+      k.box( 1.62, 0.0, zp, 0.26, PROM_Y - 0.06, 0.26, postOpt);
+      /* Timber pier rail posts */
+      k.box(-1.82, PROM_Y, zp, 0.09, 0.88, 0.09, postOpt);
+      k.box( 1.82, PROM_Y, zp, 0.09, 0.88, 0.09, postOpt);
+    }
+    k.box(-1.82, PROM_Y + 0.88, -11.5, 0.12, 0.07, 18.2, postOpt);
+    k.box( 1.82, PROM_Y + 0.88, -11.5, 0.12, 0.07, 18.2, postOpt);
+    /* Pier-end octagonal lookout platform */
+    k.box(0, 0.0, -21.2, 6.2, PROM_Y - 0.12, 3.6, stoneOpt);
+    k.box(0, PROM_Y - 0.12, -21.2, 6.4, 0.14, 3.8, deckOpt);
+    /* Warm seaside pier lamps (soft KIND.lantern so they never blind!) */
+    var lampZs = [-6.8, -13.2, -19.8];
+    for (var li = 0; li < lampZs.length; li++) {
+      for (var ls = -1; ls <= 1; ls += 2) {
+        var lx = ls * 1.82, lz = lampZs[li];
+        k.box(lx, PROM_Y + 0.88, lz, 0.07, 1.48, 0.07, postOpt);
+        k.box(lx, PROM_Y + 2.34, lz, 0.26, 0.34, 0.26, { kind: KIND.lantern, depth: 0.72, tone: 0.44, ao: 0.94, bottom: true });
+      }
+    }
+
+    /* 3. TWO SEASIDE WOODEN BENCHES + LOW COASTAL PLANTERS */
+    for (var bs = -1; bs <= 1; bs += 2) {
+      var bx = bs * 5.2, bz = -0.95;
+      k.box(bx, PROM_Y + 0.38, bz, 1.85, 0.08, 0.56, deckOpt);
+      k.box(bx, PROM_Y + 0.46, bz + 0.26, 1.85, 0.44, 0.08, deckOpt);
+      k.box(bx - 0.78, PROM_Y, bz, 0.09, 0.38, 0.48, postOpt);
+      k.box(bx + 0.78, PROM_Y, bz, 0.09, 0.38, 0.48, postOpt);
+    }
+    var qdPots = [-8.6, -2.8, 2.8, 8.6];
+    for (var qp = 0; qp < qdPots.length; qp++) {
+      var qpx = qdPots[qp];
+      k.box(qpx, PROM_Y, 4.2, 1.4, 0.38, 0.95, stoneOpt);
+      k.foliageLobe(qpx - 0.25, PROM_Y + 0.56, 4.2, 0.42, 0.22, 0.38, { kind: KIND.foliage, depth: 0.92, tone: 0.50, ao: 0.94 });
+      k.foliageLobe(qpx + 0.28, PROM_Y + 0.52, 4.18, 0.36, 0.18, 0.34, { kind: KIND.foliage, depth: 0.92, tone: 0.56, ao: 0.94 });
+    }
+
+    /* 4. ORIGINAL CURVING COASTAL HEADLAND, LIGHTHOUSE & HILLSIDE HOUSES (preserved!) */
+    var capeSegs = 16;
+    for (var cs = 0; cs < capeSegs; cs++) {
+      var u0 = cs / capeSegs, u1 = (cs + 1) / capeSegs;
+      var a0 = u0 * 1.48, a1 = u1 * 1.48;
+      var x0 = -28 - (1 - Math.cos(a0)) * 185, z0 = -78 - Math.sin(a0) * 145;
+      var x1 = -28 - (1 - Math.cos(a1)) * 185, z1 = -78 - Math.sin(a1) * 145;
+      var back0 = 18 + u0 * 68, back1 = 18 + u1 * 68;
+      k.quad([x1, 1.25, z1], [x0, 1.25, z0], [x0 - back0 * 0.68, 3.6 + u0 * 8.5, z0 - back0], [x1 - back1 * 0.68, 3.6 + u1 * 8.5, z1 - back1], {
+        kind: KIND.stoneArch, depth: 0.55 - u0 * 0.25, tone: 0.48 + (cs % 2) * 0.06, ao: 0.88
+      });
+    }
+    k.prismSpire(-28, 1.1, -80, 10, 8.2, 2.4, 0.8, { kind: KIND.stoneArch, depth: 0.55, tone: 0.52, ao: 0.92 });
+    k.prismSpire(-28, 3.0, -79, 10, 2.2, 12.4, 2.6, { kind: KIND.stoneArch, depth: 0.55, tone: 0.92, ao: 0.98 });
+    k.box(-28, 15.0, -79, 1.5, 1.4, 1.5, { kind: KIND.lantern, depth: 0.28, tone: 0.58, ao: 1.0 });
+    for (var q = 0; q < 26; q++) {
+      var uQ = (q + 0.5) / 26;
+      var ang = 0.14 + uQ * 1.26;
+      var tier = q % 3;
+      var baseX = -28 - (1 - Math.cos(ang)) * 185;
+      var baseZ = -78 - Math.sin(ang) * 145;
+      var backOff = 12 + tier * 15 + rnd() * 5;
+      var qx = baseX - backOff * 0.65;
+      var qz = baseZ - backOff;
+      var qy = 2.0 + uQ * 4.5 + tier * 1.8;
+      k.gableHouse(qx, qy, qz, 6.2 + rnd() * 2.0, 4.0 + rnd() * 1.8, 2.2, 5.4, ang * 0.5, {
+        depth: 0.44, tone: 0.52 + rnd() * 0.35
+      });
+    }
+    /* Soft coastal hillside backdrop behind the promenade */
+    k.box(0, 0.0, 16.5, 42.0, 4.5, 12.0, stoneOpt);
+    for (var bh = -14; bh <= 14; bh += 9.2) {
+      k.gableHouse(bh, 4.5, 16.0, 7.6, 3.8, 2.0, 6.2, 0, { depth: 0.62, tone: 0.56 });
+    }
+
+    var anchors = [
+      {
+        id: "qd_bench",
+        pos: [-5.2, PROM_Y + 0.85, -0.95],
+        title: "滨海长椅 · 坐下看灯塔",
+        reach: 10.0,
+        keywords: "青岛|海|灯塔|风|长椅|沙滩|海浪|留|停",
+        fallback: "海风从栈桥尽头吹过来，对岸岬角上的灯塔安静地亮着。"
+      },
+      {
+        id: "qd_pier",
+        pos: [0.0, PROM_Y + 1.15, -18.5],
+        title: "木栈桥尽头 · 走进海风里",
+        reach: 12.0,
+        keywords: "栈桥|海边|海|浪|走|远处|转身|夜",
+        fallback: "脚下是黄海的微光，栈桥两侧的灯盏一直延伸进海雾里。"
+      }
+    ];
+
+    return {
+      kit: k,
+      walkable: true,
+      anchors: anchors,
+      bambooPivots: [],
+      lanternPivot: null,
+      cityKind: 6
+    };
+  }
+
   function buildLijiang3D() {
     var k = new Kit(false);
     var rnd = mulberry32(49706);
@@ -2557,7 +2688,11 @@
     var cityMeshes = {};
     function getCityMesh(cityId) {
       if (!cityMeshes[cityId]) {
-        var built = cityId === "lijiang" ? buildLijiangWalkable3D() : (cityId === "nanjing" ? buildNanjingWalkable3D() : buildOtherCity3D(cityId));
+        var built = cityId === "lijiang"
+          ? buildLijiangWalkable3D()
+          : (cityId === "nanjing"
+            ? buildNanjingWalkable3D()
+            : (cityId === "qingdao" ? buildQingdaoWalkable3D() : buildOtherCity3D(cityId)));
         cityMeshes[cityId] = {
           gpu: uploadKit(built.kit),
           walkable: !!built.walkable,
@@ -3039,6 +3174,7 @@
 
     function evalWalkFloorY(x, z) {
       if (activeCityId === "lijiang") return 6.20;
+      if (activeCityId === "qingdao") return 2.0;
       if (z < -3.26 && x > -8.1 && x < 8.1) return 0.265;
       if (z >= -3.26 && z < -2.62 && x > -2.18 && x < 1.68) {
         return lerp(0.265, 0.0, clamp((z - (-3.26)) / 0.64, 0, 1));
@@ -3299,6 +3435,26 @@
         walkState.targetYaw = shortestYawTarget(walkState.targetYaw, Math.PI);
         walkState.targetPitch = 0.04;
         return { action: "look_arch", sound: null };
+      }
+      if (anchorId === "qd_bench") {
+        if (walkState.posture === "qd_bench") {
+          walkState.posture = "stand";
+          return { action: "stand", sound: "rattan" };
+        }
+        walkState.walkTarget = null;
+        walkState.posture = "qd_bench";
+        walkState.seatEye = [-5.2, 3.12, -0.95];
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.26);
+        walkState.targetPitch = 0.04;
+        return { action: "sit_qd", sound: "rattan" };
+      }
+      if (anchorId === "qd_pier") {
+        stopAutoTour();
+        walkState.x = 0.0;
+        walkState.z = -18.5;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.28);
+        walkState.targetPitch = 0.04;
+        return { action: "look_pier", sound: null };
       }
       return null;
     }
@@ -3725,7 +3881,9 @@
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
 
         if (overview.blend > 0.002) {
-          var ovCx = 0.0, ovCy = (activeCityId === "lijiang" ? 6.8 : 1.15), ovCz = (activeCityId === "lijiang" ? 2.6 : 1.10);
+          var ovCx = 0.0;
+          var ovCy = (activeCityId === "lijiang" ? 6.8 : (activeCityId === "qingdao" ? 2.4 : 1.15));
+          var ovCz = (activeCityId === "lijiang" ? 2.6 : (activeCityId === "qingdao" ? -6.5 : 1.10));
           var cpO = Math.cos(overview.pitch), spO = Math.sin(overview.pitch);
           var ovEyeX = ovCx + Math.sin(overview.yaw) * cpO * overview.radius;
           var ovEyeY = ovCy + spO * overview.radius;
