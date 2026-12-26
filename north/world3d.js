@@ -780,21 +780,17 @@
     k.box(lx0, lBot - 1.15, lz0, 0.055, 1.03, 0.055, { kind: KIND.bamboo, depth: 1.0, tone: 0.75, ao: 0.95 });
     k.bone = 0;
 
-    /* 5. FOREGROUND "冰火酒吧" TIMBER TERRACE: rattan chairs, warm table lamp, tea cups & terracotta flowers */
-    var terY = 12.75, terZ = 31.6;
+    /* 5. FOREGROUND "冰火酒吧" TIMBER TERRACE (attached to bone 9 directly behind the real railing at z = 27.2, y = 7.2 — zero floating deck!) */
+    k.bone = 9;
+    var terY = 7.20, terZ = 28.9;
     var deckOpt = { kind: KIND.timber, depth: 1.0, tone: 0.28, ao: 0.80, bottom: true };
-    var railOpt = { kind: KIND.timber, depth: 1.0, tone: 0.34, ao: 0.88, bottom: true };
-    /* Warm cedar balcony floor & carved balustrade framing the lower viewport */
-    k.box(0, terY - 0.18, terZ + 1.4, 18.5, 0.18, 4.2, deckOpt);
-    k.box(0, terY + 0.92, terZ - 0.65, 18.5, 0.09, 0.14, railOpt);
-    k.box(0, terY + 0.44, terZ - 0.65, 18.5, 0.06, 0.08, railOpt);
-    for (var rp = -8; rp <= 8; rp++) {
-      k.box(rp * 1.12, terY, terZ - 0.65, 0.075, 0.92, 0.075, railOpt);
-    }
+    var railOpt = { kind: KIND.timber, depth: 1.0, tone: 0.36, ao: 0.88, bottom: true };
+    /* Flush cedar deck connecting directly from existing railing (z = 27.2) back under the veranda */
+    k.box(-1.5, terY - 0.18, terZ + 0.55, 36.0, 0.18, 4.6, deckOpt);
     /* Iconic pair of rattan chairs & small wooden table with warm lantern glow */
     var ljChairOpt = { kind: KIND.rattan, depth: 1.0, tone: 0.56, ao: 0.90, bottom: true };
     for (var chS = -1; chS <= 1; chS += 2) {
-      var cxL = chS * 2.15, czL = terZ + 0.55;
+      var cxL = chS * 2.15, czL = terZ + 0.15;
       k.at(cxL, terY, czL, -chS * 0.42, 0);
       k.box(0, 0.38, 0, 0.86, 0.09, 0.82, ljChairOpt);
       k.box(0, 0.46, 0.34, 0.86, 0.68, 0.10, ljChairOpt);
@@ -807,26 +803,34 @@
       k.resetAt();
     }
     /* Low timber coffee table + glowing warm table lantern + two porcelain cups */
-    k.box(0, terY + 0.48, terZ + 0.45, 0.96, 0.06, 0.72, railOpt);
-    k.box(-0.36, terY, terZ + 0.20, 0.06, 0.48, 0.06, railOpt);
-    k.box( 0.36, terY, terZ + 0.20, 0.06, 0.48, 0.06, railOpt);
-    k.box(-0.36, terY, terZ + 0.70, 0.06, 0.48, 0.06, railOpt);
-    k.box( 0.36, terY, terZ + 0.70, 0.06, 0.48, 0.06, railOpt);
-    k.box(0, terY + 0.54, terZ + 0.42, 0.18, 0.24, 0.18, { kind: KIND.lampGlow, depth: 0.14, tone: 0.68, ao: 1.0, bottom: true });
-    k.limb([-0.24, terY + 0.54, terZ + 0.50], [-0.24, terY + 0.63, terZ + 0.50], 0.045, 0.052, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
-    k.limb([ 0.24, terY + 0.54, terZ + 0.52], [ 0.24, terY + 0.63, terZ + 0.52], 0.045, 0.052, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
+    k.box(0, terY + 0.48, terZ + 0.05, 0.96, 0.06, 0.72, railOpt);
+    k.box(-0.36, terY, terZ - 0.20, 0.06, 0.48, 0.06, railOpt);
+    k.box( 0.36, terY, terZ - 0.20, 0.06, 0.48, 0.06, railOpt);
+    k.box(-0.36, terY, terZ + 0.30, 0.06, 0.48, 0.06, railOpt);
+    k.box( 0.36, terY, terZ + 0.30, 0.06, 0.48, 0.06, railOpt);
+    k.box(0, terY + 0.54, terZ + 0.02, 0.18, 0.24, 0.18, { kind: KIND.lampGlow, depth: 0.14, tone: 0.68, ao: 1.0, bottom: true });
+    k.limb([-0.24, terY + 0.54, terZ + 0.10], [-0.24, terY + 0.63, terZ + 0.10], 0.045, 0.052, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
+    k.limb([ 0.24, terY + 0.54, terZ + 0.12], [ 0.24, terY + 0.63, terZ + 0.12], 0.045, 0.052, { kind: KIND.ceramic, depth: 0.94, tone: 0.94, ao: 0.98 });
 
-    /* Terracotta plateau flower pots (三角梅与格桑花) along the balcony railing */
+    /* Terracotta pots with slender plateau cosmos & tulip stems along the railing (no puffball mushrooms) */
     var ljPots = [-5.4, -4.1, -3.3, 3.4, 4.3, 5.6];
     var ljPotOpt = { kind: KIND.timber, depth: 0.92, tone: 0.56, ao: 0.90, bottom: true };
+    var ljSoilOpt = { kind: KIND.timber, depth: 0.90, tone: 0.18, ao: 0.82 };
     for (var lpi = 0; lpi < ljPots.length; lpi++) {
-      var lxP = ljPots[lpi], lzP = terZ - 0.18;
-      var pR = 0.26 + (lpi % 2) * 0.06, pH = 0.34 + (lpi % 2) * 0.08;
+      var lxP = ljPots[lpi], lzP = 27.95;
+      var pR = 0.22 + (lpi % 2) * 0.04, pH = 0.30 + (lpi % 2) * 0.06;
       k.limb([lxP, terY, lzP], [lxP, terY + pH, lzP], pR * 0.78, pR, ljPotOpt);
-      k.foliageLobe(lxP, terY + pH + 0.22, lzP, pR * 1.45, 0.22, pR * 1.35, { kind: KIND.foliage, depth: 0.94, tone: 0.52 + (lpi % 2) * 0.08, ao: 0.94 });
-      k.foliageLobe(lxP - 0.12, terY + pH + 0.36, lzP + 0.05, 0.14, 0.11, 0.14, { kind: KIND.ceramic, depth: 0.96, tone: 0.92 + (lpi % 2) * 0.04, ao: 0.98 });
-      k.foliageLobe(lxP + 0.14, terY + pH + 0.32, lzP - 0.06, 0.12, 0.10, 0.12, { kind: KIND.ceramic, depth: 0.96, tone: 0.96, ao: 0.98 });
+      k.limb([lxP, terY + pH - 0.02, lzP], [lxP, terY + pH + 0.01, lzP], pR * 0.88, pR * 0.88, ljSoilOpt);
+      for (var lf = 0; lf < 4; lf++) {
+        var fA = lf * 1.57 + lpi * 0.6;
+        var bxF = lxP + Math.cos(fA) * (pR * 0.32), bzF = lzP + Math.sin(fA) * (pR * 0.32);
+        var fh = 0.38 + (lf % 2) * 0.14;
+        var txF = bxF + Math.cos(fA) * 0.10, tzF = bzF + Math.sin(fA) * 0.10;
+        k.limb([bxF, terY + pH, bzF], [txF, terY + pH + fh, tzF], 0.015, 0.009, { kind: KIND.foliage, depth: 0.94, tone: 0.58, ao: 0.96 });
+        k.foliageLobe(txF, terY + pH + fh + 0.03, tzF, 0.055, 0.072, 0.055, { kind: KIND.ceramic, depth: 0.96, tone: 0.94 + (lf % 2) * 0.03, ao: 0.98 });
+      }
     }
+    k.bone = 0;
 
     return { kit: k, bambooPivots: bambooPivots, lanternPivot: lanternPivot, cityKind: 1 };
   }
