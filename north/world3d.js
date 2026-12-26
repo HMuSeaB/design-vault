@@ -1325,32 +1325,52 @@
       k.resetAt();
       k.gableHouse(ew * 21.5, 0.0, 11.2, 7.8, 5.2, 2.3, 6.4, -ew * 0.22, { depth: 0.62, tone: 0.50 });
     }
-    /* Real orthogonal Nanjing old-town lane grid (tight parallel east-west & north-south rows, NO circular ring!) */
+    /* Real orthogonal Nanjing old-town lane grid fading seamlessly into distant city mist */
     var northRows = [
-      { z: -13.2, xs: [-24.0, -15.2, -6.4, 2.4, 11.2, 20.0], ry: 0, hBase: 4.1, d: 0.62 },
-      { z: -22.8, xs: [-28.5, -19.5, -10.5, -1.5, 7.5, 16.5, 25.5], ry: 0, hBase: 4.6, d: 0.48 }
+      { z: -13.2, xs: [-33.0, -24.0, -15.2, -6.4, 2.4, 11.2, 20.0, 29.0], ry: 0, hBase: 4.1, d: 0.62 },
+      { z: -22.8, xs: [-37.5, -28.5, -19.5, -10.5, -1.5, 7.5, 16.5, 25.5, 34.5], ry: 0, hBase: 4.6, d: 0.48 },
+      { z: -33.6, xs: [-42.0, -32.0, -22.0, -12.0, -2.0, 8.0, 18.0, 28.0, 38.0], ry: 0, hBase: 5.0, d: 0.34 },
+      { z: -45.2, xs: [-46.0, -34.5, -23.0, -11.5, 0.0, 11.5, 23.0, 34.5, 46.0], ry: 0, hBase: 5.4, d: 0.22 }
     ];
     for (var nri = 0; nri < northRows.length; nri++) {
       var nRow = northRows[nri];
       for (var xi = 0; xi < nRow.xs.length; xi++) {
         var hxN = nRow.xs[xi];
-        k.gableHouse(hxN, 0.0, nRow.z, 8.2, nRow.hBase + ((xi + nri) % 2) * 0.9, 2.0, 6.2, nRow.ry, {
+        k.gableHouse(hxN, 0.0, nRow.z, 8.4 + ((xi + nri) % 2) * 0.8, nRow.hBase + ((xi * 3 + nri) % 3) * 0.65, 2.0, 6.2, nRow.ry, {
           depth: nRow.d, tone: 0.42 + ((xi * 7 + nri * 3) % 5) * 0.06
         });
       }
-      /* Continuous low back-lane courtyard wall tying each row cleanly together */
-      k.box(-1.5, 0.0, nRow.z + 3.6, 56.0, 2.25, 0.30, cyWallOpt);
-      k.box(-1.5, 2.25, nRow.z + 3.6, 56.2, 0.14, 0.46, copingOpt);
-    }
-    /* Secondary east & west parallel alley rows closing the side vistas */
-    for (var sideS = -1; sideS <= 1; sideS += 2) {
-      var sxR = sideS * 23.4;
-      var sideZs = [-4.0, 4.4, 18.8];
-      for (var szi = 0; szi < sideZs.length; szi++) {
-        k.gableHouse(sxR, 0.0, sideZs[szi], 7.8, 4.2 + (szi % 2) * 0.8, 2.0, 6.4, sideS * Math.PI * 0.5, {
-          depth: 0.50, tone: 0.44 + (szi % 3) * 0.06
-        });
+      /* Continuous low back-lane courtyard wall tying each inner row cleanly together */
+      if (nri < 2) {
+        k.box(-1.5, 0.0, nRow.z + 3.6, 76.0, 2.25, 0.30, cyWallOpt);
+        k.box(-1.5, 2.25, nRow.z + 3.6, 76.2, 0.14, 0.46, copingOpt);
       }
+    }
+    /* Secondary east & west parallel alley rows extending outward to dissolve hard block edges */
+    for (var sideS = -1; sideS <= 1; sideS += 2) {
+      var sideCols = [23.4, 33.6];
+      var sideZs = [-22.0, -13.0, -4.0, 4.4, 18.8, 28.0];
+      for (var sci = 0; sci < sideCols.length; sci++) {
+        var sxR = sideS * sideCols[sci];
+        var dSide = sci === 0 ? 0.48 : 0.30;
+        for (var szi = 0; szi < sideZs.length; szi++) {
+          k.gableHouse(sxR, 0.0, sideZs[szi], 7.8 + (szi % 2) * 0.8, 4.1 + ((szi + sci) % 3) * 0.75, 2.0, 6.4, sideS * Math.PI * 0.5, {
+            depth: dSide, tone: 0.42 + ((szi + sci) % 3) * 0.06
+          });
+        }
+      }
+    }
+    /* Gentle warm alley wall lanterns along Mochou Road & the back lane for lived-in neighborhood warmth */
+    var laneLanterns = [
+      [-8.6, 2.28, 14.82],
+      [ 9.2, 2.28, 14.82],
+      [-10.8, 2.18, -9.42],
+      [ 9.8, 2.18, -9.42]
+    ];
+    for (var lli = 0; lli < laneLanterns.length; lli++) {
+      var ll = laneLanterns[lli];
+      k.box(ll[0], ll[1] + 0.16, ll[2], 0.08, 0.06, 0.18, { kind: KIND.timber, depth: 0.76, tone: 0.24, ao: 0.88 });
+      k.box(ll[0], ll[1], ll[2] + (ll[2] > 0 ? -0.06 : 0.06), 0.18, 0.24, 0.18, { kind: KIND.lampGlow, depth: 0.16, tone: 0.58, ao: 1.0, bottom: true });
     }
 
     /* 6. TRANSLUCENT TAIL: RISING WARM TEA STEAM WISPS ABOVE TEAPOT & PORCELAIN CUPS */
