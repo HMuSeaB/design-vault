@@ -619,10 +619,10 @@
       }
     }
 
-    /* 2. "冰火酒吧" TIMBER HALL BEHIND TERRACE + SOFT WARM LATTICE WINDOWS & DOOR (no blinding flat slabs!) */
+    /* 2. "冰火酒吧" TIMBER HALL BEHIND TERRACE + SOFT AMBER LATTICE WINDOWS & DOOR (using KIND.lantern, never blinding lampGlow!) */
     k.box(0, TER_Y, -4.15, 16.0, 3.25, 0.36, wallOpt);
-    var softWinOpt = { kind: KIND.lampGlow, depth: 0.42, tone: 0.32, ao: 0.92 };
-    var softDoorOpt = { kind: KIND.lampGlow, depth: 0.46, tone: 0.28, ao: 0.90 };
+    var softWinOpt = { kind: KIND.lantern, depth: 0.72, tone: 0.42, ao: 0.90 };
+    var softDoorOpt = { kind: KIND.lantern, depth: 0.76, tone: 0.38, ao: 0.88 };
     k.box(-4.2, TER_Y + 0.95, -3.95, 2.8, 1.48, 0.05, softWinOpt);
     k.box( 0.0, TER_Y,        -3.95, 2.0, 2.38, 0.05, softDoorOpt);
     k.box( 4.2, TER_Y + 0.95, -3.95, 2.8, 1.48, 0.05, softWinOpt);
