@@ -2134,6 +2134,35 @@
       [98.00,  146.83, 220.00, 246.94, 293.66], /* Gadd9 */
       [110.00, 164.81, 220.00, 293.66, 329.63]  /* Asus4 */
     ];
+    function pluckString(freq, t0, dur, vol) {
+      if (!ctx || !master) return;
+      var osc = ctx.createOscillator();
+      var sub = ctx.createOscillator();
+      var lp = ctx.createBiquadFilter();
+      var g = ctx.createGain();
+      osc.type = "triangle";
+      sub.type = "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      sub.frequency.setValueAtTime(freq * 2.0, t0);
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(1550, t0);
+      lp.frequency.exponentialRampToValueAtTime(420, t0 + Math.min(dur, 1.9));
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.011);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var subG = ctx.createGain();
+      subG.gain.value = 0.22;
+      osc.connect(lp);
+      sub.connect(subG);
+      subG.connect(lp);
+      lp.connect(g);
+      g.connect(master);
+      osc.start(t0);
+      sub.start(t0);
+      osc.stop(t0 + dur + 0.05);
+      sub.stop(t0 + dur + 0.05);
+    }
+
     var guitarChordIdx = 0;
     function playFolkGuitar() {
       if (!enabled) setEnabled(true);
@@ -2142,34 +2171,54 @@
       guitarChordIdx++;
       var now = ctx.currentTime;
       chord.forEach(function (freq, sIdx) {
-        var t0 = now + sIdx * 0.052;
-        var osc = ctx.createOscillator();
-        var sub = ctx.createOscillator();
-        var lp = ctx.createBiquadFilter();
-        var g = ctx.createGain();
-        osc.type = "triangle";
-        sub.type = "sine";
-        osc.frequency.setValueAtTime(freq, t0);
-        sub.frequency.setValueAtTime(freq * 2.0, t0);
-        lp.type = "lowpass";
-        lp.frequency.setValueAtTime(1450, t0);
-        lp.frequency.exponentialRampToValueAtTime(420, t0 + 1.85);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(0.042, t0 + 0.010);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.15);
-        var subG = ctx.createGain();
-        subG.gain.value = 0.22;
-        osc.connect(lp);
-        sub.connect(subG);
-        subG.connect(lp);
-        lp.connect(g);
-        g.connect(master);
-        osc.start(t0);
-        sub.start(t0);
-        osc.stop(t0 + 2.2);
-        sub.stop(t0 + 2.2);
+        pluckString(freq, now + sIdx * 0.052, 2.15, 0.042);
       });
     }
+
+    /* Full 8-bar tender fingerpicked folk song (Dadd9 -> Bm7 -> Gadd9 -> Asus4 x2) */
+    var SONG_BARS = [
+      { bass: 146.83, arp: [220.00, 293.66, 369.99, 293.66], mel: [587.33, 0, 554.37, 493.88] },
+      { bass: 123.47, arp: [185.00, 220.00, 293.66, 220.00], mel: [440.00, 0, 493.88, 369.99] },
+      { bass: 98.00,  arp: [146.83, 220.00, 246.94, 220.00], mel: [392.00, 0, 440.00, 493.88] },
+      { bass: 110.00, arp: [164.81, 220.00, 293.66, 220.00], mel: [440.00, 0, 0, 0] },
+      { bass: 146.83, arp: [220.00, 293.66, 369.99, 293.66], mel: [587.33, 0, 659.25, 587.33] },
+      { bass: 123.47, arp: [185.00, 220.00, 293.66, 220.00], mel: [554.37, 0, 493.88, 440.00] },
+      { bass: 98.00,  arp: [146.83, 220.00, 246.94, 220.00], mel: [493.88, 0, 440.00, 392.00] },
+      { bass: 146.83, arp: [220.00, 293.66, 369.99, 440.00], mel: [587.33, 0, 0, 0] }
+    ];
+    var songTimer = null;
+    var songBarIdx = 0;
+    function stopFolkSong() {
+      if (songTimer) {
+        clearInterval(songTimer);
+        songTimer = null;
+      }
+      songBarIdx = 0;
+    }
+    function playFolkSong(autoEnable) {
+      if (autoEnable && !enabled) setEnabled(true);
+      if (!ctx || !enabled) return false;
+      stopFolkSong();
+      songBarIdx = 0;
+      function scheduleBar() {
+        if (!enabled || !ctx) { stopFolkSong(); return; }
+        var bar = SONG_BARS[songBarIdx % SONG_BARS.length];
+        songBarIdx++;
+        var now = ctx.currentTime;
+        var beat = 0.42;
+        pluckString(bar.bass, now, 2.2, 0.048);
+        bar.arp.forEach(function (f, i) {
+          pluckString(f, now + (i + 0.5) * beat * 0.85, 1.45, 0.028);
+        });
+        bar.mel.forEach(function (f, i) {
+          if (f > 0) pluckString(f, now + i * beat, 1.65, 0.046);
+        });
+      }
+      scheduleBar();
+      songTimer = setInterval(scheduleBar, 1680);
+      return true;
+    }
+    function isFolkSongPlaying() { return !!songTimer; }
 
     return {
       setEnabled: setEnabled,
@@ -2180,7 +2229,10 @@
       playGateCreak: playGateCreak,
       playRattanSit: playRattanSit,
       playTeaLamp: playTeaLamp,
-      playFolkGuitar: playFolkGuitar
+      playFolkGuitar: playFolkGuitar,
+      playFolkSong: playFolkSong,
+      stopFolkSong: stopFolkSong,
+      isFolkSongPlaying: isFolkSongPlaying
     };
   })();
 
@@ -3588,9 +3640,13 @@
     var res = engine3d.performAnchorAction(anchor.id);
     if (res) {
       if (res.sound === "guitar") {
-        soundEngine.playFolkGuitar();
-        soundBtnEl.setAttribute("aria-pressed", "true");
-        soundBtnEl.textContent = "声音 · 开";
+        if (res.action === "sit_veranda") {
+          soundEngine.playFolkSong(true);
+          soundBtnEl.setAttribute("aria-pressed", "true");
+          soundBtnEl.textContent = "声音 · 开";
+        } else {
+          soundEngine.stopFolkSong();
+        }
       } else if (res.sound === "gate") {
         soundEngine.playGateCreak();
       } else if (res.sound === "tea_lamp") {
@@ -3762,6 +3818,7 @@
   soundBtnEl.addEventListener("click", function () {
     var next = soundBtnEl.getAttribute("aria-pressed") !== "true";
     var on = soundEngine.setEnabled(next);
+    if (!on) soundEngine.stopFolkSong();
     soundBtnEl.setAttribute("aria-pressed", on ? "true" : "false");
     soundBtnEl.textContent = on ? "声音 · 开" : "声音 · 关";
   });
@@ -4105,7 +4162,7 @@
   function describeAnchorVerb(anchorId, wh) {
     if (anchorId === "rattan_chair") return wh.posture === "rattan_chair" ? "从藤椅起身" : "坐下看天";
     if (anchorId === "tea_lamp") return wh.oilLampLit ? "吹熄风灯" : "点亮风灯";
-    if (anchorId === "study_guitar") return wh.posture === "veranda_bench" ? "起身离廊" : "拨弦 · 靠坐木廊";
+    if (anchorId === "study_guitar") return wh.posture === "veranda_bench" ? "放下吉他 · 起身" : "拿起吉他 · 弹一首歌";
     if (anchorId === "courtyard_gate") return wh.gateOpen ? "合上院门" : "推开院门";
     if (anchorId === "street_bench") return wh.posture === "street_bench" ? "从长椅起身" : "坐下回望小院";
     return "互动";
@@ -4378,7 +4435,16 @@
         matchFilter: doesCrystalMatchFilter,
         onBambooClack: function (vel) { soundEngine.playBambooClack(vel); },
         onFootstep: function (surf, vel) { soundEngine.playFootstep(surf, vel); },
-        onGateCreak: function () { soundEngine.playGateCreak(); }
+        onGateCreak: function () { soundEngine.playGateCreak(); },
+        onGuitarSong: function (play) {
+          if (play) {
+            soundEngine.playFolkSong(true);
+            soundBtnEl.setAttribute("aria-pressed", "true");
+            soundBtnEl.textContent = "声音 · 开";
+          } else {
+            soundEngine.stopFolkSong();
+          }
+        }
       });
       state.roadScreenNodes = res3d.roadScreenNodes || [];
       syncRoadDomLabels(simDate, state.roadScreenNodes, res3d.surveyAlpha);

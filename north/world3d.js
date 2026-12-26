@@ -2596,12 +2596,13 @@
       /* 4. Step to rattan chair and sit down smoothly, admiring the tea table & lantern */
       { type: "walk", x: -1.78, z: -0.12, spd: 1.25 },
       { type: "sit_rattan", dur: 4.8 },
-      /* 5. Stand up, stroll up the bluestone steps onto the north veranda */
+      /* 5. Stand up, stroll up the bluestone steps onto the north veranda, pick up guitar & play a folk song */
       { type: "stand", dur: 0.9 },
       { type: "walk", x: -0.20, z: -2.00, spd: 1.50 },
       { type: "walk", x: -0.20, z: -3.78, spd: 1.45 },
       { type: "walk", x: 2.35, z: -3.78, spd: 1.40 },
-      { type: "look", dur: 3.4, yaw: 2.75, pitch: 0.06, alt: 0.0 },
+      { type: "play_guitar", dur: 13.6 },
+      { type: "stand", dur: 0.9 },
       /* 6. Walk back down steps toward the south gate (clearing tea table & chair) */
       { type: "walk", x: -0.20, z: -3.78, spd: 1.55 },
       { type: "walk", x: -0.10, z: -1.95, spd: 1.55 },
@@ -3062,6 +3063,20 @@
             walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -0.42 + sPan);
             walkState.targetPitch = 0.12 + Math.sin(autoTour.stepTime * 0.52) * 0.08;
             if (autoTour.stepTime >= st.dur) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            }
+          } else if (st.type === "play_guitar") {
+            if (walkState.posture !== "veranda_bench") {
+              performAnchorAction("study_guitar");
+              if (params.onGuitarSong) params.onGuitarSong(true);
+            }
+            /* Gently sway gaze across courtyard & Xiao Ai on the south-east wall while playing */
+            var gPan = Math.sin(autoTour.stepTime * 0.42) * 0.32;
+            walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 2.95 + gPan);
+            walkState.targetPitch = 0.06 + Math.sin(autoTour.stepTime * 0.35) * 0.06;
+            if (autoTour.stepTime >= st.dur) {
+              if (params.onGuitarSong) params.onGuitarSong(false);
               autoTour.step++;
               autoTour.stepTime = 0;
             }
