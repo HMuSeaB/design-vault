@@ -461,7 +461,8 @@
     "    gRough = mix(0.88, 0.26, winMask);",
     "    vec3 winTint = (uCityKind > 2.5 && uCityKind < 3.5 && rnd > 0.84)",
     "      ? vec3(1.42, 0.66, 0.78) : mix(vec3(1.48, 0.96, 0.50), vec3(1.66, 1.28, 0.84), fract(rnd * 13.0));",
-    "    emit += winTint * winMask * on * breathe * 1.32;",
+    "    float winHero = (uCityKind > 1.5 && uCityKind < 2.5) ? mix(1.0, 0.32, smoothstep(11.0, 26.0, length(vWorld.xz - vec2(0.0, 1.5)))) : 1.0;",
+    "    emit += winTint * winMask * on * breathe * 1.32 * winHero;",
     "  } else if (kind > 5.5 && kind < 6.5) {",
     "    /* KIND 6: Warm amber courtyard / street / table / kerosene lantern filament cores */",
     "    float thresh = depthT * 0.68;",
@@ -769,6 +770,11 @@
     "",
     "  float fogWeight = (kind > 6.5 && kind < 7.5) ? 0.52 : ((kind > 10.5 && kind < 11.5) ? 0.42 : 0.76);",
     "  vec3 finalCol = applyAir(col + emit, vWorld, fogWeight);",
+    "  if (uCityKind > 1.5 && uCityKind < 2.5 && kind < 6.5 || (uCityKind > 1.5 && uCityKind < 2.5 && kind > 10.5 && kind < 11.5)) {",
+    "    float rCy = length(vWorld.xz - vec2(0.0, 1.5));",
+    "    float dioramaFade = smoothstep(19.0, 48.0, rCy) * 0.78;",
+    "    finalCol = mix(finalCol, uSkyHorizon * 0.88, dioramaFade);",
+    "  }",
     "  fragColor = vec4(finalCol, uAlpha);",
     "}"
   ].join("\n");
