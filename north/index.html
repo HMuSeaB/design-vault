@@ -356,7 +356,10 @@
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 7px;
+    min-width: 28px;
+    min-height: 28px;
     padding: 4px 11px 4px 8px;
     border-radius: 999px;
     background: rgba(12, 19, 34, 0.78);
@@ -3718,6 +3721,11 @@
         if (e.key.indexOf("Arrow") === 0) e.preventDefault();
         return;
       }
+      if (e.code === "Space" && !e.repeat && engine3d && engine3d.triggerJump) {
+        e.preventDefault();
+        engine3d.triggerJump();
+        return;
+      }
       if ((e.code === "KeyE" || e.key === "e" || e.key === "E") && !e.repeat) {
         if (state.walkHud && state.walkHud.nearest) {
           e.preventDefault();
@@ -4165,6 +4173,7 @@
     if (anchorId === "study_guitar") return wh.posture === "veranda_bench" ? "放下吉他 · 起身" : "拿起吉他 · 弹一首歌";
     if (anchorId === "courtyard_gate") return wh.gateOpen ? "合上院门" : "推开院门";
     if (anchorId === "street_bench") return wh.posture === "street_bench" ? "从长椅起身" : "坐下回望小院";
+    if (anchorId === "wall_xiaoai") return "抬头看墙上";
     return "互动";
   }
 
@@ -4259,6 +4268,7 @@
               else if (boundId === "tea_lamp") { tx = -0.78; tz = 0.25; }
               else if (boundId === "courtyard_gate") { tx = 0.0; tz = state.walkHud.outside ? 8.15 : 6.10; }
               else if (boundId === "street_bench") { tx = 4.65; tz = 12.70; }
+              else if (boundId === "wall_xiaoai") { tx = 3.25; tz = 4.65; }
               refreshAnchorWhisper(found.anchor, false, true);
               engine3d.walkToPoint(tx, tz, boundId, function () {
                 triggerWalkRitual(found.anchor);

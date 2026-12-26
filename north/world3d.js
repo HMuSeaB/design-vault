@@ -1134,33 +1134,52 @@
       );
     }
 
-    /* Sculptural minimalist figure of Xiao Ai sitting on the south-east courtyard wall coping, facing inward (-z) */
+    /* Refined sculptural silhouette of Xiao Ai sitting on the south-east courtyard wall coping, facing inward (-z) */
     var xaX = 3.78, xaY = 2.88, xaZ = 7.06;
-    var dressOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.93, ao: 0.98 };
-    var hairOpt = { kind: KIND.timber, depth: 0.92, tone: 0.14, ao: 0.88 };
-    var skinOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.86, ao: 0.98 };
-    /* Seated dress skirt resting on coping */
-    k.foliageLobe(xaX, xaY + 0.08, xaZ - 0.04, 0.18, 0.095, 0.18, dressOpt);
-    k.foliageLobe(xaX, xaY + 0.05, xaZ - 0.16, 0.14, 0.07, 0.11, dressOpt);
-    /* Two relaxed legs dangling down inside the courtyard wall (slightly staggered) */
-    k.limb([xaX - 0.065, xaY + 0.02, xaZ - 0.22], [xaX - 0.075, xaY - 0.34, xaZ - 0.29], 0.044, 0.032, skinOpt);
-    k.limb([xaX + 0.068, xaY + 0.02, xaZ - 0.22], [xaX + 0.082, xaY - 0.29, xaZ - 0.34], 0.044, 0.032, skinOpt);
-    /* Subtle shoes */
-    k.foliageLobe(xaX - 0.075, xaY - 0.36, xaZ - 0.32, 0.036, 0.024, 0.058, hairOpt);
-    k.foliageLobe(xaX + 0.082, xaY - 0.31, xaZ - 0.37, 0.036, 0.024, 0.058, hairOpt);
-    /* Slim torso leaning slightly forward & right toward the grass & Wutong tree */
-    k.limb([xaX, xaY + 0.11, xaZ], [xaX - 0.03, xaY + 0.45, xaZ - 0.05], 0.118, 0.096, dressOpt);
-    /* Left arm braced gently toward the wall-top grass tuft; right arm resting on knee */
-    k.limb([xaX - 0.11, xaY + 0.41, xaZ - 0.05], [xaX - 0.23, xaY + 0.23, xaZ - 0.04], 0.034, 0.025, dressOpt);
-    k.limb([xaX - 0.23, xaY + 0.23, xaZ - 0.04], [xaX - 0.31, xaY + 0.03, xaZ - 0.02], 0.024, 0.020, skinOpt);
-    k.limb([xaX + 0.09, xaY + 0.41, xaZ - 0.05], [xaX + 0.13, xaY + 0.22, xaZ - 0.11], 0.034, 0.025, dressOpt);
-    k.limb([xaX + 0.13, xaY + 0.22, xaZ - 0.11], [xaX + 0.06, xaY + 0.12, xaZ - 0.19], 0.024, 0.020, skinOpt);
-    /* Neck, gently tilted head looking toward the courtyard & sky */
-    k.limb([xaX - 0.03, xaY + 0.46, xaZ - 0.05], [xaX - 0.04, xaY + 0.54, xaZ - 0.06], 0.038, 0.036, skinOpt);
-    k.foliageLobe(xaX - 0.05, xaY + 0.62, xaZ - 0.08, 0.092, 0.106, 0.095, skinOpt);
-    /* Hair cap & soft flowing ponytail draped behind her shoulder */
-    k.foliageLobe(xaX - 0.04, xaY + 0.645, xaZ - 0.055, 0.102, 0.108, 0.104, hairOpt);
-    k.limb([xaX - 0.02, xaY + 0.61, xaZ + 0.02], [xaX + 0.04, xaY + 0.42, xaZ + 0.09], 0.046, 0.020, hairOpt);
+    var dressOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.94, ao: 0.98 };
+    var shawlOpt = { kind: KIND.ceramic, depth: 0.94, tone: 0.80, ao: 0.96 };
+    var hairOpt  = { kind: KIND.timber,  depth: 0.92, tone: 0.13, ao: 0.86 };
+    var skinOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.88, ao: 0.98 };
+    var shoeOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.96, ao: 0.98 };
+    var pinOpt   = { kind: KIND.timber,  depth: 0.94, tone: 0.54, ao: 0.95 };
+    /* Layered pleated linen skirt draped smoothly across the coping edge */
+    k.foliageLobe(xaX, xaY + 0.085, xaZ - 0.02, 0.21, 0.095, 0.19, dressOpt);
+    k.foliageLobe(xaX - 0.09, xaY + 0.055, xaZ - 0.14, 0.13, 0.072, 0.15, dressOpt);
+    k.foliageLobe(xaX + 0.09, xaY + 0.055, xaZ - 0.14, 0.13, 0.072, 0.15, dressOpt);
+    k.foliageLobe(xaX, xaY + 0.04, xaZ - 0.22, 0.15, 0.06, 0.10, dressOpt);
+    /* Natural seated thighs -> knees -> calves -> ankles -> canvas shoes (staggered playfully) */
+    k.limb([xaX - 0.072, xaY + 0.065, xaZ - 0.08], [xaX - 0.085, xaY + 0.045, xaZ - 0.29], 0.066, 0.050, dressOpt);
+    k.limb([xaX + 0.072, xaY + 0.065, xaZ - 0.08], [xaX + 0.088, xaY + 0.052, xaZ - 0.28], 0.066, 0.050, dressOpt);
+    k.foliageLobe(xaX - 0.085, xaY + 0.042, xaZ - 0.295, 0.046, 0.042, 0.046, skinOpt);
+    k.foliageLobe(xaX + 0.088, xaY + 0.048, xaZ - 0.285, 0.046, 0.042, 0.046, skinOpt);
+    k.limb([xaX - 0.085, xaY + 0.032, xaZ - 0.295], [xaX - 0.098, xaY - 0.34, xaZ - 0.31], 0.043, 0.028, skinOpt);
+    k.limb([xaX + 0.088, xaY + 0.038, xaZ - 0.285], [xaX + 0.105, xaY - 0.28, xaZ - 0.38], 0.043, 0.028, skinOpt);
+    k.foliageLobe(xaX - 0.098, xaY - 0.355, xaZ - 0.345, 0.035, 0.025, 0.068, shoeOpt);
+    k.foliageLobe(xaX + 0.105, xaY - 0.295, xaZ - 0.420, 0.035, 0.025, 0.068, shoeOpt);
+    /* Tapered waist -> ribcage -> soft shoulders in linen dress + warm knit cardigan shawl */
+    k.limb([xaX, xaY + 0.11, xaZ + 0.01], [xaX - 0.015, xaY + 0.28, xaZ - 0.015], 0.125, 0.092, dressOpt);
+    k.limb([xaX - 0.015, xaY + 0.27, xaZ - 0.015], [xaX - 0.025, xaY + 0.45, xaZ - 0.04], 0.095, 0.118, shawlOpt);
+    k.foliageLobe(xaX - 0.025, xaY + 0.44, xaZ - 0.035, 0.148, 0.048, 0.085, shawlOpt);
+    /* Left arm braced gently toward the stubborn wall-top grass tuft; right elbow resting on knee */
+    k.limb([xaX - 0.145, xaY + 0.42, xaZ - 0.04], [xaX - 0.245, xaY + 0.24, xaZ - 0.035], 0.035, 0.026, shawlOpt);
+    k.limb([xaX - 0.245, xaY + 0.24, xaZ - 0.035], [xaX - 0.325, xaY + 0.035, xaZ - 0.015], 0.024, 0.018, skinOpt);
+    k.foliageLobe(xaX - 0.33, xaY + 0.022, xaZ - 0.015, 0.026, 0.014, 0.030, skinOpt);
+    k.limb([xaX + 0.098, xaY + 0.42, xaZ - 0.04], [xaX + 0.132, xaY + 0.23, xaZ - 0.135], 0.035, 0.026, shawlOpt);
+    k.limb([xaX + 0.132, xaY + 0.23, xaZ - 0.135], [xaX + 0.088, xaY + 0.10, xaZ - 0.255], 0.024, 0.018, skinOpt);
+    k.foliageLobe(xaX + 0.085, xaY + 0.092, xaZ - 0.265, 0.025, 0.016, 0.028, skinOpt);
+    /* Slender neck, softly tilted oval face looking toward the courtyard & sky */
+    k.limb([xaX - 0.025, xaY + 0.46, xaZ - 0.04], [xaX - 0.036, xaY + 0.555, xaZ - 0.055], 0.035, 0.033, skinOpt);
+    k.foliageLobe(xaX - 0.045, xaY + 0.635, xaZ - 0.072, 0.084, 0.102, 0.092, skinOpt);
+    /* Soft crown hair, side-swept bangs, draped back ponytail & wooden hairpin accent */
+    k.foliageLobe(xaX - 0.035, xaY + 0.662, xaZ - 0.045, 0.096, 0.102, 0.102, hairOpt);
+    k.foliageLobe(xaX - 0.082, xaY + 0.648, xaZ - 0.108, 0.046, 0.052, 0.044, hairOpt);
+    k.foliageLobe(xaX + 0.008, xaY + 0.654, xaZ - 0.106, 0.044, 0.048, 0.042, hairOpt);
+    k.limb([xaX - 0.022, xaY + 0.618, xaZ + 0.035], [xaX + 0.035, xaY + 0.49, xaZ + 0.085], 0.044, 0.030, hairOpt);
+    k.limb([xaX + 0.035, xaY + 0.49, xaZ + 0.085], [xaX + 0.068, xaY + 0.34, xaZ + 0.105], 0.029, 0.014, hairOpt);
+    k.limb([xaX - 0.065, xaY + 0.61, xaZ + 0.048], [xaX + 0.028, xaY + 0.655, xaZ + 0.038], 0.006, 0.004, pinOpt);
+    /* Tiny white wildflower beside the coping grass tuft */
+    k.foliageLobe(gxW - 0.06, gyW + 0.15, gzW - 0.03, 0.022, 0.022, 0.022, shoeOpt);
+    k.foliageLobe(gxW + 0.07, gyW + 0.19, gzW + 0.02, 0.018, 0.018, 0.018, shoeOpt);
     k.box(-1.62, 2.08, 7.46, 0.08, 0.08, 0.24, { kind: KIND.timber, depth: 0.9, tone: 0.26, ao: 0.9 });
     k.box(-1.62, 1.92, 7.56, 0.20, 0.28, 0.20, { kind: KIND.lampGlow, depth: 0.12, tone: 0.65, ao: 1.0, bottom: true });
 
@@ -1426,7 +1445,7 @@
         id: "wall_xiaoai",
         pos: [3.78, 3.28, 7.02],
         title: "东侧南墙头 · 墙上的姑娘与杂草",
-        reach: 5.5,
+        reach: 10.5,
         keywords: "院墙|墙上|杂草|花花草草|花草|种花|多肉|瓦盆|郁金香|肖艾",
         fallback: "院墙压顶上长着一撮倔强的小草。风从梧桐梢头吹过，墙上的姑娘晃着脚尖，望向满院阳光。"
       }
@@ -2652,6 +2671,8 @@
       x: 1.55,
       z: 5.10,
       yFloor: 0.0,
+      jumpY: 0.0,
+      jumpVy: 0.0,
       vx: 0,
       vz: 0,
       yaw: 0.24,
@@ -2899,7 +2920,30 @@
         walkState.targetPitch = 0.05;
         return { action: "sit_street", sound: "rattan" };
       }
+      if (anchorId === "wall_xiaoai") {
+        stopAutoTour();
+        standUpFromSeat();
+        walkState.manualLookUntil = (lastFrameSec || 0) + 2.5;
+        var wx = 3.78 - walkState.x;
+        var wz = 7.02 - walkState.z;
+        var wy = 3.35 - (walkState.yFloor + STAND_EYE);
+        var wH = Math.hypot(wx, wz) || 1;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, Math.atan2(-wx, -wz));
+        walkState.targetPitch = clamp(Math.atan2(wy, wH), -0.45, 0.72);
+        return { action: "look_xiaoai", sound: null };
+      }
       return null;
+    }
+
+    function triggerJump() {
+      if (!isCityWalkable(activeCityId)) return false;
+      stopAutoTour();
+      if (walkState.posture !== "stand") standUpFromSeat();
+      if (walkState.jumpY <= 0.02 && walkState.jumpVy <= 0.01) {
+        walkState.jumpVy = 4.8;
+        return true;
+      }
+      return false;
     }
 
     function addOrbitDelta(dx, dy, altH, isDirectLook) {
@@ -3196,7 +3240,19 @@
 
         var floorTarget = evalWalkFloorY(walkState.x, walkState.z);
         walkState.yFloor += (floorTarget - walkState.yFloor) * (1.0 - Math.exp(-dt * 12.0));
-        var targetBobAmp = (!reduced && walkState.posture === "stand") ? clamp(spd / 3.0, 0, 1) : 0;
+        if (walkState.jumpY > 0 || walkState.jumpVy > 0) {
+          walkState.jumpY += walkState.jumpVy * dt;
+          walkState.jumpVy -= 13.8 * dt;
+          if (walkState.jumpY <= 0) {
+            walkState.jumpY = 0;
+            if (walkState.jumpVy < -2.0 && params.onFootstep) {
+              var landWood = (walkState.z < -3.22 && Math.abs(walkState.x) < 8.1);
+              params.onFootstep(landWood ? "wood" : "stone", 0.62);
+            }
+            walkState.jumpVy = 0;
+          }
+        }
+        var targetBobAmp = (!reduced && walkState.posture === "stand" && walkState.jumpY < 0.02) ? clamp(spd / 3.0, 0, 1) : 0;
         walkState.bobAmp += (targetBobAmp - walkState.bobAmp) * (1.0 - Math.exp(-dt * 9.0));
         walkState.bobPhase += dt * (4.2 + spd * 1.15);
         var targetSeat = walkState.posture === "stand" ? 0.0 : 1.0;
@@ -3262,7 +3318,7 @@
         var bobY = Math.sin(walkState.bobPhase) * 0.011 * walkState.bobAmp;
         var bobSway = Math.cos(walkState.bobPhase * 0.5) * 0.004 * walkState.bobAmp;
         var standEyeX = walkState.x + Math.cos(walkState.yaw) * bobSway;
-        var standEyeY = walkState.yFloor + STAND_EYE + breatheY + bobY;
+        var standEyeY = walkState.yFloor + walkState.jumpY + STAND_EYE + breatheY + bobY;
         var standEyeZ = walkState.z - Math.sin(walkState.yaw) * bobSway;
 
         var sCurve = walkState.seatBlend * walkState.seatBlend * (3.0 - 2.0 * walkState.seatBlend);
@@ -4072,6 +4128,7 @@
       walkToScreenPoint: walkToScreenPoint,
       walkToPoint: walkToPoint,
       performAnchorAction: performAnchorAction,
+      triggerJump: triggerJump,
       resetWalkPosition: resetWalkPosition,
       getWalkState: function () { return walkState; }
     };
