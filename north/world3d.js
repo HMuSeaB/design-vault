@@ -2867,12 +2867,12 @@
         }
 
         var desVx = 0, desVz = 0;
-        var maxSpd = walkKeys.sprint ? 2.85 : 1.72;
+        var maxSpd = walkKeys.sprint ? 5.4 : 3.15;
         if (moveF !== 0 || moveR !== 0) {
           var fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
           var rgtX =  Math.cos(walkState.yaw), rgtZ = -Math.sin(walkState.yaw);
-          var mx = fwdX * moveF + rgtX * (moveR * 0.82);
-          var mz = fwdZ * moveF + rgtZ * (moveR * 0.82);
+          var mx = fwdX * moveF + rgtX * moveR;
+          var mz = fwdZ * moveF + rgtZ * moveR;
           var mLen = Math.hypot(mx, mz) || 1;
           desVx = (mx / mLen) * maxSpd;
           desVz = (mz / mLen) * maxSpd;
@@ -2887,7 +2887,7 @@
             walkState.onPendingArrive = null;
             if (arrivedCb) arrivedCb();
           } else {
-            var arriveSpd = Math.min(1.68, 0.55 + tDist * 1.15);
+            var arriveSpd = Math.min(2.85, 0.85 + tDist * 1.45);
             desVx = (tdx / tDist) * arriveSpd;
             desVz = (tdz / tDist) * arriveSpd;
             /* Naturally turn head toward walking destination (unless user is actively looking around!) */
@@ -2900,7 +2900,8 @@
           }
         }
 
-        var velLerp = 1.0 - Math.exp(-dt * 7.2);
+        var isAccelerating = (desVx !== 0 || desVz !== 0);
+        var velLerp = 1.0 - Math.exp(-dt * (isAccelerating ? 14.0 : 16.0));
         walkState.vx += (desVx - walkState.vx) * velLerp;
         walkState.vz += (desVz - walkState.vz) * velLerp;
         var spd = Math.hypot(walkState.vx, walkState.vz);
@@ -2921,20 +2922,20 @@
             if (blockedCb) blockedCb();
           }
           walkState.stepDist += moved;
-          if (walkState.stepDist >= 1.18) {
+          if (walkState.stepDist >= 1.28) {
             walkState.stepDist = 0;
             if (params.onFootstep) {
               var onWood = (walkState.z < -3.22 && Math.abs(walkState.x) < 8.1);
-              params.onFootstep(onWood ? "wood" : "stone", clamp(spd / 2.4, 0.28, 0.9));
+              params.onFootstep(onWood ? "wood" : "stone", clamp(spd / 3.2, 0.28, 0.9));
             }
           }
         }
 
         var floorTarget = evalWalkFloorY(walkState.x, walkState.z);
         walkState.yFloor += (floorTarget - walkState.yFloor) * (1.0 - Math.exp(-dt * 12.0));
-        var targetBobAmp = (!reduced && walkState.posture === "stand") ? clamp(spd / 1.8, 0, 1) : 0;
-        walkState.bobAmp += (targetBobAmp - walkState.bobAmp) * (1.0 - Math.exp(-dt * 7.0));
-        walkState.bobPhase += dt * (4.4 + spd * 1.45);
+        var targetBobAmp = (!reduced && walkState.posture === "stand") ? clamp(spd / 3.0, 0, 1) : 0;
+        walkState.bobAmp += (targetBobAmp - walkState.bobAmp) * (1.0 - Math.exp(-dt * 9.0));
+        walkState.bobPhase += dt * (4.2 + spd * 1.15);
         var targetSeat = walkState.posture === "stand" ? 0.0 : 1.0;
         walkState.seatBlend += (targetSeat - walkState.seatBlend) * (1.0 - Math.exp(-dt * 4.2));
       }
