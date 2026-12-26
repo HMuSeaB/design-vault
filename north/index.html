@@ -7,26 +7,28 @@
 <meta name="description" content="从丽江高处的屋檐与灯笼，沿着书里的文艺之路抬升，穿过云层抵达沉默而晶莹的天空之城。">
 <style>
   :root {
-    --bg-deep: #0b1120;
-    --ink: rgba(238, 234, 226, 0.90);
-    --ink-soft: rgba(238, 234, 226, 0.56);
-    --ink-faint: rgba(238, 234, 226, 0.28);
-    --panel-bg: rgba(13, 19, 33, 0.82);
-    --panel-border: rgba(238, 234, 226, 0.13);
-    --accent-warm: #e4a96d;
-    --accent-crystal: #9ec5e8;
+    --bg-deep: #0b1426;
+    --ink: rgba(238, 243, 250, 0.92);
+    --ink-soft: rgba(212, 224, 242, 0.60);
+    --ink-faint: rgba(212, 224, 242, 0.28);
+    --panel-bg: rgba(15, 25, 44, 0.66);
+    --panel-border: rgba(206, 222, 246, 0.18);
+    --panel-shadow: 0 10px 30px rgba(4, 9, 20, 0.34), inset 0 1px 0 rgba(230, 240, 255, 0.10);
+    --accent-warm: #e6b076;
+    --accent-crystal: #a4cdf0;
     --motion-snap-ease: cubic-bezier(0.87, 0.05, 0.02, 0.97);
     --motion-out-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-daylight="true"] {
-    --ink: rgba(32, 38, 48, 0.88);
-    --ink-soft: rgba(32, 38, 48, 0.56);
-    --ink-faint: rgba(32, 38, 48, 0.26);
-    --panel-bg: rgba(244, 240, 232, 0.86);
-    --panel-border: rgba(32, 38, 48, 0.12);
-    --accent-warm: #b5652d;
-    --accent-crystal: #2f628f;
+    --ink: rgba(20, 38, 58, 0.93);
+    --ink-soft: rgba(30, 54, 78, 0.74);
+    --ink-faint: rgba(30, 54, 78, 0.34);
+    --panel-bg: rgba(232, 243, 250, 0.68);
+    --panel-border: rgba(255, 255, 255, 0.64);
+    --panel-shadow: 0 10px 28px rgba(38, 72, 104, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.68);
+    --accent-warm: #a85e2a;
+    --accent-crystal: #2b5f8c;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -86,23 +88,24 @@
     flex-wrap: wrap;
     gap: 7px;
     padding: 7px 13px;
-    border: 1px solid transparent;
+    border: 1px solid var(--panel-border);
     border-radius: 999px;
-    background: transparent;
+    background: var(--panel-bg);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
     color: var(--ink);
     font: inherit;
     font-size: 13px;
     letter-spacing: 0.07em;
     font-variant-numeric: tabular-nums;
-    opacity: 0.78;
+    opacity: 0.92;
     cursor: pointer;
     transition: opacity 200ms ease, background-color 200ms ease, border-color 200ms ease,
                 transform 420ms var(--motion-snap-ease);
   }
   .meta-btn:hover {
     opacity: 1;
-    background: rgba(128, 128, 128, 0.11);
-    border-color: var(--panel-border);
   }
   .meta-dot { opacity: 0.45; }
   .meta-sub {
@@ -135,7 +138,7 @@
   .status-line {
     pointer-events: none;
     max-width: min(50vw, 468px);
-    padding: 7px 10px;
+    padding: 7px 12px;
     font-size: 12.5px;
     line-height: 1.65;
     letter-spacing: 0.065em;
@@ -143,7 +146,11 @@
     text-align: right;
     text-wrap: pretty;
     font-variant-numeric: tabular-nums;
-    transition: opacity 450ms ease, color 600ms ease;
+    text-shadow: 0 1px 12px rgba(6, 12, 24, 0.65);
+    transition: opacity 450ms ease, color 320ms ease;
+  }
+  [data-daylight="true"] .status-line {
+    text-shadow: 0 1px 12px rgba(244, 250, 255, 0.85);
   }
 
   /* Floating bookmark passage in h=0 */
@@ -163,28 +170,29 @@
   .whisper-card {
     pointer-events: auto;
     display: inline-block;
-    padding: 12px 16px;
+    padding: 13px 17px;
     border-radius: 10px;
-    background: rgba(9, 14, 26, 0.48);
-    border: 1px solid rgba(238, 234, 226, 0.11);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(14, 24, 42, 0.52);
+    border: 1px solid rgba(208, 224, 248, 0.18);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
     cursor: pointer;
     text-align: left;
     color: var(--ink);
-    transition: background-color 260ms ease, border-color 260ms ease;
+    transition: background-color 260ms ease, border-color 260ms ease, box-shadow 260ms ease;
   }
   .whisper-card:hover {
-    background: rgba(12, 18, 32, 0.68);
-    border-color: rgba(238, 234, 226, 0.20);
+    background: rgba(18, 30, 52, 0.68);
+    border-color: rgba(220, 234, 255, 0.28);
   }
   [data-daylight="true"] .whisper-card {
-    background: rgba(245, 241, 233, 0.68);
-    border-color: rgba(32, 38, 48, 0.11);
+    background: rgba(235, 245, 251, 0.60);
+    border-color: rgba(255, 255, 255, 0.60);
   }
   [data-daylight="true"] .whisper-card:hover {
-    background: rgba(248, 244, 236, 0.84);
-    border-color: rgba(32, 38, 48, 0.18);
+    background: rgba(242, 249, 253, 0.76);
+    border-color: rgba(255, 255, 255, 0.80);
   }
   .whisper-text {
     margin: 0;
@@ -230,8 +238,9 @@
     border-radius: 16px;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
   }
   .alt-node {
     display: inline-flex;
@@ -393,8 +402,9 @@
     border-radius: 999px;
     background: var(--panel-bg);
     border: 1px solid var(--panel-border);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(14px) saturate(1.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
   }
   .dock-btn {
     padding: 6px 12px;
@@ -1054,16 +1064,16 @@
     return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha.toFixed(3) + ")";
   }
 
-  /* Atmospheric elevation stops: zenith, mid, horizon, glow, ridgeFar, ridgeNear, eaves */
+  /* Atmospheric elevation stops: Dreamcore Eye-Spa cerulean/milk-mist daylight & velvety twilight-indigo night */
   var SKY_STOPS = [
-    { alt: -22, z: "#060a14", m: "#0e172a", h: "#17253f", g: "#223252", rf: "#10192c", rn: "#090e1a", ev: "#05070e", lamp: 1.00, star: 0.95 },
-    { alt: -11, z: "#0b1326", m: "#192846", h: "#2d3d5e", g: "#484d6e", rf: "#17223a", rn: "#0d1424", ev: "#070a12", lamp: 0.94, star: 0.62 },
-    { alt: -5.5, z: "#162647", m: "#32496f", h: "#756778", g: "#b07466", rf: "#27334c", rn: "#161e30", ev: "#0b101b", lamp: 0.80, star: 0.22 },
-    { alt: -1.2, z: "#233c66", m: "#596a88", h: "#cc7d57", g: "#e89c66", rf: "#3c4359", rn: "#232838", ev: "#121520", lamp: 0.56, star: 0.03 },
-    { alt: 3.2,  z: "#305482", m: "#788ea8", h: "#e2a66f", g: "#f2c385", rf: "#556075", rn: "#343c4d", ev: "#1b202b", lamp: 0.22, star: 0.00 },
-    { alt: 12.0, z: "#356696", m: "#7ca3c2", h: "#d8cfc0", g: "#efe3cd", rf: "#6a839c", rn: "#45586e", ev: "#232d3a", lamp: 0.00, star: 0.00 },
-    { alt: 34.0, z: "#2a5d90", m: "#6b9ac0", h: "#c6d7e2", g: "#e3ecf0", rf: "#718fa9", rn: "#4b647b", ev: "#253240", lamp: 0.00, star: 0.00 },
-    { alt: 65.0, z: "#225285", m: "#5f92bc", h: "#bcd0de", g: "#dde9f0", rf: "#6c8ba6", rn: "#476178", ev: "#23303d", lamp: 0.00, star: 0.00 }
+    { alt: -22, z: "#091224", m: "#162642", h: "#293d5f", g: "#3a5073", rf: "#172640", rn: "#0f1a2d", ev: "#080e1a", lamp: 1.00, star: 0.95 },
+    { alt: -11, z: "#0f1c36", m: "#203356", h: "#3b4f72", g: "#576285", rf: "#20304d", rn: "#142036", ev: "#0a1120", lamp: 0.94, star: 0.62 },
+    { alt: -5.5, z: "#1c3158", m: "#3c5680", h: "#827488", g: "#bc8174", rf: "#31425f", rn: "#1e2a40", ev: "#101828", lamp: 0.80, star: 0.22 },
+    { alt: -1.2, z: "#2d4c78", m: "#667c9c", h: "#d48d6b", g: "#f0ab7a", rf: "#4c5870", rn: "#313b4f", ev: "#1a2232", lamp: 0.56, star: 0.03 },
+    { alt: 3.2,  z: "#46709c", m: "#89a5c0", h: "#e8ba8c", g: "#f6d4a4", rf: "#6f8399", rn: "#4d5e73", ev: "#2c394a", lamp: 0.22, star: 0.00 },
+    { alt: 12.0, z: "#5d90ba", m: "#95bcd8", h: "#dfeaf2", g: "#f5efe6", rf: "#9bb6cb", rn: "#7493ac", ev: "#48627a", lamp: 0.00, star: 0.00 },
+    { alt: 34.0, z: "#689cc5", m: "#9fc5e0", h: "#e6f1f7", g: "#f5f9fc", rf: "#a5c0d5", rn: "#7d9cb5", ev: "#4e6981", lamp: 0.00, star: 0.00 },
+    { alt: 65.0, z: "#6095c0", m: "#98c0de", h: "#e3eff6", g: "#f3f8fb", rf: "#a0bcd2", rn: "#7999b3", ev: "#4b667e", lamp: 0.00, star: 0.00 }
   ].map(function (s) {
     return {
       alt: s.alt,
@@ -1095,19 +1105,19 @@
     /* Subtle morning cool rose vs evening warm amber shift */
     if (solar.isMorning && a > -7 && a < 8) {
       var mw = 1 - Math.abs(a - 0.5) / 7.5;
-      h = lerpRgb(h, [206, 152, 168], mw * 0.28);
-      g = lerpRgb(g, [232, 188, 196], mw * 0.25);
+      h = lerpRgb(h, [214, 168, 184], mw * 0.26);
+      g = lerpRgb(g, [238, 202, 210], mw * 0.24);
     }
 
-    /* Cloud cover desaturation */
+    /* Gentle pearl-mist cloud softening (never muddies daytime into dark cement grey) */
     var cloud = weather ? clamp((weather.cloud || 0) / 100, 0, 1) : 0.18;
     if (cloud > 0.05) {
-      var lum = Math.round((m[0] * 0.3 + m[1] * 0.5 + m[2] * 0.2));
-      var overcast = [lum, lum + 2, lum + 6];
-      var pull = cloud * 0.42;
-      z = lerpRgb(z, overcast, pull * 0.65);
-      m = lerpRgb(m, overcast, pull * 0.75);
-      h = lerpRgb(h, overcast, pull * 0.82);
+      var dayMix = smoothstep(-3.0, 12.0, a);
+      var pearlMist = lerpRgb([34, 48, 72], [218, 231, 240], dayMix);
+      var pull = cloud * 0.18;
+      z = lerpRgb(z, pearlMist, pull * 0.55);
+      m = lerpRgb(m, pearlMist, pull * 0.65);
+      h = lerpRgb(h, pearlMist, pull * 0.45);
     }
 
     var phase = "夜深";
@@ -2724,8 +2734,8 @@
     var sol = computeSolar(simDate, city.lat, city.lon);
     var pal = evaluateSkyPalette(sol, weatherMap[city.id]);
 
-    /* Daylight theme adaptation only near h=0 when sky is bright */
-    var useDayTheme = pal.isDaylight && state.h < 0.55;
+    /* Daylight theme adaptation across h=0 & h=1 daytime sky, switching to stratospheric night glass near h=2 */
+    var useDayTheme = pal.isDaylight && state.h < 1.28;
     if (useDayTheme) document.documentElement.setAttribute("data-daylight", "true");
     else document.documentElement.removeAttribute("data-daylight");
 
@@ -3272,16 +3282,27 @@
 
       /* Offset crowded Jiangnan trio cleanly in 3D screen projection & guarantee clearance from right altitude rail */
       var ox = 10, oy = -34;
-      if (rn.city.id === "nanjing") { ox = -152; oy = -32; }
-      else if (rn.city.id === "suzhou") { ox = 10; oy = -46; }
-      else if (rn.city.id === "xitang") { ox = 10; oy = 8; }
-      else if (rn.city.id === "xuzhou") { ox = -136; oy = -36; }
-      else if (rn.city.id === "qingdao") { ox = -142; oy = -36; }
+      if (rn.city.id === "nanjing") { ox = -184; oy = -42; }
+      else if (rn.city.id === "suzhou") { ox = 16; oy = -52; }
+      else if (rn.city.id === "xitang") { ox = 16; oy = 10; }
+      else if (rn.city.id === "xuzhou") { ox = -142; oy = -38; }
+      else if (rn.city.id === "qingdao") { ox = -146; oy = -38; }
       var badgeW = dom.root.offsetWidth || 176;
       var railReserve = W <= 760 ? 52 : 134;
       var safeX = clamp(Math.round(rn.x + ox), 14, Math.max(14, W - badgeW - railReserve));
       var safeY = clamp(Math.round(rn.y + oy), 66, Math.max(66, H - 82));
+      dom._safeX = safeX;
+      dom._safeY = safeY;
+      dom._badgeW = badgeW;
       dom.root.style.transform = "translate3d(" + safeX + "px, " + safeY + "px, 0)";
+    }
+    /* Explicit anti-overlap guard for Nanjing & Suzhou badges */
+    var njDom = roadLabelEls.nanjing, szDom = roadLabelEls.suzhou;
+    if (njDom && szDom && njDom._safeX !== undefined && szDom._safeX !== undefined) {
+      if (Math.abs(njDom._safeY - szDom._safeY) < 40 && (njDom._safeX + njDom._badgeW + 10 > szDom._safeX)) {
+        njDom._safeX = Math.max(14, szDom._safeX - njDom._badgeW - 10);
+        njDom.root.style.transform = "translate3d(" + njDom._safeX + "px, " + njDom._safeY + "px, 0)";
+      }
     }
   }
 
@@ -3374,6 +3395,12 @@
     var activeBand = state.h < 0.55 ? "0" : (state.h < 1.45 ? "1" : "2");
     for (var ab = 0; ab < altButtons.length; ab++) {
       altButtons[ab].classList.toggle("is-active", altButtons[ab].dataset.alt === activeBand);
+    }
+
+    var shouldUseDay = pal.isDaylight && state.h < 1.28;
+    if (shouldUseDay !== (document.documentElement.getAttribute("data-daylight") === "true")) {
+      if (shouldUseDay) document.documentElement.setAttribute("data-daylight", "true");
+      else document.documentElement.removeAttribute("data-daylight");
     }
 
     soundEngine.updateFrame(state.h, gust, solar.alt);

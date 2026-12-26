@@ -28,6 +28,9 @@
     water: 8,
     stoneArch: 9,
     citadelStone: 10,
+    mirrorGround: 11,
+    portalGlow: 12,
+    foliage: 13,
     citadelGlass: 16,
     citadelRune: 18
   };
@@ -368,13 +371,13 @@
     }
   };
 
-  /* Arc ring block (for guardian rings & arched bridges, from concrete-core Kit.arc) */
+  /* Arc ring block (for guardian rings & arched bridges; when xyPlane=true, ang=0 is +Y bridge crown) */
   Kit.prototype.arcBlock = function (cx, cy, cz, r0, r1, z0, z1, a0, a1, segs, opt, xyPlane) {
     for (var i = 0; i < segs; i++) {
       var t0 = a0 + (a1 - a0) * (i / segs);
       var t1 = a0 + (a1 - a0) * ((i + 1) / segs);
       var P = function (ang, r, h) {
-        if (xyPlane) return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, cz + h];
+        if (xyPlane) return [cx + Math.sin(ang) * r, cy + Math.cos(ang) * r, cz + h];
         return [cx + Math.sin(ang) * r, cy + h, cz + Math.cos(ang) * r];
       };
       var emit = (i === 0 || i === segs - 1);
@@ -385,38 +388,133 @@
     }
   };
 
-  /* Triangulated 3D mountain ridge massif */
+  /* Smooth-normal 3D mountain ridge massif (zero flat-shaded low-poly facets) */
   Kit.prototype.mountainRange = function (zCenter, width, depthSpan, baseY, peakH, seed, depthT) {
     var rnd = mulberry32(seed);
-    var cols = 38, rows = 8;
+    var cols = 76, rows = 16;
     var p1 = rnd() * TAU, p2 = rnd() * TAU, p3 = rnd() * TAU;
     var grid = [];
     for (var r = 0; r <= rows; r++) {
-      var v = r / rows; // 0 = front foot, 1 = back foot, peak at v = 0.48
+      var v = r / rows;
       var ridgeEnv = Math.sin(Math.pow(v, 0.85) * Math.PI);
       var row = [];
       for (var c = 0; c <= cols; c++) {
         var u = c / cols;
         var x = (u - 0.5) * width;
-        var z = zCenter - v * depthSpan + (rnd() - 0.5) * 6;
-        var env = 0.35 + 0.65 * Math.sin(u * Math.PI);
+        var z = zCenter - v * depthSpan + Math.sin(u * 9.0 + p2) * 3.2;
+        var env = 0.30 + 0.70 * Math.sin(u * Math.PI);
         var h = ridgeEnv * env * peakH * (
-          0.56 + 0.28 * Math.sin(u * 5.2 + p1)
-               + 0.16 * Math.sin(u * 13.7 + p2 + v * 2.1)
-               + 0.09 * Math.cos(u * 27.0 + p3)
-        ) + (rnd() - 0.5) * 2.6 * ridgeEnv;
+          0.58 + 0.26 * Math.sin(u * 5.2 + p1)
+               + 0.14 * Math.sin(u * 12.4 + p2 + v * 2.1)
+               + 0.06 * Math.cos(u * 23.0 + p3)
+        );
         row.push([x, baseY + Math.max(0, h), z]);
       }
       grid.push(row);
     }
-    for (var r2 = 0; r2 < rows; r2++) {
-      for (var c2 = 0; c2 < cols; c2++) {
-        var A = grid[r2][c2], B = grid[r2][c2 + 1], C = grid[r2 + 1][c2 + 1], D = grid[r2 + 1][c2];
-        var opt = { kind: KIND.mountain, depth: depthT, tone: 0.3 + rnd() * 0.5, ao: 0.92 };
-        this.tri(A, B, C, opt);
-        this.tri(A, C, D, opt);
+
+    var base = this.pos.length / 3;
+    for (var r2 = 0; r2 <= rows; r2++) {
+      for (var c2 = 0; c2 <= cols; c2++) {
+        var P = grid[r2][c2];
+        var PL = grid[r2][Math.max(0, c2 - 1)];
+        var PR = grid[r2][Math.min(cols, c2 + 1)];
+        var PF = grid[Math.max(0, r2 - 1)][c2];
+        var PB = grid[Math.min(rows, r2 + 1)][c2];
+        var ax = PR[0] - PL[0], ay = PR[1] - PL[1], az = PR[2] - PL[2];
+        var bx = PB[0] - PF[0], by = PB[1] - PF[1], bz = PB[2] - PF[2];
+        var nx = ay * bz - az * by;
+        var ny = az * bx - ax * bz;
+        var nz = ax * by - ay * bx;
+        var nl = Math.hypot(nx, ny, nz) || 1;
+        this.pos.push(P[0], P[1], P[2]);
+        this.nor.push(nx / nl, ny / nl, nz / nl);
+        this.uv.push(c2 / cols, r2 / rows);
+        this.dat.push(KIND.mountain, depthT, 0.42 + 0.18 * Math.sin(c2 * 0.37 + r2), 0.94);
+        this.bon.push(this.bone);
       }
     }
+    var stride = cols + 1;
+    for (var r3 = 0; r3 < rows; r3++) {
+      for (var c3 = 0; c3 < cols; c3++) {
+        var i0 = base + r3 * stride + c3;
+        var i1 = i0 + 1;
+        var i2 = i0 + stride + 1;
+        var i3 = i0 + stride;
+        this.idx.push(i0, i1, i2, i0, i2, i3);
+      }
+    }
+  };
+
+  /* Connected tapered 3D tree limb + smooth multi-lobe dreamcore foliage canopy (zero floating sticks) */
+  Kit.prototype.limb = function (a, b, r0, r1, opt) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+    var len = Math.hypot(dx, dy, dz) || 1;
+    var ux = dx / len, uy = dy / len, uz = dz / len;
+    var refX = Math.abs(uy) > 0.92 ? 1 : 0, refY = Math.abs(uy) > 0.92 ? 0 : 1;
+    var sx = uy * 0 - uz * refY, sy = uz * refX - ux * 0, sz = ux * refY - uy * refX;
+    var sl = Math.hypot(sx, sy, sz) || 1;
+    sx /= sl; sy /= sl; sz /= sl;
+    var tx = sy * uz - sz * uy, ty = sz * ux - sx * uz, tz = sx * uy - sy * ux;
+    var sides = 6;
+    for (var i = 0; i < sides; i++) {
+      var a0 = (i / sides) * TAU, a1 = ((i + 1) / sides) * TAU;
+      var c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+      var p0 = [a[0] + (sx * c0 + tx * s0) * r0, a[1] + (sy * c0 + ty * s0) * r0, a[2] + (sz * c0 + tz * s0) * r0];
+      var p1 = [a[0] + (sx * c1 + tx * s1) * r0, a[1] + (sy * c1 + ty * s1) * r0, a[2] + (sz * c1 + tz * s1) * r0];
+      var p2 = [b[0] + (sx * c1 + tx * s1) * r1, b[1] + (sy * c1 + ty * s1) * r1, b[2] + (sz * c1 + tz * s1) * r1];
+      var p3 = [b[0] + (sx * c0 + tx * s0) * r1, b[1] + (sy * c0 + ty * s0) * r1, b[2] + (sz * c0 + tz * s0) * r1];
+      this.quad(p0, p1, p2, p3, opt);
+    }
+  };
+
+  Kit.prototype.foliageLobe = function (cx, cy, cz, rx, ry, rz, opt) {
+    var rings = 6, segs = 10;
+    var base = this.pos.length / 3;
+    for (var r = 0; r <= rings; r++) {
+      var phi = (r / rings) * Math.PI;
+      var sp = Math.sin(phi), cp = Math.cos(phi);
+      for (var s = 0; s <= segs; s++) {
+        var th = (s / segs) * TAU;
+        var nx = sp * Math.cos(th), ny = cp, nz = sp * Math.sin(th);
+        this.pos.push(cx + nx * rx, cy + ny * ry, cz + nz * rz);
+        this.nor.push(nx, ny, nz);
+        this.uv.push(s / segs, r / rings);
+        this.dat.push(opt.kind || KIND.foliage, opt.depth || 0.5, opt.tone || 0.5, opt.ao || 0.92);
+        this.bon.push(this.bone);
+      }
+    }
+    var stride = segs + 1;
+    for (var r2 = 0; r2 < rings; r2++) {
+      for (var s2 = 0; s2 < segs; s2++) {
+        var i0 = base + r2 * stride + s2;
+        this.idx.push(i0, i0 + stride, i0 + stride + 1, i0, i0 + stride + 1, i0 + 1);
+      }
+    }
+  };
+
+  Kit.prototype.courtyardTree = function (x, y0, z, scale, rnd, depthT) {
+    this.resetAt();
+    var s = scale || 1.0;
+    var dOpt = { kind: KIND.timber, depth: depthT || 0.65, tone: 0.34, ao: 0.85 };
+    var root = [x, y0 - 0.18, z];
+    var fork = [x + (rnd() - 0.5) * 0.45 * s, y0 + 2.85 * s, z + (rnd() - 0.5) * 0.35 * s];
+    this.limb(root, fork, 0.25 * s, 0.17 * s, dOpt);
+
+    var tips = [
+      [fork[0] - 1.35 * s, fork[1] + 2.15 * s, fork[2] + 0.55 * s],
+      [fork[0] + 1.28 * s, fork[1] + 2.35 * s, fork[2] - 0.45 * s],
+      [fork[0] + 0.15 * s, fork[1] + 2.85 * s, fork[2] + 0.25 * s]
+    ];
+    for (var i = 0; i < tips.length; i++) {
+      /* Exact shared fork vertex -> mathematically impossible to disconnect */
+      this.limb(fork, tips[i], 0.15 * s, 0.07 * s, dOpt);
+      var fOpt = { kind: KIND.foliage, depth: depthT || 0.65, tone: 0.32 + i * 0.18 + rnd() * 0.15, ao: 0.94 };
+      this.foliageLobe(tips[i][0], tips[i][1] + 0.45 * s, tips[i][2], 1.75 * s, 1.28 * s, 1.65 * s, fOpt);
+    }
+    this.foliageLobe(fork[0], fork[1] + 3.05 * s, fork[2], 2.15 * s, 1.48 * s, 2.05 * s, {
+      kind: KIND.foliage, depth: depthT || 0.65, tone: 0.68, ao: 0.98
+    });
   };
 
   /* -------------------------------------------------------------------------
@@ -430,10 +528,10 @@
     k.mountainRange(-355, 760, 120, -24, 96, 12401, 0.0);
     k.mountainRange(-235, 560, 80,  -26, 46, 12402, 0.42);
 
-    /* 2. Valley & horizon skirt floor beneath Lijiang Ancient Town (seamless blend to mountain base) */
-    k.quad([-280, -10, 28], [280, -10, 28], [320, -25, -80], [-320, -25, -80], { kind: KIND.mountain, depth: 0.88, tone: 0.32, ao: 0.86 });
-    k.quad([-320, -25, -80], [320, -25, -80], [420, -14, -245], [-420, -14, -245], { kind: KIND.mountain, depth: 0.52, tone: 0.36, ao: 0.88 });
-    k.quad([-420, -14, -245], [420, -14, -245], [520, -22, -460], [-520, -22, -460], { kind: KIND.mountain, depth: 0.22, tone: 0.40, ao: 0.90 });
+    /* 2. Rain-glazed valley & horizon skirt floor beneath Lijiang Ancient Town */
+    k.quad([-320, -10, 28], [320, -10, 28], [360, -24, -85], [-360, -24, -85], { kind: KIND.mirrorGround, depth: 0.88, tone: 0.38, ao: 0.90 });
+    k.quad([-360, -24, -85], [360, -24, -85], [460, -15, -250], [-460, -15, -250], { kind: KIND.mirrorGround, depth: 0.52, tone: 0.32, ao: 0.92 });
+    k.quad([-460, -15, -250], [460, -15, -250], [540, -22, -460], [-540, -22, -460], { kind: KIND.mirrorGround, depth: 0.22, tone: 0.25, ao: 0.94 });
 
     /* 3. 152 true 3D Naxi pitched-roof courtyard houses across 7 receding valley tiers */
     var tiersZ = [10, -4, -20, -42, -72, -112, -162];
@@ -480,14 +578,17 @@
       }
     }
 
-    /* 4. Foreground High-Terrace Wooden Eaves, Rafters, Balustrade, Bamboo Slips & Lantern */
-    /* Lower terrace balustrade sill */
+    /* 4. Foreground High-Terrace Wooden Eaves, Rafters, Balustrade, Bamboo Slips & Lantern
+          (bone 9 = lower window sill glides down/behind lens on ascent; bone 8 = upper eave glides up/behind lens) */
+    k.bone = 9;
     k.box(0, 9.1, 27.2, 34, 0.38, 0.45, { kind: KIND.timber, depth: 1.0, tone: 0.42, ao: 0.85 });
+    k.box(0, 2.2, 27.35, 34, 5.0, 0.55, { kind: KIND.stoneArch, depth: 1.0, tone: 0.44, ao: 0.82 });
     for (var post = -6; post <= 6; post++) {
       k.box(post * 2.4, 7.2, 27.2, 0.24, 1.95, 0.24, { kind: KIND.timber, depth: 1.0, tone: 0.35, ao: 0.75 });
     }
 
     /* Diagonal cedar terrace eave beam & upturned flying corner rafter (top-left -> top-center) */
+    k.bone = 8;
     k.at(-4.2, 22.8, 25.8, 0.08, -0.075);
     k.box(0, 0, 0, 17.5, 0.52, 0.75, { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.82, bottom: true });
     /* Carved projecting rafter tails under the eave */
@@ -499,6 +600,7 @@
     /* Upturned flying corner tip on the right end of the eave */
     k.box(9.2, 0.42, 0.35, 1.8, 0.22, 0.65, { kind: KIND.roofTile, depth: 1.0, tone: 0.48, sx: 0.45, sz: 0.2, ao: 0.95, bottom: true });
     k.resetAt();
+    k.bone = 0;
 
     /* 5 Hanging Wish Bamboo Slips (bones 2..6, framed inside narrow & wide viewports alike) */
     var bambooPivots = [];
@@ -562,128 +664,262 @@
 
     if (cityId === "suzhou") {
       cityKind = 3;
-      k.mountainRange(-340, 680, 90, -18, 32, 3130, 0.25);
-      /* Moat water plane */
-      k.quad([-280, 1.5, 28], [280, 1.5, 28], [280, 1.5, -240], [-280, 1.5, -240], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
-      /* Foreground stone canal parapet */
-      k.box(0, 8.8, 27.0, 36, 0.75, 0.65, { kind: KIND.stoneArch, depth: 1.0, tone: 0.45, ao: 0.85 });
-      /* Ancient Suzhou crenellated moat wall + Jiangnan pitched houses & rose/amber neon */
-      k.box(0, 1.5, -52, 220, 7.5, 4.5, { kind: KIND.wall, depth: 0.55, tone: 0.35, ao: 0.8 });
-      k.gableHouse(0, 9.0, -52, 16, 4.2, 3.2, 8.5, 0, { depth: 0.55, tone: 0.45 });
-      for (var i = 0; i < 36; i++) {
-        var hx = (i / 35 - 0.5) * 190 + (rnd() - 0.5) * 5;
-        var hz = -66 - rnd() * 85;
-        k.gableHouse(hx, 1.8, hz, 5.5 + rnd() * 4, 3.5 + rnd() * 3, 2.0 + rnd(), 4.8, (rnd() - 0.5) * 0.3, { depth: 0.35, tone: 0.3 + rnd() * 0.5 });
+      k.mountainRange(-345, 720, 105, -14, 28, 3130, 0.25);
+      /* Luminous shallow-aqua / twilight-indigo moat water plane */
+      k.quad([-420, 1.5, 28], [420, 1.5, 28], [460, 1.5, -360], [-460, 1.5, -360], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
+      /* Foreground stone canal parapet (glides cleanly past lens on ascent via bone 9) */
+      k.bone = 9;
+      k.box(0, 1.2, 27.0, 38, 8.35, 0.75, { kind: KIND.stoneArch, depth: 1.0, tone: 0.56, ao: 0.88 });
+      k.bone = 0;
+
+      /* Grounded stone embankment quay terrace & ancient moat gatehouse */
+      k.box(0, 1.1, -112, 250, 1.35, 132, { kind: KIND.stoneArch, depth: 0.52, tone: 0.52, ao: 0.88 });
+      k.box(0, 2.4, -48, 224, 5.2, 3.6, { kind: KIND.stoneArch, depth: 0.58, tone: 0.48, ao: 0.84 });
+      k.gableHouse(0, 7.6, -48, 15.5, 3.8, 3.0, 7.6, 0, { depth: 0.58, tone: 0.55 });
+      /* Willow stone islet & causeway pier connected by a symmetrical Jiangnan single-arch stone bridge */
+      k.box(-53.5, 1.1, -32, 13.5, 1.45, 11.5, { kind: KIND.stoneArch, depth: 0.66, tone: 0.56, ao: 0.90 });
+      k.courtyardTree(-55.0, 2.5, -32.5, 1.05, rnd, 0.66);
+      k.box(-24.5, 1.1, -39, 7.5, 1.45, 18.0, { kind: KIND.stoneArch, depth: 0.64, tone: 0.56, ao: 0.90 });
+      k.arcBlock(-39.0, -7.8, -32, 13.6, 15.0, -2.1, 2.1, -0.88, 0.88, 18, { kind: KIND.stoneArch, depth: 0.66, tone: 0.64, ao: 0.94 }, true);
+
+      for (var i = 0; i < 38; i++) {
+        var row = Math.floor(i / 13);
+        var colIdx = i % 13;
+        var hx = (colIdx / 12 - 0.5) * 188 + (row % 2) * 5.5 + (rnd() - 0.5) * 3.2;
+        if (Math.abs(hx) < 12 && row === 0) continue;
+        var hz = -59 - row * 24 - (rnd() - 0.5) * 5.0;
+        k.gableHouse(hx, 2.45, hz, 6.2 + rnd() * 3.4, 3.4 + rnd() * 2.4, 2.0 + rnd() * 0.7, 5.2, (rnd() - 0.5) * 0.14, {
+          depth: 0.48 - row * 0.1,
+          tone: 0.42 + rnd() * 0.45
+        });
         if (i % 2 === 0) {
-          k.box(hx, 4.2, -48.5, 0.55, 0.75, 0.55, { kind: KIND.lampGlow, depth: rnd() * 0.5, tone: (i % 3 === 0) ? 0.92 : 0.45, ao: 1.0 });
+          k.box(hx, 4.1, -45.6, 0.52, 0.72, 0.52, { kind: KIND.lampGlow, depth: rnd() * 0.45, tone: (i % 3 === 0) ? 0.92 : 0.45, ao: 1.0 });
         }
+      }
+      for (var sw = -3; sw <= 3; sw++) {
+        if (sw === 0) continue;
+        k.courtyardTree(sw * 24 + (rnd() - 0.5) * 4, 2.4, -44.2, 0.95 + rnd() * 0.2, rnd, 0.58);
       }
     } else if (cityId === "xitang") {
       cityKind = 4;
-      k.mountainRange(-340, 640, 80, -18, 22, 3094, 0.3);
-      k.quad([-260, 2.0, 28], [260, 2.0, 28], [260, 2.0, -230], [-260, 2.0, -230], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
-      /* Covered corridor roof overhang ("烟雨长廊") + swaying canal lantern */
-      k.at(4.5, 22.7, 25.8, -0.06, 0.06);
-      k.box(0, 0, 0, 18, 0.42, 1.9, { kind: KIND.roofTile, depth: 1.0, tone: 0.4, ao: 0.9, bottom: true });
+      k.mountainRange(-345, 680, 95, -14, 20, 3094, 0.3);
+      k.quad([-380, 2.0, 28], [380, 2.0, 28], [420, 2.0, -340], [-420, 2.0, -340], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
+
+      /* Covered corridor roof overhang ("烟雨长廊", framed on upper-left clear of top-right companion line) */
+      k.bone = 8;
+      k.at(-4.5, 22.7, 25.8, 0.06, -0.06);
+      k.box(0, 0, 0, 17.5, 0.42, 1.9, { kind: KIND.roofTile, depth: 1.0, tone: 0.42, ao: 0.9, bottom: true });
       k.resetAt();
-      k.box(8.8, 8.0, 26.2, 0.42, 14.8, 0.42, { kind: KIND.timber, depth: 1.0, tone: 0.35, ao: 0.85 });
+      k.box(-8.8, 8.0, 26.2, 0.42, 14.8, 0.42, { kind: KIND.timber, depth: 1.0, tone: 0.38, ao: 0.85 });
+      k.bone = 9;
+      k.box(-6.5, 1.4, 26.8, 22, 6.8, 0.8, { kind: KIND.stoneArch, depth: 1.0, tone: 0.52, ao: 0.86 });
+      k.bone = 0;
+
       lanternPivot = { bone: 1, x: -1.8, y: 22.2, z: 26.0, bodyY: 19.6 };
       k.bone = 1;
       k.box(-1.8, 20.6, 26.0, 0.04, 1.6, 0.04, { kind: KIND.timber, depth: 1.0, tone: 0.5, ao: 0.9 });
       k.box(-1.8, 19.2, 26.0, 0.82, 1.4, 0.82, { kind: KIND.lantern, depth: 1.0, tone: 0.5, ao: 1.0, bottom: true });
       k.bone = 0;
-      /* Single-arch Jiangnan stone bridge spanning the misty canal */
-      k.arcBlock(0, -3.5, -46, 15.5, 18.2, -3.2, 3.2, -0.95, 0.95, 18, { kind: KIND.stoneArch, depth: 0.65, tone: 0.52, ao: 0.9 }, true);
-      for (var xSide = -1; xSide <= 1; xSide += 2) {
-        for (var j = 0; j < 14; j++) {
-          var zz = -12 - j * 11;
-          var xx = xSide * (18 + rnd() * 5);
-          k.gableHouse(xx, 2.2, zz, 6.2, 4.2 + rnd() * 1.8, 2.2, 5.4, xSide * Math.PI * 0.5, { depth: 0.5, tone: 0.35 + rnd() * 0.4 });
-          k.box(xx - xSide * 3.4, 4.8, zz, 0.42, 0.58, 0.42, { kind: KIND.lampGlow, depth: rnd() * 0.6, tone: 0.4, ao: 1.0 });
+
+      /* Grounded stone canal quays, river landing steps ("河埠头") & covered verandas on both banks */
+      for (var bank = -1; bank <= 1; bank += 2) {
+        k.box(bank * 62, 1.2, -92, 98, 1.45, 204, { kind: KIND.stoneArch, depth: 0.55, tone: 0.52, ao: 0.88 });
+        /* Covered veranda roof & grounded pillars along the water's edge */
+        k.box(bank * 14.4, 5.55, -86, 2.8, 0.28, 168, { kind: KIND.roofTile, depth: 0.58, tone: 0.42, ao: 0.92, bottom: true });
+        for (var pIdx = 0; pIdx < 16; pIdx++) {
+          var pz = -8 - pIdx * 10.5;
+          k.box(bank * 13.3, 2.6, pz, 0.24, 3.0, 0.24, { kind: KIND.timber, depth: 0.58, tone: 0.36, ao: 0.82 });
+        }
+        for (var j = 0; j < 15; j++) {
+          var zz = -10 - j * 11.2;
+          var xx = bank * (19.2 + (j % 2) * 1.4);
+          k.gableHouse(xx, 2.62, zz, 6.6, 4.2 + (j % 3) * 0.85, 2.25, 5.8, bank * Math.PI * 0.5, {
+            depth: clamp(0.65 - j * 0.03, 0.2, 0.7),
+            tone: 0.45 + rnd() * 0.42
+          });
+          k.box(bank * 13.5, 4.65, zz, 0.40, 0.56, 0.40, { kind: KIND.lampGlow, depth: rnd() * 0.55, tone: 0.42, ao: 1.0 });
         }
       }
+      /* Single-arch Jiangnan stone bridge seated solidly on both canal quay abutments */
+      k.box(-13.8, 1.5, -46, 4.0, 2.4, 6.8, { kind: KIND.stoneArch, depth: 0.65, tone: 0.56, ao: 0.9 });
+      k.box(13.8,  1.5, -46, 4.0, 2.4, 6.8, { kind: KIND.stoneArch, depth: 0.65, tone: 0.56, ao: 0.9 });
+      k.arcBlock(0, -9.2, -46, 15.8, 17.6, -2.8, 2.8, -0.88, 0.88, 20, { kind: KIND.stoneArch, depth: 0.65, tone: 0.64, ao: 0.94 }, true);
+      k.courtyardTree(-25, 2.6, -24, 1.05, rnd, 0.62);
+      k.courtyardTree(26, 2.6, -58, 1.10, rnd, 0.48);
     } else if (cityId === "nanjing") {
+      /* Nanjing: Tulip Road Dreamcore Rain-Mirror Courtyard, Luminous Threshold & Grounded Plane Trees */
       cityKind = 2;
-      k.mountainRange(-330, 680, 95, -16, 38, 3206, 0.25);
-      k.quad([-420, 1.0, 28], [420, 1.0, 28], [460, -12.0, -420], [-460, -12.0, -420], { kind: KIND.mountain, depth: 0.72, tone: 0.34, ao: 0.85 });
-      /* Tulip Road small courtyard wall & plane-tree canopy silhouette */
-      k.box(-5.5, 6.5, 23.5, 14, 4.2, 0.55, { kind: KIND.wall, depth: 0.95, tone: 0.44, ao: 0.85 });
-      k.box(-5.5, 10.7, 23.5, 14.6, 0.32, 0.95, { kind: KIND.roofTile, depth: 0.95, tone: 0.4, ao: 0.9 });
-      /* Expressive courtyard tree trunk & branches */
-      k.at(6.8, 7.0, 22.0, 0, 0.12);
-      k.box(0, 0, 0, 0.55, 8.5, 0.55, { kind: KIND.timber, depth: 0.95, tone: 0.3, ao: 0.8 });
-      k.at(5.2, 14.6, 22.0, 0.2, 0.68);
-      k.box(0, 0, 0, 0.32, 6.4, 0.32, { kind: KIND.timber, depth: 0.95, tone: 0.3, ao: 0.8 });
-      k.resetAt();
-      for (var n = 0; n < 34; n++) {
-        var nx = (rnd() - 0.5) * 165;
-        var nz = -16 - rnd() * 135;
-        k.gableHouse(nx, 1.2, nz, 6.5 + rnd() * 4, 4.5 + rnd() * 3.5, 2.4, 5.8, (rnd() - 0.5) * 0.25, { depth: 0.45, tone: 0.3 + rnd() * 0.5 });
+      k.mountainRange(-340, 720, 105, -12, 34, 3206, 0.25);
+      k.quad([-440, 1.0, 28], [440, 1.0, 28], [480, 1.0, -420], [-480, 1.0, -420], { kind: KIND.mirrorGround, depth: 0.72, tone: 0.74, ao: 0.95 });
+
+      /* Foreground bluestone veranda sill (glides cleanly away on ascent via bone 9) */
+      k.bone = 9;
+      k.box(0, 1.0, 27.2, 36, 7.6, 0.75, { kind: KIND.stoneArch, depth: 1.0, tone: 0.62, ao: 0.88 });
+      k.bone = 0;
+
+      /* Central sunken dreamcore shallow mirror courtyard pool (submerged porcelain tiles & caustics) */
+      k.quad([-23.5, 1.09, 13.5], [23.5, 1.09, 13.5], [23.5, 1.09, -45.5], [-23.5, 1.09, -45.5], {
+        kind: KIND.water, depth: 0.75, tone: 0.6, ao: 1.0
+      });
+      /* Crisp bluestone pool curbing */
+      k.box(0, 1.0, 13.8, 48.2, 0.34, 0.75, { kind: KIND.stoneArch, depth: 0.82, tone: 0.68, ao: 0.92 });
+      k.box(-23.9, 1.0, -16.0, 0.75, 0.34, 60.2, { kind: KIND.stoneArch, depth: 0.75, tone: 0.68, ao: 0.92 });
+      k.box(23.9,  1.0, -16.0, 0.75, 0.34, 60.2, { kind: KIND.stoneArch, depth: 0.75, tone: 0.68, ao: 0.92 });
+
+      /* Grounded whitewashed Jiangnan courtyard enclosure walls with dark slate tile coping (NO fake window holes!) */
+      k.box(-25.2, 1.0, -16.0, 0.65, 3.1, 56.0, { kind: KIND.stoneArch, depth: 0.74, tone: 0.80, ao: 0.90 });
+      k.box(-25.2, 4.1, -16.0, 1.05, 0.28, 56.6, { kind: KIND.roofTile, depth: 0.74, tone: 0.42, ao: 0.95 });
+      k.box(25.2,  1.0, -16.0, 0.65, 3.1, 56.0, { kind: KIND.stoneArch, depth: 0.74, tone: 0.80, ao: 0.90 });
+      k.box(25.2,  4.1, -16.0, 1.05, 0.28, 56.6, { kind: KIND.roofTile, depth: 0.74, tone: 0.42, ao: 0.95 });
+      k.box(-14.5, 1.0, -45.8, 22.0, 3.2, 0.65, { kind: KIND.stoneArch, depth: 0.62, tone: 0.80, ao: 0.90 });
+      k.box(-14.5, 4.2, -45.8, 22.6, 0.28, 1.05, { kind: KIND.roofTile, depth: 0.62, tone: 0.42, ao: 0.95 });
+      k.box(14.5,  1.0, -45.8, 22.0, 3.2, 0.65, { kind: KIND.stoneArch, depth: 0.62, tone: 0.80, ao: 0.90 });
+      k.box(14.5,  4.2, -45.8, 22.6, 0.28, 1.05, { kind: KIND.roofTile, depth: 0.62, tone: 0.42, ao: 0.95 });
+
+      /* Tranquil bluestone stepping stones across the shallow mirror water */
+      for (var st = 0; st < 6; st++) {
+        var sz = 10.2 - st * 4.4;
+        var sxOff = Math.sin(st * 0.9) * 0.45;
+        k.box(sxOff, 1.06, sz, 2.35, 0.16, 1.45, { kind: KIND.stoneArch, depth: 0.8, tone: 0.66, ao: 0.94 });
+      }
+
+      /* Dreamcore Luminous Threshold Doorway standing serenely in the shallow mirror pool */
+      var pZ = -18.0, pY = 1.08, pW = 4.5, pH = 9.2, frameT = 0.34;
+      k.box(0, pY, pZ, pW + 1.4, 0.22, 1.6, { kind: KIND.stoneArch, depth: 0.72, tone: 0.86, ao: 0.95 });
+      k.box(-pW * 0.5 - frameT * 0.5, pY + 0.22, pZ, frameT, pH, 0.62, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
+      k.box( pW * 0.5 + frameT * 0.5, pY + 0.22, pZ, frameT, pH, 0.62, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
+      k.box(0, pY + 0.22 + pH, pZ, pW + frameT * 2.2, frameT * 1.05, 0.68, { kind: KIND.stoneArch, depth: 0.72, tone: 0.96, ao: 0.98 });
+      /* Double-sided luminous portal inner pane */
+      k.quad([-pW * 0.5, pY + 0.22, pZ + 0.06], [pW * 0.5, pY + 0.22, pZ + 0.06],
+             [pW * 0.5, pY + 0.22 + pH, pZ + 0.06], [-pW * 0.5, pY + 0.22 + pH, pZ + 0.06],
+             { kind: KIND.portalGlow, depth: 0.72, tone: 0.9, ao: 1.0 }, [0, 0, 1, 0, 1, 1, 0, 1]);
+      k.quad([pW * 0.5, pY + 0.22, pZ - 0.06], [-pW * 0.5, pY + 0.22, pZ - 0.06],
+             [-pW * 0.5, pY + 0.22 + pH, pZ - 0.06], [pW * 0.5, pY + 0.22 + pH, pZ - 0.06],
+             { kind: KIND.portalGlow, depth: 0.72, tone: 0.9, ao: 1.0 }, [0, 0, 1, 0, 1, 1, 0, 1]);
+
+      /* Warm 2700K grounded courtyard lamp on the right of the stepping stones (clear of bottom-left whisper card) */
+      k.box(6.8, 1.08, -10.2, 0.22, 4.35, 0.22, { kind: KIND.timber, depth: 0.78, tone: 0.36, ao: 0.88 });
+      k.box(6.8, 5.42, -10.2, 0.62, 0.78, 0.62, { kind: KIND.lampGlow, depth: 0.05, tone: 0.72, ao: 1.0, bottom: true });
+      lanternPivot = { bone: 0, x: 6.8, y: 5.75, z: -10.2, bodyY: 5.75, fixed: true };
+
+      /* Grounded multi-lobe Wutong (plane trees) framing the courtyard & lanes */
+      k.courtyardTree(16.2, 1.05, -11.5, 1.28, rnd, 0.76);
+      k.courtyardTree(-16.8, 1.05, -22.5, 1.22, rnd, 0.72);
+      k.courtyardTree(28.5, 1.0, -3.5, 1.15, rnd, 0.78);
+      k.courtyardTree(-29.0, 1.0, -34.0, 1.18, rnd, 0.65);
+
+      /* Orderly Jiangnan residential courtyard lanes flanking East, West & North avenues */
+      for (var side = -1; side <= 1; side += 2) {
+        for (var rLane = 0; rLane < 4; rLane++) {
+          for (var cLane = 0; cLane < 3; cLane++) {
+            var lx = side * (36 + cLane * 17.5 + (rLane % 2) * 2.5);
+            var lz = 2 - rLane * 22.0 - (cLane % 2) * 3.5;
+            k.gableHouse(lx, 1.05, lz, 7.2 + (cLane % 2) * 1.6, 3.8 + ((rLane + cLane) % 2) * 1.8, 2.2, 5.8,
+              side * (rLane % 2 === 0 ? 0 : Math.PI * 0.5) * 0.12, {
+                depth: clamp(0.72 - rLane * 0.14, 0.22, 0.76),
+                tone: 0.45 + rnd() * 0.42
+              });
+            if (cLane === 0) {
+              k.courtyardTree(side * 29.5, 1.0, lz + 6.5, 0.92 + rnd() * 0.2, rnd, 0.65 - rLane * 0.1);
+            }
+          }
+        }
+      }
+      for (var back = 0; back < 11; back++) {
+        var bxN = (back / 10 - 0.5) * 146;
+        if (Math.abs(bxN) < 11) continue;
+        var bzN = -64 - (back % 3) * 22;
+        k.gableHouse(bxN, 1.05, bzN, 7.6, 4.4 + (back % 2) * 1.8, 2.3, 6.0, 0, {
+          depth: 0.34, tone: 0.44 + rnd() * 0.4
+        });
       }
     } else if (cityId === "xuzhou") {
       cityKind = 5;
-      k.mountainRange(-340, 680, 90, -16, 30, 3426, 0.3);
-      k.quad([-440, 1.5, 28], [440, 1.5, 28], [480, -12.0, -430], [-480, -12.0, -430], { kind: KIND.mountain, depth: 0.72, tone: 0.30, ao: 0.84 });
+      k.mountainRange(-345, 720, 100, -13, 28, 3426, 0.3);
+      k.quad([-440, 1.5, 28], [440, 1.5, 28], [480, 1.5, -430], [-480, 1.5, -430], { kind: KIND.mirrorGround, depth: 0.72, tone: 0.80, ao: 0.94 });
       /* Receding railway embankment, sleepers & two gleaming steel rails */
-      k.box(2.0, 1.5, -95, 8.2, 1.1, 240, { kind: KIND.stoneArch, depth: 0.7, tone: 0.32, ao: 0.75 });
-      k.box(0.5, 2.62, -95, 0.16, 0.18, 240, { kind: KIND.stoneArch, depth: 0.8, tone: 0.95, ao: 1.0 });
-      k.box(3.5, 2.62, -95, 0.16, 0.18, 240, { kind: KIND.stoneArch, depth: 0.8, tone: 0.95, ao: 1.0 });
+      k.box(2.0, 1.5, -95, 8.2, 1.05, 244, { kind: KIND.stoneArch, depth: 0.7, tone: 0.42, ao: 0.82 });
+      k.box(0.5, 2.58, -95, 0.16, 0.18, 244, { kind: KIND.stoneArch, depth: 0.8, tone: 0.96, ao: 1.0 });
+      k.box(3.5, 2.58, -95, 0.16, 0.18, 244, { kind: KIND.stoneArch, depth: 0.8, tone: 0.96, ao: 1.0 });
       for (var sl = 0; sl < 56; sl++) {
-        k.box(2.0, 2.52, 22 - sl * 4.1, 4.6, 0.10, 0.42, { kind: KIND.timber, depth: 0.75, tone: 0.28, ao: 0.7 });
+        k.box(2.0, 2.48, 22 - sl * 4.1, 4.6, 0.10, 0.42, { kind: KIND.timber, depth: 0.75, tone: 0.32, ao: 0.75 });
       }
+      /* Low weathered stone platform beside the tracks */
+      k.box(-9.2, 1.5, -36, 7.2, 0.85, 84, { kind: KIND.stoneArch, depth: 0.72, tone: 0.56, ao: 0.88 });
       /* Old City West: Two weathered kerosene streetlamps glowing in the mist */
-      var lampSpots = [[-4.8, 12.0], [-6.2, -16.0]];
+      var lampSpots = [[-5.0, 12.0], [-6.0, -16.0]];
       for (var kl = 0; kl < 2; kl++) {
         var kx = lampSpots[kl][0], kz = lampSpots[kl][1];
-        k.box(kx, 1.5, kz, 0.26, 8.6, 0.26, { kind: KIND.timber, depth: 0.9, tone: 0.32, ao: 0.85 });
-        k.box(kx + 0.55, 9.9, kz, 1.3, 0.18, 0.22, { kind: KIND.timber, depth: 0.9, tone: 0.32, ao: 0.85 });
+        k.box(kx, 1.5, kz, 0.26, 8.6, 0.26, { kind: KIND.timber, depth: 0.9, tone: 0.34, ao: 0.85 });
+        k.box(kx + 0.55, 9.9, kz, 1.3, 0.18, 0.22, { kind: KIND.timber, depth: 0.9, tone: 0.34, ao: 0.85 });
         k.box(kx + 1.05, 9.15, kz, 0.52, 0.72, 0.52, { kind: KIND.lampGlow, depth: 0.05, tone: 0.95, ao: 1.0, bottom: true });
       }
-      lanternPivot = { bone: 0, x: -3.75, y: 9.4, z: 12.0, bodyY: 9.4, fixed: true };
+      lanternPivot = { bone: 0, x: -3.95, y: 9.4, z: 12.0, bodyY: 9.4, fixed: true };
       /* Distant gliding night train light ribbon (bone 7) */
       k.bone = 7;
       for (var car = 0; car < 7; car++) {
         k.box(-18 + car * 5.2, 4.2, -138, 4.2, 0.85, 1.2, { kind: KIND.lampGlow, depth: 0.2, tone: 0.65, ao: 1.0 });
       }
       k.bone = 0;
-      for (var xb = 0; xb < 28; xb++) {
-        var bx2 = (xb % 2 ? 1 : -1) * (16 + rnd() * 75);
-        var bz2 = -12 - rnd() * 145;
-        k.gableHouse(bx2, 1.5, bz2, 6 + rnd() * 4, 3.8 + rnd() * 4, 1.6, 5.5, 0, { depth: 0.4, tone: 0.28 + rnd() * 0.45 });
+      for (var xSide2 = -1; xSide2 <= 1; xSide2 += 2) {
+        for (var xr = 0; xr < 5; xr++) {
+          for (var xc = 0; xc < 3; xc++) {
+            var bx2 = xSide2 * (21 + xc * 18 + (xr % 2) * 3);
+            var bz2 = -8 - xr * 24 - (xc % 2) * 5;
+            k.gableHouse(bx2, 1.5, bz2, 6.8 + (xc % 2) * 1.8, 3.8 + ((xr + xc) % 2) * 2.0, 1.75, 5.6, 0, {
+              depth: clamp(0.68 - xr * 0.11, 0.22, 0.72),
+              tone: 0.38 + rnd() * 0.42
+            });
+          }
+          k.courtyardTree(xSide2 * 14.8, 1.5, -10 - xr * 25, 0.98 + rnd() * 0.18, rnd, 0.64 - xr * 0.08);
+        }
       }
     } else {
-      /* Qingdao: Coastal seawall, shimmering night sea & curving bay headland */
+      /* Qingdao: Dreamcore coastal bay, seawall promenade, smooth rocky headland & stepped hillside villas */
       cityKind = 6;
-      k.mountainRange(-370, 760, 110, -18, 42, 3607, 0.25);
-      k.quad([-420, 1.2, 28], [420, 1.2, 28], [460, 1.2, -440], [-460, 1.2, -440], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
-      k.box(0, 8.6, 26.8, 38, 0.85, 0.75, { kind: KIND.stoneArch, depth: 1.0, tone: 0.48, ao: 0.88 });
-      /* Organic multi-segment curving coastal headland & rocky lighthouse promontory */
-      var capeSegs = 14;
+      k.mountainRange(-370, 760, 115, -14, 40, 3607, 0.25);
+      k.quad([-440, 1.2, 28], [440, 1.2, 28], [480, 1.2, -440], [-480, 1.2, -440], { kind: KIND.water, depth: 0.5, tone: 0.5, ao: 1.0 });
+      k.bone = 9;
+      k.box(0, 1.2, 26.8, 38, 8.25, 0.75, { kind: KIND.stoneArch, depth: 1.0, tone: 0.56, ao: 0.88 });
+      k.bone = 0;
+      /* Organic multi-segment curving coastal headland & hillside promenade terraces */
+      var capeSegs = 16;
       for (var cs = 0; cs < capeSegs; cs++) {
         var u0 = cs / capeSegs, u1 = (cs + 1) / capeSegs;
         var a0 = u0 * 1.48, a1 = u1 * 1.48;
         var x0 = -28 - (1 - Math.cos(a0)) * 185, z0 = -78 - Math.sin(a0) * 145;
         var x1 = -28 - (1 - Math.cos(a1)) * 185, z1 = -78 - Math.sin(a1) * 145;
-        var back0 = 10 + u0 * 42, back1 = 10 + u1 * 42;
-        k.quad([x1, 1.25, z1], [x0, 1.25, z0], [x0 - back0 * 0.65, 3.2 + u0 * 6.0, z0 - back0], [x1 - back1 * 0.65, 3.2 + u1 * 6.0, z1 - back1], {
-          kind: KIND.mountain,
+        var back0 = 18 + u0 * 68, back1 = 18 + u1 * 68;
+        k.quad([x1, 1.25, z1], [x0, 1.25, z0], [x0 - back0 * 0.68, 3.6 + u0 * 8.5, z0 - back0], [x1 - back1 * 0.68, 3.6 + u1 * 8.5, z1 - back1], {
+          kind: KIND.stoneArch,
           depth: 0.55 - u0 * 0.25,
-          tone: 0.34 + (cs % 3) * 0.08,
-          ao: 0.85
+          tone: 0.48 + (cs % 2) * 0.06,
+          ao: 0.88
         });
       }
-      k.prismSpire(-28, 1.1, -80, 9, 7.5, 2.2, 0.8, { kind: KIND.mountain, depth: 0.55, tone: 0.42, ao: 0.90 });
-      k.prismSpire(-28, 2.8, -79, 8, 2.2, 12.2, 2.6, { kind: KIND.wall, depth: 0.55, tone: 0.75, ao: 0.95 });
-      k.box(-28, 14.8, -79, 1.5, 1.4, 1.5, { kind: KIND.lampGlow, depth: 0.02, tone: 0.96, ao: 1.0 });
-      for (var q = 0; q < 40; q++) {
-        var ang = (q / 39) * 1.35;
-        var rad = 95 + rnd() * 95;
-        var qx = -35 - Math.cos(ang) * rad;
-        var qz = -78 - Math.sin(ang) * rad * 0.85;
-        var qh = 4.0 + rnd() * 11.0;
-        k.box(qx, 1.8, qz, 4.5 + rnd() * 3, qh, 4.5 + rnd() * 3, { kind: KIND.wall, depth: 0.4, tone: 0.35 + rnd() * 0.5, ao: 0.85 });
+      k.prismSpire(-28, 1.1, -80, 10, 8.2, 2.4, 0.8, { kind: KIND.stoneArch, depth: 0.55, tone: 0.52, ao: 0.92 });
+      k.prismSpire(-28, 3.0, -79, 10, 2.2, 12.4, 2.6, { kind: KIND.stoneArch, depth: 0.55, tone: 0.92, ao: 0.98 });
+      k.box(-28, 15.0, -79, 1.5, 1.4, 1.5, { kind: KIND.lampGlow, depth: 0.02, tone: 0.96, ao: 1.0 });
+      for (var q = 0; q < 34; q++) {
+        var uQ = (q + 0.5) / 34;
+        var ang = 0.14 + uQ * 1.26;
+        var tier = q % 3;
+        var baseX = -28 - (1 - Math.cos(ang)) * 185;
+        var baseZ = -78 - Math.sin(ang) * 145;
+        var backOff = 10 + tier * 14 + rnd() * 6;
+        var qx = baseX - backOff * 0.65;
+        var qz = baseZ - backOff;
+        var qy = 2.4 + uQ * 4.5 + tier * 1.8;
+        if (q % 3 === 2) {
+          var qh = 6.5 + rnd() * 6.5;
+          k.box(qx, qy, qz, 5.2, qh, 5.2, { kind: KIND.wall, depth: 0.42, tone: 0.48 + rnd() * 0.42, ao: 0.88 });
+        } else {
+          k.gableHouse(qx, qy, qz, 6.2 + rnd() * 2.4, 3.6 + rnd() * 1.8, 2.2, 5.4, ang * 0.5, {
+            depth: 0.44, tone: 0.52 + rnd() * 0.4
+          });
+        }
         if (q % 2 === 0) {
-          k.box(qx, 2.8 + qh * 0.7, qz + 2.6, 0.6, 0.6, 0.6, { kind: KIND.lampGlow, depth: rnd() * 0.6, tone: 0.5, ao: 1.0 });
+          k.box(qx, qy + 3.2, qz + 2.8, 0.58, 0.58, 0.58, { kind: KIND.lampGlow, depth: rnd() * 0.55, tone: 0.52, ao: 1.0 });
         }
       }
     }
@@ -1054,6 +1290,7 @@
       sanctuary: createProgram(Sh.SANCTUARY_V, Sh.SANCTUARY_F),
       survey:    createProgram(Sh.SURVEY_V, Sh.SURVEY_F),
       cloud:     createProgram(Sh.CLOUD_V, Sh.CLOUD_F),
+      puff:      createProgram(Sh.PUFF_V, Sh.PUFF_F),
       cStone:    createProgram(Sh.SANCTUARY_V, Sh.CITADEL_STONE_F),
       cGlass:    createProgram(Sh.SANCTUARY_V, Sh.CITADEL_GLASS_F),
       hairline:  createProgram(Sh.HAIRLINE_V, Sh.HAIRLINE_F),
@@ -1282,6 +1519,86 @@
       { x: -40,  y: 352, z: -115, scale: 450, seed: 4.19, alpha: 0.44 },
       { x: 65,   y: 378, z: -145, scale: 520, seed: 5.63, alpha: 0.35 }
     ];
+
+    /* Fuwafuwa 3D Sculptural Cumulus Cloud Clusters (Dreamcore h=0 horizon + h=2 Sky City pillows) */
+    var FUWAFUWA_LOBES = (function () {
+      var list = [];
+      var rnd = mulberry32(213637);
+      function addCluster(cx, cy, cz, sc, group, asymDir) {
+        /* 5 flat misty base lobes + 5 plump body lobes + 3 rising cauliflower crown domes */
+        var spec = [
+          [-1.25, 0.00,  0.10, 0.92, 0.10, 1.48, 0.82],
+          [-0.62, -0.02, -0.14, 1.04, 0.12, 1.42, 0.88],
+          [ 0.02, -0.03,  0.08, 1.12, 0.14, 1.46, 0.92],
+          [ 0.66, -0.01, -0.10, 1.02, 0.12, 1.40, 0.88],
+          [ 1.24, 0.02,  0.12, 0.88, 0.10, 1.44, 0.80],
+          [-0.82, 0.38,  0.04, 0.94, 0.48, 1.18, 0.92],
+          [-0.24, 0.46, -0.08, 1.08, 0.54, 1.16, 0.95],
+          [ 0.34, 0.48,  0.06, 1.06, 0.56, 1.15, 0.95],
+          [ 0.86, 0.36, -0.05, 0.90, 0.46, 1.18, 0.90],
+          [ 0.05 * asymDir, 0.56, -0.18, 0.98, 0.62, 1.12, 0.92],
+          [-0.36 + 0.22 * asymDir, 0.78, 0.02, 0.86, 0.86, 1.04, 0.95],
+          [ 0.22 + 0.26 * asymDir, 0.94, -0.04, 0.94, 0.98, 1.02, 0.96],
+          [ 0.62 * asymDir, 0.72, 0.08, 0.76, 0.82, 1.05, 0.90]
+        ];
+        var phase = rnd() * TAU;
+        for (var i = 0; i < spec.length; i++) {
+          var s = spec[i];
+          list.push({
+            x: cx + s[0] * sc,
+            y: cy + s[1] * sc,
+            z: cz + s[2] * sc,
+            r: s[3] * sc * (0.94 + rnd() * 0.12),
+            hRatio: s[4],
+            seed: rnd() * 10.0,
+            sx: s[5],
+            weight: s[6],
+            group: group,
+            phase: phase,
+            dist2: 0
+          });
+        }
+      }
+      /* Group 0: Serene horizon fuwafuwa clouds visible from h = 0 across all 6 cities */
+      addCluster(-136, 30, -205, 11.5, 0,  1.0);
+      addCluster( -64, 35, -218, 12.8, 0,  0.8);
+      addCluster(  22, 37, -225, 13.4, 0, -0.9);
+      addCluster(  84, 31, -208, 11.8, 0,  0.7);
+      addCluster( 148, 34, -215, 12.2, 0, -1.0);
+
+      /* Group 1: High-altitude fuwafuwa cloud pillows cradling Sky City floating island tips (below guardian rings) */
+      addCluster(-104, 404, -138, 20.0, 1,  1.0);
+      addCluster( 110, 408, -130, 21.0, 1, -1.0);
+      addCluster( -66, 386,  -56, 16.5, 1,  0.8);
+      addCluster(  72, 388,  -58, 17.0, 1, -0.7);
+      addCluster(   0, 382, -185, 24.0, 1,  0.5);
+      addCluster(-148, 414,  -92, 18.0, 1, -0.9);
+      addCluster( 150, 412,  -88, 18.5, 1,  0.9);
+      return list;
+    })();
+
+    var puffInstanceData = new Float32Array(FUWAFUWA_LOBES.length * 8);
+    var puffInstanceBuf = gl.createBuffer();
+    var puffVao = (function () {
+      var vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      var qb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, puffInstanceBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, puffInstanceData.byteLength, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribDivisor(1, 1);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16);
+      gl.vertexAttribDivisor(2, 1);
+      gl.bindVertexArray(null);
+      return vao;
+    })();
 
     /* 842 Instanced Octahedral Bookmark Crystals VAO */
     var MAX_CRYSTALS = 2400;
@@ -1631,6 +1948,12 @@
         highMix: smoothstep(0.68, 1.88, altH)
       };
 
+      /* Foreground close window-frame retreat as camera flies out of the h = 0 window */
+      var frameRetreat = smoothstep(0.03, 0.24, altH);
+      var eaveShiftY = frameRetreat * 38.0;
+      var sillShiftY = -frameRetreat * 24.0;
+      var frameShiftZ = frameRetreat * 82.0;
+
       /* Update dynamic 3D bones (lantern, 5 bamboo slips, Xuzhou train, astrolabe & guardian rings) */
       var activeCityMesh = getCityMesh(params.city.id);
       var lanternWorldPos = [1.85, 19.5, 25.95];
@@ -1644,11 +1967,11 @@
         } else {
           var swZ = reduced ? 0 : (Math.sin(timeSec * 1.08 + 0.5) * 0.055 + gust * 0.088);
           var swX = reduced ? 0 : (Math.cos(timeSec * 0.83 + 1.1) * 0.028);
-          mat4PivotEuler(tmpBone, lp.x, lp.y, lp.z, swX, swZ * 0.4, swZ, 0, 0, 0);
+          mat4PivotEuler(tmpBone, lp.x, lp.y, lp.z, swX, swZ * 0.4, swZ, 0, eaveShiftY, frameShiftZ);
           bonesFlat.set(tmpBone, lp.bone * 16);
           var drop = lp.y - lp.bodyY;
-          lanternWorldPos = [lp.x + Math.sin(swZ) * drop, lp.bodyY, lp.z];
-          lanternPower = pal.lamp * 1.65;
+          lanternWorldPos = [lp.x + Math.sin(swZ) * drop, lp.bodyY + eaveShiftY, lp.z + frameShiftZ];
+          lanternPower = pal.lamp * 1.65 * (1.0 - frameRetreat);
         }
       }
 
@@ -1664,7 +1987,7 @@
           if (params.onBambooClack) params.onBambooClack(gust);
         }
         prevWave = wave;
-        mat4PivotEuler(tmpBone, bp.x, bp.y, bp.z, wave * 0.32, wave * 1.35, wave, 0, 0, 0);
+        mat4PivotEuler(tmpBone, bp.x, bp.y, bp.z, wave * 0.32, wave * 1.35, wave, 0, eaveShiftY, frameShiftZ);
         bonesFlat.set(tmpBone, bp.bone * 16);
       }
 
@@ -1759,6 +2082,12 @@
 
       /* 1C. h = 0 Active Literary City 3D Sanctuary */
       if (sanctuaryAlpha > 0.004) {
+        /* Set bones 8 (upper window eave) & 9 (lower window sill) for smooth window fly-through */
+        mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, eaveShiftY, frameShiftZ);
+        bonesFlat.set(tmpBone, 8 * 16);
+        mat4PivotEuler(tmpBone, 0, 0, 0, 0, 0, 0, 0, sillShiftY, frameShiftZ);
+        bonesFlat.set(tmpBone, 9 * 16);
+
         gl.depthFunc(gl.LESS);
         gl.depthMask(true);
         if (sanctuaryAlpha < 0.995) {
@@ -1785,7 +2114,40 @@
         gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.count, gl.UNSIGNED_INT, 0);
       }
 
-      /* 1D. 3D Cloud Sea Strata (sorted back-to-front relative to camera Y) */
+      /* 1D. Sky City Opaque Stone Islands, Guardian Rings & Stone Hairlines (drawn BEFORE transparent clouds!) */
+      if (citadelAlpha > 0.004) {
+        gl.depthMask(true);
+        gl.depthFunc(gl.LESS);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(progs.cStone.prog);
+        bindAirUniforms(progs.cStone, env);
+        gl.uniformMatrix4fv(progs.cStone.u.uProj, false, mProj);
+        gl.uniformMatrix4fv(progs.cStone.u.uView, false, mView);
+        gl.uniformMatrix4fv(progs.cStone.u.uBones, false, bonesFlat);
+        gl.uniform3f(progs.cStone.u.uWorldOffset, 0, 0, 0);
+        gl.uniform1f(progs.cStone.u.uCitadelAlpha, citadelAlpha);
+        gl.bindVertexArray(citadelStoneGpu.vao);
+        gl.drawElements(gl.TRIANGLES, citadelStoneGpu.count, gl.UNSIGNED_INT, 0);
+
+        if (citadelStoneGpu.hairVao) {
+          gl.depthMask(false);
+          gl.useProgram(progs.hairline.prog);
+          gl.uniformMatrix4fv(progs.hairline.u.uProj, false, mProj);
+          gl.uniformMatrix4fv(progs.hairline.u.uView, false, mView);
+          gl.uniformMatrix4fv(progs.hairline.u.uBones, false, bonesFlat);
+          gl.uniform1f(progs.hairline.u.uCitadelAlpha, citadelAlpha);
+          gl.bindVertexArray(citadelStoneGpu.hairVao);
+          gl.uniform1f(progs.hairline.u.uIsInk, 1.0);
+          gl.uniform1f(progs.hairline.u.uInset, 0.055);
+          gl.drawArrays(gl.LINES, 0, citadelStoneGpu.hairCount);
+          gl.uniform1f(progs.hairline.u.uIsInk, 0.0);
+          gl.uniform1f(progs.hairline.u.uInset, -0.018);
+          gl.drawArrays(gl.LINES, 0, citadelStoneGpu.hairCount);
+        }
+      }
+
+      /* 1E. 3D Cloud Sea Strata + Dreamcore Fuwafuwa Sculptural Cumulus Clusters */
       if (cloudAlpha > 0.004) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -1809,21 +2171,54 @@
         }
       }
 
-      /* 1E. Sky City Opaque Stone Islands & Guardian Rings (drawn BEFORE uBehind snapshot!) */
-      if (citadelAlpha > 0.004) {
-        gl.depthMask(true);
-        gl.depthFunc(gl.LESS);
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-        gl.useProgram(progs.cStone.prog);
-        bindAirUniforms(progs.cStone, env);
-        gl.uniformMatrix4fv(progs.cStone.u.uProj, false, mProj);
-        gl.uniformMatrix4fv(progs.cStone.u.uView, false, mView);
-        gl.uniformMatrix4fv(progs.cStone.u.uBones, false, bonesFlat);
-        gl.uniform3f(progs.cStone.u.uWorldOffset, 0, 0, 0);
-        gl.uniform1f(progs.cStone.u.uCitadelAlpha, citadelAlpha);
-        gl.bindVertexArray(citadelStoneGpu.vao);
-        gl.drawElements(gl.TRIANGLES, citadelStoneGpu.count, gl.UNSIGNED_INT, 0);
+      var horizonPuffAlpha = (1.0 - smoothstep(0.32, 0.80, altH)) * 0.94;
+      var skyPuffAlpha = smoothstep(0.96, 1.56, altH) * 0.90;
+      if (horizonPuffAlpha > 0.006 || skyPuffAlpha > 0.006) {
+        var activeLobes = [];
+        for (var pi = 0; pi < FUWAFUWA_LOBES.length; pi++) {
+          var lb = FUWAFUWA_LOBES[pi];
+          var gAlpha = lb.group === 0 ? horizonPuffAlpha : skyPuffAlpha;
+          if (gAlpha <= 0.006) continue;
+          var driftX = reduced ? 0 : Math.sin(timeSec * 0.075 + lb.phase) * (lb.group === 0 ? 3.2 : 5.5);
+          var bobY   = reduced ? 0 : Math.cos(timeSec * 0.14 + lb.phase * 1.3) * (lb.group === 0 ? 0.85 : 1.6) - (lb.group === 0 ? altH * 28.0 : 0);
+          var wxP = lb.x + driftX;
+          var wyP = lb.y + bobY;
+          var wzP = lb.z;
+          var ddx = wxP - camEye[0], ddy = wyP - camEye[1], ddz = wzP - camEye[2];
+          lb._wx = wxP; lb._wy = wyP; lb._wz = wzP;
+          lb._ga = gAlpha;
+          lb.dist2 = ddx * ddx + ddy * ddy + ddz * ddz;
+          activeLobes.push(lb);
+        }
+        if (activeLobes.length > 0) {
+          activeLobes.sort(function (a, b) { return b.dist2 - a.dist2; });
+          for (var ai = 0; ai < activeLobes.length; ai++) {
+            var al = activeLobes[ai];
+            var ob = ai * 8;
+            puffInstanceData[ob]     = al._wx;
+            puffInstanceData[ob + 1] = al._wy;
+            puffInstanceData[ob + 2] = al._wz;
+            puffInstanceData[ob + 3] = al.r;
+            puffInstanceData[ob + 4] = al.hRatio;
+            puffInstanceData[ob + 5] = al.seed;
+            puffInstanceData[ob + 6] = al.sx;
+            puffInstanceData[ob + 7] = al.weight * al._ga;
+          }
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.enable(gl.DEPTH_TEST);
+          gl.depthFunc(gl.LESS);
+          gl.depthMask(false);
+          gl.useProgram(progs.puff.prog);
+          bindAirUniforms(progs.puff, env);
+          gl.uniformMatrix4fv(progs.puff.u.uProj, false, mProj);
+          gl.uniformMatrix4fv(progs.puff.u.uView, false, mView);
+          gl.uniform1f(progs.puff.u.uPuffAlpha, 1.0);
+          gl.bindBuffer(gl.ARRAY_BUFFER, puffInstanceBuf);
+          gl.bufferSubData(gl.ARRAY_BUFFER, 0, puffInstanceData.subarray(0, activeLobes.length * 8));
+          gl.bindVertexArray(puffVao);
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeLobes.length);
+        }
       }
 
       /* ==================== PASS 2: SNAPSHOT uBehind & DRAW REFRACTIVE CRYSTALS ==================== */
@@ -1864,7 +2259,7 @@
         gl.uniformMatrix4fv(progs.hairline.u.uBones, false, bonesFlat);
         gl.uniform1f(progs.hairline.u.uCitadelAlpha, citadelAlpha);
 
-        var hairTargets = [citadelGlassGpu, citadelStoneGpu];
+        var hairTargets = [citadelGlassGpu];
         for (var ht = 0; ht < hairTargets.length; ht++) {
           var hg = hairTargets[ht];
           if (!hg.hairVao) continue;
