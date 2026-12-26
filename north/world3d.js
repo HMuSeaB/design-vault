@@ -1325,26 +1325,32 @@
       k.resetAt();
       k.gableHouse(ew * 21.5, 0.0, 11.2, 7.8, 5.2, 2.3, 6.4, -ew * 0.22, { depth: 0.62, tone: 0.50 });
     }
-    /* Connected leafy neighborhood courtyard ring (replaces sparse floating grey boxes with cohesive walls & Wutong trees) */
-    for (var nr = 0; nr < 14; nr++) {
-      var angN = (nr / 14) * TAU + 0.14;
-      var radN = 28 + (nr % 2) * 8;
-      var rxN = Math.cos(angN) * radN;
-      var rzN = Math.sin(angN) * radN - 2.0;
-      if (Math.abs(rxN) < 19 && rzN > -11 && rzN < 19) continue;
-      var rotN = -angN + Math.PI * 0.5;
-      k.gableHouse(rxN, 0.0, rzN, 8.2 + (nr % 3) * 1.4, 3.8 + (nr % 2) * 0.9, 2.0, 6.2, rotN, {
-        depth: clamp(0.56 - (radN - 26) * 0.01, 0.30, 0.56),
-        tone: 0.44 + rnd() * 0.32
-      });
-      /* Connecting garden compound wall + leafy courtyard tree softening each roofline */
-      k.at(rxN, 0.0, rzN, rotN, 0);
-      k.box(0, 0, 4.2, 11.5, 2.35, 0.34, cyWallOpt);
-      k.box(0, 2.35, 4.2, 11.7, 0.14, 0.52, copingOpt);
-      k.resetAt();
-      var txN = rxN + Math.cos(angN + 0.42) * 6.4;
-      var tzN = rzN + Math.sin(angN + 0.42) * 6.4;
-      k.courtyardTree(txN, 0.0, tzN, 0.85 + (nr % 3) * 0.12, rnd, clamp(0.52 - (radN - 26) * 0.008, 0.28, 0.52));
+    /* Real orthogonal Nanjing old-town lane grid (tight parallel east-west & north-south rows, NO circular ring!) */
+    var northRows = [
+      { z: -13.2, xs: [-24.0, -15.2, -6.4, 2.4, 11.2, 20.0], ry: 0, hBase: 4.1, d: 0.62 },
+      { z: -22.8, xs: [-28.5, -19.5, -10.5, -1.5, 7.5, 16.5, 25.5], ry: 0, hBase: 4.6, d: 0.48 }
+    ];
+    for (var nri = 0; nri < northRows.length; nri++) {
+      var nRow = northRows[nri];
+      for (var xi = 0; xi < nRow.xs.length; xi++) {
+        var hxN = nRow.xs[xi];
+        k.gableHouse(hxN, 0.0, nRow.z, 8.2, nRow.hBase + ((xi + nri) % 2) * 0.9, 2.0, 6.2, nRow.ry, {
+          depth: nRow.d, tone: 0.42 + ((xi * 7 + nri * 3) % 5) * 0.06
+        });
+      }
+      /* Continuous low back-lane courtyard wall tying each row cleanly together */
+      k.box(-1.5, 0.0, nRow.z + 3.6, 56.0, 2.25, 0.30, cyWallOpt);
+      k.box(-1.5, 2.25, nRow.z + 3.6, 56.2, 0.14, 0.46, copingOpt);
+    }
+    /* Secondary east & west parallel alley rows closing the side vistas */
+    for (var sideS = -1; sideS <= 1; sideS += 2) {
+      var sxR = sideS * 23.4;
+      var sideZs = [-4.0, 4.4, 18.8];
+      for (var szi = 0; szi < sideZs.length; szi++) {
+        k.gableHouse(sxR, 0.0, sideZs[szi], 7.8, 4.2 + (szi % 2) * 0.8, 2.0, 6.4, sideS * Math.PI * 0.5, {
+          depth: 0.50, tone: 0.44 + (szi % 3) * 0.06
+        });
+      }
     }
 
     /* 6. TRANSLUCENT TAIL: RISING WARM TEA STEAM WISPS ABOVE TEAPOT & PORCELAIN CUPS */
