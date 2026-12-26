@@ -1325,17 +1325,26 @@
       k.resetAt();
       k.gableHouse(ew * 21.5, 0.0, 11.2, 7.8, 5.2, 2.3, 6.4, -ew * 0.22, { depth: 0.62, tone: 0.50 });
     }
-    /* Outer ring of distant pitched roofs visible when ascending h = 0 -> 0.45 */
-    for (var nr = 0; nr < 18; nr++) {
-      var angN = (nr / 18) * TAU + 0.18;
-      var radN = 32 + (nr % 3) * 14;
+    /* Connected leafy neighborhood courtyard ring (replaces sparse floating grey boxes with cohesive walls & Wutong trees) */
+    for (var nr = 0; nr < 14; nr++) {
+      var angN = (nr / 14) * TAU + 0.14;
+      var radN = 28 + (nr % 2) * 8;
       var rxN = Math.cos(angN) * radN;
-      var rzN = Math.sin(angN) * radN - 4.0;
-      if (Math.abs(rxN) < 22 && rzN > -14 && rzN < 22) continue;
-      k.gableHouse(rxN, 0.0, rzN, 7.4 + (nr % 3) * 1.4, 4.2 + (nr % 2) * 1.6, 2.2, 5.8, (nr % 4) * 0.4, {
-        depth: clamp(0.56 - (radN - 30) * 0.008, 0.24, 0.58),
-        tone: 0.42 + rnd() * 0.40
+      var rzN = Math.sin(angN) * radN - 2.0;
+      if (Math.abs(rxN) < 19 && rzN > -11 && rzN < 19) continue;
+      var rotN = -angN + Math.PI * 0.5;
+      k.gableHouse(rxN, 0.0, rzN, 8.2 + (nr % 3) * 1.4, 3.8 + (nr % 2) * 0.9, 2.0, 6.2, rotN, {
+        depth: clamp(0.56 - (radN - 26) * 0.01, 0.30, 0.56),
+        tone: 0.44 + rnd() * 0.32
       });
+      /* Connecting garden compound wall + leafy courtyard tree softening each roofline */
+      k.at(rxN, 0.0, rzN, rotN, 0);
+      k.box(0, 0, 4.2, 11.5, 2.35, 0.34, cyWallOpt);
+      k.box(0, 2.35, 4.2, 11.7, 0.14, 0.52, copingOpt);
+      k.resetAt();
+      var txN = rxN + Math.cos(angN + 0.42) * 6.4;
+      var tzN = rzN + Math.sin(angN + 0.42) * 6.4;
+      k.courtyardTree(txN, 0.0, tzN, 0.85 + (nr % 3) * 0.12, rnd, clamp(0.52 - (radN - 26) * 0.008, 0.28, 0.52));
     }
 
     /* 6. TRANSLUCENT TAIL: RISING WARM TEA STEAM WISPS ABOVE TEAPOT & PORCELAIN CUPS */
@@ -2665,6 +2674,23 @@
       return true;
     }
     function isAutoTourActive() { return !!autoTour.active; }
+    /* Dedicated 360° Courtyard Overview / Diorama Orbit mode (no awkward FPS walking required) */
+    var overview = {
+      active: false,
+      blend: 0.0,
+      yaw: 0.48,
+      targetYaw: 0.48,
+      pitch: 0.56,
+      targetPitch: 0.56,
+      radius: 17.5,
+      targetRadius: 17.5
+    };
+    function setOverviewMode(on) {
+      overview.active = !!on;
+      if (overview.active) stopAutoTour();
+      return overview.active;
+    }
+    function isOverviewActive() { return !!overview.active; }
     var walkState = {
       x: 1.55,
       z: 5.10,
@@ -2945,6 +2971,11 @@
     }
 
     function addOrbitDelta(dx, dy, altH, isDirectLook) {
+      if (overview.active && isCityWalkable(activeCityId)) {
+        overview.targetYaw -= dx * 0.0055 * walkTune.lookSens;
+        overview.targetPitch = clamp(overview.targetPitch + dy * 0.0042 * walkTune.lookSens, 0.22, 1.18);
+        return;
+      }
       if (altH !== undefined && altH < 0.85 && isCityWalkable(activeCityId)) {
         if (autoTour.active && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) stopAutoTour();
         walkState.manualLookUntil = (lastFrameSec || 0) + 1.4;
@@ -3162,8 +3193,18 @@
         walkState.gateOpen += (walkState.gateTarget - walkState.gateOpen) * (1.0 - Math.exp(-dt * 3.8));
         if (walkState.steamBoost > 0) walkState.steamBoost = Math.max(0, walkState.steamBoost - dt * 0.04);
 
-        var moveF = (altH < 0.42) ? (walkKeys.fwd - walkKeys.back) : 0;
-        var moveR = (altH < 0.42) ? (walkKeys.right - walkKeys.left) : 0;
+        var moveF = (altH < 0.42 && !overview.active) ? (walkKeys.fwd - walkKeys.back) : 0;
+        var moveR = (altH < 0.42 && !overview.active) ? (walkKeys.right - walkKeys.left) : 0;
+        if (overview.active && altH < 0.65) {
+          /* Effortless diorama orbit controls: A/D orbit 360°, W/S zoom closer/farther */
+          overview.targetYaw += (walkKeys.right - walkKeys.left) * 1.45 * walkTune.lookSens * dt;
+          overview.targetRadius = clamp(overview.targetRadius - (walkKeys.fwd - walkKeys.back) * 9.5 * walkTune.moveSpeed * dt, 9.5, 29.0);
+          overview.targetYaw += (walkKeys.turnL - walkKeys.turnR) * 1.45 * dt;
+        }
+        overview.blend += ((overview.active ? 1.0 : 0.0) - overview.blend) * (1.0 - Math.exp(-dt * 4.5));
+        overview.yaw += (overview.targetYaw - overview.yaw) * (1.0 - Math.exp(-dt * 8.5));
+        overview.pitch += (overview.targetPitch - overview.pitch) * (1.0 - Math.exp(-dt * 8.5));
+        overview.radius += (overview.targetRadius - overview.radius) * (1.0 - Math.exp(-dt * 7.5));
         if (moveF !== 0 || moveR !== 0) {
           walkState.walkTarget = null;
           walkState.pendingAnchorId = null;
@@ -3338,6 +3379,21 @@
         camLook[0] = lerp(camLook[0], fpLookX, walkMix);
         camLook[1] = lerp(camLook[1], fpLookY, walkMix);
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
+
+        if (overview.blend > 0.002) {
+          var ovCx = 0.0, ovCy = 1.15, ovCz = 1.10;
+          var cpO = Math.cos(overview.pitch), spO = Math.sin(overview.pitch);
+          var ovEyeX = ovCx + Math.sin(overview.yaw) * cpO * overview.radius;
+          var ovEyeY = ovCy + spO * overview.radius;
+          var ovEyeZ = ovCz + Math.cos(overview.yaw) * cpO * overview.radius;
+          var ob = overview.blend * walkMix;
+          camEye[0] = lerp(camEye[0], ovEyeX, ob);
+          camEye[1] = lerp(camEye[1], ovEyeY, ob);
+          camEye[2] = lerp(camEye[2], ovEyeZ, ob);
+          camLook[0] = lerp(camLook[0], ovCx, ob);
+          camLook[1] = lerp(camLook[1], ovCy, ob);
+          camLook[2] = lerp(camLook[2], ovCz, ob);
+        }
       }
 
       /* Full 3D spherical orbit around CITADEL_CENTER when in Sky City (h -> 2) */
@@ -4155,6 +4211,8 @@
       setWalkTuning: setWalkTuning,
       setAutoTour: setAutoTour,
       isAutoTourActive: isAutoTourActive,
+      setOverviewMode: setOverviewMode,
+      isOverviewActive: isOverviewActive,
       walkToScreenPoint: walkToScreenPoint,
       walkToPoint: walkToPoint,
       performAnchorAction: performAnchorAction,

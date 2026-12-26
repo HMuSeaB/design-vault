@@ -1125,6 +1125,8 @@
     </div>
 
     <div class="dock-tools">
+      <button type="button" class="dock-btn ui-btn" id="overviewBtn" aria-pressed="false" title="切换到 360° 俯瞰小院模型视角（拖动旋转 / W S 缩放 / A D 环绕）">俯瞰 · 关</button>
+      <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="autoTourBtn" aria-pressed="false" title="自动缓移视角环游小院与门楼街景（移动或拖拽自动退出）">巡游 · 关</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="walkTuneBtn" aria-expanded="false" aria-controls="walkTunePanel" title="调节漫步移动速度与视角灵敏度">手感</button>
@@ -3901,6 +3903,28 @@
     });
   }
 
+  /* 360° Courtyard Overview / Diorama Orbit toggle */
+  var overviewBtnEl = document.getElementById("overviewBtn");
+  function syncOverviewBtn(on) {
+    if (!overviewBtnEl) return;
+    overviewBtnEl.setAttribute("aria-pressed", on ? "true" : "false");
+    overviewBtnEl.textContent = on ? "俯瞰 · 开" : "俯瞰 · 关";
+  }
+  if (overviewBtnEl) {
+    overviewBtnEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (!engine3d || !engine3d.setOverviewMode) return;
+      var next = !(engine3d.isOverviewActive && engine3d.isOverviewActive());
+      if (next && !isWalkableGroundActive()) {
+        selectCity("nanjing", true);
+        setTargetAltitude(0);
+      }
+      var on = engine3d.setOverviewMode(next);
+      if (on) syncAutoTourBtn(false);
+      syncOverviewBtn(on);
+    });
+  }
+
   /* Auto-showcase camera tour toggle */
   var autoTourBtnEl = document.getElementById("autoTourBtn");
   function syncAutoTourBtn(on) {
@@ -3920,6 +3944,10 @@
         if (!isWalkableGroundActive()) {
           selectCity("nanjing", true);
           setTargetAltitude(0);
+        }
+        if (engine3d.setOverviewMode) {
+          engine3d.setOverviewMode(false);
+          syncOverviewBtn(false);
         }
         var ok = engine3d.setAutoTour(true, function () {
           syncAutoTourBtn(false);
