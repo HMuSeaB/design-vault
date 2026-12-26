@@ -1134,52 +1134,25 @@
       );
     }
 
-    /* Refined sculptural silhouette of Xiao Ai sitting on the south-east courtyard wall coping, facing inward (-z) */
+    /* Poetic still-life vignette on the south-east courtyard wall coping ("她曾坐在墙头上": vintage film camera, folded cream scarf, stubborn grass & tiny white blossoms) */
     var xaX = 3.78, xaY = 2.88, xaZ = 7.06;
-    var dressOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.94, ao: 0.98 };
-    var shawlOpt = { kind: KIND.ceramic, depth: 0.94, tone: 0.80, ao: 0.96 };
-    var hairOpt  = { kind: KIND.timber,  depth: 0.92, tone: 0.13, ao: 0.86 };
-    var skinOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.88, ao: 0.98 };
-    var shoeOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.96, ao: 0.98 };
-    var pinOpt   = { kind: KIND.timber,  depth: 0.94, tone: 0.54, ao: 0.95 };
-    /* Layered pleated linen skirt draped smoothly across the coping edge */
-    k.foliageLobe(xaX, xaY + 0.085, xaZ - 0.02, 0.21, 0.095, 0.19, dressOpt);
-    k.foliageLobe(xaX - 0.09, xaY + 0.055, xaZ - 0.14, 0.13, 0.072, 0.15, dressOpt);
-    k.foliageLobe(xaX + 0.09, xaY + 0.055, xaZ - 0.14, 0.13, 0.072, 0.15, dressOpt);
-    k.foliageLobe(xaX, xaY + 0.04, xaZ - 0.22, 0.15, 0.06, 0.10, dressOpt);
-    /* Natural seated thighs -> knees -> calves -> ankles -> canvas shoes (staggered playfully) */
-    k.limb([xaX - 0.072, xaY + 0.065, xaZ - 0.08], [xaX - 0.085, xaY + 0.045, xaZ - 0.29], 0.066, 0.050, dressOpt);
-    k.limb([xaX + 0.072, xaY + 0.065, xaZ - 0.08], [xaX + 0.088, xaY + 0.052, xaZ - 0.28], 0.066, 0.050, dressOpt);
-    k.foliageLobe(xaX - 0.085, xaY + 0.042, xaZ - 0.295, 0.046, 0.042, 0.046, skinOpt);
-    k.foliageLobe(xaX + 0.088, xaY + 0.048, xaZ - 0.285, 0.046, 0.042, 0.046, skinOpt);
-    k.limb([xaX - 0.085, xaY + 0.032, xaZ - 0.295], [xaX - 0.098, xaY - 0.34, xaZ - 0.31], 0.043, 0.028, skinOpt);
-    k.limb([xaX + 0.088, xaY + 0.038, xaZ - 0.285], [xaX + 0.105, xaY - 0.28, xaZ - 0.38], 0.043, 0.028, skinOpt);
-    k.foliageLobe(xaX - 0.098, xaY - 0.355, xaZ - 0.345, 0.035, 0.025, 0.068, shoeOpt);
-    k.foliageLobe(xaX + 0.105, xaY - 0.295, xaZ - 0.420, 0.035, 0.025, 0.068, shoeOpt);
-    /* Tapered waist -> ribcage -> soft shoulders in linen dress + warm knit cardigan shawl */
-    k.limb([xaX, xaY + 0.11, xaZ + 0.01], [xaX - 0.015, xaY + 0.28, xaZ - 0.015], 0.125, 0.092, dressOpt);
-    k.limb([xaX - 0.015, xaY + 0.27, xaZ - 0.015], [xaX - 0.025, xaY + 0.45, xaZ - 0.04], 0.095, 0.118, shawlOpt);
-    k.foliageLobe(xaX - 0.025, xaY + 0.44, xaZ - 0.035, 0.148, 0.048, 0.085, shawlOpt);
-    /* Left arm braced gently toward the stubborn wall-top grass tuft; right elbow resting on knee */
-    k.limb([xaX - 0.145, xaY + 0.42, xaZ - 0.04], [xaX - 0.245, xaY + 0.24, xaZ - 0.035], 0.035, 0.026, shawlOpt);
-    k.limb([xaX - 0.245, xaY + 0.24, xaZ - 0.035], [xaX - 0.325, xaY + 0.035, xaZ - 0.015], 0.024, 0.018, skinOpt);
-    k.foliageLobe(xaX - 0.33, xaY + 0.022, xaZ - 0.015, 0.026, 0.014, 0.030, skinOpt);
-    k.limb([xaX + 0.098, xaY + 0.42, xaZ - 0.04], [xaX + 0.132, xaY + 0.23, xaZ - 0.135], 0.035, 0.026, shawlOpt);
-    k.limb([xaX + 0.132, xaY + 0.23, xaZ - 0.135], [xaX + 0.088, xaY + 0.10, xaZ - 0.255], 0.024, 0.018, skinOpt);
-    k.foliageLobe(xaX + 0.085, xaY + 0.092, xaZ - 0.265, 0.025, 0.016, 0.028, skinOpt);
-    /* Slender neck, softly tilted oval face looking toward the courtyard & sky */
-    k.limb([xaX - 0.025, xaY + 0.46, xaZ - 0.04], [xaX - 0.036, xaY + 0.555, xaZ - 0.055], 0.035, 0.033, skinOpt);
-    k.foliageLobe(xaX - 0.045, xaY + 0.635, xaZ - 0.072, 0.084, 0.102, 0.092, skinOpt);
-    /* Soft crown hair, side-swept bangs, draped back ponytail & wooden hairpin accent */
-    k.foliageLobe(xaX - 0.035, xaY + 0.662, xaZ - 0.045, 0.096, 0.102, 0.102, hairOpt);
-    k.foliageLobe(xaX - 0.082, xaY + 0.648, xaZ - 0.108, 0.046, 0.052, 0.044, hairOpt);
-    k.foliageLobe(xaX + 0.008, xaY + 0.654, xaZ - 0.106, 0.044, 0.048, 0.042, hairOpt);
-    k.limb([xaX - 0.022, xaY + 0.618, xaZ + 0.035], [xaX + 0.035, xaY + 0.49, xaZ + 0.085], 0.044, 0.030, hairOpt);
-    k.limb([xaX + 0.035, xaY + 0.49, xaZ + 0.085], [xaX + 0.068, xaY + 0.34, xaZ + 0.105], 0.029, 0.014, hairOpt);
-    k.limb([xaX - 0.065, xaY + 0.61, xaZ + 0.048], [xaX + 0.028, xaY + 0.655, xaZ + 0.038], 0.006, 0.004, pinOpt);
-    /* Tiny white wildflower beside the coping grass tuft */
-    k.foliageLobe(gxW - 0.06, gyW + 0.15, gzW - 0.03, 0.022, 0.022, 0.022, shoeOpt);
-    k.foliageLobe(gxW + 0.07, gyW + 0.19, gzW + 0.02, 0.018, 0.018, 0.018, shoeOpt);
+    var scarfOpt  = { kind: KIND.ceramic, depth: 0.96, tone: 0.92, ao: 0.98 };
+    var bodyOpt   = { kind: KIND.timber,  depth: 0.92, tone: 0.22, ao: 0.88 };
+    var chromeOpt = { kind: KIND.stoneArch, depth: 0.92, tone: 0.78, ao: 0.96 };
+    var blossomOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.96, ao: 0.98 };
+    /* Soft cream scarf resting on the coping tiles and gently draping down the inner wall edge */
+    k.box(xaX - 0.14, xaY + 0.015, xaZ - 0.04, 0.36, 0.032, 0.24, scarfOpt);
+    k.box(xaX - 0.22, xaY - 0.16,  xaZ - 0.21, 0.18, 0.34, 0.032, scarfOpt);
+    k.box(xaX - 0.18, xaY - 0.28,  xaZ - 0.23, 0.14, 0.18, 0.026, scarfOpt);
+    /* Vintage film camera resting gently beside the grass tuft (echoing her photos on the wall) */
+    k.box(xaX + 0.16, xaY + 0.00,  xaZ - 0.02, 0.16, 0.10, 0.085, bodyOpt);
+    k.box(xaX + 0.16, xaY + 0.088, xaZ - 0.02, 0.162, 0.026, 0.087, chromeOpt);
+    k.box(xaX + 0.19, xaY + 0.114, xaZ - 0.02, 0.052, 0.024, 0.052, chromeOpt);
+    k.limb([xaX + 0.15, xaY + 0.052, xaZ - 0.06], [xaX + 0.15, xaY + 0.052, xaZ - 0.115], 0.036, 0.032, chromeOpt);
+    k.limb([xaX + 0.15, xaY + 0.052, xaZ - 0.112], [xaX + 0.15, xaY + 0.052, xaZ - 0.122], 0.026, 0.026, bodyOpt);
+    /* Two tiny white wildflower blossoms beside the stubborn coping grass tuft */
+    k.foliageLobe(gxW - 0.06, gyW + 0.15, gzW - 0.03, 0.024, 0.024, 0.024, blossomOpt);
+    k.foliageLobe(gxW + 0.07, gyW + 0.19, gzW + 0.02, 0.020, 0.020, 0.020, blossomOpt);
     k.box(-1.62, 2.08, 7.46, 0.08, 0.08, 0.24, { kind: KIND.timber, depth: 0.9, tone: 0.26, ao: 0.9 });
     k.box(-1.62, 1.92, 7.56, 0.20, 0.28, 0.20, { kind: KIND.lampGlow, depth: 0.12, tone: 0.65, ao: 1.0, bottom: true });
 
@@ -1443,11 +1416,11 @@
       },
       {
         id: "wall_xiaoai",
-        pos: [3.78, 3.28, 7.02],
-        title: "东侧南墙头 · 墙上的姑娘与杂草",
+        pos: [3.62, 3.16, 6.96],
+        title: "东侧南墙头 · 相机、围巾与杂草",
         reach: 10.5,
-        keywords: "院墙|墙上|杂草|花花草草|花草|种花|多肉|瓦盆|郁金香|肖艾",
-        fallback: "院墙压顶上长着一撮倔强的小草。风从梧桐梢头吹过，墙上的姑娘晃着脚尖，望向满院阳光。"
+        keywords: "院墙|墙上|杂草|花花草草|花草|种花|多肉|瓦盆|郁金香|肖艾|照片",
+        fallback: "压顶砖缝里长着一撮倔强的小草，旁边搁着一台旧相机和被风吹垂的围巾，好像刚刚才有人坐在这里吹过晚风。"
       }
     ];
 
