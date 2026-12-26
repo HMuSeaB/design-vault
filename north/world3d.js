@@ -1082,15 +1082,40 @@
     /* Warm Gatehouse Wall Lamp & Brass Plaque ("郁金香路 17 号") */
     k.box(1.66, 1.62, 7.38, 0.22, 0.14, 0.02, { kind: KIND.ceramic, depth: 0.9, tone: 0.78, ao: 0.95 });
 
-    /* Terracotta Clay Flower Pots (红陶瓦盆多肉与小花草) along courtyard wall & bluestone steps */
+    /* Lush Courtyard Garden: 26 terracotta pots (tulips, succulents, herbs) + blooming flowerbeds + tree-planter wildflowers */
     var potSpots = [
-      [1.72, 0.0, 6.62, 0.19, 0.22, "tulip"],
-      [2.16, 0.0, 6.68, 0.15, 0.16, "succulent"],
-      [2.58, 0.0, 6.60, 0.21, 0.24, "herb"],
-      [3.12, 0.0, 6.66, 0.16, 0.18, "succulent"],
-      [4.55, 0.0, 6.64, 0.22, 0.25, "tulip"],
-      [5.05, 0.0, 6.70, 0.16, 0.17, "herb"],
-      [-1.78, 0.0, 6.64, 0.18, 0.20, "tulip"]
+      /* South wall — east of gate */
+      [1.72, 0.0, 6.62, 0.21, 0.24, "tulip"],
+      [2.16, 0.0, 6.68, 0.16, 0.18, "succulent"],
+      [2.58, 0.0, 6.58, 0.22, 0.26, "herb"],
+      [3.12, 0.0, 6.66, 0.17, 0.19, "succulent"],
+      [3.65, 0.0, 6.62, 0.20, 0.23, "tulip"],
+      [4.22, 0.0, 6.66, 0.18, 0.20, "hydrangea"],
+      [4.72, 0.0, 6.62, 0.22, 0.25, "tulip"],
+      [5.28, 0.0, 6.68, 0.17, 0.18, "herb"],
+      [5.86, 0.0, 6.60, 0.24, 0.28, "hydrangea"],
+      [6.42, 0.0, 6.66, 0.19, 0.22, "tulip"],
+      /* South wall — west of gate */
+      [-1.78, 0.0, 6.64, 0.20, 0.22, "tulip"],
+      [-2.32, 0.0, 6.60, 0.17, 0.19, "succulent"],
+      [-2.86, 0.0, 6.66, 0.22, 0.25, "hydrangea"],
+      [-3.48, 0.0, 6.62, 0.18, 0.20, "herb"],
+      [-4.12, 0.0, 6.68, 0.21, 0.24, "tulip"],
+      [-4.76, 0.0, 6.60, 0.23, 0.26, "hydrangea"],
+      [-5.45, 0.0, 6.65, 0.18, 0.21, "succulent"],
+      [-6.12, 0.0, 6.62, 0.20, 0.23, "tulip"],
+      /* Flanking the north veranda bluestone steps */
+      [-2.42, 0.0, -2.35, 0.22, 0.26, "tulip"],
+      [-2.88, 0.0, -2.42, 0.17, 0.19, "succulent"],
+      [ 1.88, 0.0, -2.32, 0.22, 0.25, "tulip"],
+      [ 2.38, 0.0, -2.40, 0.19, 0.22, "hydrangea"],
+      [ 3.12, 0.0, -2.42, 0.20, 0.24, "herb"],
+      /* West wall under the open-cut lattice windows */
+      [-7.28, 0.0, 1.35, 0.21, 0.24, "hydrangea"],
+      [-7.22, 0.0, 2.25, 0.18, 0.20, "tulip"],
+      [-7.26, 0.0, 3.35, 0.20, 0.23, "herb"],
+      [-7.20, 0.0, 4.35, 0.22, 0.25, "tulip"],
+      [-7.28, 0.0, 5.25, 0.19, 0.22, "hydrangea"]
     ];
     var potOpt = { kind: KIND.timber, depth: 0.88, tone: 0.56, ao: 0.90, bottom: true };
     var soilOpt = { kind: KIND.timber, depth: 0.88, tone: 0.18, ao: 0.82 };
@@ -1101,23 +1126,39 @@
       k.limb([pxP, pyP + pH - 0.03, pzP], [pxP, pyP + pH + 0.005, pzP], pR * 1.04, pR * 1.06, potOpt);
       k.limb([pxP, pyP + pH - 0.015, pzP], [pxP, pyP + pH + 0.008, pzP], pR * 0.88, pR * 0.88, soilOpt);
       if (pType === "tulip") {
-        for (var ti = 0; ti < 3; ti++) {
-          var tAng = ti * 2.1 + pi * 0.7;
-          var tx = pxP + Math.cos(tAng) * (pR * 0.34);
-          var tz = pzP + Math.sin(tAng) * (pR * 0.34);
-          var th = 0.20 + (ti % 2) * 0.07;
-          k.limb([tx, pyP + pH, tz], [tx + Math.cos(tAng) * 0.03, pyP + pH + th, tz + Math.sin(tAng) * 0.03], 0.011, 0.008, { kind: KIND.foliage, depth: 0.92, tone: 0.56, ao: 0.96 });
-          k.foliageLobe(tx + Math.cos(tAng) * 0.03, pyP + pH + th + 0.025, tz + Math.sin(tAng) * 0.03, 0.036, 0.052, 0.036, { kind: KIND.ceramic, depth: 0.94, tone: 0.94 - ti * 0.05, ao: 0.98 });
+        for (var ti = 0; ti < 4; ti++) {
+          var tAng = ti * 1.58 + pi * 0.65;
+          var tx = pxP + Math.cos(tAng) * (pR * 0.36);
+          var tz = pzP + Math.sin(tAng) * (pR * 0.36);
+          var th = 0.22 + (ti % 2) * 0.08;
+          k.limb([tx, pyP + pH, tz], [tx + Math.cos(tAng) * 0.04, pyP + pH + th, tz + Math.sin(tAng) * 0.04], 0.012, 0.008, { kind: KIND.foliage, depth: 0.92, tone: 0.56, ao: 0.96 });
+          k.foliageLobe(tx + Math.cos(tAng) * 0.04, pyP + pH + th + 0.025, tz + Math.sin(tAng) * 0.04, 0.040, 0.056, 0.040, { kind: KIND.ceramic, depth: 0.94, tone: 0.96 - (ti % 3) * 0.05, ao: 0.98 });
         }
+      } else if (pType === "hydrangea") {
+        k.foliageLobe(pxP, pyP + pH + 0.11, pzP, pR * 1.25, 0.14, pR * 1.25, { kind: KIND.foliage, depth: 0.90, tone: 0.48, ao: 0.94 });
+        k.foliageLobe(pxP - 0.06, pyP + pH + 0.22, pzP + 0.04, 0.095, 0.078, 0.095, { kind: KIND.ceramic, depth: 0.94, tone: 0.95, ao: 0.98 });
+        k.foliageLobe(pxP + 0.07, pyP + pH + 0.24, pzP - 0.05, 0.088, 0.072, 0.088, { kind: KIND.ceramic, depth: 0.94, tone: 0.91, ao: 0.98 });
+        k.foliageLobe(pxP + 0.01, pyP + pH + 0.20, pzP + 0.08, 0.076, 0.064, 0.076, { kind: KIND.ceramic, depth: 0.94, tone: 0.97, ao: 0.98 });
       } else if (pType === "succulent") {
         for (var si = 0; si < 5; si++) {
           var sAng = si * (Math.PI * 2 / 5) + pi * 0.4;
-          k.foliageLobe(pxP + Math.cos(sAng) * (pR * 0.36), pyP + pH + 0.02, pzP + Math.sin(sAng) * (pR * 0.36), 0.058, 0.038, 0.058, { kind: KIND.foliage, depth: 0.90, tone: 0.62 + (si % 2) * 0.08, ao: 0.96 });
+          k.foliageLobe(pxP + Math.cos(sAng) * (pR * 0.36), pyP + pH + 0.02, pzP + Math.sin(sAng) * (pR * 0.36), 0.062, 0.042, 0.062, { kind: KIND.foliage, depth: 0.90, tone: 0.62 + (si % 2) * 0.08, ao: 0.96 });
         }
-        k.foliageLobe(pxP, pyP + pH + 0.04, pzP, 0.048, 0.042, 0.048, { kind: KIND.foliage, depth: 0.92, tone: 0.68, ao: 0.98 });
+        k.foliageLobe(pxP, pyP + pH + 0.045, pzP, 0.052, 0.044, 0.052, { kind: KIND.foliage, depth: 0.92, tone: 0.68, ao: 0.98 });
       } else {
-        k.foliageLobe(pxP, pyP + pH + 0.09, pzP, pR * 0.92, 0.11, pR * 0.92, { kind: KIND.foliage, depth: 0.90, tone: 0.50, ao: 0.94 });
-        k.foliageLobe(pxP + 0.04, pyP + pH + 0.14, pzP - 0.03, pR * 0.65, 0.08, pR * 0.65, { kind: KIND.foliage, depth: 0.92, tone: 0.58, ao: 0.96 });
+        k.foliageLobe(pxP, pyP + pH + 0.11, pzP, pR * 1.12, 0.13, pR * 1.12, { kind: KIND.foliage, depth: 0.90, tone: 0.50, ao: 0.94 });
+        k.foliageLobe(pxP + 0.05, pyP + pH + 0.18, pzP - 0.03, pR * 0.78, 0.10, pR * 0.78, { kind: KIND.foliage, depth: 0.92, tone: 0.58, ao: 0.96 });
+      }
+    }
+    /* Groundcover ferns & scattered white wildflowers tucked inside the Old Wutong tree planter curb */
+    for (var fi = 0; fi < 10; fi++) {
+      var fAng = (fi / 10) * TAU + 0.25;
+      var fRad = 0.42 + (fi % 2) * 0.18;
+      var fxG = -3.65 + Math.cos(fAng) * fRad;
+      var fzG = 1.35 + Math.sin(fAng) * fRad;
+      k.foliageLobe(fxG, 0.22, fzG, 0.18, 0.09, 0.18, { kind: KIND.foliage, depth: 0.90, tone: 0.48 + (fi % 3) * 0.07, ao: 0.94 });
+      if (fi % 2 === 0) {
+        k.foliageLobe(fxG + 0.03, 0.31, fzG - 0.02, 0.042, 0.038, 0.042, { kind: KIND.ceramic, depth: 0.94, tone: 0.96, ao: 0.98 });
       }
     }
 
