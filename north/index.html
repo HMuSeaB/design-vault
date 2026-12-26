@@ -3795,6 +3795,8 @@
         }
         var ok = engine3d.setAutoTour(true, function () {
           syncAutoTourBtn(false);
+        }, function (nextAlt) {
+          setTargetAltitude(nextAlt);
         });
         syncAutoTourBtn(!!ok);
       }

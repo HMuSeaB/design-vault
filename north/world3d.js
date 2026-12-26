@@ -2494,23 +2494,54 @@
     var STAND_EYE = 1.68;
     var walkKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
     var walkTune = { moveSpeed: 1.0, lookSens: 1.0 };
-    var TOUR_STOPS = [
-      { eye: [3.20, 1.78, 5.35],   look: [-1.10, 1.62, -2.20] },
-      { eye: [1.95, 1.54, 2.35],   look: [-2.35, 1.08, 0.40] },
-      { eye: [-4.55, 1.66, -1.55], look: [0.55, 1.35, 3.60] },
-      { eye: [2.75, 1.76, -3.55],  look: [-1.85, 1.32, 2.60] },
-      { eye: [-2.60, 1.74, 11.40], look: [0.20, 2.25, 5.80] }
+    /* First-person story choreography: walks through open courtyard & gate centerline, sits, looks around/up, then ascends to city overview */
+    var STORY_STEPS = [
+      /* 1. Pause inside courtyard, gently glance around the walls & Wutong tree */
+      { type: "look", dur: 3.4, yaw: 0.42, pitch: 0.08, alt: 0.0 },
+      { type: "look", dur: 3.0, yaw: -0.22, pitch: 0.14, alt: 0.0 },
+      /* 2. Stroll past the east side of the rattan chair toward the Wutong tree & tea table */
+      { type: "walk", x: 0.85, z: 1.45, spd: 1.55 },
+      { type: "walk", x: 0.65, z: -0.15, spd: 1.45 },
+      { type: "walk", x: -1.68, z: -0.45, spd: 1.35 },
+      /* 3. Look up into the dappled Wutong canopy & open sky */
+      { type: "look", dur: 3.2, yaw: 0.92, pitch: 0.56, alt: 0.0 },
+      /* 4. Step to rattan chair and sit down smoothly, admiring the tea table & lantern */
+      { type: "walk", x: -1.78, z: -0.12, spd: 1.25 },
+      { type: "sit_rattan", dur: 4.8 },
+      /* 5. Stand up, stroll up the bluestone steps onto the north veranda */
+      { type: "stand", dur: 0.9 },
+      { type: "walk", x: -0.20, z: -2.00, spd: 1.50 },
+      { type: "walk", x: -0.20, z: -3.78, spd: 1.45 },
+      { type: "walk", x: 2.35, z: -3.78, spd: 1.40 },
+      { type: "look", dur: 3.4, yaw: 2.75, pitch: 0.06, alt: 0.0 },
+      /* 6. Walk back down steps toward the south gate (clearing tea table & chair) */
+      { type: "walk", x: -0.20, z: -3.78, spd: 1.55 },
+      { type: "walk", x: -0.10, z: -1.95, spd: 1.55 },
+      { type: "walk", x: 0.95, z: 1.45, spd: 1.65 },
+      { type: "walk", x: 0.0, z: 5.55, spd: 1.60 },
+      /* 7. Push open the double wooden courtyard gate and pause */
+      { type: "open_gate", dur: 2.2, yaw: Math.PI, pitch: 0.02 },
+      /* 8. Walk straight through the open gate doorway centerline (x = 0) to Mochou Road */
+      { type: "walk", x: 0.0, z: 8.65, spd: 1.55 },
+      { type: "walk", x: -1.65, z: 10.65, spd: 1.50 },
+      /* 9. Turn back to admire No. 17 gatehouse, then glance up at the avenue trees */
+      { type: "look", dur: 3.0, yaw: -0.28, pitch: 0.16, alt: 0.0 },
+      { type: "look", dur: 2.8, yaw: 0.12, pitch: 0.42, alt: 0.0 },
+      /* 10. Smooth cinematic ascent to aerial city survey overview */
+      { type: "ascend", dur: 5.5, alt: 1.02 }
     ];
-    var autoTour = { active: false, time: 0, blend: 0, onStop: null };
+    var autoTour = { active: false, step: 0, stepTime: 0, onStop: null, onAlt: null };
     function stopAutoTour() {
       if (!autoTour.active) return;
       autoTour.active = false;
-      autoTour.blend = 0;
+      autoTour.step = 0;
+      autoTour.stepTime = 0;
       var cb = autoTour.onStop;
       autoTour.onStop = null;
+      autoTour.onAlt = null;
       if (cb) cb();
     }
-    function setAutoTour(on, onStopCb) {
+    function setAutoTour(on, onStopCb, onAltCb) {
       if (!on) {
         stopAutoTour();
         return false;
@@ -2520,8 +2551,11 @@
       walkState.pendingAnchorId = null;
       walkState.onPendingArrive = null;
       autoTour.active = true;
-      autoTour.blend = 0;
+      autoTour.step = 0;
+      autoTour.stepTime = 0;
       autoTour.onStop = onStopCb || null;
+      autoTour.onAlt = onAltCb || null;
+      if (onAltCb) onAltCb(0.0);
       return true;
     }
     function isAutoTourActive() { return !!autoTour.active; }
@@ -2897,6 +2931,82 @@
 
       /* Update First-Person Walking & Daily Ritual Physics when in Walkable City */
       if (isWalkable) {
+        /* Story Auto-Tour Director: drives real human walking, gate opening, sitting, looking up & aerial ascent */
+        if (autoTour.active && autoTour.step < STORY_STEPS.length) {
+          var st = STORY_STEPS[autoTour.step];
+          autoTour.stepTime += dt;
+          if (st.type === "walk") {
+            if (walkState.posture !== "stand") standUpFromSeat();
+            var wdx = st.x - walkState.x, wdz = st.z - walkState.z;
+            var wDist = Math.hypot(wdx, wdz);
+            /* Auto-open courtyard gate smoothly if walking toward the doorway */
+            if (Math.abs(st.x) < 0.7 && ((walkState.z < 7.0 && st.z > 7.2) || (walkState.z > 7.4 && st.z < 6.8))) {
+              if (walkState.gateTarget < 0.9) {
+                walkState.gateTarget = 1.0;
+                if (params.onGateCreak) params.onGateCreak();
+              }
+            }
+            if (wDist < 0.24 || autoTour.stepTime > 12.0) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            } else {
+              walkState.walkTarget = { x: st.x, z: st.z, born: timeSec };
+              walkState.manualLookUntil = 0;
+              var tourHeading = Math.atan2(-wdx, -wdz);
+              var tYaw = shortestYawTarget(walkState.targetYaw, tourHeading);
+              walkState.targetYaw += (tYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 2.8));
+              walkState.targetPitch += (0.04 - walkState.targetPitch) * (1.0 - Math.exp(-dt * 2.2));
+            }
+          } else if (st.type === "look") {
+            walkState.walkTarget = null;
+            var lYaw = shortestYawTarget(walkState.targetYaw, st.yaw);
+            walkState.targetYaw += (lYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 1.9));
+            walkState.targetPitch += (st.pitch - walkState.targetPitch) * (1.0 - Math.exp(-dt * 1.8));
+            if (autoTour.stepTime >= st.dur) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            }
+          } else if (st.type === "sit_rattan") {
+            if (walkState.posture !== "rattan_chair") {
+              performAnchorAction("rattan_chair");
+            }
+            var sPan = Math.sin(autoTour.stepTime * 0.75) * 0.28;
+            walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -0.42 + sPan);
+            walkState.targetPitch = 0.12 + Math.sin(autoTour.stepTime * 0.52) * 0.08;
+            if (autoTour.stepTime >= st.dur) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            }
+          } else if (st.type === "stand") {
+            standUpFromSeat();
+            if (autoTour.stepTime >= st.dur) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            }
+          } else if (st.type === "open_gate") {
+            walkState.walkTarget = null;
+            if (walkState.gateTarget < 0.95) {
+              walkState.gateTarget = 1.0;
+              if (params.onGateCreak) params.onGateCreak();
+            }
+            var gYaw = shortestYawTarget(walkState.targetYaw, st.yaw);
+            walkState.targetYaw += (gYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 3.0));
+            walkState.targetPitch += (st.pitch - walkState.targetPitch) * (1.0 - Math.exp(-dt * 2.4));
+            if (autoTour.stepTime >= st.dur && walkState.gateOpen > 0.72) {
+              autoTour.step++;
+              autoTour.stepTime = 0;
+            }
+          } else if (st.type === "ascend") {
+            walkState.walkTarget = null;
+            var aFrac = clamp(autoTour.stepTime / Math.max(0.5, st.dur), 0, 1);
+            var aEase = aFrac * aFrac * (3.0 - 2.0 * aFrac);
+            if (autoTour.onAlt) autoTour.onAlt(lerp(0.0, st.alt, aEase));
+            if (aFrac >= 1.0) {
+              stopAutoTour();
+            }
+          }
+        }
+
         if (altH < 0.45 && (walkKeys.turnL || walkKeys.turnR)) {
           walkState.targetYaw += (walkKeys.turnL - walkKeys.turnR) * 1.55 * walkTune.lookSens * dt;
           walkState.manualLookUntil = timeSec + 0.6;
@@ -3071,45 +3181,6 @@
         camLook[0] = lerp(camLook[0], fpLookX, walkMix);
         camLook[1] = lerp(camLook[1], fpLookY, walkMix);
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
-
-        if (autoTour.active) {
-          if (isWalkable && altH <= 0.55) {
-            autoTour.time += dt;
-            autoTour.blend += (1.0 - autoTour.blend) * (1.0 - Math.exp(-dt * 2.0));
-            var segDur = 9.0;
-            var totalStops = TOUR_STOPS.length;
-            var uTotal = (autoTour.time / segDur) % totalStops;
-            var segIdx = Math.floor(uTotal);
-            var segFrac = uTotal - segIdx;
-            /* Smooth ease inside each leg for calm showcase pacing */
-            var sT = segFrac * segFrac * (3.0 - 2.0 * segFrac);
-            var stA = TOUR_STOPS[segIdx];
-            var stB = TOUR_STOPS[(segIdx + 1) % totalStops];
-            var swayT = reduced ? 0 : Math.sin(timeSec * 0.42) * 0.08;
-            var tEyeX = lerp(stA.eye[0], stB.eye[0], sT) + swayT;
-            var tEyeY = lerp(stA.eye[1], stB.eye[1], sT) + (reduced ? 0 : Math.sin(timeSec * 0.65) * 0.025);
-            var tEyeZ = lerp(stA.eye[2], stB.eye[2], sT);
-            var tLookX = lerp(stA.look[0], stB.look[0], sT);
-            var tLookY = lerp(stA.look[1], stB.look[1], sT);
-            var tLookZ = lerp(stA.look[2], stB.look[2], sT);
-            var tb = autoTour.blend * walkMix;
-            camEye[0] = lerp(camEye[0], tEyeX, tb);
-            camEye[1] = lerp(camEye[1], tEyeY, tb);
-            camEye[2] = lerp(camEye[2], tEyeZ, tb);
-            camLook[0] = lerp(camLook[0], tLookX, tb);
-            camLook[1] = lerp(camLook[1], tLookY, tb);
-            camLook[2] = lerp(camLook[2], tLookZ, tb);
-            /* Keep walkState synced so exiting auto-tour never snaps the camera */
-            walkState.x = camEye[0];
-            walkState.z = camEye[2];
-            var ldx = camLook[0] - camEye[0];
-            var ldy = camLook[1] - camEye[1];
-            var ldz = camLook[2] - camEye[2];
-            var hLen = Math.hypot(ldx, ldz) || 1;
-            walkState.yaw = walkState.targetYaw = Math.atan2(-ldx, -ldz);
-            walkState.pitch = walkState.targetPitch = clamp(Math.atan2(ldy, hLen), -0.68, 0.85);
-          }
-        }
       }
 
       /* Full 3D spherical orbit around CITADEL_CENTER when in Sky City (h -> 2) */
