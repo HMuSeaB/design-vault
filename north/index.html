@@ -3246,8 +3246,13 @@
     if (!anchor) return;
     var city = CITY_MAP[state.cityId] || CITIES[0];
     var kwRe = anchor.keywords ? new RegExp(anchor.keywords) : null;
-    var isNanjing = (city.id === "nanjing");
-    var tulipPool = isNanjing ? state.entries.filter(function (e) { return /郁金香小姐/.test(e.book || ""); }) : [];
+    var CITY_BOOK_RE = {
+      nanjing: /郁金香小姐/,
+      lijiang: /26岁女房客/,
+      qingdao: /青岛姑娘/
+    };
+    var bookRe = CITY_BOOK_RE[city.id] || null;
+    var tulipPool = bookRe ? state.entries.filter(function (e) { return bookRe.test(e.book || ""); }) : [];
     var cityPool = tulipPool.length ? tulipPool : state.entries.filter(function (e) { return e.city === city.id; });
     var matched = kwRe ? cityPool.filter(function (e) { return kwRe.test(e.text); }) : [];
     if (!matched.length && kwRe && !tulipPool.length) {
@@ -3298,11 +3303,15 @@
     state.activeAnchorId = null;
     if (whisperSpotEl) whisperSpotEl.hidden = true;
     if (whisperHeadEl && state.cityId !== "nanjing") whisperHeadEl.hidden = true;
-    var basePool = (city.id === "nanjing")
-      ? state.entries.filter(function (e) { return /郁金香小姐/.test(e.book || ""); })
-      : (city.id === "lijiang")
-        ? state.entries.filter(function (e) { return /26岁女房客/.test(e.book || ""); })
-        : state.entries.filter(function (e) { return e.city === city.id; });
+    var CITY_BOOK_RE_W = {
+      nanjing: /郁金香小姐/,
+      lijiang: /26岁女房客/,
+      qingdao: /青岛姑娘/
+    };
+    var baseBookRe = CITY_BOOK_RE_W[city.id] || null;
+    var basePool = baseBookRe
+      ? state.entries.filter(function (e) { return baseBookRe.test(e.book || ""); })
+      : state.entries.filter(function (e) { return e.city === city.id; });
     if (!basePool.length) basePool = state.entries.filter(function (e) { return e.city === city.id; });
     var pool = basePool.filter(function (e) { return e.isWindow; });
     if (!pool.length) {
@@ -3661,6 +3670,8 @@
         soundEngine.playTeaLamp();
       } else if (res.sound === "rattan") {
         soundEngine.playRattanSit();
+      } else if (res.sound === "bamboo") {
+        soundEngine.playBambooClack(0.82);
       }
     }
     refreshAnchorWhisper(anchor, false, true);
@@ -4205,6 +4216,10 @@
     if (anchorId === "courtyard_gate") return wh.gateOpen ? "合上院门" : "推开院门";
     if (anchorId === "street_bench") return wh.posture === "street_bench" ? "从长椅起身" : "坐下回望小院";
     if (anchorId === "wall_xiaoai") return "抬头看墙上";
+    if (anchorId === "lj_rattan") return wh.posture === "lj_rattan" ? "从藤椅起身" : "坐下看星空";
+    if (anchorId === "lj_lamp") return wh.oilLampLit ? "吹熄风灯" : "点亮风灯";
+    if (anchorId === "lj_veranda") return "抬头听竹牌";
+    if (anchorId === "lj_arch") return "望向石巷门外";
     return "互动";
   }
 
