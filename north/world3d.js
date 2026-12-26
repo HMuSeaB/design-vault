@@ -1416,11 +1416,11 @@
       },
       {
         id: "wall_xiaoai",
-        pos: [3.62, 3.16, 6.96],
-        title: "东侧南墙头 · 相机、围巾与杂草",
+        pos: [4.26, 3.38, 6.96],
+        title: "东侧南墙头 · 肖艾与墙头杂草",
         reach: 10.5,
         keywords: "院墙|墙上|杂草|花花草草|花草|种花|多肉|瓦盆|郁金香|肖艾|照片",
-        fallback: "压顶砖缝里长着一撮倔强的小草，旁边搁着一台旧相机和被风吹垂的围巾，好像刚刚才有人坐在这里吹过晚风。"
+        fallback: "院墙压顶的砖缝里长着一撮倔强的小草。风从梧桐梢头吹过，她坐在墙头上晃着脚尖，笑着望向院子里的阳光。"
       }
     ];
 
@@ -2002,11 +2002,47 @@
       copy:      createProgram(Sh.QUAD_V, Sh.COPY_F),
       bright:    createProgram(Sh.QUAD_V, Sh.BRIGHT_F),
       blur:      createProgram(Sh.QUAD_V, Sh.BLUR_F),
-      post:      createProgram(Sh.QUAD_V, Sh.POST_F)
+      post:      createProgram(Sh.QUAD_V, Sh.POST_F),
+      sprite:    createProgram(Sh.SPRITE_V, Sh.SPRITE_F)
     };
     for (var pk in progs) {
       if (!progs[pk]) return null;
     }
+
+    /* Illustrated 2.5D character sprite setup for Xiao Ai on the Nanjing south-east courtyard wall */
+    var spriteVao = gl.createVertexArray();
+    gl.bindVertexArray(spriteVao);
+    var spriteData = new Float32Array([
+      0, 0, 0, 1,
+      1, 0, 1, 1,
+      1, 1, 1, 0,
+      0, 0, 0, 1,
+      1, 1, 1, 0,
+      0, 1, 0, 0
+    ]);
+    var spriteBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, spriteBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, spriteData, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
+    gl.bindVertexArray(null);
+
+    var xiaoaiTex = gl.createTexture();
+    var xiaoaiReady = false;
+    var xiaoaiImg = new Image();
+    xiaoaiImg.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, xiaoaiTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, xiaoaiImg);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      xiaoaiReady = true;
+    };
+    xiaoaiImg.src = "./assets/xiaoai.png";
 
     /* Tileable 256x256 multi-octave FBM texture (concrete-core noiseTex) */
     var noiseTex = (function () {
@@ -3732,6 +3768,38 @@
 
         if (earlyZSky) {
           drawSkyDome();
+        }
+
+        /* Illustrated 2.5D Xiao Ai seated gently on the Nanjing south-east courtyard wall coping */
+        if (isWalkable && xiaoaiReady && sanctuaryAlpha > 0.02) {
+          var sxO = 3.78, syO = 2.48 + worldOffY, szO = 6.90;
+          var tcX = camEye[0] - sxO, tcZ = camEye[2] - szO;
+          var tcL = Math.hypot(tcX, tcZ) || 1;
+          var spRx = tcZ / tcL, spRz = -tcX / tcL;
+          var dayT = smoothstep(-4.0, 18.0, solar.alt);
+          var tintR = lerp(0.56, 1.00, dayT);
+          var tintG = lerp(0.62, 0.98, dayT);
+          var tintB = lerp(0.76, 0.94, dayT);
+          gl.useProgram(progs.sprite.prog);
+          gl.bindVertexArray(spriteVao);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.bindTexture(gl.TEXTURE_2D, xiaoaiTex);
+          gl.uniform1i(progs.sprite.u.uTex, 0);
+          gl.uniformMatrix4fv(progs.sprite.u.uVP, false, mVP);
+          gl.uniform3f(progs.sprite.u.uOrigin, sxO, syO, szO);
+          gl.uniform3f(progs.sprite.u.uRight, spRx, 0.0, spRz);
+          gl.uniform3f(progs.sprite.u.uUp, 0.0, 1.0, 0.0);
+          gl.uniform2f(progs.sprite.u.uSize, 0.84, 1.36);
+          gl.uniform1f(progs.sprite.u.uTime, reduced ? 0.0 : timeSec);
+          gl.uniform3f(progs.sprite.u.uTint, tintR, tintG, tintB);
+          gl.uniform1f(progs.sprite.u.uAlpha, sanctuaryAlpha);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthFunc(gl.LESS);
+          gl.depthMask(true);
+          gl.disable(gl.CULL_FACE);
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.enable(gl.CULL_FACE);
         }
 
         /* Translucent sanctuary tail (KIND 20 curling morning/evening tea steam above porcelain cups) */

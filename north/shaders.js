@@ -1291,6 +1291,44 @@
     "}"
   ].join("\n");
 
+  /* Depth-tested 2.5D illustrated character sprite (cylindrical Y-billboard with gentle breeze sway & day/night tint) */
+  var SPRITE_V = [
+    "#version 300 es",
+    "precision highp float;",
+    "layout(location=0) in vec2 aPos;",
+    "layout(location=1) in vec2 aUv;",
+    "uniform mat4 uVP;",
+    "uniform vec3 uOrigin;",
+    "uniform vec3 uRight;",
+    "uniform vec3 uUp;",
+    "uniform vec2 uSize;",
+    "uniform float uTime;",
+    "out vec2 vUv;",
+    "void main() {",
+    "  float sway = sin(uTime * 1.35) * 0.014 * smoothstep(0.25, 1.0, aPos.y);",
+    "  vec3 wPos = uOrigin + uRight * ((aPos.x - 0.5) * uSize.x + sway) + uUp * (aPos.y * uSize.y);",
+    "  vUv = aUv;",
+    "  gl_Position = uVP * vec4(wPos, 1.0);",
+    "}"
+  ].join("\n");
+
+  var SPRITE_F = [
+    "#version 300 es",
+    "precision highp float;",
+    "uniform sampler2D uTex;",
+    "uniform vec3 uTint;",
+    "uniform float uAlpha;",
+    "in vec2 vUv;",
+    "out vec4 fragColor;",
+    "void main() {",
+    "  vec4 t = texture(uTex, vUv);",
+    "  float a = t.a * uAlpha;",
+    "  if (a < 0.04) discard;",
+    "  vec3 col = t.rgb * uTint;",
+    "  fragColor = vec4(col, a);",
+    "}"
+  ].join("\n");
+
   window.NorthShaders = {
     SKY_V: SKY_V,
     SKY_F: SKY_F,
@@ -1316,6 +1354,8 @@
     COPY_F: COPY_F,
     BRIGHT_F: BRIGHT_F,
     BLUR_F: BLUR_F,
-    POST_F: POST_F
+    POST_F: POST_F,
+    SPRITE_V: SPRITE_V,
+    SPRITE_F: SPRITE_F
   };
 })();
