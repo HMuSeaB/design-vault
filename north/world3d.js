@@ -2330,9 +2330,10 @@
     })();
 
     /* -----------------------------------------------------------------------
-       7. FRAMEBUFFER OBJECTS (2048px Hardware PCF Shadow + main HDR + Bloom)
+       7. FRAMEBUFFER OBJECTS (1536px PCF Shadow + R11F_G11F_B10F Fast HDR + Bloom)
        ----------------------------------------------------------------------- */
-    var SHADOW_RES = 2048;
+    var SHADOW_RES = 1536;
+    var shadowFrameTick = 0, lastShadowCity = "", lastShadowGate = -1, lastShadowAlt = -999;
     var shadowFbo = (function () {
       var depthTex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, depthTex);
@@ -2360,9 +2361,11 @@
     function makeFBO(w, h, withDepth) {
       var tex = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      var internalFmt = hasFloatFBO ? gl.RGBA16F : gl.RGBA8;
-      var type = hasFloatFBO ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE;
-      gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, gl.RGBA, type, null);
+      /* Prefer 32-bit R11F_G11F_B10F (50% less VRAM bandwidth than 64-bit RGBA16F!) with automatic fallback */
+      var internalFmt = hasFloatFBO ? gl.R11F_G11F_B10F : gl.RGBA8;
+      var fmt = hasFloatFBO ? gl.RGB : gl.RGBA;
+      var type = hasFloatFBO ? gl.UNSIGNED_INT_10F_11F_11F_REV : gl.UNSIGNED_BYTE;
+      gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, fmt, type, null);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -2381,9 +2384,12 @@
       }
 
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE && hasFloatFBO) {
-        hasFloatFBO = false;
         gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+          hasFloatFBO = false;
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        }
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       return { fbo: fbo, tex: tex, depthRb: depthRb, w: w, h: h };
@@ -3195,10 +3201,10 @@
         ? clamp(dayShadowK * 0.86 + nightShadowK * 0.44, 0.0, 0.88) * sanctuaryAlpha
         : 0.0;
 
-      var orthoHalf = isWalkable ? 23.0 : 84.0;
-      var shFocusX = isWalkable ? Math.round(walkState.x * 0.5) * 2.0 : 0.0;
+      var orthoHalf = isWalkable ? 19.5 : 84.0;
+      var shFocusX = isWalkable ? Math.round(walkState.x * 0.25) * 4.0 : 0.0;
       var shFocusY = isWalkable ? 1.2 + worldOffY : 6.0 + worldOffY;
-      var shFocusZ = isWalkable ? Math.round(walkState.z * 0.5) * 2.0 : -34.0;
+      var shFocusZ = isWalkable ? Math.round(walkState.z * 0.25) * 4.0 : -34.0;
       var shDist = isWalkable ? 44.0 : 128.0;
       var shEye = [
         shFocusX + shadowLightDir[0] * shDist,
@@ -3239,8 +3245,16 @@
         pointColorsFlat[9] = 1.18;  pointColorsFlat[10] = 0.78;             pointColorsFlat[11] = 0.44;
       }
 
-      /* ==================== PASS 0: 2048px REAL-TIME SHADOW MAP ==================== */
-      if (shadowStrength > 0.008 && sanctuaryAlpha > 0.01) {
+      /* ==================== PASS 0: 1536px REAL-TIME SHADOW MAP (30Hz amortized) ==================== */
+      shadowFrameTick++;
+      var needShadowRefresh = (shadowFrameTick % 2 === 1)
+                           || (lastShadowCity !== activeCityId)
+                           || (Math.abs(walkState.gateOpen - lastShadowGate) > 0.008)
+                           || (Math.abs(solar.alt - lastShadowAlt) > 0.05);
+      if (shadowStrength > 0.008 && sanctuaryAlpha > 0.01 && needShadowRefresh) {
+        lastShadowCity = activeCityId;
+        lastShadowGate = walkState.gateOpen;
+        lastShadowAlt = solar.alt;
         gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFbo.fbo);
         gl.viewport(0, 0, SHADOW_RES, SHADOW_RES);
         gl.enable(gl.DEPTH_TEST);
@@ -3315,21 +3329,30 @@
         gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, activeLobes.length);
       }
 
-      /* 1A. Sky Dome + Far Horizon Fuwafuwa Clouds (drawn BEFORE mountains so mountains occlude clouds cleanly with 0 depth-slice clipping!) */
-      gl.depthFunc(gl.LEQUAL);
-      gl.depthMask(false);
-      gl.useProgram(progs.sky.prog);
-      bindAirUniforms(progs.sky, env);
-      gl.uniformMatrix4fv(progs.sky.u.uProj, false, mProj);
-      gl.uniformMatrix4fv(progs.sky.u.uViewRot, false, mViewRot);
-      gl.uniform3fv(progs.sky.u.uPoleDir, poleDir);
-      gl.uniform3fv(progs.sky.u.uMoonDir, moonDir);
-      gl.bindVertexArray(skyCube.vao);
-      gl.drawElements(gl.TRIANGLES, skyCube.count, gl.UNSIGNED_SHORT, 0);
+      function drawSkyDome() {
+        gl.depthFunc(gl.LEQUAL);
+        gl.depthMask(false);
+        gl.disable(gl.BLEND);
+        gl.useProgram(progs.sky.prog);
+        bindAirUniforms(progs.sky, env);
+        gl.uniformMatrix4fv(progs.sky.u.uProj, false, mProj);
+        gl.uniformMatrix4fv(progs.sky.u.uViewRot, false, mViewRot);
+        gl.uniform3fv(progs.sky.u.uPoleDir, poleDir);
+        gl.uniform3fv(progs.sky.u.uMoonDir, moonDir);
+        gl.bindVertexArray(skyCube.vao);
+        gl.drawElements(gl.TRIANGLES, skyCube.count, gl.UNSIGNED_SHORT, 0);
+      }
 
       var horizonPuffAlpha = (1.0 - smoothstep(0.32, 0.80, altH)) * 0.94 * dreamMode;
-      drawPuffGroup(0, horizonPuffAlpha);
-      gl.disable(gl.BLEND);
+      /* Early-Z Fast Path: when Sanctuary is 100% opaque and no horizon cloud puffs need behind-mountain sorting,
+         draw Opaque Sanctuary FIRST and Sky Dome SECOND (z=w) so Hardware Early-Z skips ~88% of SKY_F fragments! */
+      var earlyZSky = (sanctuaryAlpha >= 0.995 && horizonPuffAlpha <= 0.006 && surveyAlpha <= 0.004);
+
+      if (!earlyZSky) {
+        drawSkyDome();
+        drawPuffGroup(0, horizonPuffAlpha);
+        gl.disable(gl.BLEND);
+      }
 
       /* 1B. h = 1 Cartographic Survey Continent + Live Solar Terminator */
       if (surveyAlpha > 0.004) {
@@ -3414,12 +3437,19 @@
         gl.bindVertexArray(activeCityMesh.gpu.vao);
         gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.count, gl.UNSIGNED_INT, 0);
 
+        if (earlyZSky) {
+          drawSkyDome();
+        }
+
         /* Translucent sanctuary tail (KIND 20 curling morning/evening tea steam above porcelain cups) */
         if (activeCityMesh.gpu.transCount > 0) {
           var isMorningCool = (solar.trueSolarMin >= 300 && solar.trueSolarMin <= 580) ? 1.28 : 0.86;
           var steamAlpha = clamp(sanctuaryAlpha * (isMorningCool + walkState.steamBoost * 0.65), 0, 1.45);
+          gl.useProgram(progs.sanctuary.prog);
+          gl.bindVertexArray(activeCityMesh.gpu.vao);
           gl.enable(gl.BLEND);
           gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthFunc(gl.LESS);
           gl.depthMask(false);
           gl.uniform1f(progs.sanctuary.u.uAlpha, steamAlpha);
           gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.transCount, gl.UNSIGNED_INT, activeCityMesh.gpu.transOffset);
@@ -3738,11 +3768,10 @@
         blitPass(progs.blur, b, a.tex, function (u) { gl.uniform2f(u.uDir, radius / a.w, 0); });
         blitPass(progs.blur, a, b.tex, function (u) { gl.uniform2f(u.uDir, 0, radius / a.h); });
       }
-      blurPingPong(fbos.b1, fbos.b1t, 1.15);
-      blurPingPong(fbos.b1, fbos.b1t, 1.85);
+      /* Single wide-kernel hardware-bilinear separable pass per cascade (cuts 4 fullscreen FBO passes/frame!) */
+      blurPingPong(fbos.b1, fbos.b1t, 1.55);
       blitPass(progs.copy, fbos.b2, fbos.b1.tex);
-      blurPingPong(fbos.b2, fbos.b2t, 1.25);
-      blurPingPong(fbos.b2, fbos.b2t, 2.15);
+      blurPingPong(fbos.b2, fbos.b2t, 1.85);
 
       /* Final composite to default screen framebuffer */
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

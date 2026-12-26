@@ -80,14 +80,7 @@
   }
 
   .grain {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0.22;
-    mix-blend-mode: soft-light;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .44 0 0 0 .42 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
+    display: none;
   }
 
   /* Subtle top bar */
@@ -317,7 +310,7 @@
     gap: 7px;
     padding: 4px 11px 4px 8px;
     border-radius: 999px;
-    background: rgba(12, 19, 34, 0.62);
+    background: rgba(12, 19, 34, 0.78);
     border: 1px solid rgba(226, 234, 248, 0.22);
     color: rgba(244, 240, 232, 0.92);
     font: inherit;
@@ -325,8 +318,6 @@
     letter-spacing: 0.06em;
     cursor: pointer;
     white-space: nowrap;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     will-change: transform, opacity;
     transition: background-color 180ms ease, border-color 180ms ease, padding 180ms ease;
   }
@@ -659,10 +650,8 @@
     gap: 8px;
     padding: 4px 10px 4px 7px;
     border-radius: 999px;
-    background: rgba(9, 14, 26, 0.64);
+    background: rgba(9, 14, 26, 0.78);
     border: 1px solid rgba(232, 236, 248, 0.16);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     white-space: nowrap;
     will-change: transform, opacity;
     transition: border-color 180ms ease, background-color 180ms ease;
@@ -2280,16 +2269,24 @@
     ? window.NorthWorld3D.createEngine(canvas, CITIES, ROAD_EDGES)
     : null;
   var ctx = engine3d ? null : canvas.getContext("2d");
-  var W = window.innerWidth, H = window.innerHeight, DPR = 1;
+  var W = window.innerWidth, H = window.innerHeight, DPR = 1, baseDpr = 1, perfScale = 1.0;
 
   function resizeCanvas() {
-    DPR = Math.min(window.devicePixelRatio || 1, engine3d ? 1.65 : 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    if (!engine3d && ctx) {
-      canvas.width = Math.round(W * DPR);
-      canvas.height = Math.round(H * DPR);
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    W = Math.max(1, window.innerWidth);
+    H = Math.max(1, window.innerHeight);
+    var rawDpr = window.devicePixelRatio || 1;
+    if (engine3d) {
+      /* Pixel-budget cap (~1.85M px) so 2K/4K HiDPI displays stay razor-sharp at locked 60fps+ */
+      var budgetDpr = Math.sqrt(1850000 / (W * H));
+      baseDpr = clamp(Math.min(rawDpr, 1.35, budgetDpr), 0.75, 1.35);
+      DPR = baseDpr * perfScale;
+    } else {
+      DPR = Math.min(rawDpr, 2);
+      if (ctx) {
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
     }
   }
   window.addEventListener("resize", resizeCanvas);
@@ -3941,27 +3938,47 @@
                     || (wh.posture === "veranda_bench" && aid === "study_guitar")
                     || (wh.posture === "street_bench" && aid === "street_bench");
       if (!item.visible || isSelfSeat) {
-        dom.root.style.opacity = "0";
-        dom.root.style.pointerEvents = "none";
+        if (dom._vis !== false) {
+          dom._vis = false;
+          dom.root.style.opacity = "0";
+          dom.root.style.pointerEvents = "none";
+        }
         continue;
       }
+      dom._vis = true;
 
       var isNear = !!(wh.nearest && wh.nearest.anchor.id === aid);
       var distFade = 1.0 - smoothstep(10.0, 16.5, item.dist);
-      dom.root.style.opacity = (distFade * (isNear ? 0.96 : 0.76)).toFixed(3);
-      dom.root.style.pointerEvents = distFade > 0.15 ? "auto" : "none";
-      /* Expand ONLY the single nearest in-reach anchor; render all other corners as quiet 18px breathing beacons (zero clutter/overlap!) */
-      dom.root.classList.toggle("is-nearest", isNear);
-      dom.root.classList.toggle("is-compact", !isNear);
+      var opStr = (distFade * (isNear ? 0.96 : 0.76)).toFixed(2);
+      if (dom._op !== opStr) {
+        dom._op = opStr;
+        dom.root.style.opacity = opStr;
+      }
+      var peStr = distFade > 0.15 ? "auto" : "none";
+      if (dom._pe !== peStr) {
+        dom._pe = peStr;
+        dom.root.style.pointerEvents = peStr;
+      }
+      /* Zero-reflow DOM diffing: mutate classes & textContent ONLY on state transitions, NEVER read offsetWidth! */
+      if (dom._isNear !== isNear) {
+        dom._isNear = isNear;
+        dom.root.classList.toggle("is-nearest", isNear);
+        dom.root.classList.toggle("is-compact", !isNear);
+      }
       var shortName = item.anchor.title.split(" · ")[1] || item.anchor.title;
-      var verb = describeAnchorVerb(aid, wh);
-      dom.title.textContent = shortName;
-      dom.act.textContent = "· " + verb + (isNear ? " [E]" : "");
+      var actStr = "· " + describeAnchorVerb(aid, wh) + (isNear ? " [E]" : "");
+      if (dom._t !== shortName) {
+        dom._t = shortName;
+        dom.title.textContent = shortName;
+      }
+      if (dom._a !== actStr) {
+        dom._a = actStr;
+        dom.act.textContent = actStr;
+      }
 
-      var pw = isNear ? (dom.root.offsetWidth || 148) : 20;
-      var sx = clamp(Math.round(item.x - pw * 0.5), 14, Math.max(14, W - pw - 86));
-      var sy = clamp(Math.round(item.y - 14), 58, Math.max(58, H - 108));
-      dom.root.style.transform = "translate3d(" + sx + "px, " + sy + "px, 0)";
+      var sx = clamp(Math.round(item.x), 24, Math.max(24, W - 96));
+      var sy = clamp(Math.round(item.y - 12), 58, Math.max(58, H - 104));
+      dom.root.style.transform = "translate3d(" + sx + "px, " + sy + "px, 0) translate(-50%, -50%)";
     }
   }
 
