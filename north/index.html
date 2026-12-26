@@ -1068,6 +1068,8 @@
     </div>
 
     <div class="dock-tools">
+      <button type="button" class="dock-btn ui-btn" id="autoTourBtn" aria-pressed="false" title="自动缓移视角环游小院与门楼街景（移动或拖拽自动退出）">巡游 · 关</button>
+      <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="walkTuneBtn" aria-expanded="false" aria-controls="walkTunePanel" title="调节漫步移动速度与视角灵敏度">手感</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="styleBtn" aria-pressed="false" title="在原版清冷「旧城墨灰」与浅水软云「梦核晴澜」之间切换">风格 · 墨灰</button>
@@ -3768,6 +3770,34 @@
       walkTuneState.moveSpeed = 1.0;
       walkTuneState.lookSens = 1.0;
       applyWalkTune(true);
+    });
+  }
+
+  /* Auto-showcase camera tour toggle */
+  var autoTourBtnEl = document.getElementById("autoTourBtn");
+  function syncAutoTourBtn(on) {
+    if (!autoTourBtnEl) return;
+    autoTourBtnEl.setAttribute("aria-pressed", on ? "true" : "false");
+    autoTourBtnEl.textContent = on ? "巡游 · 开" : "巡游 · 关";
+  }
+  if (autoTourBtnEl) {
+    autoTourBtnEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      if (!engine3d || !engine3d.setAutoTour) return;
+      var active = engine3d.isAutoTourActive && engine3d.isAutoTourActive();
+      if (active) {
+        engine3d.setAutoTour(false);
+        syncAutoTourBtn(false);
+      } else {
+        if (!isWalkableGroundActive()) {
+          selectCity("nanjing", true);
+          setTargetAltitude(0);
+        }
+        var ok = engine3d.setAutoTour(true, function () {
+          syncAutoTourBtn(false);
+        });
+        syncAutoTourBtn(!!ok);
+      }
     });
   }
 

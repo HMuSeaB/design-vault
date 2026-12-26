@@ -2494,6 +2494,37 @@
     var STAND_EYE = 1.68;
     var walkKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
     var walkTune = { moveSpeed: 1.0, lookSens: 1.0 };
+    var TOUR_STOPS = [
+      { eye: [3.20, 1.78, 5.35],   look: [-1.10, 1.62, -2.20] },
+      { eye: [1.95, 1.54, 2.35],   look: [-2.35, 1.08, 0.40] },
+      { eye: [-4.55, 1.66, -1.55], look: [0.55, 1.35, 3.60] },
+      { eye: [2.75, 1.76, -3.55],  look: [-1.85, 1.32, 2.60] },
+      { eye: [-2.60, 1.74, 11.40], look: [0.20, 2.25, 5.80] }
+    ];
+    var autoTour = { active: false, time: 0, blend: 0, onStop: null };
+    function stopAutoTour() {
+      if (!autoTour.active) return;
+      autoTour.active = false;
+      autoTour.blend = 0;
+      var cb = autoTour.onStop;
+      autoTour.onStop = null;
+      if (cb) cb();
+    }
+    function setAutoTour(on, onStopCb) {
+      if (!on) {
+        stopAutoTour();
+        return false;
+      }
+      standUpFromSeat();
+      walkState.walkTarget = null;
+      walkState.pendingAnchorId = null;
+      walkState.onPendingArrive = null;
+      autoTour.active = true;
+      autoTour.blend = 0;
+      autoTour.onStop = onStopCb || null;
+      return true;
+    }
+    function isAutoTourActive() { return !!autoTour.active; }
     var walkState = {
       x: 1.55,
       z: 5.10,
@@ -2609,9 +2640,14 @@
 
     function setMoveKeys(nextKeys) {
       if (!nextKeys) return;
+      var anyActive = false;
       for (var k in walkKeys) {
-        if (nextKeys[k] !== undefined) walkKeys[k] = nextKeys[k] ? 1 : 0;
+        if (nextKeys[k] !== undefined) {
+          walkKeys[k] = nextKeys[k] ? 1 : 0;
+          if (walkKeys[k]) anyActive = true;
+        }
       }
+      if (anyActive && autoTour.active) stopAutoTour();
     }
 
     function setWalkTuning(next) {
@@ -2662,6 +2698,7 @@
       var hx = clamp(camEye[0] + dx * t, -14.2, 14.2);
       var hz = clamp(camEye[2] + dz * t, -4.35, 14.08);
       standUpFromSeat();
+      stopAutoTour();
       walkState.pendingAnchorId = null;
       walkState.onPendingArrive = null;
       walkState.walkTarget = { x: hx, z: hz, born: lastFrameSec };
@@ -2670,6 +2707,7 @@
 
     function walkToPoint(tx, tz, pendingAnchorId, onArriveCb) {
       standUpFromSeat();
+      stopAutoTour();
       walkState.pendingAnchorId = pendingAnchorId || null;
       walkState.onPendingArrive = onArriveCb || null;
       walkState.walkTarget = { x: tx, z: tz, born: lastFrameSec };
@@ -2743,6 +2781,7 @@
 
     function addOrbitDelta(dx, dy, altH, isDirectLook) {
       if (altH !== undefined && altH < 0.85 && isCityWalkable(activeCityId)) {
+        if (autoTour.active && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) stopAutoTour();
         walkState.manualLookUntil = (lastFrameSec || 0) + 1.4;
         if (isDirectLook) {
           /* PointerLock / Right-button FPS look: mouse right turns head right, mouse up tilts head up */
@@ -3032,6 +3071,45 @@
         camLook[0] = lerp(camLook[0], fpLookX, walkMix);
         camLook[1] = lerp(camLook[1], fpLookY, walkMix);
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
+
+        if (autoTour.active) {
+          if (isWalkable && altH <= 0.55) {
+            autoTour.time += dt;
+            autoTour.blend += (1.0 - autoTour.blend) * (1.0 - Math.exp(-dt * 2.0));
+            var segDur = 9.0;
+            var totalStops = TOUR_STOPS.length;
+            var uTotal = (autoTour.time / segDur) % totalStops;
+            var segIdx = Math.floor(uTotal);
+            var segFrac = uTotal - segIdx;
+            /* Smooth ease inside each leg for calm showcase pacing */
+            var sT = segFrac * segFrac * (3.0 - 2.0 * segFrac);
+            var stA = TOUR_STOPS[segIdx];
+            var stB = TOUR_STOPS[(segIdx + 1) % totalStops];
+            var swayT = reduced ? 0 : Math.sin(timeSec * 0.42) * 0.08;
+            var tEyeX = lerp(stA.eye[0], stB.eye[0], sT) + swayT;
+            var tEyeY = lerp(stA.eye[1], stB.eye[1], sT) + (reduced ? 0 : Math.sin(timeSec * 0.65) * 0.025);
+            var tEyeZ = lerp(stA.eye[2], stB.eye[2], sT);
+            var tLookX = lerp(stA.look[0], stB.look[0], sT);
+            var tLookY = lerp(stA.look[1], stB.look[1], sT);
+            var tLookZ = lerp(stA.look[2], stB.look[2], sT);
+            var tb = autoTour.blend * walkMix;
+            camEye[0] = lerp(camEye[0], tEyeX, tb);
+            camEye[1] = lerp(camEye[1], tEyeY, tb);
+            camEye[2] = lerp(camEye[2], tEyeZ, tb);
+            camLook[0] = lerp(camLook[0], tLookX, tb);
+            camLook[1] = lerp(camLook[1], tLookY, tb);
+            camLook[2] = lerp(camLook[2], tLookZ, tb);
+            /* Keep walkState synced so exiting auto-tour never snaps the camera */
+            walkState.x = camEye[0];
+            walkState.z = camEye[2];
+            var ldx = camLook[0] - camEye[0];
+            var ldy = camLook[1] - camEye[1];
+            var ldz = camLook[2] - camEye[2];
+            var hLen = Math.hypot(ldx, ldz) || 1;
+            walkState.yaw = walkState.targetYaw = Math.atan2(-ldx, -ldz);
+            walkState.pitch = walkState.targetPitch = clamp(Math.atan2(ldy, hLen), -0.68, 0.85);
+          }
+        }
       }
 
       /* Full 3D spherical orbit around CITADEL_CENTER when in Sky City (h -> 2) */
@@ -3815,6 +3893,8 @@
       isCityWalkable: isCityWalkable,
       setMoveKeys: setMoveKeys,
       setWalkTuning: setWalkTuning,
+      setAutoTour: setAutoTour,
+      isAutoTourActive: isAutoTourActive,
       walkToScreenPoint: walkToScreenPoint,
       walkToPoint: walkToPoint,
       performAnchorAction: performAnchorAction,
