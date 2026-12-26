@@ -3188,9 +3188,11 @@
     if (!anchor) return;
     var city = CITY_MAP[state.cityId] || CITIES[0];
     var kwRe = anchor.keywords ? new RegExp(anchor.keywords) : null;
-    var cityPool = state.entries.filter(function (e) { return e.city === city.id; });
+    var isNanjing = (city.id === "nanjing");
+    var tulipPool = isNanjing ? state.entries.filter(function (e) { return /郁金香小姐/.test(e.book || ""); }) : [];
+    var cityPool = tulipPool.length ? tulipPool : state.entries.filter(function (e) { return e.city === city.id; });
     var matched = kwRe ? cityPool.filter(function (e) { return kwRe.test(e.text); }) : [];
-    if (!matched.length && kwRe) {
+    if (!matched.length && kwRe && !tulipPool.length) {
       matched = state.entries.filter(function (e) { return e.isWindow && kwRe.test(e.text); });
     }
     if (!matched.length) matched = cityPool;
@@ -3238,10 +3240,15 @@
     state.activeAnchorId = null;
     if (whisperSpotEl) whisperSpotEl.hidden = true;
     if (whisperHeadEl && state.cityId !== "nanjing") whisperHeadEl.hidden = true;
-    var pool = state.entries.filter(function (e) { return e.city === city.id && e.isWindow; });
+    var basePool = (city.id === "nanjing")
+      ? state.entries.filter(function (e) { return /郁金香小姐/.test(e.book || ""); })
+      : state.entries.filter(function (e) { return e.city === city.id; });
+    if (!basePool.length) basePool = state.entries.filter(function (e) { return e.city === city.id; });
+    var pool = basePool.filter(function (e) { return e.isWindow; });
     if (!pool.length) {
-      pool = state.entries.filter(function (e) { return e.city === city.id && e.complete; });
+      pool = basePool.filter(function (e) { return e.complete; });
     }
+    if (!pool.length) pool = basePool;
 
     function applyContent() {
       if (pool.length) {

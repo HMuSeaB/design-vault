@@ -1081,6 +1081,86 @@
     k.box(0, 3.48, 7.20, 3.64, 0.16, 0.20, copingOpt);
     /* Warm Gatehouse Wall Lamp & Brass Plaque ("郁金香路 17 号") */
     k.box(1.66, 1.62, 7.38, 0.22, 0.14, 0.02, { kind: KIND.ceramic, depth: 0.9, tone: 0.78, ao: 0.95 });
+
+    /* Terracotta Clay Flower Pots (红陶瓦盆多肉与小花草) along courtyard wall & bluestone steps */
+    var potSpots = [
+      [1.72, 0.0, 6.62, 0.19, 0.22, "tulip"],
+      [2.16, 0.0, 6.68, 0.15, 0.16, "succulent"],
+      [2.58, 0.0, 6.60, 0.21, 0.24, "herb"],
+      [3.12, 0.0, 6.66, 0.16, 0.18, "succulent"],
+      [4.55, 0.0, 6.64, 0.22, 0.25, "tulip"],
+      [5.05, 0.0, 6.70, 0.16, 0.17, "herb"],
+      [-1.78, 0.0, 6.64, 0.18, 0.20, "tulip"]
+    ];
+    var potOpt = { kind: KIND.timber, depth: 0.88, tone: 0.56, ao: 0.90, bottom: true };
+    var soilOpt = { kind: KIND.timber, depth: 0.88, tone: 0.18, ao: 0.82 };
+    for (var pi = 0; pi < potSpots.length; pi++) {
+      var ps = potSpots[pi];
+      var pxP = ps[0], pyP = ps[1], pzP = ps[2], pR = ps[3], pH = ps[4], pType = ps[5];
+      k.limb([pxP, pyP, pzP], [pxP, pyP + pH, pzP], pR * 0.76, pR, potOpt);
+      k.limb([pxP, pyP + pH - 0.03, pzP], [pxP, pyP + pH + 0.005, pzP], pR * 1.04, pR * 1.06, potOpt);
+      k.limb([pxP, pyP + pH - 0.015, pzP], [pxP, pyP + pH + 0.008, pzP], pR * 0.88, pR * 0.88, soilOpt);
+      if (pType === "tulip") {
+        for (var ti = 0; ti < 3; ti++) {
+          var tAng = ti * 2.1 + pi * 0.7;
+          var tx = pxP + Math.cos(tAng) * (pR * 0.34);
+          var tz = pzP + Math.sin(tAng) * (pR * 0.34);
+          var th = 0.20 + (ti % 2) * 0.07;
+          k.limb([tx, pyP + pH, tz], [tx + Math.cos(tAng) * 0.03, pyP + pH + th, tz + Math.sin(tAng) * 0.03], 0.011, 0.008, { kind: KIND.foliage, depth: 0.92, tone: 0.56, ao: 0.96 });
+          k.foliageLobe(tx + Math.cos(tAng) * 0.03, pyP + pH + th + 0.025, tz + Math.sin(tAng) * 0.03, 0.036, 0.052, 0.036, { kind: KIND.ceramic, depth: 0.94, tone: 0.94 - ti * 0.05, ao: 0.98 });
+        }
+      } else if (pType === "succulent") {
+        for (var si = 0; si < 5; si++) {
+          var sAng = si * (Math.PI * 2 / 5) + pi * 0.4;
+          k.foliageLobe(pxP + Math.cos(sAng) * (pR * 0.36), pyP + pH + 0.02, pzP + Math.sin(sAng) * (pR * 0.36), 0.058, 0.038, 0.058, { kind: KIND.foliage, depth: 0.90, tone: 0.62 + (si % 2) * 0.08, ao: 0.96 });
+        }
+        k.foliageLobe(pxP, pyP + pH + 0.04, pzP, 0.048, 0.042, 0.048, { kind: KIND.foliage, depth: 0.92, tone: 0.68, ao: 0.98 });
+      } else {
+        k.foliageLobe(pxP, pyP + pH + 0.09, pzP, pR * 0.92, 0.11, pR * 0.92, { kind: KIND.foliage, depth: 0.90, tone: 0.50, ao: 0.94 });
+        k.foliageLobe(pxP + 0.04, pyP + pH + 0.14, pzP - 0.03, pR * 0.65, 0.08, pR * 0.65, { kind: KIND.foliage, depth: 0.92, tone: 0.58, ao: 0.96 });
+      }
+    }
+
+    /* Stubborn tuft of wild grass on the south-east wall coping (墙头杂草) */
+    var gxW = 3.24, gyW = 2.88, gzW = 7.10;
+    for (var gi = 0; gi < 6; gi++) {
+      var gAng = gi * 1.05 + 0.2;
+      var gLen = 0.16 + (gi % 3) * 0.055;
+      k.limb(
+        [gxW + Math.cos(gAng) * 0.025, gyW, gzW + Math.sin(gAng) * 0.02],
+        [gxW + Math.cos(gAng) * 0.08, gyW + gLen, gzW + Math.sin(gAng) * 0.07],
+        0.010, 0.004,
+        { kind: KIND.foliage, depth: 0.94, tone: 0.60 + (gi % 2) * 0.10, ao: 0.98 }
+      );
+    }
+
+    /* Sculptural minimalist figure of Xiao Ai sitting on the south-east courtyard wall coping, facing inward (-z) */
+    var xaX = 3.78, xaY = 2.88, xaZ = 7.06;
+    var dressOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.93, ao: 0.98 };
+    var hairOpt = { kind: KIND.timber, depth: 0.92, tone: 0.14, ao: 0.88 };
+    var skinOpt = { kind: KIND.ceramic, depth: 0.96, tone: 0.86, ao: 0.98 };
+    /* Seated dress skirt resting on coping */
+    k.foliageLobe(xaX, xaY + 0.08, xaZ - 0.04, 0.18, 0.095, 0.18, dressOpt);
+    k.foliageLobe(xaX, xaY + 0.05, xaZ - 0.16, 0.14, 0.07, 0.11, dressOpt);
+    /* Two relaxed legs dangling down inside the courtyard wall (slightly staggered) */
+    k.limb([xaX - 0.065, xaY + 0.02, xaZ - 0.22], [xaX - 0.075, xaY - 0.34, xaZ - 0.29], 0.044, 0.032, skinOpt);
+    k.limb([xaX + 0.068, xaY + 0.02, xaZ - 0.22], [xaX + 0.082, xaY - 0.29, xaZ - 0.34], 0.044, 0.032, skinOpt);
+    /* Subtle shoes */
+    k.foliageLobe(xaX - 0.075, xaY - 0.36, xaZ - 0.32, 0.036, 0.024, 0.058, hairOpt);
+    k.foliageLobe(xaX + 0.082, xaY - 0.31, xaZ - 0.37, 0.036, 0.024, 0.058, hairOpt);
+    /* Slim torso leaning slightly forward & right toward the grass & Wutong tree */
+    k.limb([xaX, xaY + 0.11, xaZ], [xaX - 0.03, xaY + 0.45, xaZ - 0.05], 0.118, 0.096, dressOpt);
+    /* Left arm braced gently toward the wall-top grass tuft; right arm resting on knee */
+    k.limb([xaX - 0.11, xaY + 0.41, xaZ - 0.05], [xaX - 0.23, xaY + 0.23, xaZ - 0.04], 0.034, 0.025, dressOpt);
+    k.limb([xaX - 0.23, xaY + 0.23, xaZ - 0.04], [xaX - 0.31, xaY + 0.03, xaZ - 0.02], 0.024, 0.020, skinOpt);
+    k.limb([xaX + 0.09, xaY + 0.41, xaZ - 0.05], [xaX + 0.13, xaY + 0.22, xaZ - 0.11], 0.034, 0.025, dressOpt);
+    k.limb([xaX + 0.13, xaY + 0.22, xaZ - 0.11], [xaX + 0.06, xaY + 0.12, xaZ - 0.19], 0.024, 0.020, skinOpt);
+    /* Neck, gently tilted head looking toward the courtyard & sky */
+    k.limb([xaX - 0.03, xaY + 0.46, xaZ - 0.05], [xaX - 0.04, xaY + 0.54, xaZ - 0.06], 0.038, 0.036, skinOpt);
+    k.foliageLobe(xaX - 0.05, xaY + 0.62, xaZ - 0.08, 0.092, 0.106, 0.095, skinOpt);
+    /* Hair cap & soft flowing ponytail draped behind her shoulder */
+    k.foliageLobe(xaX - 0.04, xaY + 0.645, xaZ - 0.055, 0.102, 0.108, 0.104, hairOpt);
+    k.limb([xaX - 0.02, xaY + 0.61, xaZ + 0.02], [xaX + 0.04, xaY + 0.42, xaZ + 0.09], 0.046, 0.020, hairOpt);
     k.box(-1.62, 2.08, 7.46, 0.08, 0.08, 0.24, { kind: KIND.timber, depth: 0.9, tone: 0.26, ao: 0.9 });
     k.box(-1.62, 1.92, 7.56, 0.20, 0.28, 0.20, { kind: KIND.lampGlow, depth: 0.12, tone: 0.65, ao: 1.0, bottom: true });
 
@@ -1341,6 +1421,14 @@
         reach: 4.2,
         keywords: "莫愁|街|路灯|黄昏|背影|南京|车|夕阳|晚风",
         fallback: "坐在街对面的梧桐树下回望，自家门楼的暖灯在暮色里格外安静。"
+      },
+      {
+        id: "wall_xiaoai",
+        pos: [3.78, 3.28, 7.02],
+        title: "东侧南墙头 · 墙上的姑娘与杂草",
+        reach: 5.5,
+        keywords: "院墙|墙上|杂草|花花草草|花草|种花|多肉|瓦盆|郁金香|肖艾",
+        fallback: "院墙压顶上长着一撮倔强的小草。风从梧桐梢头吹过，墙上的姑娘晃着脚尖，望向满院阳光。"
       }
     ];
 
