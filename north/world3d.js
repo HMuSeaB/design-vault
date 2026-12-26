@@ -1890,11 +1890,26 @@
 
     var camEye = [0, 18, 44], camLook = [0, 9.5, -135], camUp = [0, 1, 0];
     var orbitYaw = 0, orbitPitch = 0, targetYaw = 0, targetPitch = 0;
+    var sceneYaw = 0, scenePitch = 0, targetSceneYaw = 0, targetScenePitch = 0;
     var lastFrameSec = 0;
 
-    function addOrbitDelta(dx, dy) {
+    function addOrbitDelta(dx, dy, altH) {
+      if (altH !== undefined && altH < 1.25) {
+        /* Safe bounded orbit for ground (h=0) & survey map (h=1) so stage edges never clip */
+        var yawLimit = altH < 0.7 ? 0.50 : 0.62;
+        var pitchMin = altH < 0.7 ? -0.14 : -0.22;
+        var pitchMax = altH < 0.7 ? 0.28 : 0.26;
+        targetSceneYaw = clamp(targetSceneYaw - dx * 0.0036, -yawLimit, yawLimit);
+        targetScenePitch = clamp(targetScenePitch + dy * 0.0024, pitchMin, pitchMax);
+        return;
+      }
       targetYaw = clamp(targetYaw - dx * 0.0042, -1.65, 1.65);
       targetPitch = clamp(targetPitch + dy * 0.0030, -0.36, 0.48);
+    }
+
+    function resetOrbit() {
+      targetYaw = 0; targetPitch = 0;
+      targetSceneYaw = 0; targetScenePitch = 0;
     }
 
     /* Bind shared atmospheric & sky uniforms to any active program */
@@ -1951,10 +1966,16 @@
       /* Smooth orbit damping */
       orbitYaw += (targetYaw - orbitYaw) * (1 - Math.exp(-dt * 6.5));
       orbitPitch += (targetPitch - orbitPitch) * (1 - Math.exp(-dt * 6.5));
+      sceneYaw += (targetSceneYaw - sceneYaw) * (1 - Math.exp(-dt * 6.5));
+      scenePitch += (targetScenePitch - scenePitch) * (1 - Math.exp(-dt * 6.5));
       if (altH < 1.25) {
         /* Gently return Sky City orbit toward center when descending to ground/map */
         targetYaw *= Math.exp(-dt * 1.8);
         targetPitch *= Math.exp(-dt * 1.8);
+      } else {
+        /* Gently recenter ground/map orbit when ascending to Sky City */
+        targetSceneYaw *= Math.exp(-dt * 1.8);
+        targetScenePitch *= Math.exp(-dt * 1.8);
       }
 
       /* Compute continuous camera position & look target */
@@ -1980,6 +2001,29 @@
       camLook[1] += params.dwellRatio * 5.2 * groundWeight;
       camEye[0] += pxOff * (1.8 * groundWeight + 8.0 * (1 - groundWeight - skyWeight));
       camEye[1] -= pyOff * (1.0 * groundWeight + 4.0 * (1 - groundWeight));
+
+      /* Bounded scenic orbit for ground (h = 0) & solar survey map (h = 1) */
+      if (skyWeight < 0.99 && (Math.abs(sceneYaw) > 0.0005 || Math.abs(scenePitch) > 0.0005)) {
+        var sceneMix = 1.0 - skyWeight;
+        var mapWeight = 1.0 - groundWeight - skyWeight;
+        var sYaw = sceneYaw * sceneMix * (0.92 * groundWeight + 0.72 * Math.max(0, mapWeight) + 0.55 * (1 - groundWeight - Math.max(0, mapWeight)));
+        var sPitch = scenePitch * sceneMix;
+        var pivX = lerp(0, 12, smoothstep(0.35, 1.0, altH));
+        var pivY = lerp(11.0, -140.0, smoothstep(0.35, 1.0, altH));
+        var pivZ = lerp(-34.0, -76.0, smoothstep(0.35, 1.0, altH));
+        var sdx = camEye[0] - pivX;
+        var sdy = camEye[1] - pivY;
+        var sdz = camEye[2] - pivZ;
+        var sRad = Math.hypot(sdx, sdz);
+        var sBaseAng = Math.atan2(sdx, sdz) + sYaw;
+        camEye[0] = pivX + Math.sin(sBaseAng) * sRad;
+        camEye[2] = pivZ + Math.cos(sBaseAng) * sRad;
+        camEye[1] = pivY + sdy + sPitch * lerp(42.0, 150.0, smoothstep(0.35, 1.0, altH));
+        if (groundWeight > 0.5 && camEye[1] < 9.0) camEye[1] = 9.0;
+        /* Gently shift look target horizontally with yaw for natural side-glancing parallax */
+        camLook[0] += Math.sin(sYaw) * lerp(26.0, 48.0, smoothstep(0.35, 1.0, altH));
+        camLook[1] -= sPitch * lerp(14.0, 42.0, smoothstep(0.35, 1.0, altH));
+      }
 
       /* Full 3D spherical orbit around CITADEL_CENTER when in Sky City (h -> 2) */
       if (skyWeight > 0.01) {
@@ -2527,7 +2571,8 @@
 
     return {
       renderFrame: renderFrame,
-      addOrbitDelta: addOrbitDelta
+      addOrbitDelta: addOrbitDelta,
+      resetOrbit: resetOrbit
     };
   }
 

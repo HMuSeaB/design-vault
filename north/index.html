@@ -2945,8 +2945,8 @@
       orbitLastX = e.clientX;
       orbitLastY = e.clientY;
       orbitMoved += Math.hypot(odx, ody);
-      if (state.h >= 1.25 && orbitMoved > 4) {
-        engine3d.addOrbitDelta(odx, ody);
+      if (orbitMoved > 4) {
+        engine3d.addOrbitDelta(odx, ody, state.h);
         canvas.style.cursor = "grabbing";
         hoverTipEl.classList.remove("is-visible");
         return;
@@ -3029,12 +3029,18 @@
     touchStartY = null;
     if (orbitDragId === e.pointerId) {
       orbitDragId = null;
-      if (state.h >= 1.45 && !state.hoveredCrystal) canvas.style.cursor = "grab";
+      if (!state.hoveredCrystal && !state.hoveredCity) canvas.style.cursor = "grab";
     }
   });
   window.addEventListener("pointercancel", function () {
     touchStartY = null;
     orbitDragId = null;
+  });
+
+  canvas.addEventListener("dblclick", function () {
+    if (engine3d && typeof engine3d.resetOrbit === "function" && !isAnyModalOpen()) {
+      engine3d.resetOrbit();
+    }
   });
 
   canvas.addEventListener("click", function () {
