@@ -1032,6 +1032,20 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
 }
 .gallery-pager-wrap { display: none; align-items: center; gap: 10px; }
 .gallery-pager-wrap.is-visible { display: inline-flex; }
+.gallery-group-chips {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  width: calc(100% - 20px); max-width: 1080px; margin: 10px auto 0;
+}
+.gallery-group-chips button {
+  border: 1px solid var(--line); background: var(--paper); color: var(--mute);
+  border-radius: 999px; padding: 4px 11px; font: 600 11.5px/1.35 inherit;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  transition: background .18s ease, border-color .18s ease, color .18s ease;
+}
+.gallery-group-chips button b { font-weight: 500; font-size: 10.5px; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.gallery-group-chips button:hover { border-color: var(--ink); color: var(--ink); }
+.gallery-group-chips button[aria-pressed="true"] { background: var(--accent, var(--ink)); border-color: var(--accent, var(--ink)); color: #fff; }
+.gallery-group-chips button[aria-pressed="true"] b { opacity: 0.85; }
 </style>
 </head>
 <body>
@@ -1050,11 +1064,11 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
       </a>
       <nav class="nav" id="filters" aria-label="Filter styles"></nav>
       <div class="bar-tools">
-        <div class="dv-search-morph" id="gallerySearch" data-closed-width="30" data-open-width="188">
+        <div class="dv-search-morph" id="gallerySearch" data-closed-width="30" data-open-width="260">
           <button type="button" class="dv-search-trigger" aria-label="搜索样式 (/ 快捷键)" title="搜索样式 (按 / 展开)">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg>
           </button>
-          <input type="text" class="dv-search-input" placeholder="搜索样式 / 风格…">
+          <input type="text" class="dv-search-input" placeholder="搜样式 / 中文分组 / 关键词…">
           <button type="button" class="dv-search-clear" aria-label="清除搜索">
             <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>
           </button>
@@ -1214,6 +1228,8 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
         </div>
       </div>
     </div>
+
+    <div class="gallery-group-chips" id="galleryGroupChips" role="group" aria-label="全部分组快选"></div>
 
     <div id="groups"></div>
 
@@ -1928,6 +1944,34 @@ function renderNav() {
     nav.appendChild(b);
   });
   updateNavFade(nav);
+
+  const chipHost = document.getElementById("galleryGroupChips");
+  if (chipHost) {
+    chipHost.innerHTML = "";
+    const counts = { all: 0 };
+    STYLES.forEach(s => {
+      if (s.archive) return;
+      counts.all += 1;
+      counts[s.group] = (counts[s.group] || 0) + 1;
+    });
+    items.forEach(it => {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.innerHTML = `${it.label}<b>${counts[it.key] || 0}</b>`;
+      c.setAttribute("aria-pressed", filter === it.key ? "true" : "false");
+      c.onclick = () => {
+        filter = it.key;
+        const nextParams = new URLSearchParams(location.search);
+        if (filter === "all") nextParams.delete("f");
+        else nextParams.set("f", filter);
+        const qs = nextParams.toString();
+        try { history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname); } catch (_) {}
+        renderNav();
+        render(true);
+      };
+      chipHost.appendChild(c);
+    });
+  }
 }
 
 function updateNavFade(nav) {
@@ -1952,16 +1996,20 @@ function updateNavFade(nav) {
   }
 }
 
+const GROUP_BY_KEY = Object.fromEntries(GROUPS.map(g => [g.key, g]));
 function matchesSearch(s) {
   if (!searchQuery) return true;
-  const q = searchQuery.toLowerCase();
-  return (
-    (s.name && s.name.toLowerCase().indexOf(q) !== -1) ||
-    (s.slug && s.slug.toLowerCase().indexOf(q) !== -1) ||
-    (s.group && s.group.toLowerCase().indexOf(q) !== -1) ||
-    (s.mood && s.mood.toLowerCase().indexOf(q) !== -1) ||
-    (s.kind && s.kind.toLowerCase().indexOf(q) !== -1)
-  );
+  const tokens = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const g = GROUP_BY_KEY[s.group] || {};
+  const zhNav = (I18N.zh.navMap && I18N.zh.navMap[s.group]) || "";
+  const zhKind = (I18N.zh.kindMap && I18N.zh.kindMap[s.kind]) || "";
+  const jaKind = (I18N.ja.kindMap && I18N.ja.kindMap[s.kind]) || "";
+  const hay = [
+    s.name, s.slug, s.group, s.mood, s.kind,
+    g.cn, g.ja, g.en, g.enSub, zhNav, zhKind, jaKind
+  ].filter(Boolean).join(" ").toLowerCase();
+  return tokens.every(tok => hay.indexOf(tok) !== -1);
 }
 
 function render(resetPage) {

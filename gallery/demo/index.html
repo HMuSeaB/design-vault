@@ -1,141 +1,223 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo 分类目录 — Design Vault</title>
 <style>
   :root {
-    --paper: #f7f5ef;
+    --bg: #151211;
+    --surface: #1e1a19;
+    --surface-hover: #25201e;
+    --ink: #f3ede6;
+    --muted: #9e948c;
+    --line: rgba(243, 237, 230, 0.10);
+    --line-strong: rgba(243, 237, 230, 0.22);
+    --accent: #d47b84;
+    --accent-bg: rgba(212, 123, 132, 0.16);
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  [data-theme="light"] {
+    --bg: #f6f4ee;
     --surface: #ffffff;
-    --ink: #1e1d1a;
-    --muted: #6f6b60;
-    --line: rgba(30, 29, 26, 0.12);
-    --line-strong: rgba(30, 29, 26, 0.28);
+    --surface-hover: #fffdfb;
+    --ink: #1e1c19;
+    --muted: #6f6a60;
+    --line: rgba(30, 28, 25, 0.10);
+    --line-strong: rgba(30, 28, 25, 0.22);
     --accent: #c24428;
-    --accent-soft: #f5e6e0;
+    --accent-bg: rgba(194, 68, 40, 0.10);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: var(--paper);
+    background: var(--bg);
     color: var(--ink);
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "PingFang SC", system-ui, sans-serif;
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s var(--ease), color .25s var(--ease);
   }
   a { color: inherit; text-decoration: none; }
 
+  /* Sticky glass top bar matching gallery/index.html */
   .top {
     position: sticky; top: 0; z-index: 20;
-    background: rgba(247, 245, 239, 0.9);
-    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--line);
   }
   .top-in {
-    max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+    max-width: 1180px; margin: 0 auto; padding: 13px 24px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   }
-  .brand { display: flex; align-items: baseline; gap: 10px; }
-  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
-  .brand span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .top-nav { display: flex; gap: 16px; font-size: 12.5px; }
-  .top-nav a { color: var(--muted); transition: color .18s ease; }
-  .top-nav a:hover { color: var(--accent); }
-
-  .bar {
-    max-width: 1180px; margin: 0 auto; padding: 20px 24px 12px;
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  .mark { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: 13px; letter-spacing: 0.16em; }
+  .mark svg { width: 20px; height: 20px; }
+  .top-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 12.5px; }
+  .top-right a { color: var(--muted); transition: color .18s ease; }
+  .top-right a:hover { color: var(--accent); }
+  .theme-btn {
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    border-radius: 999px; padding: 4px 11px; font: 600 11px/1.4 inherit; cursor: pointer;
+    transition: border-color .18s ease, color .18s ease;
   }
-  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Command-palette style hero search & category pills */
+  .hero {
+    max-width: 1180px; margin: 0 auto; padding: 38px 24px 12px;
+    text-align: center;
+  }
+  .hero h1 {
+    margin: 0 0 6px; font-size: clamp(22px, 3vw, 30px); font-weight: 700; letter-spacing: 0.06em;
+  }
+  .hero-sub {
+    margin: 0 0 22px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .search-box {
+    position: relative;
+    width: min(640px, 100%);
+    margin: 0 auto 18px;
+  }
+  .search-ico {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 16px; height: 16px; color: var(--muted); pointer-events: none;
+  }
+  .search {
+    width: 100%;
+    padding: 12px 76px 12px 44px;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    font: 14px/1.4 inherit;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .search:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  .search-kbd {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    padding: 2px 7px; border-radius: 6px;
+    border: 1px solid var(--line-strong); color: var(--muted);
+    font: 600 11px/1.3 ui-monospace, Menlo, monospace; pointer-events: none;
+  }
+  .search-clear {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    border: 0; background: var(--accent-bg); color: var(--accent);
+    width: 24px; height: 24px; border-radius: 999px;
+    font: 700 13px/1 inherit; cursor: pointer; display: none;
+    align-items: center; justify-content: center;
+  }
+  .search-box.has-val .search-kbd { display: none; }
+  .search-box.has-val .search-clear { display: inline-flex; }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+  }
   .tab {
     border: 1px solid var(--line);
     background: var(--surface);
-    color: var(--ink);
+    color: var(--muted);
     border-radius: 999px;
     padding: 6px 13px;
-    font: 600 12px/1.2 inherit;
+    font: 600 12px/1.25 inherit;
     cursor: pointer;
     display: inline-flex; align-items: center; gap: 6px;
     transition: background .18s ease, border-color .18s ease, color .18s ease;
   }
-  .tab b { font-weight: 500; font-size: 11px; opacity: 0.6; font-variant-numeric: tabular-nums; }
-  .tab:hover { border-color: var(--line-strong); }
-  .tab[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .tab[aria-pressed="true"] b { opacity: 0.78; }
+  .tab b { font-weight: 500; font-size: 11px; opacity: 0.65; font-variant-numeric: tabular-nums; }
+  .tab:hover { border-color: var(--line-strong); color: var(--ink); }
+  .tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tab[aria-pressed="true"] b { opacity: 0.88; }
 
-  .search {
-    width: min(280px, 100%);
-    padding: 8px 13px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink);
-    font: 12.5px/1.3 inherit;
-    outline: none;
-    transition: border-color .18s ease;
-  }
-  .search:focus { border-color: var(--accent); }
-
-  .main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 88px; }
-  .sec { margin-top: 28px; }
+  /* Sections & cards with 3-stop palette strip */
+  .main { max-width: 1180px; margin: 0 auto; padding: 10px 24px 96px; }
+  .sec { margin-top: 34px; }
   .sec-head {
     display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--line);
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
-  .sec-head h2 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
+  .sec-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
   .sec-head span { font-size: 12px; color: var(--muted); }
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: 14px;
   }
-  .item {
-    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-    padding: 13px 15px;
+  .card {
+    display: flex; flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform .22s var(--ease), border-color .22s ease, background .22s ease;
   }
-  .item:hover, .item:focus-visible {
-    transform: translateY(-2px);
+  .card:hover, .card:focus-visible {
+    transform: translateY(-3px);
     border-color: var(--accent);
-    background: #fffdfb;
+    background: var(--surface-hover);
     outline: none;
   }
-  .item-title { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.45; }
-  .item-meta {
+  .swatch {
+    display: grid; grid-template-columns: 1.4fr 1fr 0.7fr;
+    height: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .card-body {
+    padding: 14px 16px 13px;
+    display: flex; flex-direction: column; gap: 7px; flex: 1;
+  }
+  .card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .card-kind {
+    flex: none;
+    padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .card-mood {
+    margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-foot {
+    margin-top: auto; padding-top: 6px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px; color: var(--muted);
+    font-size: 11px; color: var(--muted); opacity: 0.8;
   }
-  .item-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item-kb { flex: none; opacity: 0.78; }
+  .card-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-arrow { flex: none; transition: transform .2s var(--ease), color .2s ease; }
+  .card:hover .card-arrow { transform: translate(2px, -2px); color: var(--accent); opacity: 1; }
 
-  .empty {
-    margin: 56px 0; text-align: center; font-size: 13px; color: var(--muted);
-  }
+  .empty { margin: 64px 0; text-align: center; font-size: 13.5px; color: var(--muted); }
 
   @media (prefers-reduced-motion: reduce) {
-    html:not([data-motion="full"]) .item,
-    html:not([data-motion="full"]) .tab,
-    html:not([data-motion="full"]) .top-nav a { transition-duration: 0.01ms !important; }
+    html:not([data-motion="full"]) .card,
+    html:not([data-motion="full"]) .card-arrow,
+    html:not([data-motion="full"]) .tab { transition-duration: 0.01ms !important; }
   }
-  html[data-motion="off"] .item,
-  html[data-motion="off"] .tab,
-  html[data-motion="off"] .top-nav a { transition-duration: 0.01ms !important; }
+  html[data-motion="off"] .card,
+  html[data-motion="off"] .card-arrow,
+  html[data-motion="off"] .tab { transition-duration: 0.01ms !important; }
 
   .dv-motion-pill {
     position: fixed; right: 16px; bottom: 16px; z-index: 30;
     padding: 6px 12px; border-radius: 999px;
     border: 1px solid var(--line-strong);
-    background: rgba(255, 255, 255, 0.92); color: var(--ink);
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    color: var(--ink);
     font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: 0.04em;
-    cursor: pointer; backdrop-filter: blur(6px);
+    cursor: pointer; backdrop-filter: blur(8px);
   }
   .dv-motion-pill:hover { border-color: var(--accent); color: var(--accent); }
 </style>
@@ -144,21 +226,31 @@
 
 <header class="top">
   <div class="top-in">
-    <div class="brand">
-      <h1>Design Vault · Demo 分类目录</h1>
-      <span id="countLabel">0 / 0</span>
-    </div>
-    <nav class="top-nav">
+    <a class="mark" href="../index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>DESIGN VAULT · DEMOS</span>
+    </a>
+    <nav class="top-right">
       <a href="../index.html">← 主画廊</a>
       <a href="../nokoto.html">和风画廊</a>
       <a href="../controls.html">生产控件库</a>
+      <button class="theme-btn" id="themeBtn" type="button">昼夜切换</button>
     </nav>
   </div>
 </header>
 
-<section class="bar">
+<section class="hero">
+  <h1>独立 Demo 检索台</h1>
+  <p class="hero-sub" id="countLabel">加载中…</p>
+  <div class="search-box" id="searchBox">
+    <svg class="search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="m10.8 10.8 3 3"/></svg>
+    <input class="search" id="q" type="text" placeholder="搜中文分类、标题、文件名或关键词（如 和风 / 时钟 / gouache / slider）…" aria-label="搜索 Demo">
+    <span class="search-kbd" aria-hidden="true">/</span>
+    <button class="search-clear" id="qClear" type="button" aria-label="清空搜索">×</button>
+  </div>
   <div class="tabs" id="tabs" role="tablist" aria-label="按系列筛选"></div>
-  <input class="search" id="q" type="search" placeholder="搜索文件名或标题（如 nokoto / gouache）…" aria-label="搜索 Demo">
 </section>
 
 <main class="main" id="main"></main>
@@ -170,13 +262,35 @@
 (function () {
   var groups = window.DV_DEMO_GROUPS || [];
   var demos = window.DV_DEMOS || [];
+  var groupById = {};
+  groups.forEach(function (g) { groupById[g.id] = g; });
+
   var tabsEl = document.getElementById("tabs");
   var mainEl = document.getElementById("main");
   var qEl = document.getElementById("q");
+  var qClear = document.getElementById("qClear");
+  var searchBox = document.getElementById("searchBox");
   var countEl = document.getElementById("countLabel");
+  var themeBtn = document.getElementById("themeBtn");
   var motionBtn = document.getElementById("dvMotionBtn");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  /* Sync theme with gallery/index.html (dv-theme) */
+  function applyTheme(th) {
+    document.documentElement.dataset.theme = th;
+    themeBtn.textContent = th === "dark" ? "切浅色纸感" : "切深色暗调";
+  }
+  try {
+    var savedTheme = localStorage.getItem("dv-theme");
+    applyTheme(savedTheme === "light" ? "light" : "dark");
+  } catch (e) { applyTheme("dark"); }
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("dv-theme", next); } catch (e) {}
+  });
+
+  /* Motion preference (AGENTS.md) */
   try {
     var param = new URLSearchParams(location.search).get("motion");
     var saved = param === "full" || param === "off" ? param : localStorage.getItem("dv-motion");
@@ -222,16 +336,21 @@
   }
 
   function render() {
-    var kw = qEl.value.trim().toLowerCase();
+    var raw = qEl.value.trim();
+    searchBox.classList.toggle("has-val", raw.length > 0);
+    var tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
+
     var matched = demos.filter(function (d) {
       if (activeGroup !== "all" && d[2] !== activeGroup) return false;
-      if (!kw) return true;
-      return (d[0] + " " + d[1] + " " + d[2]).toLowerCase().indexOf(kw) !== -1;
+      if (!tokens.length) return true;
+      var g = groupById[d[2]] || {};
+      var hay = [d[0], d[1], d[2], d[3], d[4], g.label || "", g.sub || ""].join(" ").toLowerCase();
+      return tokens.every(function (tok) { return hay.indexOf(tok) !== -1; });
     });
 
-    countEl.textContent = matched.length + " / " + demos.length + " 个独立 Demo";
+    countEl.textContent = "已命中 " + matched.length + " / " + demos.length + " 个独立 Demo · 顶部色条为各套真实配色";
     if (!matched.length) {
-      mainEl.innerHTML = '<p class="empty">没有匹配的 Demo，换个关键词试试。</p>';
+      mainEl.innerHTML = '<p class="empty">没有匹配的 Demo，试试输入「和风」「纸感」「clock」「slider」或清空筛选。</p>';
       return;
     }
 
@@ -246,12 +365,22 @@
       var list = byGroup[g.id];
       if (!list || !list.length) return;
       out += '<section class="sec">' +
-        '<div class="sec-head"><h2>' + esc(g.label) + ' (' + list.length + ')</h2><span>' + esc(g.sub) + '</span></div>' +
+        '<div class="sec-head"><h2>' + esc(g.label) + ' · ' + list.length + '</h2><span>' + esc(g.sub) + '</span></div>' +
         '<div class="grid">' +
         list.map(function (d) {
-          return '<a class="item" href="./' + esc(d[0]) + '">' +
-            '<span class="item-title">' + esc(d[1]) + '</span>' +
-            '<span class="item-meta"><span class="item-file">' + esc(d[0]) + '</span><span class="item-kb">' + d[3] + ' KB</span></span>' +
+          var stops = d[5] || ["#444", "#888", "#ccc"];
+          var s0 = stops[0] || "#444", s1 = stops[1] || s0, s2 = stops[2] || s1;
+          return '<a class="card" href="./' + esc(d[0]) + '">' +
+            '<span class="swatch" aria-hidden="true">' +
+              '<i style="background:' + esc(s0) + '"></i>' +
+              '<i style="background:' + esc(s1) + '"></i>' +
+              '<i style="background:' + esc(s2) + '"></i>' +
+            '</span>' +
+            '<div class="card-body">' +
+              '<div class="card-top"><span class="card-title">' + esc(d[1]) + '</span><span class="card-kind">' + esc(d[3]) + '</span></div>' +
+              (d[4] ? '<p class="card-mood">' + esc(d[4]) + '</p>' : '') +
+              '<div class="card-foot"><span class="card-file">' + esc(d[0]) + '</span><span class="card-arrow" aria-hidden="true">↗</span></div>' +
+            '</div>' +
           '</a>';
         }).join("") +
         '</div></section>';
@@ -267,6 +396,16 @@
     render();
   });
   qEl.addEventListener("input", render);
+  qClear.addEventListener("click", function () { qEl.value = ""; qEl.focus(); render(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== qEl && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      qEl.focus();
+    } else if (e.key === "Escape" && document.activeElement === qEl && qEl.value) {
+      qEl.value = "";
+      render();
+    }
+  });
 
   renderTabs();
   render();
