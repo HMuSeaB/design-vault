@@ -713,24 +713,67 @@
       }
     }
 
-    /* 4. SWEEPING LOWER VALLEY OF LIJIANG OLD TOWN ROOFTOPS (spread out right below the railing!) */
-    var valleyRows = [
-      { z: 14.5, xs: [-30, -21, -12, -3, 6, 15, 24, 33], h: 3.1, d: 0.68 },
-      { z: 24.0, xs: [-36, -26, -16, -6, 4, 14, 24, 34], h: 3.3, d: 0.56 },
-      { z: 34.5, xs: [-42, -30, -18, -6, 6, 18, 30, 42], h: 3.5, d: 0.44 },
-      { z: 46.5, xs: [-46, -33, -20, -7, 7, 20, 33, 46], h: 3.6, d: 0.30 }
-    ];
-    for (var vr = 0; vr < valleyRows.length; vr++) {
-      var vRow = valleyRows[vr];
-      for (var xi = 0; xi < vRow.xs.length; xi++) {
-        k.gableHouse(vRow.xs[xi], 0.0, vRow.z, 7.6 + (xi % 2) * 0.8, vRow.h + ((xi + vr) % 2) * 0.7, 1.8, 5.8, ((xi + vr) % 3 === 0 ? 0.06 : 0), {
-          depth: vRow.d, tone: 0.38 + ((xi + vr) % 4) * 0.07
+    /* 4. ORGANIC LIJIANG OLD TOWN NAXI COURTYARD VALLEY (replaces uniform grid rows!) */
+    /* Stepped Lion-Hill stone terraces descending smoothly from the bar plinth into the valley */
+    k.box(0, 0.0, -28.0, 180.0, TER_Y - 0.30, 44.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.44, ao: 0.88 });
+    k.box(0, 0.0, 4.5, 160.0, 2.2, 16.0, { kind: KIND.stoneArch, depth: 0.66, tone: 0.46, ao: 0.88 });
+    function naxiHall(cx, cy, cz, w, d, wallH, rot90, depthVal) {
+      var ww = rot90 ? d : w, dd = rot90 ? w : d;
+      var wOpt = { kind: KIND.timber, depth: depthVal, tone: 0.34 + rnd() * 0.14, ao: 0.88, bottom: true };
+      var rOpt = { kind: KIND.roofTile, depth: depthVal, tone: 0.28 + rnd() * 0.10, ao: 0.92, bottom: true };
+      k.box(cx, cy, cz, ww, wallH, dd, wOpt);
+      var rH = Math.min(2.3, Math.max(1.25, (rot90 ? ww : dd) * 0.32));
+      var ov = 0.65;
+      var yE = cy + wallH - 0.10, yR = cy + wallH + rH;
+      if (!rot90) {
+        var hw = ww * 0.5 + ov, hd = dd * 0.5 + ov;
+        k.quad([cx - hw, yE, cz + hd], [cx + hw, yE, cz + hd], [cx + hw, yR, cz], [cx - hw, yR, cz], rOpt, [0, 0, 5, 0, 5, 3, 0, 3]);
+        k.quad([cx + hw, yE, cz - hd], [cx - hw, yE, cz - hd], [cx - hw, yR, cz], [cx + hw, yR, cz], rOpt, [0, 0, 5, 0, 5, 3, 0, 3]);
+      } else {
+        var hw2 = ww * 0.5 + ov, hd2 = dd * 0.5 + ov;
+        k.quad([cx + hw2, yE, cz + hd2], [cx + hw2, yE, cz - hd2], [cx, yR, cz - hd2], [cx, yR, cz + hd2], rOpt, [0, 0, 5, 0, 5, 3, 0, 3]);
+        k.quad([cx - hw2, yE, cz - hd2], [cx - hw2, yE, cz + hd2], [cx, yR, cz + hd2], [cx, yR, cz - hd2], rOpt, [0, 0, 5, 0, 5, 3, 0, 3]);
+      }
+    }
+    function naxiCompound(cx, cy, cz, variant, depthVal) {
+      var wallL = { kind: KIND.limeWall, depth: depthVal, tone: 0.72 + rnd() * 0.10, ao: 0.90, bottom: true };
+      if (variant === 0) {
+        /* Naxi "三坊一照壁" (3 timber wings + 1 white screen wall enclosing a courtyard tree) */
+        naxiHall(cx, cy, cz - 4.6, 11.4, 4.8, 3.8 + rnd() * 1.1, false, depthVal);
+        naxiHall(cx - 5.0, cy, cz + 1.4, 7.6, 4.0, 3.0 + rnd() * 0.6, true, depthVal);
+        naxiHall(cx + 5.0, cy, cz + 1.2, 7.4, 4.0, 3.1 + rnd() * 0.6, true, depthVal);
+        k.box(cx, cy, cz + 5.6, 11.2, 2.4, 0.36, wallL);
+        k.courtyardTree(cx + (rnd() - 0.5) * 1.8, cy, cz + 1.2, 0.84 + rnd() * 0.16, rnd, depthVal);
+      } else if (variant === 1) {
+        /* Staggered L-wing Naxi inn with glowing lantern eaves */
+        naxiHall(cx - 1.5, cy, cz - 3.6, 10.6, 4.8, 4.2 + rnd() * 0.9, false, depthVal);
+        naxiHall(cx + 4.4, cy, cz + 2.2, 8.6, 4.2, 3.3 + rnd() * 0.7, true, depthVal);
+        k.courtyardTree(cx - 2.8, cy, cz + 2.4, 0.90, rnd, depthVal);
+      } else {
+        /* Clustered alley rooftops with mixed orientations & warm amber alley lanterns */
+        naxiHall(cx - 3.4, cy, cz - 2.0, 7.8, 4.6, 3.4 + rnd() * 0.8, false, depthVal);
+        naxiHall(cx + 3.8, cy, cz + 2.4, 8.6, 4.6, 4.1 + rnd() * 0.9, true, depthVal);
+        k.courtyardTree(cx + 3.6, cy, cz - 3.2, 0.78, rnd, depthVal);
+      }
+      if (rnd() > 0.35) {
+        k.box(cx + (rnd() - 0.5) * 4.0, cy + 2.6, cz + 4.4, 0.34, 0.44, 0.34, {
+          kind: KIND.lantern, depth: depthVal, tone: 0.46, ao: 0.96
         });
       }
     }
-    /* Soft distant roofs behind the bar so 360° orbit stays full */
-    for (var bxR = -26; bxR <= 26; bxR += 10.4) {
-      k.gableHouse(bxR, 0.0, -15.5, 8.2, 4.6 + (Math.abs(Math.round(bxR)) % 2) * 0.8, 2.0, 6.2, 0, { depth: 0.46, tone: 0.44 });
+    var ljValleyClusters = [
+      /* Mid-slope compounds below the terrace railing */
+      [-34, 0.0, 17, 0, 0.70], [-14, 0.0, 16, 1, 0.72], [8, 0.0, 18, 2, 0.72], [29, 0.0, 16, 0, 0.68], [52, 0.0, 19, 1, 0.62], [-56, 0.0, 20, 2, 0.62],
+      /* Deeper valley sea of interlocking Naxi courtyards */
+      [-46, 0.0, 34, 1, 0.56], [-24, 0.0, 32, 2, 0.58], [-2, 0.0, 35, 0, 0.58], [20, 0.0, 33, 1, 0.56], [42, 0.0, 36, 2, 0.52], [66, 0.0, 35, 0, 0.48], [-68, 0.0, 36, 0, 0.48],
+      [-38, 0.0, 52, 0, 0.42], [-14, 0.0, 50, 1, 0.44], [12, 0.0, 53, 2, 0.42], [36, 0.0, 51, 0, 0.40], [60, 0.0, 54, 1, 0.36], [-62, 0.0, 53, 2, 0.36],
+      /* Flanking Lion-Hill ridge compounds beside & behind Binghuo Bar (360° full backdrop) */
+      [-26, TER_Y - 0.3, -4, 1, 0.76], [26, TER_Y - 0.3, -3, 0, 0.76], [-48, TER_Y - 0.3, -8, 2, 0.66], [48, TER_Y - 0.3, -7, 1, 0.66],
+      [-20, TER_Y - 0.3, -24, 0, 0.60], [6, TER_Y - 0.3, -26, 2, 0.60], [32, TER_Y - 0.3, -24, 1, 0.58], [-44, TER_Y - 0.3, -26, 1, 0.52]
+    ];
+    for (var lvc = 0; lvc < ljValleyClusters.length; lvc++) {
+      var lc = ljValleyClusters[lvc];
+      naxiCompound(lc[0], lc[1], lc[2], lc[3], lc[4]);
     }
 
     var anchors = [
@@ -788,13 +831,15 @@
     var postOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.28, ao: 0.84, bottom: true };
     var wallOpt  = { kind: KIND.limeWall,  depth: 0.90, tone: 0.78, ao: 0.92, bottom: true };
 
-    /* 1. ELEVATED COASTAL STONE PROMENADE (y = 2.0) & SEAFRONT BALUSTRADE */
-    k.box(0, 0.0, 2.2, 24.0, PROM_Y - 0.14, 9.6, stoneOpt);
-    k.box(0, PROM_Y - 0.14, 2.2, 24.2, 0.14, 9.8, { kind: KIND.stoneArch, depth: 0.92, tone: 0.62, ao: 0.94, bottom: true });
+    /* 1. CONTINUOUS COASTAL STONE PROMENADE (y = 2.0) EXTENDING ALONG THE BAY (no floating island!) */
+    k.box(0, 0.0, 36.0, 340.0, PROM_Y - 0.14, 77.2, { kind: KIND.stoneArch, depth: 0.74, tone: 0.54, ao: 0.88, bottom: true });
+    k.box(0, PROM_Y - 0.14, 2.2, 340.0, 0.14, 9.8, { kind: KIND.stoneArch, depth: 0.92, tone: 0.62, ao: 0.94, bottom: true });
     /* Stone seawall parapet with wide opening at x in [-2.0, 2.0] for the wooden pier */
     for (var sS = -1; sS <= 1; sS += 2) {
       k.box(sS * 7.0, PROM_Y, -2.55, 10.0, 0.92, 0.28, stoneOpt);
       k.box(sS * 7.0, PROM_Y + 0.92, -2.55, 10.2, 0.09, 0.36, { kind: KIND.stoneArch, depth: 0.92, tone: 0.68, ao: 0.94 });
+      /* Extending coastal seawall beyond the walkable promenade */
+      k.box(sS * 91.0, PROM_Y, -2.55, 158.0, 0.78, 0.30, { kind: KIND.stoneArch, depth: 0.72, tone: 0.56, ao: 0.90 });
     }
 
     /* 2. WOODEN PIER EXTENDING OUT OVER THE SEA TOWARD THE LIGHTHOUSE (-z) */
@@ -852,24 +897,67 @@
     k.prismSpire(-28, 1.1, -80, 10, 8.2, 2.4, 0.8, { kind: KIND.stoneArch, depth: 0.55, tone: 0.52, ao: 0.92 });
     k.prismSpire(-28, 3.0, -79, 10, 2.2, 12.4, 2.6, { kind: KIND.stoneArch, depth: 0.55, tone: 0.92, ao: 0.98 });
     k.box(-28, 15.0, -79, 1.5, 1.4, 1.5, { kind: KIND.lantern, depth: 0.28, tone: 0.58, ao: 1.0 });
-    for (var q = 0; q < 26; q++) {
-      var uQ = (q + 0.5) / 26;
-      var ang = 0.14 + uQ * 1.26;
+    /* Helper: Qingdao cream-wall terracotta-roof coastal villa ("红瓦绿树" hillside villas) */
+    function qingdaoVilla(vx, vy, vz, w, d, h, rot90, depthVal, hasTower) {
+      var ww = rot90 ? d : w, dd = rot90 ? w : d;
+      var vWall = { kind: KIND.limeWall, depth: depthVal, tone: 0.78 + rnd() * 0.12, ao: 0.92, bottom: true };
+      var vRoof = { kind: KIND.timber,   depth: depthVal, tone: 0.48 + rnd() * 0.10, ao: 0.92, bottom: true };
+      k.box(vx, vy, vz, ww, h, dd, vWall);
+      var rH = Math.min(2.6, Math.max(1.5, Math.min(ww, dd) * 0.36));
+      var yE = vy + h - 0.08, yR = vy + h + rH;
+      var hw = ww * 0.5 + 0.45, hd = dd * 0.5 + 0.45;
+      if (!rot90) {
+        k.quad([vx - hw, yE, vz + hd], [vx + hw, yE, vz + hd], [vx + hw * 0.85, yR, vz], [vx - hw * 0.85, yR, vz], vRoof);
+        k.quad([vx + hw, yE, vz - hd], [vx - hw, yE, vz - hd], [vx - hw * 0.85, yR, vz], [vx + hw * 0.85, yR, vz], vRoof);
+      } else {
+        k.quad([vx + hw, yE, vz + hd], [vx + hw, yE, vz - hd], [vx, yR, vz - hd * 0.85], [vx, yR, vz + hd * 0.85], vRoof);
+        k.quad([vx - hw, yE, vz - hd], [vx - hw, yE, vz + hd], [vx, yR, vz + hd * 0.85], [vx, yR, vz - hd * 0.85], vRoof);
+      }
+      if (hasTower) {
+        var tx = vx + ww * 0.34, tz = vz - dd * 0.30;
+        k.box(tx, vy, tz, 2.2, h + 1.8, 2.2, vWall);
+        k.prismSpire(tx, vy + h + 1.8, tz, 6, 1.55, 2.4, 0.08, vRoof);
+      }
+      /* Warm coastal window glow */
+      k.box(vx, vy + h * 0.52, vz - dd * 0.5 - 0.04, ww * 0.34, 0.82, 0.06, {
+        kind: KIND.lantern, depth: depthVal, tone: 0.36, ao: 0.92
+      });
+    }
+    for (var q = 0; q < 24; q++) {
+      var uQ = (q + 0.5) / 24;
+      var ang = 0.14 + uQ * 1.24;
       var tier = q % 3;
       var baseX = -28 - (1 - Math.cos(ang)) * 185;
       var baseZ = -78 - Math.sin(ang) * 145;
-      var backOff = 12 + tier * 15 + rnd() * 5;
+      var backOff = 14 + tier * 16 + rnd() * 6;
       var qx = baseX - backOff * 0.65;
       var qz = baseZ - backOff;
-      var qy = 2.0 + uQ * 4.5 + tier * 1.8;
-      k.gableHouse(qx, qy, qz, 6.2 + rnd() * 2.0, 4.0 + rnd() * 1.8, 2.2, 5.4, ang * 0.5, {
-        depth: 0.44, tone: 0.52 + rnd() * 0.35
-      });
+      var qy = 2.0 + uQ * 4.5 + tier * 2.0;
+      qingdaoVilla(qx, qy, qz, 6.4 + rnd() * 2.8, 4.8 + rnd() * 1.6, 3.8 + rnd() * 2.0, (q % 3 === 0), 0.44, (q % 5 === 0));
+      if (q % 2 === 0) k.courtyardTree(qx + 4.8, qy, qz + 3.2, 0.92, rnd, 0.46);
     }
-    /* Soft coastal hillside backdrop behind the promenade */
-    k.box(0, 0.0, 16.5, 42.0, 4.5, 12.0, stoneOpt);
-    for (var bh = -14; bh <= 14; bh += 9.2) {
-      k.gableHouse(bh, 4.5, 16.0, 7.6, 3.8, 2.0, 6.2, 0, { depth: 0.62, tone: 0.56 });
+    /* Stepped coastal green hillside behind the promenade with organic Qingdao villas & coastal pines */
+    k.box(0, 0.0, 26.0, 320.0, 4.4, 24.0, { kind: KIND.stoneArch, depth: 0.64, tone: 0.46, ao: 0.88 });
+    k.box(0, 0.0, 52.0, 320.0, 7.6, 32.0, { kind: KIND.stoneArch, depth: 0.54, tone: 0.42, ao: 0.86 });
+    var qdVillas = [
+      [-68, 4.4, 19, 9.2, 5.6, 4.6, false, true],  [-44, 4.4, 22, 8.0, 5.2, 4.0, true,  false],
+      [-20, 4.4, 18, 9.6, 5.8, 4.8, false, true],  [4,   4.4, 21, 8.4, 5.4, 4.2, false, false],
+      [28,  4.4, 19, 9.0, 5.4, 5.0, true,  true],  [54,  4.4, 22, 8.8, 5.6, 4.4, false, false],
+      [78,  4.4, 20, 8.2, 5.2, 4.6, true,  false],
+      [-56, 7.6, 42, 10.2, 6.0, 5.2, false, false], [-28, 7.6, 44, 9.4, 5.8, 5.6, true, true],
+      [0,   7.6, 41, 10.6, 6.2, 5.0, false, true],  [32,  7.6, 45, 9.2, 5.6, 5.4, false, false],
+      [62,  7.6, 43, 9.8, 5.8, 4.8, true,  true]
+    ];
+    for (var qv = 0; qv < qdVillas.length; qv++) {
+      var v = qdVillas[qv];
+      qingdaoVilla(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 0.64, v[7]);
+      k.courtyardTree(v[0] - v[3] * 0.65, v[1], v[2] - 3.6, 0.96 + (qv % 3) * 0.10, rnd, 0.66);
+      k.courtyardTree(v[0] + v[3] * 0.65, v[1], v[2] + 3.2, 0.90 + ((qv + 1) % 3) * 0.10, rnd, 0.62);
+    }
+    /* Seafront pines lining the extending promenade */
+    for (var spx = -76; spx <= 76; spx += 19) {
+      if (Math.abs(spx) < 14) continue;
+      k.courtyardTree(spx, PROM_Y, 5.2, 0.98, rnd, 0.72);
     }
 
     var anchors = [
@@ -1079,22 +1167,49 @@
     buildWupengBoat(-1.55, -2.2, 0.04);
     buildWupengBoat(-4.35, -21.5, -0.05);
 
-    /* 6. DISTANT EXTENDING WATER-TOWN CORRIDORS, SECOND BRIDGE & WILLOWS (preserved vista) */
+    /* 6. DEEP WATER-TOWN NEIGHBORHOODS ON BOTH BANKS + SECOND BRIDGE & WILLOWS (no thin strips!) */
+    /* Broad white-wall town ground planes extending east & west from the canal corridors */
+    k.box(58.0, 0.0, -56, 108.0, QUAY_Y - 0.12, 168.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
+    k.box(-64.0, 0.0, -56, 108.0, QUAY_Y - 0.12, 168.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
+    function xitangHouse(cx, cy, cz, w, d, wallH, rot90, depthVal) {
+      var ww = rot90 ? d : w, dd = rot90 ? w : d;
+      var wOpt = { kind: KIND.limeWall, depth: depthVal, tone: 0.78 + rnd() * 0.12, ao: 0.92, bottom: true };
+      var rOpt = { kind: KIND.roofTile, depth: depthVal, tone: 0.32 + rnd() * 0.10, ao: 0.92, bottom: true };
+      k.box(cx, cy, cz, ww, wallH, dd, wOpt);
+      var rH = Math.min(2.2, Math.max(1.2, (rot90 ? ww : dd) * 0.34));
+      var yE = cy + wallH - 0.10, yR = cy + wallH + rH;
+      var hw = ww * 0.5 + 0.45, hd = dd * 0.5 + 0.45;
+      if (!rot90) {
+        k.quad([cx - hw, yE, cz + hd], [cx + hw, yE, cz + hd], [cx + hw, yR, cz], [cx - hw, yR, cz], rOpt);
+        k.quad([cx + hw, yE, cz - hd], [cx - hw, yE, cz - hd], [cx - hw, yR, cz], [cx + hw, yR, cz], rOpt);
+      } else {
+        k.quad([cx + hw, yE, cz + hd], [cx + hw, yE, cz - hd], [cx, yR, cz - hd], [cx, yR, cz + hd], rOpt);
+        k.quad([cx - hw, yE, cz - hd], [cx - hw, yE, cz + hd], [cx, yR, cz + hd], [cx, yR, cz - hd], rOpt);
+      }
+    }
     for (var bank = -1; bank <= 1; bank += 2) {
-      var farBaseX = bank === 1 ? 10.5 : -16.5;
       var farEdgeX = bank === 1 ? 1.8 : -7.8;
-      k.box(farBaseX, 0.0, -96, 18.0, QUAY_Y, 136, { kind: KIND.stoneArch, depth: 0.55, tone: 0.50, ao: 0.88 });
       k.box(farEdgeX + bank * 1.4, QUAY_Y + 3.25, -96, 2.8, 0.24, 132, { kind: KIND.roofTile, depth: 0.56, tone: 0.40, ao: 0.90, bottom: true });
+      /* 3 interlocking depth tiers of white-wall black-tile Jiangnan houses with mixed orientations & alleys */
       for (var fj = 0; fj < 12; fj++) {
-        var fz = -34 - fj * 10.8;
-        var fx = farEdgeX + bank * (6.2 + (fj % 2) * 1.2);
-        k.gableHouse(fx, QUAY_Y, fz, 6.4, 4.2 + (fj % 3) * 0.8, 2.2, 5.8, bank * Math.PI * 0.5, {
-          depth: clamp(0.62 - fj * 0.035, 0.22, 0.65),
-          tone: 0.44 + rnd() * 0.40
-        });
-        k.box(farEdgeX + bank * 0.3, QUAY_Y + 2.55, fz, 0.34, 0.46, 0.34, {
-          kind: KIND.lantern, depth: clamp(0.58 - fj * 0.03, 0.2, 0.6), tone: 0.44, ao: 0.96
-        });
+        var fz = 12 - fj * 13.5 + (rnd() - 0.5) * 2.4;
+        var dVal = clamp(0.76 - fj * 0.042, 0.24, 0.78);
+        /* Canal-front row (skip walkable near zone already built) */
+        if (fz < -28) {
+          var fx0 = farEdgeX + bank * (6.2 + (fj % 2) * 1.1);
+          xitangHouse(fx0, QUAY_Y, fz, 7.2 + rnd() * 2.4, 5.2 + rnd() * 1.2, 4.2 + (fj % 3) * 0.75, (fj % 3 !== 0), dVal);
+          k.box(farEdgeX + bank * 0.3, QUAY_Y + 2.55, fz, 0.34, 0.46, 0.34, {
+            kind: KIND.lantern, depth: dVal, tone: 0.44, ao: 0.96
+          });
+        }
+        /* Second & third back-alley courtyard tiers filling out the water-town fabric */
+        var fx1 = farEdgeX + bank * (17.5 + (fj % 2) * 2.6);
+        var fx2 = farEdgeX + bank * (31.0 + ((fj + 1) % 2) * 3.0);
+        xitangHouse(fx1, QUAY_Y, fz + 2.8, 8.8 + rnd() * 2.4, 5.4, 4.4 + ((fj + 1) % 3) * 0.8, (fj % 2 === 0), dVal * 0.92);
+        xitangHouse(fx2, QUAY_Y, fz - 2.2, 9.6 + rnd() * 2.6, 5.6, 4.0 + (fj % 2) * 1.1, (fj % 2 !== 0), dVal * 0.84);
+        if (fj % 3 === 0) {
+          k.courtyardTree(farEdgeX + bank * 24.0, QUAY_Y, fz + 4.5, 0.86 + rnd() * 0.16, rnd, dVal * 0.88);
+        }
       }
     }
     /* Second distant stone arch bridge framing the deep canal perspective */
