@@ -68,11 +68,12 @@ body.nk-lock { overflow: hidden; }
 .nk-brand-text:hover small { color: var(--nk-peach); }
 .nk-logo {
   width: 56px; height: 56px; flex: none;
+  transform: rotate(0deg);
   transform-origin: center;
   transition: transform 0.3s ease;
 }
 .nk-brand-logo:hover .nk-logo { transform: rotate(540deg); }
-.nk-top.show-line .nk-logo { transform: scale(0.48); }
+.nk-top.show-line .nk-logo { transform: scale(0.48) rotate(0deg); }
 .nk-top.show-line .nk-brand-logo:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
 .nk-brand-text {
   position: relative; display: flex; flex-direction: row; align-items: baseline; gap: 6px;
