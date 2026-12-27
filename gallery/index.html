@@ -1376,7 +1376,12 @@ const STYLES = [
   { slug: "panache-coral-rose", group: "panache", name: "Panache Coral Rose", tier: "A", kind: "color-system", mood: "dusty rose seed, warm paper, soft coral workbench", stops: ["#F8F5EB", "#924E56", "#597C70"] },
   { slug: "panache-paper-ink", group: "panache", name: "Panache Paper and Ink", tier: "A", kind: "technique", mood: "ruled, grid or dot paper, ink with wobble and depth", stops: ["#F8F5EB", "#FFFDF7", "#2D2928"] },
   { slug: "jonychen-grass-welcome", group: "jonychen", name: "Grass Welcome", tier: "A", kind: "motion", mood: "hand-drawn grass field, Welcome revealed by pale sparse blades", stops: ["#0D6E2F", "#9FD41F", "#EEF3D8"] },
-  { slug: "mindful-214-autumn-rust", group: "alexchristache", name: "Mindful 214 Autumn Rust", tier: "A", kind: "color-system", mood: "rusty leaves, rain and cloudy skies; warm rust against misty teal-grey", stops: ["#FDFAF1", "#B4C4C3", "#4B7079", "#DC9F46", "#994B35", "#1A0600"] }
+  { slug: "mindful-214-autumn-rust", group: "alexchristache", name: "Mindful 214 Autumn Rust", tier: "A", kind: "color-system", mood: "rusty leaves, rain and cloudy skies; warm rust against misty teal-grey", stops: ["#FDFAF1", "#B4C4C3", "#4B7079", "#DC9F46", "#994B35", "#1A0600"] },
+  { slug: "nokoto-umi-design", group: "nokoto", name: "umi.design Scroll", tier: "S", kind: "motion", mood: "scroll progress --p dives from sky & horizon to underwater rays and shore", stops: ["#6EC1EE", "#1B8FD6", "#F2C230"] },
+  { slug: "nokoto-chilldspot", group: "nokoto", name: "chilldspot Stamp Field", tier: "A", kind: "motion", mood: "cream line-art stamps scattered across navy night sky, focus dims siblings", stops: ["#122138", "#F3EAD8", "#4AD4EA"] },
+  { slug: "nokoto-furukawa", group: "nokoto", name: "Furukawa Dot Grid", tier: "S", kind: "technique", mood: "20px dot grid, vertical engineering clock and single industrial yellow arm", stops: ["#FFFFFF", "#333333", "#FABE00"] },
+  { slug: "nokoto-daitai-ya", group: "nokoto", name: "Daitai-ya Specimen", tier: "A", kind: "layout · grid", mood: "4.34vw specimen grid, vertical-rl mincho title and lime botanical card band", stops: ["#F5F3EE", "#111111", "#DCED22"] },
+  { slug: "nokoto-ui-kit", group: "nokoto", name: "designnokoto 4-Kit", tier: "S", kind: "motion · 4 toys", mood: "dovetail vertical ribbon, 20px color-dot pill, 3-dot bubble and 90px quick-look", stops: ["#F5F4EF", "#B4B1A0", "#FFB79F"] }
 ];
 
 const GROUPS = [
@@ -1392,7 +1397,8 @@ const GROUPS = [
   { key: "chocolatecake", en: "CAKE", cn: "2018 作品集", ja: "2018 アーカイブ", enSub: "2018 ARCHIVE", variant: "wipe" },
   { key: "Style", en: "STYLE", cn: "iOS 应用风格", ja: "iOS スタイル", enSub: "IOS STYLES", variant: "roll" },
   { key: "jonychen", en: "JONYCHEN", cn: "草地 Welcome", ja: "草原ウェルカム", enSub: "GRASS ONBOARDING", variant: "wipe" },
-  { key: "alexchristache", en: "ALEX CRISTACHE", cn: "秋日色板", ja: "秋のパレット", enSub: "MINDFUL PALETTES", variant: "roll" }
+  { key: "alexchristache", en: "ALEX CRISTACHE", cn: "秋日色板", ja: "秋のパレット", enSub: "MINDFUL PALETTES", variant: "roll" },
+  { key: "nokoto", en: "NOKOTO", cn: "和风微件", ja: "和風ギミック", enSub: "JAPANESE MICRO-WIDGETS", variant: "wipe" }
 ];
 
 const I18N = {
@@ -1426,7 +1432,7 @@ const I18N = {
     pauseMotion: "暂停动效",
     resumeMotion: "继续动效",
     motionLabel: "暂停或继续卡片动效",
-    navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格", jonychen: "草地", alexchristache: "秋色" },
+    navMap: { Gradient: "渐变", Paper: "纸感", panache: "手写", Elastic: "弹性", Motion: "动效", returnsgd: "物理", Layout: "版式", Anime: "动漫", twoclipping: "变形", chocolatecake: "2018", Style: "风格", jonychen: "草地", alexchristache: "秋色", nokoto: "和风" },
     kindMap: { "archive": "归档", "character controls": "角色化控件", "collection": "合集", "color-system": "配色系统", "colour system": "配色系统", "creature loops": "角色挤压循环", "day / night scene": "昼夜场景切换", "dual-axis like": "点赞双轴摇摆", "elastic controls": "弹性挤压控件", "expressive icons": "情绪拟态图标", "gentle deck UI": "克制幻灯微动", "gradient poster": "渐变海报", "ios style": "iOS 风格", "keyframe timing": "关键帧节奏谱", "layout · grid": "版式 · 网格", "layout · index": "版式 · 索引", "layout · links": "版式 · 链接", "layout · list": "版式 · 列表", "layout · page": "版式 · 页面", "layout · title": "版式 · 标题", "layout · wall": "版式 · 墙面", "motion": "动效", "motion · 11 controls": "动效 · 11 控件", "motion · 12 controls": "动效 · 12 控件", "motion · 11 states": "动效 · 11 状态", "motion · 36 cells": "动效 · 36 格", "motion · 4 toys": "动效 · 4 组", "motion · 5 posts": "动效 · 5 篇", "motion · 5 toys": "动效 · 5 组", "motion · 6 icons": "动效 · 6 图标", "motion · 6 toys": "动效 · 6 组", "motion · 8 parts": "动效 · 8 组", "motion · icons": "动效 · 图标", "motion · story loop": "动效 · 故事循环", "press mechanisms": "按压反馈机关", "state morphing": "状态连续形变", "style": "风格", "technique": "技法", "technique · 4 titles": "技法 · 4 标题", "timeline editor": "时间轴编辑器", "tool": "工具", "wet impasto · physical": "湿厚涂 · 物理" }
   },
   ja: {
@@ -1459,7 +1465,7 @@ const I18N = {
     pauseMotion: "動きを止める",
     resumeMotion: "動きを再開",
     motionLabel: "カードの動きを一時停止 / 再開",
-    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE", jonychen: "GRASS", alexchristache: "AUTUMN" },
+    navMap: { Gradient: "GRADIENT", Paper: "PAPER", panache: "PANACHE", Elastic: "ELASTIC", Motion: "MOTION", returnsgd: "PHYSICS", Layout: "LAYOUT", Anime: "ANIME", twoclipping: "MORPH", chocolatecake: "CAKE", Style: "STYLE", jonychen: "GRASS", alexchristache: "AUTUMN", nokoto: "NOKOTO" },
     kindMap: { "archive": "アーカイブ", "character controls": "キャラ型UI", "collection": "コレクション", "color-system": "カラーシステム", "colour system": "カラーシステム", "creature loops": "キャラ弾みループ", "day / night scene": "昼夜シーン切替", "dual-axis like": "二軸いいね揺れ", "elastic controls": "弾性押し潰しUI", "expressive icons": "感情表現アイコン", "gentle deck UI": "控えめスライドUI", "gradient poster": "グラデポスター", "ios style": "iOS スタイル", "keyframe timing": "キーフレーム配分", "layout · grid": "レイアウト · グリッド", "layout · index": "レイアウト · 一覧", "layout · links": "レイアウト · リンク", "layout · list": "レイアウト · リスト", "layout · page": "レイアウト · ページ", "layout · title": "レイアウト · タイトル", "layout · wall": "レイアウト · ウォール", "motion": "モーション", "motion · 11 controls": "モーション · 11 部品", "motion · 12 controls": "モーション · 12 部品", "motion · 11 states": "モーション · 11 状態", "motion · 36 cells": "モーション · 36 セル", "motion · 4 toys": "モーション · 4 種", "motion · 5 posts": "モーション · 5 投稿", "motion · 5 toys": "モーション · 5 種", "motion · 6 icons": "モーション · 6 アイコン", "motion · 6 toys": "モーション · 6 種", "motion · 8 parts": "モーション · 8 部品", "motion · icons": "モーション · アイコン", "motion · story loop": "モーション · 物語ループ", "press mechanisms": "押下ギミック", "state morphing": "連続シェイプ変化", "style": "スタイル", "technique": "テクニック", "technique · 4 titles": "テクニック · 4 タイトル", "timeline editor": "タイムライン編集", "tool": "ツール", "wet impasto · physical": "湿厚塗り · 物理" }
   },
   en: {
