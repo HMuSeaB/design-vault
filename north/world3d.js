@@ -1152,22 +1152,95 @@
     var rnd = mulberry32(313000);
     var PROM_Y = 2.0;
 
-    /* 0. Original distant Suzhou misty hills & wide twilight moat water plane */
+    /* 0. Distant Suzhou misty hills & wide twilight moat water plane */
     k.mountainRange(-345, 720, 105, -14, 28, 3130, 0.25);
-    k.quad([-420, 0.0, 48], [420, 0.0, 48], [460, 0.0, -360], [-460, 0.0, -360], {
+    k.quad([-440, 0.0, 220], [440, 0.0, 220], [460, 0.0, -360], [-460, 0.0, -360], {
       kind: KIND.water, depth: 0.86, tone: 0.52, ao: 1.0
     });
 
     var stoneOpt = { kind: KIND.stoneArch, depth: 0.90, tone: 0.54, ao: 0.90, bottom: true };
     var slabOpt  = { kind: KIND.stoneArch, depth: 0.92, tone: 0.62, ao: 0.94, bottom: true };
-    var woodOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.34, ao: 0.86, bottom: true };
     var darkWood = { kind: KIND.timber,    depth: 0.92, tone: 0.24, ao: 0.82, bottom: true };
     var wallOpt  = { kind: KIND.limeWall,  depth: 0.90, tone: 0.82, ao: 0.94, bottom: true };
-    var roofOpt  = { kind: KIND.roofTile,  depth: 0.92, tone: 0.40, ao: 0.92, bottom: true };
+    var roofOpt  = { kind: KIND.roofTile,  depth: 0.92, tone: 0.36, ao: 0.92, bottom: true };
 
-    /* 1. WALKABLE BLUESTONE MOAT PROMENADE (x in [-13.5, 13.5], z in [-2.2, 8.2], y = 2.0) */
-    k.box(0, 0.0, 3.0, 27.0, PROM_Y - 0.14, 10.4, stoneOpt);
-    k.box(0, PROM_Y - 0.14, 3.0, 27.2, 0.14, 10.6, slabOpt);
+    /* Helper: authentic Suzhou white-wall black-tile house ("粉墙黛瓦 + 马头墙") */
+    function suzhouHall(cx, cy, cz, w, d, wallH, rot90, depthVal, wallTone) {
+      var ww = rot90 ? d : w;
+      var dd = rot90 ? w : d;
+      var wt = wallTone || (0.78 + rnd() * 0.12);
+      var wOpt = { kind: KIND.limeWall, depth: depthVal, tone: wt, ao: 0.93, bottom: true };
+      var rOpt = { kind: KIND.roofTile, depth: depthVal, tone: 0.32 + rnd() * 0.10, ao: 0.92, bottom: true };
+      var cOpt = { kind: KIND.timber,   depth: depthVal, tone: 0.24, ao: 0.86, bottom: true };
+      /* Whitewashed stucco body */
+      k.box(cx, cy, cz, ww, wallH, dd, wOpt);
+      /* Pitched double-slope dark tile roof with overhang */
+      var ridgeH = Math.min(2.6, Math.max(1.35, (rot90 ? ww : dd) * 0.34));
+      var ov = 0.55;
+      if (!rot90) {
+        var hw = ww * 0.5 + ov, hd = dd * 0.5 + ov, yE = cy + wallH - 0.12, yR = cy + wallH + ridgeH;
+        k.quad([cx - hw, yE, cz + hd], [cx + hw, yE, cz + hd], [cx + hw, yR, cz], [cx - hw, yR, cz], rOpt, [0, 0, 6, 0, 6, 3, 0, 3]);
+        k.quad([cx + hw, yE, cz - hd], [cx - hw, yE, cz - hd], [cx - hw, yR, cz], [cx + hw, yR, cz], rOpt, [0, 0, 6, 0, 6, 3, 0, 3]);
+        /* Stepped Suzhou horse-head gable walls ("马头墙") at left & right ends */
+        for (var side = -1; side <= 1; side += 2) {
+          var gx = cx + side * (ww * 0.5 - 0.08);
+          k.box(gx, cy + wallH, cz, 0.28, ridgeH * 0.55, dd + 0.35, wOpt);
+          k.box(gx, cy + wallH + ridgeH * 0.55, cz, 0.28, ridgeH * 0.48, dd * 0.56, wOpt);
+          k.box(gx, cy + wallH + ridgeH * 0.55, cz, 0.42, 0.14, dd + 0.50, rOpt);
+          k.box(gx, cy + wallH + ridgeH * 1.03, cz, 0.42, 0.14, dd * 0.62, rOpt);
+        }
+        /* Subtle dark timber window band on front face */
+        k.box(cx, cy + wallH * 0.56, cz + dd * 0.5 + 0.03, ww * 0.52, Math.min(0.9, wallH * 0.26), 0.06, cOpt);
+      } else {
+        var hw2 = ww * 0.5 + ov, hd2 = dd * 0.5 + ov, yE2 = cy + wallH - 0.12, yR2 = cy + wallH + ridgeH;
+        k.quad([cx + hw2, yE2, cz + hd2], [cx + hw2, yE2, cz - hd2], [cx, yR2, cz - hd2], [cx, yR2, cz + hd2], rOpt, [0, 0, 6, 0, 6, 3, 0, 3]);
+        k.quad([cx - hw2, yE2, cz - hd2], [cx - hw2, yE2, cz + hd2], [cx, yR2, cz + hd2], [cx, yR2, cz - hd2], rOpt, [0, 0, 6, 0, 6, 3, 0, 3]);
+        for (var side2 = -1; side2 <= 1; side2 += 2) {
+          var gz = cz + side2 * (dd * 0.5 - 0.08);
+          k.box(cx, cy + wallH, gz, ww + 0.35, ridgeH * 0.55, 0.28, wOpt);
+          k.box(cx, cy + wallH + ridgeH * 0.55, gz, ww * 0.56, ridgeH * 0.48, 0.28, wOpt);
+          k.box(cx, cy + wallH + ridgeH * 0.55, gz, ww + 0.50, 0.14, 0.42, rOpt);
+          k.box(cx, cy + wallH + ridgeH * 1.03, gz, ww * 0.62, 0.14, 0.42, rOpt);
+        }
+        k.box(cx + ww * 0.5 + 0.03, cy + wallH * 0.56, cz, 0.06, Math.min(0.9, wallH * 0.26), dd * 0.52, cOpt);
+      }
+    }
+
+    /* Helper: organic Suzhou courtyard cluster (L-shaped, U-shaped, or walled garden compound with trees) */
+    function suzhouCompound(cx, cy, cz, variant, depthVal) {
+      var wWall = { kind: KIND.limeWall, depth: depthVal, tone: 0.80, ao: 0.92, bottom: true };
+      var rCap  = { kind: KIND.roofTile, depth: depthVal, tone: 0.36, ao: 0.90, bottom: true };
+      if (variant === 0) {
+        /* Traditional 3-wing Suzhou courtyard ("三合院") enclosing a green patio */
+        suzhouHall(cx, cy, cz - 5.2, 13.0, 5.4, 4.6 + rnd() * 1.2, false, depthVal);
+        suzhouHall(cx - 5.6, cy, cz + 1.8, 8.6, 4.4, 3.4 + rnd() * 0.7, true, depthVal);
+        suzhouHall(cx + 5.6, cy, cz + 1.6, 8.0, 4.4, 3.6 + rnd() * 0.6, true, depthVal);
+        k.box(cx, cy, cz + 6.4, 13.6, 2.3, 0.38, wWall);
+        k.box(cx, cy + 2.3, cz + 6.4, 14.0, 0.20, 0.66, rCap);
+        k.courtyardTree(cx + (rnd() - 0.5) * 2.4, cy, cz + 1.4, 0.86 + rnd() * 0.18, rnd, depthVal);
+      } else if (variant === 1) {
+        /* L-shaped riverside mansion with walled garden & double trees */
+        suzhouHall(cx - 1.4, cy, cz - 4.0, 11.8, 5.2, 5.0 + rnd() * 1.0, false, depthVal);
+        suzhouHall(cx + 5.0, cy, cz + 2.4, 9.6, 4.6, 3.8 + rnd() * 0.8, true, depthVal);
+        k.box(cx - 7.0, cy, cz + 2.2, 0.38, 2.5, 9.2, wWall);
+        k.box(cx - 1.2, cy, cz + 6.8, 12.0, 2.5, 0.38, wWall);
+        k.box(cx - 1.2, cy + 2.5, cz + 6.8, 12.4, 0.20, 0.66, rCap);
+        k.courtyardTree(cx - 2.6, cy, cz + 2.6, 0.94, rnd, depthVal);
+      } else {
+        /* Compact twin-gable alley block with staggered ridge heights & courtyard foliage */
+        suzhouHall(cx - 3.6, cy, cz - 2.4, 8.4, 5.0, 3.9 + rnd() * 0.9, false, depthVal);
+        suzhouHall(cx + 4.2, cy, cz + 2.6, 9.4, 4.8, 4.8 + rnd() * 1.1, false, depthVal);
+        suzhouHall(cx - 4.4, cy, cz + 3.6, 6.2, 4.2, 3.2 + rnd() * 0.5, true, depthVal);
+        k.courtyardTree(cx + 3.8, cy, cz - 3.6, 0.82, rnd, depthVal);
+      }
+    }
+
+    /* 1. CONTINUOUS SOUTH MOAT BANK & EXTENDING OLD-TOWN NEIGHBORHOOD (eliminates floating-island look!) */
+    /* Continuous south embankment extending left/right into mist (x in [-190, 190], z in [-2.2, 130]) */
+    k.box(0, 0.0, 63.9, 380.0, PROM_Y - 0.14, 132.2, { kind: KIND.stoneArch, depth: 0.72, tone: 0.50, ao: 0.88, bottom: true });
+    k.box(0, PROM_Y - 0.14, 3.0, 380.0, 0.14, 10.6, slabOpt);
+    /* Darker bluestone street lanes framing the walkable promenade & side alleys */
+    k.box(0, PROM_Y - 0.13, 28.0, 380.0, 0.13, 39.4, { kind: KIND.stoneArch, depth: 0.68, tone: 0.44, ao: 0.86, bottom: true });
 
     /* Carved stone moat balustrade along z = -2.15 with central opening x in [-2.2, 2.2] */
     for (var sS = -1; sS <= 1; sS += 2) {
@@ -1176,20 +1249,21 @@
       for (var bp = 2.2; bp <= 13.2; bp += 3.6) {
         k.box(sS * bp, PROM_Y, -2.15, 0.30, 1.04, 0.30, slabOpt);
       }
+      /* Extending low riverside stone curb beyond the walkable area */
+      k.box(sS * 96.0, PROM_Y, -2.15, 165.0, 0.56, 0.28, { kind: KIND.stoneArch, depth: 0.70, tone: 0.52, ao: 0.88 });
     }
 
     /* Central waterside stone viewing pier ("石矶挑台") jutting over the moat (z in [-8.4, -2.2]) */
     k.box(0, 0.0, -5.3, 4.4, PROM_Y - 0.14, 6.2, stoneOpt);
     k.box(0, PROM_Y - 0.14, -5.3, 4.6, 0.14, 6.4, slabOpt);
-    /* Low stone curbs & corner bollards framing the viewing pier */
     k.box(-2.15, PROM_Y, -5.3, 0.22, 0.68, 6.2, stoneOpt);
     k.box( 2.15, PROM_Y, -5.3, 0.22, 0.68, 6.2, stoneOpt);
     k.box( 0.0,  PROM_Y, -8.32, 4.5, 0.68, 0.22, stoneOpt);
     k.box(-2.15, PROM_Y, -8.32, 0.30, 0.88, 0.30, slabOpt);
     k.box( 2.15, PROM_Y, -8.32, 0.30, 0.88, 0.30, slabOpt);
 
-    /* Classical Suzhou lakeside lamp posts (soft KIND.lantern, never glaring) */
-    var szLamps = [[-8.5, -1.75], [-2.15, -8.32], [2.15, -8.32], [8.5, -1.75]];
+    /* Classical Suzhou lakeside lamp posts (soft KIND.lantern) */
+    var szLamps = [[-19.0, -1.75], [-8.5, -1.75], [-2.15, -8.32], [2.15, -8.32], [8.5, -1.75], [19.0, -1.75]];
     for (var sl = 0; sl < szLamps.length; sl++) {
       var lx = szLamps[sl][0], lz = szLamps[sl][1];
       var baseH = (lz < -5.0) ? (PROM_Y + 0.88) : PROM_Y;
@@ -1201,22 +1275,23 @@
       k.box(lx, baseH + postH + 0.38, lz, 0.42, 0.08, 0.42, roofOpt);
     }
 
-    /* Two riverside stone benches & weeping willows flanking the promenade */
+    /* Two riverside stone benches & avenue of weeping willows along the south bank */
     for (var sb = -1; sb <= 1; sb += 2) {
       var sbx = sb * 6.2, sbz = 0.2;
       k.box(sbx, PROM_Y + 0.42, sbz, 1.95, 0.10, 0.54, slabOpt);
       k.box(sbx - 0.68, PROM_Y, sbz, 0.22, 0.42, 0.46, stoneOpt);
       k.box(sbx + 0.68, PROM_Y, sbz, 0.22, 0.42, 0.46, stoneOpt);
       k.courtyardTree(sb * 10.6, PROM_Y, 0.6, 0.96, rnd, 0.82);
+      k.courtyardTree(sb * 26.5, PROM_Y, 1.2, 1.02, rnd, 0.74);
+      k.courtyardTree(sb * 48.0, PROM_Y, 1.5, 0.98, rnd, 0.66);
+      k.courtyardTree(sb * 74.0, PROM_Y, 1.8, 1.04, rnd, 0.58);
     }
 
-    /* 2. SOUTH SIDE "第五个季节" MUSIC BAR & SUZHOU WHITE-WALL GARDEN FACADE (behind spawn at z = 9.4) */
-    /* Continuous Suzhou white garden wall ("粉墙黛瓦") with dark tile coping */
-    k.box(0, PROM_Y, 9.6, 28.0, 3.8, 0.52, wallOpt);
-    k.box(0, PROM_Y + 3.8, 9.6, 28.4, 0.28, 0.92, roofOpt);
-    /* "第五个季节" 2-story timber & white-stucco barhouse centered at x = 2.6, z = 11.4 */
-    k.box(2.6, PROM_Y, 11.4, 8.6, 5.8, 4.4, wallOpt);
-    k.gableHouse(2.6, PROM_Y + 2.8, 11.4, 9.2, 3.0, 2.2, 5.2, 0, { depth: 0.90, tone: 0.46 });
+    /* 2. SOUTH SIDE "第五个季节" MUSIC BAR & EXTENDING SUZHOU WHITE-WALL NEIGHBORHOOD */
+    k.box(0, PROM_Y, 9.6, 30.0, 3.6, 0.52, wallOpt);
+    k.box(0, PROM_Y + 3.6, 9.6, 30.4, 0.26, 0.90, roofOpt);
+    /* "第五个季节" 2-story white-stucco & dark-tile barhouse centered at x = 2.6, z = 12.2 */
+    suzhouHall(2.6, PROM_Y, 12.2, 9.4, 5.2, 5.4, false, 0.92, 0.85);
     /* Warm wood-latticed bar windows & recessed wooden door facing the moat (-z) */
     var barWins = [0.2, 5.0];
     for (var bw = 0; bw < barWins.length; bw++) {
@@ -1229,7 +1304,6 @@
         k.box(bwx + bg * 0.54, PROM_Y + 1.05, 9.22, 0.05, 1.38, 0.08, darkWood);
       }
     }
-    /* Recessed timber entrance & hanging signboard */
     k.box(2.6, PROM_Y, 9.28, 1.36, 2.34, 0.06, { kind: KIND.lantern, depth: 0.92, tone: 0.30, ao: 0.90 });
     k.box(1.92, PROM_Y, 9.22, 0.12, 2.40, 0.12, darkWood);
     k.box(3.28, PROM_Y, 9.22, 0.12, 2.40, 0.12, darkWood);
@@ -1240,15 +1314,46 @@
     k.box(-5.8, PROM_Y + 1.45, 9.26, 1.24, 1.24, 0.08, { kind: KIND.lantern, depth: 0.88, tone: 0.28, ao: 0.88 });
     k.box(-5.8, PROM_Y + 2.07, 9.22, 1.32, 0.05, 0.08, darkWood);
     k.box(-5.8, PROM_Y + 1.45, 9.22, 0.05, 1.28, 0.08, darkWood);
-    /* Flanking Suzhou gables behind the garden wall */
-    k.gableHouse(-8.8, PROM_Y, 12.6, 7.2, 4.4, 2.0, 5.8, 0, { depth: 0.84, tone: 0.50 });
-    k.gableHouse(10.8, PROM_Y, 12.6, 6.8, 4.2, 2.0, 5.6, 0, { depth: 0.84, tone: 0.48 });
+    /* Flanking & deep south-bank Suzhou courtyards so the south bank feels like a real living quarter */
+    suzhouHall(-9.8, PROM_Y, 13.0, 8.2, 5.2, 4.2, false, 0.86, 0.82);
+    suzhouHall(12.2, PROM_Y, 13.4, 7.6, 5.0, 4.0, true,  0.86, 0.80);
+    var southBlocks = [
+      [-34, 19, 0], [-58, 21, 1], [-86, 20, 2], [32, 19, 1], [58, 22, 0], [86, 21, 2],
+      [-22, 42, 2], [4, 40, 0],   [30, 43, 1],  [-50, 45, 1], [56, 46, 2]
+    ];
+    for (var sbi = 0; sbi < southBlocks.length; sbi++) {
+      suzhouCompound(southBlocks[sbi][0], PROM_Y, southBlocks[sbi][1], southBlocks[sbi][2], 0.72);
+    }
 
-    /* 3. ORIGINAL PRESERVED SUZHOU MOAT LANDMARKS (ancient gatehouse, wall, willow islet & arch bridge!) */
-    k.box(0, 0.0, -112, 250, 1.45, 132, { kind: KIND.stoneArch, depth: 0.52, tone: 0.52, ao: 0.88 });
-    k.box(0, 1.4, -48, 224, 5.4, 3.6, { kind: KIND.stoneArch, depth: 0.58, tone: 0.48, ao: 0.84 });
-    k.gableHouse(0, 6.8, -48, 15.5, 3.8, 3.0, 7.6, 0, { depth: 0.58, tone: 0.55 });
-    /* Willow stone islet & causeway pier connected by a symmetrical Jiangnan single-arch stone bridge */
+    /* 3. NORTH BANK OLD CITY: WATER-ALLEY WARDS, ANCIENT GATEHOUSE, PAGODA & ORGANIC COURTYARDS */
+    /* Three distinct canal-separated city wards (West, Center, East) extending naturally into mist */
+    var wards = [
+      { cx: -112, cz: -148, w: 126, d: 204 },
+      { cx: 0,    cz: -148, w: 78,  d: 204 },
+      { cx: 112,  cz: -148, w: 126, d: 204 }
+    ];
+    for (var wi = 0; wi < wards.length; wi++) {
+      var wd = wards[wi];
+      k.box(wd.cx, 0.0, wd.cz, wd.w, 1.55, wd.d, { kind: KIND.stoneArch, depth: 0.56, tone: 0.48, ao: 0.88 });
+    }
+    /* Two single-arch bridges spanning the north-south branch canals at x = -44 and x = +44 */
+    var canalXs = [-44, 44];
+    for (var ci = 0; ci < canalXs.length; ci++) {
+      var bCx = canalXs[ci];
+      k.arcBlock(bCx, -5.8, -56, 8.6, 9.6, -2.0, 2.0, -0.78, 0.78, 16, { kind: KIND.stoneArch, depth: 0.62, tone: 0.62, ao: 0.94 }, true);
+      k.arcBlock(bCx, -5.8, -104, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 14, { kind: KIND.stoneArch, depth: 0.48, tone: 0.60, ao: 0.90 }, true);
+    }
+
+    /* Ancient Suzhou city wall along the moat with crenelated parapet & double-eave gatehouse */
+    k.box(-108, 1.5, -48, 118, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
+    k.box(0,    1.5, -48, 78,  4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
+    k.box(108,  1.5, -48, 118, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
+    /* Double-tiered Suzhou ancient gatehouse ("古城门楼") centered at x = 0, z = -48 */
+    k.box(0, 6.2, -48, 18.0, 1.2, 6.4, { kind: KIND.stoneArch, depth: 0.60, tone: 0.52, ao: 0.88 });
+    suzhouHall(0, 7.4, -48, 15.6, 6.4, 3.4, false, 0.62, 0.74);
+    suzhouHall(0, 11.4, -48, 11.4, 4.6, 2.4, false, 0.62, 0.78);
+
+    /* Preserved Willow stone islet & causeway pier connected by the signature single-arch stone bridge */
     k.box(-53.5, 0.0, -32, 13.5, 1.65, 11.5, { kind: KIND.stoneArch, depth: 0.66, tone: 0.56, ao: 0.90 });
     k.courtyardTree(-55.0, 1.6, -32.5, 1.05, rnd, 0.66);
     k.box(-24.5, 0.0, -39, 7.5, 1.65, 18.0, { kind: KIND.stoneArch, depth: 0.64, tone: 0.56, ao: 0.90 });
@@ -1256,35 +1361,58 @@
       kind: KIND.stoneArch, depth: 0.66, tone: 0.64, ao: 0.94
     }, true);
 
-    for (var i = 0; i < 38; i++) {
-      var row = Math.floor(i / 13);
-      var colIdx = i % 13;
-      var hx = (colIdx / 12 - 0.5) * 188 + (row % 2) * 5.5 + (rnd() - 0.5) * 3.2;
-      if (Math.abs(hx) < 12 && row === 0) continue;
-      var hz = -59 - row * 24 - (rnd() - 0.5) * 5.0;
-      k.gableHouse(hx, 1.45, hz, 6.2 + rnd() * 3.4, 3.4 + rnd() * 2.4, 2.0 + rnd() * 0.7, 5.2, (rnd() - 0.5) * 0.14, {
-        depth: 0.48 - row * 0.1,
-        tone: 0.42 + rnd() * 0.45
-      });
-      if (i % 2 === 0) {
-        k.box(hx, 3.2, -45.6, 0.52, 0.72, 0.52, {
-          kind: KIND.lampGlow, depth: rnd() * 0.45, tone: (i % 3 === 0) ? 0.92 : 0.45, ao: 1.0
-        });
-      }
+    /* Iconic 5-tier tapering Suzhou Pagoda ("北寺塔 / 瑞光塔" skyline focal landmark) */
+    var pagX = 24.0, pagZ = -102.0, pagY = 1.6;
+    for (var pt = 0; pt < 5; pt++) {
+      var pR = 4.6 - pt * 0.62;
+      var pH = 4.2 - pt * 0.35;
+      k.prismSpire(pagX, pagY, pagZ, 8, pR, pH, pR * 0.90, { kind: KIND.limeWall, depth: 0.46, tone: 0.80, ao: 0.92 });
+      k.prismSpire(pagX, pagY + pH - 0.35, pagZ, 8, pR + 1.15, 0.95, pR * 0.78, { kind: KIND.roofTile, depth: 0.46, tone: 0.34, ao: 0.94 });
+      pagY += pH + 0.25;
     }
-    for (var sw = -3; sw <= 3; sw++) {
-      if (sw === 0) continue;
-      k.courtyardTree(sw * 24 + (rnd() - 0.5) * 4, 1.45, -44.2, 0.95 + rnd() * 0.2, rnd, 0.58);
+    k.prismSpire(pagX, pagY, pagZ, 8, 0.36, 4.2, 0.06, { kind: KIND.timber, depth: 0.46, tone: 0.40, ao: 0.96 });
+
+    /* Organic Suzhou white-wall black-tile courtyard compounds across all three wards (no uniform grid!) */
+    var northCompounds = [
+      /* Center ward (between branch canals x in [-38, 38]) */
+      [-23, -64, 0, 0.56], [23, -66, 1, 0.56],
+      [-20, -88, 2, 0.48], [-1, -86, 0, 0.48],
+      [-22, -114, 1, 0.40], [0, -116, 2, 0.40], [22, -124, 0, 0.38],
+      [-18, -142, 0, 0.32], [14, -146, 1, 0.32],
+      /* West ward (x < -50) */
+      [-64, -64, 1, 0.54], [-90, -68, 0, 0.50], [-118, -65, 2, 0.46],
+      [-62, -90, 2, 0.46], [-88, -94, 1, 0.42], [-116, -92, 0, 0.38],
+      [-66, -118, 0, 0.38], [-94, -122, 2, 0.34], [-122, -120, 1, 0.30],
+      /* East ward (x > 50) */
+      [64, -65, 2, 0.54], [90, -66, 1, 0.50], [118, -68, 0, 0.46],
+      [66, -92, 0, 0.46], [92, -90, 2, 0.42], [120, -94, 1, 0.38],
+      [62, -118, 1, 0.38], [90, -120, 0, 0.34], [118, -122, 2, 0.30]
+    ];
+    for (var nc = 0; nc < northCompounds.length; nc++) {
+      var cInfo = northCompounds[nc];
+      suzhouCompound(cInfo[0], 1.55, cInfo[1], cInfo[2], cInfo[3]);
+    }
+
+    /* Warm waterfront wall lanterns & weeping willows lining the ancient moat wall */
+    for (var wl = -114; wl <= 114; wl += 16) {
+      if (Math.abs(Math.abs(wl) - 44) < 7) continue;
+      k.box(wl, 3.6, -46.0, 0.42, 0.56, 0.42, {
+        kind: KIND.lantern, depth: 0.56, tone: 0.48, ao: 0.98
+      });
+    }
+    var moatWillows = [-92, -70, -28, 18, 34, 62, 86, 110];
+    for (var mw = 0; mw < moatWillows.length; mw++) {
+      k.courtyardTree(moatWillows[mw], 1.55, -44.2, 0.95 + (mw % 3) * 0.12, rnd, 0.58);
     }
 
     var anchors = [
       {
         id: "sz_moat",
         pos: [0.0, PROM_Y + 1.05, -7.2],
-        title: "护城河石矶挑台 · 望古城门楼",
+        title: "护城河石矶挑台 · 望古城门楼与古塔",
         reach: 10.5,
         keywords: "苏州|护城河|晚风|霓虹|水|桥|城|倒影|夜",
-        fallback: "晚风吹过苏州护城河，对岸古城墙与霓虹的倒影在水面轻轻晃动。"
+        fallback: "晚风吹过苏州护城河，对岸粉墙黛瓦、古城门楼与远塔的倒影在水面轻轻晃动。"
       },
       {
         id: "sz_bar",
