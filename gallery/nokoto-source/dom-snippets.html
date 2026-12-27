@@ -1,0 +1,151 @@
+<!-- designnokoto.com DOM snippets, captured 2026-12-27. Trimmed; classes kept verbatim. -->
+
+<!-- 1. Top bar + nav (fixed 70px, 6px accent top border) -->
+<div class="nav_topBox">
+  <div class="nav_topWide">
+    <div class="main-navigation">
+      <ul class="nav-menu">
+        <li class="home-icon"><a href="/"><img src="logo_designnokoto.svg" width="60" height="60" alt="デザインのこと - Web design gallery"></a></li>
+        <li><h1 class="site-description"><a href="/"><span>デザインのこと – </span><br>Web design gallery</a></h1></li>
+        <li class="submit-icon"><a href="/_____ranking_"><i class="icon-desktop-solid"></i><span>デザイン ランキング</span></a></li>
+        <li class="submit-icon"><a href="/_____ranking-sp_"><i class="icon-mobile-alt-solid"></i><span>スマホデザイン ランキング</span></a></li>
+        <li class="midokoro-icon"><a href="/midokoro"><i class="icon-pen-solid"></i><span>みどころ日和</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <!-- vertical ribbon: さっと見る ▶ -->
+  <button type="button" class="dnk-pv-ribbon"><span class="dnk-pv-ribbon-text">さっと見る</span><span class="dnk-pv-ribbon-arrow">▶</span></button>
+  <!-- three circle toggles (fixed right) -->
+  <div class="nav_sagasu-toggle"><span class="icon-search1"></span><div class="nav_sagasu-txt"><p>さがす</p></div></div>
+  <div class="nav_sagasu-toggle_f"><span class="icon-filter"></span><div class="nav_sagasu-txt"><p>ふぃるたー</p></div></div>
+  <a href="/_____favorites_" class="nav_sagasu-toggle_favorites"><span class="icon-heart-outlined"></span><span class="icon-heart1"></span><div class="nav_sagasu-txt"><p>お気に入り</p></div></a>
+</div>
+
+<!-- 2. Notice + 冬の色で見る -->
+<p class="homeNotice"><a href="/midokoro">みどころ日和</a>、はじめました。</p>
+<nav class="dnk-colorRow" aria-label="冬の色で見る">
+  <span class="dnk-colorRow-label">冬の色で見る</span>
+  <ul>
+    <li><a class="co_blue" href="..." data-name="ブルー"><span class="screen-reader-text">ブルー</span></a></li>
+    <li><a class="co_gray" href="..." data-name="グレー"><span class="screen-reader-text">グレー</span></a></li>
+    <li><a class="co_black" href="..." data-name="ブラック"><span class="screen-reader-text">ブラック</span></a></li>
+  </ul>
+</nav>
+
+<!-- 3. Filter sheet (slides down from -100vh; body/html gets .sagasu_open) -->
+<div class="nav_sagasuBox">
+  <div class="nav_sagasuWide">
+    <div class="nav_found-all"><div class="found-all"><a>all : <span>4203</span> デザイン</a></div></div>
+    <div class="nav_found">
+      <div class="found-text"><a href="/_____wd_">PC：<span>2102</span> デザイン</a></div>
+      <div class="found-text"><a href="/_____sp_">SP：<span>2101</span> デザイン</a></div>
+    </div>
+    <div class="nav_found">
+      <div class="found-text"><a href="/_____ranking_">デザイン<span>ラ</span>ンキング</a></div>
+      <div class="found-text"><a href="/_____ranking-sp_">スマホデザイン<span>ラ</span>ンキング</a></div>
+    </div>
+    <div id="tabs_sagasu">
+      <ul class="tabs">
+        <li class="tab active"><a href="#sagasu_d">Color</a></li>
+        <li class="tab"><a href="#sagasu_c">Tone</a></li>
+        <li class="tab"><a href="#sagasu_b">Tag</a></li>
+        <li class="tab"><a href="#sagasu_a">Category</a></li>
+      </ul>
+      <div class="panels">
+        <div id="sagasu_d" class="panel active">
+          <nav class="sagasu-one"><ul class="sagasu-list_c">
+            <li class="color_item"><a href="/color/white" class="co_white"><span>ホワイト</span> (1380)</a></li>
+            <li class="color_item"><a href="/color/blue" class="co_blue"><span>ブルー</span> (603)</a></li>
+          </ul></nav>
+        </div>
+        <div id="sagasu_c" class="panel"><!-- tone: 10 items, li.tone_item, 20px circle + label (count) --></div>
+        <div id="sagasu_b" class="panel"><!-- tag: 12 items, li.tag_item --></div>
+        <div id="sagasu_a" class="panel"><!-- category: 31 items, li.cat-item --></div>
+      </div>
+    </div>
+    <div class="sagasu-search-area">
+      <form class="searchform"><input type="search" class="searchfield" placeholder="さがす"><input type="submit" class="searchsubmit" value="&#xe90c;"></form>
+      <div class="dnk-words">
+        <p class="dnk-words-label">見どころの言葉でさがす</p>
+        <ul><li><a href="/?s=水彩">水彩</a></li><li><a href="/?s=レトロ">レトロ</a></li></ul>
+      </div>
+      <div class="navbtn_footer"><div class="navbtn_area">
+        <div class="navbtn_one"><input type="submit" value="検索" class="submit-button"></div>
+        <div class="navbtn_one"><input type="reset" value="リセット" class="reset_btn"></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. PC / SP bar (70px tall, active #b4b1a0 + 15px notch) -->
+<div class="tabNote">
+  <div class="tabArea"><ul class="tab_box">
+    <li class="one_tab"><a href="#pc" class="a_tab selected">PC</a></li>
+    <li class="one_tab"><a href="#sp" class="a_tab">SP</a></li>
+  </ul></div>
+  <div class="tabContents">
+    <div id="pc" class="tab_main is_show"><!-- .bg_a .thumbnailArea .thumbnail-inner .thumbnail-list cards --></div>
+    <div id="sp" class="tab_main"><!-- same cards, 450x800 SP images --></div>
+  </div>
+</div>
+
+<!-- 5. Card (300px wide; 336px >=1440px) -->
+<div class="thumbnail-list">
+  <div class="thumbnail-imgBox">
+    <a href="https://umi.design/" target="_blank"><img width="450" height="375" src="..._a-450x375.jpg"></a>
+  </div>
+  <div class="thumbnail-textBox">
+    <ul>
+      <li class="title"><a href="https://umi.design/" target="_blank">umi.design｜名古屋のWeb制作・WordPress・LP制作</a></li>
+      <li class="url"><a href="https://umi.design/" target="_blank" class="new">https://umi.design/</a></li>
+      <li class="hl">青い海と入道雲を前に…（看点短句，2 行截断）</li>
+      <li class="tone tags-links"><a href="/tone/fashionable">おしゃれ</a><a href="/tone/refreshing">さわやか</a></li>
+      <li class="color"><a class="co_orange"><span>オレンジ</span></a><a class="co_blue"><span>ブルー</span></a><a class="co_white"><span>ホワイト</span></a></li>
+      <li class="satto"><a data-remodal-target="14379details" href="#">デザインを<br>さっと見る</a></li>
+    </ul>
+    <div class="favorite_button"><button class="simplefavorite-button">♥</button></div>
+    <div class="motto"><a href="#">も</a></div>
+  </div>
+</div>
+
+<!-- 6. Look modal (remodal; max-width 600px; overlay rgba(43,46,56,.9) + blur 3px) -->
+<div class="remodal" data-remodal-id="14379details">
+  <ul class="capture_tabs">
+    <li class="tab active"><a href="#" data-capture-tab="pc">PC</a></li>
+    <li class="tab"><a href="#" data-capture-tab="sp">スマホ</a></li>
+  </ul>
+  <div class="panels capture_panels">
+    <div class="panel capture_pane_pc active">
+      <p><img src="..._m1-768x576.jpg" width="768" height="576"></p>
+      <p><img src="..._m2-768x576.jpg" width="768" height="576"></p>
+    </div>
+    <div class="panel capture_pane_sp" data-capture-img="..._s-768x1365.jpg"></div>
+  </div>
+  <div class="remodal-textBox">
+    <p class="add-title">site details</p>
+    <p class="t_title">umi.design｜名古屋のWeb制作・WordPress・LP制作</p>
+    <p class="t_url">URL / <a href="https://umi.design/" target="_blank" class="new">https://umi.design/</a></p>
+    <p class="t_highlight">青い海と入道雲を前に…</p>
+    <div class="entry-footer"><!-- category-links / tags-links / tone / color-links --></div>
+  </div>
+</div>
+
+<!-- 7. Midokoro page -->
+<div class="dnk-mdk" id="dnk-mdk" data-json="/wp-content/uploads/dnk-midokoro.json">
+  <div class="dnk-mdk-inner">
+    <div class="dnk-mdk-head">
+      <h1 class="dnk-mdk-title">みどころ日和</h1>
+      <p class="dnk-mdk-en">midokoro biyori</p>
+      <div class="dnk-mdk-hero">
+        <img class="dnk-mdk-face" src="dezakoto.png" width="96" height="96" alt="デザコト">
+        <div class="dnk-mdk-hero-bubble"><p><span class="dnk-mdk-num">2,102</span> の見どころだらけ</p></div>
+      </div>
+    </div>
+    <div class="dnk-mdk-ctrl">
+      <div class="dnk-mdk-sorts"><button data-sort="random" aria-pressed="true">おまかせ</button><button data-sort="new">あたらしい順</button><button data-sort="old">ふるい順</button></div>
+      <button class="dnk-mdk-cheat">ズルして下まで行く</button>
+    </div>
+    <div class="dnk-mdk-list"><!-- bubbles: .dnk-mdk-cell > .dnk-mdk-b > .dnk-mdk-box (text, tail, dots, pe button) --></div>
+    <div class="dnk-mdk-more"><button class="dnk-mdk-more-btn">もっと聞く</button><p class="dnk-mdk-count"></p></div>
+  </div>
+</div>

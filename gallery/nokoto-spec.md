@@ -2,6 +2,8 @@
 
 测量来源：`designnokoto.com` 首页 HTML + 主题 CSS（`autoptimize_single_f7f1f4c0...css`）与 remodal CSS（`autoptimize_single_10b4088c...css`），2026-12-27 实抓。当前实现：`gallery/nokoto.html` v2（本地提交 `52b88a4` + 后续截图补全）。
 
+原始扒取件（CSS 规则、DOM 片段、图标映射、日→中对译、midokoro 页）都在 `gallery/nokoto-source/`：实现前先看 `nokoto-source/README.md`；缺翻译查 `nokoto-source/glossary-ja-zh.md`。
+
 ## 1. 原站实测 token
 
 | 用途 | 值 |
