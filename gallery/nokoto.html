@@ -66,20 +66,20 @@ body.nk-lock { overflow: hidden; }
 .nk-brand:hover .nk-brand-text b,
 .nk-brand:hover .nk-brand-text small { color: var(--nk-peach); }
 .nk-logo {
-  width: 52px; height: 52px; flex: none;
+  width: 56px; height: 56px; flex: none;
   transform-origin: center;
-  transition: transform 0.45s var(--nk-ease);
+  transition: transform 0.3s ease;
 }
 .nk-brand:hover .nk-logo { transform: rotate(540deg); }
 .nk-top.show-line .nk-logo { transform: scale(0.48); }
 .nk-top.show-line .nk-brand:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
 .nk-brand-text {
-  position: relative; display: flex; flex-direction: column; justify-content: center;
-  height: 64px; line-height: 1.35;
+  position: relative; display: flex; flex-direction: row; align-items: baseline; gap: 6px;
+  height: 64px; align-content: center; flex-wrap: nowrap; line-height: 64px;
 }
-.nk-top.show-line .nk-brand-text { height: 44px; }
+.nk-top.show-line .nk-brand-text { height: 44px; line-height: 44px; }
 .nk-brand-text::before {
-  content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0;
+  content: ""; position: absolute; left: 50%; top: -6px; width: 0; height: 0;
   opacity: 0; pointer-events: none;
   border-style: solid; border-width: 10px 10px 0;
   border-color: var(--nk-accent) transparent transparent;
@@ -87,12 +87,13 @@ body.nk-lock { overflow: hidden; }
   transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
 }
 .nk-brand:hover .nk-brand-text::before { opacity: 1; transform: translate(-50%, 0); }
-.nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; white-space: nowrap; }
+.nk-brand-text b { font-size: 14px; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap; }
 .nk-brand-text small {
-  font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; white-space: nowrap;
+  font-size: 14px; color: inherit; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap;
   transition: opacity 0.2s ease;
 }
-.nk-top.show-line .nk-brand-text small { opacity: 0; display: none; }
+.nk-top.show-line .nk-brand-text b,
+.nk-top.show-line .nk-brand-text small { font-size: 12px; }
 
 .nk-nav { display: flex; align-items: center; flex-wrap: nowrap; gap: 24px; font-size: 13px; letter-spacing: 0.075em; }
 .nk-nav a, .nk-nav .nk-nav-btn {
@@ -610,13 +611,13 @@ body.nk-lock { overflow: hidden; }
 <header class="nk-top" id="nkTop">
   <div class="nk-top-in">
     <a class="nk-brand" href="./index.html" aria-label="Design Vault gallery">
-      <svg class="nk-logo" viewBox="0 0 60 60" aria-hidden="true">
-        <polygon points="41,9 54,32 27,31" fill="#aab8bb"/>
-        <circle cx="19" cy="40" r="13.5" fill="#aab8bb"/>
+      <svg class="nk-logo" viewBox="0 0 512 512" aria-hidden="true">
+        <polygon points="370,14 300,117 242,235 398,242 499,234 454,146" fill="#aab8bb"/>
+        <path d="M252 380c-1 10-2 21-4 31-8 15-10 21-17 32-20 30-46 56-98 55-35 0-68-8-88-39a119 119 0 0 1-31-80c-4-31 15-56 15-56s7-16 14-21c13-7 54-42 91-42 39 0 73 4 95 47a118 118 0 0 1 23 73Z" fill="#aab8bb"/>
       </svg>
       <span class="nk-brand-text">
         <b data-i18n="brandTitle">デザインのこと –</b>
-        <small data-i18n="brandSub">Web design gallery · Design Vault</small>
+        <small data-i18n="brandSub">Web design gallery</small>
       </span>
     </a>
     <nav class="nk-nav" aria-label="site">
@@ -832,7 +833,7 @@ body.nk-lock { overflow: hidden; }
   /* JA / ZH / EN dictionary aligned with nokoto-source/glossary-ja-zh.md */
   var UI_I18N = {
     ja: {
-      brandTitle: "デザインのこと –", brandSub: "Web design gallery · Design Vault",
+      brandTitle: "デザインのこと –", brandSub: "Web design gallery",
       navRankPc: "デザイン ランキング", navRankSp: "スマホデザイン ランキング", navMidokoro: "みどころ日和",
       navVault: "← Design Vault", ribbon: "さっと見る",
       lblSearch: "さがす", lblFilter: "ふぃるたー", lblFav: "お気に入り",
@@ -849,7 +850,7 @@ body.nk-lock { overflow: hidden; }
       searchPlaceholder: "さがす", favChip: "♥ お気に入り", rankChip: "★ ランキング順"
     },
     zh: {
-      brandTitle: "关于设计 –", brandSub: "网页设计画廊 · Design Vault",
+      brandTitle: "关于设计 –", brandSub: "网页设计画廊",
       navRankPc: "设计排行", navRankSp: "手机设计排行", navMidokoro: "看点日和",
       navVault: "← 返回画廊", ribbon: "快速看",
       lblSearch: "搜索", lblFilter: "筛选", lblFav: "收藏",
@@ -866,7 +867,7 @@ body.nk-lock { overflow: hidden; }
       searchPlaceholder: "搜索站名 / 看点 / 标签", favChip: "♥ 只看收藏", rankChip: "★ 排行排序"
     },
     en: {
-      brandTitle: "Designnokoto –", brandSub: "Web design gallery · Design Vault",
+      brandTitle: "Designnokoto –", brandSub: "Web design gallery",
       navRankPc: "PC Ranking", navRankSp: "SP Ranking", navMidokoro: "Midokoro Feed",
       navVault: "← Design Vault", ribbon: "Quick Look",
       lblSearch: "Search", lblFilter: "Filter", lblFav: "Saved",
