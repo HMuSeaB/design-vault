@@ -899,16 +899,28 @@
     var ljValleyClusters = [
       /* Mid-slope compounds below the terrace railing */
       [-34, 0.0, 17, 0, 0.70], [-14, 0.0, 16, 1, 0.72], [8, 0.0, 18, 2, 0.72], [29, 0.0, 16, 0, 0.68], [52, 0.0, 19, 1, 0.62], [-56, 0.0, 20, 2, 0.62],
-      /* Deeper valley sea of interlocking Naxi courtyards */
-      [-46, 0.0, 34, 1, 0.56], [-24, 0.0, 32, 2, 0.58], [-2, 0.0, 35, 0, 0.58], [20, 0.0, 33, 1, 0.56], [42, 0.0, 36, 2, 0.52], [66, 0.0, 35, 0, 0.48], [-68, 0.0, 36, 0, 0.48],
-      [-38, 0.0, 52, 0, 0.42], [-14, 0.0, 50, 1, 0.44], [12, 0.0, 53, 2, 0.42], [36, 0.0, 51, 0, 0.40], [60, 0.0, 54, 1, 0.36], [-62, 0.0, 53, 2, 0.36],
       /* Flanking Lion-Hill ridge compounds beside & behind Binghuo Bar (360° full backdrop) */
-      [-26, TER_Y - 0.3, -4, 1, 0.76], [26, TER_Y - 0.3, -3, 0, 0.76], [-48, TER_Y - 0.3, -8, 2, 0.66], [48, TER_Y - 0.3, -7, 1, 0.66],
-      [-20, TER_Y - 0.3, -24, 0, 0.60], [6, TER_Y - 0.3, -26, 2, 0.60], [32, TER_Y - 0.3, -24, 1, 0.58], [-44, TER_Y - 0.3, -26, 1, 0.52]
+      [-24, TER_Y - 0.3, -4, 1, 0.76], [24, TER_Y - 0.3, -3, 0, 0.76], [-44, TER_Y - 0.3, -6, 2, 0.68], [44, TER_Y - 0.3, -5, 1, 0.68],
+      [-64, TER_Y - 0.3, -8, 0, 0.60], [64, TER_Y - 0.3, -8, 2, 0.60], [-82, TER_Y - 0.3, -10, 1, 0.52], [82, TER_Y - 0.3, -10, 0, 0.52]
     ];
     for (var lvc = 0; lvc < ljValleyClusters.length; lvc++) {
       var lc = ljValleyClusters[lvc];
       naxiCompound(lc[0], lc[1], lc[2], lc[3], lc[4]);
+    }
+    /* Dense interlocking sea of Naxi courtyards filling the lower valley & rear hillside (zero bare slabs) */
+    for (var vz = 32; vz <= 116; vz += 16.5) {
+      var vDepth = clamp(0.62 - (vz - 32) * 0.0045, 0.22, 0.62);
+      for (var vx = -96; vx <= 96; vx += 18.5) {
+        if (Math.abs(vx + 2) < 6 && vz < 56) continue;
+        var jx = vx + (rnd() - 0.5) * 3.0;
+        var jz = vz + (rnd() - 0.5) * 2.6;
+        naxiCompound(jx, 0.0, jz, Math.floor(rnd() * 3), vDepth);
+      }
+    }
+    for (var bz = -22; bz >= -44; bz -= 16) {
+      for (var bx = -82; bx <= 82; bx += 19.0) {
+        naxiCompound(bx + (rnd() - 0.5) * 2.5, TER_Y - 0.3, bz + (rnd() - 0.5) * 2.0, Math.floor(rnd() * 3), 0.54);
+      }
     }
     /* Lijiang flagstone pedestrian streets, strolling visitors & parked old-town bicycles */
     k.roadStrip(0, 0.02, 25.5, 130, 3.8, false, 0.64, false);
@@ -1082,26 +1094,29 @@
       qingdaoVilla(qx, qy, qz, 6.4 + rnd() * 2.8, 4.8 + rnd() * 1.6, 3.8 + rnd() * 2.0, (q % 3 === 0), 0.44, (q % 5 === 0));
       if (q % 2 === 0) k.courtyardTree(qx + 4.8, qy, qz + 3.2, 0.92, rnd, 0.46);
     }
-    /* Stepped coastal green hillside behind the promenade with organic Qingdao villas & coastal pines */
+    /* Stepped coastal green hillside behind the promenade packed with Qingdao villas & pines (zero bare slope!) */
     k.box(0, 0.0, 26.0, 320.0, 4.4, 24.0, { kind: KIND.stoneArch, depth: 0.64, tone: 0.46, ao: 0.88 });
     k.box(0, 0.0, 52.0, 320.0, 7.6, 32.0, { kind: KIND.stoneArch, depth: 0.54, tone: 0.42, ao: 0.86 });
-    var qdVillas = [
-      [-68, 4.4, 19, 9.2, 5.6, 4.6, false, true],  [-44, 4.4, 22, 8.0, 5.2, 4.0, true,  false],
-      [-20, 4.4, 18, 9.6, 5.8, 4.8, false, true],  [4,   4.4, 21, 8.4, 5.4, 4.2, false, false],
-      [28,  4.4, 19, 9.0, 5.4, 5.0, true,  true],  [54,  4.4, 22, 8.8, 5.6, 4.4, false, false],
-      [78,  4.4, 20, 8.2, 5.2, 4.6, true,  false],
-      [-56, 7.6, 42, 10.2, 6.0, 5.2, false, false], [-28, 7.6, 44, 9.4, 5.8, 5.6, true, true],
-      [0,   7.6, 41, 10.6, 6.2, 5.0, false, true],  [32,  7.6, 45, 9.2, 5.6, 5.4, false, false],
-      [62,  7.6, 43, 9.8, 5.8, 4.8, true,  true]
-    ];
-    for (var qv = 0; qv < qdVillas.length; qv++) {
-      var v = qdVillas[qv];
-      qingdaoVilla(v[0], v[1], v[2], v[3], v[4], v[5], v[6], 0.64, v[7]);
-      k.courtyardTree(v[0] - v[3] * 0.65, v[1], v[2] - 3.6, 0.96 + (qv % 3) * 0.10, rnd, 0.66);
-      k.courtyardTree(v[0] + v[3] * 0.65, v[1], v[2] + 3.2, 0.90 + ((qv + 1) % 3) * 0.10, rnd, 0.62);
+    k.roadStrip(0, 4.42, 30.5, 290, 5.4, false, 0.60, false);
+    for (var qx1 = -146; qx1 <= 146; qx1 += 17.5) {
+      var jx1 = qx1 + (rnd() - 0.5) * 3.0;
+      var jz1 = 20.5 + (rnd() - 0.5) * 3.2;
+      var d1 = clamp(0.70 - Math.abs(qx1) * 0.0018, 0.34, 0.70);
+      qingdaoVilla(jx1, 4.4, jz1, 8.2 + rnd() * 2.4, 5.2 + rnd() * 1.2, 4.0 + rnd() * 1.6, (rnd() > 0.66), d1, (rnd() > 0.68));
+      k.courtyardTree(jx1 - 5.2, 4.4, jz1 - 3.6, 0.94 + rnd() * 0.16, rnd, d1);
+      if (rnd() > 0.45) k.courtyardTree(jx1 + 5.6, 4.4, jz1 + 3.2, 0.88 + rnd() * 0.14, rnd, d1);
+    }
+    for (var qz2 = 41.5; qz2 <= 61.5; qz2 += 16.5) {
+      for (var qx2 = -144; qx2 <= 144; qx2 += 19.5) {
+        var jx2 = qx2 + (rnd() - 0.5) * 3.6;
+        var jz2 = qz2 + (rnd() - 0.5) * 2.8;
+        var d2 = clamp(0.56 - Math.abs(qx2) * 0.0016, 0.24, 0.56);
+        qingdaoVilla(jx2, 7.6, jz2, 8.8 + rnd() * 2.6, 5.4 + rnd() * 1.2, 4.4 + rnd() * 1.8, (rnd() > 0.6), d2, (rnd() > 0.72));
+        k.courtyardTree(jx2 + 5.8, 7.6, jz2 - 3.4, 0.96 + rnd() * 0.18, rnd, d2);
+      }
     }
     /* Seafront pines lining the extending promenade */
-    for (var spx = -76; spx <= 76; spx += 19) {
+    for (var spx = -142; spx <= 142; spx += 16) {
       if (Math.abs(spx) < 14) continue;
       k.courtyardTree(spx, PROM_Y, 5.2, 0.98, rnd, 0.72);
     }
@@ -1327,10 +1342,10 @@
     buildWupengBoat(-1.55, -2.2, 0.04);
     buildWupengBoat(-4.35, -21.5, -0.05);
 
-    /* 6. DEEP WATER-TOWN NEIGHBORHOODS ON BOTH BANKS + SECOND BRIDGE & WILLOWS (no thin strips!) */
-    /* Broad white-wall town ground planes extending east & west from the canal corridors */
-    k.box(58.0, 0.0, -56, 108.0, QUAY_Y - 0.12, 168.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
-    k.box(-64.0, 0.0, -56, 108.0, QUAY_Y - 0.12, 168.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
+    /* 6. DEEP WATER-TOWN NEIGHBORHOODS ON BOTH BANKS + SECOND BRIDGE & WILLOWS (fully packed, zero bare slabs!) */
+    /* Town ground planes tightly fitted to the 5-tier dense Jiangnan roof fabric */
+    k.box(38.0, 0.0, -56, 72.0, QUAY_Y - 0.12, 162.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
+    k.box(-44.0, 0.0, -56, 72.0, QUAY_Y - 0.12, 162.0, { kind: KIND.stoneArch, depth: 0.62, tone: 0.48, ao: 0.88 });
     function xitangHouse(cx, cy, cz, w, d, wallH, rot90, depthVal) {
       var ww = rot90 ? d : w, dd = rot90 ? w : d;
       var wOpt = { kind: KIND.limeWall, depth: depthVal, tone: 0.78 + rnd() * 0.12, ao: 0.92, bottom: true };
@@ -1350,25 +1365,23 @@
     for (var bank = -1; bank <= 1; bank += 2) {
       var farEdgeX = bank === 1 ? 1.8 : -7.8;
       k.box(farEdgeX + bank * 1.4, QUAY_Y + 3.25, -96, 2.8, 0.24, 132, { kind: KIND.roofTile, depth: 0.56, tone: 0.40, ao: 0.90, bottom: true });
-      /* 3 interlocking depth tiers of white-wall black-tile Jiangnan houses with mixed orientations & alleys */
-      for (var fj = 0; fj < 12; fj++) {
-        var fz = 12 - fj * 13.5 + (rnd() - 0.5) * 2.4;
-        var dVal = clamp(0.76 - fj * 0.042, 0.24, 0.78);
-        /* Canal-front row (skip walkable near zone already built) */
-        if (fz < -28) {
-          var fx0 = farEdgeX + bank * (6.2 + (fj % 2) * 1.1);
-          xitangHouse(fx0, QUAY_Y, fz, 7.2 + rnd() * 2.4, 5.2 + rnd() * 1.2, 4.2 + (fj % 3) * 0.75, (fj % 3 !== 0), dVal);
-          k.box(farEdgeX + bank * 0.3, QUAY_Y + 2.55, fz, 0.34, 0.46, 0.34, {
-            kind: KIND.lantern, depth: dVal, tone: 0.44, ao: 0.96
-          });
+      /* 5 packed back-alley tiers filling the entire town slab edge-to-edge */
+      var tierOffsets = [6.4, 19.8, 31.5, 44.5, 58.0];
+      for (var fj = 0; fj < 14; fj++) {
+        var fz = 18 - fj * 11.2 + (rnd() - 0.5) * 1.8;
+        var dVal = clamp(0.76 - fj * 0.036, 0.24, 0.78);
+        for (var ti = 0; ti < tierOffsets.length; ti++) {
+          if (ti === 0 && fz >= -28) continue;
+          var fx = farEdgeX + bank * (tierOffsets[ti] + (fj % 2) * 1.6);
+          xitangHouse(fx, QUAY_Y, fz + (ti % 2) * 2.2, 8.2 + rnd() * 2.4, 5.4 + rnd() * 1.0, 4.0 + ((fj + ti) % 3) * 0.85, ((fj + ti) % 2 === 0), dVal * (1 - ti * 0.06));
+          if (ti === 0) {
+            k.box(farEdgeX + bank * 0.3, QUAY_Y + 2.55, fz, 0.34, 0.46, 0.34, {
+              kind: KIND.lantern, depth: dVal, tone: 0.44, ao: 0.96
+            });
+          }
         }
-        /* Second & third back-alley courtyard tiers filling out the water-town fabric */
-        var fx1 = farEdgeX + bank * (17.5 + (fj % 2) * 2.6);
-        var fx2 = farEdgeX + bank * (31.0 + ((fj + 1) % 2) * 3.0);
-        xitangHouse(fx1, QUAY_Y, fz + 2.8, 8.8 + rnd() * 2.4, 5.4, 4.4 + ((fj + 1) % 3) * 0.8, (fj % 2 === 0), dVal * 0.92);
-        xitangHouse(fx2, QUAY_Y, fz - 2.2, 9.6 + rnd() * 2.6, 5.6, 4.0 + (fj % 2) * 1.1, (fj % 2 !== 0), dVal * 0.84);
-        if (fj % 3 === 0) {
-          k.courtyardTree(farEdgeX + bank * 24.0, QUAY_Y, fz + 4.5, 0.86 + rnd() * 0.16, rnd, dVal * 0.88);
+        if (fj % 2 === 0) {
+          k.courtyardTree(farEdgeX + bank * (25.0 + (fj % 3) * 11.0), QUAY_Y, fz + 3.6, 0.86 + rnd() * 0.16, rnd, dVal * 0.86);
         }
       }
     }
@@ -1600,40 +1613,42 @@
     k.box(-5.8, PROM_Y + 1.45, 9.26, 1.24, 1.24, 0.08, { kind: KIND.lantern, depth: 0.88, tone: 0.28, ao: 0.88 });
     k.box(-5.8, PROM_Y + 2.07, 9.22, 1.32, 0.05, 0.08, darkWood);
     k.box(-5.8, PROM_Y + 1.45, 9.22, 0.05, 1.28, 0.08, darkWood);
-    /* Flanking & deep south-bank Suzhou courtyards so the south bank feels like a real living quarter */
+    /* Flanking & deep south-bank Suzhou courtyards filling the entire south bank densely */
     suzhouHall(-9.8, PROM_Y, 13.0, 8.2, 5.2, 4.2, false, 0.86, 0.82);
     suzhouHall(12.2, PROM_Y, 13.4, 7.6, 5.0, 4.0, true,  0.86, 0.80);
-    var southBlocks = [
-      [-34, 19, 0], [-58, 21, 1], [-86, 20, 2], [32, 19, 1], [58, 22, 0], [86, 21, 2],
-      [-22, 42, 2], [4, 40, 0],   [30, 43, 1],  [-50, 45, 1], [56, 46, 2]
-    ];
-    for (var sbi = 0; sbi < southBlocks.length; sbi++) {
-      suzhouCompound(southBlocks[sbi][0], PROM_Y, southBlocks[sbi][1], southBlocks[sbi][2], 0.72);
+    for (var sbZ = 18; sbZ <= 96; sbZ += 20.5) {
+      if (Math.abs(sbZ - 29.5) < 7.0) continue;
+      for (var sbX = -158; sbX <= 158; sbX += 21.5) {
+        if (sbZ < 24 && Math.abs(sbX) < 22) continue;
+        if (sbZ < 30 && Math.abs(sbX + 16) < 6) continue;
+        suzhouCompound(sbX + (rnd() - 0.5) * 2.6, PROM_Y, sbZ + (rnd() - 0.5) * 2.4, Math.floor(rnd() * 3), clamp(0.76 - sbZ * 0.003, 0.42, 0.76));
+      }
     }
 
-    /* 3. NORTH BANK OLD CITY: WATER-ALLEY WARDS, ANCIENT GATEHOUSE, PAGODA & ORGANIC COURTYARDS */
-    /* Three distinct canal-separated city wards (West, Center, East) extending naturally into mist */
+    /* 3. NORTH BANK OLD CITY: WATER-ALLEY WARDS, ANCIENT GATEHOUSE, PAGODA & DENSE COURTYARD FABRIC */
+    /* Three canal-separated city wards packed edge-to-edge with zero bare grey slab tails */
     var wards = [
-      { cx: -112, cz: -148, w: 126, d: 204 },
-      { cx: 0,    cz: -148, w: 78,  d: 204 },
-      { cx: 112,  cz: -148, w: 126, d: 204 }
+      { cx: -112, cz: -144, w: 126, d: 196 },
+      { cx: 0,    cz: -144, w: 78,  d: 196 },
+      { cx: 112,  cz: -144, w: 126, d: 196 }
     ];
     for (var wi = 0; wi < wards.length; wi++) {
       var wd = wards[wi];
       k.box(wd.cx, 0.0, wd.cz, wd.w, 1.55, wd.d, { kind: KIND.stoneArch, depth: 0.56, tone: 0.48, ao: 0.88 });
     }
-    /* Two single-arch bridges spanning the north-south branch canals at x = -44 and x = +44 */
+    /* Four single-arch bridges spanning the north-south branch canals at x = -44 and x = +44 */
     var canalXs = [-44, 44];
     for (var ci = 0; ci < canalXs.length; ci++) {
       var bCx = canalXs[ci];
       k.arcBlock(bCx, -5.8, -56, 8.6, 9.6, -2.0, 2.0, -0.78, 0.78, 16, { kind: KIND.stoneArch, depth: 0.62, tone: 0.62, ao: 0.94 }, true);
-      k.arcBlock(bCx, -5.8, -104, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 14, { kind: KIND.stoneArch, depth: 0.48, tone: 0.60, ao: 0.90 }, true);
+      k.arcBlock(bCx, -5.8, -118, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 14, { kind: KIND.stoneArch, depth: 0.46, tone: 0.60, ao: 0.90 }, true);
+      k.arcBlock(bCx, -5.8, -182, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 12, { kind: KIND.stoneArch, depth: 0.34, tone: 0.58, ao: 0.88 }, true);
     }
 
     /* Ancient Suzhou city wall along the moat with crenelated parapet & double-eave gatehouse */
-    k.box(-108, 1.5, -48, 118, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
+    k.box(-112, 1.5, -48, 126, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
     k.box(0,    1.5, -48, 78,  4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
-    k.box(108,  1.5, -48, 118, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
+    k.box(112,  1.5, -48, 126, 4.8, 3.4, { kind: KIND.stoneArch, depth: 0.58, tone: 0.46, ao: 0.84 });
     /* Double-tiered Suzhou ancient gatehouse ("古城门楼") centered at x = 0, z = -48 */
     k.box(0, 6.2, -48, 18.0, 1.2, 6.4, { kind: KIND.stoneArch, depth: 0.60, tone: 0.52, ao: 0.88 });
     suzhouHall(0, 7.4, -48, 15.6, 6.4, 3.4, false, 0.62, 0.74);
@@ -1658,25 +1673,30 @@
     }
     k.prismSpire(pagX, pagY, pagZ, 8, 0.36, 4.2, 0.06, { kind: KIND.timber, depth: 0.46, tone: 0.40, ao: 0.96 });
 
-    /* Organic Suzhou white-wall black-tile courtyard compounds across all three wards (no uniform grid!) */
-    var northCompounds = [
-      /* Center ward (between branch canals x in [-38, 38]) */
-      [-23, -64, 0, 0.56], [23, -66, 1, 0.56],
-      [-20, -88, 2, 0.48], [-1, -86, 0, 0.48],
-      [-22, -114, 1, 0.40], [0, -116, 2, 0.40], [22, -124, 0, 0.38],
-      [-18, -142, 0, 0.32], [14, -146, 1, 0.32],
-      /* West ward (x < -50) */
-      [-64, -64, 1, 0.54], [-90, -68, 0, 0.50], [-118, -65, 2, 0.46],
-      [-62, -90, 2, 0.46], [-88, -94, 1, 0.42], [-116, -92, 0, 0.38],
-      [-66, -118, 0, 0.38], [-94, -122, 2, 0.34], [-122, -120, 1, 0.30],
-      /* East ward (x > 50) */
-      [64, -65, 2, 0.54], [90, -66, 1, 0.50], [118, -68, 0, 0.46],
-      [66, -92, 0, 0.46], [92, -90, 2, 0.42], [120, -94, 1, 0.38],
-      [62, -118, 1, 0.38], [90, -120, 0, 0.34], [118, -122, 2, 0.30]
-    ];
-    for (var nc = 0; nc < northCompounds.length; nc++) {
-      var cInfo = northCompounds[nc];
-      suzhouCompound(cInfo[0], 1.55, cInfo[1], cInfo[2], cInfo[3]);
+    /* Intersecting north-bank old-town street grid + dense edge-to-edge Suzhou courtyards (z = -62 to -234) */
+    k.roadStrip(0, 1.57, -118.0, 340, 5.4, false, 0.46, true);
+    k.roadStrip(0, 1.57, -182.0, 340, 5.2, false, 0.34, false);
+    k.roadStrip(-108.0, 1.57, -144.0, 188, 4.6, true, 0.44, false);
+    k.roadStrip( 108.0, 1.57, -144.0, 188, 4.6, true, 0.44, false);
+    var wardRows = [-62, -96, -138, -162, -204, -228];
+    var wardXs = [-160, -138, -86, -64, -25, -3, 22, 64, 86, 138, 160];
+    for (var wr = 0; wr < wardRows.length; wr++) {
+      var wz = wardRows[wr];
+      var wDep = clamp(0.60 - wr * 0.065, 0.22, 0.60);
+      for (var wx = 0; wx < wardXs.length; wx++) {
+        var cxW = wardXs[wx];
+        /* Keep pagoda plaza & gatehouse entry clear */
+        if (Math.abs(cxW - pagX) < 12 && Math.abs(wz - pagZ) < 16) continue;
+        if (Math.abs(cxW) < 10 && wz > -68) continue;
+        suzhouCompound(cxW + (rnd() - 0.5) * 2.4, 1.55, wz + (rnd() - 0.5) * 2.2, (wr + wx) % 3, wDep);
+      }
+    }
+    /* Lush street-side willow & camphor trees along the north-bank avenues */
+    for (var txN = -162; txN <= 162; txN += 24) {
+      if (Math.abs(Math.abs(txN) - 44) < 9) continue;
+      k.courtyardTree(txN, 1.55, -72.0, 0.88 + rnd() * 0.16, rnd, 0.52);
+      k.courtyardTree(txN + 8, 1.55, -124.0, 0.90 + rnd() * 0.14, rnd, 0.42);
+      k.courtyardTree(txN - 6, 1.55, -176.0, 0.86 + rnd() * 0.14, rnd, 0.32);
     }
 
     /* Warm waterfront wall lanterns & weeping willows lining the ancient moat wall */
@@ -1862,24 +1882,27 @@
         });
       }
     }
-    var xzBlocks = [
-      /* North of the tracks across the avenue */
-      [-58, -36, 12.0, 6.2, 6.2, false, 0.56, true],  [-38, -35, 10.4, 5.8, 4.8, false, 0.60, false],
-      [-18, -37, 13.0, 6.4, 7.0, false, 0.62, true],  [4,   -36, 11.2, 5.8, 5.2, true,  0.62, false],
-      [28,  -35, 12.6, 6.0, 6.4, false, 0.58, true],  [52,  -38, 10.8, 6.2, 4.6, false, 0.54, false],
-      [-48, -58, 11.5, 6.0, 5.4, true,  0.46, false], [-24, -60, 14.0, 6.5, 7.6, false, 0.48, true],
-      [2,   -59, 12.0, 6.0, 5.8, false, 0.48, false], [30,  -62, 13.5, 6.4, 6.8, true,  0.44, true],
-      [-36, -84, 13.0, 6.4, 6.4, false, 0.36, true],  [14,  -86, 12.4, 6.0, 7.2, false, 0.36, true],
-      /* South side old-town blocks behind the station & coffee house */
-      [-32, 13,  11.6, 6.0, 5.6, false, 0.74, false], [-54, 15,  10.8, 5.8, 6.4, true,  0.66, true],
-      [26,  14,  12.2, 6.0, 5.2, false, 0.74, false], [48,  16,  11.4, 5.8, 6.6, false, 0.66, true],
-      [-22, 38,  13.2, 6.4, 6.8, false, 0.60, true],  [8,   40,  11.8, 6.0, 5.4, true,  0.60, false],
-      [34,  38,  12.6, 6.2, 6.2, false, 0.56, true]
-    ];
-    for (var xbi = 0; xbi < xzBlocks.length; xbi++) {
-      var xb = xzBlocks[xbi];
-      oldBrickBlock(xb[0], xb[1], xb[2], xb[3], xb[4], xb[5], xb[6], xb[7]);
-      if (xbi % 2 === 0) k.courtyardTree(xb[0] + xb[2] * 0.62, 1.5, xb[1] + 4.2, 0.94, rnd, xb[6]);
+    /* Dense northern old-town brick blocks & tree-lined streets filling both sides of the railway */
+    k.roadStrip(0.0, 1.54, -74.0, 260, 5.8, false, 0.46, false);
+    k.roadStrip(-52.0, 1.54, -66.0, 120, 5.2, true, 0.50, false);
+    k.roadStrip( 56.0, 1.54, -66.0, 120, 5.2, true, 0.50, false);
+    for (var xzZ = -36; xzZ >= -112; xzZ -= 18.5) {
+      if (Math.abs(xzZ + 74) < 7.5) continue;
+      var xzDep = clamp(0.64 - (-36 - xzZ) * 0.004, 0.24, 0.64);
+      for (var xzX = -112; xzX <= 112; xzX += 18.0) {
+        if (Math.abs(xzX + 52) < 7.5 || Math.abs(xzX - 56) < 7.5) continue;
+        oldBrickBlock(xzX + (rnd() - 0.5) * 3.0, xzZ + (rnd() - 0.5) * 2.5, 10.6 + rnd() * 3.2, 5.8 + rnd() * 1.0, 4.6 + rnd() * 3.0, (rnd() > 0.72), xzDep, (rnd() > 0.42));
+        if (rnd() > 0.52) k.courtyardTree(xzX + 6.4, 1.5, xzZ + 4.4, 0.90 + rnd() * 0.16, rnd, xzDep);
+      }
+    }
+    for (var szZ = 14; szZ <= 68; szZ += 19.0) {
+      if (Math.abs(szZ - 26.5) < 7.0) continue;
+      for (var szX = -104; szX <= 104; szX += 18.5) {
+        if (szZ < 22 && szX > -16 && szX < 18) continue;
+        if (Math.abs(szX - 9.2) < 8.5) continue;
+        oldBrickBlock(szX + (rnd() - 0.5) * 2.8, szZ + (rnd() - 0.5) * 2.2, 10.4 + rnd() * 3.0, 5.8, 4.8 + rnd() * 2.4, (rnd() > 0.7), 0.66, (rnd() > 0.45));
+        if (rnd() > 0.55) k.courtyardTree(szX - 6.0, 1.5, szZ - 3.8, 0.88, rnd, 0.66);
+      }
     }
 
     /* Old-town cars waiting at the crossing, bus on the north avenue, bicycles & waiting passengers */
