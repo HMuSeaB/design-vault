@@ -354,7 +354,9 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
   手绘=手描き, 清爽=さわやか, 时髦=おしゃれ, 酷=クール, 可爱=かわいい,
   简洁=シンプル, 活泼=ポップ), pick 3-5 cases, extract only composition /
   colour proportion / type character, and write a reference card
-  （学什么 / 不学什么 / 映射到本项目的一句决定）. Cases are other people's
-  live sites: learn principles, never lift layout, illustration, copy or
-  screenshots into the vault. Full prompt package:
+  （学什么 / 不学什么 / 映射到本项目的一句决定）. Curation cards are
+  allowed in the vault, gallery-style: thumbnail + original-site link +
+  site/author credit + mood/colour tags + a description in our own words.
+  What stays out: full-resolution asset dumps, lifted illustration/copy,
+  and site source code. Learn principles; credit originals. Full prompt package:
   HMuSeaB/prompt-compiler examples/designnokoto-reference.
