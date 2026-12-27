@@ -1636,13 +1636,18 @@
       var wd = wards[wi];
       k.box(wd.cx, 0.0, wd.cz, wd.w, 1.55, wd.d, { kind: KIND.stoneArch, depth: 0.56, tone: 0.48, ao: 0.88 });
     }
-    /* Four single-arch bridges spanning the north-south branch canals at x = -44 and x = +44 */
+    /* Six single-arch bridges aligned strictly with the three east-west avenues (z = -76.5, -118, -182) */
     var canalXs = [-44, 44];
+    var bridgeZs = [-76.5, -118.0, -182.0];
     for (var ci = 0; ci < canalXs.length; ci++) {
       var bCx = canalXs[ci];
-      k.arcBlock(bCx, -5.8, -56, 8.6, 9.6, -2.0, 2.0, -0.78, 0.78, 16, { kind: KIND.stoneArch, depth: 0.62, tone: 0.62, ao: 0.94 }, true);
-      k.arcBlock(bCx, -5.8, -118, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 14, { kind: KIND.stoneArch, depth: 0.46, tone: 0.60, ao: 0.90 }, true);
-      k.arcBlock(bCx, -5.8, -182, 8.6, 9.6, -1.8, 1.8, -0.78, 0.78, 12, { kind: KIND.stoneArch, depth: 0.34, tone: 0.58, ao: 0.88 }, true);
+      for (var bi = 0; bi < bridgeZs.length; bi++) {
+        var bCz = bridgeZs[bi];
+        var bDep = clamp(0.60 - bi * 0.12, 0.32, 0.62);
+        k.box(bCx - 5.2, 0.0, bCz, 2.2, 1.9, 5.8, { kind: KIND.stoneArch, depth: bDep, tone: 0.56, ao: 0.90 });
+        k.box(bCx + 5.2, 0.0, bCz, 2.2, 1.9, 5.8, { kind: KIND.stoneArch, depth: bDep, tone: 0.56, ao: 0.90 });
+        k.arcBlock(bCx, -5.6, bCz, 8.6, 9.6, -2.5, 2.5, -0.78, 0.78, 16, { kind: KIND.stoneArch, depth: bDep, tone: 0.64, ao: 0.94 }, true);
+      }
     }
 
     /* Ancient Suzhou city wall along the moat with crenelated parapet & double-eave gatehouse */
@@ -1654,13 +1659,24 @@
     suzhouHall(0, 7.4, -48, 15.6, 6.4, 3.4, false, 0.62, 0.74);
     suzhouHall(0, 11.4, -48, 11.4, 4.6, 2.4, false, 0.62, 0.78);
 
-    /* Preserved Willow stone islet & causeway pier connected by the signature single-arch stone bridge */
-    k.box(-53.5, 0.0, -32, 13.5, 1.65, 11.5, { kind: KIND.stoneArch, depth: 0.66, tone: 0.56, ao: 0.90 });
-    k.courtyardTree(-55.0, 1.6, -32.5, 1.05, rnd, 0.66);
-    k.box(-24.5, 0.0, -39, 7.5, 1.65, 18.0, { kind: KIND.stoneArch, depth: 0.64, tone: 0.56, ao: 0.90 });
-    k.arcBlock(-39.0, -8.6, -32, 13.6, 15.0, -2.1, 2.1, -0.88, 0.88, 18, {
-      kind: KIND.stoneArch, depth: 0.66, tone: 0.64, ao: 0.94
-    }, true);
+    /* Proper continuous north-south arched stone bridge spanning the moat at x = -22 (cleanly connects south bank to north bank!) */
+    var mbX = -22.0;
+    k.box(mbX, 0.0, -5.8,  5.6, 2.1, 7.6, { kind: KIND.stoneArch, depth: 0.72, tone: 0.56, ao: 0.90 });
+    k.box(mbX, 0.0, -42.5, 5.6, 2.1, 8.2, { kind: KIND.stoneArch, depth: 0.66, tone: 0.56, ao: 0.90 });
+    /* Three-arch stone moat causeway bridge from z = -9.6 to z = -38.4 */
+    k.box(mbX, 0.0, -19.2, 5.4, 2.4, 2.6, { kind: KIND.stoneArch, depth: 0.70, tone: 0.52, ao: 0.88 });
+    k.box(mbX, 0.0, -28.8, 5.4, 2.4, 2.6, { kind: KIND.stoneArch, depth: 0.68, tone: 0.52, ao: 0.88 });
+    k.box(mbX, 2.2, -24.0, 5.2, 0.45, 30.2, { kind: KIND.stoneArch, depth: 0.70, tone: 0.64, ao: 0.94 });
+    k.box(mbX - 2.45, 2.65, -24.0, 0.24, 0.85, 36.8, { kind: KIND.stoneArch, depth: 0.70, tone: 0.58, ao: 0.92 });
+    k.box(mbX + 2.45, 2.65, -24.0, 0.24, 0.85, 36.8, { kind: KIND.stoneArch, depth: 0.70, tone: 0.58, ao: 0.92 });
+    for (var mbl = -12; mbl >= -36; mbl -= 8) {
+      k.box(mbX - 2.45, 3.5, mbl, 0.26, 0.34, 0.26, { kind: KIND.lantern, depth: 0.70, tone: 0.44, ao: 0.96 });
+      k.box(mbX + 2.45, 3.5, mbl, 0.26, 0.34, 0.26, { kind: KIND.lantern, depth: 0.70, tone: 0.44, ao: 0.96 });
+    }
+    /* Natural willow green islet tucked peacefully on the west moat (no dead-end bridge) */
+    k.box(-74.0, 0.0, -24.0, 16.0, 1.45, 9.5, { kind: KIND.stoneArch, depth: 0.64, tone: 0.54, ao: 0.90 });
+    k.courtyardTree(-77.5, 1.45, -24.2, 1.05, rnd, 0.64);
+    k.courtyardTree(-70.2, 1.45, -23.6, 0.88, rnd, 0.64);
 
     /* Iconic 5-tier tapering Suzhou Pagoda ("北寺塔 / 瑞光塔" skyline focal landmark) */
     var pagX = 24.0, pagZ = -102.0, pagY = 1.6;
@@ -1673,9 +1689,15 @@
     }
     k.prismSpire(pagX, pagY, pagZ, 8, 0.36, 4.2, 0.06, { kind: KIND.timber, depth: 0.46, tone: 0.40, ao: 0.96 });
 
-    /* Intersecting north-bank old-town street grid + dense edge-to-edge Suzhou courtyards (z = -62 to -234) */
-    k.roadStrip(0, 1.57, -118.0, 340, 5.4, false, 0.46, true);
-    k.roadStrip(0, 1.57, -182.0, 340, 5.2, false, 0.34, false);
+    /* Segmented east-west avenues strictly within each ward (never floating across water canals!) */
+    var aveZs = [-76.5, -118.0, -182.0];
+    for (var ai = 0; ai < aveZs.length; ai++) {
+      var az = aveZs[ai];
+      var aDep = clamp(0.56 - ai * 0.11, 0.32, 0.56);
+      k.roadStrip(-112.0, 1.57, az, 122, 5.4, false, aDep, false);
+      k.roadStrip(   0.0, 1.57, az,  74, 5.4, false, aDep, ai < 2);
+      k.roadStrip( 112.0, 1.57, az, 122, 5.4, false, aDep, false);
+    }
     k.roadStrip(-108.0, 1.57, -144.0, 188, 4.6, true, 0.44, false);
     k.roadStrip( 108.0, 1.57, -144.0, 188, 4.6, true, 0.44, false);
     var wardRows = [-62, -96, -138, -162, -204, -228];
@@ -1712,8 +1734,7 @@
     }
     /* Suzhou moat avenues, crosswalks, painted pleasure boats ("画舫"), buses, cars & strolling locals */
     k.roadStrip(0, PROM_Y + 0.01, 29.5, 240, 6.6, false, 0.74, true);
-    k.roadStrip(-16.0, PROM_Y + 0.01, 20.0, 22, 4.2, true, 0.76, false);
-    k.roadStrip(0, 1.57, -76.5, 220, 5.6, false, 0.56, true);
+    k.roadStrip(-22.0, PROM_Y + 0.01, 16.0, 28, 4.8, true, 0.76, false);
     k.cityVehicle(-26.0, PROM_Y + 0.06, 28.0, Math.PI * 0.5, "bus", 0.74);
     k.cityVehicle(18.0,  PROM_Y + 0.06, 31.0, -Math.PI * 0.5, "car", 0.74);
     k.cityVehicle(-14.0, 1.62, -75.2, Math.PI * 0.5, "car", 0.56);
