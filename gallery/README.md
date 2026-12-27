@@ -94,3 +94,13 @@ All of it is transform, opacity and clip-path. Nothing animates width, height, f
 - No overshoot baked into the easing curve; where a bounce is wanted it goes in the keyframe values.
 - No borrowed assets, fonts or copy from the reference site.
 - No hidden content when JS is off or motion is reduced: every reveal has a resting state that is already correct.
+
+## designnokoto theme (`nokoto.html`)
+
+A second gallery section after designnokoto.com's warm Japanese gallery shell. Data comes from `nokoto-data.js` (extracted from `STYLES` in `index.html`; colour / tone / tag buckets are derived heuristics, not hand-tagged).
+
+- Tokens: `--nk-bg #f4f3f0`, `--nk-surface #fff`, `--nk-ink #43443f`, `--nk-line #deddd7`, `--nk-accent #a9a89c` (active tab, active PC/SP half, pressed chips); rounded Japanese gothic font stack (Zen Maru Gothic → Hiragino Maru → Yu Gothic).
+- DOM pairings: circle search / filter / favourite buttons (top right, vertical さがす label) → filter tabs (Color / Tone / Tag / Category) → colour-dot option list with live counts → search box → keyword capsules → みどころ日和 text feed → PC / SP bar → cards.
+- Card: CSS poster built from the style's 3 stops, floating `デザインをさっと見る` bubble + eye / heart round buttons; さっと見る opens the real demo in a fixed modal with PC / SP toggle, closing restores scroll.
+- View modes: PC (450/375, 4 cols) / SP (450/800, 5 cols); ranking pills sort by tier S → A → B.
+- Local storage key `dv-nk-favs` keeps favourites.

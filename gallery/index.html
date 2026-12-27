@@ -1176,6 +1176,7 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
             <a class="shortcut" id="scLayout" href="#g-Layout"><b>版式 9 套</b><span>整页骨架</span></a>
             <a class="shortcut" id="scStyle" href="#g-Style"><b>风格 8 套</b><span>iOS 界面</span></a>
             <a class="shortcut" id="scShowcase" href="../showcase/"><b>交互演示站</b><span>动效实验</span></a>
+            <a class="shortcut" id="scNokoto" href="./nokoto.html"><b>和风画廊</b><span>designnokoto 主题</span></a>
           </div>
         </div>
 
@@ -1405,6 +1406,7 @@ const I18N = {
     scLayout: ["版式 9 套", "整页骨架"],
     scStyle: ["风格 8 套", "iOS 界面"],
     scShowcase: ["交互演示站", "动效实验"],
+    scNokoto: ["和风画廊", "designnokoto 主题"],
     specs: [
       ["收录", "103 套风格，13 组"],
       ["演示页", "104 个，同一套组件比对着看"],
@@ -1437,6 +1439,7 @@ const I18N = {
     scLayout: ["レイアウト 9種", "ページ骨格"],
     scStyle: ["スタイル 8種", "iOS 画面"],
     scShowcase: ["ショーケース", "モーション実験"],
+    scNokoto: ["和風ギャラリー", "designnokoto テーマ"],
     specs: [
       ["収録", "103 スタイル・13 グループ"],
       ["デモ", "104 ページ・共通構成で比較"],
@@ -1469,6 +1472,7 @@ const I18N = {
     scLayout: ["9 Layouts", "Page shells"],
     scStyle: ["8 Styles", "iOS kits"],
     scShowcase: ["Showcase", "Motion lab"],
+    scNokoto: ["Japanese Gallery", "designnokoto theme"],
     specs: [
       ["Indexed", "103 styles, 13 groups"],
       ["Demos", "104 live pages on shared chassis"],
@@ -1841,6 +1845,7 @@ function applyLang(lang, rerenderGrid) {
   setSc("scLayout", t.scLayout);
   setSc("scStyle", t.scStyle);
   setSc("scShowcase", t.scShowcase);
+  setSc("scNokoto", t.scNokoto);
 
   const spec = document.getElementById("heroSpec");
   if (spec) {
