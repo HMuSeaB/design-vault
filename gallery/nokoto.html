@@ -45,30 +45,40 @@ body {
 }
 body.nk-lock { overflow: hidden; }
 
-/* ---------- fixed top bar (border-top 6px accent, 70px tall) ---------- */
+/* ---------- fixed top bar (border-top 6px accent, 70px -> 50px on scroll) ---------- */
 .nk-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   height: 70px; padding: 0 1.7%;
   background: #fff; border-top: 6px solid var(--nk-accent);
   display: flex; align-items: center;
+  transition: height 0.25s ease, box-shadow 0.25s ease;
 }
-.nk-top-in { width: 100%; max-width: 1320px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.nk-top.show-line { height: 50px; box-shadow: 0 1px 0 rgba(180, 177, 160, 0.28); }
+.nk-top-in { width: 100%; max-width: 1440px; margin: 0 auto; padding-right: 92px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .nk-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.nk-brand img, .nk-brand .nk-logo { width: 44px; height: 44px; flex: none; }
+.nk-brand img, .nk-brand .nk-logo { width: 44px; height: 44px; flex: none; transition: transform 0.25s ease; transform-origin: left center; }
+.nk-top.show-line .nk-logo { transform: scale(0.58); }
 .nk-brand .nk-logo { position: relative; display: block; }
 .nk-brand .nk-logo i { position: absolute; display: block; border-radius: 50%; background: var(--nk-accent); }
 .nk-brand .nk-logo i:first-child { width: 15px; height: 15px; left: 13px; top: 1px; }
 .nk-brand .nk-logo i:last-child { width: 24px; height: 24px; left: 0; top: 18px; background: #d3d1c4; }
 .nk-brand-text { display: flex; flex-direction: column; line-height: 1.35; }
 .nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; }
-.nk-brand-text small { font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; }
-.nk-nav { display: flex; flex-wrap: wrap; gap: 28px; font-size: 13px; letter-spacing: 0.075em; }
-.nk-nav a { position: relative; padding: 8px 0; color: var(--nk-ink); transition: color 0.25s ease; }
-.nk-nav a:hover { color: var(--nk-peach); }
-.nk-nav a:hover::after {
+.nk-brand-text small { font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; transition: opacity 0.2s ease; }
+.nk-top.show-line .nk-brand-text small { opacity: 0; height: 0; overflow: hidden; }
+.nk-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; font-size: 13px; letter-spacing: 0.075em; }
+.nk-nav a, .nk-nav .nk-nav-btn { position: relative; padding: 8px 0; color: var(--nk-ink); transition: color 0.25s ease; }
+.nk-nav a:hover, .nk-nav .nk-nav-btn:hover { color: var(--nk-peach); }
+.nk-nav .nk-nav-btn[aria-pressed="true"] { color: var(--nk-peach); font-weight: 700; }
+.nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before {
+  content: ""; position: absolute; left: 50%; top: -2px; width: 0; height: 0;
+  transform: translateX(-50%); border-style: solid; border-width: 0 5px 5px;
+  border-color: transparent transparent var(--nk-accent);
+}
+.nk-nav a:hover::after, .nk-nav .nk-nav-btn:hover::after {
   content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: 0;
-  transform: translateX(-50%); border-style: solid; border-width: 7px 7px 0;
-  border-color: var(--nk-accent) transparent transparent;
+  transform: translateX(-50%); border-style: solid; border-width: 5px 5px 0;
+  border-color: #aab8bb transparent transparent;
 }
 .nk-nav .nk-nav-count { color: var(--nk-ink-2); font-size: 11px; letter-spacing: 0.08em; }
 
@@ -110,8 +120,8 @@ body.nk-lock { overflow: hidden; }
   visibility: hidden;
 }
 .nk-sheet.is-open { top: 0; visibility: visible; }
-.nk-sheet-in { max-width: 1320px; margin: 0 auto; padding: 26px 2% 70px; }
-.nk-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.nk-sheet-in { max-width: 1320px; margin: 0 auto; padding: 26px 92px 70px 2%; }
+.nk-sheet-head { display: flex; align-items: center; justify-content: flex-start; gap: 14px; margin-bottom: 18px; }
 .nk-sheet-head b { font-size: 14px; letter-spacing: 0.1em; }
 .nk-sheet-close { height: 32px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--nk-line); background: #fff; font-size: 12px; }
 .nk-sheet-close:hover { background: var(--nk-hover); }
@@ -196,13 +206,18 @@ body.nk-lock { overflow: hidden; }
 .nk-btn.is-primary:hover { background: var(--nk-peach); border-color: var(--nk-peach); }
 
 /* ---------- page content ---------- */
-.nk-main { max-width: 1320px; margin: 0 auto; padding: 96px 0 120px; }
-.nk-notice { text-align: center; font-size: 11px; color: #888; letter-spacing: 0.2em; margin-bottom: 18px; }
+.nk-main { width: 100%; padding: 92px 0 120px; }
+.nk-headband { max-width: 1320px; margin: 0 auto; padding: 0 92px; text-align: center; }
+.nk-notice { text-align: center; font-size: 11px; color: #888; letter-spacing: 0.2em; margin-bottom: 10px; }
 .nk-notice a { border-bottom: 1px dashed; transition: color 0.3s ease; }
 .nk-notice a:hover { color: var(--nk-peach); }
+.nk-season { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; font-size: 11px; color: #888; letter-spacing: 0.14em; }
+.nk-season-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); transition: transform 0.2s var(--nk-ease), box-shadow 0.2s ease; }
+.nk-season-dot:hover { transform: scale(1.16); }
+.nk-season-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--nk-peach); }
 
-/* PC / SP bar: 70px tall, 16px, letter-spacing .33em, notch */
-.nk-viewbar { display: flex; margin: 0 1.5% 0; }
+/* PC / SP bar: full-bleed 70px tall, 16px, letter-spacing .33em, notch */
+.nk-viewbar { display: flex; width: 100%; margin: 0; }
 .nk-viewbar button {
   position: relative; flex: 1 1 0; height: 70px; display: flex; align-items: center; justify-content: center;
   background: #fafafa; color: var(--nk-ink); font-size: 16px; letter-spacing: 0.33em; text-indent: 0.33em;
@@ -217,7 +232,8 @@ body.nk-lock { overflow: hidden; }
   border-color: var(--nk-accent) transparent transparent;
 }
 
-.nk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(288px, 1fr)); gap: 46px 26px; padding: 104px 1.5% 0; }
+.nk-cards { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px 26px; padding: 44px 30px 0; }
+.nk-cards.is-sp { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 42px 22px; }
 .nk-card { position: relative; background: #fff; min-width: 0; }
 .nk-card-link { display: block; position: relative; width: 100%; aspect-ratio: 450 / 375; overflow: hidden; background: var(--nk-soft); box-shadow: var(--nk-shadow); transition: transform 0.3s var(--nk-ease); }
 .nk-cards.is-sp .nk-card-link { aspect-ratio: 450 / 800; }
@@ -225,6 +241,7 @@ body.nk-lock { overflow: hidden; }
 .nk-card:hover .nk-card-link { transform: translate(5px, -5px) rotate(-3deg); }
 .nk-card:hover .nk-card-link img { transform: scale(1.025); }
 
+.nk-card-meta { position: relative; padding: 18px 1px 14px; background: #fff; }
 .nk-look {
   position: absolute; z-index: 2; top: -75px; left: -15px;
   width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center;
@@ -247,8 +264,6 @@ body.nk-lock { overflow: hidden; }
 .nk-fav[aria-pressed="true"] svg { fill: currentColor; }
 .nk-fav.is-pop { animation: nkPop 0.34s var(--nk-ease); }
 @keyframes nkPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
-
-.nk-card-meta { padding: 15px 1px; background: #fff; }
 .nk-title { font-size: 14px; line-height: 2; letter-spacing: 0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nk-title a { color: #222; transition: color 0.2s ease; }
 .nk-title a:hover { color: #2196f3; }
@@ -311,29 +326,37 @@ body.nk-lock { overflow: hidden; }
 .nk-foot a { text-decoration: underline; text-decoration-color: #c9c6b7; text-underline-offset: 3px; }
 .nk-foot a:hover { color: var(--nk-ink); }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  .nk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nk-cards.is-sp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 870px) {
   .nk-nav { display: none; }
   .nk-list li { width: 25%; }
-  .nk-cards { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 42px 18px; padding-top: 96px; }
+  .nk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; padding: 34px 24px 0; }
+  .nk-cards.is-sp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 18px; }
   .nk-look { width: 78px; height: 78px; top: -64px; left: -10px; font-size: 10px; }
   .nk-fav { top: -64px; right: -8px; width: 36px; height: 36px; }
 }
 @media (max-width: 640px) {
   .nk-top { height: 60px; }
+  .nk-top-in { padding-right: 64px; }
   .nk-brand-text b { font-size: 12px; }
   .nk-toggles { top: 11px; right: 10px; gap: 8px; }
   .nk-toggle { width: 46px; height: 46px; }
   .nk-toggle svg { width: 18px; height: 18px; }
   .nk-toggle-label { display: none; }
-  .nk-main { padding-top: 86px; }
-  .nk-list li { width: 33.33%; }
-  .nk-opt { font-size: 12px; padding: 9px 6px; }
+  .nk-main { padding-top: 82px; }
+  .nk-headband { padding: 0 64px 0 14px; text-align: left; }
+  .nk-notice { text-align: left; letter-spacing: 0.1em; }
+  .nk-list li { width: 50%; }
+  .nk-opt { font-size: 12px; padding: 9px 6px; min-height: 44px; flex-wrap: nowrap; white-space: nowrap; }
   .nk-tab { padding: 10px 4px; font-size: 12px; }
   .nk-pill { font-size: 11px; padding: 6px 2px; }
   .nk-viewbar button { height: 60px; font-size: 13px; }
-  .nk-sheet-in { padding: 22px 10px 60px; }
+  .nk-sheet-in { padding: 22px 64px 60px 12px; }
   .nk-sheet-search { padding: 18px 6px; }
-  .nk-cards { grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 40px 12px; padding: 92px 3% 0; }
+  .nk-cards, .nk-cards.is-sp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 14px; padding: 28px 16px 0; }
   .nk-look { width: 64px; height: 64px; top: -52px; left: -6px; font-size: 9px; }
   .nk-fav { top: -54px; right: -4px; width: 32px; height: 32px; }
   .nk-title { font-size: 12px; }
@@ -357,9 +380,10 @@ body.nk-lock { overflow: hidden; }
       </span>
     </a>
     <nav class="nk-nav" aria-label="site">
+      <button class="nk-nav-btn" type="button" id="nkRankPc" aria-pressed="false">デザイン ランキング</button>
+      <button class="nk-nav-btn" type="button" id="nkRankSp" aria-pressed="false">スマホデザイン ランキング</button>
       <a href="./index.html">← Design Vault</a>
       <a href="https://designnokoto.com/" target="_blank" rel="noopener noreferrer">designnokoto.com ↗</a>
-      <a href="../skills/design-vault/references/design-inspiration-sites.md">source note</a>
       <span class="nk-nav-count" id="nkNavCount">12 cases · real sites</span>
     </nav>
   </div>
@@ -428,11 +452,14 @@ body.nk-lock { overflow: hidden; }
 </section>
 
 <main class="nk-main">
-  <p class="nk-notice">みどころ日和、はじめました。 — <a href="./index.html">Design Vault</a> 的 designnokoto 主题参考墙</p>
-
-  <div class="nk-pill-row">
-    <button class="nk-pill" type="button" id="nkRankPc" aria-pressed="false">デザインランキング</button>
-    <button class="nk-pill" type="button" id="nkRankSp" aria-pressed="false">スマホデザインランキング</button>
+  <div class="nk-headband">
+    <p class="nk-notice">みどころ日和、はじめました。 — <a href="./index.html">Design Vault</a> 的 designnokoto 主题参考墙</p>
+    <div class="nk-season" aria-label="季节快捷色点">
+      <span>冬の色で見る</span>
+      <button class="nk-season-dot" type="button" data-season-color="ブルー" aria-pressed="false" aria-label="ブルー" title="ブルー" style="background:#0d6fb8"></button>
+      <button class="nk-season-dot" type="button" data-season-color="グレー" aria-pressed="false" aria-label="グレー" title="グレー" style="background:#b5b6b6"></button>
+      <button class="nk-season-dot" type="button" data-season-color="ブラック" aria-pressed="false" aria-label="ブラック" title="ブラック" style="background:#000000"></button>
+    </div>
   </div>
 
   <div class="nk-viewbar" role="tablist" aria-label="PC / SP 预览">
@@ -496,6 +523,7 @@ body.nk-lock { overflow: hidden; }
   var state = {
     view: "pc",
     tab: "color",
+    sheetSource: null,
     query: "",
     favOnly: false,
     sortRank: false,
@@ -520,6 +548,7 @@ body.nk-lock { overflow: hidden; }
   var currentCase = null;
   var lastFocus = null;
   var modalClosing = false;
+  var modalCloseTimer = null;
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -582,7 +611,9 @@ body.nk-lock { overflow: hidden; }
   function filtered() {
     var list = CASES.filter(function (c) { return matches(c, null); });
     if (state.sortRank) {
-      list = list.slice().sort(function (a, b) { return favs[b.slug] - favs[a.slug] || a.name.localeCompare(b.name); });
+      list = list.slice().sort(function (a, b) {
+        return (favs[b.slug] ? 1 : 0) - (favs[a.slug] ? 1 : 0) || a.name.localeCompare(b.name);
+      });
     }
     return list;
   }
@@ -637,21 +668,21 @@ body.nk-lock { overflow: hidden; }
   function colorDots(c) {
     return c.colors.map(function (name) {
       var hex = COLOR_HEX[name] || "#ccc";
-      return '<i class="' + (name === "ホワイト" ? "is-light" : "") + '" style="background:' + hex + '" title="' + esc(name) + '"></i>';
-    }).join("") + '<em>' + esc(c.colors.join(" · ")) + "</em>";
+      return '<i class="' + (name === "ホワイト" ? "is-light" : "") + '" style="background:' + hex + '" title="' + esc(name) + '" aria-label="' + esc(name) + '"></i>';
+    }).join("");
   }
 
   function cardMarkup(c) {
     var fav = !!favs[c.slug];
     return '<article class="nk-card" data-slug="' + esc(c.slug) + '">' +
-      '<button class="nk-look" type="button" data-look="' + esc(c.slug) + '" aria-label="' + esc(c.name) + ' をさっと見る">デザインを<br>さっと見る</button>' +
-      '<button class="nk-fav" type="button" data-fav="' + esc(c.slug) + '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="收藏 ' + esc(c.name) + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4.8 15.4 4.8 10.2A4 4 0 0 1 12 7.7a4 4 0 0 1 7.2 2.5C19.2 15.4 12 20 12 20Z"/></svg>' +
-      '</button>' +
       '<a class="nk-card-link" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(c.name) + ' 原站">' +
-        '<img src="' + esc(state.view === "sp" ? c.sp : c.pc) + '" width="' + (state.view === "sp" ? "450" : "450") + '" height="' + (state.view === "sp" ? "800" : "375") + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' +
+        '<img src="' + esc(state.view === "sp" ? c.sp : c.pc) + '" width="450" height="' + (state.view === "sp" ? "800" : "375") + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' +
       '</a>' +
       '<div class="nk-card-meta">' +
+        '<button class="nk-look" type="button" data-look="' + esc(c.slug) + '" aria-label="' + esc(c.name) + ' をさっと見る">デザインを<br>さっと見る</button>' +
+        '<button class="nk-fav" type="button" data-fav="' + esc(c.slug) + '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="收藏 ' + esc(c.name) + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4.8 15.4 4.8 10.2A4 4 0 0 1 12 7.7a4 4 0 0 1 7.2 2.5C19.2 15.4 12 20 12 20Z"/></svg>' +
+        '</button>' +
         '<h3 class="nk-title"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.name) + '</a></h3>' +
         '<p class="nk-url"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.url) + '</a></p>' +
         '<p class="nk-hl">' + esc(c.blurb) + '</p>' +
@@ -697,23 +728,28 @@ body.nk-lock { overflow: hidden; }
     document.querySelectorAll(".nk-word").forEach(function (b) {
       b.setAttribute("aria-pressed", state.query.trim() === b.dataset.word ? "true" : "false");
     });
+    document.querySelectorAll("[data-season-color]").forEach(function (b) {
+      b.setAttribute("aria-pressed", state.filters.color[b.dataset.seasonColor] ? "true" : "false");
+    });
   }
 
   /* ---------- sheet ---------- */
-  function openSheet(tab) {
-    if (tab) state.tab = tab;
+  function openSheet(source) {
+    state.sheetSource = source === "search" ? "search" : "filter";
+    if (["color", "tone", "tag", "category"].indexOf(state.tab) < 0) state.tab = "color";
     sheet.classList.add("is-open");
     sheet.setAttribute("aria-hidden", "false");
     document.body.classList.add("nk-lock");
-    document.getElementById("nkSearchToggle").setAttribute("aria-expanded", "true");
-    document.getElementById("nkFilterToggle").setAttribute("aria-expanded", "true");
+    document.getElementById("nkSearchToggle").setAttribute("aria-expanded", state.sheetSource === "search" ? "true" : "false");
+    document.getElementById("nkFilterToggle").setAttribute("aria-expanded", state.sheetSource === "filter" ? "true" : "false");
     render();
-    if (tab === "search") {
-      searchInput.focus();
+    if (state.sheetSource === "search") {
+      window.requestAnimationFrame(function () { searchInput.focus(); });
     }
   }
   function closeSheet() {
     if (!sheet.classList.contains("is-open")) return;
+    state.sheetSource = null;
     sheet.classList.remove("is-open");
     sheet.setAttribute("aria-hidden", "true");
     document.body.classList.remove("nk-lock");
@@ -721,11 +757,22 @@ body.nk-lock { overflow: hidden; }
     document.getElementById("nkFilterToggle").setAttribute("aria-expanded", "false");
   }
   document.getElementById("nkSearchToggle").onclick = function () {
-    if (sheet.classList.contains("is-open")) closeSheet(); else openSheet("search");
+    if (sheet.classList.contains("is-open") && state.sheetSource === "search") closeSheet(); else openSheet("search");
   };
   document.getElementById("nkFilterToggle").onclick = function () {
-    if (sheet.classList.contains("is-open")) closeSheet(); else openSheet();
+    if (sheet.classList.contains("is-open") && state.sheetSource === "filter") closeSheet(); else openSheet("filter");
   };
+  document.querySelectorAll("[data-season-color]").forEach(function (b) {
+    b.onclick = function () {
+      var col = b.dataset.seasonColor;
+      state.filters.color[col] = !state.filters.color[col];
+      render();
+    };
+  });
+  var topBar = document.querySelector(".nk-top");
+  window.addEventListener("scroll", function () {
+    topBar.classList.toggle("show-line", window.scrollY > 80);
+  }, { passive: true });
   document.getElementById("nkSheetClose").onclick = closeSheet;
   document.getElementById("nkSheetApply").onclick = function () {
     closeSheet();
@@ -822,6 +869,7 @@ body.nk-lock { overflow: hidden; }
   function openModal(slug) {
     var c = CASES.find(function (x) { return x.slug === slug; });
     if (!c) return;
+    if (modalCloseTimer) { window.clearTimeout(modalCloseTimer); modalCloseTimer = null; }
     currentCase = c;
     lastFocus = document.activeElement;
     modalTitle.textContent = c.name;
@@ -846,7 +894,8 @@ body.nk-lock { overflow: hidden; }
     if (modal.hidden || modalClosing) return;
     modalClosing = true;
     modal.classList.add("is-closing");
-    window.setTimeout(function () {
+    modalCloseTimer = window.setTimeout(function () {
+      modalCloseTimer = null;
       modal.hidden = true;
       modal.classList.remove("is-closing");
       modalClosing = false;
@@ -891,6 +940,16 @@ body.nk-lock { overflow: hidden; }
   });
 
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Tab" && !modal.hidden) {
+      var focusables = Array.prototype.slice.call(
+        modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')
+      ).filter(function (el) { return el.offsetParent !== null; });
+      if (focusables.length) {
+        var first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); return; }
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); return; }
+      }
+    }
     if (e.key === "Escape") {
       if (!modal.hidden) { closeModal(); return; }
       if (sheet.classList.contains("is-open")) { closeSheet(); return; }
