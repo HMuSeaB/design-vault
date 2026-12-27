@@ -173,10 +173,27 @@
   .notes a { color: #C24428; }
 
   @media (prefers-reduced-motion: reduce) {
-    .wordmark span, .bubble, .hint::after { animation: none !important; }
-    .stage { --p: 0.18; }
-    .track { height: 100vh; }
+    html:not([data-motion="full"]) .wordmark span,
+    html:not([data-motion="full"]) .bubble,
+    html:not([data-motion="full"]) .hint::after { animation: none !important; }
+    html:not([data-motion="full"]) .stage { --p: 0.18; }
+    html:not([data-motion="full"]) .track { height: 100vh; }
   }
+  html[data-motion="off"] .wordmark span,
+  html[data-motion="off"] .bubble,
+  html[data-motion="off"] .hint::after { animation: none !important; }
+  html[data-motion="off"] .stage { --p: 0.18; }
+  html[data-motion="off"] .track { height: 100vh; }
+
+  .dv-motion-pill {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(26, 40, 54, 0.18);
+    background: rgba(255, 255, 255, 0.92); color: #1A2836;
+    font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: 0.04em;
+    cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .dv-motion-pill:hover { border-color: #FB7459; color: #C24428; }
 </style>
 </head>
 <body>
@@ -252,16 +269,38 @@
   <p>原站色板：navy <code>#1A2836</code> / blue <code>#F0F4F7</code> / orange <code>#FB7459</code> / gray <code>#BFC7CE</code>；首屏与后续四段各有插画 <code>illust_01..05.webp</code>，滚动用 <code>data-bg-section</code> 切场景。本 demo 的人物、单车、云、海浪均为自绘 SVG/CSS，未使用原站插画与字体；原站动画细节见 <a href="../nokoto-source/umi-design.md">nokoto-source/umi-design.md</a>。</p>
 </main>
 
+<button class="dv-motion-pill" id="dvMotionBtn" type="button"></button>
+
 <script>
 (function () {
   var track = document.getElementById("track");
   var stage = document.getElementById("stage");
+  var motionBtn = document.getElementById("dvMotionBtn");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var ticking = false;
 
+  try {
+    var param = new URLSearchParams(location.search).get("motion");
+    var saved = param === "full" || param === "off" ? param : localStorage.getItem("dv-motion");
+    if (saved === "full" || saved === "off") {
+      document.documentElement.dataset.motion = saved;
+    }
+  } catch (e) {}
+
+  function isReduced() {
+    var m = document.documentElement.dataset.motion;
+    if (m === "full") return false;
+    if (m === "off") return true;
+    return reduce.matches;
+  }
+  function syncBtn() {
+    var off = isReduced();
+    motionBtn.textContent = off ? "动效：关（点此开启）" : "动效：开";
+    motionBtn.setAttribute("aria-pressed", off ? "false" : "true");
+  }
   function update() {
     ticking = false;
-    if (reduce.matches) { stage.style.setProperty("--p", "0.18"); return; }
+    if (isReduced()) { stage.style.setProperty("--p", "0.18"); return; }
     var rect = track.getBoundingClientRect();
     var total = track.offsetHeight - window.innerHeight;
     var p = total > 0 ? (-rect.top) / total : 0;
@@ -273,9 +312,17 @@
     ticking = true;
     window.requestAnimationFrame(update);
   }
+  motionBtn.addEventListener("click", function () {
+    var next = isReduced() ? "full" : "off";
+    document.documentElement.dataset.motion = next;
+    try { localStorage.setItem("dv-motion", next); } catch (e) {}
+    syncBtn();
+    update();
+  });
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
-  if (reduce.addEventListener) reduce.addEventListener("change", update);
+  if (reduce.addEventListener) reduce.addEventListener("change", function () { syncBtn(); update(); });
+  syncBtn();
   update();
 })();
 </script>
