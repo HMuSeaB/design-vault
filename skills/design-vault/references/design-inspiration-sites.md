@@ -341,3 +341,20 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
   页面，经本地 MCP 让 AI 助手参与排版。学：纸面质感与手写
   版式的可见设计元素、主题三件套的组织法。
   不学：AGPL 代码不抄，只借设计。
+
+- [designnokoto.com](https://designnokoto.com) — FREE, Japanese web-design
+  gallery （デザインのこと）, ~4201 real Japanese official sites (count per
+  user, 2026-12-27; homepage verified same day). Each case carries a
+  one-sentence Japanese visual description plus a mood tag
+  （かわいいやさしい / おしゃれシンプル / クール / ポップ / さわやか)
+  and a colour tag （ブルーホワイト / イエローグリーンベージュ …), so it
+  filters by atmosphere + palette, not just industry. This is the
+  reference-hunt source for Japanese-feel pages: translate the need into
+  mood 1-2 + palette 1 + page type （温柔=やさしい， 复古=レトロ,
+  手绘=手描き, 清爽=さわやか, 时髦=おしゃれ, 酷=クール, 可爱=かわいい,
+  简洁=シンプル, 活泼=ポップ), pick 3-5 cases, extract only composition /
+  colour proportion / type character, and write a reference card
+  （学什么 / 不学什么 / 映射到本项目的一句决定）. Cases are other people's
+  live sites: learn principles, never lift layout, illustration, copy or
+  screenshots into the vault. Full prompt package:
+  HMuSeaB/prompt-compiler examples/designnokoto-reference.
