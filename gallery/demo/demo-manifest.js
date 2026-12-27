@@ -1,5 +1,6 @@
 /* Auto-indexed manifest for gallery/demo/index.html (118 demos).
-   Tuple format: [filename, title, category, kind, mood, stops] */
+   Tuple format: [filename, title, category, kind, mood, stops]
+   Regenerate with: python scripts/build_demo_manifest.py */
 window.DV_DEMO_GROUPS = [
   { id: "nokoto",  label: "和风微件",    sub: "designnokoto 精选拆解" },
   { id: "paper",   label: "纸感与材质",  sub: "Flexoki / Gouache / Panache" },
@@ -11,11 +12,11 @@ window.DV_DEMO_GROUPS = [
 ];
 
 window.DV_DEMOS = [
-  ["nokoto-umi-design.html", "umi.design · 海と空のスクロール", "nokoto", "motion", "scroll progress --p dives from sky & horizon to underwater rays and shore", ["#6EC1EE", "#1B8FD6", "#F2C230"]],
   ["nokoto-chilldspot.html", "chilldspot · 离散图章导航场", "nokoto", "motion", "cream line-art stamps scattered across navy night sky, focus dims siblings", ["#122138", "#F3EAD8", "#4AD4EA"]],
-  ["nokoto-furukawa.html", "株式会社古川製作所 · 点阵网格与纵走工程时钟", "nokoto", "technique", "20px dot grid, vertical engineering clock and single industrial yellow arm", ["#FFFFFF", "#333333", "#FABE00"]],
   ["nokoto-daitai-ya.html", "代替屋 · 竖排标尺与标本方格图鉴卡", "nokoto", "layout · grid", "4.34vw specimen grid, vertical-rl mincho title and lime botanical card band", ["#F5F3EE", "#111111", "#DCED22"]],
+  ["nokoto-furukawa.html", "株式会社古川製作所 · 点阵网格与纵走工程时钟", "nokoto", "technique", "20px dot grid, vertical engineering clock and single industrial yellow arm", ["#FFFFFF", "#333333", "#FABE00"]],
   ["nokoto-ui-kit.html", "designnokoto · 日系画廊 4 件套微件", "nokoto", "motion · 4 toys", "dovetail vertical ribbon, 20px color-dot pill, 3-dot bubble and 90px quick-look", ["#F5F4EF", "#B4B1A0", "#FFB79F"]],
+  ["nokoto-umi-design.html", "umi.design · 海と空のスクロール", "nokoto", "motion", "scroll progress --p dives from sky & horizon to underwater rays and shore", ["#6EC1EE", "#1B8FD6", "#F2C230"]],
   ["flexoki-paper.html", "Flexoki Paper", "paper", "colour system", "warm paper, calm, no AI purple-blue", ["#FFFCF0", "#BC5215", "#100F0F"]],
   ["gouache-atelier-toys.html", "Gouache Atelier Toys 2×2", "paper", "motion · 4 toys", "2x2 studio toys: brass wax seal, palette knife smear, pipette blend & corner fold", ["#FAF6EE", "#E86A58", "#5F8D6B"]],
   ["gouache-dab.html", "Wet Impasto Atelier — 拟真物理材质 × 弹性融合画室", "paper", "wet impasto · physical", "painterly gouache, gooey mix tabs, soft-body tube & tape peel", ["#4996CA", "#F5D491", "#FEA182"]],
@@ -62,12 +63,12 @@ window.DV_DEMOS = [
   ["yu1dot-card-grid.html", "yu1dot Card Grid", "yu1dot", "layout · grid", "hairline cards, 10% veil, caption fading out of the image", ["#FFFFFF", "#F5F5F5", "#333333"]],
   ["yu1dot-character-animations.html", "yu1dot Character Animations", "yu1dot", "creature loops", "yellow code posters, dancing creatures", ["#F8E50D", "#FFFFFF", "#F37B49"]],
   ["yu1dot-character-ui.html", "yu1dot Character UI", "yu1dot", "character controls", "warm brown, chibi girl and cat in the controls", ["#FFFFFF", "#F3F3F3", "#9D8770"]],
-  ["yu1dot-classic-six-original.html", "模板1原版 · 12-19 磨之前 · yu1dot 老六个", "yu1dot", "motion · 6 toys", "template-1 original classic six restored from 79c6877: pre-grind controls #08-#13, bubble-peek pager, drain-capsule switch & wheel-digit counter", ["#EFEFEF", "#FFFFFF", "#262629"]],
-  ["yu1dot-classic-six.html", "yu1dot 老六个 · 模板 1（重物理六控件双风格工作台）", "yu1dot", "motion · 6 toys", "six heavy-physics monochrome mechanisms: arch-fill pager, 2x bow step-nav, caterpillar toggles, true-pivot shuffle & 3-tier slam counter", ["#EFEFEF", "#FFFFFF", "#262629"]],
+  ["yu1dot-classic-six-original.html", "模板1原版 · 12-19 磨之前 · yu1dot 老六个", "yu1dot", "motion · 6 toys", "template-1 original classic six restored from 79c6877: pre-grind controls #08-#13, bubble-peek pager, drain-capsule switch & wheel-digit counter, kept beside the heavy-physics remake for feel comparison", ["#EFEFEF", "#FFFFFF", "#262629"]],
+  ["yu1dot-classic-six.html", "yu1dot 老六个 · 模板 1（2026-12-14 重物理六控件双风格工作台）", "yu1dot", "motion · 6 toys", "six 2026-12-14 heavy-physics monochrome mechanisms: arch-fill pager, 2x bow step-nav, caterpillar toggles, true-pivot shuffle & 3-tier slam counter", ["#EFEFEF", "#FFFFFF", "#262629"]],
   ["yu1dot-elastic-ui.html", "yu1dot Elastic UI", "yu1dot", "elastic controls", "white and black, toy-like elastic controls", ["#FFFFFF", "#F3F3F3", "#111111"]],
   ["yu1dot-expressive-ui.html", "yu1dot Expressive UI", "yu1dot", "expressive icons", "black and white icons, one pink heart", ["#FFFFFF", "#F3F3F3", "#F5467D"]],
   ["yu1dot-heart-bookmark.html", "yu1dot Heart & Bookmark", "yu1dot", "motion · 6 icons", "six blush-pink cards: three heart bursts above, three top-anchored bookmarks below", ["#FFFFFF", "#FDEAEC", "#E9295A"]],
-  ["yu1dot-hybrid-atelier.html", "yu1dot 奇妙混搭策展控制台 · Hybrid Atelier", "yu1dot", "motion · 12 controls", "live-wired curator console fusing all 12 classic & new yu1dot mechanisms, Pigment Mixer live tinting & 3 material finishes", ["#EFEFEF", "#4996CA", "#262629"]],
+  ["yu1dot-hybrid-atelier.html", "yu1dot 奇妙混搭策展控制台 · Hybrid Atelier", "yu1dot", "motion · 12 controls", "live-wired curator console fusing all 12 classic & new yu1dot mechanisms, Pigment Mixer live tinting, 3 material finishes & dual-system foley", ["#EFEFEF", "#4996CA", "#262629"]],
   ["yu1dot-keyframes.html", "yu1dot Keyframes", "yu1dot", "keyframe timing", "light grey, four keyframe timing layouts", ["#EEEEEE", "#FAFAFA", "#111111"]],
   ["yu1dot-like-button.html", "yu1dot Like Button", "yu1dot", "dual-axis like", "bright yellow, six thumbs-up buttons", ["#FEDC01", "#FFFFFF", "#DC2D44"]],
   ["yu1dot-link-list.html", "yu1dot Link List", "yu1dot", "layout · links", "1200:630 link cards, a source label instead of tags", ["#F9F9F9", "#EDEDED", "#333333"]],
