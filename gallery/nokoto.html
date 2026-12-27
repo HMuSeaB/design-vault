@@ -63,19 +63,21 @@ body.nk-lock { overflow: hidden; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
 .nk-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 0; }
-.nk-brand:hover .nk-brand-text b,
-.nk-brand:hover .nk-brand-text small { color: var(--nk-peach); }
+.nk-brand-logo { display: block; flex: none; line-height: 0; }
+.nk-brand-text:hover b,
+.nk-brand-text:hover small { color: var(--nk-peach); }
 .nk-logo {
   width: 56px; height: 56px; flex: none;
   transform-origin: center;
   transition: transform 0.3s ease;
 }
-.nk-brand:hover .nk-logo { transform: rotate(540deg); }
+.nk-brand-logo:hover .nk-logo { transform: rotate(540deg); }
 .nk-top.show-line .nk-logo { transform: scale(0.48); }
-.nk-top.show-line .nk-brand:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
+.nk-top.show-line .nk-brand-logo:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
 .nk-brand-text {
   position: relative; display: flex; flex-direction: row; align-items: baseline; gap: 6px;
   height: 64px; align-content: center; flex-wrap: nowrap; line-height: 64px;
+  transition: color 0.25s ease;
 }
 .nk-top.show-line .nk-brand-text { height: 44px; line-height: 44px; }
 .nk-brand-text::before {
@@ -86,7 +88,7 @@ body.nk-lock { overflow: hidden; }
   transform: translate(-50%, -4px);
   transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
 }
-.nk-brand:hover .nk-brand-text::before { opacity: 1; transform: translate(-50%, 0); }
+.nk-brand-text:hover::before { opacity: 1; transform: translate(-50%, 0); }
 .nk-brand-text b { font-size: 14px; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap; }
 .nk-brand-text small {
   font-size: 14px; color: inherit; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap;
@@ -610,16 +612,18 @@ body.nk-lock { overflow: hidden; }
 
 <header class="nk-top" id="nkTop">
   <div class="nk-top-in">
-    <a class="nk-brand" href="./index.html" aria-label="Design Vault gallery">
-      <svg class="nk-logo" viewBox="0 0 512 512" aria-hidden="true">
-        <polygon points="370,14 300,117 242,235 398,242 499,234 454,146" fill="#aab8bb"/>
-        <path d="M252 380c-1 10-2 21-4 31-8 15-10 21-17 32-20 30-46 56-98 55-35 0-68-8-88-39a119 119 0 0 1-31-80c-4-31 15-56 15-56s7-16 14-21c13-7 54-42 91-42 39 0 73 4 95 47a118 118 0 0 1 23 73Z" fill="#aab8bb"/>
-      </svg>
-      <span class="nk-brand-text">
+    <div class="nk-brand">
+      <a class="nk-brand-logo" href="./index.html" aria-label="Design Vault gallery">
+        <svg class="nk-logo" viewBox="0 0 512 512" aria-hidden="true">
+          <polygon points="370,14 300,117 242,235 398,242 499,234 454,146" fill="#aab8bb"/>
+          <path d="M252 380c-1 10-2 21-4 31-8 15-10 21-17 32-20 30-46 56-98 55-35 0-68-8-88-39a119 119 0 0 1-31-80c-4-31 15-56 15-56s7-16 14-21c13-7 54-42 91-42 39 0 73 4 95 47a118 118 0 0 1 23 73Z" fill="#aab8bb"/>
+        </svg>
+      </a>
+      <a class="nk-brand-text" href="./index.html">
         <b data-i18n="brandTitle">デザインのこと –</b>
         <small data-i18n="brandSub">Web design gallery</small>
-      </span>
-    </a>
+      </a>
+    </div>
     <nav class="nk-nav" aria-label="site">
       <button class="nk-nav-btn" type="button" id="nkNavRankPc" aria-pressed="false">
         <svg class="nk-nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5h6M10 13.5v3"/></svg>
