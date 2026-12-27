@@ -3560,6 +3560,123 @@
     };
     xiaoaiImg.src = (window.NORTH_XIAOAI_DATA_URL) ? window.NORTH_XIAOAI_DATA_URL : "./assets/xiaoai.png";
 
+    /* Procedural high-DPI 3D wooden/lacquer shop signboards for all 6 cities (zero external assets) */
+    function createSignboardTexture(title, sub, palette) {
+      var c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 160;
+      var ctx = c.getContext("2d");
+      var bg0 = (palette && palette.bg0) || "#241913";
+      var bg1 = (palette && palette.bg1) || "#160e0a";
+      var border = (palette && palette.border) || "#c89f5d";
+      var ink = (palette && palette.ink) || "#f5e3b8";
+      var subInk = (palette && palette.subInk) || "#c9ae7a";
+
+      var grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0, bg0);
+      grad.addColorStop(1, bg1);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      /* Subtle horizontal wood-grain lines */
+      ctx.strokeStyle = "rgba(255,235,200,0.045)";
+      ctx.lineWidth = 1;
+      for (var y = 10; y < c.height; y += 9) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(c.width, y);
+        ctx.stroke();
+      }
+
+      /* Classic double-ruled gold/brass plaque frame */
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, c.width - 20, c.height - 20);
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.65;
+      ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+      ctx.globalAlpha = 1.0;
+
+      /* Crisp serif/calligraphy shop title & atmospheric subtitle */
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,0.65)";
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = ink;
+      var mainSize = title.length >= 6 ? 48 : 56;
+      ctx.font = "700 " + mainSize + "px 'Noto Serif SC','Songti SC','STSong','KaiTi',serif";
+      ctx.fillText(title, c.width * 0.5, sub ? 68 : 82);
+
+      if (sub) {
+        ctx.shadowBlur = 3;
+        ctx.fillStyle = subInk;
+        ctx.font = "500 20px 'Noto Serif SC','PingFang SC','Microsoft YaHei',sans-serif";
+        ctx.fillText(sub, c.width * 0.5, 118);
+      }
+
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return tex;
+    }
+
+    var CITY_SIGNBOARDS = {
+      lijiang: [
+        {
+          tex: createSignboardTexture("冰 火 酒 吧", "BINGHUO BAR · 丽江古城", { bg0: "#2b1912", bg1: "#180d09", border: "#d6a45c", ink: "#fde9be" }),
+          pos: [0.0, 6.20 + 2.54, -3.86],
+          right: [1.0, 0.0, 0.0],
+          size: [2.60, 0.72]
+        }
+      ],
+      xitang: [
+        {
+          tex: createSignboardTexture("我在西塘等你", "烟雨长廊 · 临河酒馆", { bg0: "#1e1a17", bg1: "#120f0d", border: "#c7a36b", ink: "#f7e7c4" }),
+          pos: [4.95, 2.0 + 2.48, 3.0],
+          right: [0.0, 0.0, 1.0],
+          size: [2.15, 0.62]
+        }
+      ],
+      suzhou: [
+        {
+          tex: createSignboardTexture("第五个季节", "姑苏护城河 · 音乐酒馆", { bg0: "#1b2128", bg1: "#101419", border: "#c9a86a", ink: "#f6e7c6" }),
+          pos: [2.6, 2.0 + 2.58, 9.04],
+          right: [-1.0, 0.0, 0.0],
+          size: [2.42, 0.66]
+        }
+      ],
+      xuzhou: [
+        {
+          tex: createSignboardTexture("水宿山行后", "旧城以西 · 苦咖啡与酒馆", { bg0: "#281b16", bg1: "#160e0b", border: "#c5985b", ink: "#f4dfb8" }),
+          pos: [-0.5, 2.0 + 2.60, 8.95],
+          right: [-1.0, 0.0, 0.0],
+          size: [2.56, 0.68]
+        }
+      ],
+      qingdao: [
+        {
+          tex: createSignboardTexture("海风栈桥", "青岛海岸 · 观海灯塔", { bg0: "#1b2733", bg1: "#101821", border: "#b8c7d4", ink: "#edf3f8", subInk: "#b8cad8" }),
+          pos: [2.55, 2.0 + 1.02, -2.35],
+          right: [1.0, 0.0, 0.0],
+          size: [1.75, 0.52]
+        }
+      ],
+      nanjing: [
+        {
+          tex: createSignboardTexture("郁金香路 17 号", "莫愁路 · 小院", { bg0: "#1f2429", bg1: "#13171b", border: "#c8a974", ink: "#f5e7c9" }),
+          pos: [0.0, 2.66, 7.64],
+          right: [1.0, 0.0, 0.0],
+          size: [1.72, 0.48]
+        }
+      ]
+    };
+
     /* Tileable 256x256 multi-octave FBM texture (concrete-core noiseTex) */
     var noiseTex = (function () {
       var N = 256, data = new Uint8Array(N * N * 4), r = mulberry32(5);
@@ -5492,6 +5609,39 @@
           gl.depthMask(true);
           gl.disable(gl.CULL_FACE);
           gl.drawArrays(gl.TRIANGLES, 0, 6);
+          gl.enable(gl.CULL_FACE);
+        }
+
+        /* 3D Shop & Venue Signboards for the active walkable city */
+        var citySigns = CITY_SIGNBOARDS[activeCityId];
+        if (citySigns && citySigns.length && sanctuaryAlpha > 0.02) {
+          var sDayT = smoothstep(-4.0, 18.0, solar.alt);
+          /* Keep plaques warmly legible at night without blowing out HDR bloom */
+          var sTintR = lerp(0.86, 1.00, sDayT);
+          var sTintG = lerp(0.82, 0.98, sDayT);
+          var sTintB = lerp(0.74, 0.95, sDayT);
+          gl.useProgram(progs.sprite.prog);
+          gl.bindVertexArray(spriteVao);
+          gl.activeTexture(gl.TEXTURE0);
+          gl.uniform1i(progs.sprite.u.uTex, 0);
+          gl.uniformMatrix4fv(progs.sprite.u.uVP, false, mVP);
+          gl.uniform3f(progs.sprite.u.uUp, 0.0, 1.0, 0.0);
+          gl.uniform1f(progs.sprite.u.uTime, 0.0);
+          gl.uniform3f(progs.sprite.u.uTint, sTintR, sTintG, sTintB);
+          gl.uniform1f(progs.sprite.u.uAlpha, sanctuaryAlpha);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthFunc(gl.LESS);
+          gl.depthMask(true);
+          gl.disable(gl.CULL_FACE);
+          for (var sgi = 0; sgi < citySigns.length; sgi++) {
+            var sg = citySigns[sgi];
+            gl.bindTexture(gl.TEXTURE_2D, sg.tex);
+            gl.uniform3f(progs.sprite.u.uOrigin, sg.pos[0], sg.pos[1] + worldOffY, sg.pos[2]);
+            gl.uniform3f(progs.sprite.u.uRight, sg.right[0], sg.right[1], sg.right[2]);
+            gl.uniform2f(progs.sprite.u.uSize, sg.size[0], sg.size[1]);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
           gl.enable(gl.CULL_FACE);
         }
 
