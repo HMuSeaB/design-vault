@@ -1044,7 +1044,8 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
 }
 .gallery-group-chips button b { font-weight: 500; font-size: 10.5px; opacity: 0.6; font-variant-numeric: tabular-nums; }
 .gallery-group-chips button:hover { border-color: var(--ink); color: var(--ink); }
-.gallery-group-chips button[aria-pressed="true"] { background: var(--accent, var(--ink)); border-color: var(--accent, var(--ink)); color: #fff; }
+.gallery-group-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+[data-gallery-style="gouache"] .gallery-group-chips button[aria-pressed="true"] { background: var(--dv-accent); border-color: var(--dv-accent); color: #fff; }
 .gallery-group-chips button[aria-pressed="true"] b { opacity: 0.85; }
 </style>
 </head>
