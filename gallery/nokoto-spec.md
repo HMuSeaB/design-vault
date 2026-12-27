@@ -35,6 +35,18 @@
 | 文字区 | 标题 14px/lh2 `#222`（hover `#2196f3`）；URL 11px `#7b7b7b`；看点 11px `#8a8a8a` 两行截断；tone 12px 带 `#`；色点 12px |
 | 弹层（remodal） | `max-width:600px`；遮罩 `rgba(43,46,56,.9)` + `blur(3px)`；开合 .3s；顶部 capture_tabs（PC / スマホ，激活 `#b4b1a0`）；PC 为多张 768×576 或一张 768×N 长截图纵向排列，SP 为一张 `768×1365` 长图；下方 `#f3f3f3` 文本框 padding 30px、标题 15px、URL 12px `#0b84b1` 虚线下划线；底部黑色通栏「閉じる」 |
 
+## 2.1 顶部区域（原站截图逐项）
+
+| 元素 | 原站实测 |
+|---|---|
+| 顶栏 `.nav_topBox` | `position:fixed; top:0; width:100%; max-height:70px; padding:20px 1.69% 15px; background:#fff; border-top:6px solid #b4b1a0`；滚动后 `.show-line` 高 50px、logo 60→24px（过渡 .4s）；移动端改为 `position:absolute; top:15px; left:15px` |
+| 左 logo + 站名 | logo 60px（上三角 + 左下圆，灰 `#b4b1a0` 系）；站名两行 `デザインのこと – / Web design gallery`，14px、字距 .075em |
+| 主导航 | 14px、字距 .075em、条目间距 30px（移动 10px）；条目带小图标：`▭ デザイン ランキング`、`▯ スマホデザイン ランキング`、`✎ みどころ日和`；hover 变 `#ffb79f`，上方小三角 `#b4b1a0` + 下方小三角 `#aab8bb`；移动端隐藏部分条目 |
+| 竖排丝带 `.dnk-pv-ribbon` | 「さっと見る ▶」竖排白字 `#fff`、底 `#b4b1a0`，宽 36px、padding 18px 0 22px、字 12px、字距 .15em、`writing-mode: vertical-rl`、燕尾 clip-path（底中凹 9px）；定位 `top:-38px; right:110px`；hover `translateY(8px)`；移动端宽 28px、字 11px、`top:-21px; left:calc(100vw - 168px)` |
+| 右侧圆钮定位 | 搜索 `top:11px; right:18px`；筛选 `top:80px; right:18px`；收藏 `top:160px; right:18px`；移动端分别 `top:11/66/121px; right:15px`，46px |
+| 通知行 `.homeNotice` | 「みどころ日和、はじめました。」居中、12px、字距 .2em、`#888`，链接虚线下划线，hover `#ffb79f`；内容区上方 `top:-43px`（移动端 static，padding 30px 16px 13px、10.5px） |
+| 「冬の色で見る」色行 `.dnk-colorRow` | 居中 flex、gap 8px 14px、margin-bottom 18px；label 11px、字距 .15em、`#848068`；圆点 20px、hover `scale(1.25)` + 顶部深底 tooltip（`#4c4833` 白字 10px、圆角胶囊） |
+
 ## 3. 当前 v2 已做
 
 - 12 条真实案例（`nokoto-cases.js`）+ 24 张 PC/SP 缩略图 + 31 张长截图（`nokoto-thumbs/captures/`）
@@ -45,7 +57,8 @@
 
 1. **真实浏览器截图对照没做**：本机无 Playwright，1440 / 768 / 390 三档宽度与弹层内滚动、筛选层长列表滚动都未截图核对。
 2. 顶栏滚动收缩（`.show-line` 70→50px、logo 60→24px）未实现。
-3. 导航 hover 的小三角只做了下三角，原站是上 `#b4b1a0` + 下 `#aab8bb` 两个。
+3. 顶部截图里的元素多数未做：logo 是两圆不是「上三角 + 下圆」；主导航是无图标的 3 条文字链接，缺 `デザイン ランキング` / `スマホデザイン ランキング` / `みどころ日和` 图标条目与上下 hover 小三角；缺竖排「さっと見る ▶」燕尾丝带；缺「みどころ日和、はじめました。」通知行（当前只是一行普通 notice）；缺「冬の色で見る」20px 色点行与 hover tooltip。
+4. 导航 hover 的小三角只做了下三角，原站是上 `#b4b1a0` + 下 `#aab8bb` 两个。
 4. みどころ日和纯文字流（原站 `/midokoro`，底 `#f5f4ef`、气泡墙）没有搬。
 5. tone / tag / category 的 20px 圆点原站是图标字体（icomoon），当前是纯色圆。
 6. category 用的是我们自分的 5 类（企業・制作 / 観光・サービス / 音楽・アート / 公共・施設 / ブランド・物販），不是原站 31 行业。
