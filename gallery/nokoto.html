@@ -62,42 +62,57 @@ body.nk-lock { overflow: hidden; }
   padding-right: 148px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.nk-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
+.nk-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 0; }
 .nk-brand:hover .nk-brand-text b,
 .nk-brand:hover .nk-brand-text small { color: var(--nk-peach); }
 .nk-logo {
-  width: 48px; height: 48px; flex: none;
+  width: 52px; height: 52px; flex: none;
   transform-origin: center;
-  transition: transform 0.3s var(--nk-ease);
+  transition: transform 0.45s var(--nk-ease);
 }
 .nk-brand:hover .nk-logo { transform: rotate(540deg); }
-.nk-top.show-line .nk-logo { transform: scale(0.5); }
-.nk-top.show-line .nk-brand:hover .nk-logo { transform: scale(0.5) rotate(540deg); }
-.nk-brand-text { display: flex; flex-direction: column; line-height: 1.35; }
-.nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; white-space: nowrap; transition: color 0.25s ease; }
+.nk-top.show-line .nk-logo { transform: scale(0.48); }
+.nk-top.show-line .nk-brand:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
+.nk-brand-text {
+  position: relative; display: flex; flex-direction: column; justify-content: center;
+  height: 64px; line-height: 1.35;
+}
+.nk-top.show-line .nk-brand-text { height: 44px; }
+.nk-brand-text::before {
+  content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0;
+  opacity: 0; pointer-events: none;
+  border-style: solid; border-width: 10px 10px 0;
+  border-color: var(--nk-accent) transparent transparent;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
+}
+.nk-brand:hover .nk-brand-text::before { opacity: 1; transform: translate(-50%, 0); }
+.nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; white-space: nowrap; }
 .nk-brand-text small {
   font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; white-space: nowrap;
-  transition: opacity 0.2s ease, color 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 .nk-top.show-line .nk-brand-text small { opacity: 0; display: none; }
 
-.nk-nav { display: flex; align-items: center; flex-wrap: nowrap; gap: 22px; font-size: 13px; letter-spacing: 0.075em; }
+.nk-nav { display: flex; align-items: center; flex-wrap: nowrap; gap: 24px; font-size: 13px; letter-spacing: 0.075em; }
 .nk-nav a, .nk-nav .nk-nav-btn {
   position: relative; display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 0; color: var(--nk-ink); white-space: nowrap;
+  height: 64px; padding: 0 2px; color: var(--nk-ink); white-space: nowrap;
 }
+.nk-top.show-line .nk-nav a, .nk-top.show-line .nk-nav .nk-nav-btn { height: 44px; }
 .nk-nav .nk-nav-ico { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nk-nav a:hover, .nk-nav .nk-nav-btn:hover { color: var(--nk-peach); }
 .nk-nav .nk-nav-btn[aria-pressed="true"] { color: var(--nk-peach); font-weight: 700; }
 .nk-nav a::before, .nk-nav .nk-nav-btn::before {
-  content: ""; position: absolute; left: 50%; top: -21px; width: 0; height: 0;
+  content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0;
   opacity: 0; pointer-events: none;
   border-style: solid; border-width: 10px 10px 0;
   border-color: var(--nk-accent) transparent transparent;
-  transform: translate(-50%, -3px);
+  transform: translate(-50%, -4px);
   transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
 }
-.nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before { opacity: 1; transform: translate(-50%, 0); }
+.nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before,
+.nk-nav .nk-nav-btn[aria-pressed="true"]::before { opacity: 1; transform: translate(-50%, 0); }
 
 .nk-lang {
   display: inline-flex; align-items: center; border: 1px solid var(--nk-line); border-radius: 999px;
@@ -596,8 +611,8 @@ body.nk-lock { overflow: hidden; }
   <div class="nk-top-in">
     <a class="nk-brand" href="./index.html" aria-label="Design Vault gallery">
       <svg class="nk-logo" viewBox="0 0 60 60" aria-hidden="true">
-        <polygon points="39,7 54,33 24,33" fill="#b4b1a0"/>
-        <circle cx="20" cy="40" r="14" fill="#c7c5b8"/>
+        <polygon points="41,9 54,32 27,31" fill="#aab8bb"/>
+        <circle cx="19" cy="40" r="13.5" fill="#aab8bb"/>
       </svg>
       <span class="nk-brand-text">
         <b data-i18n="brandTitle">デザインのこと –</b>
