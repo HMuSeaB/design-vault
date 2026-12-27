@@ -632,7 +632,20 @@ body.nk-lock { overflow: hidden; }
   .nk-mdk-hero-bubble p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }
 </style>
 </head>
@@ -957,6 +970,10 @@ body.nk-lock { overflow: hidden; }
   try {
     var l = localStorage.getItem("dv-nk-lang");
     if (l === "ja" || l === "zh" || l === "en") savedLang = l;
+    var savedMotion = localStorage.getItem("dv-motion");
+    if (savedMotion === "full" || savedMotion === "off") {
+      document.documentElement.dataset.motion = savedMotion;
+    }
   } catch (e) {}
 
   var state = {
