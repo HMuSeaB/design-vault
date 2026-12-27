@@ -1745,6 +1745,192 @@
     };
   }
 
+  /* -------------------------------------------------------------------------
+     Phase 5: 徐州 · 旧城以西、铁路站台与「水宿山行后」
+     ------------------------------------------------------------------------- */
+  function buildXuzhouWalkable3D() {
+    var k = new Kit(false);
+    var rnd = mulberry32(342600);
+    var PLAT_Y = 2.0;
+
+    /* 0. Distant hills & rain-sheen old-town ground plane */
+    k.mountainRange(-345, 720, 100, -13, 28, 3426, 0.3);
+    k.quad([-440, 1.5, 240], [440, 1.5, 240], [480, 1.5, -430], [-480, 1.5, -430], {
+      kind: KIND.mirrorGround, depth: 0.72, tone: 0.72, ao: 0.94
+    });
+
+    var stoneOpt = { kind: KIND.stoneArch, depth: 0.90, tone: 0.50, ao: 0.88, bottom: true };
+    var slabOpt  = { kind: KIND.stoneArch, depth: 0.92, tone: 0.58, ao: 0.94, bottom: true };
+    var woodOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.34, ao: 0.86, bottom: true };
+    var darkWood = { kind: KIND.timber,    depth: 0.92, tone: 0.24, ao: 0.82, bottom: true };
+    var brickOpt = { kind: KIND.limeWall,  depth: 0.88, tone: 0.64, ao: 0.90, bottom: true };
+    var roofOpt  = { kind: KIND.roofTile,  depth: 0.90, tone: 0.36, ao: 0.92, bottom: true };
+
+    /* 1. WALKABLE OLD-TOWN STATION PLATFORM (y = 2.0) & CROSSING RAILWAY TRACKS */
+    k.box(-1.5, 1.5, 3.0, 22.0, PLAT_Y - 1.5 - 0.10, 15.0, stoneOpt);
+    k.box(-1.5, PLAT_Y - 0.10, 3.0, 22.4, 0.10, 15.2, slabOpt);
+    /* Simple weathered station shelter canopy on the west side of the platform */
+    k.box(-6.8, PLAT_Y, 1.2, 0.22, 3.1, 0.22, darkWood);
+    k.box(-2.4, PLAT_Y, 1.2, 0.22, 3.1, 0.22, darkWood);
+    k.box(-4.6, PLAT_Y + 3.05, 1.2, 6.2, 0.16, 2.8, roofOpt);
+    /* Weathered wooden waiting bench under the shelter */
+    k.box(-4.6, PLAT_Y + 0.42, 1.45, 2.4, 0.08, 0.52, woodOpt);
+    k.box(-4.6, PLAT_Y + 0.50, 1.72, 2.4, 0.42, 0.08, woodOpt);
+    k.box(-5.5, PLAT_Y, 1.45, 0.10, 0.42, 0.46, darkWood);
+    k.box(-3.7, PLAT_Y, 1.45, 0.10, 0.42, 0.46, darkWood);
+
+    /* Two iconic weathered kerosene streetlamps glowing gently by the crossing ("路口两盏风化的煤油灯") */
+    var lampSpots = [[-6.8, -3.8], [3.6, -3.8]];
+    for (var kl = 0; kl < lampSpots.length; kl++) {
+      var kx = lampSpots[kl][0], kz = lampSpots[kl][1];
+      k.box(kx, PLAT_Y, kz, 0.20, 4.6, 0.20, darkWood);
+      k.box(kx + 0.45, PLAT_Y + 4.45, kz, 1.05, 0.14, 0.16, darkWood);
+      k.box(kx + 0.88, PLAT_Y + 3.92, kz, 0.36, 0.50, 0.36, {
+        kind: KIND.lantern, depth: 0.90, tone: 0.50, ao: 1.0, bottom: true
+      });
+    }
+    var lanternPivot = { bone: 0, x: -5.92, y: PLAT_Y + 4.1, z: -3.8, bodyY: PLAT_Y + 4.1, fixed: true };
+
+    /* East-West railway embankment, wooden sleepers & gleaming steel rails right beyond the platform (z = -7.2) */
+    k.box(0, 1.5, -7.2, 340.0, 0.34, 4.8, { kind: KIND.stoneArch, depth: 0.72, tone: 0.40, ao: 0.84 });
+    k.box(0, 1.88, -6.1, 340.0, 0.12, 0.14, { kind: KIND.stoneArch, depth: 0.86, tone: 0.92, ao: 1.0 });
+    k.box(0, 1.88, -8.3, 340.0, 0.12, 0.14, { kind: KIND.stoneArch, depth: 0.86, tone: 0.92, ao: 1.0 });
+    for (var sl = -42; sl <= 42; sl++) {
+      k.box(sl * 2.4, 1.80, -7.2, 0.32, 0.08, 3.1, { kind: KIND.timber, depth: 0.76, tone: 0.30, ao: 0.78 });
+    }
+    /* Railway crossing gate bar & keeper's booth on the east side */
+    k.box(5.8, PLAT_Y, -4.2, 0.22, 1.25, 0.22, darkWood);
+    k.box(8.8, PLAT_Y + 0.95, -4.2, 6.2, 0.10, 0.10, { kind: KIND.limeWall, depth: 0.88, tone: 0.84, ao: 0.94 });
+    k.box(13.5, 1.5, -2.2, 3.2, 3.2, 3.2, brickOpt);
+    k.box(13.5, 4.7, -2.2, 3.8, 0.24, 3.8, roofOpt);
+
+    /* Distant gliding night train light ribbon (bone 7, preserved from original Xuzhou) */
+    k.bone = 7;
+    for (var car = 0; car < 7; car++) {
+      k.box(-18 + car * 5.2, 3.8, -118, 4.2, 0.85, 1.2, { kind: KIND.lantern, depth: 0.26, tone: 0.56, ao: 1.0 });
+    }
+    k.bone = 0;
+
+    /* 2. SOUTH SIDE "水宿山行后" RAILWAY INN & BITTER COFFEE HOUSE (behind spawn at z = 10.6) */
+    k.box(-0.5, PLAT_Y, 12.0, 11.4, 5.2, 5.6, brickOpt);
+    k.box(-0.5, PLAT_Y + 5.2, 12.0, 12.0, 0.30, 6.2, roofOpt);
+    /* Warm wood-latticed coffee-bar windows & doorway facing the railway (-z) */
+    var xzWins = [-3.2, 2.2];
+    for (var xw = 0; xw < xzWins.length; xw++) {
+      var xwx = xzWins[xw];
+      k.box(xwx, PLAT_Y + 1.05, 9.18, 1.72, 1.38, 0.06, { kind: KIND.lantern, depth: 0.92, tone: 0.34, ao: 0.92 });
+      k.box(xwx, PLAT_Y + 1.02, 9.12, 1.82, 0.08, 0.09, darkWood);
+      k.box(xwx, PLAT_Y + 2.42, 9.12, 1.82, 0.08, 0.09, darkWood);
+      k.box(xwx, PLAT_Y + 1.72, 9.12, 1.76, 0.05, 0.08, darkWood);
+      k.box(xwx, PLAT_Y + 1.05, 9.12, 0.05, 1.38, 0.08, darkWood);
+    }
+    k.box(-0.5, PLAT_Y, 9.18, 1.42, 2.34, 0.06, { kind: KIND.lantern, depth: 0.92, tone: 0.30, ao: 0.90 });
+    k.box(-1.22, PLAT_Y, 9.12, 0.12, 2.40, 0.12, darkWood);
+    k.box( 0.22, PLAT_Y, 9.12, 0.12, 2.40, 0.12, darkWood);
+    k.box(-0.5, PLAT_Y + 2.36, 9.12, 1.56, 0.12, 0.12, darkWood);
+    k.box(-0.5, PLAT_Y + 2.68, 9.04, 2.40, 0.44, 0.10, darkWood);
+
+    /* 3. REALISTIC NORTHERN OLD-TOWN STREETS, BRICK BLOCKS, VEHICLES & WAITING PASSENGERS */
+    /* Main old-town avenues north & south of the railway + crossing road */
+    k.roadStrip(9.2,  1.54, 18.0, 96, 6.4, true,  0.76, true);
+    k.roadStrip(0.0,  1.54, -22.5, 220, 6.6, false, 0.68, true);
+    k.roadStrip(0.0,  1.54, 26.5,  220, 6.2, false, 0.72, false);
+
+    /* Northern brick buildings & courtyards with varied heights and orientations (no uniform grid!) */
+    function oldBrickBlock(cx, cz, w, d, h, rot90, depthVal, flatRoof) {
+      var ww = rot90 ? d : w, dd = rot90 ? w : d;
+      var bWall = { kind: KIND.limeWall, depth: depthVal, tone: 0.56 + rnd() * 0.16, ao: 0.90, bottom: true };
+      var bRoof = { kind: KIND.roofTile, depth: depthVal, tone: 0.32 + rnd() * 0.10, ao: 0.92, bottom: true };
+      k.box(cx, 1.5, cz, ww, h, dd, bWall);
+      if (flatRoof) {
+        k.box(cx, 1.5 + h, cz, ww + 0.35, 0.32, dd + 0.35, bRoof);
+      } else {
+        var rH = Math.min(2.2, Math.max(1.2, Math.min(ww, dd) * 0.30));
+        var yE = 1.5 + h - 0.08, yR = 1.5 + h + rH;
+        var hw = ww * 0.5 + 0.4, hd = dd * 0.5 + 0.4;
+        if (!rot90) {
+          k.quad([cx - hw, yE, cz + hd], [cx + hw, yE, cz + hd], [cx + hw, yR, cz], [cx - hw, yR, cz], bRoof);
+          k.quad([cx + hw, yE, cz - hd], [cx - hw, yE, cz - hd], [cx - hw, yR, cz], [cx + hw, yR, cz], bRoof);
+        } else {
+          k.quad([cx + hw, yE, cz + hd], [cx + hw, yE, cz - hd], [cx, yR, cz - hd], [cx, yR, cz + hd], bRoof);
+          k.quad([cx - hw, yE, cz - hd], [cx - hw, yE, cz + hd], [cx, yR, cz + hd], [cx, yR, cz - hd], bRoof);
+        }
+      }
+      if (rnd() > 0.35) {
+        k.box(cx, 1.5 + h * 0.52, cz + dd * 0.5 + 0.04, ww * 0.36, 0.72, 0.06, {
+          kind: KIND.lantern, depth: depthVal, tone: 0.34, ao: 0.92
+        });
+      }
+    }
+    var xzBlocks = [
+      /* North of the tracks across the avenue */
+      [-58, -36, 12.0, 6.2, 6.2, false, 0.56, true],  [-38, -35, 10.4, 5.8, 4.8, false, 0.60, false],
+      [-18, -37, 13.0, 6.4, 7.0, false, 0.62, true],  [4,   -36, 11.2, 5.8, 5.2, true,  0.62, false],
+      [28,  -35, 12.6, 6.0, 6.4, false, 0.58, true],  [52,  -38, 10.8, 6.2, 4.6, false, 0.54, false],
+      [-48, -58, 11.5, 6.0, 5.4, true,  0.46, false], [-24, -60, 14.0, 6.5, 7.6, false, 0.48, true],
+      [2,   -59, 12.0, 6.0, 5.8, false, 0.48, false], [30,  -62, 13.5, 6.4, 6.8, true,  0.44, true],
+      [-36, -84, 13.0, 6.4, 6.4, false, 0.36, true],  [14,  -86, 12.4, 6.0, 7.2, false, 0.36, true],
+      /* South side old-town blocks behind the station & coffee house */
+      [-32, 13,  11.6, 6.0, 5.6, false, 0.74, false], [-54, 15,  10.8, 5.8, 6.4, true,  0.66, true],
+      [26,  14,  12.2, 6.0, 5.2, false, 0.74, false], [48,  16,  11.4, 5.8, 6.6, false, 0.66, true],
+      [-22, 38,  13.2, 6.4, 6.8, false, 0.60, true],  [8,   40,  11.8, 6.0, 5.4, true,  0.60, false],
+      [34,  38,  12.6, 6.2, 6.2, false, 0.56, true]
+    ];
+    for (var xbi = 0; xbi < xzBlocks.length; xbi++) {
+      var xb = xzBlocks[xbi];
+      oldBrickBlock(xb[0], xb[1], xb[2], xb[3], xb[4], xb[5], xb[6], xb[7]);
+      if (xbi % 2 === 0) k.courtyardTree(xb[0] + xb[2] * 0.62, 1.5, xb[1] + 4.2, 0.94, rnd, xb[6]);
+    }
+
+    /* Old-town cars waiting at the crossing, bus on the north avenue, bicycles & waiting passengers */
+    k.cityVehicle(7.8,   1.60, 4.8,  Math.PI, "car", 0.82);
+    k.cityVehicle(7.8,   1.60, 12.2, Math.PI, "car", 0.78);
+    k.cityVehicle(-16.0, 1.60, -21.0, Math.PI * 0.5, "bus", 0.68);
+    k.cityVehicle(22.0,  1.60, -24.0, -Math.PI * 0.5, "car", 0.66);
+    k.pedestrian(-5.1, PLAT_Y, -2.6, 0.15, { umbrella: true, coatTone: 0.30 });
+    k.pedestrian(-3.8, PLAT_Y, 0.2,  0.25, { lightCoat: true, coatTone: 0.74 });
+    k.pedestrian( 2.8, PLAT_Y, -2.4, -0.35, { umbrella: true, coatTone: 0.38 });
+    k.pedestrian( 4.6, PLAT_Y, 4.8,  1.4,  { coatTone: 0.28 });
+    k.bicycle(-8.2, PLAT_Y, 4.4, 0.25, 0.90);
+    k.bicycle( 3.8, PLAT_Y, 8.2, -0.20, 0.90);
+
+    var anchors = [
+      {
+        id: "xz_lamps",
+        pos: [-3.2, PLAT_Y + 1.05, -3.4],
+        title: "旧城铁道口 · 风化煤油灯与雨夜铁轨",
+        reach: 10.5,
+        keywords: "徐州|铁轨|火车|煤油灯|雨|夜|路口|远去|离开",
+        fallback: "路口两盏风化的煤油灯在雨雾里亮着，铁轨尽头有一列缓缓远去的夜车。"
+      },
+      {
+        id: "xz_inn",
+        pos: [-0.5, PLAT_Y + 1.15, 7.6],
+        title: "水宿山行后 · 不加糖的苦咖啡",
+        reach: 9.0,
+        keywords: "水宿山行|咖啡|客栈|酒吧|徐州|家|平凡|回来|低谷",
+        fallback: "长途跋涉之后，「水宿山行后」的暖窗与一杯不加糖的苦咖啡，是旧城里最踏实的停靠。"
+      },
+      {
+        id: "xz_platform",
+        pos: [-4.6, PLAT_Y + 0.95, 1.2],
+        title: "老城西站台 · 候车长椅",
+        reach: 9.0,
+        keywords: "站台|等|回家|父母|选择|苏州|徐州|风",
+        fallback: "坐在雨棚下的木长椅上，看对面道口栏杆缓缓落下，等下一班车经过。"
+      }
+    ];
+
+    return {
+      kit: k,
+      walkable: true,
+      anchors: anchors,
+      bambooPivots: [],
+      lanternPivot: lanternPivot,
+      cityKind: 5
+    };
+  }
+
   function buildLijiang3D() {
     var k = new Kit(false);
     var rnd = mulberry32(49706);
@@ -3540,7 +3726,9 @@
               ? buildQingdaoWalkable3D()
               : (cityId === "xitang"
                 ? buildXitangWalkable3D()
-                : (cityId === "suzhou" ? buildSuzhouWalkable3D() : buildOtherCity3D(cityId)))));
+                : (cityId === "suzhou"
+                  ? buildSuzhouWalkable3D()
+                  : (cityId === "xuzhou" ? buildXuzhouWalkable3D() : buildOtherCity3D(cityId))))));
         cityMeshes[cityId] = {
           gpu: uploadKit(built.kit),
           walkable: !!built.walkable,
@@ -4024,6 +4212,7 @@
       if (activeCityId === "lijiang") return 6.20;
       if (activeCityId === "qingdao") return 2.0;
       if (activeCityId === "suzhou") return 2.0;
+      if (activeCityId === "xuzhou") return 2.0;
       if (activeCityId === "xitang") {
         if (z >= -14.0 && z <= -10.4 && x >= -7.4 && x <= 1.4) {
           var bt = clamp(1.0 - Math.abs(x + 3.0) / 4.4, 0, 1);
@@ -4063,6 +4252,12 @@
     ];
 
     function resolveWalkCollision(prevX, prevZ, nx, nz, onAutoGate) {
+      if (activeCityId === "xuzhou") {
+        nx = clamp(nx, -9.8, 6.2);
+        nz = clamp(nz, -4.15, 8.25);
+        return [nx, nz];
+      }
+
       if (activeCityId === "suzhou") {
         nz = clamp(nz, -7.85, 7.65);
         if (nz < -1.65) {
@@ -4788,9 +4983,9 @@
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
 
         if (overview.blend > 0.002) {
-          var ovCx = (activeCityId === "xitang" ? -3.0 : 0.0);
-          var ovCy = (activeCityId === "lijiang" ? 6.8 : (activeCityId === "qingdao" ? 2.4 : (activeCityId === "xitang" || activeCityId === "suzhou" ? 2.6 : 1.15)));
-          var ovCz = (activeCityId === "lijiang" ? 2.6 : (activeCityId === "qingdao" ? -6.5 : (activeCityId === "xitang" ? -5.5 : (activeCityId === "suzhou" ? -4.0 : 1.10))));
+          var ovCx = (activeCityId === "xitang" ? -3.0 : (activeCityId === "xuzhou" ? -1.5 : 0.0));
+          var ovCy = (activeCityId === "lijiang" ? 6.8 : (activeCityId === "qingdao" ? 2.4 : (activeCityId === "xitang" || activeCityId === "suzhou" || activeCityId === "xuzhou" ? 2.6 : 1.15)));
+          var ovCz = (activeCityId === "lijiang" ? 2.6 : (activeCityId === "qingdao" ? -6.5 : (activeCityId === "xitang" ? -5.5 : (activeCityId === "suzhou" ? -4.0 : (activeCityId === "xuzhou" ? -2.5 : 1.10)))));
           var cpO = Math.cos(overview.pitch), spO = Math.sin(overview.pitch);
           var ovEyeX = ovCx + Math.sin(overview.yaw) * cpO * overview.radius;
           var ovEyeY = ovCy + spO * overview.radius;
