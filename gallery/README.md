@@ -97,10 +97,11 @@ All of it is transform, opacity and clip-path. Nothing animates width, height, f
 
 ## designnokoto theme (`nokoto.html`)
 
-A second gallery section after designnokoto.com's warm Japanese gallery shell. Data comes from `nokoto-data.js` (extracted from `STYLES` in `index.html`; colour / tone / tag buckets are derived heuristics, not hand-tagged).
+A second gallery section after designnokoto.com's gallery shell. Real cases live in `nokoto-cases.js` (12 entries, first batch), thumbnails in `nokoto-thumbs/` (450x375 PC / 450x800 SP).
 
-- Tokens: `--nk-bg #f4f3f0`, `--nk-surface #fff`, `--nk-ink #43443f`, `--nk-line #deddd7`, `--nk-accent #a9a89c` (active tab, active PC/SP half, pressed chips); rounded Japanese gothic font stack (Zen Maru Gothic → Hiragino Maru → Yu Gothic).
-- DOM pairings: circle search / filter / favourite buttons (top right, vertical さがす label) → filter tabs (Color / Tone / Tag / Category) → colour-dot option list with live counts → search box → keyword capsules → みどころ日和 text feed → PC / SP bar → cards.
-- Card: CSS poster built from the style's 3 stops, floating `デザインをさっと見る` bubble + eye / heart round buttons; さっと見る opens the real demo in a fixed modal with PC / SP toggle, closing restores scroll.
-- View modes: PC (450/375, 4 cols) / SP (450/800, 5 cols); ranking pills sort by tier S → A → B.
-- Local storage key `dv-nk-favs` keeps favourites.
+- Tokens (read from designnokoto.com CSS): ground `#fff`, sheet `#f3f3f3`, ink `#4c4833`, accent `#b4b1a0`, hover `#e2ebe8`, hover accent `#ffb79f`, muted `#8a8a8a`; font Zen Maru Gothic 13px / line-height 2 / letter-spacing .025em.
+- DOM pairings: fixed 70px top bar with 6px accent top border → three 56px circle toggles on the right (search / filter / favourites, 46px on mobile) → full-screen filter sheet sliding down from `-100vh` with 10px accent border → tabs (Color / Tone / Tag / Category, 23.35% each, active `#b4b1a0`) → 20%-width option list with dots and live counts → search field + keyword capsules → PC / SP 70px tab bar with notch → card wall.
+- Card: 450/375 (PC) or 450/800 (SP) thumbnail with `0 0 4px 1px rgba(113,135,164,.12)` shadow, hover `translate(5px,-5px) rotate(-3deg)`; 90px round `デザインをさっと見る` button at top-left, 40px heart at top-right; title 14px, url 11px, blurb 11px two-line clamp, tone tags with `#`, 12px colour dots.
+- Look modal: PC / SP capture tabs switch the real screenshot in place; Esc / backdrop closes with 160ms fade, focus returns to the button.
+- Motion: 0.22s icon rotate on toggle open, 0.4s sheet slide, 0.3s tab / chip colour, 0.2s press scale, heart pop 0.34s; only transform / opacity / colour; reduced motion collapses all durations.
+- Favourites persist under `dv-nk-favs`.
