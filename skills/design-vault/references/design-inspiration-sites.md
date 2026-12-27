@@ -358,5 +358,8 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
   allowed in the vault, gallery-style: thumbnail + original-site link +
   site/author credit + mood/colour tags + a description in our own words.
   What stays out: full-resolution asset dumps, lifted illustration/copy,
-  and site source code. Learn principles; credit originals. Full prompt package:
+  and site source code. Learn principles; credit originals. Cases enter
+  the vault pipeline via `japanese-site-cases.md` （收录卡 → styles/ 提炼
+  → gallery demo), the same route tamaken and panache took; this list
+  entry is only the pipeline mouth. Full prompt package:
   HMuSeaB/prompt-compiler examples/designnokoto-reference.
