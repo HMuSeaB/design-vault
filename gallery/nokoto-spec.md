@@ -69,9 +69,11 @@
 9. 卡片 SP 模式下图片比例 450/800、列数用 auto-fill，未按原站逐档断点核对（原站 1100/870/767/652 各档调整 margin 与字号）。
 10. 页面底原站实测是 `#fff`，不是截图里偏暖的灰白；如视觉上仍想偏暖，需要视觉侧定夺。
 
-## 5. 给视觉侧的 review 清单
+## 5. 人工手测清单（用户浏览器直接点，省 token 不做自动截图）
 
-看 `gallery/nokoto.html`（浏览器打开 `file:///D:/4rchive/Code/design-vault/gallery/nokoto.html`），逐项截图对照原站，把差异写进 `gallery/nokoto-review.md`（P0/P1/P2，每条给「现在 → 应为」数值）：
+日常手测照 `gallery/nokoto-test.md` 走；需要逐项对照原站时看下面：
+
+看 `gallery/nokoto.html`（浏览器打开 `file:///D:/4rchive/Code/design-vault/gallery/nokoto.html`），把不对的按「哪一项 + 现在看到什么 + 应该是什么」发回来：
 
 - [ ] 首屏：顶栏高度/边框/圆钮位置/两排胶囊/PC-SP 条/第一排卡片（圆形按钮是否压在图左上、心形压右上）
 - [ ] 点搜索圆钮：筛选层下滑、四个标签、Color 12 项 5 列、搜索框、词胶囊
