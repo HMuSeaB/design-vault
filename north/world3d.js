@@ -574,6 +574,141 @@
   };
 
   /* -------------------------------------------------------------------------
+     2B. LIVING-CITY STREETSCAPE HELPERS (Roads, Pedestrians, Bicycles, Cars, Boats)
+     ------------------------------------------------------------------------- */
+  Kit.prototype.roadStrip = function (cx, y, cz, len, width, alongZ, depthVal, withCrosswalk) {
+    var d = depthVal || 0.78;
+    var asph = { kind: KIND.stoneArch, depth: d, tone: 0.26, ao: 0.86 };
+    var curb = { kind: KIND.stoneArch, depth: d, tone: 0.66, ao: 0.94 };
+    var mark = { kind: KIND.limeWall,  depth: d, tone: 0.82, ao: 0.96 };
+    var ww = alongZ ? width : len;
+    var dd = alongZ ? len : width;
+    this.box(cx, y, cz, ww, 0.05, dd, asph);
+    /* Crisp stone sidewalk curbs flanking the carriageway */
+    if (alongZ) {
+      this.box(cx - width * 0.5 - 0.14, y, cz, 0.28, 0.11, len, curb);
+      this.box(cx + width * 0.5 + 0.14, y, cz, 0.28, 0.11, len, curb);
+      for (var zD = cz - len * 0.44; zD <= cz + len * 0.44; zD += 6.2) {
+        this.box(cx, y + 0.045, zD, 0.14, 0.015, 2.4, mark);
+      }
+      if (withCrosswalk) {
+        for (var xs = -width * 0.36; xs <= width * 0.36; xs += 0.72) {
+          this.box(cx + xs, y + 0.048, cz, 0.34, 0.015, 2.6, mark);
+        }
+      }
+    } else {
+      this.box(cx, y, cz - width * 0.5 - 0.14, len, 0.11, 0.28, curb);
+      this.box(cx, y, cz + width * 0.5 + 0.14, len, 0.11, 0.28, curb);
+      for (var xD = cx - len * 0.44; xD <= cx + len * 0.44; xD += 6.2) {
+        this.box(xD, y + 0.045, cz, 2.4, 0.015, 0.14, mark);
+      }
+      if (withCrosswalk) {
+        for (var zs = -width * 0.36; zs <= width * 0.36; zs += 0.72) {
+          this.box(cx, y + 0.048, cz + zs, 2.6, 0.015, 0.34, mark);
+        }
+      }
+    }
+  };
+
+  Kit.prototype.pedestrian = function (x, y, z, yaw, opts) {
+    var o = opts || {};
+    var d = o.depth || 0.90;
+    var coatTone = o.coatTone !== undefined ? o.coatTone : 0.32;
+    var coatKind = o.lightCoat ? KIND.limeWall : KIND.timber;
+    var legOpt  = { kind: KIND.stoneArch, depth: d, tone: 0.22, ao: 0.86, bottom: true };
+    var coatOpt = { kind: coatKind,       depth: d, tone: coatTone, ao: 0.90, bottom: true };
+    var headOpt = { kind: KIND.limeWall,  depth: d, tone: 0.74, ao: 0.94, bottom: true };
+    this.at(x, y, z, yaw || 0, 0);
+    /* Slender human-scale silhouette (~1.68m tall) */
+    this.box(-0.08, 0.0,  0.03, 0.11, 0.78, 0.12, legOpt);
+    this.box( 0.08, 0.0, -0.03, 0.11, 0.78, 0.12, legOpt);
+    this.box( 0.0,  0.76, 0.0,  0.34, 0.62, 0.20, coatOpt);
+    this.box( 0.0,  1.40, 0.0,  0.17, 0.21, 0.17, headOpt);
+    if (o.umbrella) {
+      var uOpt = { kind: KIND.roofTile, depth: d, tone: o.umbTone || 0.44, ao: 0.92, bottom: true };
+      this.box(0.14, 1.15, 0.05, 0.025, 0.76, 0.025, legOpt);
+      this.prismSpire(0.14, 1.84, 0.05, 8, 0.56, 0.20, 0.04, uOpt);
+    }
+    this.resetAt();
+  };
+
+  Kit.prototype.bicycle = function (x, y, z, yaw, depthVal) {
+    var d = depthVal || 0.90;
+    var frm = { kind: KIND.stoneArch, depth: d, tone: 0.26, ao: 0.88 };
+    var whl = { kind: KIND.timber,    depth: d, tone: 0.22, ao: 0.84 };
+    this.at(x, y, z, yaw || 0, 0);
+    this.box(-0.56, 0.02, 0, 0.54, 0.54, 0.06, whl);
+    this.box( 0.56, 0.02, 0, 0.54, 0.54, 0.06, whl);
+    this.box( 0.0,  0.54, 0, 1.06, 0.06, 0.06, frm);
+    this.box(-0.18, 0.46, 0, 0.06, 0.42, 0.06, frm);
+    this.box(-0.20, 0.86, 0, 0.24, 0.06, 0.14, whl);
+    this.box( 0.44, 0.44, 0, 0.06, 0.56, 0.06, frm);
+    this.box( 0.44, 0.98, 0, 0.06, 0.05, 0.48, frm);
+    this.resetAt();
+  };
+
+  Kit.prototype.cityVehicle = function (x, y, z, yaw, type, depthVal) {
+    var d = depthVal || 0.82;
+    var isBus = (type === "bus");
+    var bodyOpt = { kind: isBus ? KIND.limeWall : KIND.stoneArch, depth: d, tone: isBus ? 0.74 : 0.42, ao: 0.90, bottom: true };
+    var cabOpt  = { kind: KIND.roofTile, depth: d, tone: 0.28, ao: 0.88, bottom: true };
+    var whlOpt  = { kind: KIND.timber,   depth: d, tone: 0.18, ao: 0.82, bottom: true };
+    var headOpt = { kind: KIND.lantern,  depth: d, tone: 0.54, ao: 1.0 };
+    var tailOpt = { kind: KIND.lantern,  depth: d, tone: 0.34, ao: 0.96 };
+    this.at(x, y, z, yaw || 0, 0);
+    if (isBus) {
+      this.box(0, 0.36, 0, 2.25, 2.15, 7.6, bodyOpt);
+      this.box(0, 1.48, 0, 2.29, 0.72, 6.8, { kind: KIND.lantern, depth: d, tone: 0.30, ao: 0.90 });
+      this.box(0, 2.50, 0, 2.15, 0.16, 7.4, cabOpt);
+      for (var bz = -2.3; bz <= 2.3; bz += 4.6) {
+        this.box(-1.08, 0.0, bz, 0.24, 0.66, 0.66, whlOpt);
+        this.box( 1.08, 0.0, bz, 0.24, 0.66, 0.66, whlOpt);
+      }
+      this.box(-0.78, 0.68, 3.82, 0.30, 0.20, 0.05, headOpt);
+      this.box( 0.78, 0.68, 3.82, 0.30, 0.20, 0.05, headOpt);
+      this.box(-0.78, 0.68, -3.82, 0.28, 0.18, 0.05, tailOpt);
+      this.box( 0.78, 0.68, -3.82, 0.28, 0.18, 0.05, tailOpt);
+    } else {
+      this.box(0, 0.28, 0, 1.78, 0.68, 4.15, bodyOpt);
+      this.box(0, 0.94, -0.18, 1.54, 0.56, 2.15, cabOpt);
+      for (var cz = -1.25; cz <= 1.25; cz += 2.5) {
+        this.box(-0.86, 0.0, cz, 0.22, 0.54, 0.54, whlOpt);
+        this.box( 0.86, 0.0, cz, 0.22, 0.54, 0.54, whlOpt);
+      }
+      this.box(-0.62, 0.56, 2.09, 0.24, 0.15, 0.05, headOpt);
+      this.box( 0.62, 0.56, 2.09, 0.24, 0.15, 0.05, headOpt);
+      this.box(-0.62, 0.56, -2.09, 0.24, 0.14, 0.05, tailOpt);
+      this.box( 0.62, 0.56, -2.09, 0.24, 0.14, 0.05, tailOpt);
+    }
+    this.resetAt();
+  };
+
+  Kit.prototype.canalBoat = function (x, y, z, yaw, style, depthVal) {
+    var d = depthVal || 0.80;
+    var hullOpt = { kind: KIND.timber,   depth: d, tone: 0.28, ao: 0.86, bottom: true };
+    var roofOpt = { kind: KIND.roofTile, depth: d, tone: 0.34, ao: 0.92, bottom: true };
+    var lampOpt = { kind: KIND.lantern,  depth: d, tone: 0.44, ao: 0.98, bottom: true };
+    this.at(x, y, z, yaw || 0, 0);
+    if (style === "sailboat") {
+      this.box(0, 0.0, 0, 1.65, 0.52, 5.4, { kind: KIND.limeWall, depth: d, tone: 0.82, ao: 0.94, bottom: true });
+      this.box(0, 0.52, -0.3, 0.10, 5.2, 0.10, hullOpt);
+      /* Crisp triangular white canvas sail */
+      this.quad([0.04, 1.0, -0.22], [0.04, 1.0, 2.15], [0.04, 5.5, -0.22], [0.04, 5.5, -0.22],
+        { kind: KIND.limeWall, depth: d, tone: 0.92, ao: 0.98 });
+      this.quad([-0.04, 1.0, 2.15], [-0.04, 1.0, -0.22], [-0.04, 5.5, -0.22], [-0.04, 5.5, -0.22],
+        { kind: KIND.limeWall, depth: d, tone: 0.88, ao: 0.96 });
+    } else {
+      /* Suzhou painted pleasure boat ("姑苏画舫") with warm glowing cabin & bow lantern */
+      this.box(0, 0.0, 0, 2.2, 0.48, 7.4, hullOpt);
+      this.box(0, 0.48, -0.2, 1.85, 1.22, 4.2, { kind: KIND.lantern, depth: d, tone: 0.34, ao: 0.92 });
+      this.box(0, 1.68, -0.2, 2.35, 0.22, 4.8, roofOpt);
+      this.box(0, 0.52, 3.2, 0.05, 0.65, 0.05, hullOpt);
+      this.box(0, 1.06, 3.2, 0.28, 0.36, 0.28, lampOpt);
+    }
+    this.resetAt();
+  };
+
+  /* -------------------------------------------------------------------------
      3. BUILD ALL 6 LITERARY CITIES' 3D h = 0 SANCTUARIES
      ------------------------------------------------------------------------- */
   /* -------------------------------------------------------------------------
@@ -775,6 +910,17 @@
       var lc = ljValleyClusters[lvc];
       naxiCompound(lc[0], lc[1], lc[2], lc[3], lc[4]);
     }
+    /* Lijiang flagstone pedestrian streets, strolling visitors & parked old-town bicycles */
+    k.roadStrip(0, 0.02, 25.5, 130, 3.8, false, 0.64, false);
+    k.roadStrip(-2.0, 0.02, 34.0, 48, 3.4, true, 0.62, false);
+    k.pedestrian(-5.4, TER_Y, 3.2, 0.25, { coatTone: 0.36 });
+    k.pedestrian(-4.7, TER_Y, 3.4, -0.35, { lightCoat: true, coatTone: 0.78 });
+    k.pedestrian(3.2, TER_Y, 2.9, -0.5, { coatTone: 0.42 });
+    k.pedestrian(-10.5, 0.06, 25.0, 1.4, { lightCoat: true, coatTone: 0.76, depth: 0.68 });
+    k.pedestrian(-9.4, 0.06, 25.6, 1.6, { coatTone: 0.30, depth: 0.68 });
+    k.pedestrian(12.2, 0.06, 24.8, -1.5, { coatTone: 0.44, depth: 0.66 });
+    k.bicycle(-6.8, TER_Y, -2.5, 0.45, 0.90);
+    k.bicycle(-3.6, 0.06, 23.4, 0.15, 0.68);
 
     var anchors = [
       {
@@ -959,6 +1105,20 @@
       if (Math.abs(spx) < 14) continue;
       k.courtyardTree(spx, PROM_Y, 5.2, 0.98, rnd, 0.72);
     }
+    /* Qingdao coastal avenue ("滨海大道"), coastal bus, cars, sailboats & strolling citizens */
+    k.roadStrip(0, PROM_Y + 0.01, 9.6, 220, 6.4, false, 0.78, true);
+    k.cityVehicle(-18.0, PROM_Y + 0.06, 8.2, Math.PI * 0.5, "bus", 0.78);
+    k.cityVehicle(14.5,  PROM_Y + 0.06, 11.0, -Math.PI * 0.5, "car", 0.80);
+    k.cityVehicle(-42.0, PROM_Y + 0.06, 11.0, -Math.PI * 0.5, "car", 0.72);
+    k.cityVehicle(48.0,  PROM_Y + 0.06, 8.2, Math.PI * 0.5, "car", 0.70);
+    k.canalBoat(-16.5, 0.02, -32.0, 0.42, "sailboat", 0.74);
+    k.canalBoat(22.0,  0.02, -46.0, -0.35, "sailboat", 0.66);
+    k.pedestrian(-1.1, PROM_Y, -19.8, 0.15, { coatTone: 0.30 });
+    k.pedestrian(-0.4, PROM_Y, -20.1, -0.22, { lightCoat: true, coatTone: 0.80 });
+    k.pedestrian(6.4,  PROM_Y, -1.3, 0.4, { coatTone: 0.40 });
+    k.pedestrian(-9.2, PROM_Y, 2.2, 1.35, { lightCoat: true, coatTone: 0.76 });
+    k.bicycle(9.4, PROM_Y, 4.6, 0.32, 0.88);
+    k.bicycle(-11.2, PROM_Y, 4.8, -0.25, 0.86);
 
     var anchors = [
       {
@@ -1220,6 +1380,17 @@
     k.courtyardTree(-9.8, QUAY_Y, -22.5, 0.92, rnd, 0.72);
     k.courtyardTree(4.6, QUAY_Y, -24.5, 0.88, rnd, 0.68);
     k.courtyardTree(-10.2, QUAY_Y, 7.6, 0.86, rnd, 0.78);
+    /* Xitang stone back-alleys, umbrella walkers, bridge onlookers, bicycles & extra boats */
+    k.roadStrip(16.0, QUAY_Y + 0.01, -36, 110, 3.2, true, 0.72, false);
+    k.roadStrip(-22.0, QUAY_Y + 0.01, -36, 110, 3.2, true, 0.72, false);
+    k.pedestrian(-2.4, QUAY_Y + 1.32, -11.4, -0.25, { umbrella: true, lightCoat: true, coatTone: 0.78 });
+    k.pedestrian(-3.5, QUAY_Y + 1.32, -12.6, 0.35, { coatTone: 0.32 });
+    k.pedestrian(2.6,  QUAY_Y, -4.8, 0.1, { umbrella: true, coatTone: 0.38 });
+    k.pedestrian(-8.8, QUAY_Y, 2.4, 2.9, { lightCoat: true, coatTone: 0.74 });
+    k.pedestrian(-9.4, QUAY_Y, 1.8, 3.1, { coatTone: 0.28 });
+    k.bicycle(4.5, QUAY_Y, 6.2, 0.18, 0.90);
+    k.bicycle(-10.4, QUAY_Y, -4.6, -0.12, 0.88);
+    buildWupengBoat(-2.8, -36.5, 0.06);
 
     var anchors = [
       {
@@ -1519,6 +1690,23 @@
     for (var mw = 0; mw < moatWillows.length; mw++) {
       k.courtyardTree(moatWillows[mw], 1.55, -44.2, 0.95 + (mw % 3) * 0.12, rnd, 0.58);
     }
+    /* Suzhou moat avenues, crosswalks, painted pleasure boats ("画舫"), buses, cars & strolling locals */
+    k.roadStrip(0, PROM_Y + 0.01, 29.5, 240, 6.6, false, 0.74, true);
+    k.roadStrip(-16.0, PROM_Y + 0.01, 20.0, 22, 4.2, true, 0.76, false);
+    k.roadStrip(0, 1.57, -76.5, 220, 5.6, false, 0.56, true);
+    k.cityVehicle(-26.0, PROM_Y + 0.06, 28.0, Math.PI * 0.5, "bus", 0.74);
+    k.cityVehicle(18.0,  PROM_Y + 0.06, 31.0, -Math.PI * 0.5, "car", 0.74);
+    k.cityVehicle(-14.0, 1.62, -75.2, Math.PI * 0.5, "car", 0.56);
+    k.cityVehicle(32.0,  1.62, -77.8, -Math.PI * 0.5, "bus", 0.54);
+    k.canalBoat(-11.5, 0.02, -21.5, Math.PI * 0.5 + 0.08, "huafang", 0.76);
+    k.canalBoat(22.0,  0.02, -27.0, -Math.PI * 0.5 - 0.05, "huafang", 0.70);
+    k.pedestrian(-0.75, PROM_Y, -7.1, 0.15, { coatTone: 0.30 });
+    k.pedestrian( 0.05, PROM_Y, -7.2, -0.20, { lightCoat: true, coatTone: 0.78 });
+    k.pedestrian(-5.4,  PROM_Y, 1.4, 1.2, { coatTone: 0.38 });
+    k.pedestrian( 6.8,  PROM_Y, 3.8, -1.6, { lightCoat: true, coatTone: 0.76 });
+    k.pedestrian( 3.9,  PROM_Y, 7.9, 2.8, { coatTone: 0.28 });
+    k.bicycle(-3.6, PROM_Y, 8.2, 0.22, 0.90);
+    k.bicycle( 8.6, PROM_Y, 8.1, -0.18, 0.88);
 
     var anchors = [
       {
