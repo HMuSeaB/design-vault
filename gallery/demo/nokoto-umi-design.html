@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>umi.design · 海と空のスクロール — Design Vault demo</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #F0F4F7; color: #1A2836;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Noto Sans JP", "PingFang SC", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+  }
+  a { color: inherit; }
+
+  /* top bar */
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 20px; background: rgba(255,255,255,0.82); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(26,40,54,0.08); font-size: 12px;
+  }
+  .top b { font-size: 13px; letter-spacing: 0.08em; }
+  .top nav { display: flex; gap: 16px; flex-wrap: wrap; }
+  .top a { text-decoration: none; color: #1A2836; opacity: 0.72; transition: opacity .2s ease, color .2s ease; }
+  .top a:hover { opacity: 1; color: #FB7459; }
+
+  /* scroll track + sticky stage */
+  .track { height: 420vh; position: relative; }
+  .stage {
+    --p: 0;
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    background: #8FD3F4;
+    isolation: isolate;
+  }
+
+  /* sky */
+  .sky {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #6EC1EE 0%, #9FD9F7 38%, #D9F1FD 62%, #F4FBFF 76%);
+  }
+  .sun {
+    position: absolute; right: 14%; top: 14%; width: 110px; height: 110px; border-radius: 50%;
+    background: radial-gradient(circle, #FFFFFF 0%, #FFF6DA 55%, rgba(255,246,218,0) 72%);
+    transform: translateY(calc(var(--p) * -26vh));
+  }
+  .cloud {
+    position: absolute; background: #fff; border-radius: 999px;
+    filter: drop-shadow(0 6px 10px rgba(80,150,200,0.12));
+    transition: transform .1s linear;
+  }
+  .cloud::before, .cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+  .cloud.c1 { width: 190px; height: 54px; left: 8%; top: 20%; }
+  .cloud.c1::before { width: 96px; height: 96px; left: 26px; top: -48px; }
+  .cloud.c1::after { width: 70px; height: 70px; left: 96px; top: -34px; }
+  .cloud.c2 { width: 130px; height: 38px; left: 58%; top: 12%; transform: scale(0.8); }
+  .cloud.c2::before { width: 66px; height: 66px; left: 18px; top: -32px; }
+  .cloud.c3 { width: 150px; height: 42px; right: 6%; top: 30%; transform: scale(0.7); }
+  .cloud.c3::before { width: 78px; height: 78px; left: 20px; top: -38px; }
+  .sky .cloud { translate: calc(var(--p) * 6vw) calc(var(--p) * -34vh); }
+
+  /* sea: rises to swallow the camera */
+  .sea {
+    position: absolute; left: -4%; right: -4%; top: 56%; bottom: -80vh;
+    background: linear-gradient(180deg, #39B4EC 0%, #1B8FD6 22%, #0E63A8 58%, #083F6E 100%);
+    transform: translateY(calc(var(--p) * -112vh));
+  }
+  .sea::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 24px;
+    background:
+      radial-gradient(circle at 12px 12px, #fff 0 9px, transparent 10px) 0 0 / 34px 24px repeat-x,
+      radial-gradient(circle at 22px 10px, rgba(255,255,255,0.7) 0 7px, transparent 8px) 12px 2px / 44px 24px repeat-x;
+    opacity: 0.9;
+  }
+  .sea-shine {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(180deg, rgba(255,255,255,0.10) 0 2px, transparent 2px 46px);
+    mix-blend-mode: screen;
+  }
+
+  /* person + yellow bicycle on the horizon (own SVG, not the source art) */
+  .figure {
+    position: absolute; left: 50%; top: 56%; width: min(300px, 46vw);
+    transform: translate(-50%, -100%) translateY(calc(var(--p) * -70vh));
+    z-index: 3;
+  }
+  .figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* underwater layer */
+  .under {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: linear-gradient(180deg, rgba(46,164,224,0.82) 0%, rgba(12,96,164,0.92) 42%, rgba(5,48,88,0.97) 100%);
+    opacity: clamp(0, calc((var(--p) - 0.34) * 5), 1);
+  }
+  .rays {
+    position: absolute; inset: -10% -20%;
+    background:
+      linear-gradient(102deg, transparent 0 42%, rgba(255,255,255,0.16) 44% 48%, transparent 50% 100%),
+      linear-gradient(78deg, transparent 0 58%, rgba(255,255,255,0.12) 60% 64%, transparent 66% 100%);
+    transform: translateY(calc((var(--p) - 0.4) * -30vh));
+  }
+  .bubble {
+    position: absolute; bottom: -40px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.65); background: rgba(255,255,255,0.10);
+    animation: rise linear infinite;
+  }
+  .bubble:nth-child(1) { left: 16%; width: 14px; height: 14px; animation-duration: 7s; animation-delay: -1s; }
+  .bubble:nth-child(2) { left: 34%; width: 8px; height: 8px; animation-duration: 9s; animation-delay: -4s; }
+  .bubble:nth-child(3) { left: 52%; width: 20px; height: 20px; animation-duration: 8s; animation-delay: -2s; }
+  .bubble:nth-child(4) { left: 68%; width: 10px; height: 10px; animation-duration: 6s; animation-delay: -3s; }
+  .bubble:nth-child(5) { left: 82%; width: 16px; height: 16px; animation-duration: 10s; animation-delay: -5s; }
+  @keyframes rise {
+    from { transform: translateY(0) translateX(0); opacity: 0; }
+    15% { opacity: 0.9; }
+    to { transform: translateY(-118vh) translateX(18px); opacity: 0; }
+  }
+
+  /* shoreline at the end of the scroll */
+  .shore {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 42vh; z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, #F8EBD0 0%, #EFD8AC 55%, #E3C58D 100%);
+    opacity: clamp(0, calc((var(--p) - 0.74) * 5), 1);
+    transform: translateY(calc((1 - var(--p)) * 46vh));
+  }
+  .shore::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 28px;
+    background:
+      radial-gradient(circle at 14px 14px, #fff 0 11px, transparent 12px) 0 0 / 38px 28px repeat-x,
+      radial-gradient(circle at 26px 10px, rgba(255,255,255,0.75) 0 8px, transparent 9px) 10px 2px / 50px 28px repeat-x;
+  }
+
+  /* wavy wordmark */
+  .wordmark {
+    position: absolute; left: 50%; top: 44%; z-index: 6;
+    transform: translate(-50%, -50%) translateY(calc(var(--p) * -16vh));
+    display: flex; gap: 0.02em; align-items: baseline;
+    font-size: clamp(44px, 9vw, 108px); font-weight: 800; letter-spacing: 0.01em; line-height: 1;
+    color: #fff; text-shadow: 0 4px 0 rgba(20,90,140,0.18);
+    opacity: clamp(0, calc(1 - (var(--p) - 0.42) * 4), 1);
+    white-space: nowrap; pointer-events: none;
+  }
+  .wordmark span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  .wordmark span:nth-child(2) { animation-delay: -0.25s; }
+  .wordmark span:nth-child(3) { animation-delay: -0.5s; }
+  .wordmark span:nth-child(4) { animation-delay: -0.75s; }
+  .wordmark span:nth-child(5) { animation-delay: -1s; }
+  .wordmark span:nth-child(6) { animation-delay: -1.25s; }
+  .wordmark span:nth-child(7) { animation-delay: -1.5s; }
+  .wordmark span:nth-child(8) { animation-delay: -1.75s; }
+  .wordmark span:nth-child(9) { animation-delay: -2s; }
+  .wordmark span:nth-child(10) { animation-delay: -2.25s; }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+  .wordmark small {
+    display: block; font-size: 13px; font-weight: 500; letter-spacing: 0.24em;
+    text-align: center; margin-top: 14px; text-shadow: none; opacity: 0.92;
+  }
+
+  .hint {
+    position: absolute; left: 50%; bottom: 26px; z-index: 8; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.22em; color: #fff; opacity: clamp(0, calc(1 - var(--p) * 3), 0.9);
+    display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none;
+  }
+  .hint::after { content: ""; width: 1px; height: 26px; background: #fff; animation: drop 1.6s ease-in-out infinite; }
+  @keyframes drop { 0% { transform: scaleY(0.2); transform-origin: top; opacity: 0.2; } 50% { transform: scaleY(1); opacity: 0.9; } 100% { transform: scaleY(0.2); transform-origin: bottom; opacity: 0.2; } }
+
+  /* notes below the stage */
+  .notes { max-width: 860px; margin: 0 auto; padding: 56px 24px 80px; font-size: 13px; line-height: 1.9; }
+  .notes h1 { font-size: 20px; margin: 0 0 8px; }
+  .notes h2 { font-size: 14px; margin: 28px 0 8px; }
+  .notes p { margin: 0 0 10px; color: #42505c; }
+  .notes code { background: #fff; border: 1px solid #dbe3ea; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+  .notes a { color: #C24428; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark span, .bubble, .hint::after { animation: none !important; }
+    .stage { --p: 0.18; }
+    .track { height: 100vh; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <b>umi.design · 海と空のスクロール</b>
+  <nav>
+    <a href="../index.html">← Design Vault</a>
+    <a href="https://umi.design/" target="_blank" rel="noopener noreferrer">原站 umi.design ↗</a>
+    <a href="./nokoto.html">和风画廊</a>
+  </nav>
+</header>
+
+<section class="track" id="track">
+  <div class="stage" id="stage" aria-label="滚动切换：天空海面 → 水下 → 岸边">
+    <div class="sky">
+      <div class="sun"></div>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+    </div>
+
+    <div class="figure" aria-hidden="true">
+      <svg viewBox="0 0 300 190">
+        <!-- sea wall -->
+        <rect x="0" y="150" width="300" height="40" fill="#EADFC8"/>
+        <rect x="0" y="150" width="300" height="6" fill="#F7F2E6"/>
+        <!-- white dress figure -->
+        <g fill="#FFFFFF">
+          <circle cx="86" cy="58" r="10"/>
+          <path d="M76 70c-8 4-12 16-14 30l-4 34c12 4 26 4 40 0l-4-34c-2-14-6-26-18-30Z"/>
+          <path d="M80 72l-14 22 6 4 10-16Z"/>
+        </g>
+        <path d="M74 56c2-10 22-10 24 0-6-4-18-4-24 0Z" fill="#E7D7B8"/>
+        <!-- yellow bicycle -->
+        <g fill="none" stroke="#F2C230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="196" cy="132" r="24"/>
+          <circle cx="256" cy="132" r="24"/>
+          <path d="M196 132l22-40h24l14 40M218 92h30M242 92l14 40M226 92l-8 40"/>
+        </g>
+        <circle cx="196" cy="132" r="4" fill="#1A2836"/>
+        <circle cx="256" cy="132" r="4" fill="#1A2836"/>
+      </svg>
+    </div>
+
+    <div class="sea">
+      <div class="sea-shine"></div>
+    </div>
+
+    <div class="under" aria-hidden="true">
+      <div class="rays"></div>
+      <i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i><i class="bubble"></i>
+    </div>
+
+    <div class="shore" aria-hidden="true"></div>
+
+    <div class="wordmark" aria-hidden="true">
+      <span>u</span><span>m</span><span>i</span><span>.</span><span>d</span><span>e</span><span>s</span><span>i</span><span>g</span><span>n</span>
+    </div>
+
+    <div class="hint" aria-hidden="true">SCROLL</div>
+  </div>
+</section>
+
+<main class="notes">
+  <h1>海と空のスクロール · 滚动切换场景</h1>
+  <p>复刻自 <a href="https://umi.design/" target="_blank" rel="noopener noreferrer">umi.design</a> 的首页首屏机制：页面滚动时镜头从「蓝天积云 + 海面 + 白裙与黄单车」下潜穿过水面，进入水下（光束 + 气泡），最后浮到岸边沙滩。原站用 WebGL 场景 + GSAP ScrollTrigger + Lenis 平滑滚动；这里用纯 CSS/SVG + 滚动进度变量 <code>--p</code> 在 2D 里重建同一节奏。</p>
+
+  <h2>怎么动</h2>
+  <p>外层 <code>.track</code> 高 420vh，内层 <code>.stage</code> 是 <code>position: sticky; top: 0; height: 100vh</code>。滚动进度 <code>p = (scrollY - trackTop) / (trackHeight - innerHeight)</code> 写到 <code>--p</code>，各层用 <code>calc(var(--p) * …)</code> 与 <code>clamp()</code> 跟随：海面 <code>translateY(-112vh)</code> 升过镜头，水下层在 p 0.34 后淡入，岸边层在 p 0.74 后升起，字标随 p 上移并淡出。</p>
+
+  <h2>来源与边界</h2>
+  <p>原站色板：navy <code>#1A2836</code> / blue <code>#F0F4F7</code> / orange <code>#FB7459</code> / gray <code>#BFC7CE</code>；首屏与后续四段各有插画 <code>illust_01..05.webp</code>，滚动用 <code>data-bg-section</code> 切场景。本 demo 的人物、单车、云、海浪均为自绘 SVG/CSS，未使用原站插画与字体；原站动画细节见 <a href="../nokoto-source/umi-design.md">nokoto-source/umi-design.md</a>。</p>
+</main>
+
+<script>
+(function () {
+  var track = document.getElementById("track");
+  var stage = document.getElementById("stage");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var ticking = false;
+
+  function update() {
+    ticking = false;
+    if (reduce.matches) { stage.style.setProperty("--p", "0.18"); return; }
+    var rect = track.getBoundingClientRect();
+    var total = track.offsetHeight - window.innerHeight;
+    var p = total > 0 ? (-rect.top) / total : 0;
+    p = Math.max(0, Math.min(1, p));
+    stage.style.setProperty("--p", p.toFixed(4));
+  }
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(update);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  if (reduce.addEventListener) reduce.addEventListener("change", update);
+  update();
+})();
+</script>
+</body>
+</html>
