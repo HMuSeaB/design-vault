@@ -49,61 +49,84 @@ body {
 body.nk-lock { overflow: hidden; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ---------- fixed top bar (border-top 6px accent, 70px -> 50px on scroll) ---------- */
+/* ---------- fixed top bar (border-top 6px accent, GPU-smooth 70px -> 50px on scroll) ---------- */
 .nk-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   height: 70px; padding: 0 1.69%;
-  background: #fff; border-top: 6px solid var(--nk-accent);
+  border-top: 6px solid var(--nk-accent);
   display: flex; align-items: center;
+  pointer-events: none;
 }
-.nk-top.show-line { height: 50px; border-bottom: 1px solid rgba(180, 177, 160, 0.3); }
+.nk-top::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #fff;
+  transform-origin: top center;
+  transform: scaleY(1);
+  transition: transform 0.45s var(--nk-ease);
+  pointer-events: auto;
+}
+.nk-top::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 43px; height: 1px;
+  background: rgba(180, 177, 160, 0.34);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.nk-top.show-line::before { transform: scaleY(0.6875); }
+.nk-top.show-line::after { opacity: 1; }
 .nk-top-in {
   width: 100%; max-width: 1440px; margin: 0 auto;
   padding-right: 148px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition: transform 0.45s var(--nk-ease);
 }
+.nk-top.show-line .nk-top-in { transform: translateY(-10px); }
 .nk-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 0; }
 .nk-brand-logo { display: block; flex: none; line-height: 0; }
 .nk-brand-text:hover b,
 .nk-brand-text:hover small { color: var(--nk-peach); }
 .nk-logo {
   width: 56px; height: 56px; flex: none;
-  transform: rotate(0deg);
+  transform: scale(1) rotate(0deg);
   transform-origin: center;
-  transition: transform 0.3s ease;
+  transition: transform 0.45s var(--nk-ease);
 }
-.nk-brand-logo:hover .nk-logo { transform: rotate(540deg); }
+.nk-brand-logo:hover .nk-logo {
+  transform: scale(1) rotate(540deg);
+  transition: transform 0.72s cubic-bezier(0.22, 0.72, 0.32, 1);
+}
 .nk-top.show-line .nk-logo { transform: scale(0.48) rotate(0deg); }
-.nk-top.show-line .nk-brand-logo:hover .nk-logo { transform: scale(0.48) rotate(540deg); }
-.nk-brand-text {
-  position: relative; display: flex; flex-direction: row; align-items: baseline; gap: 6px;
-  height: 64px; align-content: center; flex-wrap: nowrap; line-height: 64px;
-  transition: color 0.25s ease;
+.nk-top.show-line .nk-brand-logo:hover .nk-logo {
+  transform: scale(0.48) rotate(540deg);
+  transition: transform 0.72s cubic-bezier(0.22, 0.72, 0.32, 1);
 }
-.nk-top.show-line .nk-brand-text { height: 44px; line-height: 44px; }
+.nk-brand-text {
+  position: relative; display: flex; flex-direction: row; align-items: center; gap: 6px;
+  height: 64px; flex-wrap: nowrap;
+  transform-origin: left center;
+  transform: scale(1);
+  transition: transform 0.45s var(--nk-ease);
+}
+.nk-top.show-line .nk-brand-text { transform: scale(0.9); }
 .nk-brand-text::before {
-  content: ""; position: absolute; left: 50%; top: -6px; width: 0; height: 0;
+  content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0;
   opacity: 0; pointer-events: none;
   border-style: solid; border-width: 10px 10px 0;
   border-color: var(--nk-accent) transparent transparent;
   transform: translate(-50%, -4px);
-  transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
+  transition: opacity 0.22s ease, transform 0.22s var(--nk-ease);
 }
+.nk-top.show-line .nk-brand-text::before { top: 10px; }
 .nk-brand-text:hover::before { opacity: 1; transform: translate(-50%, 0); }
 .nk-brand-text b { font-size: 14px; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap; }
-.nk-brand-text small {
-  font-size: 14px; color: inherit; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap;
-  transition: opacity 0.2s ease;
-}
-.nk-top.show-line .nk-brand-text b,
-.nk-top.show-line .nk-brand-text small { font-size: 12px; }
+.nk-brand-text small { font-size: 14px; color: inherit; font-weight: 500; letter-spacing: 0.075em; white-space: nowrap; }
 
 .nk-nav { display: flex; align-items: center; flex-wrap: nowrap; gap: 24px; font-size: 13px; letter-spacing: 0.075em; }
 .nk-nav a, .nk-nav .nk-nav-btn {
   position: relative; display: inline-flex; align-items: center; gap: 6px;
   height: 64px; padding: 0 2px; color: var(--nk-ink); white-space: nowrap;
 }
-.nk-top.show-line .nk-nav a, .nk-top.show-line .nk-nav .nk-nav-btn { height: 44px; }
 .nk-nav .nk-nav-ico { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nk-nav a:hover, .nk-nav .nk-nav-btn:hover { color: var(--nk-peach); }
 .nk-nav .nk-nav-btn[aria-pressed="true"] { color: var(--nk-peach); font-weight: 700; }
@@ -113,8 +136,10 @@ body.nk-lock { overflow: hidden; }
   border-style: solid; border-width: 10px 10px 0;
   border-color: var(--nk-accent) transparent transparent;
   transform: translate(-50%, -4px);
-  transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
+  transition: opacity 0.22s ease, transform 0.22s var(--nk-ease);
 }
+.nk-top.show-line .nk-nav a::before,
+.nk-top.show-line .nk-nav .nk-nav-btn::before { top: 10px; }
 .nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before,
 .nk-nav .nk-nav-btn[aria-pressed="true"]::before { opacity: 1; transform: translate(-50%, 0); }
 
@@ -567,7 +592,9 @@ body.nk-lock { overflow: hidden; }
 }
 @media (max-width: 640px) {
   .nk-top { height: 60px; }
-  .nk-top.show-line { height: 48px; }
+  .nk-top::after { top: 41px; }
+  .nk-top.show-line::before { transform: scaleY(0.7778); }
+  .nk-top.show-line .nk-top-in { transform: translateY(-6px); }
   .nk-top-in { padding-right: 104px; }
   .nk-logo { width: 38px; height: 38px; }
   .nk-brand-text b { font-size: 12px; }
