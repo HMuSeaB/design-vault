@@ -62,14 +62,14 @@ body.nk-lock { overflow: hidden; }
   background: #fff;
   transform-origin: top center;
   transform: scaleY(1);
-  transition: transform 0.45s var(--nk-ease);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: auto;
 }
 .nk-top::after {
   content: ""; position: absolute; left: 0; right: 0; top: 43px; height: 1px;
   background: rgba(180, 177, 160, 0.34);
   opacity: 0; pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.45s ease;
 }
 .nk-top.show-line::before { transform: scaleY(0.6875); }
 .nk-top.show-line::after { opacity: 1; }
@@ -79,7 +79,7 @@ body.nk-lock { overflow: hidden; }
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   pointer-events: auto;
   transform: translateY(0);
-  transition: transform 0.45s var(--nk-ease);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nk-top.show-line .nk-top-in { transform: translateY(-10px); }
 .nk-brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex-shrink: 0; }
@@ -90,23 +90,23 @@ body.nk-lock { overflow: hidden; }
   width: 56px; height: 56px; flex: none;
   transform: scale(1) rotate(0deg);
   transform-origin: center;
-  transition: transform 0.45s var(--nk-ease);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nk-brand-logo:hover .nk-logo {
   transform: scale(1) rotate(540deg);
-  transition: transform 0.72s cubic-bezier(0.22, 0.72, 0.32, 1);
+  transition: transform 0.85s ease-in-out;
 }
 .nk-top.show-line .nk-logo { transform: scale(0.48) rotate(0deg); }
 .nk-top.show-line .nk-brand-logo:hover .nk-logo {
   transform: scale(0.48) rotate(540deg);
-  transition: transform 0.72s cubic-bezier(0.22, 0.72, 0.32, 1);
+  transition: transform 0.85s ease-in-out;
 }
 .nk-brand-text {
   position: relative; display: flex; flex-direction: row; align-items: center; gap: 6px;
   height: 64px; flex-wrap: nowrap;
   transform-origin: left center;
   transform: scale(1);
-  transition: transform 0.45s var(--nk-ease);
+  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nk-top.show-line .nk-brand-text { transform: scale(0.9); }
 .nk-brand-text::before {
@@ -1552,7 +1552,7 @@ body.nk-lock { overflow: hidden; }
   });
 
   window.addEventListener("scroll", function () {
-    topBar.classList.toggle("show-line", window.scrollY > 80);
+    topBar.classList.toggle("show-line", window.scrollY > 300);
   }, { passive: true });
 
   document.addEventListener("keydown", function (e) {
