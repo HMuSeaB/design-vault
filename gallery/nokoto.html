@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>designnokoto theme · Design Vault</title>
-<meta name="description" content="A designnokoto-style gallery section inside Design Vault: real Japanese site cases, mood and colour filters, PC / SP tabs and an in-place look.">
+<meta name="description" content="A designnokoto-style gallery section inside Design Vault: real Japanese site cases, mood and colour filters, PC / SP tabs, in-place look, midokoro bubble feed and JA/ZH/EN switch.">
 <style>
 *, *::before, *::after { box-sizing: border-box; border-style: solid; border-width: 0; min-width: 0; }
 html { line-height: 1.15; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
@@ -12,6 +12,7 @@ body, h1, h2, h3, p, ul, dl, dd, figure { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; }
+svg { display: block; }
 button, input { appearance: none; background: none; color: inherit; font: inherit; padding: 0; margin: 0; border-radius: 0; }
 button { cursor: pointer; user-select: none; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #848068; outline-offset: 3px; }
@@ -19,6 +20,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 :root {
   --nk-bg: #ffffff;
   --nk-soft: #f3f3f3;
+  --nk-mdk-bg: #f5f4ef;
   --nk-hover: #e2ebe8;
   --nk-ink: #4c4833;
   --nk-ink-2: #848068;
@@ -28,6 +30,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   --nk-accent: #b4b1a0;
   --nk-accent-ink: #ffffff;
   --nk-peach: #ffb79f;
+  --nk-tri-low: #aab8bb;
   --nk-shadow: 0 0 4px 1px rgba(113, 135, 164, 0.12);
   --nk-font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "ヒラギノ丸ゴ ProN", "游ゴシック体",
              "Yu Gothic", "Noto Sans JP", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
@@ -44,56 +47,108 @@ body {
   overflow-x: hidden;
 }
 body.nk-lock { overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- fixed top bar (border-top 6px accent, 70px -> 50px on scroll) ---------- */
 .nk-top {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-  height: 70px; padding: 0 1.7%;
+  height: 70px; padding: 0 1.69%;
   background: #fff; border-top: 6px solid var(--nk-accent);
   display: flex; align-items: center;
-  transition: height 0.25s ease, box-shadow 0.25s ease;
 }
-.nk-top.show-line { height: 50px; box-shadow: 0 1px 0 rgba(180, 177, 160, 0.28); }
-.nk-top-in { width: 100%; max-width: 1440px; margin: 0 auto; padding-right: 92px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-.nk-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.nk-brand img, .nk-brand .nk-logo { width: 44px; height: 44px; flex: none; transition: transform 0.25s ease; transform-origin: left center; }
-.nk-top.show-line .nk-logo { transform: scale(0.58); }
-.nk-brand .nk-logo { position: relative; display: block; }
-.nk-brand .nk-logo i { position: absolute; display: block; border-radius: 50%; background: var(--nk-accent); }
-.nk-brand .nk-logo i:first-child { width: 15px; height: 15px; left: 13px; top: 1px; }
-.nk-brand .nk-logo i:last-child { width: 24px; height: 24px; left: 0; top: 18px; background: #d3d1c4; }
+.nk-top.show-line { height: 50px; border-bottom: 1px solid rgba(180, 177, 160, 0.3); }
+.nk-top-in {
+  width: 100%; max-width: 1440px; margin: 0 auto;
+  padding-right: 148px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.nk-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0; }
+.nk-logo {
+  width: 48px; height: 48px; flex: none;
+  transform-origin: left center;
+  transition: transform 0.3s var(--nk-ease);
+}
+.nk-top.show-line .nk-logo { transform: scale(0.5); }
 .nk-brand-text { display: flex; flex-direction: column; line-height: 1.35; }
-.nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; }
-.nk-brand-text small { font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; transition: opacity 0.2s ease; }
-.nk-top.show-line .nk-brand-text small { opacity: 0; height: 0; overflow: hidden; }
-.nk-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; font-size: 13px; letter-spacing: 0.075em; }
-.nk-nav a, .nk-nav .nk-nav-btn { position: relative; padding: 8px 0; color: var(--nk-ink); transition: color 0.25s ease; }
+.nk-brand-text b { font-size: 14px; font-weight: 700; letter-spacing: 0.075em; white-space: nowrap; }
+.nk-brand-text small {
+  font-size: 10px; color: var(--nk-ink-2); letter-spacing: 0.1em; white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+.nk-top.show-line .nk-brand-text small { opacity: 0; display: none; }
+
+.nk-nav { display: flex; align-items: center; flex-wrap: nowrap; gap: 22px; font-size: 13px; letter-spacing: 0.075em; }
+.nk-nav a, .nk-nav .nk-nav-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 0; color: var(--nk-ink); white-space: nowrap;
+}
+.nk-nav .nk-nav-ico { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .nk-nav a:hover, .nk-nav .nk-nav-btn:hover { color: var(--nk-peach); }
 .nk-nav .nk-nav-btn[aria-pressed="true"] { color: var(--nk-peach); font-weight: 700; }
-.nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before {
-  content: ""; position: absolute; left: 50%; top: -2px; width: 0; height: 0;
-  transform: translateX(-50%); border-style: solid; border-width: 0 5px 5px;
+.nk-nav a::before, .nk-nav .nk-nav-btn::before,
+.nk-nav a::after, .nk-nav .nk-nav-btn::after {
+  content: ""; position: absolute; left: 50%; width: 0; height: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s var(--nk-ease);
+}
+.nk-nav a::before, .nk-nav .nk-nav-btn::before {
+  top: -3px; transform: translate(-50%, 3px);
+  border-style: solid; border-width: 0 5px 5px;
   border-color: transparent transparent var(--nk-accent);
 }
-.nk-nav a:hover::after, .nk-nav .nk-nav-btn:hover::after {
-  content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: 0;
-  transform: translateX(-50%); border-style: solid; border-width: 5px 5px 0;
-  border-color: #aab8bb transparent transparent;
+.nk-nav a::after, .nk-nav .nk-nav-btn::after {
+  top: 100%; transform: translate(-50%, -3px);
+  border-style: solid; border-width: 5px 5px 0;
+  border-color: var(--nk-tri-low) transparent transparent;
 }
-.nk-nav .nk-nav-count { color: var(--nk-ink-2); font-size: 11px; letter-spacing: 0.08em; }
+.nk-nav a:hover::before, .nk-nav .nk-nav-btn:hover::before,
+.nk-nav a:hover::after, .nk-nav .nk-nav-btn:hover::after { opacity: 1; transform: translate(-50%, 0); }
 
-/* ---------- right circular toggles (56px desktop / 46px mobile) ---------- */
-.nk-toggles { position: fixed; top: 11px; right: 18px; z-index: 45; display: flex; flex-direction: column; gap: 11px; }
+.nk-lang {
+  display: inline-flex; align-items: center; border: 1px solid var(--nk-line); border-radius: 999px;
+  padding: 2px; background: #fff; flex: none;
+}
+.nk-lang button {
+  height: 22px; padding: 0 8px; border-radius: 999px; font-size: 10.5px; line-height: 22px;
+  color: var(--nk-ink-2); letter-spacing: 0.04em;
+}
+.nk-lang button[aria-pressed="true"] { background: var(--nk-accent); color: #fff; font-weight: 700; }
+
+/* ---------- vertical swallowtail ribbon: さっと見る ▶ ---------- */
+.nk-ribbon {
+  position: fixed; z-index: 25; top: 6px; right: 98px;
+  width: 36px; padding: 14px 0 20px;
+  background: var(--nk-accent); color: #fff;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 9px), 0 100%);
+  transform: translateY(-6px);
+  transition: transform 0.22s var(--nk-ease);
+}
+.nk-ribbon-text { writing-mode: vertical-rl; text-orientation: upright; font-size: 12px; line-height: 1; letter-spacing: 0.15em; font-weight: 500; }
+.nk-ribbon-arrow { font-size: 9px; line-height: 1; }
+.nk-ribbon:hover, .nk-ribbon:active { transform: translateY(2px); }
+
+/* ---------- right circular toggles (fixed: 11 / 80 / 160px desktop; 11 / 66 / 121px mobile) ---------- */
 .nk-toggle {
-  position: relative; display: grid; place-items: center;
+  position: fixed; right: 18px; z-index: 45;
+  display: grid; place-items: center;
   width: 56px; height: 56px; border-radius: 50%;
   background: #fff; border: 1px solid var(--nk-line); color: var(--nk-accent);
-  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.16s var(--nk-ease);
+  transition: transform 0.18s var(--nk-ease);
 }
-.nk-toggle svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.22s ease, color 0.22s ease; }
+#nkSearchToggle { top: 11px; }
+#nkFilterToggle { top: 80px; }
+#nkFavToggle { top: 160px; }
+.nk-toggle svg {
+  width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 0.22s var(--nk-ease);
+}
 .nk-toggle:hover { color: var(--nk-peach); border-color: var(--nk-peach); }
 .nk-toggle:active { transform: scale(0.94); }
-.nk-toggle[aria-expanded="true"], .nk-toggle[aria-pressed="true"] { background: var(--nk-accent); border-color: var(--nk-accent); color: #fff; }
+.nk-toggle[aria-expanded="true"], .nk-toggle[aria-pressed="true"] {
+  background: var(--nk-accent); border-color: var(--nk-accent); color: #fff;
+}
 .nk-toggle[aria-expanded="true"] svg { transform: rotate(-270deg); }
 .nk-toggle b {
   position: absolute; right: -2px; top: -2px; min-width: 20px; height: 20px; padding: 0 5px;
@@ -101,8 +156,8 @@ body.nk-lock { overflow: hidden; }
 }
 .nk-toggle-label {
   position: absolute; top: 0; left: -108px; width: 100px; text-align: center;
-  font-size: 14px; font-weight: 700; letter-spacing: 0.3em; color: var(--nk-peach); line-height: 2; padding: 0.9em 0;
-  opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.22em; color: var(--nk-peach); line-height: 2; padding: 0.9em 0;
+  opacity: 0; transition: opacity 0.24s ease; pointer-events: none;
 }
 .nk-toggle-label::before, .nk-toggle-label::after {
   content: ""; position: absolute; left: 0; width: 30%; height: 3px; background: #fff; border: 1px solid var(--nk-peach);
@@ -111,80 +166,82 @@ body.nk-lock { overflow: hidden; }
 .nk-toggle-label::after { bottom: -2px; transform: rotate(-15deg); }
 .nk-toggle:hover .nk-toggle-label, .nk-toggle[aria-expanded="true"] .nk-toggle-label { opacity: 1; }
 
-/* ---------- search / filter sheet (slides down from -100vh) ---------- */
+/* ---------- search / filter sheet (transform slide down) ---------- */
 .nk-sheet {
-  position: fixed; top: -100vh; left: 0; right: 0; z-index: 40;
+  position: fixed; inset: 0; z-index: 40;
   width: 100vw; height: 100vh; height: 100dvh; overflow-y: auto; overflow-x: hidden;
   background: var(--nk-soft); border: 10px solid var(--nk-accent);
-  transition: top 0.4s var(--nk-ease), visibility 0.4s;
-  visibility: hidden;
+  transform: translateY(-100%); opacity: 0; visibility: hidden;
+  transition: transform 0.36s var(--nk-ease), opacity 0.28s ease, visibility 0.36s;
 }
-.nk-sheet.is-open { top: 0; visibility: visible; }
-.nk-sheet-in { max-width: 1320px; margin: 0 auto; padding: 26px 92px 70px 2%; }
-.nk-sheet-head { display: flex; align-items: center; justify-content: flex-start; gap: 14px; margin-bottom: 18px; }
+.nk-sheet.is-open { transform: translateY(0); opacity: 1; visibility: visible; }
+.nk-sheet-in { max-width: 1320px; margin: 0 auto; padding: 26px 96px 70px 2%; }
+.nk-sheet-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
 .nk-sheet-head b { font-size: 14px; letter-spacing: 0.1em; }
-.nk-sheet-close { height: 32px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--nk-line); background: #fff; font-size: 12px; }
+.nk-sheet-close {
+  height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--nk-line);
+  background: #fff; font-size: 12px;
+}
 .nk-sheet-close:hover { background: var(--nk-hover); }
 
-.nk-all { text-align: center; font-size: 13px; margin: 0 1.5% 22px; }
+.nk-all { text-align: center; font-size: 13px; margin: 0 1.5% 18px; }
 .nk-all span { font-size: 150%; }
 
-.nk-pills { display: flex; justify-content: space-between; gap: 2%; margin: 0 1.5% 20px; }
+.nk-pills { display: flex; justify-content: space-between; gap: 2%; margin: 0 1.5% 14px; }
 .nk-pill {
-  width: 49%; padding: 7px; border: 1px solid var(--nk-line); border-radius: 30px;
+  width: 49%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--nk-line); border-radius: 30px;
   background: #fff; font-size: 13px; line-height: 2; color: var(--nk-ink); text-align: center;
-  transition: background-color 0.3s ease, border-color 0.2s ease;
 }
 .nk-pill span { font-size: 150%; }
 .nk-pill:hover { background: var(--nk-hover); }
 .nk-pill[aria-pressed="true"] { background: var(--nk-accent); border-color: var(--nk-accent); color: #fff; }
-.nk-pill-row { display: flex; justify-content: space-between; gap: 2%; margin: 0 1.5% 28px; }
-.nk-pill-row .nk-pill { width: 49%; }
 
-.nk-tabs { display: flex; justify-content: center; border-bottom: 1px solid var(--nk-line); margin: 0 0 2px; }
+.nk-tabs { display: flex; justify-content: center; border-bottom: 1px solid var(--nk-line); margin: 18px 0 2px; }
 .nk-tab {
   width: 23.35%; margin: 0 0.75%; padding: 13px 8px; font-size: 13px; line-height: 2; text-align: center;
   color: var(--nk-ink); background: #fff; border: 1px solid var(--nk-line); border-bottom: 0;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 .nk-tab:hover { background: var(--nk-hover); }
 .nk-tab[aria-selected="true"] { background: var(--nk-accent); color: #fff; }
 .nk-tab[aria-selected="true"]:hover { background: var(--nk-accent); }
 
 .nk-panels { margin: 0 0 8px; }
-.nk-panel { display: none; padding: 10px 7px; animation: nkFade 0.16s ease; }
+.nk-panel { display: none; padding: 10px 7px; animation: nkFade 0.16s var(--nk-ease); }
 .nk-panel.is-active { display: block; }
 @keyframes nkFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .nk-list { display: flex; flex-wrap: wrap; }
 .nk-list li { width: 20%; padding: 0 2.5px; }
 .nk-opt {
-  width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; text-align: left;
-  padding: 11px 10px 9px; font-size: 13px; line-height: 1.6; color: var(--nk-ink);
-  border-bottom: 1px solid var(--nk-line); transition: background-color 0.2s ease, opacity 0.2s ease;
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 7px; text-align: left;
+  padding: 10px 10px 8px; font-size: 13px; line-height: 1.5; color: var(--nk-ink);
+  border-bottom: 1px solid var(--nk-line);
 }
 .nk-opt:hover { background: #fff; }
 .nk-opt[aria-pressed="true"] { background: #fff; font-weight: 700; }
-.nk-opt[aria-pressed="true"] .nk-opt-name { box-shadow: inset 0 -2px 0 var(--nk-peach); }
+.nk-opt[aria-pressed="true"] .nk-opt-name { text-decoration: underline; text-decoration-color: var(--nk-peach); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .nk-opt.is-off { opacity: 0.4; }
-.nk-opt-dot { width: 20px; height: 20px; border-radius: 50%; flex: none; }
-.nk-opt-c { color: var(--nk-ink-2); font-size: 12px; margin-left: auto; }
-.nk-opt[data-kind="tone"] .nk-opt-name::before,
-.nk-opt[data-kind="tag"] .nk-opt-name::before,
-.nk-opt[data-kind="category"] .nk-opt-name::before {
-  content: ""; display: inline-block; width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; border: 1px solid var(--nk-line); margin-right: 7px; vertical-align: -4px;
+.nk-opt-dot {
+  width: 20px; height: 20px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
 }
-.nk-opt[data-kind="tag"] .nk-opt-name::before { background: var(--nk-hover); }
-.nk-opt[data-kind="category"] .nk-opt-name::before { background: #e9e6da; }
+.nk-opt-dot--ico { background: #fff; border: 1px solid var(--nk-line); color: var(--nk-ink-2); }
+.nk-opt-dot--tag { background: var(--nk-hover); }
+.nk-opt-dot--cat { background: #e9e6da; }
+.nk-opt-dot svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nk-opt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-opt-c { color: var(--nk-ink-2); font-size: 12px; margin-left: auto; flex: none; }
 
-.nk-sheet-search { padding: 25px; }
-.nk-search-form { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.nk-sheet-search { padding: 24px 12px; }
+.nk-search-form { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .nk-search-field {
-  width: 100%; max-width: 360px; padding: 15px; font-size: 14px; letter-spacing: 0.1em;
-  color: var(--nk-ink); background: #fff; border: 1px solid var(--nk-line); border-radius: 0;
+  width: 100%; max-width: 360px; height: 48px; padding: 0 15px; font-size: 14px; letter-spacing: 0.08em;
+  color: var(--nk-ink); background: #fff; border: 1px solid var(--nk-line);
 }
 .nk-search-field::placeholder { color: var(--nk-mute); }
-.nk-search-submit { width: 45px; height: 45px; display: grid; place-items: center; color: var(--nk-ink-2); border-radius: 50%; transition: color 0.2s ease, transform 0.15s var(--nk-ease); }
+.nk-search-submit {
+  width: 45px; height: 45px; display: grid; place-items: center; color: var(--nk-ink-2); border-radius: 50%;
+  transition: transform 0.16s var(--nk-ease);
+}
 .nk-search-submit svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
 .nk-search-submit:hover { color: var(--nk-peach); }
 .nk-search-submit:active { transform: scale(0.92); }
@@ -193,35 +250,77 @@ body.nk-lock { overflow: hidden; }
 .nk-words-label { margin: 0 0 8px; font-size: 11px; color: #999; letter-spacing: 0.15em; }
 .nk-words ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .nk-word {
-  display: inline-block; padding: 2px 14px; border: 1px solid var(--nk-line); border-radius: 999px;
-  font-size: 12px; line-height: 2; color: var(--nk-ink); background: #fff;
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  display: inline-flex; align-items: center; min-height: 34px; padding: 2px 14px;
+  border: 1px solid var(--nk-line); border-radius: 999px;
+  font-size: 12px; line-height: 1.8; color: var(--nk-ink); background: #fff;
 }
 .nk-word:hover { background: var(--nk-accent); color: #fff; }
 .nk-word[aria-pressed="true"] { background: var(--nk-peach); border-color: var(--nk-peach); color: #fff; }
-.nk-sheet-actions { display: flex; justify-content: center; gap: 14px; margin-top: 24px; }
-.nk-btn { min-width: 150px; padding: 8px 20px; border: 1px solid var(--nk-line); border-radius: 30px; background: #fff; font-size: 13px; color: var(--nk-ink); transition: background-color 0.25s ease; }
+.nk-sheet-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 24px; }
+.nk-btn {
+  min-width: 144px; min-height: 44px; padding: 8px 20px; border: 1px solid var(--nk-line);
+  border-radius: 30px; background: #fff; font-size: 13px; color: var(--nk-ink);
+}
 .nk-btn:hover { background: var(--nk-hover); }
 .nk-btn.is-primary { background: var(--nk-accent); border-color: var(--nk-accent); color: #fff; }
 .nk-btn.is-primary:hover { background: var(--nk-peach); border-color: var(--nk-peach); }
 
 /* ---------- page content ---------- */
-.nk-main { width: 100%; padding: 92px 0 120px; }
-.nk-headband { max-width: 1320px; margin: 0 auto; padding: 0 92px; text-align: center; }
-.nk-notice { text-align: center; font-size: 11px; color: #888; letter-spacing: 0.2em; margin-bottom: 10px; }
-.nk-notice a { border-bottom: 1px dashed; transition: color 0.3s ease; }
-.nk-notice a:hover { color: var(--nk-peach); }
-.nk-season { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; font-size: 11px; color: #888; letter-spacing: 0.14em; }
-.nk-season-dot { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.08); transition: transform 0.2s var(--nk-ease), box-shadow 0.2s ease; }
-.nk-season-dot:hover { transform: scale(1.16); }
-.nk-season-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--nk-peach); }
+.nk-main { width: 100%; padding: 88px 0 110px; }
+.nk-headband { max-width: 1320px; margin: 0 auto; padding: 0 148px 0 24px; text-align: center; }
+.nk-notice { text-align: center; font-size: 12px; color: #888; letter-spacing: 0.2em; margin-bottom: 12px; }
+.nk-notice button, .nk-notice a { border-bottom: 1px dashed currentColor; color: inherit; }
+.nk-notice button:hover, .nk-notice a:hover { color: var(--nk-peach); }
+
+/* 冬の色で見る: 20px dots + hover scale(1.25) + dark pill tooltip */
+.nk-color-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px 14px; margin: 0 auto 18px;
+}
+.nk-color-row-label { font-size: 11px; letter-spacing: 0.15em; color: var(--nk-ink-2); }
+.nk-color-row ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.nk-season-dot {
+  position: relative; display: block; width: 20px; height: 20px; border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s var(--nk-ease);
+}
+.nk-season-dot:hover, .nk-season-dot:focus-visible { transform: scale(1.25); }
+.nk-season-dot[aria-pressed="true"] { outline: 2px solid var(--nk-peach); outline-offset: 2px; }
+.nk-season-dot::after {
+  content: attr(data-name);
+  position: absolute; left: 50%; bottom: calc(100% + 6px);
+  transform: translateX(-50%) scale(0.8); opacity: 0; pointer-events: none;
+  padding: 2px 8px; border-radius: 999px; background: var(--nk-ink); color: #fff;
+  font-size: 10px; line-height: 1.6; white-space: nowrap;
+  transition: opacity 0.18s ease, transform 0.18s var(--nk-ease);
+}
+.nk-season-dot:hover::after, .nk-season-dot:focus-visible::after { opacity: 1; transform: translateX(-50%) scale(0.84); }
+
+/* active filter chips bar */
+.nk-active-bar {
+  max-width: 1440px; margin: 0 auto 14px; padding: 0 100px 0 30px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px;
+  font-size: 11.5px; color: var(--nk-ink-2);
+}
+.nk-active-bar[hidden] { display: none; }
+.nk-active-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  background: var(--nk-soft); border: 1px solid var(--nk-line); color: var(--nk-ink);
+}
+.nk-active-chip button { font-size: 13px; line-height: 1; color: var(--nk-ink-2); padding: 0 2px; }
+.nk-active-chip button:hover { color: var(--nk-peach); }
+.nk-active-reset {
+  height: 28px; padding: 0 12px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--nk-line); color: var(--nk-ink-2); font-size: 11px;
+}
+.nk-active-reset:hover { background: var(--nk-hover); color: var(--nk-ink); }
 
 /* PC / SP bar: full-bleed 70px tall, 16px, letter-spacing .33em, notch */
 .nk-viewbar { display: flex; width: 100%; margin: 0; }
 .nk-viewbar button {
   position: relative; flex: 1 1 0; height: 70px; display: flex; align-items: center; justify-content: center;
   background: #fafafa; color: var(--nk-ink); font-size: 16px; letter-spacing: 0.33em; text-indent: 0.33em;
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
 .nk-viewbar button + button { margin-left: 1px; }
 .nk-viewbar button:hover { background: var(--nk-hover); }
@@ -232,85 +331,190 @@ body.nk-lock { overflow: hidden; }
   border-color: var(--nk-accent) transparent transparent;
 }
 
-.nk-cards { max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 46px 26px; padding: 44px 30px 0; }
+/* cards */
+.nk-cards {
+  max-width: 1440px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 46px 26px; padding: 44px 30px 0;
+}
 .nk-cards.is-sp { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 42px 22px; }
 .nk-card { position: relative; background: #fff; min-width: 0; }
-.nk-card-link { display: block; position: relative; width: 100%; aspect-ratio: 450 / 375; overflow: hidden; background: var(--nk-soft); box-shadow: var(--nk-shadow); transition: transform 0.3s var(--nk-ease); }
+.nk-card-link {
+  display: block; position: relative; width: 100%; aspect-ratio: 450 / 375; overflow: hidden;
+  background: var(--nk-soft); box-shadow: var(--nk-shadow);
+  transition: transform 0.3s var(--nk-ease);
+}
 .nk-cards.is-sp .nk-card-link { aspect-ratio: 450 / 800; }
-.nk-card-link img { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.45s var(--nk-ease); }
+.nk-card-link img {
+  width: 100%; height: 100%; object-fit: cover; object-position: top center;
+  transition: transform 0.42s var(--nk-ease);
+}
 .nk-card:hover .nk-card-link { transform: translate(5px, -5px) rotate(-3deg); }
 .nk-card:hover .nk-card-link img { transform: scale(1.025); }
 
 .nk-card-meta { position: relative; padding: 18px 1px 14px; background: #fff; }
 .nk-look {
   position: absolute; z-index: 2; top: -75px; left: -15px;
-  width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center;
+  width: 90px; height: 90px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; text-align: center;
   background: #fff; border: 1px solid var(--nk-line); color: var(--nk-ink);
-  font-size: 11px; line-height: 1.5; letter-spacing: 0.04em;
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s var(--nk-ease);
+  font-size: 11px; line-height: 1.45; letter-spacing: 0.04em;
+  transition: transform 0.18s var(--nk-ease);
 }
 .nk-look:hover { background: var(--nk-peach); border-color: var(--nk-peach); color: #fff; }
 .nk-look:active { transform: scale(0.94); }
-.nk-fav {
-  position: absolute; z-index: 2; top: -74px; right: -15px;
+
+.nk-fav, .nk-motto {
+  position: absolute; z-index: 2; right: -15px;
   width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
-  background: #fff; border: 1px solid var(--nk-line); color: var(--nk-accent);
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s var(--nk-ease);
+  background: #fff; border: 1px solid var(--nk-line);
+  transition: transform 0.18s var(--nk-ease);
 }
+.nk-fav { top: -74px; color: var(--nk-accent); }
+.nk-motto { top: -25px; color: var(--nk-ink); font-size: 11px; font-weight: 700; }
 .nk-fav svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
-.nk-fav:hover { border-color: var(--nk-peach); color: var(--nk-peach); }
-.nk-fav:active { transform: scale(0.9); }
+.nk-fav:hover, .nk-motto:hover { border-color: var(--nk-peach); background: var(--nk-peach); color: #fff; }
+.nk-fav:active, .nk-motto:active { transform: scale(0.92); }
 .nk-fav[aria-pressed="true"] { background: var(--nk-peach); border-color: var(--nk-peach); color: #fff; }
 .nk-fav[aria-pressed="true"] svg { fill: currentColor; }
-.nk-fav.is-pop { animation: nkPop 0.34s var(--nk-ease); }
-@keyframes nkPop { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.nk-fav.is-pop { animation: nkPop 0.32s var(--nk-ease); }
+@keyframes nkPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+
 .nk-title { font-size: 14px; line-height: 2; letter-spacing: 0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nk-title a { color: #222; transition: color 0.2s ease; }
+.nk-title a { color: #222; }
 .nk-title a:hover { color: #2196f3; }
 .nk-url { font-size: 11px; line-height: 1.4; letter-spacing: 0.015em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.nk-url a { color: var(--nk-url); transition: color 0.2s ease; }
+.nk-url a { color: var(--nk-url); }
 .nk-url a:hover { color: #2196f3; }
-.nk-hl { margin-top: 6px; font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; color: var(--nk-mute); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 35px; }
+.nk-hl {
+  margin-top: 6px; font-size: 11px; line-height: 1.6; letter-spacing: 0.02em; color: var(--nk-mute);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 35px;
+}
 .nk-tone { font-size: 12px; line-height: 1.4; letter-spacing: 0.015em; margin-top: 7px; color: var(--nk-url); }
 .nk-tone span { padding-right: 8px; }
 .nk-tone span::before { content: "#"; padding-right: 1px; }
 .nk-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .nk-colors i { width: 12px; height: 12px; border-radius: 50%; display: block; }
 .nk-colors i.is-light { border: 1px solid #ccc; }
-.nk-colors em { font-style: normal; font-size: 10px; color: var(--nk-mute); margin-left: 2px; }
 
-.nk-empty { text-align: center; padding: 80px 20px 40px; color: var(--nk-ink-2); font-size: 13px; }
+.nk-empty { text-align: center; padding: 72px 20px 40px; color: var(--nk-ink-2); font-size: 13px; }
 .nk-empty[hidden] { display: none; }
 .nk-empty button { margin-top: 14px; }
+
+/* ---------- midokoro biyori (みどころ日和 bubble feed) ---------- */
+.nk-mdk { background: var(--nk-mdk-bg); padding: 64px 36px 104px; min-height: calc(100vh - 180px); }
+.nk-mdk[hidden] { display: none; }
+.nk-mdk-inner { max-width: 1200px; margin: 0 auto; padding-right: 52px; }
+.nk-mdk-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.nk-mdk-title { font-size: 24px; font-weight: 700; letter-spacing: 0.45em; line-height: 2; padding-left: 0.45em; }
+.nk-mdk-title::first-letter { font-size: 1.7em; line-height: 1; }
+.nk-mdk-en { font-size: 12px; color: #999; letter-spacing: 0.1em; }
+.nk-mdk-hero { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
+.nk-mdk-face {
+  width: 84px; height: 84px; border-radius: 50%; background: #fff; border: 1px solid var(--nk-line);
+  display: grid; place-items: center; flex: none;
+}
+.nk-mdk-hero-bubble {
+  position: relative; background: #fff; border-radius: 999px; padding: 14px 32px;
+}
+.nk-mdk-hero-bubble::before {
+  content: ""; position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+  width: 0; height: 0; border-style: solid; border-width: 8px 12px 8px 0;
+  border-color: transparent #fff transparent transparent;
+}
+.nk-mdk-hero-bubble p { font-size: 20px; font-weight: 700; line-height: 1.5; letter-spacing: 0.08em; }
+.nk-mdk-num { font-size: 1.35em; letter-spacing: 0.02em; }
+
+.nk-mdk-ctrl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; margin-top: 32px; }
+.nk-mdk-sorts { display: inline-flex; background: #fff; border-radius: 999px; padding: 4px; gap: 2px; }
+.nk-mdk-sorts button {
+  border-radius: 999px; height: 36px; padding: 0 16px; font-size: 12.5px; font-weight: 700;
+  letter-spacing: 0.08em; color: var(--nk-ink);
+}
+.nk-mdk-sorts button[aria-pressed="true"] { background: var(--nk-accent); color: #fff; }
+.nk-mdk-linkbtn {
+  font-size: 12px; color: var(--nk-ink-2); padding: 6px 4px; letter-spacing: 0.08em;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.nk-mdk-linkbtn:hover { color: var(--nk-peach); }
+
+.nk-mdk-list {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px; row-gap: 48px; align-items: start; margin-top: 56px;
+}
+.nk-mdk-cell { display: flex; flex-direction: column; min-width: 0; }
+.nk-mdk-box {
+  position: relative; width: 100%; text-align: left;
+  background: #fff; color: var(--nk-ink); border-radius: 22px;
+  padding: 22px 22px 20px;
+  transition: transform 0.22s var(--nk-ease);
+}
+.nk-mdk-cell.is-dark .nk-mdk-box { background: var(--nk-ink); color: #fff; }
+.nk-mdk-box::after {
+  content: ""; position: absolute; left: 26px; bottom: -11px;
+  width: 0; height: 0; border-style: solid; border-width: 12px 10px 0 10px;
+  border-color: #fff transparent transparent transparent;
+}
+.nk-mdk-cell.is-flip .nk-mdk-box::after { left: auto; right: 26px; }
+.nk-mdk-cell.is-dark .nk-mdk-box::after { border-top-color: var(--nk-ink); }
+.nk-mdk-box:hover { transform: translateY(-4px); }
+.nk-mdk-text { font-size: 13px; line-height: 1.85; letter-spacing: 0.04em; }
+.nk-mdk-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.nk-mdk-dots { display: flex; align-items: center; gap: 5px; }
+.nk-mdk-dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.nk-mdk-dots i.is-light { border: 1px solid #ccc; }
+.nk-mdk-pe {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700;
+  background: var(--nk-ink); color: #fff;
+  transition: transform 0.2s var(--nk-ease);
+}
+.nk-mdk-cell.is-dark .nk-mdk-pe { background: var(--nk-accent); color: #fff; }
+.nk-mdk-box:hover .nk-mdk-pe { background: var(--nk-peach); transform: scale(1.08); }
+.nk-mdk-sub {
+  margin-top: 16px; padding: 0 6px; font-size: 12px; line-height: 1.5; color: var(--nk-ink-2);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+
+.nk-mdk-end { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 72px; text-align: center; }
+.nk-mdk-end-bubble {
+  background: var(--nk-ink); color: #fff; border-radius: 32px;
+  padding: 20px 36px; font-size: 16px; font-weight: 700; line-height: 1.8; letter-spacing: 0.08em;
+}
 
 /* ---------- in-place look modal (remodal-like: 600px, rgba(43,46,56,.9), blur 3px) ---------- */
 .nk-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; }
 .nk-modal[hidden] { display: none; }
-.nk-backdrop { position: absolute; inset: 0; background: rgba(43, 46, 56, 0.9); backdrop-filter: blur(3px); animation: nkFadeIn 0.3s ease; }
+.nk-backdrop { position: absolute; inset: 0; background: rgba(43, 46, 56, 0.9); backdrop-filter: blur(3px); animation: nkFadeIn 0.28s ease; }
 @keyframes nkFadeIn { from { opacity: 0; } to { opacity: 1; } }
 .nk-modal-panel {
   position: relative; display: flex; flex-direction: column; width: 100%; max-width: 600px; max-height: calc(100vh - 40px);
-  background: #fff; border-radius: 0; overflow: hidden; color: #4c4833;
-  animation: nkModalIn 0.3s ease;
+  background: #fff; border-radius: 0; overflow: hidden; color: var(--nk-ink);
+  animation: nkModalIn 0.28s var(--nk-ease);
 }
 @keyframes nkModalIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
-.nk-modal.is-closing .nk-modal-panel { animation: nkModalOut 0.3s ease forwards; }
-.nk-modal.is-closing .nk-backdrop { animation: nkFadeOut 0.3s ease forwards; }
+.nk-modal.is-closing .nk-modal-panel { animation: nkModalOut 0.24s ease forwards; }
+.nk-modal.is-closing .nk-backdrop { animation: nkFadeOut 0.24s ease forwards; }
 @keyframes nkModalOut { to { opacity: 0; transform: translateY(8px) scale(0.985); } }
 @keyframes nkFadeOut { to { opacity: 0; } }
-.nk-modal-close-x { position: absolute; left: 0; top: 0; z-index: 3; width: 35px; height: 35px; font-size: 24px; line-height: 35px; color: #95979c; text-align: center; transition: color 0.2s ease; }
+.nk-modal-close-x {
+  position: absolute; left: 0; top: 0; z-index: 3; width: 35px; height: 35px;
+  font-size: 24px; line-height: 35px; color: #95979c; text-align: center;
+}
 .nk-modal-close-x:hover { color: #2b2e38; }
 .nk-capture-tabs { display: flex; flex: none; padding: 0 35px; border-bottom: 1px solid var(--nk-line); }
-.nk-capture-tabs button { flex: 1 1 0; padding: 11px 8px; font-size: 13px; line-height: 2; background: #fff; color: var(--nk-ink); border-top: 1px solid var(--nk-line); transition: background-color 0.3s ease, color 0.3s ease; }
+.nk-capture-tabs button {
+  flex: 1 1 0; padding: 11px 8px; font-size: 13px; line-height: 2;
+  background: #fff; color: var(--nk-ink); border-top: 1px solid var(--nk-line);
+}
 .nk-capture-tabs button + button { border-left: 1px solid var(--nk-line); }
 .nk-capture-tabs button:hover { background: var(--nk-hover); }
 .nk-capture-tabs button[aria-selected="true"] { background: var(--nk-accent); color: #fff; }
-.nk-capture-tabs button[aria-selected="true"]:hover { background: var(--nk-accent); }
 .nk-capture-stage { flex: 1; min-height: 0; overflow: auto; background: #fff; }
 .nk-capture-pane { display: none; }
 .nk-capture-pane.is-active { display: block; }
 .nk-capture-pane img { display: block; width: 100%; height: auto; }
-.nk-remodal-text { flex: none; max-height: 34vh; overflow: auto; padding: 30px; background: var(--nk-soft); text-align: left; }
+.nk-remodal-text { flex: none; max-height: 34vh; overflow: auto; padding: 26px 30px; background: var(--nk-soft); text-align: left; }
 .nk-remodal-text .nk-add-title { font-size: 10px; letter-spacing: 0.2em; color: #999; text-transform: uppercase; margin-bottom: 6px; }
 .nk-remodal-text h3 { font-size: 15px; letter-spacing: 0.025em; line-height: 1.8; margin-bottom: 10px; font-weight: 700; }
 .nk-remodal-text .nk-remodal-url { font-size: 12px; line-height: 1.8; }
@@ -318,50 +522,73 @@ body.nk-lock { overflow: hidden; }
 .nk-remodal-text .nk-remodal-hl { font-size: 12px; line-height: 1.9; margin-top: 8px; }
 .nk-remodal-text .nk-tone { margin-top: 10px; }
 .nk-remodal-text .nk-colors { margin-top: 8px; }
-.nk-modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border-top: 1px solid var(--nk-line); font-size: 11px; color: var(--nk-ink-2); }
-.nk-modal-foot .nk-modal-close { flex: 1; height: auto; padding: 12px 0; border: 0; border-radius: 0; background: #111; color: #fff; font-size: 14px; }
-.nk-modal-foot .nk-modal-close:hover { opacity: 0.75; }
+.nk-modal-foot { flex: none; display: flex; padding: 0; border-top: 1px solid var(--nk-line); }
+.nk-modal-foot .nk-modal-close { flex: 1; padding: 12px 0; background: #111; color: #fff; font-size: 14px; }
+.nk-modal-foot .nk-modal-close:hover { opacity: 0.78; }
 
-.nk-foot { background: var(--nk-soft); border-bottom: 6px solid var(--nk-accent); padding: 46px 20px; text-align: center; font-size: 11px; line-height: 1.9; color: #707070; letter-spacing: 0.08em; }
+.nk-foot {
+  background: var(--nk-soft); border-bottom: 6px solid var(--nk-accent);
+  padding: 46px 20px; text-align: center; font-size: 11px; line-height: 1.9; color: #707070; letter-spacing: 0.08em;
+}
 .nk-foot a { text-decoration: underline; text-decoration-color: #c9c6b7; text-underline-offset: 3px; }
 .nk-foot a:hover { color: var(--nk-ink); }
 
-@media (max-width: 1100px) {
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .nk-nav { gap: 14px; font-size: 12px; }
   .nk-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .nk-cards.is-sp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .nk-mdk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 870px) {
   .nk-nav { display: none; }
+  .nk-top-in { padding-right: 136px; }
   .nk-list li { width: 25%; }
   .nk-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; padding: 34px 24px 0; }
   .nk-cards.is-sp { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 18px; }
   .nk-look { width: 78px; height: 78px; top: -64px; left: -10px; font-size: 10px; }
   .nk-fav { top: -64px; right: -8px; width: 36px; height: 36px; }
+  .nk-motto { top: -22px; right: -8px; width: 36px; height: 36px; font-size: 10px; }
+  .nk-mdk-inner { padding-right: 40px; }
 }
 @media (max-width: 640px) {
   .nk-top { height: 60px; }
-  .nk-top-in { padding-right: 64px; }
+  .nk-top.show-line { height: 48px; }
+  .nk-top-in { padding-right: 104px; }
+  .nk-logo { width: 38px; height: 38px; }
   .nk-brand-text b { font-size: 12px; }
-  .nk-toggles { top: 11px; right: 10px; gap: 8px; }
-  .nk-toggle { width: 46px; height: 46px; }
+  .nk-ribbon { width: 28px; padding: 10px 0 16px; right: 68px; top: 6px; }
+  .nk-ribbon-text { font-size: 11px; }
+  .nk-toggle { right: 15px; width: 46px; height: 46px; }
+  #nkSearchToggle { top: 11px; }
+  #nkFilterToggle { top: 66px; }
+  #nkFavToggle { top: 121px; }
   .nk-toggle svg { width: 18px; height: 18px; }
   .nk-toggle-label { display: none; }
-  .nk-main { padding-top: 82px; }
-  .nk-headband { padding: 0 64px 0 14px; text-align: left; }
-  .nk-notice { text-align: left; letter-spacing: 0.1em; }
+  .nk-main { padding-top: 78px; }
+  .nk-headband { padding: 0 72px 0 14px; text-align: left; }
+  .nk-notice { text-align: left; font-size: 11px; letter-spacing: 0.1em; }
+  .nk-color-row { justify-content: flex-start; }
+  .nk-active-bar { padding: 0 72px 0 14px; justify-content: flex-start; }
   .nk-list li { width: 50%; }
   .nk-opt { font-size: 12px; padding: 9px 6px; min-height: 44px; flex-wrap: nowrap; white-space: nowrap; }
   .nk-tab { padding: 10px 4px; font-size: 12px; }
-  .nk-pill { font-size: 11px; padding: 6px 2px; }
+  .nk-pill { font-size: 11px; padding: 6px 4px; }
   .nk-viewbar button { height: 60px; font-size: 13px; }
-  .nk-sheet-in { padding: 22px 64px 60px 12px; }
+  .nk-sheet { border-width: 6px; }
+  .nk-sheet-in { padding: 20px 68px 60px 12px; }
   .nk-sheet-search { padding: 18px 6px; }
   .nk-cards, .nk-cards.is-sp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 34px 14px; padding: 28px 16px 0; }
   .nk-look { width: 64px; height: 64px; top: -52px; left: -6px; font-size: 9px; }
   .nk-fav { top: -54px; right: -4px; width: 32px; height: 32px; }
+  .nk-motto { top: -18px; right: -4px; width: 32px; height: 32px; font-size: 9.5px; }
   .nk-title { font-size: 12px; }
   .nk-hl { font-size: 10px; }
-  .nk-sheet { border-width: 6px; }
+  .nk-mdk { padding: 40px 16px 72px; }
+  .nk-mdk-inner { padding-right: 0; }
+  .nk-mdk-list { grid-template-columns: 1fr; row-gap: 36px; margin-top: 36px; }
+  .nk-mdk-hero-bubble { padding: 12px 22px; }
+  .nk-mdk-hero-bubble p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -370,46 +597,71 @@ body.nk-lock { overflow: hidden; }
 </head>
 <body>
 
-<header class="nk-top">
+<header class="nk-top" id="nkTop">
   <div class="nk-top-in">
     <a class="nk-brand" href="./index.html" aria-label="Design Vault gallery">
-      <span class="nk-logo" aria-hidden="true"><i></i><i></i></span>
+      <svg class="nk-logo" viewBox="0 0 60 60" aria-hidden="true">
+        <polygon points="39,7 54,33 24,33" fill="#b4b1a0"/>
+        <circle cx="20" cy="40" r="14" fill="#c7c5b8"/>
+      </svg>
       <span class="nk-brand-text">
-        <b>デザインのこと</b>
-        <small>Design Vault — Web design gallery</small>
+        <b data-i18n="brandTitle">デザインのこと –</b>
+        <small data-i18n="brandSub">Web design gallery · Design Vault</small>
       </span>
     </a>
     <nav class="nk-nav" aria-label="site">
-      <button class="nk-nav-btn" type="button" id="nkRankPc" aria-pressed="false">デザイン ランキング</button>
-      <button class="nk-nav-btn" type="button" id="nkRankSp" aria-pressed="false">スマホデザイン ランキング</button>
-      <a href="./index.html">← Design Vault</a>
+      <button class="nk-nav-btn" type="button" id="nkNavRankPc" aria-pressed="false">
+        <svg class="nk-nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5h6M10 13.5v3"/></svg>
+        <span data-i18n="navRankPc">デザイン ランキング</span>
+      </button>
+      <button class="nk-nav-btn" type="button" id="nkNavRankSp" aria-pressed="false">
+        <svg class="nk-nav-ico" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="2.5" width="9" height="15" rx="1.8"/><path d="M9 14.8h2"/></svg>
+        <span data-i18n="navRankSp">スマホデザイン ランキング</span>
+      </button>
+      <button class="nk-nav-btn" type="button" id="nkNavMidokoro" aria-pressed="false">
+        <svg class="nk-nav-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.8 3.2 16.8 6.2 6.8 16.2 3.2 16.8 3.8 13.2Z"/><path d="m11.8 5.2 3 3"/></svg>
+        <span data-i18n="navMidokoro">みどころ日和</span>
+      </button>
+      <a href="./index.html" data-i18n="navVault">← Design Vault</a>
       <a href="https://designnokoto.com/" target="_blank" rel="noopener noreferrer">designnokoto.com ↗</a>
-      <span class="nk-nav-count" id="nkNavCount">12 cases · real sites</span>
+      <div class="nk-lang" role="group" aria-label="Language" id="nkLangNav">
+        <button type="button" data-lang="ja" aria-pressed="true">日</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </nav>
   </div>
 </header>
 
-<div class="nk-toggles" aria-label="搜索与筛选">
-  <button class="nk-toggle" id="nkSearchToggle" type="button" aria-label="搜索" aria-expanded="false" aria-controls="nkSheet">
-    <span class="nk-toggle-label" aria-hidden="true">さがす</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="m15.4 15.4 4.6 4.6"/></svg>
-  </button>
-  <button class="nk-toggle" id="nkFilterToggle" type="button" aria-label="筛选" aria-expanded="false" aria-controls="nkSheet">
-    <span class="nk-toggle-label" aria-hidden="true">ふぃるたー</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-  </button>
-  <button class="nk-toggle" id="nkFavToggle" type="button" aria-label="只看收藏" aria-pressed="false">
-    <span class="nk-toggle-label" aria-hidden="true">お気に入り</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4.8 15.4 4.8 10.2A4 4 0 0 1 12 7.7a4 4 0 0 1 7.2 2.5C19.2 15.4 12 20 12 20Z"/></svg>
-    <b id="nkFavCount">0</b>
-  </button>
-</div>
+<button class="nk-ribbon" type="button" id="nkRibbon" aria-label="さっと見る">
+  <span class="nk-ribbon-text" data-i18n="ribbon">さっと見る</span>
+  <span class="nk-ribbon-arrow" aria-hidden="true">▶</span>
+</button>
 
-<section class="nk-sheet" id="nkSheet" aria-label="搜索与筛选" aria-hidden="true">
+<button class="nk-toggle" id="nkSearchToggle" type="button" aria-label="検索" aria-expanded="false" aria-controls="nkSheet">
+  <span class="nk-toggle-label" aria-hidden="true" data-i18n="lblSearch">さがす</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="m15.4 15.4 4.6 4.6"/></svg>
+</button>
+<button class="nk-toggle" id="nkFilterToggle" type="button" aria-label="フィルター" aria-expanded="false" aria-controls="nkSheet">
+  <span class="nk-toggle-label" aria-hidden="true" data-i18n="lblFilter">ふぃるたー</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.2v5.3l-3.6 1.5v-6.8Z"/></svg>
+</button>
+<button class="nk-toggle" id="nkFavToggle" type="button" aria-label="お気に入り" aria-pressed="false">
+  <span class="nk-toggle-label" aria-hidden="true" data-i18n="lblFav">お気に入り</span>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4.8 15.4 4.8 10.2A4 4 0 0 1 12 7.7a4 4 0 0 1 7.2 2.5C19.2 15.4 12 20 12 20Z"/></svg>
+  <b id="nkFavCount">0</b>
+</button>
+
+<section class="nk-sheet" id="nkSheet" aria-label="検索と絞り込み" aria-hidden="true">
   <div class="nk-sheet-in">
     <div class="nk-sheet-head">
-      <b>さがす · 絞り込み</b>
-      <button class="nk-sheet-close" type="button" id="nkSheetClose">閉じる ×</button>
+      <b data-i18n="sheetTitle">さがす · 絞り込み</b>
+      <button class="nk-sheet-close" type="button" id="nkSheetClose" data-i18n="btnCloseX">閉じる ×</button>
+      <div class="nk-lang" role="group" aria-label="Language" id="nkLangSheet">
+        <button type="button" data-lang="ja" aria-pressed="true">日</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
     </div>
 
     <p class="nk-all" id="nkAll">all : 12 <span>デザイン</span></p>
@@ -418,8 +670,12 @@ body.nk-lock { overflow: hidden; }
       <button class="nk-pill" type="button" data-view-pill="pc" id="nkPcPill">PC : 12 <span>デザイン</span></button>
       <button class="nk-pill" type="button" data-view-pill="sp" id="nkSpPill">SP : 12 <span>デザイン</span></button>
     </div>
+    <div class="nk-pills">
+      <button class="nk-pill" type="button" id="nkSheetRankPc" aria-pressed="false" data-i18n="navRankPc">デザイン ランキング</button>
+      <button class="nk-pill" type="button" id="nkSheetRankSp" aria-pressed="false" data-i18n="navRankSp">スマホデザイン ランキング</button>
+    </div>
 
-    <div class="nk-tabs" role="tablist" aria-label="筛选维度">
+    <div class="nk-tabs" role="tablist" aria-label="絞り込み軸">
       <button class="nk-tab" type="button" role="tab" id="nkTabColor" aria-selected="true" aria-controls="nkPanelColor" data-tab="color">Color</button>
       <button class="nk-tab" type="button" role="tab" id="nkTabTone" aria-selected="false" aria-controls="nkPanelTone" data-tab="tone" tabindex="-1">Tone</button>
       <button class="nk-tab" type="button" role="tab" id="nkTabTag" aria-selected="false" aria-controls="nkPanelTag" data-tab="tag" tabindex="-1">Tag</button>
@@ -434,44 +690,87 @@ body.nk-lock { overflow: hidden; }
 
     <div class="nk-sheet-search">
       <form class="nk-search-form" id="nkSearchForm" role="search">
-        <input class="nk-search-field" type="search" id="nkSearch" placeholder="さがす" aria-label="搜索案例" autocomplete="off">
+        <input class="nk-search-field" type="search" id="nkSearch" placeholder="さがす" aria-label="検索" autocomplete="off">
         <button class="nk-search-submit" type="submit" aria-label="検索">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="m15.4 15.4 4.6 4.6"/></svg>
         </button>
       </form>
       <div class="nk-words">
-        <p class="nk-words-label">見どころの言葉でさがす</p>
+        <p class="nk-words-label" data-i18n="wordsLabel">みどころの言葉でさがす</p>
         <ul id="nkWords"></ul>
       </div>
       <div class="nk-sheet-actions">
-        <button class="nk-btn is-primary" type="button" id="nkSheetApply">この条件で見る</button>
-        <button class="nk-btn" type="button" id="nkSheetReset">リセット</button>
+        <button class="nk-btn is-primary" type="button" id="nkSheetApply" data-i18n="btnApply">この条件で見る</button>
+        <button class="nk-btn" type="button" id="nkSheetReset" data-i18n="btnReset">リセット</button>
+        <button class="nk-btn" type="button" id="nkSheetMidokoro" data-i18n="navMidokoro">みどころ日和</button>
       </div>
     </div>
   </div>
 </section>
 
-<main class="nk-main">
-  <div class="nk-headband">
-    <p class="nk-notice">みどころ日和、はじめました。 — <a href="./index.html">Design Vault</a> 的 designnokoto 主题参考墙</p>
-    <div class="nk-season" aria-label="季节快捷色点">
-      <span>冬の色で見る</span>
-      <button class="nk-season-dot" type="button" data-season-color="ブルー" aria-pressed="false" aria-label="ブルー" title="ブルー" style="background:#0d6fb8"></button>
-      <button class="nk-season-dot" type="button" data-season-color="グレー" aria-pressed="false" aria-label="グレー" title="グレー" style="background:#b5b6b6"></button>
-      <button class="nk-season-dot" type="button" data-season-color="ブラック" aria-pressed="false" aria-label="ブラック" title="ブラック" style="background:#000000"></button>
+<main class="nk-main" id="nkMain">
+  <section id="nkGalleryView">
+    <div class="nk-headband">
+      <p class="nk-notice">
+        <button type="button" id="nkNoticeMidokoro" data-i18n="navMidokoro">みどころ日和</button><span data-i18n="noticeRest">、はじめました。</span>
+      </p>
+      <nav class="nk-color-row" aria-label="冬の色で見る">
+        <span class="nk-color-row-label" data-i18n="winterLabel">冬の色で見る</span>
+        <ul>
+          <li><button class="nk-season-dot" type="button" data-season-color="ブルー" data-name="ブルー" aria-pressed="false" style="background:#0d6fb8"><span class="sr-only">ブルー</span></button></li>
+          <li><button class="nk-season-dot" type="button" data-season-color="グレー" data-name="グレー" aria-pressed="false" style="background:#b5b6b6"><span class="sr-only">グレー</span></button></li>
+          <li><button class="nk-season-dot" type="button" data-season-color="ブラック" data-name="ブラック" aria-pressed="false" style="background:#000000"><span class="sr-only">ブラック</span></button></li>
+        </ul>
+      </nav>
     </div>
-  </div>
 
-  <div class="nk-viewbar" role="tablist" aria-label="PC / SP 预览">
-    <button type="button" role="tab" id="nkVbPc" aria-selected="true" data-view="pc">PC</button>
-    <button type="button" role="tab" id="nkVbSp" aria-selected="false" data-view="sp" tabindex="-1">SP</button>
-  </div>
+    <div class="nk-active-bar" id="nkActiveBar" hidden></div>
 
-  <div class="nk-cards" id="nkCards"></div>
-  <div class="nk-empty" id="nkEmpty" hidden>
-    <p>見つかりませんでした。条件をゆるめてみて。</p>
-    <button class="nk-btn is-primary" type="button" id="nkEmptyReset">リセット</button>
-  </div>
+    <div class="nk-viewbar" role="tablist" aria-label="PC / SP 预览">
+      <button type="button" role="tab" id="nkVbPc" aria-selected="true" data-view="pc">PC</button>
+      <button type="button" role="tab" id="nkVbSp" aria-selected="false" data-view="sp" tabindex="-1">SP</button>
+    </div>
+
+    <div class="nk-cards" id="nkCards"></div>
+    <div class="nk-empty" id="nkEmpty" hidden>
+      <p data-i18n="emptyText">見つかりませんでした。条件をゆるめてみて。</p>
+      <button class="nk-btn is-primary" type="button" id="nkEmptyReset" data-i18n="btnReset">リセット</button>
+    </div>
+  </section>
+
+  <section class="nk-mdk" id="nkMidokoro" hidden aria-label="みどころ日和">
+    <div class="nk-mdk-inner">
+      <div class="nk-mdk-head">
+        <h2 class="nk-mdk-title" data-i18n="navMidokoro">みどころ日和</h2>
+        <p class="nk-mdk-en">midokoro biyori</p>
+        <div class="nk-mdk-hero">
+          <div class="nk-mdk-face" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 60 60"><polygon points="39,7 54,33 24,33" fill="#b4b1a0"/><circle cx="20" cy="40" r="14" fill="#c7c5b8"/></svg>
+          </div>
+          <div class="nk-mdk-hero-bubble">
+            <p id="nkMdkCount"><span class="nk-mdk-num">12</span> の見どころだらけ</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="nk-mdk-ctrl">
+        <div class="nk-mdk-sorts" role="group" aria-label="排序" id="nkMdkSorts">
+          <button type="button" data-mdk-sort="random" aria-pressed="true" data-i18n="mdkRandom">おまかせ</button>
+          <button type="button" data-mdk-sort="new" aria-pressed="false" data-i18n="mdkNew">あたらしい順</button>
+          <button type="button" data-mdk-sort="old" aria-pressed="false" data-i18n="mdkOld">ふるい順</button>
+        </div>
+        <button class="nk-mdk-linkbtn" type="button" id="nkMdkCheat" data-i18n="mdkCheat">ズルして下まで行く</button>
+        <button class="nk-mdk-linkbtn" type="button" id="nkMdkBack" data-i18n="mdkBack">← ギャラリーに戻る</button>
+      </div>
+
+      <div class="nk-mdk-list" id="nkMdkList"></div>
+
+      <div class="nk-mdk-end" id="nkMdkEnd">
+        <div class="nk-mdk-end-bubble" data-i18n="mdkEnd">気になる見どころをクリックすると、PC / スマホの長スクリーンショットが見られます。</div>
+        <button class="nk-mdk-linkbtn" type="button" id="nkMdkTop" data-i18n="mdkTop">いちばん上へもどる</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="nk-foot">
@@ -485,14 +784,14 @@ body.nk-lock { overflow: hidden; }
     <button class="nk-modal-close-x" type="button" data-close aria-label="閉じる">×</button>
     <div class="nk-capture-tabs" role="tablist" aria-label="PC / SP 截图">
       <button type="button" role="tab" id="nkCapPc" aria-selected="true" data-capture="pc">PC</button>
-      <button type="button" role="tab" id="nkCapSp" aria-selected="false" data-capture="sp">スマホ</button>
+      <button type="button" role="tab" id="nkCapSp" aria-selected="false" data-capture="sp" data-i18n="tabSp">スマホ</button>
     </div>
     <div class="nk-capture-stage" id="nkCaptureStage" data-mode="pc">
       <div class="nk-capture-pane is-active" id="nkPanePc" data-pane="pc"></div>
       <div class="nk-capture-pane" id="nkPaneSp" data-pane="sp"></div>
     </div>
-    <div class="nk-remodal-text">
-      <p class="nk-add-title">site details</p>
+    <div class="nk-remodal-text" id="nkModalText">
+      <p class="nk-add-title" data-i18n="siteDetails">site details</p>
       <h3 id="nkModalTitle"></h3>
       <p class="nk-remodal-url">URL / <a id="nkModalUrl" href="#" target="_blank" rel="noopener noreferrer"></a></p>
       <p class="nk-remodal-hl" id="nkModalHl"></p>
@@ -500,7 +799,7 @@ body.nk-lock { overflow: hidden; }
       <div class="nk-colors" id="nkModalColors"></div>
     </div>
     <div class="nk-modal-foot">
-      <button class="nk-modal-close" type="button" data-close>閉じる</button>
+      <button class="nk-modal-close" type="button" data-close data-i18n="btnClose">閉じる</button>
     </div>
   </div>
 </div>
@@ -518,9 +817,109 @@ body.nk-lock { overflow: hidden; }
   };
   var COLOR_ORDER = ["ホワイト", "ブルー", "ブラック", "グレー", "グリーン", "ベージュ", "イエロー", "ピンク", "レッド", "オレンジ", "ブラウン", "パープル"];
   var TONE_ORDER = ["シンプル", "やさしい", "かわいい", "ポップ", "おしゃれ", "クール", "さわやか", "しっかり", "海外", "和風"];
-  var WORDS = ["水彩", "レトロ", "手描き風", "余白", "グラデーション", "モノクロ", "明朝", "パステル", "写真", "タイポ"];
+  var WORDS = ["水彩", "レトロ", "斜め", "グラデーション", "余白", "モノクロ", "明朝", "線画"];
+
+  /* JA / ZH / EN dictionary aligned with nokoto-source/glossary-ja-zh.md */
+  var UI_I18N = {
+    ja: {
+      brandTitle: "デザインのこと –", brandSub: "Web design gallery · Design Vault",
+      navRankPc: "デザイン ランキング", navRankSp: "スマホデザイン ランキング", navMidokoro: "みどころ日和",
+      navVault: "← Design Vault", ribbon: "さっと見る",
+      lblSearch: "さがす", lblFilter: "ふぃるたー", lblFav: "お気に入り",
+      sheetTitle: "さがす · 絞り込み", btnCloseX: "閉じる ×", btnClose: "閉じる",
+      wordsLabel: "みどころの言葉でさがす", btnApply: "この条件で見る", btnReset: "リセット",
+      noticeRest: "、はじめました。", winterLabel: "冬の色で見る",
+      emptyText: "見つかりませんでした。条件をゆるめてみて。",
+      lookHtml: "デザインを<br>さっと見る", mottoChar: "も", tabSp: "スマホ", siteDetails: "site details",
+      designUnit: "デザイン", filterPrefix: "絞り込み：", clearAll: "すべて解除",
+      mdkRandom: "おまかせ", mdkNew: "あたらしい順", mdkOld: "ふるい順",
+      mdkCheat: "ズルして下まで行く", mdkBack: "← ギャラリーに戻る",
+      mdkSuffix: " の見どころだらけ", mdkTop: "いちばん上へもどる",
+      mdkEnd: "気になる見どころをクリックすると、PC / スマホの長スクリーンショットが見られます。",
+      searchPlaceholder: "さがす", favChip: "♥ お気に入り", rankChip: "★ ランキング順"
+    },
+    zh: {
+      brandTitle: "关于设计 –", brandSub: "网页设计画廊 · Design Vault",
+      navRankPc: "设计排行", navRankSp: "手机设计排行", navMidokoro: "看点日和",
+      navVault: "← 返回画廊", ribbon: "快速看",
+      lblSearch: "搜索", lblFilter: "筛选", lblFav: "收藏",
+      sheetTitle: "搜索 · 多维筛选", btnCloseX: "关闭 ×", btnClose: "关闭",
+      wordsLabel: "按看点词搜索", btnApply: "按此条件查看", btnReset: "重置",
+      noticeRest: "，上线了。", winterLabel: "按冬季色彩查看",
+      emptyText: "没找到，放宽条件试试。",
+      lookHtml: "快速看<br>设计", mottoChar: "详", tabSp: "手机", siteDetails: "站点详情",
+      designUnit: "个设计", filterPrefix: "当前筛选：", clearAll: "一键清除",
+      mdkRandom: "随便看看", mdkNew: "最新优先", mdkOld: "最旧优先",
+      mdkCheat: "直接跳到底部", mdkBack: "← 返回作品墙",
+      mdkSuffix: " 条满满的看点", mdkTop: "回到最上面",
+      mdkEnd: "点击任意一条看点气泡，即可弹出该站 PC / 手机长截图。",
+      searchPlaceholder: "搜索站名 / 看点 / 标签", favChip: "♥ 只看收藏", rankChip: "★ 排行排序"
+    },
+    en: {
+      brandTitle: "Designnokoto –", brandSub: "Web design gallery · Design Vault",
+      navRankPc: "PC Ranking", navRankSp: "SP Ranking", navMidokoro: "Midokoro Feed",
+      navVault: "← Design Vault", ribbon: "Quick Look",
+      lblSearch: "Search", lblFilter: "Filter", lblFav: "Saved",
+      sheetTitle: "Search & Filter", btnCloseX: "Close ×", btnClose: "Close",
+      wordsLabel: "Search by highlight keywords", btnApply: "Apply filters", btnReset: "Reset",
+      noticeRest: " — text highlight feed.", winterLabel: "Winter palette",
+      emptyText: "No matches found. Try relaxing the filters.",
+      lookHtml: "Quick<br>Look", mottoChar: "i", tabSp: "Mobile", siteDetails: "site details",
+      designUnit: "designs", filterPrefix: "Active:", clearAll: "Clear all",
+      mdkRandom: "Shuffle", mdkNew: "Newest", mdkOld: "Oldest",
+      mdkCheat: "Jump to bottom", mdkBack: "← Back to gallery",
+      mdkSuffix: " design highlights", mdkTop: "Back to top",
+      mdkEnd: "Click any highlight bubble to open full PC / Mobile captures.",
+      searchPlaceholder: "Search sites or notes", favChip: "♥ Saved only", rankChip: "★ Ranked"
+    }
+  };
+
+  var TERM_I18N = {
+    zh: {
+      "ホワイト": "白", "ブルー": "蓝", "ブラック": "黑", "グレー": "灰", "グリーン": "绿",
+      "ベージュ": "米色", "イエロー": "黄", "ピンク": "粉", "レッド": "红", "オレンジ": "橙",
+      "ブラウン": "棕", "パープル": "紫",
+      "シンプル": "简约", "やさしい": "温柔", "かわいい": "可爱", "ポップ": "活泼",
+      "おしゃれ": "时髦", "クール": "酷 / 冷感", "さわやか": "清爽", "しっかり": "稳重",
+      "海外": "海外风", "和風": "和风",
+      "水彩": "水彩", "レトロ": "复古", "斜め": "斜切构图", "グラデーション": "渐变",
+      "余白": "留白", "モノクロ": "黑白", "明朝": "明朝体", "線画": "线稿",
+      "手描き風": "手绘风", "パステル": "粉彩", "タイポ": "字体排印", "写真": "摄影",
+      "企業・制作": "企业・制作", "ブランド・物販": "品牌・零售", "観光・サービス": "观光・服务",
+      "観光・物販": "观光・农产", "公共・施設": "公共・设施", "音楽・アート": "音乐・艺术"
+    },
+    en: {
+      "ホワイト": "White", "ブルー": "Blue", "ブラック": "Black", "グレー": "Gray", "グリーン": "Green",
+      "ベージュ": "Beige", "イエロー": "Yellow", "ピンク": "Pink", "レッド": "Red", "オレンジ": "Orange",
+      "ブラウン": "Brown", "パープル": "Purple",
+      "シンプル": "Simple", "やさしい": "Gentle", "かわいい": "Cute", "ポップ": "Pop",
+      "おしゃれ": "Stylish", "クール": "Cool", "さわやか": "Fresh", "しっかり": "Solid",
+      "海外": "Global", "和風": "Japanese",
+      "水彩": "Watercolor", "レトロ": "Retro", "斜め": "Diagonal", "グラデーション": "Gradient",
+      "余白": "Whitespace", "モノクロ": "Monochrome", "明朝": "Mincho", "線画": "Line art",
+      "手描き風": "Hand-drawn", "パステル": "Pastel", "タイポ": "Typography", "写真": "Photo",
+      "企業・制作": "Corporate / Studio", "ブランド・物販": "Brand / Goods", "観光・サービス": "Tourism / Service",
+      "観光・物販": "Farm / Goods", "公共・施設": "Public / Library", "音楽・アート": "Music / Art"
+    }
+  };
+
+  /* inline SVG icons per nokoto-source/icons.md */
+  var ICONS = {
+    tone: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5h5l-.8 4.2 2.3 2.3H4l2.3-2.3Z"/><path d="M8 9v4.5"/></svg>',
+    tag: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8.5V3.5h5l6 6-5 5Z"/><circle cx="5.5" cy="6.2" r="1"/></svg>',
+    category: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h4.2l1.3 1.5H14v6.5H2Z"/></svg>'
+  };
+
+  var savedLang = "ja";
+  try {
+    var l = localStorage.getItem("dv-nk-lang");
+    if (l === "ja" || l === "zh" || l === "en") savedLang = l;
+  } catch (e) {}
 
   var state = {
+    lang: savedLang,
+    mode: "gallery", /* "gallery" | "midokoro" */
+    mdkSort: "random",
     view: "pc",
     tab: "color",
     sheetSource: null,
@@ -532,10 +931,15 @@ body.nk-lock { overflow: hidden; }
   var favs = {};
   try { favs = JSON.parse(localStorage.getItem("dv-nk-favs") || "{}") || {}; } catch (e) { favs = {}; }
 
+  var topBar = document.getElementById("nkTop");
+  var galleryView = document.getElementById("nkGalleryView");
+  var midokoroView = document.getElementById("nkMidokoro");
   var cardsHost = document.getElementById("nkCards");
   var emptyBox = document.getElementById("nkEmpty");
+  var activeBar = document.getElementById("nkActiveBar");
   var sheet = document.getElementById("nkSheet");
   var modal = document.getElementById("nkModal");
+  var modalText = document.getElementById("nkModalText");
   var searchInput = document.getElementById("nkSearch");
   var captureStage = document.getElementById("nkCaptureStage");
   var panePc = document.getElementById("nkPanePc");
@@ -545,11 +949,20 @@ body.nk-lock { overflow: hidden; }
   var modalHl = document.getElementById("nkModalHl");
   var modalTone = document.getElementById("nkModalTone");
   var modalColors = document.getElementById("nkModalColors");
+  var mdkList = document.getElementById("nkMdkList");
+  var mdkCount = document.getElementById("nkMdkCount");
   var currentCase = null;
   var lastFocus = null;
   var modalClosing = false;
   var modalCloseTimer = null;
 
+  function t(key) {
+    return (UI_I18N[state.lang] && UI_I18N[state.lang][key]) || UI_I18N.ja[key] || key;
+  }
+  function tr(term) {
+    if (state.lang === "ja") return term;
+    return (TERM_I18N[state.lang] && TERM_I18N[state.lang][term]) || term;
+  }
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -559,10 +972,10 @@ body.nk-lock { overflow: hidden; }
   function saveFavs() { try { localStorage.setItem("dv-nk-favs", JSON.stringify(favs)); } catch (e) {} }
 
   function tagsOf(c) {
-    // keyword tags derived from blurb + tones + colours so the Tag tab has something to filter on
     var text = (c.blurb + " " + c.tones.join(" ") + " " + c.colors.join(" ")).toLowerCase();
     var out = [];
     if (/水彩|插画|手绘|绘本|手写|图画/.test(text)) out.push("手描き風");
+    if (/线稿|细线/.test(text)) out.push("線画");
     if (/留白|放空/.test(text)) out.push("余白");
     if (/渐变|蓝海|积云/.test(text)) out.push("グラデーション");
     if (/黑白|黑底|单色|灰点阵/.test(text)) out.push("モノクロ");
@@ -573,13 +986,7 @@ body.nk-lock { overflow: hidden; }
     if (/摄影|实拍|照片/.test(text)) out.push("写真");
     return out;
   }
-  CASES.forEach(function (c) { c._tags = tagsOf(c); });
-
-  function activeCount(kind) { return Object.keys(state.filters[kind] || {}).length; }
-  function anyFilter() {
-    return activeCount("color") + activeCount("tone") + activeCount("tag") + activeCount("category") > 0 ||
-      state.query.trim() !== "" || state.favOnly;
-  }
+  CASES.forEach(function (c, i) { c._idx = i; c._tags = tagsOf(c); });
 
   function valsOf(c, kind) {
     if (kind === "color") return c.colors;
@@ -601,8 +1008,13 @@ body.nk-lock { overflow: hidden; }
     if (state.favOnly && !favs[c.slug]) return false;
     var q = state.query.trim().toLowerCase();
     if (q) {
-      var hay = (c.name + " " + c.site + " " + c.url + " " + c.blurb + " " + c.tones.join(" ") +
-        " " + c.colors.join(" ") + " " + c._tags.join(" ")).toLowerCase();
+      var hay = [
+        c.name, c.site, c.url, c.blurb,
+        c.tones.join(" "), c.tones.map(tr).join(" "),
+        c.colors.join(" "), c.colors.map(tr).join(" "),
+        c._tags.join(" "), c._tags.map(tr).join(" "),
+        c.category || "", tr(c.category || "")
+      ].join(" ").toLowerCase();
       if (hay.indexOf(q) < 0) return false;
     }
     return true;
@@ -629,83 +1041,174 @@ body.nk-lock { overflow: hidden; }
 
   function allTags() {
     var out = [];
-    CASES.forEach(function (c) { c._tags.forEach(function (t) { if (out.indexOf(t) < 0) out.push(t); }); });
+    CASES.forEach(function (c) { c._tags.forEach(function (tg) { if (out.indexOf(tg) < 0) out.push(tg); }); });
     return out;
   }
 
   function buildPanels() {
-    function opt(kind, value, label, dot) {
+    function opt(kind, value, dot) {
       var pressed = !!state.filters[kind][value];
       var count = optionCount(kind, value);
+      var badge = "";
+      if (kind === "color") {
+        badge = '<span class="nk-opt-dot" style="background:' + dot + (value === "ホワイト" ? ";border:1px solid #ccc" : "") + '"></span>';
+      } else {
+        var mod = kind === "tag" ? " nk-opt-dot--tag" : kind === "category" ? " nk-opt-dot--cat" : "";
+        badge = '<span class="nk-opt-dot nk-opt-dot--ico' + mod + '">' + (ICONS[kind] || "") + "</span>";
+      }
       return '<li><button class="nk-opt' + (count === 0 && !pressed ? " is-off" : "") + '" type="button" data-kind="' +
         kind + '" data-value="' + esc(value) + '" aria-pressed="' + (pressed ? "true" : "false") + '">' +
-        (dot ? '<span class="nk-opt-dot" style="background:' + dot + (value === "ホワイト" ? ";border:1px solid #ccc" : "") + '"></span>' : "") +
-        '<span class="nk-opt-name">' + esc(label) + '</span><span class="nk-opt-c">(' + count + ')</span></button></li>';
+        badge + '<span class="nk-opt-name">' + esc(tr(value)) + '</span><span class="nk-opt-c">(' + count + ')</span></button></li>';
     }
     document.querySelector('[data-panel="color"]').innerHTML = '<ul class="nk-list">' + COLOR_ORDER.map(function (name) {
-      return opt("color", name, name, COLOR_HEX[name]);
+      return opt("color", name, COLOR_HEX[name]);
     }).join("") + "</ul>";
     document.querySelector('[data-panel="tone"]').innerHTML = '<ul class="nk-list">' + TONE_ORDER.map(function (name) {
-      return opt("tone", name, name, null);
+      return opt("tone", name, null);
     }).join("") + "</ul>";
     document.querySelector('[data-panel="tag"]').innerHTML = '<ul class="nk-list">' + allTags().map(function (name) {
-      return opt("tag", name, name, null);
+      return opt("tag", name, null);
     }).join("") + "</ul>";
     var cats = [];
     CASES.forEach(function (c) { var v = c.category || "その他"; if (cats.indexOf(v) < 0) cats.push(v); });
     document.querySelector('[data-panel="category"]').innerHTML = '<ul class="nk-list">' + cats.map(function (name) {
-      return opt("category", name, name, null);
+      return opt("category", name, null);
     }).join("") + "</ul>";
   }
 
   function buildWords() {
     var host = document.getElementById("nkWords");
     host.innerHTML = WORDS.map(function (w) {
-      return '<li><button class="nk-word" type="button" data-word="' + esc(w) + '" aria-pressed="false">' + esc(w) + "</button></li>";
+      var on = state.query.trim() === w || state.query.trim() === tr(w);
+      return '<li><button class="nk-word" type="button" data-word="' + esc(w) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(tr(w)) + "</button></li>";
     }).join("");
   }
 
   function colorDots(c) {
     return c.colors.map(function (name) {
       var hex = COLOR_HEX[name] || "#ccc";
-      return '<i class="' + (name === "ホワイト" ? "is-light" : "") + '" style="background:' + hex + '" title="' + esc(name) + '" aria-label="' + esc(name) + '"></i>';
+      var label = tr(name);
+      return '<i class="' + (name === "ホワイト" ? "is-light" : "") + '" style="background:' + hex + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"></i>';
     }).join("");
   }
 
   function cardMarkup(c) {
     var fav = !!favs[c.slug];
     return '<article class="nk-card" data-slug="' + esc(c.slug) + '">' +
-      '<a class="nk-card-link" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(c.name) + ' 原站">' +
+      '<a class="nk-card-link" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(c.name) + '">' +
         '<img src="' + esc(state.view === "sp" ? c.sp : c.pc) + '" width="450" height="' + (state.view === "sp" ? "800" : "375") + '" alt="' + esc(c.name) + '" loading="lazy" decoding="async">' +
       '</a>' +
       '<div class="nk-card-meta">' +
-        '<button class="nk-look" type="button" data-look="' + esc(c.slug) + '" aria-label="' + esc(c.name) + ' をさっと見る">デザインを<br>さっと見る</button>' +
-        '<button class="nk-fav" type="button" data-fav="' + esc(c.slug) + '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="收藏 ' + esc(c.name) + '">' +
+        '<button class="nk-look" type="button" data-look="' + esc(c.slug) + '" aria-label="' + esc(c.name) + ' quick look">' + t("lookHtml") + '</button>' +
+        '<button class="nk-fav" type="button" data-fav="' + esc(c.slug) + '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="Favorite ' + esc(c.name) + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4.8 15.4 4.8 10.2A4 4 0 0 1 12 7.7a4 4 0 0 1 7.2 2.5C19.2 15.4 12 20 12 20Z"/></svg>' +
         '</button>' +
+        '<button class="nk-motto" type="button" data-motto="' + esc(c.slug) + '" aria-label="' + esc(c.name) + ' details">' + esc(t("mottoChar")) + '</button>' +
         '<h3 class="nk-title"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.name) + '</a></h3>' +
         '<p class="nk-url"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.url) + '</a></p>' +
         '<p class="nk-hl">' + esc(c.blurb) + '</p>' +
-        '<p class="nk-tone">' + c.tones.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + '</p>' +
+        '<p class="nk-tone">' + c.tones.map(function (tn) { return "<span>" + esc(tr(tn)) + "</span>"; }).join("") + '</p>' +
         '<div class="nk-colors">' + colorDots(c) + '</div>' +
       '</div>' +
     '</article>';
   }
 
+  function renderActiveBar() {
+    var chips = [];
+    ["color", "tone", "tag", "category"].forEach(function (kind) {
+      Object.keys(state.filters[kind]).forEach(function (val) {
+        if (!state.filters[kind][val]) return;
+        chips.push('<span class="nk-active-chip">' + esc(tr(val)) +
+          '<button type="button" data-remove="' + kind + ":" + esc(val) + '" aria-label="remove">×</button></span>');
+      });
+    });
+    if (state.query.trim()) {
+      chips.push('<span class="nk-active-chip">“' + esc(state.query.trim()) + '”<button type="button" data-remove="query:" aria-label="remove">×</button></span>');
+    }
+    if (state.favOnly) {
+      chips.push('<span class="nk-active-chip">' + esc(t("favChip")) + '<button type="button" data-remove="fav:" aria-label="remove">×</button></span>');
+    }
+    if (state.sortRank) {
+      chips.push('<span class="nk-active-chip">' + esc(t("rankChip")) + '<button type="button" data-remove="rank:" aria-label="remove">×</button></span>');
+    }
+    activeBar.hidden = chips.length === 0;
+    activeBar.innerHTML = chips.length
+      ? '<span>' + esc(t("filterPrefix")) + '</span>' + chips.join("") +
+        '<button class="nk-active-reset" type="button" data-remove="all:">' + esc(t("clearAll")) + "</button>"
+      : "";
+  }
+
+  function renderMidokoro() {
+    var list = CASES.slice();
+    if (state.mdkSort === "old") {
+      list.reverse();
+    } else if (state.mdkSort === "random") {
+      /* deterministic shuffle per render session */
+      list.sort(function (a, b) {
+        return ((a._idx * 7 + 3) % 12) - ((b._idx * 7 + 3) % 12);
+      });
+    }
+    mdkCount.innerHTML = '<span class="nk-mdk-num">' + list.length + "</span>" + esc(t("mdkSuffix"));
+    mdkList.innerHTML = list.map(function (c, i) {
+      var dark = i % 4 === 2 ? " is-dark" : "";
+      var flip = i % 2 === 1 ? " is-flip" : "";
+      var badge = String(i + 1).padStart(2, "0");
+      return '<article class="nk-mdk-cell' + dark + flip + '">' +
+        '<button class="nk-mdk-box" type="button" data-look="' + esc(c.slug) + '">' +
+          '<p class="nk-mdk-text">' + esc(c.blurb) + '</p>' +
+          '<div class="nk-mdk-foot">' +
+            '<div class="nk-mdk-dots">' + colorDots(c) + '</div>' +
+            '<span class="nk-mdk-pe" aria-hidden="true">' + badge + '</span>' +
+          '</div>' +
+        '</button>' +
+        '<p class="nk-mdk-sub">' + esc(c.name) + '</p>' +
+      '</article>';
+    }).join("");
+    document.querySelectorAll("[data-mdk-sort]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.mdkSort === state.mdkSort ? "true" : "false");
+    });
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : state.lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.dataset.i18n);
+    });
+    searchInput.placeholder = t("searchPlaceholder");
+    document.querySelectorAll("[data-season-color]").forEach(function (b) {
+      var name = tr(b.dataset.seasonColor);
+      b.setAttribute("data-name", name);
+      b.setAttribute("aria-label", name);
+    });
+    document.querySelectorAll("[data-lang]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.lang === state.lang ? "true" : "false");
+    });
+  }
+
   function render() {
+    applyI18n();
     buildPanels();
+    buildWords();
+    renderActiveBar();
     var list = filtered();
     var total = CASES.length;
+    var unit = esc(t("designUnit"));
     var countLabel = list.length === total ? String(total) : list.length + " / " + total;
-    document.getElementById("nkAll").innerHTML = "all : " + esc(countLabel) + " <span>デザイン</span>";
-    document.getElementById("nkPcPill").innerHTML = "PC : " + total + " <span>デザイン</span>";
-    document.getElementById("nkSpPill").innerHTML = "SP : " + total + " <span>デザイン</span>";
-    document.getElementById("nkNavCount").textContent = total + " cases · real sites";
+    document.getElementById("nkAll").innerHTML = "all : " + esc(countLabel) + " <span>" + unit + "</span>";
+    document.getElementById("nkPcPill").innerHTML = "PC : " + total + " <span>" + unit + "</span>";
+    document.getElementById("nkSpPill").innerHTML = "SP : " + total + " <span>" + unit + "</span>";
     document.getElementById("nkFavCount").textContent = favCount();
 
-    cardsHost.classList.toggle("is-sp", state.view === "sp");
-    cardsHost.innerHTML = list.map(cardMarkup).join("");
-    emptyBox.hidden = list.length > 0;
+    var isMdk = state.mode === "midokoro";
+    galleryView.hidden = isMdk;
+    midokoroView.hidden = !isMdk;
+    if (isMdk) {
+      renderMidokoro();
+    } else {
+      cardsHost.classList.toggle("is-sp", state.view === "sp");
+      cardsHost.innerHTML = list.map(cardMarkup).join("");
+      emptyBox.hidden = list.length > 0;
+    }
 
     document.querySelectorAll(".nk-tab").forEach(function (b) {
       var on = b.dataset.tab === state.tab;
@@ -722,12 +1225,15 @@ body.nk-lock { overflow: hidden; }
     document.getElementById("nkVbSp").setAttribute("aria-selected", state.view === "sp" ? "true" : "false");
     document.getElementById("nkVbPc").tabIndex = state.view === "pc" ? 0 : -1;
     document.getElementById("nkVbSp").tabIndex = state.view === "sp" ? 0 : -1;
-    document.getElementById("nkRankPc").setAttribute("aria-pressed", state.sortRank && state.view === "pc" ? "true" : "false");
-    document.getElementById("nkRankSp").setAttribute("aria-pressed", state.sortRank && state.view === "sp" ? "true" : "false");
+
+    var rankPcOn = !isMdk && state.sortRank && state.view === "pc";
+    var rankSpOn = !isMdk && state.sortRank && state.view === "sp";
+    document.getElementById("nkNavRankPc").setAttribute("aria-pressed", rankPcOn ? "true" : "false");
+    document.getElementById("nkNavRankSp").setAttribute("aria-pressed", rankSpOn ? "true" : "false");
+    document.getElementById("nkSheetRankPc").setAttribute("aria-pressed", rankPcOn ? "true" : "false");
+    document.getElementById("nkSheetRankSp").setAttribute("aria-pressed", rankSpOn ? "true" : "false");
+    document.getElementById("nkNavMidokoro").setAttribute("aria-pressed", isMdk ? "true" : "false");
     document.getElementById("nkFavToggle").setAttribute("aria-pressed", state.favOnly ? "true" : "false");
-    document.querySelectorAll(".nk-word").forEach(function (b) {
-      b.setAttribute("aria-pressed", state.query.trim() === b.dataset.word ? "true" : "false");
-    });
     document.querySelectorAll("[data-season-color]").forEach(function (b) {
       b.setAttribute("aria-pressed", state.filters.color[b.dataset.seasonColor] ? "true" : "false");
     });
@@ -756,12 +1262,87 @@ body.nk-lock { overflow: hidden; }
     document.getElementById("nkSearchToggle").setAttribute("aria-expanded", "false");
     document.getElementById("nkFilterToggle").setAttribute("aria-expanded", "false");
   }
+  function resetFilters() {
+    state.filters = { color: {}, tone: {}, tag: {}, category: {} };
+    state.query = "";
+    state.favOnly = false;
+    state.sortRank = false;
+    searchInput.value = "";
+    render();
+  }
+  function toggleRank(view) {
+    var same = state.mode === "gallery" && state.sortRank && state.view === view;
+    state.mode = "gallery";
+    state.view = view;
+    state.sortRank = !same;
+    render();
+  }
+  function setMode(mode) {
+    state.mode = mode === "midokoro" ? "midokoro" : "gallery";
+    closeSheet();
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
   document.getElementById("nkSearchToggle").onclick = function () {
     if (sheet.classList.contains("is-open") && state.sheetSource === "search") closeSheet(); else openSheet("search");
   };
   document.getElementById("nkFilterToggle").onclick = function () {
     if (sheet.classList.contains("is-open") && state.sheetSource === "filter") closeSheet(); else openSheet("filter");
   };
+  document.getElementById("nkFavToggle").onclick = function () {
+    state.mode = "gallery";
+    state.favOnly = !state.favOnly;
+    render();
+  };
+  document.getElementById("nkRibbon").onclick = function () {
+    var list = filtered();
+    var first = list[0] || CASES[0];
+    if (first) openModal(first.slug, false);
+  };
+  document.getElementById("nkSheetClose").onclick = closeSheet;
+  document.getElementById("nkSheetApply").onclick = function () {
+    state.mode = "gallery";
+    closeSheet();
+    render();
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
+  document.getElementById("nkSheetReset").onclick = resetFilters;
+  document.getElementById("nkEmptyReset").onclick = resetFilters;
+  document.getElementById("nkSheetMidokoro").onclick = function () { setMode("midokoro"); };
+  document.getElementById("nkNavMidokoro").onclick = function () { setMode(state.mode === "midokoro" ? "gallery" : "midokoro"); };
+  document.getElementById("nkNoticeMidokoro").onclick = function () { setMode("midokoro"); };
+  document.getElementById("nkMdkBack").onclick = function () { setMode("gallery"); };
+  document.getElementById("nkMdkCheat").onclick = function () {
+    var end = document.getElementById("nkMdkEnd");
+    if (end) end.scrollIntoView({ behavior: "auto" });
+  };
+  document.getElementById("nkMdkTop").onclick = function () { window.scrollTo({ top: 0, behavior: "auto" }); };
+
+  document.getElementById("nkNavRankPc").onclick = function () { toggleRank("pc"); };
+  document.getElementById("nkNavRankSp").onclick = function () { toggleRank("sp"); };
+  document.getElementById("nkSheetRankPc").onclick = function () { toggleRank("pc"); closeSheet(); };
+  document.getElementById("nkSheetRankSp").onclick = function () { toggleRank("sp"); closeSheet(); };
+
+  document.getElementById("nkMdkSorts").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mdk-sort]");
+    if (!b) return;
+    state.mdkSort = b.dataset.mdkSort;
+    renderMidokoro();
+  });
+
+  function bindLangSwitch(id) {
+    document.getElementById(id).addEventListener("click", function (e) {
+      var b = e.target.closest("[data-lang]");
+      if (!b) return;
+      state.lang = b.dataset.lang;
+      try { localStorage.setItem("dv-nk-lang", state.lang); } catch (err) {}
+      render();
+    });
+  }
+  bindLangSwitch("nkLangNav");
+  bindLangSwitch("nkLangSheet");
+
   document.querySelectorAll("[data-season-color]").forEach(function (b) {
     b.onclick = function () {
       var col = b.dataset.seasonColor;
@@ -769,36 +1350,30 @@ body.nk-lock { overflow: hidden; }
       render();
     };
   });
-  var topBar = document.querySelector(".nk-top");
-  window.addEventListener("scroll", function () {
-    topBar.classList.toggle("show-line", window.scrollY > 80);
-  }, { passive: true });
-  document.getElementById("nkSheetClose").onclick = closeSheet;
-  document.getElementById("nkSheetApply").onclick = function () {
-    closeSheet();
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
-  document.getElementById("nkSheetReset").onclick = resetFilters;
-  document.getElementById("nkFavToggle").onclick = function () {
-    state.favOnly = !state.favOnly;
+
+  activeBar.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-remove]");
+    if (!b) return;
+    var parts = b.dataset.remove.split(":");
+    var kind = parts[0], val = parts.slice(1).join(":");
+    if (kind === "all") { resetFilters(); return; }
+    if (kind === "query") { state.query = ""; searchInput.value = ""; }
+    else if (kind === "fav") { state.favOnly = false; }
+    else if (kind === "rank") { state.sortRank = false; }
+    else if (state.filters[kind]) { state.filters[kind][val] = false; }
     render();
-  };
+  });
+
   document.getElementById("nkSearchForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    state.mode = "gallery";
     closeSheet();
+    render();
   });
   searchInput.addEventListener("input", function () {
     state.query = this.value;
     render();
   });
-  function resetFilters() {
-    state.filters = { color: {}, tone: {}, tag: {}, category: {} };
-    state.query = "";
-    state.favOnly = false;
-    searchInput.value = "";
-    render();
-  }
-  document.getElementById("nkEmptyReset").onclick = resetFilters;
 
   document.querySelector(".nk-tabs").addEventListener("click", function (e) {
     var b = e.target.closest(".nk-tab");
@@ -833,7 +1408,6 @@ body.nk-lock { overflow: hidden; }
     render();
   });
 
-  /* ---------- view tabs / ranking pills ---------- */
   function setView(view) {
     state.view = view === "sp" ? "sp" : "pc";
     render();
@@ -850,23 +1424,11 @@ body.nk-lock { overflow: hidden; }
     if (btn) btn.focus();
   });
   document.querySelectorAll("[data-view-pill]").forEach(function (b) {
-    b.onclick = function () { setView(b.dataset.viewPill); closeSheet(); };
+    b.onclick = function () { state.mode = "gallery"; setView(b.dataset.viewPill); closeSheet(); };
   });
-  document.getElementById("nkRankPc").onclick = function () {
-    var same = state.sortRank && state.view === "pc";
-    state.view = "pc";
-    state.sortRank = !same;
-    render();
-  };
-  document.getElementById("nkRankSp").onclick = function () {
-    var same = state.sortRank && state.view === "sp";
-    state.view = "sp";
-    state.sortRank = !same;
-    render();
-  };
 
-  /* ---------- card actions ---------- */
-  function openModal(slug) {
+  /* ---------- modal ---------- */
+  function openModal(slug, focusDetails) {
     var c = CASES.find(function (x) { return x.slug === slug; });
     if (!c) return;
     if (modalCloseTimer) { window.clearTimeout(modalCloseTimer); modalCloseTimer = null; }
@@ -876,17 +1438,18 @@ body.nk-lock { overflow: hidden; }
     modalUrl.textContent = c.url;
     modalUrl.href = c.url;
     modalHl.textContent = c.blurb;
-    modalTone.innerHTML = c.tones.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
+    modalTone.innerHTML = c.tones.map(function (tn) { return "<span>" + esc(tr(tn)) + "</span>"; }).join("");
     modalColors.innerHTML = colorDots(c);
     panePc.innerHTML = (c.pcCaptures || [c.pc]).map(function (src, i) {
-      return '<img src="' + esc(src) + '" alt="' + esc(c.name) + ' PC 截图 ' + (i + 1) + '" loading="lazy" decoding="async">';
+      return '<img src="' + esc(src) + '" alt="' + esc(c.name) + ' PC ' + (i + 1) + '" loading="lazy" decoding="async">';
     }).join("");
-    paneSp.innerHTML = '<img src="' + esc(c.spCapture || c.sp) + '" alt="' + esc(c.name) + ' スマホ截图" loading="lazy" decoding="async">';
+    paneSp.innerHTML = '<img src="' + esc(c.spCapture || c.sp) + '" alt="' + esc(c.name) + ' SP" loading="lazy" decoding="async">';
     setCapture(state.view === "sp" ? "sp" : "pc");
     modal.hidden = false;
     modal.classList.remove("is-closing");
     modalClosing = false;
     document.body.classList.add("nk-lock");
+    if (focusDetails && modalText) modalText.scrollTop = 0;
     var closeBtn = modal.querySelector(".nk-modal-close");
     if (closeBtn) closeBtn.focus();
   }
@@ -902,7 +1465,7 @@ body.nk-lock { overflow: hidden; }
       currentCase = null;
       document.body.classList.remove("nk-lock");
       if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
-    }, 300);
+    }, 240);
   }
   function setCapture(mode) {
     if (!currentCase) return;
@@ -917,7 +1480,9 @@ body.nk-lock { overflow: hidden; }
 
   cardsHost.addEventListener("click", function (e) {
     var look = e.target.closest("[data-look]");
-    if (look) { openModal(look.dataset.look); return; }
+    if (look) { openModal(look.dataset.look, false); return; }
+    var motto = e.target.closest("[data-motto]");
+    if (motto) { openModal(motto.dataset.motto, true); return; }
     var fav = e.target.closest("[data-fav]");
     if (fav) {
       var slug = fav.dataset.fav;
@@ -932,12 +1497,20 @@ body.nk-lock { overflow: hidden; }
       document.getElementById("nkFavCount").textContent = favCount();
     }
   });
+  mdkList.addEventListener("click", function (e) {
+    var look = e.target.closest("[data-look]");
+    if (look) openModal(look.dataset.look, false);
+  });
 
   modal.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) { closeModal(); return; }
     var cap = e.target.closest("[data-capture]");
     if (cap) setCapture(cap.dataset.capture);
   });
+
+  window.addEventListener("scroll", function () {
+    topBar.classList.toggle("show-line", window.scrollY > 80);
+  }, { passive: true });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Tab" && !modal.hidden) {
@@ -962,7 +1535,6 @@ body.nk-lock { overflow: hidden; }
     }
   });
 
-  buildWords();
   render();
 })();
 </script>
