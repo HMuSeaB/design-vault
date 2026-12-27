@@ -14,7 +14,8 @@ window.NOKOTO_CASES = [
     pc: "./nokoto-thumbs/umi-design-pc.jpg",
     sp: "./nokoto-thumbs/umi-design-sp.jpg",
     pcCaptures: ["./nokoto-thumbs/captures/umi-design-pc-1.jpg","./nokoto-thumbs/captures/umi-design-pc-2.jpg","./nokoto-thumbs/captures/umi-design-pc-3.jpg","./nokoto-thumbs/captures/umi-design-pc-4.jpg"],
-    spCapture: "./nokoto-thumbs/captures/umi-design-sp.jpg"
+    spCapture: "./nokoto-thumbs/captures/umi-design-sp.jpg",
+    demo: "./demo/nokoto-umi-design.html"
   },
   {
     slug: "camita",
@@ -56,7 +57,8 @@ window.NOKOTO_CASES = [
     pc: "./nokoto-thumbs/tokachi-fruits-pc.jpg",
     sp: "./nokoto-thumbs/tokachi-fruits-sp.jpg",
     pcCaptures: ["./nokoto-thumbs/captures/tokachi-fruits-pc-1.jpg"],
-    spCapture: "./nokoto-thumbs/captures/tokachi-fruits-sp.jpg"
+    spCapture: "./nokoto-thumbs/captures/tokachi-fruits-sp.jpg",
+    demo: "./demo/nokoto-daitai-ya.html"
   },
   {
     slug: "futami-library",
@@ -84,7 +86,8 @@ window.NOKOTO_CASES = [
     pc: "./nokoto-thumbs/furukawa-seisakusho-pc.jpg",
     sp: "./nokoto-thumbs/furukawa-seisakusho-sp.jpg",
     pcCaptures: ["./nokoto-thumbs/captures/furukawa-seisakusho-pc-1.jpg"],
-    spCapture: "./nokoto-thumbs/captures/furukawa-seisakusho-sp.jpg"
+    spCapture: "./nokoto-thumbs/captures/furukawa-seisakusho-sp.jpg",
+    demo: "./demo/nokoto-furukawa.html"
   },
   {
     slug: "chilldspot",
@@ -98,7 +101,8 @@ window.NOKOTO_CASES = [
     pc: "./nokoto-thumbs/chilldspot-pc.jpg",
     sp: "./nokoto-thumbs/chilldspot-sp.jpg",
     pcCaptures: ["./nokoto-thumbs/captures/chilldspot-pc-1.jpg","./nokoto-thumbs/captures/chilldspot-pc-2.jpg","./nokoto-thumbs/captures/chilldspot-pc-3.jpg"],
-    spCapture: "./nokoto-thumbs/captures/chilldspot-sp.jpg"
+    spCapture: "./nokoto-thumbs/captures/chilldspot-sp.jpg",
+    demo: "./demo/nokoto-chilldspot.html"
   },
   {
     slug: "daitai-ya",
@@ -112,7 +116,8 @@ window.NOKOTO_CASES = [
     pc: "./nokoto-thumbs/daitai-ya-pc.jpg",
     sp: "./nokoto-thumbs/daitai-ya-sp.jpg",
     pcCaptures: ["./nokoto-thumbs/captures/daitai-ya-pc-1.jpg"],
-    spCapture: "./nokoto-thumbs/captures/daitai-ya-sp.jpg"
+    spCapture: "./nokoto-thumbs/captures/daitai-ya-sp.jpg",
+    demo: "./demo/nokoto-daitai-ya.html"
   },
   {
     slug: "film-wsk",

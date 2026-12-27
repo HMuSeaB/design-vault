@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代替屋 · 竖排标尺与标本方格图鉴卡 — Design Vault demo</title>
+<style>
+  :root {
+    --grid: clamp(28px, 4.34vw, 56px);
+    --paper: #f5f3ee;
+    --paper-line: rgba(161, 152, 133, 0.28);
+    --ink: #111111;
+    --muted: #756e60;
+    --lime: #dced22;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+    background-size: var(--grid) var(--grid);
+    color: var(--ink);
+    font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "Songti SC", Georgia, serif;
+    letter-spacing: 0.06em;
+  }
+  a { color: inherit; }
+
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 20px;
+    background: rgba(245, 243, 238, 0.88); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+    font-family: "Hiragino Kaku Gothic ProN", "PingFang SC", system-ui, sans-serif;
+    font-size: 12px;
+  }
+  .top b { font-size: 13px; letter-spacing: 0.08em; }
+  .top nav { display: flex; gap: 16px; flex-wrap: wrap; }
+  .top a { text-decoration: none; opacity: 0.72; transition: opacity .2s ease; }
+  .top a:hover { opacity: 1; }
+
+  /* Specimen sheet with four corner brackets (kakko) */
+  .sheet {
+    position: relative;
+    max-width: 1120px;
+    margin: 72px auto 0;
+    padding: calc(var(--grid) * 1.2) calc(var(--grid) * 1.1) calc(var(--grid) * 1.4);
+  }
+  .corner {
+    position: absolute;
+    width: 22px; height: 22px;
+    border-color: var(--ink);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .corner.tl { top: 18px; left: 18px; border-width: 1.5px 0 0 1.5px; }
+  .corner.tr { top: 18px; right: 18px; border-width: 1.5px 1.5px 0 0; }
+  .corner.bl { bottom: 18px; left: 18px; border-width: 0 0 1.5px 1.5px; }
+  .corner.br { bottom: 18px; right: 18px; border-width: 0 1.5px 1.5px 0; }
+
+  /* Header block: vertical-rl Japanese title + wide breathing whitespace */
+  .hero {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(20px, 4vw, 56px);
+    align-items: start;
+    margin-bottom: calc(var(--grid) * 1.1);
+  }
+  .v-title-wrap {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .v-title {
+    margin: 0;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: clamp(28px, 3.6vw, 44px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.22em;
+  }
+  .v-sub {
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-size: 12px;
+    line-height: 2;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  .sheet.is-horizontal .v-title-wrap { flex-direction: column; gap: 10px; }
+  .sheet.is-horizontal .v-title,
+  .sheet.is-horizontal .v-sub { writing-mode: horizontal-tb; text-orientation: mixed; }
+
+  .hero-space {
+    padding-top: 8px;
+    max-width: 380px;
+  }
+  .hero-en {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .hero-desc {
+    margin: 0 0 18px;
+    font-size: 13px;
+    line-height: 1.95;
+    color: #36332c;
+  }
+  .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: 600 11px/1.3 "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background .22s var(--ease), color .22s var(--ease);
+  }
+  .pill:hover, .pill[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  .v-ruler {
+    writing-mode: vertical-rl;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    color: var(--muted);
+    border-left: 1px solid var(--ink);
+    padding-left: 10px;
+    line-height: 1.4;
+  }
+
+  /* Signature lime band holding specimen cards */
+  .lime-band {
+    position: relative;
+    background: var(--lime);
+    margin: 0 calc(var(--grid) * -0.5);
+    padding: 28px calc(var(--grid) * 0.6);
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+  }
+  .band-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .spec-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--ink);
+    padding: 14px 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: var(--ink);
+    font-family: inherit;
+    transition: transform .32s var(--ease), box-shadow .32s var(--ease);
+  }
+  .spec-card:hover,
+  .spec-card:focus-visible,
+  .spec-card.is-selected {
+    transform: translateY(-6px);
+    box-shadow: 6px 6px 0 var(--ink);
+    outline: none;
+  }
+  .spec-no {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+  }
+  .spec-fig {
+    aspect-ratio: 4 / 3;
+    background: #faf9f5;
+    border: 1px solid rgba(17,17,17,0.1);
+    display: grid; place-items: center;
+    padding: 12px;
+  }
+  .spec-fig svg {
+    width: 78%; height: 78%;
+    stroke: var(--ink); fill: none; stroke-width: 1.5;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .spec-name {
+    font-size: 15px; font-weight: 700; margin: 0; letter-spacing: 0.1em;
+  }
+  .spec-latin {
+    font-family: Georgia, serif; font-style: italic;
+    font-size: 11px; color: var(--muted); margin: 0;
+  }
+
+  /* Specimen detail drawer */
+  .detail {
+    margin-top: 22px;
+    background: #fff;
+    border: 1px solid var(--ink);
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+  }
+  .detail-tag {
+    background: var(--ink); color: var(--lime);
+    padding: 4px 10px;
+    font: 700 11px/1.3 ui-monospace, Menlo, monospace;
+    letter-spacing: 0.14em;
+  }
+  .detail-body h3 { margin: 0 0 4px; font-size: 15px; }
+  .detail-body p { margin: 0; font-size: 12.5px; line-height: 1.8; color: #3a3730; }
+  .detail-coord {
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 11px; color: var(--muted); text-align: right;
+  }
+
+  .notes {
+    max-width: 860px; margin: 0 auto; padding: 52px 24px 96px;
+    font-family: "Hiragino Kaku Gothic ProN", "PingFang SC", system-ui, sans-serif;
+    font-size: 13px; line-height: 1.9; color: #3f3b33;
+  }
+  .notes h1 { font-size: 20px; margin: 0 0 8px; }
+  .notes h2 { font-size: 14px; margin: 26px 0 8px; }
+  .notes code { background: #fff; border: 1px solid rgba(17,17,17,0.18); border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    .v-ruler { writing-mode: horizontal-tb; border-left: 0; border-top: 1px solid var(--ink); padding: 8px 0 0; }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detail { grid-template-columns: 1fr; }
+    .detail-coord { text-align: left; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .spec-card,
+    html:not([data-motion="full"]) .pill { transition-duration: 0.01ms !important; }
+  }
+  html[data-motion="off"] .spec-card,
+  html[data-motion="off"] .pill { transition-duration: 0.01ms !important; }
+
+  .dv-motion-pill {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(17,17,17,0.22);
+    background: rgba(255,255,255,0.92); color: var(--ink);
+    font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: 0.04em;
+    cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .dv-motion-pill:hover { border-color: var(--ink); background: var(--lime); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <b>代替屋 · 竖排标尺与标本方格图鉴卡</b>
+  <nav>
+    <a href="../index.html">← Design Vault</a>
+    <a href="https://daitai-ya.com/" target="_blank" rel="noopener noreferrer">原站 daitai-ya.com ↗</a>
+    <a href="../nokoto.html">和风画廊</a>
+  </nav>
+</header>
+
+<section class="sheet" id="sheet">
+  <span class="corner tl" aria-hidden="true"></span>
+  <span class="corner tr" aria-hidden="true"></span>
+  <span class="corner bl" aria-hidden="true"></span>
+  <span class="corner br" aria-hidden="true"></span>
+
+  <div class="hero">
+    <div class="v-title-wrap">
+      <h1 class="v-title">渋谷野食図鑑</h1>
+      <p class="v-sub">方格标本纸底 × 竖排明朝标尺</p>
+    </div>
+
+    <div class="hero-space">
+      <p class="hero-en">Field Specimen Layout — Grid unit 4.34vw</p>
+      <p class="hero-desc">
+        方格标本纸（<code>#f5f3ee</code>）配四角标尺框定版面，主标题以 <code>writing-mode: vertical-rl</code> 纵排拉出呼吸留白；下方用高饱和黄绿横带（<code>#dced22</code>）承托极简白卡图鉴。
+      </p>
+      <div class="toggle-row">
+        <button class="pill" id="writingBtn" type="button" aria-pressed="true">竖排 vertical-rl（原版）</button>
+        <button class="pill" id="gridBtn" type="button" aria-pressed="true">显示标本方格</button>
+      </div>
+    </div>
+
+    <div class="v-ruler">SPECIMEN · NO.01–04 · GRID 4.34VW</div>
+  </div>
+
+  <div class="lime-band">
+    <div class="band-head">
+      <span>ARCHIVE / URBAN BOTANICAL &amp; FRUIT SPECIMENS</span>
+      <span>CLICK CARD TO INSPECT</span>
+    </div>
+
+    <div class="cards" id="cards">
+      <button class="spec-card is-selected" type="button" data-no="NO.01" data-name="ドクダミ（鱼腥草）" data-coord="35.6580° N / SHIBUYA" data-note="生长于城市墙根与阴湿石缝的多年生草本，心形叶片边缘带微红，烘烤后可作替代香草茶底。">
+        <span class="spec-no"><span>NO.01</span><span>HERB</span></span>
+        <span class="spec-fig">
+          <svg viewBox="0 0 80 60"><path d="M40 52V24"/><path d="M40 30C22 28 16 14 28 10c8-2 12 8 12 14 0-6 4-16 12-14 12 4 6 18-12 20Z"/><path d="M40 42c-9-2-15-8-14-14M40 42c9-2 15-8 14-14"/></svg>
+        </span>
+        <h2 class="spec-name">ドクダミ</h2>
+        <p class="spec-latin">Houttuynia cordata</p>
+      </button>
+
+      <button class="spec-card" type="button" data-no="NO.02" data-name="カブトムシ（甲虫标本）" data-coord="35.6624° N / YOYOGI" data-note="以博物标本针法居中留白呈现，极细黑线勾勒鞘翅与角部轮廓，凸显纸面方格的测量感。">
+        <span class="spec-no"><span>NO.02</span><span>INSECT</span></span>
+        <span class="spec-fig">
+          <svg viewBox="0 0 80 60"><ellipse cx="40" cy="34" rx="13" ry="17"/><path d="M40 17v34M40 17l-5-9m5 9l5-9M27 26l-11-6M53 26l11-6M27 36l-13 2M53 36l13 2M29 45l-10 8M51 45l10 8"/></svg>
+        </span>
+        <h2 class="spec-name">甲虫標本</h2>
+        <p class="spec-latin">Trypoxylus dichotomus</p>
+      </button>
+
+      <button class="spec-card" type="button" data-no="NO.03" data-name="とかち果実（微型果蒂）" data-coord="42.9239° N / TOKACHI" data-note="融合とかちフルーツビレッジ的轻盈果蒂符号：纯白大留白上仅落一枚极简果形线稿，克制而有记忆点。">
+        <span class="spec-no"><span>NO.03</span><span>FRUIT</span></span>
+        <span class="spec-fig">
+          <svg viewBox="0 0 80 60"><circle cx="40" cy="35" r="15"/><path d="M40 20c0-7 5-11 11-11"/><path d="M40 20c-4-5-10-6-14-3 3 5 9 6 14 3Z"/></svg>
+        </span>
+        <h2 class="spec-name">とかち果実</h2>
+        <p class="spec-latin">Tokachi orchard icon</p>
+      </button>
+
+      <button class="spec-card" type="button" data-no="NO.04" data-name="街路樹の菌類（街树菌）" data-coord="35.6595° N / DŌGENZAKA" data-note="潮湿梅雨季出现在行道树根部的伞菌群落，白卡内缩 14px 与外侧高饱和黄绿带形成鲜明图底分离。">
+        <span class="spec-no"><span>NO.04</span><span>FUNGI</span></span>
+        <span class="spec-fig">
+          <svg viewBox="0 0 80 60"><path d="M20 34c0-13 9-22 20-22s20 9 20 22Z"/><path d="M35 34v18h10V34"/><path d="M24 34c6 3 26 3 32 0"/></svg>
+        </span>
+        <h2 class="spec-name">街路樹菌</h2>
+        <p class="spec-latin">Urban Basidiomycota</p>
+      </button>
+    </div>
+
+    <div class="detail" id="detailBox">
+      <span class="detail-tag" id="dNo">NO.01</span>
+      <div class="detail-body">
+        <h3 id="dName">ドクダミ（鱼腥草）</h3>
+        <p id="dNote">生长于城市墙根与阴湿石缝的多年生草本，心形叶片边缘带微红，烘烤后可作替代香草茶底。</p>
+      </div>
+      <div class="detail-coord" id="dCoord">35.6580° N / SHIBUYA</div>
+    </div>
+  </div>
+</section>
+
+<main class="notes">
+  <h1>竖排标尺与标本方格图鉴卡 · Vertical-RL Specimen Grid</h1>
+  <p>综合拆解自 <a href="https://daitai-ya.com/" target="_blank" rel="noopener noreferrer">代替屋</a>（<code>--glid: 4.34vw</code> 方格纸 + <code>#dced22</code> 黄绿带 + 四角括号标尺）与 <a href="https://tokachi-fruits.jp/" target="_blank" rel="noopener noreferrer">とかちフルーツビレッジ</a>（竖排标题 + 留白微型图鉴）。</p>
+
+  <h2>可复用要点</h2>
+  <p>1）<code>--grid: clamp(28px, 4.34vw, 56px)</code> 同时控制背景方格与版面留白，让纸面比例天然对齐；2）点击「竖排 / 横排」按钮可直观对比 <code>writing-mode: vertical-rl</code> 带来的纵深留白张力；3）高饱和 <code>#dced22</code> 仅作一条功能性横带，压住白卡硬阴影 <code>6px 6px 0 #111</code>，不喧宾夺主。</p>
+
+  <h2>来源与边界</h2>
+  <p>全部 4 枚标本线稿为自绘 SVG，不使用原站实拍图与商用字体；源码参数记录见 <a href="../nokoto-source/daitai-ya.md">nokoto-source/daitai-ya.md</a>。</p>
+</main>
+
+<button class="dv-motion-pill" id="dvMotionBtn" type="button"></button>
+
+<script>
+(function () {
+  var sheet = document.getElementById("sheet");
+  var writingBtn = document.getElementById("writingBtn");
+  var gridBtn = document.getElementById("gridBtn");
+  var dNo = document.getElementById("dNo");
+  var dName = document.getElementById("dName");
+  var dNote = document.getElementById("dNote");
+  var dCoord = document.getElementById("dCoord");
+  var motionBtn = document.getElementById("dvMotionBtn");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  try {
+    var param = new URLSearchParams(location.search).get("motion");
+    var saved = param === "full" || param === "off" ? param : localStorage.getItem("dv-motion");
+    if (saved === "full" || saved === "off") document.documentElement.dataset.motion = saved;
+  } catch (e) {}
+
+  function isReduced() {
+    var m = document.documentElement.dataset.motion;
+    if (m === "full") return false;
+    if (m === "off") return true;
+    return reduce.matches;
+  }
+  function syncMotionBtn() {
+    var off = isReduced();
+    motionBtn.textContent = off ? "动效：关（点此开启）" : "动效：开";
+    motionBtn.setAttribute("aria-pressed", off ? "false" : "true");
+  }
+  motionBtn.addEventListener("click", function () {
+    var next = isReduced() ? "full" : "off";
+    document.documentElement.dataset.motion = next;
+    try { localStorage.setItem("dv-motion", next); } catch (e) {}
+    syncMotionBtn();
+  });
+  if (reduce.addEventListener) reduce.addEventListener("change", syncMotionBtn);
+  syncMotionBtn();
+
+  writingBtn.addEventListener("click", function () {
+    var isHoriz = sheet.classList.toggle("is-horizontal");
+    writingBtn.setAttribute("aria-pressed", isHoriz ? "false" : "true");
+    writingBtn.textContent = isHoriz ? "横排 horizontal-tb（对照）" : "竖排 vertical-rl（原版）";
+  });
+
+  var gridOn = true;
+  gridBtn.addEventListener("click", function () {
+    gridOn = !gridOn;
+    document.body.style.backgroundImage = gridOn
+      ? "linear-gradient(to right, var(--paper-line) 1px, transparent 1px), linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px)"
+      : "none";
+    gridBtn.setAttribute("aria-pressed", gridOn ? "true" : "false");
+    gridBtn.textContent = gridOn ? "显示标本方格" : "纯纸底（无方格）";
+  });
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".spec-card"));
+  cards.forEach(function (card) {
+    card.addEventListener("click", function () {
+      cards.forEach(function (c) { c.classList.toggle("is-selected", c === card); });
+      dNo.textContent = card.dataset.no;
+      dName.textContent = card.dataset.name;
+      dNote.textContent = card.dataset.note;
+      dCoord.textContent = card.dataset.coord;
+    });
+  });
+})();
+</script>
+</body>
+</html>

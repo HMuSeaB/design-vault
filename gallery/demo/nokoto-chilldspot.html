@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chilldspot · 离散图章导航场 — Design Vault demo</title>
+<style>
+  :root {
+    --bg: #122138;
+    --bg-deep: #0b1526;
+    --ink: #f3ead8;
+    --ink-soft: rgba(243, 234, 216, 0.66);
+    --line: rgba(243, 234, 216, 0.16);
+    --accent: #4ad4ea;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+  [data-theme="forest"] { --bg: #132824; --bg-deep: #0b1815; --accent: #d9e87c; }
+  [data-theme="charcoal"] { --bg: #1c1c1b; --bg-deep: #111110; --accent: #f3c46b; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "PingFang SC", system-ui, sans-serif;
+    letter-spacing: 0.06em;
+    transition: background .35s var(--ease);
+  }
+  a { color: inherit; }
+
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 20px;
+    background: color-mix(in srgb, var(--bg-deep) 80%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .top b { font-size: 13px; letter-spacing: 0.1em; }
+  .top nav { display: flex; gap: 16px; flex-wrap: wrap; }
+  .top a { text-decoration: none; opacity: 0.74; transition: opacity .2s ease, color .2s ease; }
+  .top a:hover { opacity: 1; color: var(--accent); }
+
+  /* Full-bleed scattered stamp navigation field */
+  .field-wrap {
+    position: relative;
+    min-height: 100vh;
+    padding: 68px 24px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 22% 24%, rgba(255,255,255,0.045) 0, transparent 42%),
+      radial-gradient(circle at 78% 74%, rgba(74,212,234,0.06) 0, transparent 48%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    overflow: hidden;
+  }
+
+  .field-head {
+    position: relative; z-index: 4;
+    text-align: center;
+    pointer-events: none;
+    margin-bottom: 12px;
+  }
+  .field-head .oval {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 10px 28px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px / 60%;
+    font-size: clamp(18px, 2.4vw, 26px);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: lowercase;
+  }
+  .field-head p {
+    margin: 10px 0 0;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-soft);
+  }
+
+  .field {
+    position: relative;
+    width: min(1040px, 100%);
+    height: min(68vh, 560px);
+    margin: 0 auto;
+  }
+
+  .stamp {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    transition: transform .42s var(--ease), opacity .3s ease, filter .3s ease;
+    outline: none;
+  }
+  .stamp-art {
+    width: var(--size, 96px);
+    height: var(--size, 96px);
+    display: grid;
+    place-items: center;
+    animation: stampFloat 4.8s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .stamp-art svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke .25s ease, transform .4s var(--ease);
+  }
+  .stamp-label {
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg-deep);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+    transition: opacity .26s var(--ease), transform .32s var(--ease);
+    pointer-events: none;
+  }
+  .stamp-jp {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--ink-soft);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .26s var(--ease), transform .32s var(--ease);
+    pointer-events: none;
+  }
+
+  /* Dim sibling stamps when one is focused/hovered */
+  .field:has(.stamp:hover) .stamp:not(:hover),
+  .field:has(.stamp:focus-visible) .stamp:not(:focus-visible) {
+    opacity: 0.36;
+  }
+  .stamp:hover,
+  .stamp:focus-visible,
+  .stamp.is-active {
+    z-index: 6;
+    transform: translate(-50%, -58%) rotate(0deg) scale(1.08);
+  }
+  .stamp:hover .stamp-label,
+  .stamp:focus-visible .stamp-label,
+  .stamp.is-active .stamp-label,
+  .stamp:hover .stamp-jp,
+  .stamp:focus-visible .stamp-jp,
+  .stamp.is-active .stamp-jp {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .stamp:focus-visible .stamp-art svg {
+    stroke: var(--accent);
+  }
+
+  /* Equalizer bars inside MUSIC stamp */
+  .eq-bar { transform-origin: bottom; animation: eqPulse 1.1s ease-in-out infinite alternate; }
+  .eq-bar:nth-child(2) { animation-delay: -.35s; animation-duration: .85s; }
+  .eq-bar:nth-child(3) { animation-delay: -.65s; animation-duration: 1.25s; }
+  @keyframes eqPulse { from { transform: scaleY(0.32); } to { transform: scaleY(1); } }
+  @keyframes stampFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  /* List fallback mode for comparison / mobile */
+  .field.is-list {
+    height: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .field.is-list .stamp {
+    position: static;
+    transform: none;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 12px;
+    background: rgba(255,255,255,0.025);
+  }
+  .field.is-list .stamp:hover,
+  .field.is-list .stamp.is-active {
+    transform: translateY(-4px);
+    border-color: var(--ink);
+  }
+  .field.is-list .stamp-art { width: 64px; height: 64px; }
+  .field.is-list .stamp-label,
+  .field.is-list .stamp-jp { opacity: 1; transform: none; }
+
+  /* Preview readout bar */
+  .dock {
+    position: relative; z-index: 8;
+    width: min(820px, 100%);
+    margin: 18px auto 0;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg-deep) 74%, transparent);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    font-size: 12px;
+  }
+  .dock-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .dock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+  .dock-text { color: var(--ink-soft); }
+  .dock-text b { color: var(--ink); margin-right: 8px; }
+  .dock-ctrl { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font: 600 11px/1.3 inherit;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .pill:hover, .pill[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg-deep);
+    border-color: var(--ink);
+  }
+
+  .notes {
+    max-width: 860px; margin: 0 auto; padding: 56px 24px 96px;
+    font-size: 13px; line-height: 1.9; color: var(--ink-soft);
+  }
+  .notes h1 { font-size: 20px; color: var(--ink); margin: 0 0 8px; }
+  .notes h2 { font-size: 14px; color: var(--ink); margin: 26px 0 8px; }
+  .notes code {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 12px;
+    color: var(--ink);
+  }
+  .notes a { color: var(--accent); }
+
+  @media (max-width: 680px) {
+    .field { height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .stamp { position: static; transform: none; border: 1px solid var(--line); border-radius: 12px; }
+    .stamp-label, .stamp-jp { opacity: 1; transform: none; }
+  }
+
+  /* Reduced-motion convention (AGENTS.md) */
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .stamp-art,
+    html:not([data-motion="full"]) .eq-bar { animation: none !important; }
+    html:not([data-motion="full"]) .stamp,
+    html:not([data-motion="full"]) .stamp-label,
+    html:not([data-motion="full"]) .stamp-jp { transition-duration: 0.01ms !important; }
+  }
+  html[data-motion="off"] .stamp-art,
+  html[data-motion="off"] .eq-bar { animation: none !important; }
+  html[data-motion="off"] .stamp,
+  html[data-motion="off"] .stamp-label,
+  html[data-motion="off"] .stamp-jp { transition-duration: 0.01ms !important; }
+
+  .dv-motion-pill {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg-deep) 88%, transparent);
+    color: var(--ink);
+    font: 600 11px/1.4 system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .dv-motion-pill:hover { border-color: var(--accent); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <b>chilldspot · 离散图章导航场</b>
+  <nav>
+    <a href="../index.html">← Design Vault</a>
+    <a href="https://chilldspot.jp/" target="_blank" rel="noopener noreferrer">原站 chilldspot.jp ↗</a>
+    <a href="../nokoto.html">和风画廊</a>
+  </nav>
+</header>
+
+<section class="field-wrap">
+  <div class="field-head">
+    <div class="oval">chilldspot</div>
+    <p>SCATTERED STAMP FIELD · 悬停或点选任意图章激活入口</p>
+  </div>
+
+  <nav class="field" id="field" aria-label="离散图章导航">
+    <button class="stamp" type="button" data-key="INFORMATION" data-desc="最新公告、新单发布与巡演通告" style="--x:16%;--y:26%;--rot:-7deg;--size:94px;--delay:0s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><rect x="12" y="20" width="56" height="40" rx="5"/><path d="M14 23l26 20 26-20"/><path d="M22 48h14"/></svg>
+      </span>
+      <span class="stamp-label">INFORMATION</span>
+      <span class="stamp-jp">お知らせ</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="DISCOGRAPHY" data-desc="全专辑与数字单曲黑胶陈列" style="--x:37%;--y:19%;--rot:5deg;--size:104px;--delay:-1.1s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="28"/><circle cx="40" cy="40" r="18" stroke-dasharray="4 4"/><circle cx="40" cy="40" r="7"/><circle cx="40" cy="40" r="2" fill="currentColor"/></svg>
+      </span>
+      <span class="stamp-label">DISCOGRAPHY</span>
+      <span class="stamp-jp">作品一覧</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="LIVE / SCHEDULE" data-desc="全国巡演日程与音乐节出场表" style="--x:65%;--y:22%;--rot:-4deg;--size:98px;--delay:-2.3s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><path d="M12 28h56v10a6 6 0 0 0 0 12v10H12V50a6 6 0 0 0 0-12Z"/><path d="M32 28v32" stroke-dasharray="3 4"/><path d="M42 40h16M42 48h10"/></svg>
+      </span>
+      <span class="stamp-label">SCHEDULE</span>
+      <span class="stamp-jp">ライブ日程</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="VIDEO" data-desc="MV、幕后花絮与现场录像" style="--x:84%;--y:34%;--rot:8deg;--size:92px;--delay:-0.7s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><rect x="12" y="20" width="56" height="40" rx="8"/><polygon points="34,30 54,40 34,50"/></svg>
+      </span>
+      <span class="stamp-label">VIDEO</span>
+      <span class="stamp-jp">映像</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="MUSIC / RADIO" data-desc="流媒体歌单与成员电台片段" style="--x:23%;--y:68%;--rot:6deg;--size:96px;--delay:-1.9s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80">
+          <rect x="14" y="18" width="52" height="44" rx="10"/>
+          <rect class="eq-bar" x="28" y="30" width="4" height="22" rx="2" fill="currentColor" stroke="none"/>
+          <rect class="eq-bar" x="38" y="24" width="4" height="28" rx="2" fill="currentColor" stroke="none"/>
+          <rect class="eq-bar" x="48" y="34" width="4" height="18" rx="2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span class="stamp-label">MUSIC</span>
+      <span class="stamp-jp">音源・ラジオ</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="BIOGRAPHY" data-desc="乐队履历、成员介绍与视觉档案" style="--x:49%;--y:58%;--rot:-3deg;--size:108px;--delay:-3.1s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><path d="M40 16c6 12 16 14 24 14-8 6-12 16-12 28-6-10-18-10-24 0 0-12-4-22-12-28 8 0 18-2 24-14Z"/><circle cx="40" cy="40" r="6"/></svg>
+      </span>
+      <span class="stamp-label">BIOGRAPHY</span>
+      <span class="stamp-jp">プロフィール</span>
+    </button>
+
+    <button class="stamp" type="button" data-key="GOODS" data-desc="巡演周边、T 恤与胶片明信片" style="--x:75%;--y:70%;--rot:-6deg;--size:94px;--delay:-2.6s">
+      <span class="stamp-art">
+        <svg viewBox="0 0 80 80"><path d="M22 28h36l4 36H18Z"/><path d="M30 28v-6a10 10 0 0 1 20 0v6"/><circle cx="34" cy="44" r="2" fill="currentColor"/><circle cx="46" cy="44" r="2" fill="currentColor"/></svg>
+      </span>
+      <span class="stamp-label">GOODS</span>
+      <span class="stamp-jp">グッズ</span>
+    </button>
+  </nav>
+
+  <div class="dock">
+    <div class="dock-info">
+      <span class="dock-dot" aria-hidden="true"></span>
+      <span class="dock-text" id="dockText"><b>READY</b>悬停或点击图章查看对应入口说明</span>
+    </div>
+    <div class="dock-ctrl">
+      <button class="pill" id="modeBtn" type="button" aria-pressed="false">切到列表视图</button>
+      <button class="pill" type="button" data-set-theme="navy" aria-pressed="true">深海蓝</button>
+      <button class="pill" type="button" data-set-theme="forest" aria-pressed="false">墨绿夜</button>
+      <button class="pill" type="button" data-set-theme="charcoal" aria-pressed="false">炭黑</button>
+    </div>
+  </div>
+</section>
+
+<main class="notes">
+  <h1>离散图章导航场 · Scattered Stamp Navigation</h1>
+  <p>拆解自 <a href="https://chilldspot.jp/" target="_blank" rel="noopener noreferrer">chilldspot.jp</a> 的首屏空间导航思路：打破常规顶部横栏，把 7 个主入口转成奶油色手绘风线条图章，通过归一化坐标变量 <code>--x</code> / <code>--y</code> / <code>--rot</code> / <code>--delay</code> 散落于深海蓝夜幕之上。</p>
+
+  <h2>核心机关</h2>
+  <p>1）每个图章用独立负延迟 <code>animation-delay</code> 错峰微浮；2）利用现代 CSS <code>.field:has(.stamp:hover) .stamp:not(:hover)</code> 让非焦点图章轻度退让（<code>opacity: 0.36</code>），焦点图章回正 <code>rotate(0deg)</code> 并弹出反色胶囊标签；3）窄屏自动降级为双列卡片栅格，兼顾可读性与触控。</p>
+
+  <h2>来源与边界</h2>
+  <p>全部 7 枚图章为自绘线性 SVG，不使用原站摄影底图与插画；源码参数笔记见 <a href="../nokoto-source/chilldspot.md">nokoto-source/chilldspot.md</a>。</p>
+</main>
+
+<button class="dv-motion-pill" id="dvMotionBtn" type="button"></button>
+
+<script>
+(function () {
+  var field = document.getElementById("field");
+  var dockText = document.getElementById("dockText");
+  var modeBtn = document.getElementById("modeBtn");
+  var motionBtn = document.getElementById("dvMotionBtn");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  try {
+    var param = new URLSearchParams(location.search).get("motion");
+    var saved = param === "full" || param === "off" ? param : localStorage.getItem("dv-motion");
+    if (saved === "full" || saved === "off") document.documentElement.dataset.motion = saved;
+  } catch (e) {}
+
+  function isReduced() {
+    var m = document.documentElement.dataset.motion;
+    if (m === "full") return false;
+    if (m === "off") return true;
+    return reduce.matches;
+  }
+  function syncMotionBtn() {
+    var off = isReduced();
+    motionBtn.textContent = off ? "动效：关（点此开启）" : "动效：开";
+    motionBtn.setAttribute("aria-pressed", off ? "false" : "true");
+  }
+  motionBtn.addEventListener("click", function () {
+    var next = isReduced() ? "full" : "off";
+    document.documentElement.dataset.motion = next;
+    try { localStorage.setItem("dv-motion", next); } catch (e) {}
+    syncMotionBtn();
+  });
+  if (reduce.addEventListener) reduce.addEventListener("change", syncMotionBtn);
+  syncMotionBtn();
+
+  var stamps = Array.prototype.slice.call(field.querySelectorAll(".stamp"));
+  function activate(el) {
+    stamps.forEach(function (s) { s.classList.toggle("is-active", s === el); });
+    dockText.innerHTML = "<b>" + el.dataset.key + "</b>" + el.dataset.desc;
+  }
+  stamps.forEach(function (el) {
+    el.addEventListener("mouseenter", function () { activate(el); });
+    el.addEventListener("click", function () { activate(el); });
+  });
+
+  modeBtn.addEventListener("click", function () {
+    var isList = field.classList.toggle("is-list");
+    modeBtn.setAttribute("aria-pressed", isList ? "true" : "false");
+    modeBtn.textContent = isList ? "切回离散场" : "切到列表视图";
+  });
+
+  document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var th = btn.dataset.setTheme;
+      if (th === "navy") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.dataset.theme = th;
+      document.querySelectorAll("[data-set-theme]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

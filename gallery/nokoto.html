@@ -435,6 +435,8 @@ body.nk-lock { overflow: hidden; }
 .nk-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 7px; }
 .nk-colors i { width: 12px; height: 12px; border-radius: 50%; display: block; }
 .nk-colors i.is-light { border: 1px solid #ccc; }
+.nk-demo-link { margin-left: auto; padding: 2px 9px; border: 1px solid var(--nk-taupe); border-radius: 999px; font-size: 10.5px; line-height: 1.5; color: var(--nk-ink); background: #fff; text-decoration: none; transition: background .2s ease, border-color .2s ease, color .2s ease; }
+.nk-demo-link:hover { background: var(--nk-peach); border-color: var(--nk-peach); color: #fff; }
 
 .nk-empty { text-align: center; padding: 72px 20px 40px; color: var(--nk-ink-2); font-size: 13px; }
 .nk-empty[hidden] { display: none; }
@@ -768,7 +770,7 @@ html[data-motion="off"] *::after {
   <section id="nkGalleryView">
     <div class="nk-headband">
       <p class="nk-notice">
-        <button type="button" id="nkNoticeMidokoro" data-i18n="navMidokoro">みどころ日和</button><span data-i18n="noticeRest">、はじめました。</span>
+        <button type="button" id="nkNoticeMidokoro" data-i18n="navMidokoro">みどころ日和</button><span data-i18n="noticeRest">、はじめました。</span> · <a href="./demo/nokoto-ui-kit.html">本站 4 件套微件 Demo ↗</a>
       </p>
       <nav class="nk-color-row" aria-label="冬の色で見る">
         <span class="nk-color-row-label" data-i18n="winterLabel">冬の色で見る</span>
@@ -1168,7 +1170,7 @@ html[data-motion="off"] *::after {
         '<p class="nk-url"><a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.url) + '</a></p>' +
         '<p class="nk-hl">' + esc(c.blurb) + '</p>' +
         '<p class="nk-tone">' + c.tones.map(function (tn) { return "<span>" + esc(tr(tn)) + "</span>"; }).join("") + '</p>' +
-        '<div class="nk-colors">' + colorDots(c) + '</div>' +
+        '<div class="nk-colors">' + colorDots(c) + (c.demo ? '<a class="nk-demo-link" href="' + esc(c.demo) + '">拆解 Demo ↗</a>' : '') + '</div>' +
       '</div>' +
     '</article>';
   }

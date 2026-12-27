@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>株式会社古川製作所 · 点阵网格与纵走工程时钟 — Design Vault demo</title>
+<style>
+  :root {
+    --grid: 20px;
+    --ink: #1a1a1a;
+    --gray-300: #333;
+    --gray-450: #898989;
+    --gray-600: #d2d2d2;
+    --gray-900: #f2f2f2;
+    --yellow: #fabe00;
+    --sky-from: #8cb2d9;
+    --ease: cubic-bezier(.19, 1, .22, 1);
+  }
+  [data-zone="morning"] { --sky-from: #8cb2d9; }
+  [data-zone="noon"]    { --sky-from: #9ec8de; }
+  [data-zone="dusk"]    { --sky-from: #d9a79c; }
+  [data-zone="night"]   { --sky-from: #758ca3; }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background-color: #ffffff;
+    background-image: radial-gradient(circle, #c8c8c8 1px, transparent 1.2px);
+    background-size: var(--grid) var(--grid);
+    color: var(--ink);
+    font-family: "IBM Plex Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", "PingFang SC", system-ui, sans-serif;
+    letter-spacing: 0.04em;
+  }
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  a { color: inherit; }
+
+  /* Subtle top atmospheric sky gradient (original gradient-time-zone concept) */
+  .sky-wash {
+    position: fixed; top: 0; left: 0; right: 0; height: 340px;
+    pointer-events: none; z-index: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--sky-from) 36%, transparent) 0%, transparent 100%);
+    transition: background .6s var(--ease);
+  }
+
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 12px 20px;
+    background: rgba(255,255,255,0.82); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    font-size: 12px;
+  }
+  .top b { font-size: 13px; letter-spacing: 0.06em; }
+  .top nav { display: flex; gap: 16px; flex-wrap: wrap; }
+  .top a { text-decoration: none; color: var(--gray-300); opacity: 0.72; transition: opacity .2s ease; }
+  .top a:hover { opacity: 1; }
+
+  /* Main industrial stage */
+  .stage {
+    position: relative; z-index: 2;
+    max-width: 1120px;
+    min-height: calc(100vh - 40px);
+    margin: 0 auto;
+    padding: 96px 28px 64px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+
+  .canvas-card {
+    position: relative;
+    background: rgba(255,255,255,0.72);
+    border: 1px solid var(--gray-600);
+    padding: 36px;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 28px;
+    align-items: center;
+    backdrop-filter: blur(2px);
+  }
+  .canvas-card::before,
+  .canvas-card::after {
+    content: "";
+    position: absolute;
+    width: 10px; height: 10px;
+    border-color: var(--ink);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .canvas-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+  .canvas-card::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+  .brand-kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: 0.16em; color: var(--gray-450);
+    margin-bottom: 14px;
+  }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 0 0 rgba(250, 190, 0, 0.55);
+    animation: pulseRing 2.2s var(--ease) infinite;
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(250, 190, 0, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(250, 190, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(250, 190, 0, 0); }
+  }
+
+  .dot-wordmark {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4.2vw, 48px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0.08em;
+  }
+  .dot-wordmark small {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    color: var(--gray-450);
+  }
+  .lead {
+    margin: 16px 0 24px;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--gray-300);
+  }
+
+  .ctrl-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin-bottom: 12px;
+  }
+  .ctrl-label { font-size: 11px; color: var(--gray-450); letter-spacing: 0.1em; margin-right: 4px; }
+  .btn {
+    border: 1px solid var(--gray-600);
+    background: #fff;
+    color: var(--gray-300);
+    padding: 6px 12px;
+    font: 600 11px/1.2 "IBM Plex Mono", monospace;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background .25s var(--ease), border-color .25s var(--ease), color .25s var(--ease);
+  }
+  .btn:hover { border-color: var(--ink); }
+  .btn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  .btn.is-yellow[aria-pressed="true"] {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--ink);
+  }
+
+  /* Yellow wireframe robotic arm SVG */
+  .arm-box {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border: 1px dashed var(--gray-600);
+    background: rgba(255,255,255,0.65);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+  .arm-meta {
+    position: absolute; left: 12px; top: 10px;
+    font-size: 10px; letter-spacing: 0.12em; color: var(--gray-450);
+  }
+  .arm-svg { width: 100%; height: 100%; overflow: visible; }
+  .arm-joint-1 { transform-origin: 96px 186px; transition: transform .7s var(--ease); }
+  .arm-joint-2 { transform-origin: 158px 98px; transition: transform .7s var(--ease); }
+  .arm-spark { opacity: 0; transition: opacity .25s ease; }
+
+  .arm-box[data-mode="idle"] .arm-joint-1 { transform: rotate(0deg); }
+  .arm-box[data-mode="idle"] .arm-joint-2 { transform: rotate(0deg); }
+  .arm-box[data-mode="pick"] .arm-joint-1 { transform: rotate(-16deg); }
+  .arm-box[data-mode="pick"] .arm-joint-2 { transform: rotate(28deg); }
+  .arm-box[data-mode="weld"] .arm-joint-1 { transform: rotate(12deg); }
+  .arm-box[data-mode="weld"] .arm-joint-2 { transform: rotate(-18deg); }
+  .arm-box[data-mode="weld"] .arm-spark { opacity: 1; animation: sparkBlink .45s steps(2) infinite; }
+  @keyframes sparkBlink { from { opacity: 0.25; } to { opacity: 1; } }
+
+  /* Vertical engineering clock rail */
+  .clock-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 14px;
+    background: rgba(255,255,255,0.86);
+    border: 1px solid var(--gray-600);
+    min-width: 64px;
+  }
+  .rail-tag {
+    writing-mode: vertical-rl;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--gray-450);
+  }
+  .rail-time {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+  }
+  .rail-bar {
+    width: 4px;
+    height: 112px;
+    background: var(--gray-900);
+    position: relative;
+    overflow: hidden;
+  }
+  .rail-bar i {
+    position: absolute; left: 0; right: 0; top: 0;
+    height: var(--sec-pct, 0%);
+    background: var(--yellow);
+    transition: height .15s linear;
+  }
+  .rail-date {
+    writing-mode: vertical-rl;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--gray-450);
+  }
+
+  .notes {
+    position: relative; z-index: 2;
+    max-width: 860px; margin: 0 auto; padding: 36px 24px 96px;
+    font-size: 13px; line-height: 1.9; color: var(--gray-300);
+  }
+  .notes h1 { font-size: 20px; margin: 0 0 8px; }
+  .notes h2 { font-size: 14px; margin: 26px 0 8px; }
+  .notes code { background: #fff; border: 1px solid var(--gray-600); border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+  .notes a { color: #b58900; }
+
+  @media (max-width: 820px) {
+    .stage { grid-template-columns: 1fr; }
+    .canvas-card { grid-template-columns: 1fr; padding: 24px; }
+    .clock-rail { flex-direction: row; justify-content: space-between; width: 100%; }
+    .rail-tag, .rail-time, .rail-date { writing-mode: horizontal-tb; text-orientation: mixed; }
+    .rail-bar { width: 96px; height: 4px; }
+    .rail-bar i { width: var(--sec-pct, 0%); height: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .status-dot,
+    html:not([data-motion="full"]) .arm-spark { animation: none !important; }
+    html:not([data-motion="full"]) .arm-joint-1,
+    html:not([data-motion="full"]) .arm-joint-2,
+    html:not([data-motion="full"]) .rail-bar i { transition-duration: 0.01ms !important; }
+  }
+  html[data-motion="off"] .status-dot,
+  html[data-motion="off"] .arm-spark { animation: none !important; }
+  html[data-motion="off"] .arm-joint-1,
+  html[data-motion="off"] .arm-joint-2,
+  html[data-motion="off"] .rail-bar i { transition-duration: 0.01ms !important; }
+
+  .dv-motion-pill {
+    position: fixed; right: 16px; bottom: 16px; z-index: 30;
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--gray-600);
+    background: rgba(255,255,255,0.92); color: var(--ink);
+    font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: 0.04em;
+    cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .dv-motion-pill:hover { border-color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<div class="sky-wash" aria-hidden="true"></div>
+
+<header class="top">
+  <b>株式会社古川製作所 · 点阵网格与纵走工程时钟</b>
+  <nav>
+    <a href="../index.html">← Design Vault</a>
+    <a href="https://furu1940.co.jp/" target="_blank" rel="noopener noreferrer">原站 furu1940.co.jp ↗</a>
+    <a href="../nokoto.html">和风画廊</a>
+  </nav>
+</header>
+
+<section class="stage">
+  <div class="canvas-card">
+    <div>
+      <div class="brand-kicker mono">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>EST. 1940 / PRECISION GRID 20PX</span>
+      </div>
+      <h1 class="dot-wordmark mono">
+        FURUKAWA
+        <small>点阵工业网格 × 单强调明黄 #FABE00</small>
+      </h1>
+      <p class="lead">
+        全站压制在黑白灰与 20px 灰点阵之上，仅把唯一高饱和色 <code>#fabe00</code> 留给机械臂线稿与实时运行指示条，配合顶部极淡的时段天光渐变，做出干净的日系精密制造感。
+      </p>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label mono">ARM</span>
+        <button class="btn is-yellow" type="button" data-arm="idle" aria-pressed="true">IDLE</button>
+        <button class="btn is-yellow" type="button" data-arm="pick" aria-pressed="false">PICK</button>
+        <button class="btn is-yellow" type="button" data-arm="weld" aria-pressed="false">WELD</button>
+      </div>
+      <div class="ctrl-row">
+        <span class="ctrl-label mono">SKY</span>
+        <button class="btn" type="button" data-zone-btn="morning" aria-pressed="true">06:00 朝</button>
+        <button class="btn" type="button" data-zone-btn="noon" aria-pressed="false">12:00 昼</button>
+        <button class="btn" type="button" data-zone-btn="dusk" aria-pressed="false">17:30 夕</button>
+        <button class="btn" type="button" data-zone-btn="night" aria-pressed="false">22:00 夜</button>
+      </div>
+    </div>
+
+    <div class="arm-box" id="armBox" data-mode="idle">
+      <span class="arm-meta mono" id="armMeta">AXIS-2 / IDLE</span>
+      <svg class="arm-svg" viewBox="0 0 320 240" aria-label="机械臂线稿示意图">
+        <!-- base -->
+        <rect x="46" y="196" width="100" height="16" fill="none" stroke="#333" stroke-width="1.5"/>
+        <path d="M72 196l12-18h24l12 18" fill="none" stroke="#333" stroke-width="1.5"/>
+        <!-- joint 1 -->
+        <g class="arm-joint-1">
+          <line x1="96" y1="186" x2="158" y2="98" stroke="#fabe00" stroke-width="10" stroke-linecap="round"/>
+          <line x1="96" y1="186" x2="158" y2="98" stroke="#1a1a1a" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <circle cx="96" cy="186" r="10" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+          <circle cx="96" cy="186" r="3" fill="#fabe00"/>
+          <!-- joint 2 -->
+          <g class="arm-joint-2">
+            <line x1="158" y1="98" x2="246" y2="124" stroke="#fabe00" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="158" cy="98" r="8" fill="#fff" stroke="#1a1a1a" stroke-width="2"/>
+            <circle cx="158" cy="98" r="2.5" fill="#fabe00"/>
+            <!-- end effector -->
+            <path d="M246 124l18 6m-18-6l14 14m-14-14l18-6" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="246" cy="124" r="5" fill="#fabe00" stroke="#1a1a1a" stroke-width="1.5"/>
+            <g class="arm-spark" stroke="#fabe00" stroke-width="2" stroke-linecap="round">
+              <line x1="268" y1="126" x2="280" y2="118"/>
+              <line x1="268" y1="130" x2="284" y2="134"/>
+              <line x1="264" y1="136" x2="274" y2="148"/>
+            </g>
+          </g>
+        </g>
+        <!-- target datum -->
+        <line x1="210" y1="212" x2="296" y2="212" stroke="#898989" stroke-width="1" stroke-dasharray="3 3"/>
+        <text x="212" y="226" fill="#898989" font-size="9" font-family="IBM Plex Mono, monospace">DATUM +0.02mm</text>
+      </svg>
+    </div>
+  </div>
+
+  <aside class="clock-rail mono" aria-label="纵走实时工程时钟">
+    <span class="rail-tag">LIVE TELEMETRY</span>
+    <span class="rail-time" id="railTime">00:00:00</span>
+    <span class="rail-bar" aria-hidden="true"><i id="railFill"></i></span>
+    <span class="rail-date" id="railDate">2026.12.27</span>
+  </aside>
+</section>
+
+<main class="notes">
+  <h1>点阵网格与纵走工程时钟 · Precision Dot-Grid & Vertical Clock</h1>
+  <p>拆解自 <a href="https://furu1940.co.jp/" target="_blank" rel="noopener noreferrer">株式会社古川製作所</a>（Astro 站点）：原站用 <code>--size-grid: 1.25rem</code>（20px）灰点阵铺底，缓动采用 <code>cubic-bezier(.19, 1, .22, 1)</code>，并把 <code>#fabe00</code> 保留为全站唯一的工业明黄强调色。</p>
+
+  <h2>可复用要点</h2>
+  <p>1）<code>radial-gradient(circle, #c8c8c8 1px, transparent 1.2px)</code> 配 <code>20px 20px</code> 比满屏线框网格轻盈得多；2）纵走时钟用 <code>writing-mode: vertical-rl; text-orientation: upright; font-variant-numeric: tabular-nums</code>，秒级进度条随实时秒针推进；3）顶部极淡天光渐变对应原站 <code>@keyframes gradient-time-zone-1..4</code>。</p>
+
+  <h2>来源与边界</h2>
+  <p>机械臂为自绘 SVG 线稿，不含原站 3D Canvas 与品牌素材；源码参数记录见 <a href="../nokoto-source/furukawa-seisakusho.md">nokoto-source/furukawa-seisakusho.md</a>。</p>
+</main>
+
+<button class="dv-motion-pill" id="dvMotionBtn" type="button"></button>
+
+<script>
+(function () {
+  var railTime = document.getElementById("railTime");
+  var railDate = document.getElementById("railDate");
+  var railFill = document.getElementById("railFill");
+  var armBox = document.getElementById("armBox");
+  var armMeta = document.getElementById("armMeta");
+  var motionBtn = document.getElementById("dvMotionBtn");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  try {
+    var param = new URLSearchParams(location.search).get("motion");
+    var saved = param === "full" || param === "off" ? param : localStorage.getItem("dv-motion");
+    if (saved === "full" || saved === "off") document.documentElement.dataset.motion = saved;
+  } catch (e) {}
+
+  function isReduced() {
+    var m = document.documentElement.dataset.motion;
+    if (m === "full") return false;
+    if (m === "off") return true;
+    return reduce.matches;
+  }
+  function syncMotionBtn() {
+    var off = isReduced();
+    motionBtn.textContent = off ? "动效：关（点此开启）" : "动效：开";
+    motionBtn.setAttribute("aria-pressed", off ? "false" : "true");
+  }
+  motionBtn.addEventListener("click", function () {
+    var next = isReduced() ? "full" : "off";
+    document.documentElement.dataset.motion = next;
+    try { localStorage.setItem("dv-motion", next); } catch (e) {}
+    syncMotionBtn();
+  });
+  if (reduce.addEventListener) reduce.addEventListener("change", syncMotionBtn);
+  syncMotionBtn();
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function tick() {
+    var d = new Date();
+    railTime.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    railDate.textContent = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate());
+    var pct = ((d.getSeconds() + d.getMilliseconds() / 1000) / 60) * 100;
+    railFill.style.setProperty("--sec-pct", pct.toFixed(1) + "%");
+  }
+  tick();
+  setInterval(tick, 250);
+
+  document.querySelectorAll("[data-arm]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.dataset.arm;
+      armBox.dataset.mode = mode;
+      armMeta.textContent = "AXIS-2 / " + mode.toUpperCase();
+      document.querySelectorAll("[data-arm]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-zone-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.documentElement.dataset.zone = btn.dataset.zoneBtn;
+      document.querySelectorAll("[data-zone-btn]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
