@@ -268,34 +268,44 @@ body.nk-lock { overflow: hidden; }
 .nk-empty[hidden] { display: none; }
 .nk-empty button { margin-top: 14px; }
 
-/* ---------- in-place look modal ---------- */
+/* ---------- in-place look modal (remodal-like: 600px, rgba(43,46,56,.9), blur 3px) ---------- */
 .nk-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; }
 .nk-modal[hidden] { display: none; }
-.nk-backdrop { position: absolute; inset: 0; background: rgba(45, 42, 28, 0.46); animation: nkFadeIn 0.2s ease; }
+.nk-backdrop { position: absolute; inset: 0; background: rgba(43, 46, 56, 0.9); backdrop-filter: blur(3px); animation: nkFadeIn 0.3s ease; }
 @keyframes nkFadeIn { from { opacity: 0; } to { opacity: 1; } }
 .nk-modal-panel {
-  position: relative; display: flex; flex-direction: column; width: min(820px, 100%); max-height: calc(100vh - 40px);
-  background: #fff; border: 1px solid var(--nk-line); border-radius: 6px; overflow: hidden;
-  box-shadow: 0 18px 50px rgba(40, 38, 26, 0.22);
-  animation: nkModalIn 0.22s var(--nk-ease);
+  position: relative; display: flex; flex-direction: column; width: 100%; max-width: 600px; max-height: calc(100vh - 40px);
+  background: #fff; border-radius: 0; overflow: hidden; color: #4c4833;
+  animation: nkModalIn 0.3s ease;
 }
-@keyframes nkModalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
-.nk-modal.is-closing .nk-modal-panel { animation: nkModalOut 0.16s ease forwards; }
-.nk-modal.is-closing .nk-backdrop { animation: nkFadeOut 0.16s ease forwards; }
+@keyframes nkModalIn { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.nk-modal.is-closing .nk-modal-panel { animation: nkModalOut 0.3s ease forwards; }
+.nk-modal.is-closing .nk-backdrop { animation: nkFadeOut 0.3s ease forwards; }
 @keyframes nkModalOut { to { opacity: 0; transform: translateY(8px) scale(0.985); } }
 @keyframes nkFadeOut { to { opacity: 0; } }
-.nk-capture-tabs { display: flex; flex: none; }
-.nk-capture-tabs button { flex: 1 1 0; padding: 11px 8px; font-size: 13px; line-height: 2; letter-spacing: 0.2em; background: #fff; color: var(--nk-ink); border-bottom: 1px solid var(--nk-line); transition: background-color 0.3s ease, color 0.3s ease; }
+.nk-modal-close-x { position: absolute; left: 0; top: 0; z-index: 3; width: 35px; height: 35px; font-size: 24px; line-height: 35px; color: #95979c; text-align: center; transition: color 0.2s ease; }
+.nk-modal-close-x:hover { color: #2b2e38; }
+.nk-capture-tabs { display: flex; flex: none; padding: 0 35px; border-bottom: 1px solid var(--nk-line); }
+.nk-capture-tabs button { flex: 1 1 0; padding: 11px 8px; font-size: 13px; line-height: 2; background: #fff; color: var(--nk-ink); border-top: 1px solid var(--nk-line); transition: background-color 0.3s ease, color 0.3s ease; }
 .nk-capture-tabs button + button { border-left: 1px solid var(--nk-line); }
+.nk-capture-tabs button:hover { background: var(--nk-hover); }
 .nk-capture-tabs button[aria-selected="true"] { background: var(--nk-accent); color: #fff; }
-.nk-capture-stage { flex: 1; min-height: 0; overflow: auto; background: var(--nk-soft); padding: 16px; display: grid; place-items: start center; }
-.nk-capture-stage img { width: 100%; max-width: 640px; height: auto; box-shadow: var(--nk-shadow); background: #fff; }
-.nk-capture-stage[data-mode="sp"] img { width: auto; max-width: 100%; max-height: 70vh; }
-.nk-modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--nk-line); font-size: 11px; color: var(--nk-ink-2); }
-.nk-modal-foot a { color: var(--nk-ink); text-decoration: underline; text-decoration-color: var(--nk-line); text-underline-offset: 3px; }
-.nk-modal-foot a:hover { color: var(--nk-peach); }
-.nk-modal-close { height: 30px; padding: 0 14px; border: 1px solid var(--nk-line); border-radius: 30px; background: #fff; font-size: 12px; }
-.nk-modal-close:hover { background: var(--nk-hover); }
+.nk-capture-tabs button[aria-selected="true"]:hover { background: var(--nk-accent); }
+.nk-capture-stage { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.nk-capture-pane { display: none; }
+.nk-capture-pane.is-active { display: block; }
+.nk-capture-pane img { display: block; width: 100%; height: auto; }
+.nk-remodal-text { flex: none; max-height: 34vh; overflow: auto; padding: 30px; background: var(--nk-soft); text-align: left; }
+.nk-remodal-text .nk-add-title { font-size: 10px; letter-spacing: 0.2em; color: #999; text-transform: uppercase; margin-bottom: 6px; }
+.nk-remodal-text h3 { font-size: 15px; letter-spacing: 0.025em; line-height: 1.8; margin-bottom: 10px; font-weight: 700; }
+.nk-remodal-text .nk-remodal-url { font-size: 12px; line-height: 1.8; }
+.nk-remodal-text .nk-remodal-url a { color: #0b84b1; border-bottom: 1px dashed; }
+.nk-remodal-text .nk-remodal-hl { font-size: 12px; line-height: 1.9; margin-top: 8px; }
+.nk-remodal-text .nk-tone { margin-top: 10px; }
+.nk-remodal-text .nk-colors { margin-top: 8px; }
+.nk-modal-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0; border-top: 1px solid var(--nk-line); font-size: 11px; color: var(--nk-ink-2); }
+.nk-modal-foot .nk-modal-close { flex: 1; height: auto; padding: 12px 0; border: 0; border-radius: 0; background: #111; color: #fff; font-size: 14px; }
+.nk-modal-foot .nk-modal-close:hover { opacity: 0.75; }
 
 .nk-foot { background: var(--nk-soft); border-bottom: 6px solid var(--nk-accent); padding: 46px 20px; text-align: center; font-size: 11px; line-height: 1.9; color: #707070; letter-spacing: 0.08em; }
 .nk-foot a { text-decoration: underline; text-decoration-color: #c9c6b7; text-underline-offset: 3px; }
@@ -445,15 +455,24 @@ body.nk-lock { overflow: hidden; }
 <div class="nk-modal" id="nkModal" hidden>
   <div class="nk-backdrop" data-close></div>
   <div class="nk-modal-panel" role="dialog" aria-modal="true" aria-labelledby="nkModalTitle">
+    <button class="nk-modal-close-x" type="button" data-close aria-label="閉じる">×</button>
     <div class="nk-capture-tabs" role="tablist" aria-label="PC / SP 截图">
       <button type="button" role="tab" id="nkCapPc" aria-selected="true" data-capture="pc">PC</button>
-      <button type="button" role="tab" id="nkCapSp" aria-selected="false" data-capture="sp">SP</button>
+      <button type="button" role="tab" id="nkCapSp" aria-selected="false" data-capture="sp">スマホ</button>
     </div>
     <div class="nk-capture-stage" id="nkCaptureStage" data-mode="pc">
-      <img id="nkCaptureImg" src="" alt="">
+      <div class="nk-capture-pane is-active" id="nkPanePc" data-pane="pc"></div>
+      <div class="nk-capture-pane" id="nkPaneSp" data-pane="sp"></div>
+    </div>
+    <div class="nk-remodal-text">
+      <p class="nk-add-title">site details</p>
+      <h3 id="nkModalTitle"></h3>
+      <p class="nk-remodal-url">URL / <a id="nkModalUrl" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+      <p class="nk-remodal-hl" id="nkModalHl"></p>
+      <p class="nk-tone" id="nkModalTone"></p>
+      <div class="nk-colors" id="nkModalColors"></div>
     </div>
     <div class="nk-modal-foot">
-      <span><b id="nkModalTitle"></b> · <a id="nkModalUrl" href="#" target="_blank" rel="noopener noreferrer"></a></span>
       <button class="nk-modal-close" type="button" data-close>閉じる</button>
     </div>
   </div>
@@ -491,9 +510,13 @@ body.nk-lock { overflow: hidden; }
   var modal = document.getElementById("nkModal");
   var searchInput = document.getElementById("nkSearch");
   var captureStage = document.getElementById("nkCaptureStage");
-  var captureImg = document.getElementById("nkCaptureImg");
+  var panePc = document.getElementById("nkPanePc");
+  var paneSp = document.getElementById("nkPaneSp");
   var modalTitle = document.getElementById("nkModalTitle");
   var modalUrl = document.getElementById("nkModalUrl");
+  var modalHl = document.getElementById("nkModalHl");
+  var modalTone = document.getElementById("nkModalTone");
+  var modalColors = document.getElementById("nkModalColors");
   var currentCase = null;
   var lastFocus = null;
   var modalClosing = false;
@@ -802,13 +825,16 @@ body.nk-lock { overflow: hidden; }
     currentCase = c;
     lastFocus = document.activeElement;
     modalTitle.textContent = c.name;
-    modalUrl.textContent = c.site;
+    modalUrl.textContent = c.url;
     modalUrl.href = c.url;
-    captureImg.src = state.view === "sp" ? c.sp : c.pc;
-    captureImg.alt = c.name + (state.view === "sp" ? " SP 截图" : " PC 截图");
-    captureStage.dataset.mode = state.view === "sp" ? "sp" : "pc";
-    document.getElementById("nkCapPc").setAttribute("aria-selected", state.view === "pc" ? "true" : "false");
-    document.getElementById("nkCapSp").setAttribute("aria-selected", state.view === "sp" ? "true" : "false");
+    modalHl.textContent = c.blurb;
+    modalTone.innerHTML = c.tones.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
+    modalColors.innerHTML = colorDots(c);
+    panePc.innerHTML = (c.pcCaptures || [c.pc]).map(function (src, i) {
+      return '<img src="' + esc(src) + '" alt="' + esc(c.name) + ' PC 截图 ' + (i + 1) + '" loading="lazy" decoding="async">';
+    }).join("");
+    paneSp.innerHTML = '<img src="' + esc(c.spCapture || c.sp) + '" alt="' + esc(c.name) + ' スマホ截图" loading="lazy" decoding="async">';
+    setCapture(state.view === "sp" ? "sp" : "pc");
     modal.hidden = false;
     modal.classList.remove("is-closing");
     modalClosing = false;
@@ -827,14 +853,15 @@ body.nk-lock { overflow: hidden; }
       currentCase = null;
       document.body.classList.remove("nk-lock");
       if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
-    }, 160);
+    }, 300);
   }
   function setCapture(mode) {
     if (!currentCase) return;
     var sp = mode === "sp";
     captureStage.dataset.mode = sp ? "sp" : "pc";
-    captureImg.src = sp ? currentCase.sp : currentCase.pc;
-    captureImg.alt = currentCase.name + (sp ? " SP 截图" : " PC 截图");
+    panePc.classList.toggle("is-active", !sp);
+    paneSp.classList.toggle("is-active", sp);
+    captureStage.scrollTop = 0;
     document.getElementById("nkCapPc").setAttribute("aria-selected", sp ? "false" : "true");
     document.getElementById("nkCapSp").setAttribute("aria-selected", sp ? "true" : "false");
   }
