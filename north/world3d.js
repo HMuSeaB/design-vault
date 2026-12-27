@@ -901,6 +901,248 @@
     };
   }
 
+  /* -----------------------------------------------------------------------
+     XITANG WALKABLE 3D: Misty Jiangnan Canal, Covered Corridors ("烟雨长廊"),
+     Walkable Single-Arch Stone Bridge, Black-Awning Boats & "我在西塘等你" Bar
+     ----------------------------------------------------------------------- */
+  function buildXitangWalkable3D() {
+    var k = new Kit(false);
+    var rnd = mulberry32(409400);
+    var QUAY_Y = 2.0;
+
+    /* 0. Distant Jiangnan misty hills (preserved from original Xitang) & canal water plane */
+    k.mountainRange(-345, 680, 95, -14, 20, 3094, 0.3);
+    k.quad([-380, 0.0, 48], [380, 0.0, 48], [420, 0.0, -340], [-420, 0.0, -340], {
+      kind: KIND.water, depth: 0.85, tone: 0.52, ao: 1.0
+    });
+
+    var stoneOpt = { kind: KIND.stoneArch, depth: 0.90, tone: 0.54, ao: 0.90, bottom: true };
+    var slabOpt  = { kind: KIND.stoneArch, depth: 0.92, tone: 0.60, ao: 0.94, bottom: true };
+    var woodOpt  = { kind: KIND.timber,    depth: 0.92, tone: 0.34, ao: 0.86, bottom: true };
+    var darkWood = { kind: KIND.timber,    depth: 0.92, tone: 0.24, ao: 0.82, bottom: true };
+    var roofOpt  = { kind: KIND.roofTile,  depth: 0.92, tone: 0.40, ao: 0.92, bottom: true };
+    var wallOpt  = { kind: KIND.limeWall,  depth: 0.90, tone: 0.80, ao: 0.94, bottom: true };
+
+    /* 1. EAST & WEST WALKABLE BLUESTONE QUAYS (canal occupies x in [-6.5, 0.5], center x = -3.0) */
+    /* East walkable quay: x in [0.5, 9.5], z in [-28, 12] (default spawn x=1.55, z=5.10 lands cleanly here) */
+    k.box(5.0, 0.0, -8.0, 9.0, QUAY_Y - 0.14, 40.0, stoneOpt);
+    k.box(5.0, QUAY_Y - 0.14, -8.0, 9.1, 0.14, 40.2, slabOpt);
+    /* West walkable quay: x in [-15.5, -6.5], z in [-28, 12] */
+    k.box(-11.0, 0.0, -8.0, 9.0, QUAY_Y - 0.14, 40.0, stoneOpt);
+    k.box(-11.0, QUAY_Y - 0.14, -8.0, 9.1, 0.14, 40.2, slabOpt);
+
+    /* Low stone riverside curbs with openings at the bridge (z in [-14.2, -10.2]) and wharf steps (z in [-2.6, 0.6]) */
+    var eastCurbs = [[-21.2, 13.6], [-6.4, 7.6], [6.3, 11.4]];
+    for (var ec = 0; ec < eastCurbs.length; ec++) {
+      k.box(0.68, QUAY_Y, eastCurbs[ec][0], 0.26, 0.36, eastCurbs[ec][1], stoneOpt);
+    }
+    var westCurbs = [[-21.2, 13.6], [0.9, 22.2]];
+    for (var wc = 0; wc < westCurbs.length; wc++) {
+      k.box(-6.68, QUAY_Y, westCurbs[wc][0], 0.26, 0.36, westCurbs[wc][1], stoneOpt);
+    }
+
+    /* East riverside stone landing steps ("河埠头") descending gently to the water */
+    for (var st = 0; st < 4; st++) {
+      var stepW = 0.52 + st * 0.14;
+      k.box(0.5 - stepW * 0.5, QUAY_Y - 0.38 * (st + 1), -1.0, stepW, 0.38, 3.0, stoneOpt);
+    }
+
+    /* 2. COVERED TIMBER CORRIDORS ("烟雨长廊") ALONG BOTH BANKS */
+    function buildCorridorBank(isEast) {
+      var edgeX = isEast ? 0.85 : -6.85;
+      var innerX = isEast ? 4.85 : -10.85;
+      var midX = (edgeX + innerX) * 0.5;
+      /* Continuous dark-timber eave beam & pitched Jiangnan tile roof canopy */
+      k.box(edgeX, QUAY_Y + 3.10, -8.0, 0.24, 0.26, 38.0, darkWood);
+      k.box(innerX, QUAY_Y + 4.05, -8.0, 0.24, 0.26, 38.0, darkWood);
+      var roofX0 = isEast ? 0.35 : -11.15;
+      var roofX1 = isEast ? 5.15 : -6.35;
+      var y0 = isEast ? (QUAY_Y + 3.16) : (QUAY_Y + 4.28);
+      var y1 = isEast ? (QUAY_Y + 4.28) : (QUAY_Y + 3.16);
+      k.quad([roofX0, y0, 11.2], [roofX1, y1, 11.2], [roofX1, y1, -27.2], [roofX0, y0, -27.2],
+        roofOpt, [0, 0, 5, 0, 5, 36, 0, 36]);
+      k.quad([roofX1, y1 - 0.14, 11.2], [roofX0, y0 - 0.14, 11.2], [roofX0, y0 - 0.14, -27.2], [roofX1, y1 - 0.14, -27.2],
+        darkWood, [0, 0, 5, 0, 5, 36, 0, 36]);
+
+      /* Grounded corridor columns, cross-tie beams & soft warm eaves lanterns (KIND.lantern) */
+      for (var pz = 9.2; pz >= -25.8; pz -= 4.4) {
+        /* Leave bridge entrance clear at z in [-14.4, -10.0] */
+        if (pz > -14.4 && pz < -10.0) continue;
+        k.box(edgeX, QUAY_Y, pz, 0.22, 3.18, 0.22, woodOpt);
+        k.box(midX, QUAY_Y + 3.45, pz, Math.abs(innerX - edgeX), 0.16, 0.16, darkWood);
+        /* Wooden benches tucked between alternating pillars */
+        if (Math.abs(pz - 5.1) > 2.2 && Math.abs(pz + 1.0) > 2.2 && Math.round(pz) % 2 === 0) {
+          k.box(edgeX + (isEast ? 0.18 : -0.18), QUAY_Y + 0.44, pz - 2.1, 0.42, 0.08, 2.2, woodOpt);
+        }
+        /* Soft eaves lantern every second bay (skip pivot bay on east side) */
+        if (Math.abs(Math.round((pz + 26) / 4.4)) % 2 === 0 && !(isEast && Math.abs(pz - 0.4) < 2.2)) {
+          var lx = edgeX + (isEast ? -0.16 : 0.16);
+          k.box(lx, QUAY_Y + 2.86, pz, 0.03, 0.32, 0.03, darkWood);
+          k.box(lx, QUAY_Y + 2.42, pz, 0.34, 0.48, 0.34, {
+            kind: KIND.lantern, depth: 0.86, tone: 0.44, ao: 0.96, bottom: true
+          });
+        }
+      }
+    }
+    buildCorridorBank(true);
+    buildCorridorBank(false);
+
+    /* Gently swaying hero eaves lantern on east corridor (bone 1) */
+    var lanternPivot = { bone: 1, x: 0.72, y: QUAY_Y + 3.08, z: 0.8, bodyY: QUAY_Y + 2.52 };
+    k.bone = 1;
+    k.box(0.72, QUAY_Y + 2.78, 0.8, 0.035, 0.34, 0.035, darkWood);
+    k.box(0.72, QUAY_Y + 2.26, 0.8, 0.42, 0.56, 0.42, {
+      kind: KIND.lantern, depth: 0.94, tone: 0.48, ao: 1.0, bottom: true
+    });
+    k.bone = 0;
+
+    /* 3. EAST BANK "我在西塘等你" RIVERSIDE BAR FACADE & ROW HOUSES (soft latticed windows) */
+    /* Main bar storefront facing the corridor at x = 5.2, z in [-0.5, 6.5] */
+    k.box(7.4, QUAY_Y, 3.0, 4.4, 6.2, 7.6, wallOpt);
+    k.gableHouse(7.4, QUAY_Y + 3.2, 3.0, 5.2, 3.0, 2.2, 8.2, Math.PI * 0.5, { depth: 0.92, tone: 0.44 });
+    /* Timber doorway & two warm wood-latticed bar windows (soft KIND.lantern, never glaring) */
+    var winZs = [1.2, 4.8];
+    for (var wi = 0; wi < winZs.length; wi++) {
+      var wz = winZs[wi];
+      k.box(5.18, QUAY_Y + 1.08, wz, 0.06, 1.38, 1.56, { kind: KIND.lantern, depth: 0.92, tone: 0.34, ao: 0.92 });
+      k.box(5.12, QUAY_Y + 1.06, wz, 0.09, 0.08, 1.66, darkWood);
+      k.box(5.12, QUAY_Y + 2.44, wz, 0.09, 0.08, 1.66, darkWood);
+      k.box(5.12, QUAY_Y + 1.75, wz, 0.08, 0.05, 1.58, darkWood);
+      for (var wg = -1; wg <= 1; wg++) {
+        k.box(5.12, QUAY_Y + 1.08, wz + wg * 0.52, 0.08, 1.38, 0.05, darkWood);
+      }
+    }
+    /* Recessed timber bar doorway at z = 3.0 */
+    k.box(5.18, QUAY_Y, 3.0, 0.06, 2.32, 1.32, { kind: KIND.lantern, depth: 0.92, tone: 0.30, ao: 0.90 });
+    k.box(5.12, QUAY_Y, 2.34, 0.12, 2.38, 0.10, darkWood);
+    k.box(5.12, QUAY_Y, 3.66, 0.12, 2.38, 0.10, darkWood);
+    k.box(5.12, QUAY_Y + 2.34, 3.0, 0.12, 0.12, 1.46, darkWood);
+    /* Horizontal wooden signboard ("我在西塘等你") over doorway */
+    k.box(5.05, QUAY_Y + 2.58, 3.0, 0.10, 0.42, 1.92, darkWood);
+    /* Small wooden tea/wine table & stools tucked inside corridor by the bar */
+    k.box(3.85, QUAY_Y + 0.64, 1.2, 0.88, 0.07, 0.88, woodOpt);
+    k.box(3.85, QUAY_Y, 1.2, 0.14, 0.64, 0.14, darkWood);
+    k.box(3.85, QUAY_Y + 0.72, 1.2, 0.16, 0.24, 0.16, { kind: KIND.lantern, depth: 0.94, tone: 0.36, ao: 0.94, bottom: true });
+
+    /* Neighboring Jiangnan white-wall black-tile houses lining both walkable corridors */
+    var nearHouseZs = [-22.5, -15.5, -8.5, -2.5, 9.2];
+    for (var nh = 0; nh < nearHouseZs.length; nh++) {
+      var nhz = nearHouseZs[nh];
+      if (nhz !== -2.5) {
+        k.gableHouse(8.4, QUAY_Y, nhz, 6.2, 4.4 + (nh % 2) * 0.8, 2.1, 6.4, Math.PI * 0.5, {
+          depth: 0.86, tone: 0.46 + (nh % 3) * 0.12
+        });
+      }
+      k.gableHouse(-14.4, QUAY_Y, nhz, 6.2, 4.6 + ((nh + 1) % 2) * 0.7, 2.1, 6.4, -Math.PI * 0.5, {
+        depth: 0.86, tone: 0.48 + ((nh + 1) % 3) * 0.12
+      });
+    }
+
+    /* 4. WALKABLE SINGLE-ARCH JIANGNAN STONE BRIDGE AT z = -12.2 (x from -7.4 to +1.4) */
+    var BR_Z = -12.2;
+    /* Solid stone abutments seated into both quays */
+    k.box(-6.9, 0.0, BR_Z, 1.6, QUAY_Y + 0.18, 4.2, stoneOpt);
+    k.box( 0.9, 0.0, BR_Z, 1.6, QUAY_Y + 0.18, 4.2, stoneOpt);
+    /* Curved single-arch stone vault */
+    k.arcBlock(-3.0, -3.55, BR_Z, 5.85, 6.72, -1.95, 1.95, -0.70, 0.70, 18, slabOpt, true);
+    /* Stepped bridge deck slabs & low carved stone parapets matching evalWalkFloorY */
+    var bSteps = 14;
+    for (var bi = 0; bi < bSteps; bi++) {
+      var bx0 = -7.2 + (bi + 0.5) * (8.4 / bSteps);
+      var bt = clamp(1.0 - Math.abs(bx0 + 3.0) / 4.4, 0, 1);
+      var bArchY = QUAY_Y + 1.35 * (bt * bt * (3.0 - 2.0 * bt));
+      k.box(bx0, bArchY - 0.22, BR_Z, 0.72, 0.22, 3.85, slabOpt);
+      /* Stone bridge parapet walls on north & south edges */
+      k.box(bx0, bArchY, BR_Z - 1.88, 0.70, 0.78, 0.20, stoneOpt);
+      k.box(bx0, bArchY, BR_Z + 1.88, 0.70, 0.78, 0.20, stoneOpt);
+      if (bi === 0 || bi === 6 || bi === 7 || bi === bSteps - 1) {
+        k.box(bx0, bArchY, BR_Z - 1.88, 0.28, 0.94, 0.28, slabOpt);
+        k.box(bx0, bArchY, BR_Z + 1.88, 0.28, 0.94, 0.28, slabOpt);
+      }
+    }
+
+    /* 5. TWO BLACK-AWNING WOODEN BOATS ("乌篷船") ON THE CANAL */
+    function buildWupengBoat(bx, bz, yaw) {
+      var cY = Math.cos(yaw), sY = Math.sin(yaw);
+      function bp(lx, ly, lz) {
+        return [bx + lx * cY - lz * sY, ly, bz + lx * sY + lz * cY];
+      }
+      /* Hull planks */
+      k.box(bx, 0.02, bz, 1.32, 0.34, 4.4, darkWood);
+      /* Arched black bamboo canopy ("乌篷") */
+      k.box(bx, 0.36, bz - 0.15, 1.18, 0.68, 2.25, roofOpt);
+      /* Soft bow lantern */
+      var bow = bp(0, 0.44, 1.95);
+      k.box(bow[0], 0.34, bow[2], 0.04, 0.36, 0.04, darkWood);
+      k.box(bow[0], 0.62, bow[2], 0.22, 0.28, 0.22, { kind: KIND.lantern, depth: 0.88, tone: 0.46, ao: 0.98, bottom: true });
+    }
+    buildWupengBoat(-1.55, -2.2, 0.04);
+    buildWupengBoat(-4.35, -21.5, -0.05);
+
+    /* 6. DISTANT EXTENDING WATER-TOWN CORRIDORS, SECOND BRIDGE & WILLOWS (preserved vista) */
+    for (var bank = -1; bank <= 1; bank += 2) {
+      var farBaseX = bank === 1 ? 10.5 : -16.5;
+      var farEdgeX = bank === 1 ? 1.8 : -7.8;
+      k.box(farBaseX, 0.0, -96, 18.0, QUAY_Y, 136, { kind: KIND.stoneArch, depth: 0.55, tone: 0.50, ao: 0.88 });
+      k.box(farEdgeX + bank * 1.4, QUAY_Y + 3.25, -96, 2.8, 0.24, 132, { kind: KIND.roofTile, depth: 0.56, tone: 0.40, ao: 0.90, bottom: true });
+      for (var fj = 0; fj < 12; fj++) {
+        var fz = -34 - fj * 10.8;
+        var fx = farEdgeX + bank * (6.2 + (fj % 2) * 1.2);
+        k.gableHouse(fx, QUAY_Y, fz, 6.4, 4.2 + (fj % 3) * 0.8, 2.2, 5.8, bank * Math.PI * 0.5, {
+          depth: clamp(0.62 - fj * 0.035, 0.22, 0.65),
+          tone: 0.44 + rnd() * 0.40
+        });
+        k.box(farEdgeX + bank * 0.3, QUAY_Y + 2.55, fz, 0.34, 0.46, 0.34, {
+          kind: KIND.lantern, depth: clamp(0.58 - fj * 0.03, 0.2, 0.6), tone: 0.44, ao: 0.96
+        });
+      }
+    }
+    /* Second distant stone arch bridge framing the deep canal perspective */
+    k.arcBlock(-3.0, -7.2, -52, 11.4, 12.8, -2.2, 2.2, -0.82, 0.82, 18, {
+      kind: KIND.stoneArch, depth: 0.52, tone: 0.62, ao: 0.92
+    }, true);
+    /* Canal-side weeping trees */
+    k.courtyardTree(-9.8, QUAY_Y, -22.5, 0.92, rnd, 0.72);
+    k.courtyardTree(4.6, QUAY_Y, -24.5, 0.88, rnd, 0.68);
+    k.courtyardTree(-10.2, QUAY_Y, 7.6, 0.86, rnd, 0.78);
+
+    var anchors = [
+      {
+        id: "xt_bar",
+        pos: [3.85, QUAY_Y + 1.05, 2.4],
+        title: "我在西塘等你 · 临河廊棚酒馆",
+        reach: 9.0,
+        keywords: "西塘|等|风|雪|酒吧|吉他|故事|过客|客栈",
+        fallback: "我们这个酒吧的主题是：我在西塘等你，可以等一阵风、等一场雪，也可能只是等一个人。"
+      },
+      {
+        id: "xt_wharf",
+        pos: [1.1, QUAY_Y + 0.85, -1.2],
+        title: "青石河埠头 · 乌篷船泊岸",
+        reach: 8.5,
+        keywords: "河|船|水|雨|廊棚|离开|过客|微风",
+        fallback: "河埠头的石阶一直探进水里，乌篷船头的暖灯在水面摇出细碎的光。"
+      },
+      {
+        id: "xt_bridge",
+        pos: [-3.0, QUAY_Y + 2.25, -12.2],
+        title: "单孔石拱桥 · 望两岸烟雨长廊",
+        reach: 10.5,
+        keywords: "桥|江南|西塘|灯|夜|回忆|走|古镇",
+        fallback: "站在石拱桥顶往下看，两岸烟雨长廊的灯笼连成两道温热的线。"
+      }
+    ];
+
+    return {
+      kit: k,
+      walkable: true,
+      anchors: anchors,
+      bambooPivots: [],
+      lanternPivot: lanternPivot,
+      cityKind: 4
+    };
+  }
+
   function buildLijiang3D() {
     var k = new Kit(false);
     var rnd = mulberry32(49706);
@@ -2692,7 +2934,9 @@
           ? buildLijiangWalkable3D()
           : (cityId === "nanjing"
             ? buildNanjingWalkable3D()
-            : (cityId === "qingdao" ? buildQingdaoWalkable3D() : buildOtherCity3D(cityId)));
+            : (cityId === "qingdao"
+              ? buildQingdaoWalkable3D()
+              : (cityId === "xitang" ? buildXitangWalkable3D() : buildOtherCity3D(cityId))));
         cityMeshes[cityId] = {
           gpu: uploadKit(built.kit),
           walkable: !!built.walkable,
@@ -3175,6 +3419,13 @@
     function evalWalkFloorY(x, z) {
       if (activeCityId === "lijiang") return 6.20;
       if (activeCityId === "qingdao") return 2.0;
+      if (activeCityId === "xitang") {
+        if (z >= -14.0 && z <= -10.4 && x >= -7.4 && x <= 1.4) {
+          var bt = clamp(1.0 - Math.abs(x + 3.0) / 4.4, 0, 1);
+          return 2.0 + 1.35 * (bt * bt * (3.0 - 2.0 * bt));
+        }
+        return 2.0;
+      }
       if (z < -3.26 && x > -8.1 && x < 8.1) return 0.265;
       if (z >= -3.26 && z < -2.62 && x > -2.18 && x < 1.68) {
         return lerp(0.265, 0.0, clamp((z - (-3.26)) / 0.64, 0, 1));
@@ -3207,6 +3458,30 @@
     ];
 
     function resolveWalkCollision(prevX, prevZ, nx, nz, onAutoGate) {
+      if (activeCityId === "xitang") {
+        nz = clamp(nz, -25.2, 8.8);
+        var onBridgeZ = (nz >= -13.65 && nz <= -10.75);
+        if (onBridgeZ) {
+          nx = clamp(nx, -10.8, 4.75);
+        } else {
+          /* Stay on whichever canal bank the walker is currently on (east [1.05, 4.75], west [-10.8, -7.05]) */
+          if (prevX >= -3.0) {
+            nx = clamp(nx, 1.05, 4.75);
+          } else {
+            nx = clamp(nx, -10.8, -7.05);
+          }
+        }
+        /* Keep clear of the small wine table outside the bar */
+        var tx = nx - 3.85, tz = nz - 1.2;
+        var td = Math.hypot(tx, tz);
+        if (td < 0.72) {
+          var tinv = td > 0.0001 ? (0.72 / td) : 1.0;
+          nx = 3.85 + (td > 0.0001 ? tx * tinv : -0.72);
+          nz = 1.2 + (td > 0.0001 ? tz * tinv : 0);
+        }
+        return [nx, nz];
+      }
+
       /* 1. Courtyard vs Street South Gate Wall at z = 7.20 (doorway span x in [-0.74, 0.74]) */
       var inDoorX = Math.abs(nx) < 0.74;
       if (inDoorX && ((prevZ < 7.15 && nz > 6.25) || (prevZ > 7.25 && nz < 8.15)) && walkState.gateTarget < 0.85) {
@@ -3881,9 +4156,9 @@
         camLook[2] = lerp(camLook[2], fpLookZ, walkMix);
 
         if (overview.blend > 0.002) {
-          var ovCx = 0.0;
-          var ovCy = (activeCityId === "lijiang" ? 6.8 : (activeCityId === "qingdao" ? 2.4 : 1.15));
-          var ovCz = (activeCityId === "lijiang" ? 2.6 : (activeCityId === "qingdao" ? -6.5 : 1.10));
+          var ovCx = (activeCityId === "xitang" ? -3.0 : 0.0);
+          var ovCy = (activeCityId === "lijiang" ? 6.8 : (activeCityId === "qingdao" ? 2.4 : (activeCityId === "xitang" ? 2.6 : 1.15)));
+          var ovCz = (activeCityId === "lijiang" ? 2.6 : (activeCityId === "qingdao" ? -6.5 : (activeCityId === "xitang" ? -5.5 : 1.10)));
           var cpO = Math.cos(overview.pitch), spO = Math.sin(overview.pitch);
           var ovEyeX = ovCx + Math.sin(overview.yaw) * cpO * overview.radius;
           var ovEyeY = ovCy + spO * overview.radius;
