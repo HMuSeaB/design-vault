@@ -275,8 +275,8 @@ tooltip / pill 的克制路数一致。
 可迁移：Refero 与 design-vault 同赛道，量大但为机器扒站生成的 token
 表；vault 是人工原则 + 控件 + 手感验证。只学两点——DESIGN.md 字段
 组织（颜色按功能命名 canvas / surface / selected / action，不按色值
-命名）、当竞品标尺对照字段完备度。不抄其品牌风格进 vault：那是别人
-的脸，引用时 credit 原产品与 Refero 的整理。
+命名）、当竞品标尺对照字段完备度。不把它的品牌风格包当 vault 皮肤
+原样搬：那是原产品的脸，引用时 credit 原产品与 Refero 的整理。
 ## Magic UI (collected 2026-12-20)
 
 - @drlelichau (https://x.com/drlelichau/status/2134366130110169556,
@@ -290,9 +290,10 @@ tooltip / pill 的克制路数一致。
 
 可迁移: 组件清单当市面需求对照——哪些微交互被反复需要
 (bento / beam / ticker 在列), vault 选控件时可参照热度排序。
-边界: 它是 React 组件直接抄, vault 是风格 + 手感参考, 不抄组件
-代码进 vault; 原帖亦提醒重数据 dashboard 不适用, 多数组件显多余,
-landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
+边界: 它是 React 组件 copy-in，vault 落的是风格 + 手感规则；组件
+代码可以读来拆手感，但不把代码文件搬进 vault。原帖亦提醒重数据
+dashboard 不适用, 多数组件显多余, landing / 营销页才是其主场。
+引用时 credit Magic UI 与原作者。
 ## X 书签第一批 (collected 2026-12-22)
 
 从用户 X 书签 280 条筛选出的第一批 8 条，免费/付费口径 2026-12-22
@@ -303,31 +304,35 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
   (https://x.com/komako2026/status/2133846278346060093): 开源
   （GitHub komako-workshop），真机 60fps 实录、66 条网页试玩、
   一键复制给 agent。学：复刻选题池 + 真机实录作验收对照。
-  不学：SwiftUI/Expo 代码本身，vault 只借机关与手感。
+  不学：不把 SwiftUI/Expo 代码文件搬进 vault；代码可读来拆机关，
+  vault 落的是机关与手感。
 - [dinggao.design](https://dinggao.design/) — @VaneAILab
   (https://x.com/VaneAILab/status/2132354784669880427): Apple 风格
   微交互库，**PAID 为主**：12 件免费 MIT，其余 Pro（$9/月、
   $39/年、$49 买断，件数官网口径在涨）。学：免费 12 件的单文件
-  HTML 机关、圆环/光圈品类。不学：Pro 源码不抄，只作试玩参考。
+  HTML 机关、圆环/光圈品类。不学：Pro 源码不复制进 vault，只作
+  试玩与拆手感参考。
 - **ScreenBench** — @DZhao63405
   (https://x.com/DZhao63405/status/2132447609583554619): 开源免费版
   MIT，29 套多屏设计系统 + 8 个微动效；Pro 一次性 ¥99 / $14.90
   解锁全部。定版：收参考（免费版），不复刻、不买 Pro。
   学：多屏成套 tokens.css + guide.md 的组织法。
-  不学：不把它的风格包当 vault 皮肤抄。
+  不学：不把它的风格包当 vault 皮肤原样搬。
 - **Kubai 999 Design Tips 系列** — @Kubai087
   (https://x.com/Kubai087/status/2132276886772269225): 030 流式文字 /
   032 滚动条 / 033 布局三条。学：参数化 Playground 调手感的
-  方法论，与 vault 手感验收规矩互补。不学：数值不照抄。
+  方法论，与 vault 手感验收规矩互补。不学：数值不原样照搬，
+  量完写成自己的参数。
 - [antonia-design-repo.vercel.app](https://antonia-design-repo.vercel.app/)
   — @antoniayly
   (https://x.com/antoniayly/status/2134996004651016570): 自用 design
   library，68 条、24 标签、三维标签（CATEGORY/FORMAT/TRAIT）、
   本地归档四件套。学：书签库的分类与归档组织法。
-  不学：内容本身不搬。
+  不学：内容不搬，只借分类与归档法。
 - **HTML Canvas 原型对照工具** — @t20000622yy
   (https://x.com/t20000622yy/status/2134248654336573615): 多版 HTML
-  原型并排看差异，正合本地 agent 迭代。未核许可前不装、不抄代码。
+  原型并排看差异，正合本地 agent 迭代。未核许可前不装、不把代码
+  文件搬进库。
 - **设计系统资源站合集** — @Abmankendrick
   (https://x.com/Abmankendrick/status/2132050646333362402):
   thedesignsystem.guide 等 6 站，免费知识库 + 付费课程混合。
@@ -340,7 +345,7 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
   纸张/墨水/版式三套主题，把笔记、LaTeX 公式、表格排成手写
   页面，经本地 MCP 让 AI 助手参与排版。学：纸面质感与手写
   版式的可见设计元素、主题三件套的组织法。
-  不学：AGPL 代码不抄，只借设计。
+  不学：AGPL 代码文件不搬进库（可读来拆纸面与版式做法），只借设计。
 
 ## デザインのこと designnokoto.com (collected 2026-12-27)
 
@@ -370,8 +375,9 @@ landing / 营销页才是其主场。引用时 credit Magic UI 与原作者。
 - **3 色点极简色板签** + **看点关键词胶囊**（温柔/复古/手绘/留白/明朝等
   感性词桥接刚性分类），非常适合补强 `design-vault` 筛选体验。
 - **纯文字看点气泡发现流**，与本库「先选气质再看图」的工作流同构。
-- 边界：属日系编辑感画廊参考与灵感检索源，不搬运其 WordPress 主题样式、
-  吉祥物插画或被收录官网的素材。
+- 边界：属日系编辑感画廊参考与灵感检索源——筛选与看点组织可以看、
+  可以借；不把它的 WordPress 主题样式、吉祥物插画或被收录官网的素材
+  文件搬进库。
 
 怎么用（给日系页面找参考时）：
 
