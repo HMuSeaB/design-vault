@@ -83,6 +83,16 @@
     display: none;
   }
 
+  .cinema-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, rgba(8, 13, 20, 0.72), rgba(4, 7, 12, 0.96));
+    opacity: 0;
+    will-change: opacity;
+  }
+
   /* Subtle top bar */
   .topbar {
     position: fixed;
@@ -1045,15 +1055,31 @@
     .alt-label { display: none; }
     .status-line { display: none; }
   }
+
+  /* AGENTS.md dv-motion & prefers-reduced-motion contract */
+  html[data-motion="off"] *,
+  html[data-motion="off"] *::before,
+  html[data-motion="off"] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
 </style>
 </head>
 <body>
   <canvas id="stage" tabindex="0" aria-label="旧城以北三维画布。滚轮或上下方向键可在人间檐下、文艺之路与天空之城三层空间纵深间连续抬升与降落；在天空之城可横向拖动环视晶体城池。"></canvas>
   <div class="grain" aria-hidden="true"></div>
+  <div class="cinema-veil" id="cinemaVeil" aria-hidden="true"></div>
   <div class="road-labels-layer" id="roadLabelsLayer" aria-hidden="true"></div>
-  <div class="walk-anchors-layer" id="walkAnchorsLayer">
-    <div class="walk-step-ring" id="walkStepRing" aria-hidden="true"></div>
-  </div>
   <div class="sky-seed-banner is-hidden" id="skySeedBanner" aria-hidden="true">把阅读 App 导出的 bookmark-*.md 拖进城里，点亮那 842 盏夜晚的微光 · 按住可环视城池</div>
 
   <header class="topbar">
@@ -1125,32 +1151,18 @@
     </div>
 
     <div class="dock-tools">
-      <button type="button" class="dock-btn ui-btn" id="overviewBtn" aria-pressed="false" title="切换到 360° 俯瞰小院模型视角（拖动旋转 / W S 缩放 / A D 环绕）">俯瞰 · 关</button>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" class="dock-btn ui-btn" id="autoTourBtn" aria-pressed="false" title="自动缓移视角环游小院与门楼街景（移动或拖拽自动退出）">巡游 · 关</button>
-      <span class="dock-sep" aria-hidden="true"></span>
-      <button type="button" class="dock-btn ui-btn" id="walkTuneBtn" aria-expanded="false" aria-controls="walkTunePanel" title="调节漫步移动速度与视角灵敏度">手感</button>
+      <button type="button" class="dock-btn ui-btn" id="cinemaShotBtn" title="轻点切换同城下一处导演分镜（右键或点旁侧「定」可锁住当前景发呆）">镜 1/3</button>
+      <button type="button" class="dock-btn ui-btn" id="cinemaLockBtn" aria-pressed="false" title="锁住当前构图定镜发呆，或恢复自动缓推轮播">巡</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="styleBtn" aria-pressed="false" title="在原版清冷「旧城墨灰」与浅水软云「梦核晴澜」之间切换">风格 · 墨灰</button>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <button type="button" class="dock-btn ui-btn" id="moodBtn" aria-pressed="false" title="切换天气心境：实时 / 听雨 / 夜雪 / 晚风（平滑渐变）">心境 · 实时</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="importBtn">书签 · 未点亮</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button type="button" class="dock-btn ui-btn" id="soundBtn" aria-pressed="false">声音 · 关</button>
-
-      <div class="walk-tune-panel" id="walkTunePanel" hidden role="region" aria-label="漫步手感调节">
-        <div class="walk-tune-head">
-          <span>漫步手感</span>
-          <button type="button" class="walk-tune-reset" id="walkTuneResetBtn">重置</button>
-        </div>
-        <label class="walk-tune-row" for="walkSpeedRange">
-          <span class="walk-tune-label"><span>移动速度</span><span class="walk-tune-val" id="walkSpeedVal">1.0×</span></span>
-          <input type="range" id="walkSpeedRange" min="0.5" max="2.5" step="0.1" value="1.0">
-        </label>
-        <label class="walk-tune-row" for="walkSensRange">
-          <span class="walk-tune-label"><span>视角灵敏度</span><span class="walk-tune-val" id="walkSensVal">1.0×</span></span>
-          <input type="range" id="walkSensRange" min="0.4" max="2.5" step="0.1" value="1.0">
-        </label>
-      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
+      <a class="dock-btn ui-btn" id="walkEntryBtn" href="./walk.html" style="text-decoration:none;" title="进入独立 1:1 自由漫步模块（WASD / 点地逛街 / 小院互动）">漫步 ↗</a>
     </div>
   </footer>
 
@@ -1469,9 +1481,12 @@
     };
   }
 
-  function evaluateSkyPalette(solar, weather, dreamMixOpt) {
+  function evaluateSkyPalette(solar, weather, dreamMixOpt, moodMixOpt) {
     var a = clamp(solar.alt, -22, 65);
     var dm = dreamMixOpt !== undefined ? clamp(dreamMixOpt, 0, 1) : (state && state.dreamMix ? state.dreamMix : 0);
+    var rainM = moodMixOpt ? clamp(moodMixOpt.rain || 0, 0, 1) : (state && state.rainMix ? state.rainMix : 0);
+    var snowM = moodMixOpt ? clamp(moodMixOpt.snow || 0, 0, 1) : (state && state.snowMix ? state.snowMix : 0);
+    var windM = moodMixOpt ? clamp(moodMixOpt.wind || 0, 0, 1) : (state && state.windMix ? state.windMix : 0);
     var cloud = weather ? clamp((weather.cloud || 0) / 100, 0, 1) : 0.18;
     var pS = evalStopSet(SKY_STOPS_SLATE, a, cloud, false);
     var pD = evalStopSet(SKY_STOPS_DREAM, a, cloud, true);
@@ -1491,6 +1506,45 @@
       g = lerpRgb(g, [235, 195, 203], mw * 0.24);
     }
 
+    var lamp = lerp(pS.lamp, pD.lamp, dm);
+    var star = lerp(pS.star, pD.star, dm) * (1 - cloud * 0.75);
+    var mist = 0.16 + cloud * 0.28 + (solar.isMorning && a > -4 && a < 14 ? 0.14 : 0);
+    var dayK = smoothstep(-4, 14, a);
+
+    /* Rain mood: deep ink-green silhouettes + misty Jiangnan blue-grey horizon + warm lantern contrast */
+    if (rainM > 0.001) {
+      z  = lerpRgb(z,  lerpRgb([7, 15, 16],  [58, 76, 82],  dayK), rainM * 0.62);
+      m  = lerpRgb(m,  lerpRgb([14, 27, 26], [84, 108, 112], dayK), rainM * 0.60);
+      h  = lerpRgb(h,  lerpRgb([30, 50, 48], [118, 142, 144], dayK), rainM * 0.58);
+      g  = lerpRgb(g,  lerpRgb([56, 86, 86], [148, 168, 170], dayK), rainM * 0.52);
+      rf = lerpRgb(rf, lerpRgb([16, 28, 25], [64, 82, 84],  dayK), rainM * 0.55);
+      rn = lerpRgb(rn, lerpRgb([9, 19, 15],  [42, 56, 56],  dayK), rainM * 0.58);
+      ev = lerpRgb(ev, lerpRgb([5, 12, 8],   [24, 34, 30],  dayK), rainM * 0.64);
+      lamp = clamp(lamp + rainM * (0.28 - 0.16 * dayK), 0, 1.35);
+      star *= (1 - rainM * 0.92);
+      mist += rainM * 0.28;
+    }
+
+    /* Night snow mood: keep sky & buildings dark silhouettes, never wash out night sky */
+    if (snowM > 0.001) {
+      z  = lerpRgb(z,  lerpRgb([5, 6, 9],    [92, 102, 116], dayK), snowM * 0.72);
+      m  = lerpRgb(m,  lerpRgb([10, 11, 15], [116, 128, 142], dayK), snowM * 0.70);
+      h  = lerpRgb(h,  lerpRgb([17, 19, 24], [146, 156, 168], dayK), snowM * 0.68);
+      g  = lerpRgb(g,  lerpRgb([24, 28, 36], [164, 174, 186], dayK), snowM * 0.64);
+      rf = lerpRgb(rf, lerpRgb([12, 13, 16], [84, 92, 104],  dayK), snowM * 0.68);
+      rn = lerpRgb(rn, lerpRgb([8, 9, 11],   [54, 60, 68],   dayK), snowM * 0.72);
+      ev = lerpRgb(ev, lerpRgb([4, 4, 6],    [32, 36, 42],   dayK), snowM * 0.76);
+      star *= (1 - snowM * 0.94);
+      mist += snowM * 0.14;
+    }
+
+    /* Evening wind mood: slightly lower, heavier brooding cloud horizon */
+    if (windM > 0.001) {
+      z  = lerpRgb(z,  lerpRgb([10, 15, 24], [62, 76, 94],  dayK), windM * 0.34);
+      h  = lerpRgb(h,  lerpRgb([28, 38, 52], [118, 134, 150], dayK), windM * 0.28);
+      mist += windM * 0.08;
+    }
+
     var phase = "夜深";
     if (a >= 16) phase = solar.isMorning ? "晴昼" : "午后";
     else if (a >= 4) phase = solar.isMorning ? "晨光" : "斜阳";
@@ -1506,9 +1560,9 @@
       ridgeFar: rf,
       ridgeNear: rn,
       eaves: ev,
-      lamp: lerp(pS.lamp, pD.lamp, dm),
-      star: lerp(pS.star, pD.star, dm) * (1 - cloud * 0.75),
-      mist: 0.16 + cloud * 0.28 + (solar.isMorning && a > -4 && a < 14 ? 0.14 : 0),
+      lamp: lamp,
+      star: star,
+      mist: mist,
       isDaylight: a > 5.5,
       phase: phase
     };
@@ -1892,10 +1946,12 @@
     var ctx = null;
     var enabled = false;
     var master = null;
-    var windGain = null, windFilter1 = null, windFilter2 = null;
+    var windGain = null, windFilter1 = null, windFilter2 = null, windSnowLp = null;
+    var rainGain = null, rainBp = null;
     var skyGain = null, skyOscs = [];
     var lastClackAt = 0;
     var lastPingAt = 0;
+    var nextDripAt = 0;
 
     function init() {
       if (ctx) return;
@@ -1936,6 +1992,10 @@
       windGain = ctx.createGain();
       windGain.gain.value = 0.22;
 
+      windSnowLp = ctx.createBiquadFilter();
+      windSnowLp.type = "lowpass";
+      windSnowLp.frequency.value = 3200;
+
       var g2 = ctx.createGain();
       g2.gain.value = 0.35;
 
@@ -1944,8 +2004,27 @@
       windFilter1.connect(windGain);
       windFilter2.connect(g2);
       g2.connect(windGain);
-      windGain.connect(master);
+      windGain.connect(windSnowLp);
+      windSnowLp.connect(master);
       noise.start();
+
+      /* Soft distant rain hiss bed (filtered white-pink noise, zero external audio) */
+      var rainNoise = ctx.createBufferSource();
+      rainNoise.buffer = buf;
+      rainNoise.loop = true;
+      var rainHp = ctx.createBiquadFilter();
+      rainHp.type = "highpass";
+      rainHp.frequency.value = 1150;
+      rainBp = ctx.createBiquadFilter();
+      rainBp.type = "lowpass";
+      rainBp.frequency.value = 4600;
+      rainGain = ctx.createGain();
+      rainGain.gain.value = 0.0001;
+      rainNoise.connect(rainHp);
+      rainHp.connect(rainBp);
+      rainBp.connect(rainGain);
+      rainGain.connect(master);
+      rainNoise.start();
 
       /* Sky City silent crystalline fifth + ninth harmonic pad */
       skyGain = ctx.createGain();
@@ -1984,15 +2063,65 @@
       return enabled;
     }
 
-    function updateFrame(altitudeH, gustStrength, solarAlt) {
+    function playRainDrip(intensity) {
       if (!enabled || !ctx) return;
       var now = ctx.currentTime;
+      var f0 = 620 + Math.random() * 760;
+      var dur = 0.052 + Math.random() * 0.036;
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      var lp = ctx.createBiquadFilter();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(f0 * (1.38 + Math.random() * 0.22), now + dur);
+      lp.type = "lowpass";
+      lp.frequency.value = 2600;
+      var amp = clamp(intensity, 0.1, 1) * (0.012 + Math.random() * 0.018);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(amp, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.025);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + dur + 0.04);
+    }
+
+    function updateFrame(altitudeH, gustStrength, solarAlt, moodEnv) {
+      if (!enabled || !ctx) return;
+      var now = ctx.currentTime;
+      var rMix = moodEnv ? clamp(moodEnv.rain || 0, 0, 1) : 0;
+      var sMix = moodEnv ? clamp(moodEnv.snow || 0, 0, 1) : 0;
+      var wMix = moodEnv ? clamp(moodEnv.wind || 0, 0, 1) : 0;
       var groundMix = clamp(1 - altitudeH * 0.88, 0.03, 1);
+      var weatherGround = clamp(1 - altitudeH * 1.25, 0, 1);
       var skyMix = smoothstep(0.55, 1.85, altitudeH);
-      var gVal = groundMix * (0.14 + gustStrength * 0.22);
-      windGain.gain.setTargetAtTime(gVal, now, 0.18);
-      windFilter1.frequency.setTargetAtTime(250 + gustStrength * 210, now, 0.22);
-      windFilter2.frequency.setTargetAtTime(820 + gustStrength * 520, now, 0.22);
+
+      /* Snow hushes wind via acoustic absorption; Evening Wind deepens low-frequency breath */
+      var windAmp = (0.14 + gustStrength * (0.22 + wMix * 0.16)) * (1 - sMix * 0.68);
+      var gVal = groundMix * windAmp;
+      windGain.gain.setTargetAtTime(Math.max(0.0001, gVal), now, 0.22);
+      var f1 = (250 - wMix * 75 - sMix * 85) + gustStrength * (210 - wMix * 55 - sMix * 120);
+      var f2 = (820 - wMix * 240 - sMix * 360) + gustStrength * (520 - wMix * 160 - sMix * 280);
+      windFilter1.frequency.setTargetAtTime(Math.max(95, f1), now, 0.24);
+      windFilter2.frequency.setTargetAtTime(Math.max(240, f2), now, 0.24);
+      if (windSnowLp) {
+        windSnowLp.frequency.setTargetAtTime(lerp(3200, 420, sMix), now, 0.32);
+      }
+
+      /* Distant rain hiss & occasional irregular eave puddle drips (silenced at Sky City h=2) */
+      if (rainGain) {
+        var rLevel = 0.0001 + rMix * weatherGround * (0.16 + gustStrength * 0.05);
+        rainGain.gain.setTargetAtTime(rLevel, now, 0.28);
+      }
+      if (rMix > 0.12 && weatherGround > 0.08) {
+        var nowMs = performance.now();
+        if (nowMs >= nextDripAt) {
+          playRainDrip(rMix * weatherGround);
+          nextDripAt = nowMs + (240 + Math.random() * 820) / Math.max(0.35, rMix);
+        }
+      }
+
       skyGain.gain.setTargetAtTime(0.0001 + skyMix * 0.42, now, 0.25);
 
       /* Subtle pitch warmth shift by solar altitude */
@@ -2245,16 +2374,32 @@
   /* =====================================================================
      6. STATE, LOCAL STORAGE PERSISTENCE & BOOKMARK CRYSTAL LAYOUT
      ===================================================================== */
+  var dvMotionPref = "";
+  try {
+    dvMotionPref = localStorage.getItem("dv-motion") || "";
+    if (dvMotionPref === "full" || dvMotionPref === "off") {
+      document.documentElement.dataset.motion = dvMotionPref;
+    }
+  } catch (e) {}
   var reducedMotionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  var prefersReducedMotion = !!(reducedMotionQuery && reducedMotionQuery.matches);
+  function resolveReducedMotion() {
+    if (dvMotionPref === "full") return false;
+    if (dvMotionPref === "off") return true;
+    return !!(reducedMotionQuery && reducedMotionQuery.matches);
+  }
+  var prefersReducedMotion = resolveReducedMotion();
   if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
-    reducedMotionQuery.addEventListener("change", function (e) { prefersReducedMotion = e.matches; });
+    reducedMotionQuery.addEventListener("change", function () { prefersReducedMotion = resolveReducedMotion(); });
   }
 
   var state = {
     cityId: "lijiang",
     styleMode: "slate",
     dreamMix: 0,
+    moodMode: "live",
+    rainMix: 0,
+    snowMix: 0,
+    windMix: 0,
     timeOffsetMin: 0,
     rawScroll: 0,
     targetH: 0,
@@ -2278,14 +2423,14 @@
     whisperIdxByAnchor: {}
   };
 
-  /* Map rawScroll [0 .. 2.22] -> camera altitude [0 .. 2] (instant lift-off in walkable courtyard, dwell zone in window cities) */
+  /* Map rawScroll [0 .. 2.22] -> camera altitude [0 .. 2] with generous ground dwell zone to prevent accidental lift-off */
   function rawToAltitude(raw) {
-    var dwell = (state.cityId === "nanjing") ? 0.05 : 0.22;
+    var dwell = 0.28;
     if (raw <= dwell) return 0;
     return clamp(((raw - dwell) / (2.22 - dwell)) * 2.0, 0, 2);
   }
   function altitudeToRaw(alt) {
-    var dwell = (state.cityId === "nanjing") ? 0.05 : 0.22;
+    var dwell = 0.28;
     if (alt <= 0.001) return 0;
     return dwell + (clamp(alt, 0, 2) / 2.0) * (2.22 - dwell);
   }
@@ -2296,11 +2441,21 @@
       if (savedStyle === "dream" || savedStyle === "slate") {
         setStyleMode(savedStyle, true);
       }
+      var savedMood = localStorage.getItem("north.mood.v1");
+      if (savedMood === "live" || savedMood === "rain" || savedMood === "snow" || savedMood === "wind") {
+        setMoodMode(savedMood, true);
+      }
+      var savedTimeOff = parseInt(localStorage.getItem("north.timeOffset.v1") || "0", 10);
+      if (isFinite(savedTimeOff)) state.timeOffsetMin = savedTimeOff;
       var savedCity = localStorage.getItem("north.city.v1");
       if (savedCity && CITY_MAP[savedCity]) state.cityId = savedCity;
       var urlParams = new URLSearchParams(window.location.search || "");
       var qCity = urlParams.get("city");
       if (qCity && CITY_MAP[qCity]) state.cityId = qCity;
+      var qMood = urlParams.get("mood");
+      if (qMood === "live" || qMood === "rain" || qMood === "snow" || qMood === "wind") {
+        setMoodMode(qMood, true);
+      }
       var rawJson = localStorage.getItem(STORE_KEY);
       if (!rawJson) return;
       var parsed = JSON.parse(rawJson);
@@ -3238,7 +3393,8 @@
   var whisperSpotEl = document.getElementById("whisperSpot");
 
   function isWalkableGroundActive() {
-    return !!(engine3d && engine3d.isCityWalkable && engine3d.isCityWalkable(state.cityId) && state.h < 0.42);
+    /* Main site index.html is dedicated to cinematic slow-dolly vignettes + sky city ascent; 1:1 walking lives in walk.html */
+    return false;
   }
 
   /* Spatialized Bookmark Memory: match real book highlights to courtyard corners (rattan chair, tea lamp, study guitar, gate, Mochou street bench) */
@@ -3354,6 +3510,10 @@
   function selectCity(cityId, descendToGround) {
     if (!CITY_MAP[cityId]) return;
     state.cityId = cityId;
+    if (engine3d && engine3d.resetWalkForCity) {
+      engine3d.resetWalkForCity(cityId);
+      if (typeof syncAutoTourBtn === "function") syncAutoTourBtn(false);
+    }
     try { localStorage.setItem("north.city.v1", cityId); } catch (e) {}
     var btns = document.querySelectorAll("#cityBar .dock-btn");
     for (var i = 0; i < btns.length; i++) {
@@ -3492,15 +3652,23 @@
     if (isAnyModalOpen()) return;
     if (e.target && e.target.closest && e.target.closest(".sky-filter-wrap, .dock")) return;
     e.preventDefault();
-    /* Scroll down OR scroll up meaningfully? Let wheel deltaY > 0 lift up (scroll through journey) and deltaY < 0 descend back to window */
-    var delta = clamp(e.deltaY, -160, 160) * 0.0021;
-    state.rawScroll = clamp(state.rawScroll + delta, 0, 2.22);
+    /* Smooth seamless wheel journey: ground cinema vignettes -> h=1 road -> h=2 sky city */
+    var rawDelta = clamp(e.deltaY, -160, 160) * 0.0021;
+    state.rawScroll = clamp(state.rawScroll + rawDelta, 0, 2.22);
     state.targetH = rawToAltitude(state.rawScroll);
   }, { passive: false });
 
-  /* Touch vertical drag + Left/Right mouse look & PointerLock FPS look on canvas */
+  /* Touch vertical drag + Left/Right mouse look, hold-to-stroll & PointerLock FPS look on canvas */
   var touchStartY = null, touchStartRaw = 0, touchMoved = false;
   var orbitDragId = null, orbitDragBtn = 0, orbitLastX = 0, orbitLastY = 0, orbitMoved = 0, rightDragMoved = 0;
+  var holdWalkTimer = null, holdWalkActive = false, mouseButtonsMask = 0;
+  function stopHoldWalk() {
+    if (holdWalkTimer) { clearTimeout(holdWalkTimer); holdWalkTimer = null; }
+    if (holdWalkActive) {
+      holdWalkActive = false;
+      if (engine3d && engine3d.setCruiseWalk) engine3d.setCruiseWalk(false);
+    }
+  }
 
   canvas.addEventListener("contextmenu", function (e) {
     if (isWalkableGroundActive() || rightDragMoved > 4) {
@@ -3523,6 +3691,7 @@
       touchMoved = false;
       return;
     }
+    mouseButtonsMask = e.buttons || 0;
     if ((e.button === 0 || e.button === 2) && engine3d && !isAnyModalOpen()) {
       orbitDragId = e.pointerId;
       orbitDragBtn = e.button;
@@ -3530,6 +3699,24 @@
       orbitLastY = e.clientY;
       orbitMoved = 0;
       if (e.button === 2) rightDragMoved = 0;
+      if (isWalkableGroundActive() && engine3d.setCruiseWalk) {
+        /* Both mouse buttons held -> immediate effortless stroll along gaze */
+        if ((mouseButtonsMask & 3) === 3) {
+          if (holdWalkTimer) { clearTimeout(holdWalkTimer); holdWalkTimer = null; }
+          holdWalkActive = true;
+          engine3d.setCruiseWalk(true);
+        } else if (e.button === 0) {
+          /* Long-press left button steadily (280ms) -> gentle stroll forward */
+          if (holdWalkTimer) clearTimeout(holdWalkTimer);
+          holdWalkTimer = setTimeout(function () {
+            holdWalkTimer = null;
+            if (orbitDragId !== null && orbitMoved <= 6 && isWalkableGroundActive() && engine3d && engine3d.setCruiseWalk) {
+              holdWalkActive = true;
+              engine3d.setCruiseWalk(true);
+            }
+          }, 280);
+        }
+      }
     }
   });
 
@@ -3638,14 +3825,19 @@
       orbitDragId = null;
       if (!state.hoveredCrystal && !state.hoveredCity) canvas.style.cursor = "grab";
     }
+    stopHoldWalk();
   });
   window.addEventListener("pointercancel", function () {
     touchStartY = null;
     orbitDragId = null;
+    stopHoldWalk();
   });
 
-  canvas.addEventListener("dblclick", function () {
-    if (engine3d && typeof engine3d.resetOrbit === "function" && !isAnyModalOpen()) {
+  canvas.addEventListener("dblclick", function (e) {
+    if (isAnyModalOpen() || !engine3d) return;
+    if (isWalkableGroundActive() && engine3d.walkToScreenPoint) {
+      engine3d.walkToScreenPoint(e.clientX, e.clientY, W, H);
+    } else if (typeof engine3d.resetOrbit === "function") {
       engine3d.resetOrbit();
     }
   });
@@ -3686,8 +3878,8 @@
       else openMemoryModal(state.hoveredCrystal.entry);
     } else if (state.h >= 0.52 && state.h < 1.45 && state.hoveredRoadCity) {
       selectCity(state.hoveredRoadCity.city.id, true);
-    } else if (isWalkableGroundActive() && engine3d.walkToScreenPoint) {
-      engine3d.walkToScreenPoint(e.clientX, e.clientY, W, H);
+    } else if (state.h < 0.35 && engine3d && engine3d.nextCinemaShot) {
+      engine3d.nextCinemaShot();
     }
   });
 
@@ -3794,10 +3986,12 @@
   /* Top-left clock time-preview shift (+3 hours per click) & reset */
   document.getElementById("skyClockBtn").addEventListener("click", function () {
     state.timeOffsetMin = (state.timeOffsetMin + 180) % 1440;
+    try { localStorage.setItem("north.timeOffset.v1", String(state.timeOffsetMin)); } catch (e) {}
     updateHudLabels(true);
   });
   resetTimeBtn.addEventListener("click", function () {
     state.timeOffsetMin = 0;
+    try { localStorage.setItem("north.timeOffset.v1", "0"); } catch (e) {}
     updateHudLabels(true);
   });
 
@@ -3836,6 +4030,44 @@
     });
   }
 
+  /* Weather mood toggle: "live" (实时) -> "rain" (听雨) -> "snow" (夜雪) -> "wind" (晚风) */
+  var MOOD_ORDER = ["live", "rain", "snow", "wind"];
+  var MOOD_LABELS = { live: "心境 · 实时", rain: "心境 · 听雨", snow: "心境 · 夜雪", wind: "心境 · 晚风" };
+  var moodBtnEl = document.getElementById("moodBtn");
+  function getMoodTargets(mode, cityId) {
+    if (mode === "rain") return { rain: 1.0, snow: 0.0, wind: 0.28 };
+    if (mode === "snow") return { rain: 0.0, snow: 1.0, wind: 0.12 };
+    if (mode === "wind") return { rain: 0.0, snow: 0.0, wind: 1.0 };
+    /* "live": preserve exact original specimen when dry; honor live precipitation if present */
+    var w = weatherMap[cityId];
+    var liveRain = (w && w.rain > 0.1) ? clamp(w.rain / 3.5, 0.35, 1.0) : 0.0;
+    var liveSnow = (w && w.snow > 0.05) ? clamp(w.snow / 1.5, 0.45, 1.0) : 0.0;
+    return { rain: liveRain, snow: liveSnow, wind: 0.0 };
+  }
+  function setMoodMode(mode, instant) {
+    var next = MOOD_LABELS[mode] ? mode : "live";
+    state.moodMode = next;
+    document.documentElement.setAttribute("data-mood", next);
+    if (instant) {
+      var t = getMoodTargets(next, state.cityId);
+      state.rainMix = t.rain;
+      state.snowMix = t.snow;
+      state.windMix = t.wind;
+    }
+    if (moodBtnEl) {
+      moodBtnEl.setAttribute("aria-pressed", next !== "live" ? "true" : "false");
+      moodBtnEl.textContent = MOOD_LABELS[next];
+    }
+    try { localStorage.setItem("north.mood.v1", next); } catch (e) {}
+    updateHudLabels(true);
+  }
+  if (moodBtnEl) {
+    moodBtnEl.addEventListener("click", function () {
+      var idx = MOOD_ORDER.indexOf(state.moodMode);
+      setMoodMode(MOOD_ORDER[(idx + 1) % MOOD_ORDER.length], false);
+    });
+  }
+
   /* Sound toggle */
   soundBtnEl.addEventListener("click", function () {
     var next = soundBtnEl.getAttribute("aria-pressed") !== "true";
@@ -3844,6 +4076,62 @@
     soundBtnEl.setAttribute("aria-pressed", on ? "true" : "false");
     soundBtnEl.textContent = on ? "声音 · 开" : "声音 · 关";
   });
+
+  /* Cinema shot controls + seamless handoff to walk.html */
+  var cinemaVeilEl = document.getElementById("cinemaVeil");
+  var cinemaShotBtnEl = document.getElementById("cinemaShotBtn");
+  var cinemaLockBtnEl = document.getElementById("cinemaLockBtn");
+  var walkEntryBtnEl = document.getElementById("walkEntryBtn");
+  var lastCinemaLabel = "";
+  function syncCinemaUi(ch) {
+    if (cinemaVeilEl) {
+      var op = (ch && state.h < 0.45) ? ch.fadeAlpha : 0;
+      cinemaVeilEl.style.opacity = op > 0.004 ? op.toFixed(3) : "0";
+    }
+    if (cinemaShotBtnEl && ch) {
+      var lbl = "镜 " + (ch.idx + 1) + "/" + ch.total + " · " + ch.title;
+      if (lbl !== lastCinemaLabel) {
+        lastCinemaLabel = lbl;
+        cinemaShotBtnEl.textContent = lbl;
+      }
+      cinemaShotBtnEl.hidden = state.h > 0.48;
+    }
+    if (cinemaLockBtnEl && ch) {
+      cinemaLockBtnEl.setAttribute("aria-pressed", ch.locked ? "true" : "false");
+      cinemaLockBtnEl.textContent = ch.locked ? "定" : "巡";
+      cinemaLockBtnEl.hidden = state.h > 0.48;
+    }
+  }
+  if (cinemaShotBtnEl) {
+    cinemaShotBtnEl.addEventListener("click", function () {
+      if (engine3d && engine3d.nextCinemaShot) {
+        syncCinemaUi(engine3d.nextCinemaShot());
+      }
+    });
+    cinemaShotBtnEl.addEventListener("contextmenu", function (ev) {
+      ev.preventDefault();
+      if (engine3d && engine3d.toggleCinemaLock) {
+        syncCinemaUi(engine3d.toggleCinemaLock());
+      }
+    });
+  }
+  if (cinemaLockBtnEl) {
+    cinemaLockBtnEl.addEventListener("click", function () {
+      if (engine3d && engine3d.toggleCinemaLock) {
+        syncCinemaUi(engine3d.toggleCinemaLock());
+      }
+    });
+  }
+  if (walkEntryBtnEl) {
+    walkEntryBtnEl.addEventListener("click", function () {
+      try {
+        localStorage.setItem("north.city.v1", state.cityId);
+        localStorage.setItem("north.style.v1", state.styleMode);
+        localStorage.setItem("north.mood.v1", state.moodMode);
+        localStorage.setItem("north.timeOffset.v1", String(state.timeOffsetMin));
+      } catch (e) {}
+    });
+  }
 
   /* Walk speed & look sensitivity popover (persisted locally) */
   var WALK_TUNE_KEY = "north.walkTune.v1";
@@ -3952,10 +4240,8 @@
         engine3d.setAutoTour(false);
         syncAutoTourBtn(false);
       } else {
-        if (!isWalkableGroundActive()) {
-          selectCity("nanjing", true);
-          setTargetAltitude(0);
-        }
+        /* Support all six walkable cities directly without forcing back to Nanjing */
+        if (state.h > 0.35) setTargetAltitude(0);
         if (engine3d.setOverviewMode) {
           engine3d.setOverviewMode(false);
           syncOverviewBtn(false);
@@ -4231,6 +4517,7 @@
 
   function syncWalkDomOverlay(wh) {
     state.walkHud = wh;
+    if (!walkAnchorsLayerEl) return;
     if (!wh || !wh.active || wh.alpha <= 0.02) {
       walkAnchorsLayerEl.style.opacity = "0";
       walkAnchorsLayerEl.style.pointerEvents = "none";
@@ -4446,27 +4733,39 @@
     }
   }
 
+  var lastLoopMs = 0;
   function renderLoop(nowMs) {
     requestAnimationFrame(renderLoop);
+    var dtSec = lastLoopMs ? Math.min(0.05, Math.max(0.001, (nowMs - lastLoopMs) * 0.001)) : 0.016;
+    lastLoopMs = nowMs;
     var timeSec = nowMs * 0.001;
 
-    /* Smooth spring-like damping toward targetH & target style dreamMix */
+    /* Smooth spring-like damping toward targetH, style dreamMix & weather mood (~1s gentle transition) */
     var diff = state.targetH - state.h;
     state.h += Math.abs(diff) < 0.0005 ? diff : diff * 0.088;
     var targetDream = state.styleMode === "dream" ? 1 : 0;
     var dDiff = targetDream - state.dreamMix;
     state.dreamMix += Math.abs(dDiff) < 0.001 ? dDiff : dDiff * (prefersReducedMotion ? 1.0 : 0.095);
 
+    var moodT = getMoodTargets(state.moodMode, state.cityId);
+    var moodRate = prefersReducedMotion ? 1.0 : (1 - Math.exp(-dtSec * 2.4));
+    state.rainMix += Math.abs(moodT.rain - state.rainMix) < 0.001 ? (moodT.rain - state.rainMix) : (moodT.rain - state.rainMix) * moodRate;
+    state.snowMix += Math.abs(moodT.snow - state.snowMix) < 0.001 ? (moodT.snow - state.snowMix) : (moodT.snow - state.snowMix) * moodRate;
+    state.windMix += Math.abs(moodT.wind - state.windMix) < 0.001 ? (moodT.wind - state.windMix) : (moodT.wind - state.windMix) * moodRate;
+
     var simDate = currentSimDate();
     var city = CITY_MAP[state.cityId] || CITIES[0];
     var solar = computeSolar(simDate, city.lat, city.lon);
-    var pal = evaluateSkyPalette(solar, weatherMap[city.id]);
+    var moodEnv = { rain: state.rainMix, snow: state.snowMix, wind: state.windMix };
+    var pal = evaluateSkyPalette(solar, weatherMap[city.id], state.dreamMix, moodEnv);
 
-    /* Organic plateau wind gust (coprime harmonic sum) */
-    var gust = prefersReducedMotion ? 0.2 : clamp(
+    /* Organic plateau wind gust (coprime harmonic sum + traveling gust wave envelope in wind mood) */
+    var baseGust = prefersReducedMotion ? 0.2 : clamp(
       0.32 + 0.28 * Math.sin(timeSec * 0.41) + 0.22 * Math.sin(timeSec * 0.97 + 1.3) + 0.18 * Math.sin(timeSec * 1.73 + 2.6),
       0, 1
     );
+    var windWave = prefersReducedMotion ? 0.45 : (0.5 + 0.5 * Math.sin(timeSec * 0.62) * Math.cos(timeSec * 0.29 + 0.7));
+    var gust = clamp(baseGust * (1 - state.snowMix * 0.55) + state.windMix * (0.34 + 0.44 * windWave), 0, 1);
 
     if (engine3d) {
       var res3d = engine3d.renderFrame({
@@ -4483,6 +4782,10 @@
         astro: { utcMin: solar.utcMin, eqTime: solar.eqTime, decl: solar.decl },
         palette: pal,
         dreamMode: state.dreamMix,
+        rain: state.rainMix,
+        snow: state.snowMix,
+        wind: state.windMix,
+        cinemaMode: true,
         gust: gust,
         reducedMotion: prefersReducedMotion,
         crystals: state.crystals,
@@ -4504,6 +4807,7 @@
       state.roadScreenNodes = res3d.roadScreenNodes || [];
       syncRoadDomLabels(simDate, state.roadScreenNodes, res3d.surveyAlpha);
       syncWalkDomOverlay(res3d.walkHud || null);
+      syncCinemaUi(res3d.cinemaHud || null);
     } else if (ctx) {
       syncRoadDomLabels(simDate, null, 0);
       syncWalkDomOverlay(null);
@@ -4560,7 +4864,7 @@
       else document.documentElement.removeAttribute("data-daylight");
     }
 
-    soundEngine.updateFrame(state.h, gust, solar.alt);
+    soundEngine.updateFrame(state.h, gust, solar.alt, moodEnv);
     updateHudLabels(false);
   }
 
@@ -4572,6 +4876,7 @@
     setAltitude: setTargetAltitude,
     selectCity: selectCity,
     setStyle: setStyleMode,
+    setMood: setMoodMode,
     triggerRitual: function (id) {
       if (!state.walkHud) return;
       for (var i = 0; i < state.walkHud.anchors.length; i++) {

@@ -740,11 +740,25 @@
     k.box(0, 0.0, -1.6, 17.6, TER_Y - 0.16, 12.2, stoneOpt);
     k.box(0, TER_Y - 0.16, -0.6, 16.8, 0.16, 10.2, deckOpt);
 
-    /* Low carved timber balustrade overlooking the Lijiang valley (z = 4.25) */
-    k.box(0, TER_Y + 0.94, 4.25, 16.6, 0.09, 0.16, beamOpt);
-    k.box(0, TER_Y + 0.44, 4.25, 16.6, 0.05, 0.08, beamOpt);
-    for (var rp = -11; rp <= 11; rp++) {
+    /* Low carved timber balustrade overlooking the Lijiang valley (z = 4.25), open on east x in [5.2, 7.5] for stone stairs */
+    k.box(-1.55, TER_Y + 0.94, 4.25, 13.5, 0.09, 0.16, beamOpt);
+    k.box(-1.55, TER_Y + 0.44, 4.25, 13.5, 0.05, 0.08, beamOpt);
+    for (var rp = -11; rp <= 7; rp++) {
       k.box(rp * 0.72, TER_Y, 4.25, 0.08, 0.94, 0.08, beamOpt);
+    }
+    /* Stone staircase descending east slope from high terrace (z=4.2, y=6.20) to old-town street (z=23.4, y=0.06) */
+    var ljSteps = 24;
+    for (var ls = 0; ls < ljSteps; ls++) {
+      var stT = (ls + 0.5) / ljSteps;
+      var stZ = lerp(4.2, 23.4, stT);
+      var stY = lerp(TER_Y - 0.12, 0.08, stT);
+      k.box(6.35, stY - 0.32, stZ, 2.55, 0.42, 0.92, stoneOpt);
+      k.box(5.12, stY + 0.10, stZ, 0.14, 0.78, 0.88, stoneOpt);
+      k.box(7.58, stY + 0.10, stZ, 0.14, 0.78, 0.88, stoneOpt);
+      if (ls === 5 || ls === 13 || ls === 20) {
+        k.box(7.58, stY + 0.88, stZ, 0.08, 1.35, 0.08, beamOpt);
+        k.box(7.58, stY + 2.22, stZ, 0.24, 0.32, 0.24, { kind: KIND.lantern, depth: 0.86, tone: 0.46, ao: 0.96, bottom: true });
+      }
     }
     /* Side rails closing the terrace naturally */
     for (var rs = -1; rs <= 1; rs += 2) {
@@ -1151,6 +1165,14 @@
         reach: 12.0,
         keywords: "栈桥|海边|海|浪|走|远处|转身|夜",
         fallback: "脚下是黄海的微光，栈桥两侧的灯盏一直延伸进海雾里。"
+      },
+      {
+        id: "qd_slope",
+        pos: [-11.5, PROM_Y + 0.95, 7.2],
+        title: "坡巷望海 · 深夜湿巷看灯火",
+        reach: 11.0,
+        keywords: "坡|巷|灯火|青岛|海|夜|雨|路灯",
+        fallback: "踩着打湿的青石坡往下走，两侧暖灯拉出长影，坡尽头豁然看见远海与灯火。"
       }
     ];
 
@@ -1340,7 +1362,10 @@
       k.box(bow[0], 0.62, bow[2], 0.22, 0.28, 0.22, { kind: KIND.lantern, depth: 0.88, tone: 0.46, ao: 0.98, bottom: true });
     }
     buildWupengBoat(-1.55, -2.2, 0.04);
-    buildWupengBoat(-4.35, -21.5, -0.05);
+    /* Bone 6: Gliding black-awning boat ("乌篷船") rowing slowly under the single-arch stone bridge */
+    k.bone = 6;
+    buildWupengBoat(-3.0, 0.0, 0.0);
+    k.bone = 0;
 
     /* 6. DEEP WATER-TOWN NEIGHBORHOODS ON BOTH BANKS + SECOND BRIDGE & WILLOWS (fully packed, zero bare slabs!) */
     /* Town ground planes tightly fitted to the 5-tier dense Jiangnan roof fabric */
@@ -3515,7 +3540,8 @@
       bright:    createProgram(Sh.QUAD_V, Sh.BRIGHT_F),
       blur:      createProgram(Sh.QUAD_V, Sh.BLUR_F),
       post:      createProgram(Sh.QUAD_V, Sh.POST_F),
-      sprite:    createProgram(Sh.SPRITE_V, Sh.SPRITE_F)
+      sprite:    createProgram(Sh.SPRITE_V, Sh.SPRITE_F),
+      precip:    createProgram(Sh.PRECIP_V, Sh.PRECIP_F)
     };
     for (var pk in progs) {
       if (!progs[pk]) return null;
@@ -3997,6 +4023,76 @@
       return vao;
     })();
 
+    /* 3D Depth-Tested Precipitation Instanced VAOs (Rain Streaks, Snowflakes & Eave Drips) */
+    function buildPrecipVao(instanceFloats) {
+      var vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      var qb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, qb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      var ib = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(instanceFloats), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 0);
+      gl.vertexAttribDivisor(1, 1);
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 32, 16);
+      gl.vertexAttribDivisor(2, 1);
+      gl.bindVertexArray(null);
+      return { vao: vao, count: instanceFloats.length / 8 };
+    }
+
+    var precipRainGpu = (function () {
+      var rnd = mulberry32(918273);
+      var arr = [];
+      for (var i = 0; i < 860; i++) {
+        arr.push(rnd(), rnd(), rnd(), rnd(), 0.0, rnd(), rnd(), 0.0);
+      }
+      return buildPrecipVao(arr);
+    })();
+
+    var precipSnowGpu = (function () {
+      var rnd = mulberry32(516273);
+      var arr = [];
+      for (var i = 0; i < 620; i++) {
+        arr.push(rnd(), rnd(), rnd(), rnd(), 2.0, rnd(), rnd(), 0.0);
+      }
+      return buildPrecipVao(arr);
+    })();
+
+    var precipEavesByCity = (function () {
+      var rnd = mulberry32(314159);
+      function makeLineEaves(segments) {
+        var arr = [];
+        for (var s = 0; s < segments.length; s++) {
+          var seg = segments[s];
+          for (var i = 0; i < seg.count; i++) {
+            var t = (i + rnd() * 0.8) / seg.count;
+            var ex = lerp(seg.x0, seg.x1, t);
+            var ez = lerp(seg.z0, seg.z1, t);
+            arr.push(ex, rnd(), ez, rnd(), 1.0, seg.yTop, seg.spanH, 0.0);
+          }
+        }
+        return buildPrecipVao(arr);
+      }
+      return {
+        xitang: makeLineEaves([
+          { x0: 0.92, z0: -22.0, x1: 0.92, z1: 7.5, yTop: 5.05, spanH: 3.15, count: 44 },
+          { x0: -6.92, z0: -22.0, x1: -6.92, z1: 7.5, yTop: 5.05, spanH: 3.15, count: 36 }
+        ]),
+        lijiang: makeLineEaves([
+          { x0: -5.8, z0: 2.35, x1: 5.8, z1: 2.35, yTop: 9.15, spanH: 3.0, count: 34 }
+        ]),
+        nanjing: makeLineEaves([
+          { x0: -7.4, z0: -2.72, x1: 7.4, z1: -2.72, yTop: 3.68, spanH: 3.55, count: 38 }
+        ])
+      };
+    })();
+
     /* 842 Instanced Octahedral Bookmark Crystals VAO */
     var MAX_CRYSTALS = 2400;
     var swarmInstanceData = new Float32Array(MAX_CRYSTALS * 14);
@@ -4253,43 +4349,150 @@
     var STAND_EYE = 1.68;
     var walkKeys = { fwd: 0, back: 0, left: 0, right: 0, turnL: 0, turnR: 0, sprint: 0 };
     var walkTune = { moveSpeed: 1.0, lookSens: 1.0 };
-    /* First-person story choreography: walks through open courtyard & gate centerline, sits, looks around/up, then ascends to city overview */
-    var STORY_STEPS = [
-      /* 1. Pause inside courtyard, gently glance around the walls & Wutong tree */
-      { type: "look", dur: 3.4, yaw: 0.42, pitch: 0.08, alt: 0.0 },
-      { type: "look", dur: 3.0, yaw: -0.22, pitch: 0.14, alt: 0.0 },
-      /* 2. Stroll past the east side of the rattan chair toward the Wutong tree & tea table */
-      { type: "walk", x: 0.85, z: 1.45, spd: 1.55 },
-      { type: "walk", x: 0.65, z: -0.15, spd: 1.45 },
-      { type: "walk", x: -1.68, z: -0.45, spd: 1.35 },
-      /* 3. Look up into the dappled Wutong canopy & open sky */
-      { type: "look", dur: 3.2, yaw: 0.92, pitch: 0.56, alt: 0.0 },
-      /* 4. Step to rattan chair and sit down smoothly, admiring the tea table & lantern */
-      { type: "walk", x: -1.78, z: -0.12, spd: 1.25 },
-      { type: "sit_rattan", dur: 4.8 },
-      /* 5. Stand up, stroll up the bluestone steps onto the north veranda, pick up guitar & play a folk song */
-      { type: "stand", dur: 0.9 },
-      { type: "walk", x: -0.20, z: -2.00, spd: 1.50 },
-      { type: "walk", x: -0.20, z: -3.78, spd: 1.45 },
-      { type: "walk", x: 2.35, z: -3.78, spd: 1.40 },
-      { type: "play_guitar", dur: 13.6 },
-      { type: "stand", dur: 0.9 },
-      /* 6. Walk back down steps toward the south gate (clearing tea table & chair) */
-      { type: "walk", x: -0.20, z: -3.78, spd: 1.55 },
-      { type: "walk", x: -0.10, z: -1.95, spd: 1.55 },
-      { type: "walk", x: 0.95, z: 1.45, spd: 1.65 },
-      { type: "walk", x: 0.0, z: 5.55, spd: 1.60 },
-      /* 7. Push open the double wooden courtyard gate and pause */
-      { type: "open_gate", dur: 2.2, yaw: Math.PI, pitch: 0.02 },
-      /* 8. Walk straight through the open gate doorway centerline (x = 0) to Mochou Road */
-      { type: "walk", x: 0.0, z: 8.65, spd: 1.55 },
-      { type: "walk", x: -1.65, z: 10.65, spd: 1.50 },
-      /* 9. Turn back to admire No. 17 gatehouse, then glance up at the avenue trees */
-      { type: "look", dur: 3.0, yaw: -0.28, pitch: 0.16, alt: 0.0 },
-      { type: "look", dur: 2.8, yaw: 0.12, pitch: 0.42, alt: 0.0 },
-      /* 10. Smooth cinematic ascent to aerial city survey overview */
-      { type: "ascend", dur: 5.5, alt: 1.02 }
-    ];
+    var cruiseWalkActive = false;
+
+    /* Per-city open starting viewpoints so switching cities never traps camera inside walls */
+    var CITY_SPAWNS = {
+      nanjing: { x: 1.55, z: 5.10, yaw: 0.24, pitch: 0.03 },
+      lijiang: { x: 0.0,  z: 1.80, yaw: Math.PI, pitch: -0.08 },
+      qingdao: { x: 0.0,  z: 1.60, yaw: 0.06, pitch: 0.02 },
+      xitang:  { x: 2.35, z: 4.40, yaw: 0.18, pitch: 0.02 },
+      suzhou:  { x: 0.0,  z: 1.40, yaw: 0.02, pitch: 0.02 },
+      xuzhou:  { x: -1.2, z: 3.40, yaw: 0.12, pitch: 0.02 }
+    };
+
+    /* Six-city director-framed cinematic slow-dolly vignettes for main index.html (h = 0) */
+    var CITY_CINEMA_SHOTS = {
+      xitang: [
+        { title: "廊檐听雨", from: [2.45, 3.68, 4.8],  to: [2.35, 3.68, -0.6],  lookFrom: [-2.8, 2.3, -12.0], lookTo: [-3.2, 2.2, -16.0] },
+        { title: "桥头乌篷", from: [-3.0, 5.15, -11.5], to: [-3.0, 5.15, -12.8], lookFrom: [-3.0, 1.4, -2.5],  lookTo: [-3.0, 1.2, -26.0] },
+        { title: "深廊孤灯", from: [-8.3, 3.68, -21.5], to: [-8.3, 3.68, -16.0], lookFrom: [-2.4, 2.5, -11.0], lookTo: [-1.8, 2.4, -5.0] }
+      ],
+      qingdao: [
+        { title: "湿巷望海", from: [-11.4, 3.72, 9.2],  to: [-7.2, 3.70, 4.2],   lookFrom: [-3.5, 2.8, -18.0], lookTo: [-2.0, 2.6, -26.0] },
+        { title: "栈桥海雾", from: [0.0, 3.68, -5.2],   to: [0.0, 3.68, -13.2],  lookFrom: [-10.0, 3.4, -46.0], lookTo: [-14.0, 3.6, -54.0] },
+        { title: "海堤微光", from: [14.5, 3.70, 0.8],   to: [8.8, 3.70, 0.2],    lookFrom: [-18.0, 3.2, -48.0], lookTo: [-20.0, 3.0, -56.0] }
+      ],
+      xuzhou: [
+        { title: "雪巷无灯", from: [-5.5, 3.22, -22.5], to: [-14.0, 3.22, -22.5], lookFrom: [-28.0, 3.0, -22.5], lookTo: [-38.0, 3.1, -22.5] },
+        { title: "道口夜灯", from: [-4.2, 3.68, 1.6],   to: [-1.8, 3.68, -1.2],   lookFrom: [0.5, 3.4, -14.0],   lookTo: [1.5, 3.5, -18.0] },
+        { title: "铁道远车", from: [8.6, 3.48, 2.8],    to: [8.6, 3.48, -4.2],    lookFrom: [-4.0, 3.6, -28.0],  lookTo: [-8.0, 3.8, -36.0] }
+      ],
+      lijiang: [
+        { title: "飞檐竹牌", from: [-1.4, 7.88, 0.7],   to: [0.8, 7.88, 2.6],     lookFrom: [0.2, 5.4, 24.0],    lookTo: [1.2, 5.0, 28.0] },
+        { title: "青石古巷", from: [6.35, 6.2, 7.4],    to: [6.35, 3.7, 15.2],    lookFrom: [4.2, 1.6, 26.0],    lookTo: [1.2, 1.4, 30.0] }
+      ],
+      nanjing: [
+        { title: "梧桐雨池", from: [-1.8, 1.96, -3.3],  to: [-0.4, 1.82, -1.6],   lookFrom: [-0.8, 1.35, 3.2],   lookTo: [0.4, 1.45, 5.4] },
+        { title: "半掩院门", from: [1.5, 1.68, 3.4],    to: [0.5, 1.68, 5.4],     lookFrom: [0.2, 1.75, 12.0],   lookTo: [0.0, 1.80, 14.5] },
+        { title: "莫愁晚街", from: [-9.2, 1.76, 10.6],  to: [-3.2, 1.76, 10.6],   lookFrom: [3.2, 2.2, 8.2],     lookTo: [6.5, 2.1, 8.6] }
+      ],
+      suzhou: [
+        { title: "柳影长堤", from: [5.4, 3.68, 1.2],    to: [-1.2, 3.68, -1.0],   lookFrom: [-4.0, 2.8, -32.0],  lookTo: [-6.0, 3.2, -38.0] },
+        { title: "三孔古桥", from: [-22.0, 4.35, -13.5], to: [-22.0, 4.35, -25.0], lookFrom: [-8.0, 3.4, -46.0],  lookTo: [-2.0, 4.0, -48.0] },
+        { title: "城门水光", from: [-12.0, 3.25, -42.5], to: [-3.5, 3.25, -42.5],  lookFrom: [2.0, 2.6, -16.0],   lookTo: [6.0, 2.6, -12.0] }
+      ]
+    };
+    var CINEMA_SHOT_DUR = 14.5;
+    var cinemaState = { cityId: "", idx: 0, age: 0, locked: false, fade: 0 };
+    function getCinemaShots(cid) {
+      return CITY_CINEMA_SHOTS[cid] || CITY_CINEMA_SHOTS.lijiang;
+    }
+    function nextCinemaShot() {
+      var shots = getCinemaShots(activeCityId);
+      cinemaState.idx = (cinemaState.idx + 1) % shots.length;
+      cinemaState.age = 0;
+      return { idx: cinemaState.idx, total: shots.length, title: shots[cinemaState.idx].title, locked: cinemaState.locked };
+    }
+    function toggleCinemaLock() {
+      cinemaState.locked = !cinemaState.locked;
+      var shots = getCinemaShots(activeCityId);
+      return { idx: cinemaState.idx, total: shots.length, title: shots[cinemaState.idx % shots.length].title, locked: cinemaState.locked };
+    }
+
+    /* Six-city cinematic first-person stroll choreographies */
+    var CITY_STORY_STEPS = {
+      nanjing: [
+        { type: "look", dur: 3.0, yaw: 0.42, pitch: 0.08, alt: 0.0 },
+        { type: "look", dur: 2.6, yaw: -0.22, pitch: 0.14, alt: 0.0 },
+        { type: "walk", x: 0.85, z: 1.45, spd: 1.75 },
+        { type: "walk", x: 0.65, z: -0.15, spd: 1.65 },
+        { type: "walk", x: -1.68, z: -0.45, spd: 1.55 },
+        { type: "look", dur: 2.8, yaw: 0.92, pitch: 0.52, alt: 0.0 },
+        { type: "walk", x: -1.78, z: -0.12, spd: 1.45 },
+        { type: "sit_rattan", dur: 4.2 },
+        { type: "stand", dur: 0.8 },
+        { type: "walk", x: -0.20, z: -2.00, spd: 1.70 },
+        { type: "walk", x: -0.20, z: -3.78, spd: 1.65 },
+        { type: "walk", x: 2.35, z: -3.78, spd: 1.55 },
+        { type: "play_guitar", dur: 11.0 },
+        { type: "stand", dur: 0.8 },
+        { type: "walk", x: -0.20, z: -3.78, spd: 1.75 },
+        { type: "walk", x: -0.10, z: -1.95, spd: 1.75 },
+        { type: "walk", x: 0.95, z: 1.45, spd: 1.85 },
+        { type: "walk", x: 0.0, z: 5.55, spd: 1.80 },
+        { type: "open_gate", dur: 2.0, yaw: Math.PI, pitch: 0.02 },
+        { type: "walk", x: 0.0, z: 8.65, spd: 1.75 },
+        { type: "walk", x: -8.5, z: 10.65, spd: 1.95 },
+        { type: "look", dur: 3.0, yaw: -0.42, pitch: 0.14, alt: 0.0 }
+      ],
+      qingdao: [
+        { type: "walk", x: -11.5, z: 7.0, spd: 2.4 },
+        { type: "look", dur: 2.4, yaw: -0.35, pitch: -0.04, alt: 0.0 },
+        { type: "walk", x: -3.2, z: 2.4, spd: 2.2 },
+        { type: "walk", x: 0.0, z: -3.2, spd: 2.1 },
+        { type: "walk", x: 0.0, z: -12.8, spd: 2.0 },
+        { type: "walk", x: 0.0, z: -20.6, spd: 1.8 },
+        { type: "look", dur: 3.6, yaw: 0.36, pitch: 0.02, alt: 0.0 },
+        { type: "look", dur: 3.2, yaw: -0.45, pitch: 0.05, alt: 0.0 },
+        { type: "walk", x: 0.0, z: -2.0, spd: 2.2 },
+        { type: "walk", x: 14.0, z: 1.2, spd: 2.2 },
+        { type: "look", dur: 3.0, yaw: 0.55, pitch: 0.03, alt: 0.0 }
+      ],
+      xitang: [
+        { type: "walk", x: 2.4, z: 1.8, spd: 1.75 },
+        { type: "look", dur: 2.4, yaw: 0.85, pitch: -0.04, alt: 0.0 },
+        { type: "walk", x: 2.4, z: -11.8, spd: 1.85 },
+        { type: "walk", x: -3.0, z: -12.2, spd: 1.65 },
+        { type: "look", dur: 4.0, yaw: Math.PI, pitch: -0.22, alt: 0.0 },
+        { type: "look", dur: 3.4, yaw: 0.05, pitch: -0.18, alt: 0.0 },
+        { type: "walk", x: -8.6, z: -12.2, spd: 1.70 },
+        { type: "walk", x: -8.6, z: -26.5, spd: 1.95 },
+        { type: "look", dur: 3.2, yaw: -2.4, pitch: 0.02, alt: 0.0 }
+      ],
+      xuzhou: [
+        { type: "look", dur: 2.4, yaw: 0.25, pitch: 0.04, alt: 0.0 },
+        { type: "walk", x: 5.2, z: 1.8, spd: 1.85 },
+        { type: "walk", x: 8.6, z: -2.2, spd: 1.85 },
+        { type: "walk", x: 8.8, z: -12.5, spd: 1.85 },
+        { type: "walk", x: 8.8, z: -22.2, spd: 2.1 },
+        { type: "walk", x: -12.0, z: -22.2, spd: 2.15 },
+        { type: "look", dur: 3.6, yaw: 2.65, pitch: 0.03, alt: 0.0 },
+        { type: "walk", x: -28.0, z: -22.2, spd: 2.1 },
+        { type: "look", dur: 3.2, yaw: -0.6, pitch: 0.05, alt: 0.0 }
+      ],
+      lijiang: [
+        { type: "look", dur: 2.6, yaw: Math.PI + 0.28, pitch: -0.10, alt: 0.0 },
+        { type: "walk", x: -1.8, z: 2.9, spd: 1.65 },
+        { type: "look", dur: 3.6, yaw: Math.PI - 0.15, pitch: -0.18, alt: 0.0 },
+        { type: "walk", x: 6.3, z: 3.2, spd: 1.85 },
+        { type: "walk", x: 6.35, z: 14.5, spd: 1.95 },
+        { type: "walk", x: 6.35, z: 24.8, spd: 1.95 },
+        { type: "walk", x: -6.0, z: 25.4, spd: 2.1 },
+        { type: "look", dur: 3.5, yaw: 0.22, pitch: 0.14, alt: 0.0 }
+      ],
+      suzhou: [
+        { type: "walk", x: 0.0, z: -6.4, spd: 1.85 },
+        { type: "look", dur: 3.2, yaw: 0.15, pitch: 0.04, alt: 0.0 },
+        { type: "walk", x: 0.0, z: 1.6, spd: 1.95 },
+        { type: "walk", x: -22.0, z: 1.6, spd: 2.4 },
+        { type: "walk", x: -22.0, z: -24.0, spd: 2.2 },
+        { type: "look", dur: 3.0, yaw: -1.25, pitch: 0.03, alt: 0.0 },
+        { type: "walk", x: -22.0, z: -42.5, spd: 2.2 },
+        { type: "walk", x: -4.0, z: -42.5, spd: 2.2 },
+        { type: "look", dur: 3.6, yaw: 0.0, pitch: 0.14, alt: 0.0 }
+      ]
+    };
     var autoTour = { active: false, step: 0, stepTime: 0, onStop: null, onAlt: null };
     function stopAutoTour() {
       if (!autoTour.active) return;
@@ -4370,15 +4573,41 @@
     }
 
     function evalWalkFloorY(x, z) {
-      if (activeCityId === "lijiang") return 6.20;
+      if (activeCityId === "lijiang") {
+        if (z <= 4.2) return 6.20;
+        if (z < 23.4) {
+          var stT = clamp((z - 4.2) / (23.4 - 4.2), 0, 1);
+          return lerp(6.20, 0.06, stT);
+        }
+        return 0.06;
+      }
       if (activeCityId === "qingdao") return 2.0;
-      if (activeCityId === "suzhou") return 2.0;
-      if (activeCityId === "xuzhou") return 2.0;
+      if (activeCityId === "suzhou") {
+        /* Three-arch moat bridge at x = -22 connects south bank (y=2.0) to north gate plaza (y=1.55) */
+        if (z < -39.0) return 1.55;
+        if (Math.abs(x + 22.0) <= 3.2 && z < -2.0) {
+          if (z > -9.6) return lerp(2.0, 2.65, clamp((-2.0 - z) / 7.6, 0, 1));
+          if (z >= -36.0) return 2.65;
+          return lerp(2.65, 1.55, clamp((-36.0 - z) / 3.2, 0, 1));
+        }
+        return 2.0;
+      }
+      if (activeCityId === "xuzhou") {
+        /* Platform (y=2.0) smoothly ramps down at east crossing (x > 6.4) to street & railway level (y=1.54..1.84) */
+        if (z >= -4.8 && z <= 9.2 && x >= -12.8 && x <= 7.2) {
+          if (x > 5.4) return lerp(2.0, 1.54, clamp((x - 5.4) / 1.8, 0, 1));
+          return 2.0;
+        }
+        if (z >= -9.8 && z <= -4.8) return 1.84;
+        return 1.54;
+      }
       if (activeCityId === "xitang") {
         if (z >= -14.0 && z <= -10.4 && x >= -7.4 && x <= 1.4) {
           var bt = clamp(1.0 - Math.abs(x + 3.0) / 4.4, 0, 1);
           return 2.0 + 1.35 * (bt * bt * (3.0 - 2.0 * bt));
         }
+        /* Wharf steps dipping gently toward canal */
+        if (x < 1.05 && x > 0.5 && z > -2.6 && z < 0.4) return 1.68;
         return 2.0;
       }
       if (z < -3.26 && x > -8.1 && x < 8.1) return 0.265;
@@ -4413,24 +4642,114 @@
     ];
 
     function resolveWalkCollision(prevX, prevZ, nx, nz, onAutoGate) {
+      if (activeCityId === "qingdao") {
+        /* Wide coastal stone promenade [-98, 98] x [-2.1, 13.5] + wooden pier & octagonal sea lookout */
+        nz = clamp(nz, -22.75, 13.5);
+        if (nz < -2.1) {
+          if (nz < -19.2) {
+            /* Octagonal lookout platform at pier end */
+            nx = clamp(nx, -2.85, 2.85);
+          } else if (Math.abs(prevX) <= 1.95 || prevZ < -2.1) {
+            /* Walking along wooden pier over Yellow Sea */
+            nx = clamp(nx, -1.55, 1.55);
+          } else {
+            nz = -2.1;
+            nx = clamp(nx, -98.0, 98.0);
+          }
+        } else {
+          nx = clamp(nx, -98.0, 98.0);
+        }
+        return [nx, nz];
+      }
+
+      if (activeCityId === "lijiang") {
+        /* High terrace [-7.8, 7.8] x [-3.65, 3.85] + east stone staircase x in [5.4, 7.3] -> old-town streets */
+        nz = clamp(nz, -3.65, 52.0);
+        if (nz <= 3.95) {
+          nx = clamp(nx, -7.8, 7.8);
+        } else if (nz < 23.2) {
+          /* Inside east slope stone staircase descending to old town */
+          if ((prevX >= 4.8 && prevX <= 7.8) || prevZ > 3.95) {
+            nx = clamp(nx, 5.45, 7.25);
+          } else {
+            nz = 3.95;
+            nx = clamp(nx, -7.8, 7.8);
+          }
+        } else if (nz <= 28.2) {
+          /* Old-town main east-west flagstone street */
+          nx = clamp(nx, -62.0, 62.0);
+        } else {
+          /* North-south old-town branch alley */
+          if ((prevX >= -4.2 && prevX <= 0.4) || prevZ > 28.2) {
+            nx = clamp(nx, -3.7, -0.3);
+          } else {
+            nz = 28.2;
+            nx = clamp(nx, -62.0, 62.0);
+          }
+        }
+        return [nx, nz];
+      }
+
       if (activeCityId === "xuzhou") {
-        nx = clamp(nx, -9.8, 6.2);
-        nz = clamp(nz, -4.15, 8.25);
+        /* Station platform + east railway crossing road + north & south old-town avenues */
+        nz = clamp(nz, -26.5, 29.8);
+        if (nz < -10.0) {
+          if (nz > -18.8) {
+            if ((prevX >= 5.2 && prevX <= 12.8) || prevZ > -18.8) {
+              nx = clamp(nx, 5.6, 12.4);
+            } else {
+              nz = -18.8;
+              nx = clamp(nx, -68.0, 68.0);
+            }
+          } else {
+            nx = clamp(nx, -68.0, 68.0);
+          }
+        } else if (nz < -4.2) {
+          /* Crossing over the steel railway tracks at east level-crossing */
+          if ((prevX >= 5.2 && prevX <= 12.8) || prevZ < -4.2) {
+            nx = clamp(nx, 5.6, 12.4);
+          } else {
+            nz = -4.2;
+            nx = clamp(nx, -12.0, 12.4);
+          }
+        } else if (nz <= 8.6) {
+          /* Main old station platform & east crossing approach */
+          nx = clamp(nx, -12.0, 12.4);
+        } else if (nz < 22.8) {
+          /* East street passing south of the railway inn */
+          if ((prevX >= 5.6 && prevX <= 12.8) || prevZ > 8.6) {
+            nx = clamp(nx, 6.0, 12.4);
+          } else {
+            nz = 8.6;
+            nx = clamp(nx, -12.0, 12.4);
+          }
+        } else {
+          /* South old-town street */
+          nx = clamp(nx, -68.0, 68.0);
+        }
         return [nx, nz];
       }
 
       if (activeCityId === "suzhou") {
-        nz = clamp(nz, -7.85, 7.65);
-        if (nz < -1.65) {
-          /* Inside central waterside stone pier */
-          if (Math.abs(prevX) <= 1.85 || prevZ < -1.65) {
-            nx = clamp(nx, -1.78, 1.78);
+        /* South moat promenade + central waterside pier + west 3-arch bridge (x=-22) + north gatehouse plaza */
+        nz = clamp(nz, -45.6, 32.5);
+        if (nz < -39.2) {
+          /* North bank ancient gatehouse plaza */
+          nx = clamp(nx, -42.0, 42.0);
+        } else if (nz < -1.8) {
+          var onWestBridge = (Math.abs(prevX + 22.0) <= 3.0) || (prevZ < -8.2);
+          var onCenterPier = (Math.abs(prevX) <= 2.15 && prevZ >= -8.4 && nz >= -8.0);
+          if (onWestBridge) {
+            nx = clamp(nx, -24.1, -19.9);
+          } else if (onCenterPier) {
+            nx = clamp(nx, -1.85, 1.85);
+            nz = Math.max(nz, -7.85);
           } else {
-            nz = -1.65;
-            nx = clamp(nx, -12.6, 12.6);
+            nz = -1.8;
+            nx = clamp(nx, -72.0, 72.0);
           }
         } else {
-          nx = clamp(nx, -12.6, 12.6);
+          nx = clamp(nx, -72.0, 72.0);
         }
         /* Keep clear of the two promenade willow trunks */
         var szTrees = [[-10.6, 0.6], [10.6, 0.6]];
@@ -4447,16 +4766,17 @@
       }
 
       if (activeCityId === "xitang") {
-        nz = clamp(nz, -25.2, 8.8);
-        var onBridgeZ = (nz >= -13.65 && nz <= -10.75);
+        /* Extended east & west covered riverside corridors down toward far arch bridge + cross-canal stone bridge */
+        nz = clamp(nz, -50.0, 12.0);
+        var onBridgeZ = (nz >= -13.85 && nz <= -10.55);
         if (onBridgeZ) {
-          nx = clamp(nx, -10.8, 4.75);
+          nx = clamp(nx, -11.0, 5.05);
         } else {
-          /* Stay on whichever canal bank the walker is currently on (east [1.05, 4.75], west [-10.8, -7.05]) */
           if (prevX >= -3.0) {
-            nx = clamp(nx, 1.05, 4.75);
+            var eastMinX = (nz > -2.6 && nz < 0.4) ? 0.62 : 1.05;
+            nx = clamp(nx, eastMinX, 5.05);
           } else {
-            nx = clamp(nx, -10.8, -7.05);
+            nx = clamp(nx, -11.0, -7.05);
           }
         }
         /* Keep clear of the small wine table outside the bar */
@@ -4470,7 +4790,7 @@
         return [nx, nz];
       }
 
-      /* 1. Courtyard vs Street South Gate Wall at z = 7.20 (doorway span x in [-0.74, 0.74]) */
+      /* Nanjing: fine courtyard walls & doorway, plus extended Mochou Road east-west avenue [-46, 46] */
       var inDoorX = Math.abs(nx) < 0.74;
       if (inDoorX && ((prevZ < 7.15 && nz > 6.25) || (prevZ > 7.25 && nz < 8.15)) && walkState.gateTarget < 0.85) {
         walkState.gateTarget = 1.0;
@@ -4484,7 +4804,6 @@
         nx = clamp(nx, -0.68, 0.68);
       }
 
-      /* 2. Comfortable 0.92m architectural wall cushion so camera never slams 20cm into wall stucco */
       if (nz < 7.20) {
         nx = clamp(nx, -7.12, 7.12);
         nz = clamp(nz, -4.36, 7.19);
@@ -4493,19 +4812,16 @@
           if (prevZ >= -2.72 && nz < -2.62) nz = -2.62;
           if (prevZ <= -3.72 && nz > -3.82) nz = -3.82;
         }
-        /* East bamboo & hydrangea stone planter */
         if (nz > -1.72 && nz < 4.42 && nx > 6.28) nx = 6.28;
-        /* West carved bluestone water basin */
         if (nz > -2.42 && nz < -0.28 && nx < -5.28) {
           if (prevX >= -5.28) nx = -5.28;
           else nz = (prevZ < -1.35) ? -2.42 : -0.28;
         }
       } else {
-        nx = clamp(nx, -14.2, 14.2);
-        nz = clamp(nz, 7.20, 14.10);
+        nx = clamp(nx, -46.0, 46.0);
+        nz = clamp(nz, 7.20, 14.60);
       }
 
-      /* 3. Smooth radial sliding around Wutong tree curb, stone tea table, rattan chairs & street trees */
       for (var ci = 0; ci < WALK_CIRCLES.length; ci++) {
         var c = WALK_CIRCLES[ci];
         var dx = nx - c.x, dz = nz - c.z;
@@ -4573,11 +4889,35 @@
       var dLen = Math.hypot(dx, dy, dz) || 1;
       dx /= dLen; dy /= dLen; dz /= dLen;
 
-      if (dy > -0.024) return false;
-      var t = (walkState.yFloor - camEye[1]) / dy;
-      if (t < 0.35 || t > 22.0) return false;
-      var hx = clamp(camEye[0] + dx * t, -14.2, 14.2);
-      var hz = clamp(camEye[2] + dz * t, -4.35, 14.08);
+      if (dy > -0.008) return false;
+      /* Ray-march against city terrain/bridge/stair heights up to 76m so long avenues & piers are one-click reachable */
+      var hitT = -1;
+      var prevErr = camEye[1] - evalWalkFloorY(camEye[0], camEye[2]);
+      for (var st = 0.6; st <= 76.0; st += (st < 14.0 ? 0.45 : 1.15)) {
+        var sx = camEye[0] + dx * st;
+        var sy = camEye[1] + dy * st;
+        var sz = camEye[2] + dz * st;
+        var err = sy - evalWalkFloorY(sx, sz);
+        if (err <= 0) {
+          var stepLen = (st < 14.0 ? 0.45 : 1.15);
+          var frac = prevErr / Math.max(0.0001, prevErr - err);
+          hitT = st - stepLen * (1.0 - clamp(frac, 0, 1));
+          break;
+        }
+        prevErr = err;
+      }
+      if (hitT < 0.35 || hitT > 76.0) return false;
+      var rawHx = camEye[0] + dx * hitT;
+      var rawHz = camEye[2] + dz * hitT;
+      /* Keep click destination inside active city walkable envelope */
+      var hx = rawHx, hz = rawHz;
+      if (activeCityId === "nanjing") {
+        hx = clamp(rawHx, -46.0, 46.0);
+        hz = clamp(rawHz, -4.35, 14.60);
+      } else {
+        hx = clamp(rawHx, -98.0, 98.0);
+        hz = clamp(rawHz, -56.0, 56.0);
+      }
       standUpFromSeat();
       stopAutoTour();
       walkState.pendingAnchorId = null;
@@ -4713,11 +5053,52 @@
       }
       if (anchorId === "qd_pier") {
         stopAutoTour();
+        standUpFromSeat();
         walkState.x = 0.0;
         walkState.z = -18.5;
         walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.28);
         walkState.targetPitch = 0.04;
         return { action: "look_pier", sound: null };
+      }
+      if (anchorId === "qd_slope") {
+        stopAutoTour();
+        standUpFromSeat();
+        walkState.walkTarget = null;
+        walkState.x = -11.5;
+        walkState.z = 7.2;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -0.34);
+        walkState.targetPitch = -0.05;
+        return { action: "look_slope", sound: null };
+      }
+      if (anchorId === "xt_bridge") {
+        stopAutoTour();
+        standUpFromSeat();
+        walkState.walkTarget = null;
+        walkState.x = -3.0;
+        walkState.z = -12.2;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, Math.PI);
+        walkState.targetPitch = -0.22;
+        return { action: "look_bridge", sound: null };
+      }
+      if (anchorId === "xt_wharf") {
+        stopAutoTour();
+        standUpFromSeat();
+        walkState.walkTarget = null;
+        walkState.x = 1.45;
+        walkState.z = -1.2;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 1.25);
+        walkState.targetPitch = -0.08;
+        return { action: "look_wharf", sound: null };
+      }
+      if (anchorId === "xt_bar") {
+        stopAutoTour();
+        standUpFromSeat();
+        walkState.walkTarget = null;
+        walkState.x = 2.85;
+        walkState.z = 2.4;
+        walkState.targetYaw = shortestYawTarget(walkState.targetYaw, -1.35);
+        walkState.targetPitch = 0.02;
+        return { action: "look_bar", sound: null };
       }
       return null;
     }
@@ -4774,16 +5155,39 @@
       }
     }
 
-    function resetWalkPosition() {
+    function setCruiseWalk(on) {
+      cruiseWalkActive = !!on;
+      if (cruiseWalkActive) {
+        if (autoTour.active) stopAutoTour();
+        standUpFromSeat();
+        walkState.walkTarget = null;
+      }
+    }
+
+    function resetWalkForCity(cityId) {
+      var cid = cityId || activeCityId;
+      activeCityId = cid;
+      stopAutoTour();
+      var sp = CITY_SPAWNS[cid] || CITY_SPAWNS.nanjing;
       walkState.posture = "stand";
+      walkState.seatBlend = 0;
       walkState.walkTarget = null;
       walkState.pendingAnchorId = null;
-      walkState.x = 1.55;
-      walkState.z = 5.10;
+      walkState.onPendingArrive = null;
+      walkState.x = sp.x;
+      walkState.z = sp.z;
+      walkState.yFloor = evalWalkFloorY(sp.x, sp.z);
       walkState.vx = 0;
       walkState.vz = 0;
-      walkState.targetYaw = shortestYawTarget(walkState.targetYaw, 0.24);
-      walkState.targetPitch = 0.03;
+      walkState.yaw = sp.yaw;
+      walkState.pitch = sp.pitch;
+      walkState.targetYaw = sp.yaw;
+      walkState.targetPitch = sp.pitch;
+      walkState.blockedSec = 0;
+    }
+
+    function resetWalkPosition() {
+      resetWalkForCity(activeCityId);
     }
 
     /* Bind shared atmospheric & sky uniforms to any active program */
@@ -4806,6 +5210,9 @@
       if (u.uMistStrength) gl.uniform1f(u.uMistStrength, env.mistStrength);
       if (u.uHighMix)      gl.uniform1f(u.uHighMix, env.highMix);
       if (u.uDreamMode)    gl.uniform1f(u.uDreamMode, env.dreamMode);
+      if (u.uRain)         gl.uniform1f(u.uRain, env.rain);
+      if (u.uSnow)         gl.uniform1f(u.uSnow, env.snow);
+      if (u.uWind)         gl.uniform1f(u.uWind, env.wind);
     }
 
     function blitPass(progObj, targetFbo, srcTex, extraFn) {
@@ -4839,7 +5246,9 @@
       activeCityId = params.city.id;
       var activeCityMesh = getCityMesh(activeCityId);
       var isWalkable = !!activeCityMesh.walkable;
+      var isCinema = !!params.cinemaMode;
       var walkMix = isWalkable ? (1.0 - smoothstep(0.02, 0.58, altH)) : 0.0;
+      var cinemaHud = null;
 
       /* Smooth orbit damping */
       orbitYaw += (targetYaw - orbitYaw) * (1 - Math.exp(-dt * 6.5));
@@ -4854,33 +5263,34 @@
         targetScenePitch *= Math.exp(-dt * 1.8);
       }
 
-      /* Update First-Person Walking & Daily Ritual Physics when in Walkable City */
-      if (isWalkable) {
-        /* Story Auto-Tour Director: drives real human walking, gate opening, sitting, looking up & aerial ascent */
-        if (autoTour.active && autoTour.step < STORY_STEPS.length) {
-          var st = STORY_STEPS[autoTour.step];
+      /* Update First-Person Walking & Daily Ritual Physics when in Walkable City (skipped in Cinema Vignette mode) */
+      if (isWalkable && !isCinema) {
+        /* Story Auto-Tour Director: six-city effortless stroll choreography */
+        var citySteps = CITY_STORY_STEPS[activeCityId] || CITY_STORY_STEPS.nanjing;
+        if (autoTour.active && autoTour.step < citySteps.length) {
+          var st = citySteps[autoTour.step];
           autoTour.stepTime += dt;
           if (st.type === "walk") {
             if (walkState.posture !== "stand") standUpFromSeat();
             var wdx = st.x - walkState.x, wdz = st.z - walkState.z;
             var wDist = Math.hypot(wdx, wdz);
-            /* Auto-open courtyard gate smoothly if walking toward the doorway */
-            if (Math.abs(st.x) < 0.7 && ((walkState.z < 7.0 && st.z > 7.2) || (walkState.z > 7.4 && st.z < 6.8))) {
+            /* Auto-open Nanjing courtyard gate smoothly if walking toward doorway */
+            if (activeCityId === "nanjing" && Math.abs(st.x) < 0.7 && ((walkState.z < 7.0 && st.z > 7.2) || (walkState.z > 7.4 && st.z < 6.8))) {
               if (walkState.gateTarget < 0.9) {
                 walkState.gateTarget = 1.0;
                 if (params.onGateCreak) params.onGateCreak();
               }
             }
-            if (wDist < 0.24 || autoTour.stepTime > 12.0) {
+            if (wDist < 0.35 || autoTour.stepTime > 16.0) {
               autoTour.step++;
               autoTour.stepTime = 0;
             } else {
-              walkState.walkTarget = { x: st.x, z: st.z, born: timeSec };
+              walkState.walkTarget = { x: st.x, z: st.z, born: timeSec, spd: st.spd || 2.0 };
               walkState.manualLookUntil = 0;
               var tourHeading = Math.atan2(-wdx, -wdz);
               var tYaw = shortestYawTarget(walkState.targetYaw, tourHeading);
-              walkState.targetYaw += (tYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 2.8));
-              walkState.targetPitch += (0.04 - walkState.targetPitch) * (1.0 - Math.exp(-dt * 2.2));
+              walkState.targetYaw += (tYaw - walkState.targetYaw) * (1.0 - Math.exp(-dt * 2.6));
+              walkState.targetPitch += (0.02 - walkState.targetPitch) * (1.0 - Math.exp(-dt * 2.0));
             }
           } else if (st.type === "look") {
             walkState.walkTarget = null;
@@ -4944,6 +5354,9 @@
               stopAutoTour();
             }
           }
+        } else if (autoTour.active && autoTour.step >= citySteps.length) {
+          /* Cleanly conclude stroll route */
+          stopAutoTour();
         }
 
         if (altH < 0.45 && (walkKeys.turnL || walkKeys.turnR)) {
@@ -4956,7 +5369,7 @@
         walkState.gateOpen += (walkState.gateTarget - walkState.gateOpen) * (1.0 - Math.exp(-dt * 3.8));
         if (walkState.steamBoost > 0) walkState.steamBoost = Math.max(0, walkState.steamBoost - dt * 0.04);
 
-        var moveF = (altH < 0.42 && !overview.active) ? (walkKeys.fwd - walkKeys.back) : 0;
+        var moveF = (altH < 0.42 && !overview.active) ? ((walkKeys.fwd || cruiseWalkActive ? 1 : 0) - walkKeys.back) : 0;
         var moveR = (altH < 0.42 && !overview.active) ? (walkKeys.right - walkKeys.left) : 0;
         if (overview.active && altH < 0.65) {
           /* Effortless diorama orbit controls: A/D orbit 360°, W/S zoom closer/farther */
@@ -4976,7 +5389,7 @@
         }
 
         var desVx = 0, desVz = 0;
-        var maxSpd = (walkKeys.sprint ? 5.4 : 3.15) * walkTune.moveSpeed;
+        var maxSpd = (walkKeys.sprint ? 6.2 : 3.65) * walkTune.moveSpeed;
         if (moveF !== 0 || moveR !== 0) {
           var fwdX = -Math.sin(walkState.yaw), fwdZ = -Math.cos(walkState.yaw);
           var rgtX =  Math.cos(walkState.yaw), rgtZ = -Math.sin(walkState.yaw);
@@ -4989,14 +5402,16 @@
           var tdx = walkState.walkTarget.x - walkState.x;
           var tdz = walkState.walkTarget.z - walkState.z;
           var tDist = Math.hypot(tdx, tdz);
-          if (tDist < 0.22) {
+          if (tDist < 0.28) {
             var arrivedCb = walkState.onPendingArrive;
             walkState.walkTarget = null;
             walkState.pendingAnchorId = null;
             walkState.onPendingArrive = null;
+            walkState.blockedSec = 0;
             if (arrivedCb) arrivedCb();
           } else {
-            var arriveSpd = Math.min(2.85 * walkTune.moveSpeed, 0.85 + tDist * 1.45);
+            var targetCap = (walkState.walkTarget.spd || 3.85) * walkTune.moveSpeed;
+            var arriveSpd = Math.min(targetCap, 1.35 + tDist * 1.55);
             desVx = (tdx / tDist) * arriveSpd;
             desVz = (tdz / tDist) * arriveSpd;
             /* Naturally turn head toward walking destination (unless user is actively looking around!) */
@@ -5010,7 +5425,7 @@
         }
 
         var isAccelerating = (desVx !== 0 || desVz !== 0);
-        var velLerp = 1.0 - Math.exp(-dt * (isAccelerating ? 14.0 : 16.0));
+        var velLerp = 1.0 - Math.exp(-dt * (isAccelerating ? 15.0 : 14.0));
         walkState.vx += (desVx - walkState.vx) * velLerp;
         walkState.vz += (desVz - walkState.vz) * velLerp;
         var spd = Math.hypot(walkState.vx, walkState.vz);
@@ -5023,12 +5438,20 @@
           var moved = Math.hypot(resXZ[0] - prevX, resXZ[1] - prevZ);
           walkState.x = resXZ[0];
           walkState.z = resXZ[1];
-          if (walkState.walkTarget && moved < spd * dt * 0.22) {
-            var blockedCb = walkState.onPendingArrive;
-            walkState.walkTarget = null;
-            walkState.pendingAnchorId = null;
-            walkState.onPendingArrive = null;
-            if (blockedCb) blockedCb();
+          if (walkState.walkTarget) {
+            if (moved < spd * dt * 0.16) {
+              walkState.blockedSec = (walkState.blockedSec || 0) + dt;
+              if (walkState.blockedSec > 0.35) {
+                var blockedCb = walkState.onPendingArrive;
+                walkState.walkTarget = null;
+                walkState.pendingAnchorId = null;
+                walkState.onPendingArrive = null;
+                walkState.blockedSec = 0;
+                if (blockedCb) blockedCb();
+              }
+            } else {
+              walkState.blockedSec = 0;
+            }
           }
           walkState.stepDist += moved;
           if (walkState.stepDist >= 1.28) {
@@ -5114,11 +5537,74 @@
         camLook[1] -= sPitch * lerp(14.0, 42.0, smoothstep(0.35, 1.0, altH));
       }
 
-      /* Seamless Steadicam First-Person Eye <-> High-Altitude Hermite Rail Blend (zero idle cursor drift!) */
-      if (walkMix > 0.001) {
-        var breatheY = reduced ? 0 : Math.sin(timeSec * 1.25) * 0.004;
-        var bobY = Math.sin(walkState.bobPhase) * 0.011 * walkState.bobAmp;
-        var bobSway = Math.cos(walkState.bobPhase * 0.5) * 0.004 * walkState.bobAmp;
+      /* Seamless Steadicam First-Person Eye / Cinema Vignette <-> High-Altitude Hermite Rail Blend */
+      if (walkMix > 0.001 && isCinema) {
+        if (cinemaState.cityId !== activeCityId) {
+          cinemaState.cityId = activeCityId;
+          cinemaState.idx = 0;
+          cinemaState.age = 0;
+        }
+        var cShots = getCinemaShots(activeCityId);
+        if (cinemaState.idx >= cShots.length) cinemaState.idx = 0;
+        if (!reduced && altH < 0.35) {
+          cinemaState.age += dt;
+          if (!cinemaState.locked && cinemaState.age >= CINEMA_SHOT_DUR) {
+            cinemaState.age = 0;
+            cinemaState.idx = (cinemaState.idx + 1) % cShots.length;
+          }
+        }
+        var sh = cShots[cinemaState.idx];
+        var rawT = reduced ? 0.38 : (cinemaState.locked
+          ? (0.5 - 0.5 * Math.cos(cinemaState.age * 0.22))
+          : clamp(cinemaState.age / CINEMA_SHOT_DUR, 0, 1));
+        /* Gentle ease-in/out only at very ends so middle 85% is calm steady dolly */
+        var dollyT = lerp(rawT, rawT * rawT * (3.0 - 2.0 * rawT), 0.32);
+        var cEyeX = lerp(sh.from[0], sh.to[0], dollyT);
+        var cEyeY = lerp(sh.from[1], sh.to[1], dollyT) + (reduced ? 0 : Math.sin(timeSec * 0.85) * 0.012);
+        var cEyeZ = lerp(sh.from[2], sh.to[2], dollyT);
+        var cLookX = lerp(sh.lookFrom[0], sh.lookTo[0], dollyT);
+        var cLookY = lerp(sh.lookFrom[1], sh.lookTo[1], dollyT);
+        var cLookZ = lerp(sh.lookFrom[2], sh.lookTo[2], dollyT);
+
+        /* Subtle +-3 deg breathing parallax from pointer when motion enabled */
+        if (!reduced) {
+          var ldx = cLookX - cEyeX, ldy = cLookY - cEyeY, ldz = cLookZ - cEyeZ;
+          var lLen = Math.hypot(ldx, ldy, ldz) || 1;
+          var yawOff = -pxOff * 0.052;
+          var pitchOff = -pyOff * 0.036;
+          var cosY = Math.cos(yawOff), sinY = Math.sin(yawOff);
+          var rdx = ldx * cosY - ldz * sinY;
+          var rdz = ldx * sinY + ldz * cosY;
+          cLookX = cEyeX + rdx;
+          cLookY = cEyeY + ldy + pitchOff * lLen;
+          cLookZ = cEyeZ + rdz;
+        }
+        camEye[0] = lerp(camEye[0], cEyeX, walkMix);
+        camEye[1] = lerp(camEye[1], cEyeY, walkMix);
+        camEye[2] = lerp(camEye[2], cEyeZ, walkMix);
+        camLook[0] = lerp(camLook[0], cLookX, walkMix);
+        camLook[1] = lerp(camLook[1], cLookY, walkMix);
+        camLook[2] = lerp(camLook[2], cLookZ, walkMix);
+        /* Keep walkState synced near camera so shadow frustum & floor height track cinema shot */
+        walkState.x = cEyeX;
+        walkState.z = cEyeZ;
+        walkState.yFloor = evalWalkFloorY(cEyeX, cEyeZ);
+
+        /* Soft mist/black transition veil near shot boundaries (0 in reduced motion or locked) */
+        var fadeIn = smoothstep(0.0, 1.15, cinemaState.age);
+        var fadeOut = cinemaState.locked ? 1.0 : (1.0 - smoothstep(CINEMA_SHOT_DUR - 1.15, CINEMA_SHOT_DUR, cinemaState.age));
+        var veilAlpha = (reduced || altH > 0.35) ? 0.0 : clamp(1.0 - Math.min(fadeIn, fadeOut), 0, 1) * 0.62 * walkMix;
+        cinemaHud = {
+          idx: cinemaState.idx,
+          total: cShots.length,
+          title: sh.title,
+          locked: cinemaState.locked,
+          fadeAlpha: veilAlpha
+        };
+      } else if (walkMix > 0.001) {
+        var breatheY = reduced ? 0 : Math.sin(timeSec * 1.18) * 0.005;
+        var bobY = reduced ? 0 : (Math.sin(walkState.bobPhase) * 0.019 * walkState.bobAmp);
+        var bobSway = reduced ? 0 : (Math.cos(walkState.bobPhase * 0.5) * 0.007 * walkState.bobAmp);
         var standEyeX = walkState.x + Math.cos(walkState.yaw) * bobSway;
         var standEyeY = walkState.yFloor + walkState.jumpY + STAND_EYE + breatheY + bobY;
         var standEyeZ = walkState.z - Math.sin(walkState.yaw) * bobSway;
@@ -5226,7 +5712,10 @@
         starStrength: pal.star,
         mistStrength: pal.mist,
         highMix: smoothstep(0.68, 1.88, altH),
-        dreamMode: dreamMode
+        dreamMode: dreamMode,
+        rain: clamp(params.rain || 0, 0, 1),
+        snow: clamp(params.snow || 0, 0, 1),
+        wind: clamp(params.wind || 0, 0, 1)
       };
 
       /* Foreground close window-frame retreat as camera flies out of the h = 0 window (disabled in 1:1 walkable courtyard) */
@@ -5264,8 +5753,9 @@
         bonesFlat.set(tmpBone, 3 * 16);
 
         /* Bone 4: Wind-breathing French Wutong umbrella canopy (casts swaying dappled shadows!) */
-        var canSwayZ = reduced ? 0 : (Math.sin(timeSec * 0.68 + 0.3) * 0.018 + gust * 0.028);
-        var canSwayX = reduced ? 0 : (Math.cos(timeSec * 0.52 + 1.2) * 0.014);
+        var windEnv4 = 0.65 + 0.35 * Math.sin(timeSec * 1.45 - 0.8);
+        var canSwayZ = reduced ? 0 : (Math.sin(timeSec * 0.68 + 0.3) * 0.018 + (gust + env.wind * 0.55 * windEnv4) * 0.032);
+        var canSwayX = reduced ? 0 : (Math.cos(timeSec * 0.52 + 1.2) * 0.014 + env.wind * 0.016 * windEnv4);
         mat4PivotEuler(tmpBone, -3.10, 4.85, 1.15, canSwayX, canSwayZ * 0.5, canSwayZ, 0, 0, 0);
         bonesFlat.set(tmpBone, 4 * 16);
       } else {
@@ -5279,10 +5769,12 @@
       for (var bi2 = 0; bi2 < activeCityMesh.bambooPivots.length; bi2++) {
         var bp = activeCityMesh.bambooPivots[bi2];
         var waveAmp = isWalkable ? 0.38 : 1.0;
+        /* Traveling gust front across bamboo slips */
+        var travelGust = 1.0 + env.wind * (0.45 + 0.55 * Math.sin(bp.x * 0.28 + bp.z * 0.16 - timeSec * 1.85));
         var wave = reduced ? 0 : (
           Math.sin(timeSec * bp.freq + bp.phase) * 0.065 +
           Math.sin(timeSec * 0.53 + bp.phase * 0.7) * 0.042 +
-          gust * (0.115 + (bi2 % 2) * 0.032)
+          gust * (0.115 + (bi2 % 2) * 0.032) * travelGust
         ) * waveAmp;
         if (!isWalkable && prevWave !== null && !reduced && altH < 0.35 && Math.abs(wave - prevWave) > 0.115 && gust > 0.56) {
           if (params.onBambooClack) params.onBambooClack(gust);
@@ -5290,6 +5782,21 @@
         prevWave = wave;
         mat4PivotEuler(tmpBone, bp.x, bp.y, bp.z, wave * 0.32, wave * 1.35, wave, 0, eaveShiftY, frameShiftZ);
         bonesFlat.set(tmpBone, bp.bone * 16);
+      }
+
+      /* Bone 6: Xitang black-awning boat ("乌篷船") gliding slowly under the stone arch bridge */
+      if (activeCityId === "xitang") {
+        var boatT = reduced ? 0.48 : (((timeSec * 0.0125 + 0.36) % 1.0));
+        var boatZ = lerp(-44.0, 10.0, boatT);
+        var boatSwayX = reduced ? 0.0 : (Math.sin(timeSec * 0.72) * 0.14);
+        var boatRoll = reduced ? 0.0 : (Math.sin(timeSec * 1.15) * 0.026);
+        var boatPitch = reduced ? 0.0 : (Math.cos(timeSec * 0.92) * 0.014);
+        var boatYaw = reduced ? 0.0 : (Math.cos(timeSec * 0.72) * 0.035);
+        mat4PivotEuler(tmpBone, -3.0, 0.25, 0.0, boatPitch, boatYaw, boatRoll, boatSwayX, 0.0, boatZ);
+        bonesFlat.set(tmpBone, 6 * 16);
+      } else {
+        mat4Identity(tmpBone);
+        bonesFlat.set(tmpBone, 6 * 16);
       }
 
       /* Bone 7: Xuzhou night train gliding smoothly across distant misty horizon */
@@ -5358,7 +5865,7 @@
       mat4Ortho(mShadowProj, -orthoHalf, orthoHalf, -orthoHalf, orthoHalf, 1.0, isWalkable ? 98.0 : 280.0);
       mat4Mul(mShadowVP, mShadowProj, mShadowView);
 
-      /* Populate 4 warm spatial living lights for Nanjing courtyard & Mochou street */
+      /* Populate 4 warm spatial living lights per city for humid mist halos & wet streetlamp reflections */
       pointLightsFlat.fill(0);
       var oilAuto = pal.lamp > 0.28;
       walkState.lastOilAuto = oilAuto;
@@ -5366,22 +5873,43 @@
       if (isWalkable && sanctuaryAlpha > 0.01) {
         var flkOil = 0.92 + 0.08 * Math.sin(timeSec * 4.3 + 1.1);
         var studyGlow = clamp(pal.lamp * 1.15 + (1.0 - smoothstep(-2.0, 14.0, solar.alt)) * 0.42, 0.0, 1.15);
-        /* 0: Gatehouse / porch warm lamp */
-        pointLightsFlat[0] = -1.62; pointLightsFlat[1] = 1.95 + worldOffY; pointLightsFlat[2] = 7.56;
-        pointLightsFlat[3] = pal.lamp * 0.95 * sanctuaryAlpha;
-        pointColorsFlat[0] = 1.15;  pointColorsFlat[1] = 0.72;             pointColorsFlat[2] = 0.36;
-        /* 1: Study window warm desk lamp spilling onto Meirenkao veranda & guitar */
-        pointLightsFlat[4] = 4.15;  pointLightsFlat[5] = 1.68 + worldOffY; pointLightsFlat[6] = -4.65;
-        pointLightsFlat[7] = studyGlow * 1.05 * sanctuaryAlpha;
-        pointColorsFlat[3] = 1.24;  pointColorsFlat[4] = 0.82;             pointColorsFlat[5] = 0.42;
-        /* 2: Stone tea-table brass wind-lamp under the Wutong tree */
-        pointLightsFlat[8] = -1.34; pointLightsFlat[9] = 0.86 + worldOffY; pointLightsFlat[10] = 0.74;
-        pointLightsFlat[11] = (oilLampLit ? 1.08 * flkOil : 0.0) * sanctuaryAlpha;
-        pointColorsFlat[6] = 1.32;  pointColorsFlat[7] = 0.84;             pointColorsFlat[8] = 0.38;
-        /* 3: Mochou Road vintage cast-iron streetlamp above the wooden bench */
-        pointLightsFlat[12] = 3.72; pointLightsFlat[13] = 3.58 + worldOffY; pointLightsFlat[14] = 12.80;
-        pointLightsFlat[15] = pal.lamp * 1.35 * sanctuaryAlpha;
-        pointColorsFlat[9] = 1.18;  pointColorsFlat[10] = 0.78;             pointColorsFlat[11] = 0.44;
+        var lPwr = pal.lamp * sanctuaryAlpha;
+        function setPtLight(idx, x, y, z, pwr, r, g, b) {
+          pointLightsFlat[idx * 4] = x; pointLightsFlat[idx * 4 + 1] = y + worldOffY;
+          pointLightsFlat[idx * 4 + 2] = z; pointLightsFlat[idx * 4 + 3] = pwr;
+          pointColorsFlat[idx * 3] = r; pointColorsFlat[idx * 3 + 1] = g; pointColorsFlat[idx * 3 + 2] = b;
+        }
+        if (activeCityId === "nanjing") {
+          setPtLight(0, -1.62, 1.95,  7.56, lPwr * 0.95, 1.15, 0.72, 0.36);
+          setPtLight(1,  4.15, 1.68, -4.65, studyGlow * 1.05 * sanctuaryAlpha, 1.24, 0.82, 0.42);
+          setPtLight(2, -1.34, 0.86,  0.74, (oilLampLit ? 1.08 * flkOil : 0.0) * sanctuaryAlpha, 1.32, 0.84, 0.38);
+          setPtLight(3,  3.72, 3.58, 12.80, lPwr * 1.35, 1.18, 0.78, 0.44);
+        } else if (activeCityId === "xitang") {
+          setPtLight(0,  4.85, 3.65,  3.00, lPwr * 1.25 * flkOil, 1.28, 0.80, 0.38);
+          setPtLight(1,  0.95, 4.45, -6.50, lPwr * 1.15, 1.22, 0.72, 0.34);
+          setPtLight(2, -6.95, 4.45, -12.2, lPwr * 1.15, 1.22, 0.74, 0.36);
+          setPtLight(3,  0.95, 4.45, -18.5, lPwr * 1.10, 1.20, 0.72, 0.34);
+        } else if (activeCityId === "qingdao") {
+          setPtLight(0, -1.82, 4.35, -6.80, lPwr * 1.35, 1.26, 0.84, 0.42);
+          setPtLight(1,  1.82, 4.35, -13.2, lPwr * 1.35, 1.26, 0.84, 0.42);
+          setPtLight(2, -1.82, 4.35, -19.8, lPwr * 1.40, 1.28, 0.86, 0.44);
+          setPtLight(3, -10.5, 4.80,  7.20, lPwr * 1.30, 1.22, 0.78, 0.38);
+        } else if (activeCityId === "lijiang") {
+          setPtLight(0,  1.95, 8.65, -0.65, lPwr * 1.25 * flkOil, 1.28, 0.78, 0.36);
+          setPtLight(1, -4.20, 7.80, -3.50, lPwr * 1.15, 1.24, 0.80, 0.40);
+          setPtLight(2,  4.20, 7.80, -3.50, lPwr * 1.15, 1.24, 0.80, 0.40);
+          setPtLight(3,  7.58, 5.20, 13.50, lPwr * 1.15, 1.22, 0.76, 0.36);
+        } else if (activeCityId === "suzhou") {
+          setPtLight(0,  0.00, 3.60, -6.50, lPwr * 1.15, 1.24, 0.80, 0.40);
+          setPtLight(1, -22.0, 4.20, -12.0, lPwr * 1.30, 1.24, 0.78, 0.38);
+          setPtLight(2, -22.0, 4.20, -28.0, lPwr * 1.30, 1.24, 0.78, 0.38);
+          setPtLight(3,  0.00, 5.20, -45.5, lPwr * 1.35, 1.26, 0.80, 0.40);
+        } else if (activeCityId === "xuzhou") {
+          setPtLight(0, -5.92, 5.95, -3.80, lPwr * 1.45 * flkOil, 1.28, 0.78, 0.34);
+          setPtLight(1,  4.48, 5.95, -3.80, lPwr * 1.45 * flkOil, 1.28, 0.78, 0.34);
+          setPtLight(2, -0.50, 3.85,  8.80, lPwr * 1.15, 1.22, 0.76, 0.38);
+          setPtLight(3,  9.20, 4.40, -20.5, lPwr * 1.20, 1.18, 0.74, 0.36);
+        }
       }
 
       /* ==================== PASS 0: 1536px REAL-TIME SHADOW MAP (30Hz amortized) ==================== */
@@ -5657,6 +6185,47 @@
           gl.depthMask(false);
           gl.uniform1f(progs.sanctuary.u.uAlpha, steamAlpha);
           gl.drawElements(gl.TRIANGLES, activeCityMesh.gpu.transCount, gl.UNSIGNED_INT, activeCityMesh.gpu.transOffset);
+          gl.depthMask(true);
+        }
+
+        /* 1C-2. 3D Depth-Tested Rain Streaks, Eave Drips & Quiet Snowflakes (retreats smoothly above clouds h -> 1/2) */
+        var precipAltFade = sanctuaryAlpha * (1.0 - smoothstep(0.24, 0.72, altH));
+        if ((env.rain > 0.008 || env.snow > 0.008) && precipAltFade > 0.005) {
+          gl.useProgram(progs.precip.prog);
+          gl.uniformMatrix4fv(progs.precip.u.uProj, false, mProj);
+          gl.uniformMatrix4fv(progs.precip.u.uView, false, mView);
+          gl.uniform3f(progs.precip.u.uCamPos, camEye[0], camEye[1], camEye[2]);
+          gl.uniform3f(progs.precip.u.uCamRight, mView[0], mView[4], mView[8]);
+          gl.uniform3f(progs.precip.u.uCamUp, mView[1], mView[5], mView[9]);
+          gl.uniform1f(progs.precip.u.uTime, reduced ? 0.0 : timeSec);
+          gl.uniform1f(progs.precip.u.uRain, env.rain);
+          gl.uniform1f(progs.precip.u.uSnow, env.snow);
+          gl.uniform1f(progs.precip.u.uWind, env.wind + gust * 0.35);
+          gl.uniform1f(progs.precip.u.uPrecipAlpha, precipAltFade);
+          gl.uniform1f(progs.precip.u.uCityKind, activeCityMesh.cityKind);
+          gl.uniform1f(progs.precip.u.uFloorY, isWalkable ? evalWalkFloorY(walkState.x, walkState.z) : 0.0);
+          gl.uniform1f(progs.precip.u.uWorldOffY, worldOffY);
+          gl.uniform1f(progs.precip.u.uSolarAlt, env.solarAlt);
+          gl.uniform3fv(progs.precip.u.uSkyHorizon, env.skyHorizon);
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthFunc(gl.LESS);
+          gl.depthMask(false);
+          gl.disable(gl.CULL_FACE);
+          if (env.rain > 0.008) {
+            gl.bindVertexArray(precipRainGpu.vao);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, precipRainGpu.count);
+            var cityEaves = precipEavesByCity[activeCityId];
+            if (cityEaves) {
+              gl.bindVertexArray(cityEaves.vao);
+              gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, cityEaves.count);
+            }
+          }
+          if (env.snow > 0.008) {
+            gl.bindVertexArray(precipSnowGpu.vao);
+            gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, precipSnowGpu.count);
+          }
+          gl.enable(gl.CULL_FACE);
           gl.depthMask(true);
         }
       }
@@ -5996,7 +6565,8 @@
       return {
         roadScreenNodes: roadScreenNodes,
         surveyAlpha: surveyAlpha,
-        walkHud: walkHud
+        walkHud: isCinema ? null : walkHud,
+        cinemaHud: cinemaHud
       };
     }
 
@@ -6006,6 +6576,7 @@
       resetOrbit: resetOrbit,
       isCityWalkable: isCityWalkable,
       setMoveKeys: setMoveKeys,
+      setCruiseWalk: setCruiseWalk,
       setWalkTuning: setWalkTuning,
       setAutoTour: setAutoTour,
       isAutoTourActive: isAutoTourActive,
@@ -6015,7 +6586,10 @@
       walkToPoint: walkToPoint,
       performAnchorAction: performAnchorAction,
       triggerJump: triggerJump,
+      resetWalkForCity: resetWalkForCity,
       resetWalkPosition: resetWalkPosition,
+      nextCinemaShot: nextCinemaShot,
+      toggleCinemaLock: toggleCinemaLock,
       getWalkState: function () { return walkState; }
     };
   }
