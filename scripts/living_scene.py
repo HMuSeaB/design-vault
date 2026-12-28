@@ -139,15 +139,16 @@ def compile_control_channels(bgr_ctrl: np.ndarray, cfg: dict[str, Any]) -> np.nd
     warm_halo = cv2.GaussianBlur(warm_m, (0, 0), 3.2) * 0.42
     b_final = np.clip(np.maximum(warm_m, warm_halo) * 255.0, 0.0, 255.0).astype(np.uint8)
 
-    # 4. A Channel: Breeze Sway Weight (willows, hanging lantern tassel, umbrella rim)
+    # 4. A Channel: Encoded as High-Opacity [127..255] = 255 - breeze*128
+    #    Guarantees Alpha is NEVER 0 so browser Canvas 2D premultiplied-alpha never zeroes out R/G/B!
     sway = np.zeros((h, w), dtype=np.float32)
     for bz in cfg.get("breeze_zones") or []:
         du = (u_grid - float(bz["u"])) / max(0.008, float(bz.get("ru", 0.06)))
         dv = (v_grid - float(bz["v"])) / max(0.008, float(bz.get("rv", 0.09)))
         w_zone = np.clip(1.0 - np.sqrt(du * du + dv * dv), 0.0, 1.0) ** 1.4
         sway = np.maximum(sway, w_zone * float(bz.get("weight", 0.85)))
-    sway = sway * (1.0 - sky_mask * 0.85)
-    a_final = np.clip(cv2.GaussianBlur(sway, (0, 0), 2.4) * 255.0, 0.0, 255.0).astype(np.uint8)
+    sway = np.clip(sway * (1.0 - sky_mask * 0.85), 0.0, 1.0)
+    a_final = np.clip(np.round(255.0 - cv2.GaussianBlur(sway, (0, 0), 2.4) * 128.0), 127.0, 255.0).astype(np.uint8)
 
     return np.stack([depth_final, g_final, b_final, a_final], axis=-1)
 
@@ -171,7 +172,7 @@ def save_diagnostic_preview(bgr_ctrl: np.ndarray, rgba: np.ndarray, out_path: Pa
     cv2.putText(p3, "B: Warm Emitters (Lantern/Window)", (14, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.68, (255, 255, 255), 2, cv2.LINE_AA)
 
     p4 = base.copy()
-    sw = (rgba[..., 3].astype(np.float32) / 255.0)[..., None]
+    sw = np.clip((255.0 - rgba[..., 3].astype(np.float32)) / 128.0, 0.0, 1.0)[..., None]
     p4 = np.clip(p4 + sw * np.array([60, 235, 95]) * 0.85, 0, 255).astype(np.uint8)
     cv2.putText(p4, "A: Breeze Sway Zones", (14, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.68, (255, 255, 255), 2, cv2.LINE_AA)
 

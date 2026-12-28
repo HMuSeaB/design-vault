@@ -210,7 +210,8 @@
         d[idx]     = Math.round(clamp(depth, 0, 1) * 255);
         d[idx + 1] = Math.round(clamp(water, 0, 1) * 255);
         d[idx + 2] = Math.round(clamp(warm, 0, 1) * 255);
-        d[idx + 3] = Math.round(clamp(breeze, 0, 1) * 255);
+        // High-opacity encoding [127..255]: 255 = still, 127 = max breeze (immune to Canvas2D premultiply zeroing)
+        d[idx + 3] = Math.round(255 - clamp(breeze, 0, 1) * 128);
       }
     }
 
@@ -460,8 +461,8 @@
     "  float depth = mix(depth0, ctrl.r, 0.5);",
     "  vec2 uv = clamp(baseUV - (depth - 0.45) * pOff, 0.002, 0.998);",
     "",
-    "  // A-channel travelling breeze sway (willow tips, lantern tassel)",
-    "  float breezeW = ctrl.a;",
+    "  // A-channel travelling breeze sway (encoded in [0.5..1.0] alpha: 1.0=still, 0.5=full sway)",
+    "  float breezeW = clamp((1.0 - ctrl.a) * 2.0, 0.0, 1.0);",
     "  if (breezeW > 0.01 && uMotionScale > 0.01) {",
     "    float gust = sin(t * 1.45 + uv.x * 7.2 - uv.y * 2.8) * 0.65 + sin(t * 2.75 + uv.x * 13.0) * 0.35;",
     "    float gustEnv = 0.65 + 0.35 * sin(t * 0.42 + uv.x * 2.1);",
@@ -469,6 +470,7 @@
     "    uv = clamp(uv + sway, 0.002, 0.998);",
     "    ctrl = texture(ctlTex, uv);",
     "    depth = ctrl.r;",
+    "    breezeW = clamp((1.0 - ctrl.a) * 2.0, 0.0, 1.0);",
     "  }",
     "",
     "  float gMask = ctrl.g;",
@@ -539,13 +541,14 @@
     "    }",
     "  }",
     "",
-    "  // Apply warm emitter boost when lit, or cool/dim when lamp is blown out",
-    "  if (warmMask > 0.02) {",
-    "    float litVal = mix(uLampAuto, localLampLit, clamp(explicitCover * 1.4, 0.0, 1.0));",
-    "    // When blown out (litVal near 0), cool and dim the baked amber pixels",
-    "    vec3 cooled = vec3(luma * 0.42, luma * 0.46, luma * 0.54);",
-    "    vec3 litCol = col * (0.85 + 0.52 * litVal * flicker) + vec3(0.32, 0.16, 0.03) * warmMask * litVal * flicker;",
-    "    col = mix(col, mix(cooled, litCol, smoothstep(0.02, 0.55, litVal)), warmMask);",
+    "  // Apply warm emitter boost when lit, or cool/dim cleanly when lamp is blown out",
+    "  if (warmMask > 0.015) {",
+    "    float litVal = mix(uLampAuto, localLampLit, clamp(explicitCover * 2.3, 0.0, 1.0));",
+    "    // When blown out (litVal near 0), cool and dim baked amber window/lantern pixels into dark night timber",
+    "    vec3 cooled = vec3(luma * 0.22, luma * 0.26, luma * 0.34);",
+    "    vec3 litCol = col * (0.92 + 0.62 * litVal * flicker) + vec3(0.38, 0.20, 0.04) * warmMask * litVal * flicker;",
+    "    float maskBlend = clamp(warmMask * 1.35, 0.0, 1.0);",
+    "    col = mix(col, mix(cooled, litCol, smoothstep(0.02, 0.52, litVal)), maskBlend);",
     "  }",
     "",
     "  // Studio-painted warm pixels outside explicit lamps also get subtle mist halo",
@@ -554,9 +557,9 @@
     "  }",
     "",
     "  // Depth-based atmospheric rain mist: ONLY floats over far mountain/water; near eaves stay crisp & dark!",
-    "  float farness = smoothstep(0.72, 0.05, depth);",
-    "  float mistAmt = farness * farness * (0.14 + 0.34 * uMistStrength);",
-    "  col = mix(col, uMistCol, clamp(mistAmt, 0.0, 0.52));",
+    "  float farness = smoothstep(0.70, 0.06, depth);",
+    "  float mistAmt = farness * farness * (0.07 + 0.24 * uMistStrength);",
+    "  col = mix(col, uMistCol, clamp(mistAmt, 0.0, 0.38));",
     "",
     "  // Add warm lantern mist halo & water/wet stone reflection",
     "  col += haloAccum * (0.55 + 0.45 * farness);",
@@ -648,9 +651,9 @@
     "  if (warmMask > 0.02) {",
     "    col = col * (0.88 + 0.42 * uLampAuto) + vec3(0.28, 0.14, 0.03) * warmMask * uLampAuto;",
     "  }",
-    "  float farness = smoothstep(0.72, 0.05, ctrl.r);",
-    "  float mistAmt = farness * farness * (0.14 + 0.34 * uMistStrength);",
-    "  return mix(col, uMistCol, clamp(mistAmt, 0.0, 0.52));",
+    "  float farness = smoothstep(0.70, 0.06, ctrl.r);",
+    "  float mistAmt = farness * farness * (0.07 + 0.24 * uMistStrength);",
+    "  return mix(col, uMistCol, clamp(mistAmt, 0.0, 0.38));",
     "}",
     "",
     "void main() {",
@@ -917,7 +920,7 @@
       }
     }
 
-    function buildNodeEntry(cacheKey, node, albImg, ctrlCanvas) {
+    function buildNodeEntry(cacheKey, node, albImg, ctrlCanvas, rawCtrlImg) {
       var ctx = ctrlCanvas.getContext("2d");
       var pixels = ctx.getImageData(0, 0, ctrlCanvas.width, ctrlCanvas.height).data;
       var entry = {
@@ -935,7 +938,8 @@
         entry.texAlbedo = createTexture(gl);
         entry.texControl = createTexture(gl);
         uploadTexture(gl, entry.texAlbedo, albImg);
-        uploadTexture(gl, entry.texControl, ctrlCanvas);
+        // Upload directly from decoded image element when available to bypass any 2D canvas quantization
+        uploadTexture(gl, entry.texControl, rawCtrlImg || ctrlCanvas);
       }
       if (cacheKey) {
         nodeEntryCache[cacheKey] = entry;
@@ -959,7 +963,7 @@
         var albImg = res[0];
         var ctrlImg = res[1];
         var ctrlCanvas = ctrlImg ? copyImageToControlCanvas(ctrlImg) : synthesizeControlCanvas(node, albImg);
-        return buildNodeEntry(node._isCustomAuto ? "" : cacheKey, node, albImg, ctrlCanvas);
+        return buildNodeEntry(node._isCustomAuto ? "" : cacheKey, node, albImg, ctrlCanvas, ctrlImg);
       });
     }
 
@@ -1155,7 +1159,7 @@
         water: g >= 0.56 ? g : 0,
         wet: (g >= 0.14 && g < 0.56) ? g : 0,
         warm: currentControlPixels[base + 2] / 255,
-        breeze: currentControlPixels[base + 3] / 255
+        breeze: clamp((255 - currentControlPixels[base + 3]) / 128, 0, 1)
       };
     }
 
@@ -1306,7 +1310,7 @@
           } else if (brushType === "lamp") {
             d[idx + 2] = Math.round(Math.max(d[idx + 2], 255 * Math.min(1, falloff * 1.45)));
           } else if (brushType === "breeze") {
-            d[idx + 3] = Math.round(Math.max(d[idx + 3], 235 * Math.min(1, falloff * 1.5)));
+            d[idx + 3] = Math.round(Math.min(d[idx + 3], 255 - 120 * Math.min(1, falloff * 1.5)));
           } else if (brushType === "depth_near") {
             d[idx] = Math.round(lerp(d[idx], 242, falloff));
           } else if (brushType === "depth_far") {
@@ -1314,7 +1318,7 @@
           } else if (brushType === "erase") {
             d[idx + 1] = Math.round(d[idx + 1] * (1 - falloff));
             d[idx + 2] = Math.round(d[idx + 2] * (1 - falloff));
-            d[idx + 3] = Math.round(d[idx + 3] * (1 - falloff));
+            d[idx + 3] = Math.round(255 - (255 - d[idx + 3]) * (1 - falloff));
           }
 
           if (currentControlPixels) {
