@@ -202,9 +202,12 @@ def build_scene(node_cfg: dict[str, Any], base_dir: Path, preview_dir: Path | No
             y0 = (sh - nh) // 2
             bgr = bgr[y0:y0 + nh, :]
 
-    albedo_bgr = cv2.resize(bgr, (target_w, target_h), interpolation=cv2.INTER_AREA)
     albedo_out = (base_dir / node_cfg["albedo"]).resolve()
-    imwrite_unicode(albedo_out, albedo_bgr, quality=int(node_cfg.get("albedo_quality", 84)))
+    if src_path.resolve() == albedo_out and bgr.shape[1] == target_w and bgr.shape[0] == target_h:
+        albedo_bgr = bgr
+    else:
+        albedo_bgr = cv2.resize(bgr, (target_w, target_h), interpolation=cv2.INTER_AREA)
+        imwrite_unicode(albedo_out, albedo_bgr, quality=int(node_cfg.get("albedo_quality", 84)))
 
     ctrl_w = target_w // 2
     ctrl_h = target_h // 2
