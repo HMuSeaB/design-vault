@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "title": "一檐雨 · 西塘烟雨三步",
+  "defaultNode": "xitang_eave",
+  "nodes": [
+    {
+      "id": "xitang_eave",
+      "title": "廊檐躲雨",
+      "subtitle": "西塘 · 烟雨长廊",
+      "whispers": [
+        "站在廊檐底下听一会儿雨，外面的水巷不用急着赶过去。",
+        "青石台阶被雨水打湿了，桑皮纸灯笼在风里只轻轻晃了一下。",
+        "等一阵风，等一场雨停，或者只是在檐下歇一口气。"
+      ],
+      "albedo": "./assets/xitang_eave.webp",
+      "control": "./assets/xitang_eave_ctrl.webp",
+      "horizon_v": 0.56,
+      "acoustic": "eave_shelter",
+      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.028, "parallaxAmp": 0.018 },
+      "lamps": [
+        { "id": "eave_lantern", "label": "廊下桑皮纸灯笼", "u": 0.383, "v": 0.325, "r": 0.055, "defaultLit": true, "reflectionU": 0.383, "reflectionV": 0.84 },
+        { "id": "tavern_window", "label": "酒馆木格暖窗", "u": 0.119, "v": 0.385, "r": 0.095, "defaultLit": true, "reflectionU": 0.165, "reflectionV": 0.86 },
+        { "id": "far_river_lamp", "label": "对岸河埠孤灯", "u": 0.442, "v": 0.501, "r": 0.024, "defaultLit": true, "reflectionU": 0.442, "reflectionV": 0.64 }
+      ],
+      "eaveDrips": { "u0": 0.25, "u1": 0.98, "vTop": [0.35, 0.06], "count": 14 },
+      "portals": [
+        { "to": "xitang_bridge", "label": "走近石桥看水", "u": 0.695, "v": 0.535, "footstep": "stone" },
+        { "to": "xitang_window", "label": "退回木格暖窗", "u": 0.125, "v": 0.425, "footstep": "wood" }
+      ]
+    },
+    {
+      "id": "xitang_bridge",
+      "title": "望桥听水",
+      "subtitle": "西塘 · 单孔石拱桥畔",
+      "whispers": [
+        "走出檐口，细密的雨丝一下子落满了整条青碧河面。",
+        "水上的雨圈一圈叠着一圈，远处的白墙慢慢融进了水雾里。",
+        "桥洞底下风很轻，连摇橹的声响都变得很远。"
+      ],
+      "albedo": "./assets/xitang_eave.webp",
+      "control": "./assets/xitang_eave_ctrl.webp",
+      "pendingDedicatedPlate": "./assets/xitang_bridge.webp",
+      "horizon_v": 0.56,
+      "acoustic": "open_water",
+      "camera": { "zoom": 1.30, "center": [0.68, 0.56], "dollyAmp": 0.024, "parallaxAmp": 0.015 },
+      "lamps": [
+        { "id": "far_river_lamp", "label": "对岸河埠孤灯", "u": 0.442, "v": 0.501, "r": 0.026, "defaultLit": true, "reflectionU": 0.442, "reflectionV": 0.64 }
+      ],
+      "eaveDrips": null,
+      "portals": [
+        { "to": "xitang_eave", "label": "退回廊檐躲雨", "u": 0.365, "v": 0.665, "footstep": "stone" }
+      ]
+    },
+    {
+      "id": "xitang_window",
+      "title": "木窗掌灯",
+      "subtitle": "西塘 · 临河小馆窗外",
+      "whispers": [
+        "隔着半扇木格花窗，外头的雨声忽然变得很轻很闷。",
+        "灯还温着，湿青石阶上映着一小片暖黄的光。",
+        "今晚不用赶路了，在这扇窗边歇一会儿就好。"
+      ],
+      "albedo": "./assets/xitang_eave.webp",
+      "control": "./assets/xitang_eave_ctrl.webp",
+      "pendingDedicatedPlate": "./assets/xitang_window.webp",
+      "horizon_v": 0.56,
+      "acoustic": "warm_threshold",
+      "camera": { "zoom": 1.28, "center": [0.25, 0.48], "dollyAmp": 0.020, "parallaxAmp": 0.014 },
+      "lamps": [
+        { "id": "tavern_window", "label": "酒馆木格暖窗", "u": 0.119, "v": 0.385, "r": 0.105, "defaultLit": true, "reflectionU": 0.165, "reflectionV": 0.86 },
+        { "id": "eave_lantern", "label": "廊下桑皮纸灯笼", "u": 0.383, "v": 0.325, "r": 0.058, "defaultLit": true, "reflectionU": 0.383, "reflectionV": 0.84 }
+      ],
+      "eaveDrips": { "u0": 0.25, "u1": 0.58, "vTop": [0.35, 0.22], "count": 7 },
+      "portals": [
+        { "to": "xitang_eave", "label": "转身望向河面", "u": 0.44, "v": 0.62, "footstep": "wood" },
+        { "to": "xitang_bridge", "label": "穿过廊下看桥", "u": 0.54, "v": 0.54, "footstep": "stone" }
+      ]
+    }
+  ]
+}
