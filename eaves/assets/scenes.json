@@ -12,11 +12,11 @@
         "青石台阶被雨水打湿了，桑皮纸灯笼在风里只轻轻晃了一下。",
         "等一阵风，等一场雨停，或者只是在檐下歇一口气。"
       ],
-      "albedo": "./assets/xitang_eave.webp?v=2",
-      "control": "./assets/xitang_eave_ctrl.webp?v=2",
+      "albedo": "./assets/xitang_eave.webp?v=4",
+      "control": "./assets/xitang_eave_ctrl.webp?v=4",
       "horizon_v": 0.56,
       "acoustic": "eave_shelter",
-      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.028, "parallaxAmp": 0.018 },
+      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.016, "parallaxAmp": 0.0065 },
       "lamps": [
         { "id": "eave_lantern", "label": "廊下桑皮纸灯笼", "u": 0.383, "v": 0.325, "r": 0.068, "defaultLit": true, "reflectionU": 0.383, "reflectionV": 0.84 },
         { "id": "tavern_window", "label": "酒馆木格暖窗", "u": 0.105, "v": 0.415, "r": 0.155, "defaultLit": true, "reflectionU": 0.165, "reflectionV": 0.86 },
@@ -37,11 +37,11 @@
         "水上的雨圈一圈叠着一圈，乌篷船静静泊在湿青石埠头。",
         "桥洞底下风很轻，连远处的声响都融进了水雾里。"
       ],
-      "albedo": "./assets/xitang_bridge.webp?v=2",
-      "control": "./assets/xitang_bridge_ctrl.webp?v=2",
+      "albedo": "./assets/xitang_bridge.webp?v=4",
+      "control": "./assets/xitang_bridge_ctrl.webp?v=4",
       "horizon_v": 0.28,
       "acoustic": "open_water",
-      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.024, "parallaxAmp": 0.016 },
+      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.015, "parallaxAmp": 0.006 },
       "lamps": [
         { "id": "left_corridor_lantern", "label": "左岸廊下纸灯笼", "u": 0.111, "v": 0.322, "r": 0.095, "defaultLit": true, "reflectionU": 0.195, "reflectionV": 0.74 },
         { "id": "right_pavilion_lantern", "label": "右岸水阁廊灯", "u": 0.798, "v": 0.342, "r": 0.068, "defaultLit": true, "reflectionU": 0.725, "reflectionV": 0.54 },
@@ -62,11 +62,11 @@
         "竹编暖灯还温着，湿漉漉的老木地板映着一小片琥珀色的光。",
         "青色油纸伞靠在栏边滴着水，今晚在这扇窗边歇一会儿就好。"
       ],
-      "albedo": "./assets/xitang_window.webp?v=2",
-      "control": "./assets/xitang_window_ctrl.webp?v=2",
+      "albedo": "./assets/xitang_window.webp?v=4",
+      "control": "./assets/xitang_window_ctrl.webp?v=4",
       "horizon_v": 0.49,
       "acoustic": "warm_threshold",
-      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.022, "parallaxAmp": 0.016 },
+      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.014, "parallaxAmp": 0.006 },
       "lamps": [
         { "id": "interior_lantern", "label": "门内竹编暖灯", "u": 0.367, "v": 0.340, "r": 0.135, "defaultLit": true, "reflectionU": 0.495, "reflectionV": 0.89 },
         { "id": "lattice_window", "label": "雕花木格花窗", "u": 0.198, "v": 0.310, "r": 0.125, "defaultLit": true, "reflectionU": 0.365, "reflectionV": 0.92 }
