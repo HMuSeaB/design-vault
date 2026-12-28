@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一檐雨</title>
+<meta name="description" content="檐下听雨，步移景异。WebGL2 四通道景深活画卷、空间躲雨声学与 30 秒拖图工坊。">
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    if (m === "full" || m === "off") document.documentElement.dataset.motion = m;
+  } catch (_e) {}
+})();
+</script>
+<style>
+  :root {
+    --ink: rgba(248, 243, 234, 0.90);
+    --ink-soft: rgba(248, 243, 234, 0.56);
+    --ink-faint: rgba(248, 243, 234, 0.24);
+    --paper: #f6eedd;
+    --paper-ink: #2b2520;
+    --amber: #f2be72;
+    --shadow-text: 0 1px 14px rgba(8, 11, 18, 0.66), 0 1px 3px rgba(8, 11, 18, 0.48);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #0d121a;
+    color: var(--ink);
+    font-family: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    z-index: 1;
+    cursor: default;
+  }
+  body.is-studio #stage { cursor: crosshair; }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(8, 12, 19, 0.42) 0%, transparent 18%, transparent 78%, rgba(8, 12, 19, 0.54) 100%),
+      radial-gradient(90% 90% at 50% 48%, transparent 56%, rgba(6, 9, 15, 0.36) 100%);
+    transition: opacity 900ms ease;
+  }
+  body.is-idle .scrim { opacity: 0.52; }
+
+  /* Spatial Portals Layer */
+  .portal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    transition: opacity 360ms ease;
+  }
+  body.is-studio .portal-layer,
+  .portal-layer.is-switching { opacity: 0; }
+  body.is-idle .portal-layer { opacity: 0.28; }
+
+  .portal-btn {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate3d(-999px, -999px, 0);
+    will-change: transform, opacity;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 8px;
+    border: 1px solid rgba(248, 243, 234, 0.24);
+    border-radius: 999px;
+    background: rgba(11, 16, 24, 0.58);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-shadow: var(--shadow-text);
+    cursor: pointer;
+    opacity: 0.80;
+    transition: opacity 220ms ease, background-color 220ms ease, border-color 220ms ease;
+  }
+  .portal-btn:hover {
+    opacity: 1;
+    background: rgba(18, 26, 38, 0.78);
+    border-color: rgba(242, 190, 114, 0.65);
+  }
+  .portal-btn:active {
+    opacity: 0.92;
+  }
+  .portal-ring {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(248, 243, 234, 0.85);
+    position: relative;
+    flex-shrink: 0;
+  }
+  .portal-ring::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 243, 234, 0.38);
+    animation: portalPulse 3200ms ease-out infinite;
+  }
+  @keyframes portalPulse {
+    0%   { transform: scale(0.75); opacity: 0.75; }
+    100% { transform: scale(1.85); opacity: 0; }
+  }
+
+  /* Idle UI breathing */
+  .ui { transition: opacity 900ms ease; }
+  body.is-idle .ui { opacity: 0.14; }
+  body.is-idle .ui:hover,
+  body.is-idle .ui:focus-within { opacity: 0.98; }
+
+  /* Top-left clock & sky switcher */
+  .meta {
+    position: fixed;
+    top: 18px;
+    left: 20px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.09em;
+    text-shadow: var(--shadow-text);
+    opacity: 0.86;
+    cursor: pointer;
+    transition: opacity 240ms ease, background-color 240ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .meta:hover {
+    opacity: 1;
+    background: rgba(255, 250, 242, 0.08);
+  }
+  .meta:active { transform: translate3d(0, 1px, 0) scale(0.97); }
+  .meta .dot { margin: 0 7px; opacity: 0.52; }
+  .meta .sky-tag { margin-left: 7px; font-size: 11px; opacity: 0.74; }
+
+  /* Top-right whisper */
+  .whisper {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 6;
+    max-width: min(52vw, 440px);
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.10em;
+    text-align: right;
+    text-shadow: var(--shadow-text);
+    opacity: 0.78;
+    cursor: pointer;
+    transition: opacity 420ms ease, background-color 240ms ease;
+  }
+  .whisper:hover { opacity: 1; background: rgba(255, 250, 242, 0.08); }
+  .whisper.is-fading { opacity: 0; }
+
+  /* Center-bottom subtle status caption */
+  .caption {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 72px;
+    z-index: 6;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: 0.13em;
+    color: rgba(252, 247, 238, 0.92);
+    text-shadow: var(--shadow-text);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 420ms ease;
+  }
+  .caption.is-on { opacity: 0.94; }
+
+  /* Bottom borderless dock */
+  .dock {
+    position: fixed;
+    left: 20px;
+    right: 20px;
+    bottom: 16px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    transition: opacity 320ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.is-studio .dock {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 14px, 0);
+  }
+  .dock-group {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .txt {
+    position: relative;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-shadow: var(--shadow-text);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    opacity: 0.68;
+    cursor: pointer;
+    transition: opacity 220ms ease, background-color 220ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .txt:hover {
+    opacity: 1;
+    background: rgba(255, 250, 242, 0.08);
+  }
+  .txt:active { transform: translate3d(0, 1px, 0) scale(0.965); }
+  .txt.is-active { opacity: 1; }
+  .txt::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 4px;
+    height: 1px;
+    background: rgba(248, 243, 234, 0.74);
+    border-radius: 1px;
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    pointer-events: none;
+  }
+  .txt.is-active::after { opacity: 1; transform: scaleX(1); }
+  .txt:focus-visible, .meta:focus-visible, .whisper:focus-visible, .portal-btn:focus-visible {
+    outline: 1.5px solid var(--ink-soft);
+    outline-offset: 2px;
+  }
+  .sep {
+    width: 1px;
+    height: 11px;
+    background: var(--ink-faint);
+    margin: 0 5px;
+    pointer-events: none;
+  }
+
+  /* Non-blocking Floating Studio Toolbar (30s Drag & Paint) */
+  .studio-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 16;
+    transform: translate3d(-50%, 24px, 0);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+    max-width: min(94vw, 960px);
+    padding: 10px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(248, 243, 234, 0.18);
+    background: rgba(13, 18, 26, 0.80);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.is-studio .studio-bar {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0);
+  }
+  .studio-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .studio-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(248, 243, 234, 0.16);
+  }
+  .s-btn {
+    border: 1px solid rgba(248, 243, 234, 0.18);
+    border-radius: 999px;
+    background: rgba(255, 250, 242, 0.05);
+    color: var(--ink);
+    font: inherit;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    padding: 5px 11px;
+    cursor: pointer;
+    opacity: 0.78;
+    transition: opacity 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .s-btn:hover { opacity: 1; background: rgba(255, 250, 242, 0.12); }
+  .s-btn:active { transform: translate3d(0, 1px, 0) scale(0.97); }
+  .s-btn.is-active {
+    opacity: 1;
+    background: rgba(242, 190, 114, 0.20);
+    border-color: rgba(242, 190, 114, 0.75);
+    color: #fff6e6;
+  }
+  .s-btn.is-primary {
+    opacity: 0.96;
+    background: rgba(246, 238, 221, 0.92);
+    border-color: rgba(246, 238, 221, 0.92);
+    color: var(--paper-ink);
+  }
+  .s-btn.is-primary:hover { background: #ffffff; }
+  .s-slider-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+  }
+  .s-slider {
+    width: 68px;
+    accent-color: var(--amber);
+    cursor: pointer;
+  }
+
+  /* Warm Paper Drawer (matching 一张纸 & 一扇窗) */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(10, 12, 18, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer[hidden] { display: none; }
+  .drawer.is-open { opacity: 1; }
+  .drawer.is-closing {
+    opacity: 0;
+    transition: opacity 190ms cubic-bezier(0.4, 0, 1, 1) 35ms;
+    pointer-events: none;
+  }
+  .drawer-panel {
+    width: 100%;
+    max-width: 720px;
+    max-height: 84vh;
+    overflow: auto;
+    padding: 26px 26px 24px;
+    border-radius: 14px;
+    background: var(--paper);
+    color: var(--paper-ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer.is-open .drawer-panel {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .drawer.is-closing .drawer-panel {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+    transition: transform 180ms cubic-bezier(0.4, 0, 1, 1) 30ms, opacity 170ms ease-in 30ms;
+  }
+  .drawer-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(43, 37, 32, 0.12);
+  }
+  .drawer-tabs {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .drawer-tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--paper-ink);
+    font: inherit;
+    font-size: 15.5px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    padding: 0 0 6px;
+    opacity: 0.46;
+    cursor: pointer;
+    transition: opacity 180ms ease;
+  }
+  .drawer-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -13px;
+    height: 1.5px;
+    background: var(--paper-ink);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .drawer-tab:hover { opacity: 0.82; }
+  .drawer-tab.is-active { opacity: 1; }
+  .drawer-tab.is-active::after { transform: scaleX(1); }
+  .drawer-close {
+    border: 0;
+    background: transparent;
+    color: var(--paper-ink);
+    font: inherit;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    opacity: 0.62;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: opacity 180ms ease;
+  }
+  .drawer-close:hover { opacity: 1; }
+
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: #fcf8ef;
+    border: 1px solid rgba(43, 37, 32, 0.12);
+    border-radius: 6px;
+    padding: 12px;
+    box-shadow: 0 3px 12px rgba(43, 37, 32, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+    background: #141a24;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-stamp {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border: 1px solid rgba(164, 72, 58, 0.45);
+    color: rgba(164, 72, 58, 0.85);
+    border-radius: 3px;
+  }
+  .card-meta {
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    opacity: 0.58;
+  }
+  .drawer-empty {
+    font-size: 13.5px;
+    line-height: 1.9;
+    letter-spacing: 0.08em;
+    opacity: 0.68;
+    padding: 16px 0;
+  }
+
+  .bridge-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    background: #fcf8ef;
+    border: 1px dashed rgba(43, 37, 32, 0.20);
+  }
+  .bridge-thumb {
+    width: 74px;
+    height: 48px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid rgba(43, 37, 32, 0.14);
+    flex-shrink: 0;
+  }
+  .bridge-info { flex: 1; min-width: 0; }
+  .bridge-title { font-size: 13px; font-weight: 500; letter-spacing: 0.08em; margin-bottom: 3px; }
+  .bridge-sub { font-size: 11.5px; opacity: 0.64; letter-spacing: 0.05em; }
+  .bridge-link {
+    font-size: 12px;
+    color: var(--paper-ink);
+    text-decoration: none;
+    opacity: 0.72;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .bridge-link:hover { opacity: 1; }
+
+  .craft-sec { margin-bottom: 20px; }
+  .craft-sec:last-child { margin-bottom: 2px; }
+  .craft-sec-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    opacity: 0.58;
+    margin: 0 0 10px;
+  }
+  .craft-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .craft-card {
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #fcf8ef;
+    border: 1px solid rgba(43, 37, 32, 0.10);
+  }
+  .craft-card-head {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .craft-card-desc {
+    font-size: 12px;
+    line-height: 1.65;
+    opacity: 0.76;
+    margin: 0;
+  }
+  .craft-code {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #231f1c;
+    color: #f3ead9;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .craft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .paper-btn {
+    border: 1px solid rgba(43, 37, 32, 0.24);
+    border-radius: 999px;
+    background: #fcf8ef;
+    color: var(--paper-ink);
+    font: inherit;
+    font-size: 12.5px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+  .paper-btn:hover { background: #ffffff; border-color: rgba(43, 37, 32, 0.45); }
+  .paper-btn.is-solid {
+    background: var(--paper-ink);
+    color: var(--paper);
+    border-color: var(--paper-ink);
+  }
+  .paper-btn.is-solid:hover { background: #3c342e; }
+
+  .drop-zone {
+    padding: 26px 20px;
+    border: 1.5px dashed rgba(43, 37, 32, 0.28);
+    border-radius: 10px;
+    background: #fcf8ef;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .drop-zone:hover { border-color: rgba(43, 37, 32, 0.56); background: #fffdf7; }
+  .drop-zone-title { font-size: 14.5px; font-weight: 500; letter-spacing: 0.1em; margin-bottom: 6px; }
+  .drop-zone-sub { font-size: 12px; opacity: 0.66; letter-spacing: 0.06em; line-height: 1.7; }
+
+  /* Full-screen drag overlay */
+  .drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 14, 22, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--ink);
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+  .drop-overlay.is-on { opacity: 1; }
+
+  #fileInput { display: none; }
+
+  @media (max-width: 860px) {
+    .meta { top: 12px; left: 12px; font-size: 12px; }
+    .whisper { top: 44px; left: 12px; right: 12px; max-width: none; text-align: left; font-size: 12px; }
+    .dock { left: 10px; right: 10px; bottom: 12px; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+    .txt { font-size: 12px; padding: 6px 7px; }
+    .sep { display: none; }
+    .caption { bottom: 96px; }
+    .craft-grid { grid-template-columns: 1fr; }
+    .studio-bar { bottom: 10px; padding: 8px 10px; }
+  }
+
+  /* Strict dv-motion & prefers-reduced-motion compliance (AGENTS.md) */
+  @media (prefers-reduced-motion: reduce) {
+    html:not([data-motion="full"]) .portal-ring::after {
+      animation: none !important;
+    }
+    html:not([data-motion="full"]) .drawer,
+    html:not([data-motion="full"]) .drawer-panel,
+    html:not([data-motion="full"]) .studio-bar,
+    html:not([data-motion="full"]) .dock,
+    html:not([data-motion="full"]) .txt,
+    html:not([data-motion="full"]) .txt::after,
+    html:not([data-motion="full"]) .meta,
+    html:not([data-motion="full"]) .portal-btn,
+    html:not([data-motion="full"]) .s-btn {
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+    html:not([data-motion="full"]) .drawer-panel,
+    html:not([data-motion="full"]) .txt:active,
+    html:not([data-motion="full"]) .meta:active {
+      transform: none !important;
+    }
+  }
+  html[data-motion="off"] .portal-ring::after {
+    animation: none !important;
+  }
+  html[data-motion="off"] .drawer,
+  html[data-motion="off"] .drawer-panel,
+  html[data-motion="off"] .studio-bar,
+  html[data-motion="off"] .dock,
+  html[data-motion="off"] .txt,
+  html[data-motion="off"] .txt::after,
+  html[data-motion="off"] .meta,
+  html[data-motion="off"] .portal-btn,
+  html[data-motion="off"] .s-btn {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+</style>
+</head>
+<body>
+  <canvas id="stage" aria-label="一檐雨：江南烟雨廊檐活画卷。划过河面可漾开涟漪，点击灯笼与木窗可掌灯或吹灯，点击石桥热点可穿雾步行。"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="portal-layer" id="portalLayer" aria-label="空间步移热点"></div>
+
+  <button type="button" class="meta ui" id="skyBtn" title="点击可拨动檐外天色">
+    <span id="sceneTitle">廊檐躲雨</span>
+    <span class="dot">·</span>
+    <span id="clockText"></span>
+    <span class="sky-tag" id="skyTag"></span>
+  </button>
+
+  <button type="button" class="whisper ui" id="whisper" title="轻点换一句"></button>
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <nav class="dock ui" aria-label="节点、天气与工坊">
+    <div class="dock-group" role="tablist" aria-label="三步节点" id="nodeTabs">
+      <button type="button" class="txt is-active" data-node="xitang_eave" role="tab" aria-selected="true">廊檐</button>
+      <button type="button" class="txt" data-node="xitang_bridge" role="tab" aria-selected="false">石桥</button>
+      <button type="button" class="txt" data-node="xitang_window" role="tab" aria-selected="false">暖窗</button>
+    </div>
+
+    <div class="dock-group" aria-label="天气与互动">
+      <button type="button" class="txt is-active" id="btnWeather" title="切换檐外天气">听雨</button>
+      <button type="button" class="txt" id="btnLampAll" title="掌灯或吹熄当前场景暖灯">掌灯</button>
+      <button type="button" class="txt" id="btnStudio" title="拖入任意图片，涂两笔当场变活">活画卷工坊</button>
+    </div>
+
+    <div class="dock-group">
+      <button type="button" class="txt" id="btnSound" aria-pressed="false">声音 · 关</button>
+      <button type="button" class="txt" id="btnSave" title="盖章留存此刻雨景明信片">留一张</button>
+      <button type="button" class="txt" id="btnDrawer">檐下簿</button>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="txt" href="../paper/" title="回到「一张纸」涂点颜色">一张纸</a>
+      <a class="txt" href="../window/" title="回到「一扇窗」听雨坐车">一扇窗</a>
+    </div>
+  </nav>
+
+  <!-- Non-blocking Floating Studio Toolbar for 0ms Live Painting -->
+  <div class="studio-bar" id="studioBar" role="region" aria-label="活画卷工坊画笔栏">
+    <div class="studio-seg" id="brushBtns">
+      <button type="button" class="s-btn is-active" data-brush="water">涂水面</button>
+      <button type="button" class="s-btn" data-brush="lamp">点暖灯</button>
+      <button type="button" class="s-btn" data-brush="breeze">风摆区</button>
+      <button type="button" class="s-btn" data-brush="depth_near">近景檐</button>
+      <button type="button" class="s-btn" data-brush="erase">橡皮</button>
+    </div>
+    <span class="studio-sep" aria-hidden="true"></span>
+    <div class="studio-seg">
+      <label class="s-slider-wrap">笔径<input type="range" class="s-slider" id="brushSize" min="18" max="110" value="48"></label>
+      <label class="s-slider-wrap">地平线<input type="range" class="s-slider" id="horizonRange" min="18" max="82" value="56"></label>
+      <button type="button" class="s-btn" id="btnMaskView" title="切换四通道控制蒙版透视">蒙版 · 关</button>
+    </div>
+    <span class="studio-sep" aria-hidden="true"></span>
+    <div class="studio-seg">
+      <button type="button" class="s-btn" id="btnPickImg">换图</button>
+      <button type="button" class="s-btn" id="btnExportRecipe">导出配方</button>
+      <button type="button" class="s-btn" id="btnExportCtrl">控制图</button>
+      <button type="button" class="s-btn" id="btnResetScene">回西塘</button>
+      <button type="button" class="s-btn is-primary" id="btnExitStudio">完成</button>
+    </div>
+  </div>
+
+  <!-- Warm Paper Drawer -->
+  <div class="drawer" id="mainDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTabMemories">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div class="drawer-tabs" role="tablist" aria-label="抽屉视图">
+          <button type="button" class="drawer-tab is-active" id="drawerTabMemories" role="tab" aria-selected="true" data-dtab="memories">檐下明信片</button>
+          <button type="button" class="drawer-tab" id="drawerTabStudio" role="tab" aria-selected="false" data-dtab="studio">活画卷工坊</button>
+          <button type="button" class="drawer-tab" id="drawerTabCraft" role="tab" aria-selected="false" data-dtab="craft">幕后与配方</button>
+        </div>
+        <button type="button" class="drawer-close" id="drawerClose">合上</button>
+      </div>
+      <div id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay">松开，把这幅画放进檐下工坊</div>
+  <input type="file" id="fileInput" accept="image/*">
+
+<script src="../skills/design-vault/assets/living-scene.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); };
+  var pad = function (n) { return String(n).padStart(2, "0"); };
+  var esc = function (s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  };
+
+  var MEMORY_KEY = "eaves.memories.v1";
+  var TODAY_THUMB_KEY = "eaves.todayThumb.v1";
+
+  var SKY_MODES = [
+    { id: "auto",  tag: "",     tip: "檐外天色已回到此刻" },
+    { id: "dawn",  tag: "晨光", tip: "拨到了微凉清透的晨光" },
+    { id: "day",   tag: "午后", tip: "拨到了江南烟雨的午后天光" },
+    { id: "dusk",  tag: "暮色", tip: "拨到了蓝调琥珀的傍晚暮色" },
+    { id: "night", tag: "深夜", tip: "拨到了灯火微明的静谧深夜" }
+  ];
+
+  var WEATHER_MODES = [
+    { id: "rain",  label: "听雨", tip: "雨丝落满河面，檐下有清脆水滴" },
+    { id: "snow",  label: "夜雪", tip: "细雪轻落，水巷安静了下来" },
+    { id: "wind",  label: "晚风", tip: "一阵江南晚风吹过灯笼与柳梢" },
+    { id: "clear", label: "晴夜", tip: "雨停了，水面浮着静静的灯影" }
+  ];
+
+  var FALLBACK_MANIFEST = {
+    version: 1,
+    title: "一檐雨 · 西塘烟雨三步",
+    defaultNode: "xitang_eave",
+    nodes: [
+      {
+        id: "xitang_eave",
+        title: "廊檐躲雨",
+        subtitle: "西塘 · 烟雨长廊",
+        whispers: [
+          "站在廊檐底下听一会儿雨，外面的水巷不用急着赶过去。",
+          "青石台阶被雨水打湿了，桑皮纸灯笼在风里只轻轻晃了一下。",
+          "等一阵风，等一场雨停，或者只是在檐下歇一口气。"
+        ],
+        albedo: "./assets/xitang_eave.webp",
+        control: "./assets/xitang_eave_ctrl.webp",
+        horizon_v: 0.56,
+        acoustic: "eave_shelter",
+        camera: { zoom: 1.0, center: [0.50, 0.50], dollyAmp: 0.028, parallaxAmp: 0.018 },
+        lamps: [
+          { id: "eave_lantern", label: "廊下桑皮纸灯笼", u: 0.383, v: 0.325, r: 0.055, defaultLit: true, reflectionU: 0.383, reflectionV: 0.84 },
+          { id: "tavern_window", label: "酒馆木格暖窗", u: 0.119, v: 0.385, r: 0.095, defaultLit: true, reflectionU: 0.165, reflectionV: 0.86 },
+          { id: "far_river_lamp", label: "对岸河埠孤灯", u: 0.442, v: 0.501, r: 0.024, defaultLit: true, reflectionU: 0.442, reflectionV: 0.64 }
+        ],
+        eaveDrips: { u0: 0.25, u1: 0.98, vTop: [0.35, 0.06], count: 14 },
+        portals: [
+          { to: "xitang_bridge", label: "走近石桥看水", u: 0.695, v: 0.535, footstep: "stone" },
+          { to: "xitang_window", label: "退回木格暖窗", u: 0.125, v: 0.425, footstep: "wood" }
+        ]
+      },
+      {
+        id: "xitang_bridge",
+        title: "望桥听水",
+        subtitle: "西塘 · 单孔石拱桥畔",
+        whispers: [
+          "走出檐口，细密的雨丝一下子落满了整条青碧河面。",
+          "水上的雨圈一圈叠着一圈，乌篷船静静泊在湿青石埠头。",
+          "桥洞底下风很轻，连远处的声响都融进了水雾里。"
+        ],
+        albedo: "./assets/xitang_bridge.webp",
+        control: "./assets/xitang_bridge_ctrl.webp",
+        horizon_v: 0.28,
+        acoustic: "open_water",
+        camera: { zoom: 1.0, center: [0.50, 0.50], dollyAmp: 0.024, parallaxAmp: 0.016 },
+        lamps: [
+          { id: "left_corridor_lantern", label: "左岸廊下纸灯笼", u: 0.111, v: 0.322, r: 0.062, defaultLit: true, reflectionU: 0.195, reflectionV: 0.74 },
+          { id: "right_pavilion_lantern", label: "右岸水阁廊灯", u: 0.798, v: 0.342, r: 0.052, defaultLit: true, reflectionU: 0.725, reflectionV: 0.54 },
+          { id: "far_arch_lamp", label: "远桥河埠孤灯", u: 0.560, v: 0.268, r: 0.026, defaultLit: true, reflectionU: 0.555, reflectionV: 0.42 }
+        ],
+        eaveDrips: null,
+        portals: [
+          { to: "xitang_eave", label: "退回廊檐躲雨", u: 0.155, v: 0.465, footstep: "stone" },
+          { to: "xitang_window", label: "绕去临河暖窗", u: 0.785, v: 0.335, footstep: "wood" }
+        ]
+      },
+      {
+        id: "xitang_window",
+        title: "木窗掌灯",
+        subtitle: "西塘 · 临河小馆窗外",
+        whispers: [
+          "隔着半扇木格花窗，外头的雨声忽然变得很轻很闷。",
+          "竹编暖灯还温着，湿漉漉的老木地板映着一小片琥珀色的光。",
+          "青色油纸伞靠在栏边滴着水，今晚在这扇窗边歇一会儿就好。"
+        ],
+        albedo: "./assets/xitang_window.webp",
+        control: "./assets/xitang_window_ctrl.webp",
+        horizon_v: 0.49,
+        acoustic: "warm_threshold",
+        camera: { zoom: 1.0, center: [0.50, 0.50], dollyAmp: 0.022, parallaxAmp: 0.016 },
+        lamps: [
+          { id: "interior_lantern", label: "门内竹编暖灯", u: 0.367, v: 0.275, r: 0.075, defaultLit: true, reflectionU: 0.495, reflectionV: 0.89 },
+          { id: "lattice_window", label: "雕花木格花窗", u: 0.198, v: 0.285, r: 0.068, defaultLit: true, reflectionU: 0.365, reflectionV: 0.92 }
+        ],
+        eaveDrips: { u0: 0.74, u1: 0.99, vTop: [0.23, 0.08], count: 9 },
+        portals: [
+          { to: "xitang_eave", label: "走出檐廊看水", u: 0.635, v: 0.585, footstep: "wood" },
+          { to: "xitang_bridge", label: "沿河走上石桥", u: 0.835, v: 0.535, footstep: "stone" }
+        ]
+      }
+    ]
+  };
+
+  /* -------------------------------------------------------------------------
+     Spatial Shelter Web Audio Engine (Zero External Audio Files)
+     ------------------------------------------------------------------------- */
+  function createSpatialAudio() {
+    var AC = null;
+    var master = null;
+    var rainLP = null;
+    var rainBP = null;
+    var rainGain = null;
+    var waterGain = null;
+    var waterLfo = null;
+    var warmGain = null;
+    var delayNode = null;
+    var enabled = false;
+    var acousticMode = "eave_shelter";
+    var weatherMode = "rain";
+    var dripTimer = 0;
+
+    function buildNoiseBuffer(ac, seconds) {
+      var len = Math.floor(ac.sampleRate * seconds);
+      var buf = ac.createBuffer(2, len, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var out = buf.getChannelData(ch);
+        var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (var i = 0; i < len; i++) {
+          var white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+          b6 = white * 0.115926;
+        }
+      }
+      return buf;
+    }
+
+    function ensureGraph() {
+      if (AC) return true;
+      var Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return false;
+      AC = new Ctor();
+      master = AC.createGain();
+      master.gain.value = 0.0001;
+      master.connect(AC.destination);
+
+      // Gentle stereo rain-hall echo for drips & water plops
+      delayNode = AC.createDelay(0.5);
+      delayNode.delayTime.value = 0.21;
+      var fb = AC.createGain();
+      fb.gain.value = 0.28;
+      var delLP = AC.createBiquadFilter();
+      delLP.type = "lowpass";
+      delLP.frequency.value = 1800;
+      delayNode.connect(delLP);
+      delLP.connect(fb);
+      fb.connect(delayNode);
+      delLP.connect(master);
+
+      var noiseBuf = buildNoiseBuffer(AC, 4.0);
+
+      // Layer 1: Primary rain / wind noise bed
+      var rainSrc = AC.createBufferSource();
+      rainSrc.buffer = noiseBuf;
+      rainSrc.loop = true;
+
+      rainBP = AC.createBiquadFilter();
+      rainBP.type = "peaking";
+      rainBP.frequency.value = 680;
+      rainBP.Q.value = 0.85;
+      rainBP.gain.value = 3.5;
+
+      rainLP = AC.createBiquadFilter();
+      rainLP.type = "lowpass";
+      rainLP.frequency.value = 1450;
+      rainLP.Q.value = 0.65;
+
+      rainGain = AC.createGain();
+      rainGain.gain.value = 0.28;
+
+      rainSrc.connect(rainBP);
+      rainBP.connect(rainLP);
+      rainLP.connect(rainGain);
+      rainGain.connect(master);
+      rainSrc.start();
+
+      // Layer 2: Soft canal water lapping (emphasized at open_water / bridge)
+      var waterSrc = AC.createBufferSource();
+      waterSrc.buffer = noiseBuf;
+      waterSrc.loop = true;
+      var waterBP = AC.createBiquadFilter();
+      waterBP.type = "bandpass";
+      waterBP.frequency.value = 310;
+      waterBP.Q.value = 1.9;
+      waterGain = AC.createGain();
+      waterGain.gain.value = 0.04;
+
+      waterLfo = AC.createOscillator();
+      waterLfo.frequency.value = 0.22;
+      var lfoAmt = AC.createGain();
+      lfoAmt.gain.value = 85;
+      waterLfo.connect(lfoAmt);
+      lfoAmt.connect(waterBP.frequency);
+
+      waterSrc.connect(waterBP);
+      waterBP.connect(waterGain);
+      waterGain.connect(master);
+      waterSrc.start();
+      waterLfo.start();
+
+      // Layer 3: Subtle warm indoor harmonic overtone (warm_threshold near wooden window)
+      warmGain = AC.createGain();
+      warmGain.gain.value = 0.0001;
+      var warmLP = AC.createBiquadFilter();
+      warmLP.type = "lowpass";
+      warmLP.frequency.value = 460;
+      var freqs = [146.83, 220.0]; // D3 + A3 gentle open fifth
+      for (var i = 0; i < freqs.length; i++) {
+        var osc = AC.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = freqs[i];
+        var og = AC.createGain();
+        og.gain.value = i === 0 ? 0.032 : 0.018;
+        osc.connect(og);
+        og.connect(warmLP);
+        osc.start();
+      }
+      warmLP.connect(warmGain);
+      warmGain.connect(master);
+
+      scheduleDrip();
+      return true;
+    }
+
+    function applySpatialFilter() {
+      if (!AC || !rainLP) return;
+      var now = AC.currentTime;
+      var tc = 0.35;
+
+      // Base acoustic profile by shelter space
+      var lpFreq = 1450;
+      var bpGain = 3.5;
+      var rGain = 0.30;
+      var wGain = 0.05;
+      var indoorGain = 0.0001;
+
+      if (acousticMode === "eave_shelter") {
+        lpFreq = 1480;
+        bpGain = 4.2;
+        rGain = 0.32;
+        wGain = 0.06;
+        indoorGain = 0.0001;
+      } else if (acousticMode === "open_water") {
+        lpFreq = 4900;
+        bpGain = 0.8;
+        rGain = 0.36;
+        wGain = 0.16;
+        indoorGain = 0.0001;
+      } else if (acousticMode === "warm_threshold") {
+        lpFreq = 390;
+        bpGain = 1.5;
+        rGain = 0.22;
+        wGain = 0.02;
+        indoorGain = 0.34;
+      }
+
+      // Weather modulation
+      if (weatherMode === "snow") {
+        lpFreq = Math.min(lpFreq, 560);
+        rGain *= 0.38;
+        wGain *= 0.45;
+      } else if (weatherMode === "wind") {
+        lpFreq = Math.max(780, lpFreq * 0.72);
+        rGain *= 0.68;
+      } else if (weatherMode === "clear") {
+        lpFreq = Math.min(lpFreq, 640);
+        rGain *= 0.16;
+        wGain *= 0.85;
+      }
+
+      rainLP.frequency.setTargetAtTime(lpFreq, now, tc);
+      rainBP.gain.setTargetAtTime(bpGain, now, tc);
+      rainGain.gain.setTargetAtTime(rGain, now, tc);
+      waterGain.gain.setTargetAtTime(wGain, now, tc);
+      warmGain.gain.setTargetAtTime(indoorGain, now, tc);
+    }
+
+    function playDrip(freqBase, vol, panVal) {
+      if (!AC || !enabled) return;
+      var now = AC.currentTime;
+      var osc = AC.createOscillator();
+      var g = AC.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freqBase, now);
+      osc.frequency.exponentialRampToValueAtTime(freqBase * 1.62, now + 0.055);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+      osc.connect(g);
+      if (AC.createStereoPanner) {
+        var pan = AC.createStereoPanner();
+        pan.pan.value = clamp(panVal || 0, -0.85, 0.85);
+        g.connect(pan);
+        pan.connect(master);
+        pan.connect(delayNode);
+      } else {
+        g.connect(master);
+        g.connect(delayNode);
+      }
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    function scheduleDrip() {
+      clearTimeout(dripTimer);
+      var delayMs = acousticMode === "eave_shelter" ? (480 + Math.random() * 1150) : (1100 + Math.random() * 2100);
+      dripTimer = setTimeout(function () {
+        if (enabled && weatherMode === "rain") {
+          if (acousticMode === "eave_shelter") {
+            playDrip(780 + Math.random() * 520, 0.048 + Math.random() * 0.032, (Math.random() - 0.5) * 1.2);
+          } else if (acousticMode === "warm_threshold") {
+            playDrip(460 + Math.random() * 220, 0.018, -0.5);
+          } else if (Math.random() < 0.35) {
+            playDrip(1020 + Math.random() * 440, 0.022, (Math.random() - 0.5) * 1.4);
+          }
+        }
+        scheduleDrip();
+      }, delayMs);
+    }
+
+    var lastPlopAt = 0;
+    function playWaterPlop(panVal, strength) {
+      if (!AC || !enabled) return;
+      var nowMs = performance.now();
+      if (nowMs - lastPlopAt < 130) return;
+      lastPlopAt = nowMs;
+      var base = 520 + Math.random() * 280;
+      playDrip(base, 0.035 * clamp(strength || 1, 0.4, 1.3), panVal);
+    }
+
+    function playLampToggle(lit) {
+      if (!AC || !enabled) return;
+      var now = AC.currentTime;
+      var osc = AC.createOscillator();
+      var g = AC.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(lit ? 260 : 340, now);
+      osc.frequency.exponentialRampToValueAtTime(lit ? 420 : 180, now + 0.09);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.045, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    function playFootsteps(material) {
+      if (!AC || !enabled) return;
+      var steps = [0, 0.24, 0.49];
+      for (var i = 0; i < steps.length; i++) {
+        (function (offset, idx) {
+          var t0 = AC.currentTime + offset;
+          var osc = AC.createOscillator();
+          var g = AC.createGain();
+          osc.type = material === "wood" ? "triangle" : "sine";
+          var f0 = material === "wood" ? (135 - idx * 8) : (210 + idx * 18);
+          osc.frequency.setValueAtTime(f0, t0);
+          osc.frequency.exponentialRampToValueAtTime(f0 * 0.42, t0 + 0.075);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.055, t0 + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t0);
+          osc.stop(t0 + 0.11);
+        })(steps[i], i);
+      }
+    }
+
+    return {
+      isEnabled: function () { return enabled; },
+      toggle: function () {
+        if (!ensureGraph()) return false;
+        if (AC.state === "suspended") AC.resume();
+        enabled = !enabled;
+        master.gain.setTargetAtTime(enabled ? 0.90 : 0.0001, AC.currentTime, 0.22);
+        if (enabled) applySpatialFilter();
+        return enabled;
+      },
+      setAcoustic: function (mode) {
+        acousticMode = mode || "eave_shelter";
+        applySpatialFilter();
+      },
+      setWeather: function (mode) {
+        weatherMode = mode || "rain";
+        applySpatialFilter();
+      },
+      playWaterPlop: playWaterPlop,
+      playLampToggle: playLampToggle,
+      playFootsteps: playFootsteps
+    };
+  }
+
+  /* -------------------------------------------------------------------------
+     App State & Motion Preference
+     ------------------------------------------------------------------------- */
+  var canvas = $("stage");
+  var portalLayer = $("portalLayer");
+  var sceneTitleEl = $("sceneTitle");
+  var clockTextEl = $("clockText");
+  var skyTagEl = $("skyTag");
+  var whisperEl = $("whisper");
+  var captionEl = $("caption");
+  var btnWeather = $("btnWeather");
+  var btnLampAll = $("btnLampAll");
+  var btnStudio = $("btnStudio");
+  var btnSound = $("btnSound");
+  var btnSave = $("btnSave");
+  var btnDrawer = $("btnDrawer");
+  var drawerEl = $("mainDrawer");
+  var drawerBody = $("drawerBody");
+  var dropOverlay = $("dropOverlay");
+  var fileInput = $("fileInput");
+
+  var reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  function isReducedMotion() {
+    var attr = document.documentElement.dataset.motion;
+    if (attr === "full") return false;
+    if (attr === "off") return true;
+    return !!(reducedQuery && reducedQuery.matches);
+  }
+
+  var engine = LivingScene.create(canvas, {
+    sky: "auto",
+    weather: "rain",
+    reducedMotion: isReducedMotion()
+  });
+
+  if (reducedQuery && reducedQuery.addEventListener) {
+    reducedQuery.addEventListener("change", function () {
+      engine.setReducedMotion(isReducedMotion());
+    });
+  }
+
+  var audio = createSpatialAudio();
+  var loadedManifest = FALLBACK_MANIFEST;
+  var skyIdx = 0;
+  var weatherIdx = 0;
+  var whisperIdx = 0;
+  var activeDrawerTab = "memories";
+  var studioActive = false;
+  var currentBrush = "water";
+  var maskPreviewCycle = [
+    { key: "none", label: "蒙版 · 关" },
+    { key: "all",  label: "蒙版 · 全部" },
+    { key: "water", label: "蒙版 · 水面" },
+    { key: "lamp", label: "蒙版 · 暖灯" },
+    { key: "depth", label: "蒙版 · 景深" }
+  ];
+  var maskPreviewIdx = 0;
+
+  var captionTimer = 0;
+  function showCaption(text, ms) {
+    clearTimeout(captionTimer);
+    captionEl.textContent = text;
+    captionEl.classList.add("is-on");
+    captionTimer = setTimeout(function () {
+      captionEl.classList.remove("is-on");
+    }, ms || 2800);
+  }
+
+  function updateClock() {
+    var d = new Date();
+    clockTextEl.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  /* Idle UI auto-fade */
+  var idleTimer = 0;
+  function wakeUI() {
+    document.body.classList.remove("is-idle");
+    clearTimeout(idleTimer);
+    if (!studioActive && drawerEl.hidden) {
+      idleTimer = setTimeout(function () {
+        if (!studioActive && drawerEl.hidden) {
+          document.body.classList.add("is-idle");
+        }
+      }, 5200);
+    }
+  }
+  ["pointermove", "pointerdown", "keydown", "wheel"].forEach(function (ev) {
+    window.addEventListener(ev, wakeUI, { passive: true });
+  });
+  wakeUI();
+
+  /* -------------------------------------------------------------------------
+     Node & Portal Synchronization
+     ------------------------------------------------------------------------- */
+  var portalButtons = [];
+
+  function rebuildPortals(node) {
+    portalLayer.innerHTML = "";
+    portalButtons = [];
+    var portals = (node && Array.isArray(node.portals)) ? node.portals : [];
+    for (var i = 0; i < portals.length; i++) {
+      (function (p) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "portal-btn";
+        btn.innerHTML = '<span class="portal-ring" aria-hidden="true"></span><span>' + esc(p.label) + "</span>";
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          walkToNode(p.to, [p.u, p.v], p.footstep || "stone");
+        });
+        portalLayer.appendChild(btn);
+        portalButtons.push({ el: btn, portal: p, lx: -9999, ly: -9999, vis: null });
+      })(portals[i]);
+    }
+    syncPortalPositions(true);
+  }
+
+  function syncPortalPositions(force) {
+    if (studioActive || !portalButtons.length) return;
+    for (var i = 0; i < portalButtons.length; i++) {
+      var item = portalButtons[i];
+      var pos = engine.imageUVToScreen(item.portal.u, item.portal.v);
+      if (force || Math.abs(pos.x - item.lx) > 0.12 || Math.abs(pos.y - item.ly) > 0.12) {
+        item.lx = pos.x;
+        item.ly = pos.y;
+        item.el.style.transform = "translate3d(" + pos.x.toFixed(1) + "px, " + pos.y.toFixed(1) + "px, 0) translate(-50%, -50%)";
+      }
+      if (force || item.vis !== pos.inView) {
+        item.vis = pos.inView;
+        item.el.style.visibility = pos.inView ? "visible" : "hidden";
+      }
+    }
+  }
+
+  engine.on("frame", syncPortalPositions);
+
+  function setWhisper(node, next) {
+    var list = (node && Array.isArray(node.whispers) && node.whispers.length)
+      ? node.whispers
+      : ["站在廊檐底下听一会儿雨，外面的水巷不用急着赶过去。"];
+    if (next) whisperIdx = (whisperIdx + 1) % list.length;
+    else whisperIdx = 0;
+    whisperEl.classList.add("is-fading");
+    setTimeout(function () {
+      whisperEl.textContent = list[whisperIdx];
+      whisperEl.classList.remove("is-fading");
+    }, 180);
+  }
+
+  function syncLampButton() {
+    var lamps = engine.getLamps();
+    var anyLit = lamps.some(function (l) { return l.lit; });
+    btnLampAll.textContent = anyLit ? "熄灯" : "掌灯";
+    btnLampAll.classList.toggle("is-active", anyLit);
+  }
+
+  engine.on("nodechange", function (payload) {
+    var node = payload.node;
+    sceneTitleEl.textContent = node.title || "一檐雨";
+    setWhisper(node, false);
+    rebuildPortals(node);
+    syncLampButton();
+    audio.setAcoustic(node.acoustic || "eave_shelter");
+
+    var tabs = $("nodeTabs").querySelectorAll("[data-node]");
+    for (var i = 0; i < tabs.length; i++) {
+      var isAct = tabs[i].dataset.node === node.id;
+      tabs[i].classList.toggle("is-active", isAct);
+      tabs[i].setAttribute("aria-selected", isAct ? "true" : "false");
+    }
+
+    var hr = $("horizonRange");
+    if (hr && typeof node.horizon_v === "number") {
+      hr.value = Math.round(node.horizon_v * 100);
+    }
+  });
+
+  engine.on("lampchange", syncLampButton);
+
+  var switchPortalTimer = 0;
+  function walkToNode(nodeId, portalUV, footstep) {
+    audio.playFootsteps(footstep || "stone");
+    clearTimeout(switchPortalTimer);
+    portalLayer.classList.add("is-switching");
+    engine.goToNode(nodeId, { animate: true, duration: 0.72, portalUV: portalUV || [0.5, 0.5] }).then(function (node) {
+      switchPortalTimer = setTimeout(function () {
+        portalLayer.classList.remove("is-switching");
+      }, 280);
+      var acousticHint = node.acoustic === "open_water"
+        ? "走出檐口，雨声在河面上敞开了"
+        : (node.acoustic === "warm_threshold" ? "退近木格暖窗，风雨声隔到了窗外" : "回到廊檐底下听雨");
+      showCaption(acousticHint, 2600);
+    }).catch(function () {
+      portalLayer.classList.remove("is-switching");
+    });
+  }
+
+  /* -------------------------------------------------------------------------
+     Top Bar & Dock Controls
+     ------------------------------------------------------------------------- */
+  $("skyBtn").addEventListener("click", function () {
+    skyIdx = (skyIdx + 1) % SKY_MODES.length;
+    var s = SKY_MODES[skyIdx];
+    skyTagEl.textContent = s.tag;
+    engine.setSky(s.id);
+    showCaption(s.tip);
+  });
+
+  whisperEl.addEventListener("click", function () {
+    setWhisper(engine.getState().node, true);
+  });
+
+  $("nodeTabs").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-node]");
+    if (!btn) return;
+    var id = btn.dataset.node;
+    var cur = engine.getState().node;
+    if (cur && cur.id === id) return;
+    walkToNode(id, [0.5, 0.5], id === "xitang_window" ? "wood" : "stone");
+  });
+
+  btnWeather.addEventListener("click", function () {
+    weatherIdx = (weatherIdx + 1) % WEATHER_MODES.length;
+    var w = WEATHER_MODES[weatherIdx];
+    btnWeather.textContent = w.label;
+    engine.setWeather(w.id);
+    audio.setWeather(w.id);
+    showCaption(w.tip);
+  });
+
+  btnLampAll.addEventListener("click", function () {
+    var lamps = engine.getLamps();
+    if (!lamps.length) {
+      showCaption("当前画面尚无灯位，可在工坊用「点暖灯」亲手点一盏");
+      return;
+    }
+    var anyLit = lamps.some(function (l) { return l.lit; });
+    var nextLit = !anyLit;
+    for (var i = 0; i < lamps.length; i++) {
+      engine.setLamp(lamps[i].id, nextLit);
+    }
+    audio.playLampToggle(nextLit);
+    showCaption(nextLit ? "重新点亮了檐下暖灯" : "轻轻吹熄了檐下暖灯");
+  });
+
+  btnSound.addEventListener("click", function () {
+    var on = audio.toggle();
+    btnSound.textContent = on ? "声音 · 开" : "声音 · 关";
+    btnSound.classList.toggle("is-active", on);
+    btnSound.setAttribute("aria-pressed", on ? "true" : "false");
+    showCaption(on ? "空间躲雨声景已开启，切节点可听见檐内外声场变化" : "雨声已收起");
+  });
+
+  /* -------------------------------------------------------------------------
+     Pointer Interaction: Parallax, Water Ripples, Lamp Click, Studio Paint
+     ------------------------------------------------------------------------- */
+  var isPainting = false;
+  var lastRippleMove = 0;
+
+  function applyStudioStroke(clientX, clientY) {
+    var uv = engine.screenToImageUV(clientX, clientY);
+    var radiusUV = Number($("brushSize").value || 48) / 1000;
+    engine.paintControl(currentBrush, uv.u, uv.v, radiusUV, 0.90);
+  }
+
+  canvas.addEventListener("pointerdown", function (ev) {
+    if (studioActive) {
+      isPainting = true;
+      canvas.setPointerCapture(ev.pointerId);
+      applyStudioStroke(ev.clientX, ev.clientY);
+      return;
+    }
+    var hit = engine.hitTest(ev.clientX, ev.clientY);
+    if (hit.hitLamp) {
+      var updated = engine.toggleLamp(hit.hitLamp.id);
+      if (updated) {
+        audio.playLampToggle(updated.lit);
+        showCaption((updated.lit ? "点亮了" : "吹熄了") + updated.label);
+      }
+      return;
+    }
+    if (engine.addRipple(hit.u, hit.v, 1.05)) {
+      var pan = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      audio.playWaterPlop(pan, 1.0);
+    }
+  });
+
+  canvas.addEventListener("pointermove", function (ev) {
+    var nx = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    var ny = (ev.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+    engine.setPointer(nx, ny);
+
+    if (studioActive) {
+      if (isPainting) applyStudioStroke(ev.clientX, ev.clientY);
+      return;
+    }
+
+    var now = performance.now();
+    if (now - lastRippleMove > 95) {
+      var hit = engine.hitTest(ev.clientX, ev.clientY);
+      canvas.style.cursor = hit.hitLamp ? "pointer" : "default";
+      if (hit.water > 0.35) {
+        engine.addRipple(hit.u, hit.v, 0.62);
+        audio.playWaterPlop(nx, 0.55);
+        lastRippleMove = now;
+      }
+    }
+  });
+
+  window.addEventListener("pointerup", function () { isPainting = false; });
+  window.addEventListener("pointercancel", function () { isPainting = false; });
+
+  /* -------------------------------------------------------------------------
+     30-Second Drag & Paint Living-Scroll Studio
+     ------------------------------------------------------------------------- */
+  function enterStudio(tipText) {
+    closeDrawer();
+    studioActive = true;
+    document.body.classList.add("is-studio");
+    document.body.classList.remove("is-idle");
+    var cur = engine.getState().node;
+    if (cur && typeof cur.horizon_v === "number") {
+      $("horizonRange").value = Math.round(cur.horizon_v * 100);
+    }
+    showCaption(tipText || "涂一笔水面、点一盏暖灯，主画布 0 毫秒当场变活", 3600);
+  }
+
+  function exitStudio() {
+    studioActive = false;
+    isPainting = false;
+    document.body.classList.remove("is-studio");
+    maskPreviewIdx = 0;
+    $("btnMaskView").textContent = maskPreviewCycle[0].label;
+    engine.setControlPreview("none");
+    engine.setHorizonGuide(false);
+    wakeUI();
+  }
+
+  btnStudio.addEventListener("click", function () { enterStudio(); });
+  $("btnExitStudio").addEventListener("click", exitStudio);
+
+  $("brushBtns").addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-brush]");
+    if (!b) return;
+    currentBrush = b.dataset.brush;
+    var all = $("brushBtns").querySelectorAll("[data-brush]");
+    for (var i = 0; i < all.length; i++) {
+      all[i].classList.toggle("is-active", all[i] === b);
+    }
+    var tips = {
+      water: "在河面或水洼处涂抹，当场生成透视雨圈与倒影",
+      lamp: "点按窗户或灯笼，当场点亮暖光雾晕与水面金影",
+      breeze: "涂抹柳梢或灯笼穗，晚风吹过会轻轻摇曳",
+      depth_near: "涂抹近景屋檐或柱子，让雨雾只留在远处不糊前景",
+      erase: "擦除误涂的水面、暖灯或风摆区域"
+    };
+    showCaption(tips[currentBrush] || "");
+  });
+
+  var horizonRange = $("horizonRange");
+  horizonRange.addEventListener("input", function () {
+    engine.setHorizon(Number(horizonRange.value) / 100);
+    engine.setHorizonGuide(true);
+  });
+  horizonRange.addEventListener("change", function () {
+    setTimeout(function () { engine.setHorizonGuide(false); }, 650);
+  });
+
+  $("btnMaskView").addEventListener("click", function () {
+    maskPreviewIdx = (maskPreviewIdx + 1) % maskPreviewCycle.length;
+    var item = maskPreviewCycle[maskPreviewIdx];
+    $("btnMaskView").textContent = item.label;
+    engine.setControlPreview(item.key);
+  });
+
+  function downloadFile(filename, urlOrBlob) {
+    var a = document.createElement("a");
+    var isBlob = urlOrBlob instanceof Blob;
+    var href = isBlob ? URL.createObjectURL(urlOrBlob) : urlOrBlob;
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (isBlob) setTimeout(function () { URL.revokeObjectURL(href); }, 1500);
+  }
+
+  $("btnExportRecipe").addEventListener("click", function () {
+    var recipe = engine.exportRecipe();
+    var blob = new Blob([JSON.stringify(recipe, null, 2)], { type: "application/json" });
+    downloadFile("scene.json", blob);
+    showCaption("已导出干净的 scene.json 活画卷配方");
+  });
+
+  $("btnExportCtrl").addEventListener("click", function () {
+    var url = engine.exportControlDataURL();
+    if (!url) return;
+    downloadFile("scene_ctrl.png", url);
+    showCaption("已导出 RGBA 四通道控制图 scene_ctrl.png");
+  });
+
+  $("btnResetScene").addEventListener("click", function () {
+    engine.loadScene(loadedManifest, loadedManifest.defaultNode).then(function () {
+      showCaption("已回到西塘烟雨三步原画");
+    });
+  });
+
+  function handleImageFile(file) {
+    if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || "");
+      var title = (file.name || "自选画卷").replace(/\.[^.]+$/, "").slice(0, 14);
+      engine.loadCustomImage(dataUrl, { title: title }).then(function () {
+        enterStudio("画卷已就位：选「涂水面」或「点暖灯」在画上涂两笔试试");
+      });
+    };
+    reader.readAsDataURL(file);
+  }
+
+  $("btnPickImg").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files && fileInput.files[0]) {
+      handleImageFile(fileInput.files[0]);
+      fileInput.value = "";
+    }
+  });
+
+  /* Global Drag & Drop */
+  var dragDepth = 0;
+  window.addEventListener("dragenter", function (ev) {
+    ev.preventDefault();
+    dragDepth++;
+    dropOverlay.classList.add("is-on");
+  });
+  window.addEventListener("dragover", function (ev) { ev.preventDefault(); });
+  window.addEventListener("dragleave", function (ev) {
+    ev.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropOverlay.classList.remove("is-on");
+  });
+  window.addEventListener("drop", function (ev) {
+    ev.preventDefault();
+    dragDepth = 0;
+    dropOverlay.classList.remove("is-on");
+    var file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (file) handleImageFile(file);
+  });
+
+  /* -------------------------------------------------------------------------
+     Postcards & Trilogy localStorage Memory Bridge
+     ------------------------------------------------------------------------- */
+  function readMemories() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(MEMORY_KEY) || "[]");
+      return Array.isArray(arr) ? arr : [];
+    } catch (_e) { return []; }
+  }
+
+  function savePostcard() {
+    var st = engine.getState();
+    var node = st.node || { title: "一檐雨" };
+    var d = new Date();
+    var dateStr = d.getFullYear() + "." + pad(d.getMonth() + 1) + "." + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    var wLabel = WEATHER_MODES[weatherIdx].label;
+    var sLabel = SKY_MODES[skyIdx].tag || "此刻";
+    var meta = dateStr + " · " + sLabel + " · " + wLabel;
+
+    var fullDataUrl = engine.exportPostcard({
+      title: node.title || "一檐雨",
+      meta: meta,
+      stamp: "檐下听雨"
+    });
+    downloadFile("eaves-" + (node.id || "scene") + ".jpg", fullDataUrl);
+
+    // Save compact thumbnail into localStorage for 檐下簿 & trilogy bridge
+    var thumbImg = new Image();
+    thumbImg.onload = function () {
+      var tc = document.createElement("canvas");
+      tc.width = 480;
+      tc.height = 320;
+      tc.getContext("2d").drawImage(thumbImg, 0, 0, tc.width, tc.height);
+      var thumbUrl = tc.toDataURL("image/jpeg", 0.78);
+      var list = readMemories();
+      list.unshift({
+        id: Date.now(),
+        title: node.title || "一檐雨",
+        meta: meta,
+        stamp: wLabel,
+        thumb: thumbUrl
+      });
+      try {
+        localStorage.setItem(MEMORY_KEY, JSON.stringify(list.slice(0, 12)));
+        localStorage.setItem(TODAY_THUMB_KEY, JSON.stringify({
+          day: d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()),
+          title: node.title || "一檐雨",
+          thumb: thumbUrl
+        }));
+      } catch (_e) {}
+    };
+    thumbImg.src = fullDataUrl;
+    showCaption("已盖章存进檐下簿，并保存明信片到本地");
+  }
+
+  btnSave.addEventListener("click", savePostcard);
+
+  /* -------------------------------------------------------------------------
+     Drawer Rendering (檐下明信片 / 活画卷工坊 / 幕后与配方)
+     ------------------------------------------------------------------------- */
+  var PROMPT_TEMPLATE = [
+    "Cinematic atmospheric East Asian Jiangnan rain scene, 16:9 widescreen empty establishing shot, zero people, zero text/watermark.",
+    "Neutral blue-dusk overcast diffused light (neither bright noon nor pitch black), 70% dark ink-charcoal wooden eaves and stone foreground frame, 25% reflective wet bluestone and misty canal water, 5% warm amber paper lantern and lattice window glow.",
+    "Eye-level horizon around 56% vertical height, crisp architectural silhouettes, soft distant rain mist over whitewashed walls and stone arch bridge."
+  ].join("\n");
+
+  var EMBED_SNIPPET = [
+    '<canvas id="stage"></canvas>',
+    '<script src="living-scene.js"></' + "script>",
+    "<script>",
+    '  LivingScene.create(document.getElementById("stage"), {',
+    '    manifest: "./assets/scenes.json",',
+    '    sky: "auto",',
+    '    weather: "rain"',
+    "  });",
+    "</" + "script>"
+  ].join("\n");
+
+  function renderDrawerContent() {
+    if (activeDrawerTab === "memories") {
+      var html = "";
+      // Check trilogy bridge from 一张纸 & 一扇窗
+      try {
+        var paperThumb = JSON.parse(localStorage.getItem("paper.todayThumb.v1") || "null");
+        if (paperThumb && typeof paperThumb.thumb === "string" && paperThumb.thumb.indexOf("data:image/") === 0) {
+          html += '<div class="bridge-card">' +
+            '<img class="bridge-thumb" src="' + esc(paperThumb.thumb) + '" alt="一张纸今日涂色">' +
+            '<div class="bridge-info"><div class="bridge-title">今日在「一张纸」留下的颜色</div>' +
+            '<div class="bridge-sub">三部曲同日印记 · ' + esc(paperThumb.day || "") + "</div></div>" +
+            '<a class="bridge-link" href="../paper/">再去涂涂</a></div>';
+        }
+      } catch (_e) {}
+
+      try {
+        var winMem = JSON.parse(localStorage.getItem("window.memories.v2") || "[]");
+        if (Array.isArray(winMem) && winMem.length && typeof winMem[0].thumb === "string" && winMem[0].thumb.indexOf("data:image/") === 0) {
+          html += '<div class="bridge-card">' +
+            '<img class="bridge-thumb" src="' + esc(winMem[0].thumb) + '" alt="一扇窗明信片">' +
+            '<div class="bridge-info"><div class="bridge-title">最近在「一扇窗」收下的车票</div>' +
+            '<div class="bridge-sub">' + esc(winMem[0].route || winMem[0].title || "窗边静刻") + "</div></div>" +
+            '<a class="bridge-link" href="../window/">回到窗边</a></div>';
+        }
+      } catch (_e) {}
+
+      var list = readMemories();
+      if (!list.length) {
+        html += '<div class="drawer-empty">檐下簿里还空着。<br>在雨里点一盏灯、走上石桥，再点底栏「留一张」，就能把此刻的江南烟雨盖章收进这里。</div>';
+      } else {
+        html += '<div class="memory-grid">';
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var thumbSrc = (typeof item.thumb === "string" && item.thumb.indexOf("data:image/") === 0) ? esc(item.thumb) : "";
+          html += '<article class="card">' +
+            '<img class="card-thumb" src="' + thumbSrc + '" alt="' + esc(item.title) + '">' +
+            '<div class="card-title"><span>' + esc(item.title) + '</span><span class="card-stamp">' + esc(item.stamp || "听雨") + "</span></div>" +
+            '<div class="card-meta">' + esc(item.meta || "") + "</div>" +
+            "</article>";
+        }
+        html += "</div>";
+      }
+      drawerBody.innerHTML = html;
+      return;
+    }
+
+    if (activeDrawerTab === "studio") {
+      drawerBody.innerHTML =
+        '<div class="craft-sec">' +
+          '<div class="drop-zone" id="drawerDropZone">' +
+            '<div class="drop-zone-title">拖入任意本地风景图，或点击选择图片</div>' +
+            '<div class="drop-zone-sub">支持 JPG / PNG / WebP · 无需后端、零上传，全部在本地浏览器 WebGL2 实时运行</div>' +
+          "</div>" +
+          '<div class="craft-actions">' +
+            '<button type="button" class="paper-btn is-solid" id="drawerStartPaint">直接在当前画布涂抹</button>' +
+            '<button type="button" class="paper-btn" id="drawerExportRecipe">导出当前 scene.json</button>' +
+            '<button type="button" class="paper-btn" id="drawerExportCtrl">导出四通道控制图 PNG</button>' +
+          "</div>" +
+        "</div>" +
+        '<div class="craft-sec">' +
+          '<h3 class="craft-sec-title">30 秒让任意静画变活</h3>' +
+          '<div class="craft-grid">' +
+            '<div class="craft-card"><div class="craft-card-head">第一步 · 涂水面与湿地</div><p class="craft-card-desc">用「涂水面」沿河面或湿石街涂两笔，拉动「地平线」对齐透视，同心圆雨圈当场浮现。</p></div>' +
+            '<div class="craft-card"><div class="craft-card-head">第二步 · 点暖灯与近景</div><p class="craft-card-desc">用「点暖灯」轻点窗户或灯笼，暖光雾晕与水面纵向拉影同步亮起，且支持点击开关。</p></div>' +
+          "</div>" +
+        "</div>";
+
+      $("drawerDropZone").addEventListener("click", function () { fileInput.click(); });
+      $("drawerStartPaint").addEventListener("click", function () { enterStudio(); });
+      $("drawerExportRecipe").addEventListener("click", function () { $("btnExportRecipe").click(); });
+      $("drawerExportCtrl").addEventListener("click", function () { $("btnExportCtrl").click(); });
+      return;
+    }
+
+    // Craft & Recipe tab
+    drawerBody.innerHTML =
+      '<div class="craft-sec">' +
+        '<h3 class="craft-sec-title">RGBA 四通道控制协议</h3>' +
+        '<div class="craft-grid">' +
+          '<div class="craft-card"><div class="craft-card-head">R · 景深与遮挡</div><p class="craft-card-desc">驱动安全无撕裂 2.5D 视差、呼吸推镜、远山雨雾与三维雨丝前后遮挡，近檐始终深黑锐利。</p></div>' +
+          '<div class="craft-card"><div class="craft-card-head">G · 水面与湿石</div><p class="craft-card-desc">结合 horizon_v 在水面实时生成近大远小透视雨圈，响应指尖划水涟漪与暖灯纵向拉影。</p></div>' +
+          '<div class="craft-card"><div class="craft-card-head">B · 昼夜掌灯</div><p class="craft-card-desc">随昼夜天色或用户点击平滑点亮/吹熄灯笼与木格暖窗，在雨雾天散射柔和琥珀暖晕。</p></div>' +
+          '<div class="craft-card"><div class="craft-card-head">A · 行进阵风</div><p class="craft-card-desc">行进正弦风波驱动柳梢、灯笼穗或伞沿轻微呼吸摇曳，建筑石柱保持绝对稳固。</p></div>' +
+        "</div>" +
+      "</div>" +
+      '<div class="craft-sec">' +
+        '<h3 class="craft-sec-title">蓝调中性空镜生图模子（可直接复用）</h3>' +
+        '<pre class="craft-code" id="promptCode">' + PROMPT_TEMPLATE + "</pre>" +
+        '<div class="craft-actions"><button type="button" class="paper-btn" id="btnCopyPrompt">复制生图模子</button></div>' +
+      "</div>" +
+      '<div class="craft-sec">' +
+        '<h3 class="craft-sec-title">一行挂载通用引擎 living-scene.js</h3>' +
+        '<pre class="craft-code" id="embedCode"></pre>' +
+        '<div class="craft-actions"><button type="button" class="paper-btn" id="btnCopyEmbed">复制挂载代码</button></div>' +
+      "</div>";
+
+    $("embedCode").textContent = EMBED_SNIPPET;
+    $("btnCopyPrompt").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(PROMPT_TEMPLATE).then(function () {
+          showCaption("生图模子已复制到剪贴板");
+        });
+      }
+    });
+    $("btnCopyEmbed").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(EMBED_SNIPPET).then(function () {
+          showCaption("挂载代码已复制到剪贴板");
+        });
+      }
+    });
+  }
+
+  function openDrawer(tab) {
+    if (tab) activeDrawerTab = tab;
+    if (studioActive) exitStudio();
+    document.body.classList.remove("is-idle");
+    var tabs = drawerEl.querySelectorAll("[data-dtab]");
+    for (var i = 0; i < tabs.length; i++) {
+      var act = tabs[i].dataset.dtab === activeDrawerTab;
+      tabs[i].classList.toggle("is-active", act);
+      tabs[i].setAttribute("aria-selected", act ? "true" : "false");
+    }
+    renderDrawerContent();
+    drawerEl.hidden = false;
+    drawerEl.classList.remove("is-closing");
+    requestAnimationFrame(function () { drawerEl.classList.add("is-open"); });
+  }
+
+  function closeDrawer() {
+    if (drawerEl.hidden) return;
+    drawerEl.classList.remove("is-open");
+    drawerEl.classList.add("is-closing");
+    setTimeout(function () {
+      drawerEl.hidden = true;
+      drawerEl.classList.remove("is-closing");
+      wakeUI();
+    }, 220);
+  }
+
+  btnDrawer.addEventListener("click", function () { openDrawer("memories"); });
+  $("drawerClose").addEventListener("click", closeDrawer);
+  drawerEl.addEventListener("click", function (ev) {
+    if (ev.target === drawerEl) closeDrawer();
+  });
+  drawerEl.querySelector(".drawer-tabs").addEventListener("click", function (ev) {
+    var t = ev.target.closest("[data-dtab]");
+    if (!t) return;
+    activeDrawerTab = t.dataset.dtab;
+    var tabs = drawerEl.querySelectorAll("[data-dtab]");
+    for (var i = 0; i < tabs.length; i++) {
+      var act = tabs[i] === t;
+      tabs[i].classList.toggle("is-active", act);
+      tabs[i].setAttribute("aria-selected", act ? "true" : "false");
+    }
+    renderDrawerContent();
+  });
+
+  window.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      if (!drawerEl.hidden) closeDrawer();
+      else if (studioActive) exitStudio();
+    }
+  });
+
+  /* -------------------------------------------------------------------------
+     Boot: Load scenes.json (with offline fallback)
+     ------------------------------------------------------------------------- */
+  fetch("./assets/scenes.json")
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .catch(function () { return FALLBACK_MANIFEST; })
+    .then(function (manifest) {
+      loadedManifest = manifest;
+      return engine.loadScene(manifest, manifest.defaultNode);
+    })
+    .then(function () {
+      showCaption("划过河面可漾开涟漪，轻点灯笼可掌灯，点石桥可穿雾听水", 3800);
+    })
+    .catch(function (err) {
+      console.error("[eaves] init error:", err);
+      showCaption("画卷加载遇阻，请通过本地静态服务打开 eaves/");
+    });
+})();
+</script>
+</body>
+</html>
