@@ -789,7 +789,7 @@
   <div class="drop-overlay" id="dropOverlay">松开，把这幅画放进檐下工坊</div>
   <input type="file" id="fileInput" accept="image/*">
 
-<script src="../skills/design-vault/assets/living-scene.js?v=4"></script>
+<script src="../skills/design-vault/assets/living-scene.js?v=5"></script>
 <script>
 (function () {
   "use strict";
@@ -1481,7 +1481,10 @@
      Pointer Interaction: Parallax, Water Ripples, Lamp Click, Studio Paint
      ------------------------------------------------------------------------- */
   var isPainting = false;
+  var lastCursorCheck = 0;
   var lastRippleMove = 0;
+  var lastRippleU = -1;
+  var lastRippleV = -1;
 
   function applyStudioStroke(clientX, clientY) {
     var uv = engine.screenToImageUV(clientX, clientY);
@@ -1505,9 +1508,12 @@
       }
       return;
     }
-    if (engine.addRipple(hit.u, hit.v, 1.05)) {
+    if (engine.addRipple(hit.u, hit.v, 0.88)) {
+      lastRippleU = hit.u;
+      lastRippleV = hit.v;
+      lastRippleMove = performance.now();
       var pan = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      audio.playWaterPlop(pan, 1.0);
+      audio.playWaterPlop(pan, 0.95);
     }
   });
 
@@ -1522,12 +1528,15 @@
     }
 
     var now = performance.now();
-    if (now - lastRippleMove > 95) {
+    if (now - lastCursorCheck > 65) {
+      lastCursorCheck = now;
       var hit = engine.hitTest(ev.clientX, ev.clientY);
       canvas.style.cursor = hit.hitLamp ? "pointer" : "default";
-      if (hit.water > 0.35) {
-        engine.addRipple(hit.u, hit.v, 0.62);
-        audio.playWaterPlop(nx, 0.55);
+      var moveDist = Math.hypot(hit.u - lastRippleU, hit.v - lastRippleV);
+      if (hit.water > 0.35 && now - lastRippleMove > 190 && moveDist > 0.036) {
+        engine.addRipple(hit.u, hit.v, 0.42);
+        lastRippleU = hit.u;
+        lastRippleV = hit.v;
         lastRippleMove = now;
       }
     }
