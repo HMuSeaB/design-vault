@@ -380,7 +380,7 @@
     "  for (int i = 0; i < " + MAX_RIPPLES + "; i++) {",
     "    if (i >= uActiveRipples) break;",
     "    vec4 rp = uRipples[i];",
-    "    float age = t - rp.z;",
+    "    float age = rp.z;",
     "    float nAge = age / 2.4;",
     "    vec2 d = uv - rp.xy;",
     "    d.y *= foreshorten;",
@@ -765,8 +765,8 @@
       ripples: [],         // ring buffer of MAX_RIPPLES
       rippleCursor: 0,
       trans: 1.0,
-      transStart: 0,
-      transDuration: 0.8,
+      transElapsed: 0,
+      transDuration: 0.72,
       portalUV: [0.5, 0.5],
       hasPrev: false,
       prevCam: [0.5, 0.5, 1.0, 0.015],
@@ -866,6 +866,7 @@
     var startTime = performance.now();
     var lastFrameTime = startTime;
     var simTime = 0;
+    var wallTime = 0;
     var width = 1;
     var height = 1;
     var cssWidth = 1;
@@ -1028,7 +1029,7 @@
           ? transitionOpts.portalUV.slice()
           : [0.5, 0.5];
         state.trans = 0.0;
-        state.transStart = simTime;
+        state.transElapsed = 0.0;
         state.transDuration = transitionOpts.duration || 0.72;
         state.hasPrev = true;
         if (useWebGL && gl) {
@@ -1209,7 +1210,7 @@
       var slot = state.ripples[state.rippleCursor % MAX_RIPPLES];
       slot.u = u;
       slot.v = v;
-      slot.t = simTime;
+      slot.t = wallTime;
       slot.s = clamp(strength || 0.85, 0.2, 1.2) * (ctl.water >= 0.35 ? 1.0 : 0.45);
       state.rippleCursor++;
       return true;
@@ -1543,7 +1544,9 @@
       }
 
       if (state.hasPrev && state.trans < 1.0) {
-        var raw = clamp((simTime - state.transStart) / Math.max(0.15, state.transDuration), 0, 1);
+        state.transElapsed += dt;
+        var dur = state.reducedMotion ? 0.18 : Math.max(0.15, state.transDuration);
+        var raw = clamp(state.transElapsed / dur, 0, 1);
         state.trans = easeInOutCubic(raw);
         if (raw >= 1.0) {
           state.hasPrev = false;
@@ -1632,11 +1635,11 @@
       var activeRipCount = 0;
       for (var ri = 0; ri < MAX_RIPPLES; ri++) {
         var rp = state.ripples[ri];
-        var rAge = simTime - rp.t;
+        var rAge = wallTime - rp.t;
         if (rp.s > 0.001 && rAge >= 0.0 && rAge <= 2.4) {
           ripArr[activeRipCount * 4]     = rp.u;
           ripArr[activeRipCount * 4 + 1] = rp.v;
-          ripArr[activeRipCount * 4 + 2] = rp.t;
+          ripArr[activeRipCount * 4 + 2] = rAge;
           ripArr[activeRipCount * 4 + 3] = rp.s;
           activeRipCount++;
         }
@@ -1695,6 +1698,7 @@
       if (destroyed) return;
       var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
+      wallTime += dt;
       if (!state.reducedMotion) simTime += dt;
 
       stepAtmosphere(dt);

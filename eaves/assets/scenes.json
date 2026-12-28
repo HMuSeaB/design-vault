@@ -25,7 +25,7 @@
       "eaveDrips": { "u0": 0.25, "u1": 0.98, "vTop": [0.35, 0.06], "count": 14 },
       "portals": [
         { "to": "xitang_bridge", "label": "走近石桥看水", "u": 0.695, "v": 0.535, "footstep": "stone" },
-        { "to": "xitang_window", "label": "退回木格暖窗", "u": 0.125, "v": 0.425, "footstep": "wood" }
+        { "to": "xitang_window", "label": "退回木格暖窗", "u": 0.135, "v": 0.655, "footstep": "wood" }
       ]
     },
     {
@@ -49,8 +49,8 @@
       ],
       "eaveDrips": null,
       "portals": [
-        { "to": "xitang_eave", "label": "退回廊檐躲雨", "u": 0.155, "v": 0.465, "footstep": "stone" },
-        { "to": "xitang_window", "label": "绕去临河暖窗", "u": 0.785, "v": 0.335, "footstep": "wood" }
+        { "to": "xitang_eave", "label": "退回廊檐躲雨", "u": 0.165, "v": 0.545, "footstep": "stone" },
+        { "to": "xitang_window", "label": "绕去临河暖窗", "u": 0.765, "v": 0.465, "footstep": "wood" }
       ]
     },
     {

@@ -737,6 +737,7 @@
 
     <div class="dock-group">
       <button type="button" class="txt" id="btnSound" aria-pressed="false">声音 · 关</button>
+      <button type="button" class="txt" id="btnMotion" title="切换画卷动态或静止（同步全站 dv-motion）">动效 · 开</button>
       <button type="button" class="txt" id="btnSave" title="盖章留存此刻雨景明信片">留一张</button>
       <button type="button" class="txt" id="btnDrawer">檐下簿</button>
       <span class="sep" aria-hidden="true"></span>
@@ -788,7 +789,7 @@
   <div class="drop-overlay" id="dropOverlay">松开，把这幅画放进檐下工坊</div>
   <input type="file" id="fileInput" accept="image/*">
 
-<script src="../skills/design-vault/assets/living-scene.js?v=2"></script>
+<script src="../skills/design-vault/assets/living-scene.js?v=3"></script>
 <script>
 (function () {
   "use strict";
@@ -849,7 +850,7 @@
         eaveDrips: { u0: 0.25, u1: 0.98, vTop: [0.35, 0.06], count: 14 },
         portals: [
           { to: "xitang_bridge", label: "走近石桥看水", u: 0.695, v: 0.535, footstep: "stone" },
-          { to: "xitang_window", label: "退回木格暖窗", u: 0.125, v: 0.425, footstep: "wood" }
+          { to: "xitang_window", label: "退回木格暖窗", u: 0.135, v: 0.655, footstep: "wood" }
         ]
       },
       {
@@ -873,8 +874,8 @@
         ],
         eaveDrips: null,
         portals: [
-          { to: "xitang_eave", label: "退回廊檐躲雨", u: 0.155, v: 0.465, footstep: "stone" },
-          { to: "xitang_window", label: "绕去临河暖窗", u: 0.785, v: 0.335, footstep: "wood" }
+          { to: "xitang_eave", label: "退回廊檐躲雨", u: 0.165, v: 0.545, footstep: "stone" },
+          { to: "xitang_window", label: "绕去临河暖窗", u: 0.765, v: 0.465, footstep: "wood" }
         ]
       },
       {
@@ -1225,6 +1226,7 @@
   var btnLampAll = $("btnLampAll");
   var btnStudio = $("btnStudio");
   var btnSound = $("btnSound");
+  var btnMotion = $("btnMotion");
   var btnSave = $("btnSave");
   var btnDrawer = $("btnDrawer");
   var drawerEl = $("mainDrawer");
@@ -1232,25 +1234,25 @@
   var dropOverlay = $("dropOverlay");
   var fileInput = $("fileInput");
 
-  var reducedQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  function isReducedMotion() {
-    var attr = document.documentElement.dataset.motion;
-    if (attr === "full") return false;
-    if (attr === "off") return true;
-    return !!(reducedQuery && reducedQuery.matches);
+  function isMotionMuted() {
+    return document.documentElement.dataset.motion === "off";
+  }
+
+  function syncMotionBtn() {
+    var muted = isMotionMuted();
+    if (btnMotion) {
+      btnMotion.textContent = muted ? "动效 · 静" : "动效 · 开";
+      btnMotion.classList.toggle("is-active", !muted);
+      btnMotion.setAttribute("aria-pressed", muted ? "false" : "true");
+    }
   }
 
   var engine = LivingScene.create(canvas, {
     sky: "auto",
     weather: "rain",
-    reducedMotion: isReducedMotion()
+    reducedMotion: isMotionMuted()
   });
-
-  if (reducedQuery && reducedQuery.addEventListener) {
-    reducedQuery.addEventListener("change", function () {
-      engine.setReducedMotion(isReducedMotion());
-    });
-  }
+  syncMotionBtn();
 
   var audio = createSpatialAudio();
   var loadedManifest = FALLBACK_MANIFEST;
@@ -1464,6 +1466,15 @@
     btnSound.classList.toggle("is-active", on);
     btnSound.setAttribute("aria-pressed", on ? "true" : "false");
     showCaption(on ? "空间躲雨声景已开启，切节点可听见檐内外声场变化" : "雨声已收起");
+  });
+
+  btnMotion.addEventListener("click", function () {
+    var nextMode = isMotionMuted() ? "full" : "off";
+    document.documentElement.dataset.motion = nextMode;
+    try { localStorage.setItem("dv-motion", nextMode); } catch (_e) {}
+    engine.setReducedMotion(nextMode === "off");
+    syncMotionBtn();
+    showCaption(nextMode === "full" ? "画卷雨丝、涟漪与微风已开启" : "画卷已静帧（仍可自由掌灯与步移切景）");
   });
 
   /* -------------------------------------------------------------------------
@@ -1908,7 +1919,7 @@
   /* -------------------------------------------------------------------------
      Boot: Load scenes.json (with offline fallback)
      ------------------------------------------------------------------------- */
-  fetch("./assets/scenes.json?v=2", { cache: "no-cache" })
+  fetch("./assets/scenes.json?v=3", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .catch(function () { return FALLBACK_MANIFEST; })
     .then(function (manifest) {
