@@ -12,6 +12,7 @@ A personal collection of designs the user liked on X, saved as exact numerical s
 ## Routing (load ONLY the track you need)
 
 > 本机设计库绝对路径：`d:\4rchive\Code\design-vault`（全局调用时请从此根目录读取 `styles/` 与 `references/`）。
+> 关联副本与实验工作区：`d:\4rchive\Code\design`（存放 `prompt-compiler/` 提示词编译器、Three.js 渲染实验 `concrete-core/` 与 `rune-sight/`、单文件实验 `perforated-silence.html` / `promptc-proof.html` 及 X 链接提取包 `muse-xkit.zip`；双库完整索引见 `d:\4rchive\Code\design\WORKSPACE-INDEX.md`）。
 
 | User intent | Load | Notes |
 |---|---|---|
