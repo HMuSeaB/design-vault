@@ -293,29 +293,86 @@
     syncLanternUI();
   }
 
-  /* ---- HUD & State Synchronization ---- */
+  /* ---- HUD & State Synchronization (dirty-checked to avoid redundant DOM writes) ---- */
+  var lastHud = {
+    tone: null,
+    timeText: null,
+    phaseText: null,
+    tideText: null,
+    moonText: null,
+    sliderTimeVal: null,
+    valTideText: null,
+    valFogText: null,
+    activePresetIdx: -2
+  };
+
   function syncTelemetryAndTone() {
     var h = wrapHours(state.timeOfDay);
-    document.documentElement.dataset.tone = isDaytime(h) ? "day" : "night";
-
-    dom.readoutTime.textContent = formatTime(h);
-    dom.phaseLabel.textContent = getPhaseLabel(h);
-    dom.readoutTide.textContent = computeTideMeters(state.tideLevel, h);
-    dom.readoutMoon.textContent = getMoonPhaseLabel(state.tideLevel);
-
-    if (!isScrubbingTime) {
-      dom.sliderTime.value = h.toFixed(2);
+    var tone = isDaytime(h) ? "day" : "night";
+    if (lastHud.tone !== tone) {
+      document.documentElement.dataset.tone = tone;
+      lastHud.tone = tone;
     }
 
-    dom.valTide.textContent = Math.round(state.tideLevel * 100) + "%";
-    dom.valFog.textContent = Math.round(state.fogDensity * 100) + "%";
+    var timeText = formatTime(h);
+    if (lastHud.timeText !== timeText) {
+      dom.readoutTime.textContent = timeText;
+      lastHud.timeText = timeText;
+    }
 
+    var phaseText = getPhaseLabel(h);
+    if (lastHud.phaseText !== phaseText) {
+      dom.phaseLabel.textContent = phaseText;
+      lastHud.phaseText = phaseText;
+    }
+
+    var tideText = computeTideMeters(state.tideLevel, h);
+    if (lastHud.tideText !== tideText) {
+      dom.readoutTide.textContent = tideText;
+      lastHud.tideText = tideText;
+    }
+
+    var moonText = getMoonPhaseLabel(state.tideLevel);
+    if (lastHud.moonText !== moonText) {
+      dom.readoutMoon.textContent = moonText;
+      lastHud.moonText = moonText;
+    }
+
+    if (!isScrubbingTime) {
+      var sliderVal = h.toFixed(2);
+      if (lastHud.sliderTimeVal !== sliderVal) {
+        dom.sliderTime.value = sliderVal;
+        lastHud.sliderTimeVal = sliderVal;
+      }
+    }
+
+    var valTideText = Math.round(state.tideLevel * 100) + "%";
+    if (lastHud.valTideText !== valTideText) {
+      dom.valTide.textContent = valTideText;
+      lastHud.valTideText = valTideText;
+    }
+
+    var valFogText = Math.round(state.fogDensity * 100) + "%";
+    if (lastHud.valFogText !== valFogText) {
+      dom.valFog.textContent = valFogText;
+      lastHud.valFogText = valFogText;
+    }
+
+    var activeIdx = -1;
     for (var i = 0; i < dom.presetButtons.length; i++) {
-      var btn = dom.presetButtons[i];
-      var presetHour = parseFloat(btn.dataset.time);
+      var presetHour = parseFloat(dom.presetButtons[i].dataset.time);
       var diff = Math.abs(h - presetHour);
       var circularDiff = Math.min(diff, 24 - diff);
-      btn.classList.toggle("is-active", circularDiff < 0.35);
+      if (circularDiff < 0.35) {
+        activeIdx = i;
+        break;
+      }
+    }
+    if (lastHud.activePresetIdx !== activeIdx) {
+      for (var j = 0; j < dom.presetButtons.length; j++) {
+        dom.presetButtons[j].classList.toggle("is-active", j === activeIdx);
+      }
+      lastHud.activePresetIdx = activeIdx;
     }
   }
 
@@ -452,21 +509,34 @@
   function startFrameLoop() {
     if (rafId) cancelAnimationFrame(rafId);
 
-    function tick() {
-      if (engine && typeof engine.getState === "function") {
+    var lastTelemetryAt = 0;
+    var lastAudioAt = 0;
+    var audioParams = {
+      tideLevel: state.tideLevel,
+      windSpeed: state.windSpeed,
+      wavePhase: 0,
+      timeOfDay: state.timeOfDay
+    };
+
+    function tick(now) {
+      var needTelemetry = state.autoTime && !isScrubbingTime && (now - lastTelemetryAt >= 200);
+      var needAudio = !!(audio && audio.isEnabled && audio.isEnabled() && (now - lastAudioAt >= 50));
+
+      if ((needTelemetry || needAudio) && engine && typeof engine.getState === "function") {
         var engState = engine.getState();
         if (engState) {
-          if (state.autoTime && !isScrubbingTime && typeof engState.timeOfDay === "number") {
+          if (needTelemetry && typeof engState.timeOfDay === "number") {
+            lastTelemetryAt = now;
             state.timeOfDay = wrapHours(engState.timeOfDay);
             syncTelemetryAndTone();
           }
-          if (audio && typeof audio.update === "function") {
-            audio.update({
-              tideLevel: state.tideLevel,
-              windSpeed: state.windSpeed,
-              wavePhase: typeof engState.wavePhase === "number" ? engState.wavePhase : 0,
-              timeOfDay: state.timeOfDay
-            });
+          if (needAudio && typeof audio.update === "function") {
+            lastAudioAt = now;
+            audioParams.tideLevel = state.tideLevel;
+            audioParams.windSpeed = state.windSpeed;
+            audioParams.wavePhase = typeof engState.wavePhase === "number" ? engState.wavePhase : 0;
+            audioParams.timeOfDay = state.timeOfDay;
+            audio.update(audioParams);
           }
         }
       }

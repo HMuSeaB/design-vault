@@ -5,7 +5,10 @@
   var TAU = Math.PI * 2.0;
   var MAX_RIPPLES = 10;
   var MAX_LANTERNS = 12;
-  var MAX_DPR = 2.0;
+  var MAX_DPR = 1.5;
+  var MIN_RENDER_SCALE = 0.75;
+  var MAX_RENDER_SCALE = 1.0;
+  var RIPPLE_LIFETIME = 6.5;
 
   // Shared camera constants (must match tide/shaders.js)
   var CAM_FOV_TAN = 0.56;
@@ -105,6 +108,7 @@
       uFoghornPulse: gl.getUniformLocation(program, 'uFoghornPulse'),
       uPointer: gl.getUniformLocation(program, 'uPointer'),
       uRipples: gl.getUniformLocation(program, 'uRipples[0]'),
+      uActiveRipples: gl.getUniformLocation(program, 'uActiveRipples'),
       uLanterns: gl.getUniformLocation(program, 'uLanterns[0]'),
       uLanternCount: gl.getUniformLocation(program, 'uLanternCount')
     };
@@ -131,17 +135,32 @@
 
     // Flat typed arrays for zero-GC uniform uploads
     var rippleData = new Float32Array(MAX_RIPPLES * 4);
-    var rippleCursor = 0;
+    var activeRippleCount = 0;
 
     var lanternList = [];
     var lanternData = new Float32Array(MAX_LANTERNS * 4);
     var lanternCounter = 1;
+    var lanternDirty = true;
 
+    // Cached layout & adaptive resolution scaling state
+    var cssW = 1;
+    var cssH = 1;
+    var baseDpr = 1;
+    var renderScale = 1.0;
     var width = 1;
     var height = 1;
+    var emaFrameMs = 16.6;
+    var slowFrames = 0;
+    var fastFrames = 0;
+    var lastScaleChangeAt = 0;
+
     var destroyed = false;
     var rafId = 0;
     var lastNow = 0;
+
+    // Pre-bind program & VAO once
+    gl.useProgram(program);
+    gl.bindVertexArray(vao);
 
     function syncLanternBuffer() {
       var count = lanternList.length;
@@ -153,6 +172,40 @@
         lanternData[base + 2] = L.spawnTime;
         lanternData[base + 3] = L.hueOffset;
       }
+      lanternDirty = true;
+    }
+
+    function applyCanvasSize() {
+      var effDpr = baseDpr * renderScale;
+      var targetW = Math.max(1, Math.round(cssW * effDpr));
+      var targetH = Math.max(1, Math.round(cssH * effDpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+      width = targetW;
+      height = targetH;
+      gl.viewport(0, 0, width, height);
+    }
+
+    function pruneExpiredRipples() {
+      if (activeRippleCount === 0) return;
+      var writeIdx = 0;
+      for (var i = 0; i < activeRippleCount; i++) {
+        var src = i * 4;
+        var age = simTime - rippleData[src + 2];
+        if (age >= 0.0 && age < RIPPLE_LIFETIME && rippleData[src + 3] > 0.001) {
+          if (writeIdx !== i) {
+            var dst = writeIdx * 4;
+            rippleData[dst] = rippleData[src];
+            rippleData[dst + 1] = rippleData[src + 1];
+            rippleData[dst + 2] = rippleData[src + 2];
+            rippleData[dst + 3] = rippleData[src + 3];
+          }
+          writeIdx++;
+        }
+      }
+      activeRippleCount = writeIdx;
     }
 
     // Project normalized screen UV (u: 0..1 left-to-right, v: 0..1 top-to-bottom) onto ocean plane
@@ -217,20 +270,11 @@
 
     function resize() {
       if (destroyed) return;
-      var dpr = Math.min(global.devicePixelRatio || 1, MAX_DPR);
+      baseDpr = Math.min(global.devicePixelRatio || 1, MAX_DPR);
       var rect = canvas.getBoundingClientRect();
-      var cssW = Math.max(1, Math.round(rect.width || canvas.clientWidth || global.innerWidth || 1));
-      var cssH = Math.max(1, Math.round(rect.height || canvas.clientHeight || global.innerHeight || 1));
-      var targetW = Math.max(1, Math.round(cssW * dpr));
-      var targetH = Math.max(1, Math.round(cssH * dpr));
-
-      if (canvas.width !== targetW || canvas.height !== targetH) {
-        canvas.width = targetW;
-        canvas.height = targetH;
-      }
-      width = targetW;
-      height = targetH;
-      gl.viewport(0, 0, width, height);
+      cssW = Math.max(1, Math.round(rect.width || canvas.clientWidth || global.innerWidth || 1));
+      cssH = Math.max(1, Math.round(rect.height || canvas.clientHeight || global.innerHeight || 1));
+      applyCanvasSize();
     }
 
     function setState(partial) {
@@ -263,7 +307,8 @@
         beamAngle: beamAngle,
         sunElevation: computeSunElevation(state.timeOfDay),
         lanternCount: lanternList.length,
-        autoTime: state.autoTime
+        autoTime: state.autoTime,
+        renderScale: renderScale
       };
     }
 
@@ -279,12 +324,20 @@
     function addRipple(uvx, uvy, strength) {
       var str = typeof strength === 'number' && isFinite(strength) ? clamp(strength, 0.05, 2.0) : 1.0;
       var hit = screenToOcean(uvx, uvy, 3.2, 52.0);
-      var base = rippleCursor * 4;
+      pruneExpiredRipples();
+      var slot;
+      if (activeRippleCount < MAX_RIPPLES) {
+        slot = activeRippleCount++;
+      } else {
+        // Shift out oldest ripple (index 0) and append at end
+        rippleData.copyWithin(0, 4, MAX_RIPPLES * 4);
+        slot = MAX_RIPPLES - 1;
+      }
+      var base = slot * 4;
       rippleData[base] = hit.x;
       rippleData[base + 1] = hit.z;
       rippleData[base + 2] = simTime;
       rippleData[base + 3] = str;
-      rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
     }
 
     function addLantern(options) {
@@ -335,6 +388,7 @@
     function clearLanterns() {
       lanternList.length = 0;
       lanternData.fill(0.0);
+      lanternDirty = true;
     }
 
     function setAutoTime(enabled) {
@@ -357,9 +411,42 @@
       if (destroyed) return;
       rafId = requestAnimationFrame(renderFrame);
 
+      if (global.document && global.document.hidden) {
+        lastNow = now;
+        return;
+      }
+
       if (!lastNow) lastNow = now;
-      var rawDt = Math.min((now - lastNow) * 0.001, 0.05);
+      var frameMs = now - lastNow;
+      var rawDt = Math.min(frameMs * 0.001, 0.05);
       lastNow = now;
+
+      // Hysteresis-based adaptive resolution scaling (never calls getBoundingClientRect)
+      if (frameMs > 4.0 && frameMs < 100.0) {
+        emaFrameMs = emaFrameMs * 0.88 + frameMs * 0.12;
+        if (emaFrameMs > 22.0) {
+          slowFrames++;
+          fastFrames = 0;
+          if (slowFrames >= 20 && renderScale > MIN_RENDER_SCALE && (now - lastScaleChangeAt) > 1200) {
+            renderScale = Math.max(MIN_RENDER_SCALE, Math.round((renderScale - 0.08) * 100) / 100);
+            slowFrames = 0;
+            lastScaleChangeAt = now;
+            applyCanvasSize();
+          }
+        } else if (emaFrameMs < 13.0) {
+          fastFrames++;
+          slowFrames = 0;
+          if (fastFrames >= 35 && renderScale < MAX_RENDER_SCALE && (now - lastScaleChangeAt) > 2000) {
+            renderScale = Math.min(MAX_RENDER_SCALE, Math.round((renderScale + 0.08) * 100) / 100);
+            fastFrames = 0;
+            lastScaleChangeAt = now;
+            applyCanvasSize();
+          }
+        } else {
+          slowFrames = 0;
+          fastFrames = 0;
+        }
+      }
 
       // Calm breathing slowdown in reducedMotion mode
       var motionScale = state.reducedMotion ? 0.14 : 1.0;
@@ -385,10 +472,9 @@
       pointerX += (pointerTargetX - pointerX) * damp;
       pointerY += (pointerTargetY - pointerY) * damp;
 
-      var sunEl = computeSunElevation(state.timeOfDay);
+      pruneExpiredRipples();
 
-      gl.useProgram(program);
-      gl.bindVertexArray(vao);
+      var sunEl = computeSunElevation(state.timeOfDay);
 
       gl.uniform2f(loc.uResolution, width, height);
       gl.uniform1f(loc.uTime, simTime);
@@ -401,9 +487,15 @@
       gl.uniform1f(loc.uBeamAngle, beamAngle);
       gl.uniform1f(loc.uFoghornPulse, foghornPulse);
       gl.uniform2f(loc.uPointer, pointerX, pointerY);
-      gl.uniform4fv(loc.uRipples, rippleData);
-      gl.uniform4fv(loc.uLanterns, lanternData);
-      gl.uniform1i(loc.uLanternCount, lanternList.length);
+      gl.uniform1i(loc.uActiveRipples, activeRippleCount);
+      if (activeRippleCount > 0) {
+        gl.uniform4fv(loc.uRipples, rippleData);
+      }
+      if (lanternDirty) {
+        gl.uniform4fv(loc.uLanterns, lanternData);
+        gl.uniform1i(loc.uLanternCount, lanternList.length);
+        lanternDirty = false;
+      }
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }

@@ -38,6 +38,7 @@ uniform vec2 uPointer;
 
 // Ripples: (worldX, worldZ, startTime, strength)
 uniform vec4 uRipples[10];
+uniform int uActiveRipples;
 // Lanterns: (worldX, worldZ, spawnTime, hueOffset)
 uniform vec4 uLanterns[12];
 uniform int uLanternCount;
@@ -94,16 +95,47 @@ float noise2D(vec2 p) {
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
-float fbm(vec2 p) {
-  float v = 0.0;
-  float amp = 0.5;
+// Value noise + exact analytic partial derivatives: returns vec3(value, d/dx, d/dy)
+vec3 noise2DGrad(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  vec2 du = 6.0 * f * (1.0 - f);
+  float a = hash12(i);
+  float b = hash12(i + vec2(1.0, 0.0));
+  float c = hash12(i + vec2(0.0, 1.0));
+  float d = hash12(i + vec2(1.0, 1.0));
+  float k1 = b - a;
+  float k2 = c - a;
+  float k3 = a - b - c + d;
+  return vec3(
+    a + k1 * u.x + k2 * u.y + k3 * u.x * u.y,
+    (k1 + k3 * u.y) * du.x,
+    (k2 + k3 * u.x) * du.y
+  );
+}
+
+// Interleaved Gradient Noise (Jimenez 2014) for ultra-smooth low-step volumetric dithering
+float ign(vec2 fragCoord) {
+  return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715))));
+}
+
+float fbm2(vec2 p) {
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  for (int i = 0; i < 4; i++) {
-    v += amp * noise2D(p);
-    p = rot * p * 2.03 + vec2(17.1, 31.7);
-    amp *= 0.5;
-  }
-  return v;
+  float v = 0.5 * noise2D(p);
+  p = rot * p * 2.03 + vec2(17.1, 31.7);
+  v += 0.25 * noise2D(p);
+  return v * 1.3333333;
+}
+
+float fbm3(vec2 p) {
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  float v = 0.5 * noise2D(p);
+  p = rot * p * 2.03 + vec2(17.1, 31.7);
+  v += 0.25 * noise2D(p);
+  p = rot * p * 2.03 + vec2(17.1, 31.7);
+  v += 0.125 * noise2D(p);
+  return v * 1.1428571;
 }
 
 // --- Celestial & Atmosphere State (all colors in linear light space) ---
@@ -282,16 +314,20 @@ vec3 evalSky(vec3 rd, SkyState sky, bool includeDetails) {
       }
     }
 
-    // Procedural twinkling stars (appear crisply as twilight deepens into night)
-    float starVis = invSmooth(-0.22, -0.02, uSunElevation);
-    col += renderStars(rd, starVis);
+    // Procedural twinkling stars (skip entirely in daytime)
+    if (sky.nightFactor > 0.01 || uSunElevation < -0.01) {
+      float starVis = invSmooth(-0.22, -0.02, uSunElevation);
+      if (starVis > 0.005) {
+        col += renderStars(rd, starVis);
+      }
+    }
 
     // Subtle wispy high coastal clouds
     if (rd.y > 0.025) {
       vec2 cloudUv = rd.xz / (rd.y + 0.15) * 0.55;
       cloudUv += vec2(uTime * 0.007 * (0.4 + uWindSpeed), uTime * 0.0025);
-      float c1 = fbm(cloudUv * 1.4);
-      float c2 = fbm(cloudUv * 2.8 - vec2(uTime * 0.004, 0.0));
+      float c1 = fbm3(cloudUv * 1.4);
+      float c2 = fbm2(cloudUv * 2.8 - vec2(uTime * 0.004, 0.0));
       float cloud = smoothstep(0.52, 0.84, c1 * 0.68 + c2 * 0.32);
       cloud *= smoothstep(0.025, 0.22, rd.y) * invSmooth(0.22, 0.84, rd.y);
 
@@ -309,65 +345,105 @@ vec3 evalSky(vec3 rd, SkyState sky, bool includeDetails) {
   return col;
 }
 
-// --- Ocean Wave Field (Multi-scale swells + rich capillary ripples + interactive ripples) ---
-float swellWave(vec2 p, vec2 dir, float freq, float speed, float steep, float phase) {
-  float x = dot(p, dir) * freq + phase * speed;
-  float s = sin(x);
-  return (s + steep * 0.20 * sin(2.0 * x - 0.55)) * 0.5;
+// --- Ocean Wave Field (Single-pass analytic height + gradient: 4x fewer ops than finite diff) ---
+// Pre-normalized directional swell vectors
+const vec2 SWELL_DIR0 = vec2( 0.159546,  0.987191);
+const vec2 SWELL_DIR1 = vec2(-0.381762,  0.924261);
+const vec2 SWELL_DIR2 = vec2( 0.622236,  0.782830);
+const vec2 SWELL_DIR3 = vec2(-0.741222,  0.671260);
+const vec2 SWELL_DIR4 = vec2( 0.319225,  0.947679);
+const vec2 SWELL_DIR5 = vec2(-0.552375,  0.833596);
+
+void addSwell(vec2 p, vec2 dir, float freq, float speed, float steep, float amp, float wp, inout float h, inout vec2 grad) {
+  float x = dot(p, dir) * freq + wp * speed;
+  float x2 = 2.0 * x - 0.55;
+  float halfAmp = amp * 0.5;
+  h += (sin(x) + steep * 0.20 * sin(x2)) * halfAmp;
+  float dh = (cos(x) + steep * 0.40 * cos(x2)) * halfAmp * freq;
+  grad += dir * dh;
 }
 
-float oceanHeight(vec2 p, float dist) {
+// Lightweight primary swell height for near-camera ray refinement & lantern bobbing
+float oceanSwellHeight(vec2 p) {
+  float wind = mix(0.52, 1.32, uWindSpeed);
+  float ampScale = mix(0.78, 1.18, uTideLevel) * wind;
+  float wp = uWavePhase;
+  float h = 0.0;
+  float x0 = dot(p, SWELL_DIR0) * 0.36 + wp * 1.00;
+  h += (sin(x0) + 0.48 * 0.20 * sin(2.0 * x0 - 0.55)) * 0.09;
+  float x1 = dot(p, SWELL_DIR1) * 0.58 + wp * 1.26;
+  h += (sin(x1) + 0.42 * 0.20 * sin(2.0 * x1 - 0.55)) * 0.065;
+  float x2 = dot(p, SWELL_DIR2) * 0.94 + wp * 1.62;
+  h += (sin(x2) + 0.35 * 0.20 * sin(2.0 * x2 - 0.55)) * 0.0425;
+  float x3 = dot(p, SWELL_DIR3) * 1.48 + wp * 2.04;
+  h += (sin(x3) + 0.28 * 0.20 * sin(2.0 * x3 - 0.55)) * 0.0275;
+  return h * ampScale;
+}
+
+// Returns vec3(height, dH/dx, dH/dz) in a single analytic pass
+vec3 oceanHeightAndGrad(vec2 p, float dist) {
   float wind = mix(0.52, 1.32, uWindSpeed);
   float ampScale = mix(0.78, 1.18, uTideLevel) * wind;
   float wp = uWavePhase;
 
-  // 6 multi-scale directional swells (eliminates smooth low-freq dome artifacts in foreground)
   float h = 0.0;
-  h += swellWave(p, normalize(vec2( 0.16,  0.99)), 0.36, 1.00, 0.48, wp) * 0.18;
-  h += swellWave(p, normalize(vec2(-0.38,  0.92)), 0.58, 1.26, 0.42, wp) * 0.13;
-  h += swellWave(p, normalize(vec2( 0.62,  0.78)), 0.94, 1.62, 0.35, wp) * 0.085;
-  h += swellWave(p, normalize(vec2(-0.74,  0.67)), 1.48, 2.04, 0.28, wp) * 0.055;
-  h += swellWave(p, normalize(vec2( 0.32,  0.95)), 2.25, 2.48, 0.20, wp) * 0.032;
-  h += swellWave(p, normalize(vec2(-0.55,  0.83)), 3.40, 2.95, 0.15, wp) * 0.018;
+  vec2 grad = vec2(0.0);
 
-  // Distance-attenuated 3-octave wind ripples for crisp liquid micro-facets
+  // 6 multi-scale directional swells with exact analytic derivatives
+  addSwell(p, SWELL_DIR0, 0.36, 1.00, 0.48, 0.18,  wp, h, grad);
+  addSwell(p, SWELL_DIR1, 0.58, 1.26, 0.42, 0.13,  wp, h, grad);
+  addSwell(p, SWELL_DIR2, 0.94, 1.62, 0.35, 0.085, wp, h, grad);
+  addSwell(p, SWELL_DIR3, 1.48, 2.04, 0.28, 0.055, wp, h, grad);
+  addSwell(p, SWELL_DIR4, 2.25, 2.48, 0.20, 0.032, wp, h, grad);
+  addSwell(p, SWELL_DIR5, 3.40, 2.95, 0.15, 0.018, wp, h, grad);
+
+  // Distance-attenuated capillary wind ripples with analytic noise gradients
   float detailAtten = 1.0 / (1.0 + dist * 0.038);
   if (detailAtten > 0.04) {
-    vec2 flow1 = p * 0.95 + vec2(0.0, wp * 0.68);
-    vec2 flow2 = p * 2.15 + vec2(wp * 0.40, -wp * 0.92);
-    vec2 flow3 = p * 4.40 + vec2(-wp * 0.55, wp * 1.15);
-    float cap = (noise2D(flow1) - 0.5) * 0.095
-              + (noise2D(flow2) - 0.5) * 0.048
-              + (noise2D(flow3) - 0.5) * 0.022;
-    h += cap * detailAtten * mix(0.68, 1.38, uWindSpeed);
+    float capScale = detailAtten * mix(0.68, 1.38, uWindSpeed);
+    vec3 n1 = noise2DGrad(p * 0.95 + vec2(0.0, wp * 0.68));
+    vec3 n2 = noise2DGrad(p * 2.15 + vec2(wp * 0.40, -wp * 0.92));
+    float capH = (n1.x - 0.5) * 0.095 + (n2.x - 0.5) * 0.048;
+    vec2 capG = n1.yz * (0.095 * 0.95) + n2.yz * (0.048 * 2.15);
+
+    // 3rd high-frequency capillary octave only in near/mid-field where it resolves cleanly
+    if (dist < 42.0) {
+      float oct3Fade = invSmooth(24.0, 42.0, dist);
+      vec3 n3 = noise2DGrad(p * 4.40 + vec2(-wp * 0.55, wp * 1.15));
+      capH += (n3.x - 0.5) * 0.022 * oct3Fade;
+      capG += n3.yz * (0.022 * 4.40 * oct3Fade);
+    }
+
+    h += capH * capScale;
+    grad += capG * capScale;
   }
 
   h *= ampScale;
+  grad *= ampScale;
 
-  // Interactive expanding water ripples
+  // Interactive expanding water ripples (guarded by uActiveRipples so 0 active costs 0)
   for (int i = 0; i < 10; i++) {
+    if (i >= uActiveRipples) break;
     vec4 rp = uRipples[i];
-    if (rp.w > 0.001) {
-      float age = uTime - rp.z;
-      if (age > 0.0 && age < 6.5) {
-        float d = length(p - rp.xy);
-        float radius = age * 4.4;
-        float ringEnv = exp(-abs(d - radius) * 0.72) * exp(-age * 0.58) * exp(-d * 0.035);
-        float wave = sin((d - radius) * 3.8) * ringEnv * rp.w * 0.16;
-        h += wave;
+    float age = uTime - rp.z;
+    if (age > 0.0 && age < 6.5) {
+      vec2 diff = p - rp.xy;
+      float d = length(diff);
+      float radius = age * 4.4;
+      float dr = d - radius;
+      if (abs(dr) < 8.5) {
+        float env = exp(-abs(dr) * 0.72) * exp(-age * 0.58) * exp(-d * 0.035) * rp.w * 0.16;
+        float phase = dr * 3.8;
+        float sW = sin(phase);
+        float cW = cos(phase);
+        h += sW * env;
+        float dHdd = (cW * 3.8 - sW * (0.72 * sign(dr) + 0.035)) * env;
+        grad += (diff / max(d, 0.001)) * dHdd;
       }
     }
   }
 
-  return h;
-}
-
-vec3 oceanNormal(vec2 p, float dist) {
-  float eps = clamp(0.035 + dist * 0.0034, 0.035, 0.42);
-  float hC = oceanHeight(p, dist);
-  float hX = oceanHeight(p + vec2(eps, 0.0), dist);
-  float hZ = oceanHeight(p + vec2(0.0, eps), dist);
-  return normalize(vec3(hC - hX, eps, hC - hZ));
+  return vec3(h, grad);
 }
 
 // --- Headland & Lighthouse Geometry ---
@@ -392,6 +468,11 @@ vec4 evalHeadlandAndLighthouse(vec3 ro, vec3 rd, SkyState sky, float waterY) {
 
   vec3 hit = ro + rd * tPlane;
   float yAboveWater = hit.y - waterY;
+
+  // Fast bounding-box early-out for rays nowhere near headland or lighthouse
+  if (yAboveWater < -0.15 || yAboveWater > LH_TOWER_H + 2.2 || hit.x < -14.0) {
+    return vec4(0.0);
+  }
 
   // Atmospheric distance fog factor for headland (smooth, subtle)
   float fogAmt = 1.0 - exp(-tPlane * mix(0.0045, 0.014, uFogDensity));
@@ -531,40 +612,70 @@ vec3 evalVolumetricBeam(vec3 ro, vec3 rd, float maxDist, float headlandAlpha, Sk
     accum += amberCol * (ring * 0.45 + corePulse) * (0.55 + uFogDensity * 0.75);
   }
 
-  // 2. Raymarched Narrow Volumetric Searchlight Cone in coastal mist (16 stratified steps)
+  // 2. Raymarched Narrow Volumetric Searchlight Cone in coastal mist
+  // Analytic sphere + beam-axis bounding-cone early-out + 8 IGN-dithered steps
   float scatterDensity = mix(0.32, 1.05, uFogDensity) * sky.beamStrength;
-  if (scatterDensity > 0.02) {
-    // Always integrate smoothly across the lighthouse depth zone (clamped by foreground water only)
-    float tStart = max(6.0, distToLantern - 46.0);
-    float tEnd = min(maxDist, distToLantern + 64.0);
-    if (tEnd > tStart) {
-      float stepLen = (tEnd - tStart) / 16.0;
-      float jitter = hash12(gl_FragCoord.xy + fract(uTime) * 17.0);
-      float volSum = 0.0;
+  if (scatterDensity > 0.035) {
+    // Bounding sphere around lantern (radius 76m)
+    float proj = dot(toLantern, rd);
+    float d2Sphere = dot(toLantern, toLantern) - proj * proj;
+    if (d2Sphere < 5776.0) { // 76^2
+      float halfChord = sqrt(5776.0 - d2Sphere);
+      float tStart = max(6.0, proj - halfChord);
+      float tEnd = min(maxDist, proj + halfChord);
 
-      for (int i = 0; i < 16; i++) {
-        float t = tStart + (float(i) + jitter) * stepLen;
-        vec3 p = ro + rd * t;
-        vec3 rel = p - lanternPos;
-        float r = length(rel);
-        if (r > 0.8 && r < 76.0) {
-          vec3 uRel = rel / r;
-          // Crisp, narrow searchlight cone (half-angle ~6.5 deg) + softer opposite beam
-          float align1 = max(dot(uRel, beamDir), 0.0);
-          float align2 = max(dot(uRel, -beamDir), 0.0);
-          float cone1 = smoothstep(0.986, 0.9992, align1);
-          float cone2 = smoothstep(0.990, 0.9994, align2) * 0.42;
-          float cone = cone1 + cone2;
+      if (tEnd > tStart) {
+        // Analytic ray-to-beam-axis closest approach for early-out & interval tightening
+        vec3 w0 = ro - lanternPos;
+        float bDot = dot(rd, beamDir);
+        float denom = 1.0 - bDot * bDot;
+        bool mayHitCone = true;
 
-          if (cone > 0.001) {
-            float atten = 1.0 / (1.0 + r * 0.048 + r * r * 0.0011);
-            float mistTex = 0.74 + 0.26 * noise2D(p.xz * 0.07 + vec2(uTime * 0.05, -uTime * 0.03));
-            float heightBias = exp(-max(p.y - waterY - 14.0, 0.0) * 0.05);
-            volSum += cone * atten * mistTex * heightBias * stepLen;
+        if (denom > 0.04) {
+          float dDot = dot(rd, w0);
+          float eDot = dot(beamDir, w0);
+          float tClosest = clamp((bDot * eDot - dDot) / denom, tStart, tEnd);
+          float sClosest = clamp((eDot - bDot * dDot) / denom, -76.0, 76.0);
+          vec3 sep = (w0 + rd * tClosest) - beamDir * sClosest;
+          float coneBoundR = abs(sClosest) * 0.22 + 3.5;
+          if (dot(sep, sep) > coneBoundR * coneBoundR) {
+            mayHitCone = false;
+          } else if (denom > 0.12) {
+            float halfSpan = (abs(sClosest) * 0.22 + 4.5) * inversesqrt(denom);
+            tStart = max(tStart, tClosest - halfSpan);
+            tEnd = min(tEnd, tClosest + halfSpan);
           }
         }
+
+        if (mayHitCone && tEnd > tStart) {
+          float stepLen = (tEnd - tStart) * 0.125; // 8 steps
+          float jitter = ign(gl_FragCoord.xy + fract(uTime * 11.3) * 37.0);
+          float volSum = 0.0;
+
+          for (int i = 0; i < 8; i++) {
+            float t = tStart + (float(i) + jitter) * stepLen;
+            vec3 p = ro + rd * t;
+            vec3 rel = p - lanternPos;
+            float r2 = dot(rel, rel);
+            if (r2 > 0.64 && r2 < 5776.0) {
+              float r = sqrt(r2);
+              vec3 uRel = rel / r;
+              float align = dot(uRel, beamDir);
+              float cone1 = smoothstep(0.986, 0.9992, max(align, 0.0));
+              float cone2 = smoothstep(0.990, 0.9994, max(-align, 0.0)) * 0.42;
+              float cone = cone1 + cone2;
+
+              if (cone > 0.001) {
+                float atten = 1.0 / (1.0 + r * 0.048 + r2 * 0.0011);
+                float mistTex = 0.74 + 0.26 * noise2D(p.xz * 0.07 + vec2(uTime * 0.05, -uTime * 0.03));
+                float heightBias = exp(-max(p.y - waterY - 14.0, 0.0) * 0.05);
+                volSum += cone * atten * mistTex * heightBias * stepLen;
+              }
+            }
+          }
+          accum += amberCol * volSum * scatterDensity * 0.058;
+        }
       }
-      accum += amberCol * volSum * scatterDensity * 0.058;
     }
   }
 
@@ -582,6 +693,7 @@ vec3 lanternColor(float hueOffset) {
 }
 
 vec3 evalLanternsDirect(vec3 ro, vec3 rd, float maxDist, float waterY, SkyState sky) {
+  if (uLanternCount <= 0) return vec3(0.0);
   vec3 col = vec3(0.0);
   float duskBoost = mix(0.65, 1.25, 1.0 - sky.dayFactor * 0.65);
 
@@ -591,10 +703,9 @@ vec3 evalLanternsDirect(vec3 ro, vec3 rd, float maxDist, float waterY, SkyState 
     float age = max(0.0, uTime - L.z);
     float fadeIn = smoothstep(0.0, 0.75, age);
 
-    // Gentle tidal drift + bobbing on local wave
+    // Gentle tidal drift + bobbing on local swell
     vec2 lxz = L.xy + vec2(sin(uTime * 0.16 + float(i) * 1.7) * 0.20, cos(uTime * 0.12 + float(i) * 2.3) * 0.16);
-    float distEst = length(lxz - ro.xz);
-    float waveY = oceanHeight(lxz, distEst);
+    float waveY = oceanSwellHeight(lxz);
     vec3 lPos = vec3(lxz.x, waterY + waveY + 0.28, lxz.y);
 
     vec3 toL = lPos - ro;
@@ -626,6 +737,7 @@ vec3 evalLanternsDirect(vec3 ro, vec3 rd, float maxDist, float waterY, SkyState 
 }
 
 vec3 evalLanternsWater(vec3 hitPos, vec3 N, vec3 V, float waterY, SkyState sky) {
+  if (uLanternCount <= 0) return vec3(0.0);
   vec3 col = vec3(0.0);
   float duskBoost = mix(0.55, 1.35, 1.0 - sky.dayFactor * 0.70);
   vec3 R = reflect(-V, N);
@@ -720,14 +832,16 @@ void main() {
     // Smoothly damped height refinement so near-camera waves never bulge into a dome
     if (tWater < 60.0) {
       float nearDamp = smoothstep(3.5, 11.0, tBase);
-      float h1 = oceanHeight(hitPos.xz, tWater) * nearDamp * 0.72;
+      float h1 = oceanSwellHeight(hitPos.xz) * nearDamp * 0.72;
       tWater = (waterY + h1 - ro.y) / rd.y;
       hitPos = ro + rd * tWater;
     }
     sceneDist = tWater;
 
-    float hFinal = oceanHeight(hitPos.xz, tWater);
-    vec3 N = oceanNormal(hitPos.xz, tWater);
+    // Single-pass analytic height + normal
+    vec3 hg = oceanHeightAndGrad(hitPos.xz, tWater);
+    float hFinal = hg.x;
+    vec3 N = normalize(vec3(-hg.y, 1.0, -hg.z));
     float horizonFade = invSmooth(48.0, 220.0, tWater);
     N = normalize(mix(vec3(0.0, 1.0, 0.0), N, 0.28 + 0.72 * horizonFade));
 
@@ -791,18 +905,30 @@ void main() {
     float waveCatch = 0.25 + 0.75 * max(dot(N, -uFromL), 0.0) + pow(max(dot(R, -uFromL), 0.0), 22.0) * 0.95;
     col += toLinear(vec3(0.965, 0.755, 0.425)) * beamOnWater * waveCatch * sky.beamStrength * 0.95;
 
-    // --- Wind-driven Wave Crest & Reef Foam ---
-    float foamNoise = fbm(hitPos.xz * 1.35 + vec2(0.0, uWavePhase * 0.35));
-    float crestFoam = smoothstep(0.20, 0.42, hFinal * 1.2 + foamNoise * 0.32) * smoothstep(0.32, 0.85, uWindSpeed) * horizonFade;
+    // --- Wind-driven Wave Crest & Reef Foam (only evaluate noise where foam can occur) ---
     float distHeadland = length((hitPos.xz - vec2(LH_XZ.x + 2.0, LH_XZ.y)) * vec2(0.075, 0.22));
-    float reefFoam = invSmooth(0.55, 1.25, distHeadland) * smoothstep(0.42, 0.72, foamNoise + 0.15 * sin(uWavePhase * 1.2 - distHeadland * 6.0));
-    float foam = clamp(crestFoam * 0.48 + reefFoam * 0.62, 0.0, 0.82);
-    vec3 foamCol = mix(sky.fogCol * 1.10, toLinear(vec3(0.90, 0.89, 0.86)), 0.32 + 0.48 * sky.dayFactor);
-    foamCol += toLinear(vec3(0.965, 0.755, 0.425)) * beamOnWater * sky.beamStrength * 0.45;
-    col = mix(col, foamCol, foam);
+    bool nearReef = distHeadland < 1.25;
+    bool mayCrest = (uWindSpeed > 0.32 && horizonFade > 0.02 && hFinal > -0.08);
+    if (nearReef || mayCrest) {
+      float foamNoise = fbm2(hitPos.xz * 1.35 + vec2(0.0, uWavePhase * 0.35));
+      float crestFoam = mayCrest
+        ? smoothstep(0.20, 0.42, hFinal * 1.2 + foamNoise * 0.32) * smoothstep(0.32, 0.85, uWindSpeed) * horizonFade
+        : 0.0;
+      float reefFoam = nearReef
+        ? invSmooth(0.55, 1.25, distHeadland) * smoothstep(0.42, 0.72, foamNoise + 0.15 * sin(uWavePhase * 1.2 - distHeadland * 6.0))
+        : 0.0;
+      float foam = clamp(crestFoam * 0.48 + reefFoam * 0.62, 0.0, 0.82);
+      if (foam > 0.001) {
+        vec3 foamCol = mix(sky.fogCol * 1.10, toLinear(vec3(0.90, 0.89, 0.86)), 0.32 + 0.48 * sky.dayFactor);
+        foamCol += toLinear(vec3(0.965, 0.755, 0.425)) * beamOnWater * sky.beamStrength * 0.45;
+        col = mix(col, foamCol, foam);
+      }
+    }
 
     // --- Floating Sea Lantern Reflections & Local Water Glow ---
-    col += evalLanternsWater(hitPos, N, V, waterY, sky);
+    if (uLanternCount > 0) {
+      col += evalLanternsWater(hitPos, N, V, waterY, sky);
+    }
 
     // --- Distance Atmospheric Fog Blend into Horizon ---
     float waterFog = 1.0 - exp(-tWater * mix(0.0065, 0.019, uFogDensity));
@@ -824,7 +950,9 @@ void main() {
   }
 
   // --- Direct Floating Paper Sea Lanterns (over water & low mist) ---
-  col += evalLanternsDirect(ro, rd, sceneDist, waterY, sky);
+  if (uLanternCount > 0) {
+    col += evalLanternsDirect(ro, rd, sceneDist, waterY, sky);
+  }
 
   // --- Filmic Tone Mapping, Subtle Vignette & Organic Film Grain ---
   float exposure = mix(1.08, 1.02, sky.dayFactor);
