@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-tone="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>潮汐 · TIDE</title>
+  <meta name="description" content="潮汐灯塔 — 实时海面潮汐、二十四小时天色与海灯声景。">
+  <link rel="icon" href="data:,">
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem("dv-motion");
+        if (m === "full" || m === "off") {
+          document.documentElement.dataset.motion = m;
+        }
+      } catch (_e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="tide-canvas" aria-label="潮汐灯塔实时海面画布"></canvas>
+  <div class="edge-scrim" aria-hidden="true"></div>
+  <div id="caption-layer" class="caption-layer" aria-live="polite"></div>
+
+  <!-- WebGL2 Graceful Fallback -->
+  <section id="webgl-fallback" class="fallback-card" hidden aria-live="assertive">
+    <div class="fallback-inner">
+      <p class="fallback-kicker">TIDE · 潮汐灯塔</p>
+      <h1 class="fallback-title">海面暂未能映出天光</h1>
+      <p id="fallback-reason" class="fallback-body">
+        当前浏览器未启用 WebGL2 渲染上下文。请开启硬件加速，或在支持 WebGL2 的现代浏览器中重新打开此页。
+      </p>
+      <button id="btn-retry-webgl" type="button" class="ghost-btn">重新尝试</button>
+    </div>
+  </section>
+
+  <!-- Top-Left Quiet Colophon -->
+  <header class="colophon hud-surface" aria-label="潮汐状态">
+    <div class="colophon-title-row">
+      <h1 class="site-title">潮汐</h1>
+      <span class="title-sep" aria-hidden="true">·</span>
+      <span class="site-subtitle">TIDE</span>
+      <span id="phase-label" class="phase-label">蓝调时刻</span>
+    </div>
+    <dl class="telemetry" aria-label="天文与潮位遥测">
+      <div class="telemetry-item">
+        <dt class="sr-only">时间</dt>
+        <dd id="readout-time" class="mono-val">19:12</dd>
+      </div>
+      <span class="telemetry-dot" aria-hidden="true">/</span>
+      <div class="telemetry-item">
+        <dt class="telemetry-key">潮高</dt>
+        <dd id="readout-tide" class="mono-val">2.26 m</dd>
+      </div>
+      <span class="telemetry-dot" aria-hidden="true">/</span>
+      <div class="telemetry-item">
+        <dt class="sr-only">月相</dt>
+        <dd id="readout-moon" class="mono-val">盈凸</dd>
+      </div>
+      <span class="telemetry-dot" aria-hidden="true">/</span>
+      <div class="telemetry-item">
+        <dt class="telemetry-key">海灯</dt>
+        <dd id="readout-lanterns" class="mono-val">0/12</dd>
+      </div>
+    </dl>
+  </header>
+
+  <!-- Top-Right Subtle Utility Strip -->
+  <nav class="utility-strip" aria-label="画布工具">
+    <button id="btn-sound" type="button" class="ghost-btn hud-surface" aria-pressed="false" title="海浪声景 (M)">
+      <span class="btn-label">静</span>
+      <kbd class="key-hint" aria-hidden="true">M</kbd>
+    </button>
+    <button id="btn-foghorn" type="button" class="ghost-btn hud-surface" title="鸣放雾笛与灯塔脉冲 (F)">
+      <span class="btn-label">雾笛</span>
+      <kbd class="key-hint" aria-hidden="true">F</kbd>
+    </button>
+    <button id="btn-motion" type="button" class="ghost-btn hud-surface" aria-pressed="true" title="切换动效模式">
+      <span class="btn-label">动效</span>
+    </button>
+    <button id="btn-quiet" type="button" class="ghost-btn quiet-toggle" aria-pressed="false" title="隐藏或显示界面 (H)">
+      <span class="btn-label">隐</span>
+      <kbd class="key-hint" aria-hidden="true">H</kbd>
+    </button>
+  </nav>
+
+  <!-- Bottom Collapsible Tide Dial Bar -->
+  <aside id="tide-dial" class="tide-dial hud-surface" aria-label="潮汐控制盘">
+    <!-- Subtle Lantern Note Popover -->
+    <form id="lantern-popover" class="lantern-popover" hidden>
+      <label for="lantern-note-input" class="popover-label">寄一盏海灯</label>
+      <div class="popover-row">
+        <input
+          id="lantern-note-input"
+          type="text"
+          maxlength="36"
+          autocomplete="off"
+          placeholder="写一句轻语，或留空直接放入海中"
+        >
+        <button type="submit" class="ghost-btn accent-btn">放入海中</button>
+        <button id="btn-close-popover" type="button" class="ghost-btn icon-only" aria-label="关闭">×</button>
+      </div>
+      <p class="popover-hint">点击海面任意处亦可放灯；按 L 在远处海面轻放一盏。</p>
+    </form>
+
+    <div class="dial-shell">
+      <div class="dial-header">
+        <button id="btn-play-time" type="button" class="ghost-btn compact" aria-pressed="false" title="自动流转时间 (Space)">
+          <span id="play-time-label">流转</span>
+          <kbd class="key-hint" aria-hidden="true">Space</kbd>
+        </button>
+
+        <div class="time-scrubber-wrap">
+          <label for="slider-time" class="sr-only">时间 (00:00 至 24:00)</label>
+          <input id="slider-time" class="hairline-slider" type="range" min="0" max="24" step="0.02" value="19.2">
+        </div>
+
+        <div class="preset-group" role="group" aria-label="天色预设">
+          <button type="button" class="preset-btn" data-time="5.75">拂晓</button>
+          <button type="button" class="preset-btn" data-time="13.0">正午</button>
+          <button type="button" class="preset-btn is-active" data-time="19.2">暮色</button>
+          <button type="button" class="preset-btn" data-time="23.5">深夜</button>
+        </div>
+
+        <button id="btn-collapse-dial" type="button" class="ghost-btn compact collapse-btn" aria-expanded="true" aria-controls="dial-body" title="收起或展开潮汐盘">
+          <span id="collapse-label">收起</span>
+        </button>
+      </div>
+
+      <div id="dial-body" class="dial-body">
+        <div class="dial-sliders">
+          <label class="slider-field" for="slider-tide">
+            <span class="field-meta">
+              <span class="field-name">月相 · 潮位</span>
+              <span id="val-tide" class="mono-val">58%</span>
+            </span>
+            <input id="slider-tide" class="hairline-slider" type="range" min="0" max="1" step="0.01" value="0.58">
+          </label>
+
+          <label class="slider-field" for="slider-fog">
+            <span class="field-meta">
+              <span class="field-name">海雾</span>
+              <span id="val-fog" class="mono-val">35%</span>
+            </span>
+            <input id="slider-fog" class="hairline-slider" type="range" min="0" max="1" step="0.01" value="0.35">
+          </label>
+        </div>
+
+        <div class="dial-actions">
+          <button id="btn-release-lantern" type="button" class="ghost-btn accent-btn" aria-expanded="false" aria-controls="lantern-popover" title="放一盏海灯 (L)">
+            <span>放一盏海灯</span>
+            <kbd class="key-hint" aria-hidden="true">L</kbd>
+          </button>
+          <button id="btn-clear-lanterns" type="button" class="ghost-btn subtle-btn" hidden title="收回全部海灯">
+            <span>收回灯火</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="./shaders.js"></script>
+  <script src="./ocean-engine.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
