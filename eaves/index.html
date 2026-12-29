@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>一檐雨</title>
-<meta name="description" content="檐下听雨，步移景异。WebGL2 四通道景深活画卷、空间躲雨声学与 30 秒拖图工坊。">
+<link rel="icon" href="data:,">
+<meta name="description" content="檐下听雨，步移景异。WebGL2 三维多层实景雨境、空间躲雨声学与 30 秒拖图工坊。">
 <script>
 (function () {
   try {
@@ -56,11 +57,88 @@
     z-index: 2;
     pointer-events: none;
     background:
-      linear-gradient(180deg, rgba(8, 12, 19, 0.42) 0%, transparent 18%, transparent 78%, rgba(8, 12, 19, 0.54) 100%),
-      radial-gradient(90% 90% at 50% 48%, transparent 56%, rgba(6, 9, 15, 0.36) 100%);
+      linear-gradient(180deg, rgba(4, 11, 8, 0.36) 0%, transparent 17%, transparent 79%, rgba(4, 11, 8, 0.52) 100%),
+      radial-gradient(92% 92% at 50% 48%, transparent 58%, rgba(3, 9, 7, 0.34) 100%);
     transition: opacity 900ms ease;
   }
   body.is-idle .scrim { opacity: 0.52; }
+
+  .mist-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(110% 110% at 50% 50%, rgba(10, 24, 18, 0.86) 0%, rgba(4, 11, 8, 0.96) 100%);
+    opacity: 0;
+    transition: opacity 280ms ease;
+  }
+  .mist-veil.is-on { opacity: 1; }
+
+  /* Minimal 3D Walkable Stage Rail */
+  .walk-hud {
+    position: fixed;
+    left: 50%;
+    bottom: 58px;
+    transform: translate3d(-50%, 0, 0);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(6, 14, 11, 0.48);
+    border: 1px solid rgba(232, 240, 236, 0.15);
+    color: var(--ink-soft);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-shadow: var(--shadow-text);
+    transition: opacity 360ms ease;
+  }
+  .walk-hud[hidden],
+  body.is-studio .walk-hud { display: none !important; }
+  .walk-label { opacity: 0.76; user-select: none; white-space: nowrap; }
+  .walk-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 108px;
+    height: 16px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+  .walk-slider::-webkit-slider-runnable-track {
+    height: 1.5px;
+    background: rgba(240, 245, 242, 0.28);
+    border-radius: 2px;
+  }
+  .walk-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 9px;
+    height: 9px;
+    margin-top: -3.75px;
+    border-radius: 50%;
+    background: #e6efe9;
+    box-shadow: 0 0 8px rgba(188, 224, 212, 0.65);
+    transition: transform 150ms ease;
+  }
+  .walk-slider:hover::-webkit-slider-thumb { transform: scale(1.25); }
+  .walk-mode-btn {
+    border: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(240, 246, 242, 0.10);
+    color: var(--ink);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: background-color 180ms ease, opacity 180ms ease;
+  }
+  .walk-mode-btn:hover { background: rgba(240, 246, 242, 0.20); }
+  .walk-mode-btn.is-auto {
+    background: rgba(168, 204, 192, 0.22);
+    color: #eef7f3;
+  }
 
   /* Spatial Portals Layer */
   .portal-layer {
@@ -190,7 +268,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 72px;
+    bottom: 96px;
     z-index: 6;
     text-align: center;
     font-size: 12.5px;
@@ -662,7 +740,9 @@
     .dock { left: 10px; right: 10px; bottom: 12px; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
     .txt { font-size: 12px; padding: 6px 7px; }
     .sep { display: none; }
-    .caption { bottom: 96px; }
+    .caption { bottom: 134px; }
+    .walk-hud { bottom: 96px; padding: 3px 10px; gap: 7px; }
+    .walk-slider { width: 78px; }
     .craft-grid { grid-template-columns: 1fr; }
     .studio-bar { bottom: 10px; padding: 8px 10px; }
   }
@@ -676,6 +756,8 @@
     html:not([data-motion="full"]) .drawer-panel,
     html:not([data-motion="full"]) .studio-bar,
     html:not([data-motion="full"]) .dock,
+    html:not([data-motion="full"]) .walk-hud,
+    html:not([data-motion="full"]) .mist-veil,
     html:not([data-motion="full"]) .txt,
     html:not([data-motion="full"]) .txt::after,
     html:not([data-motion="full"]) .meta,
@@ -697,6 +779,8 @@
   html[data-motion="off"] .drawer-panel,
   html[data-motion="off"] .studio-bar,
   html[data-motion="off"] .dock,
+  html[data-motion="off"] .walk-hud,
+  html[data-motion="off"] .mist-veil,
   html[data-motion="off"] .txt,
   html[data-motion="off"] .txt::after,
   html[data-motion="off"] .meta,
@@ -708,12 +792,13 @@
 </style>
 </head>
 <body>
-  <canvas id="stage" aria-label="一檐雨：江南烟雨廊檐活画卷。划过河面可漾开涟漪，点击灯笼与木窗可掌灯或吹灯，点击石桥热点可穿雾步行。"></canvas>
+  <canvas id="stage" aria-label="一檐雨：三维多层实景雨境。滚轮或 W/S 沿湿木栈桥与古檐自由走入，拖拽环顾四周，划过水面可漾开涟漪，轻点风灯可掌灯。"></canvas>
   <div class="scrim" aria-hidden="true"></div>
+  <div class="mist-veil" id="mistVeil" aria-hidden="true"></div>
   <div class="portal-layer" id="portalLayer" aria-label="空间步移热点"></div>
 
   <button type="button" class="meta ui" id="skyBtn" title="点击可拨动檐外天色">
-    <span id="sceneTitle">廊檐躲雨</span>
+    <span id="sceneTitle">林间雨塘</span>
     <span class="dot">·</span>
     <span id="clockText"></span>
     <span class="sky-tag" id="skyTag"></span>
@@ -722,10 +807,17 @@
   <button type="button" class="whisper ui" id="whisper" title="轻点换一句"></button>
   <div class="caption" id="caption" aria-live="polite"></div>
 
+  <div class="walk-hud ui" id="walkHud" aria-label="栈桥与檐廊步移控制">
+    <span class="walk-label" id="walkLabelStart">树荫口</span>
+    <input type="range" class="walk-slider" id="walkSlider" min="0" max="1000" value="40" aria-label="前后走入位置">
+    <span class="walk-label" id="walkLabelEnd">湖心台</span>
+    <button type="button" class="walk-mode-btn is-auto" id="btnAutoWalk" title="切换电影自动慢推 / 手动自由驻足环顾（滚轮或 W/S 前进，拖拽转头）">慢推</button>
+  </div>
+
   <nav class="dock ui" aria-label="节点、天气与工坊">
     <div class="dock-group" role="tablist" aria-label="三步节点" id="nodeTabs">
-      <button type="button" class="txt is-active" data-node="xitang_eave" role="tab" aria-selected="true">廊檐</button>
-      <button type="button" class="txt" data-node="xitang_bridge" role="tab" aria-selected="false">石桥</button>
+      <button type="button" class="txt is-active" data-node="forest_pier" role="tab" aria-selected="true">雨塘</button>
+      <button type="button" class="txt" data-node="canal_eave" role="tab" aria-selected="false">古檐</button>
       <button type="button" class="txt" data-node="xitang_window" role="tab" aria-selected="false">暖窗</button>
     </div>
 
@@ -766,7 +858,7 @@
       <button type="button" class="s-btn" id="btnPickImg">换图</button>
       <button type="button" class="s-btn" id="btnExportRecipe">导出配方</button>
       <button type="button" class="s-btn" id="btnExportCtrl">控制图</button>
-      <button type="button" class="s-btn" id="btnResetScene">回西塘</button>
+      <button type="button" class="s-btn" id="btnResetScene">回雨塘</button>
       <button type="button" class="s-btn is-primary" id="btnExitStudio">完成</button>
     </div>
   </div>
@@ -789,7 +881,8 @@
   <div class="drop-overlay" id="dropOverlay">松开，把这幅画放进檐下工坊</div>
   <input type="file" id="fileInput" accept="image/*">
 
-<script src="../skills/design-vault/assets/living-scene.js?v=6"></script>
+<script src="../skills/design-vault/assets/stage3d.js?v=2"></script>
+<script src="../skills/design-vault/assets/living-scene.js?v=8"></script>
 <script>
 (function () {
   "use strict";
@@ -824,58 +917,77 @@
   ];
 
   var FALLBACK_MANIFEST = {
-    version: 1,
-    title: "一檐雨 · 西塘烟雨三步",
-    defaultNode: "xitang_eave",
+    version: 3,
+    title: "一檐雨 · 三维多层实景雨境",
+    defaultNode: "forest_pier",
     nodes: [
       {
-        id: "xitang_eave",
-        title: "廊檐躲雨",
-        subtitle: "西塘 · 烟雨长廊",
+        id: "forest_pier",
+        title: "林间雨塘",
+        subtitle: "林间骤雨 · 湿木栈桥",
         whispers: [
-          "站在廊檐底下听一会儿雨，外面的水巷不用急着赶过去。",
-          "青石台阶被雨水打湿了，桑皮纸灯笼在风里只轻轻晃了一下。",
-          "等一阵风，等一场雨停，或者只是在檐下歇一口气。"
+          "湿透的杉木栈桥像一面暗镜，把银青色的雨云与墨绿树影都接在脚下。",
+          "滑动滚轮或顺着木板慢慢走出去，头顶低垂的湿树枝会轻轻擦过肩头。",
+          "阵风刮过深水塘面时，整片雨点像鱼鳞一样在冷黑水底上泛起白浪。"
         ],
-        albedo: "./assets/xitang_eave.webp?v=4",
-        control: "./assets/xitang_eave_ctrl.webp?v=4",
-        horizon_v: 0.56,
+        albedo: "./assets/stage_forest_bg.webp?v=2",
+        horizon_v: 0.485,
         acoustic: "eave_shelter",
-        camera: { zoom: 1.0, center: [0.50, 0.50], dollyAmp: 0.016, parallaxAmp: 0.0065 },
+        walkLabels: ["树荫口", "湖心台"],
+        stage3d: {
+          kind: "forest_pier",
+          backdrop: "./assets/stage_forest_bg.webp?v=2",
+          canopyTex: "./assets/stage_forest_canopy.webp?v=2",
+          woodTex: "./assets/stage_wet_wood.webp?v=2",
+          horizonV: 0.485,
+          walkZ0: 1.15,
+          walkZ1: -5.15,
+          eyeY0: 1.48,
+          eyeY1: 1.25,
+          initialWalk: 0.04
+        },
         lamps: [
-          { id: "eave_lantern", label: "廊下桑皮纸灯笼", u: 0.383, v: 0.325, r: 0.068, defaultLit: true, reflectionU: 0.383, reflectionV: 0.84 },
-          { id: "tavern_window", label: "酒馆木格暖窗", u: 0.105, v: 0.415, r: 0.155, defaultLit: true, reflectionU: 0.165, reflectionV: 0.86 },
-          { id: "far_river_lamp", label: "对岸河埠孤灯", u: 0.442, v: 0.501, r: 0.032, defaultLit: true, reflectionU: 0.442, reflectionV: 0.64 }
+          { id: "pier_post_lamp", label: "栈桥木桩风灯", worldPos: [0.70, 0.63, -4.15], defaultLit: false, strength: 1.15, hitRadiusPx: 52 }
         ],
-        eaveDrips: { u0: 0.25, u1: 0.98, vTop: [0.35, 0.06], count: 14 },
         portals: [
-          { to: "xitang_bridge", label: "走近石桥看水", u: 0.695, v: 0.535, footstep: "stone" },
-          { to: "xitang_window", label: "退回木格暖窗", u: 0.135, v: 0.655, footstep: "wood" }
+          { to: "canal_eave", label: "穿林去古檐看船", worldPos: [2.45, 0.65, -7.85], u: 0.78, v: 0.54, footstep: "wood" },
+          { to: "xitang_window", label: "退回临河暖窗", worldPos: [-2.25, 0.55, -5.65], u: 0.18, v: 0.64, footstep: "wood" }
         ]
       },
       {
-        id: "xitang_bridge",
-        title: "望桥听水",
-        subtitle: "西塘 · 单孔石拱桥畔",
+        id: "canal_eave",
+        title: "古檐白幔",
+        subtitle: "江南骤雨 · 乌篷穿桥",
         whispers: [
-          "走出檐口，细密的雨丝一下子落满了整条青碧河面。",
-          "水上的雨圈一圈叠着一圈，乌篷船静静泊在湿青石埠头。",
-          "桥洞底下风很轻，连远处的声响都融进了水雾里。"
+          "水榭檐下的白麻布幔被雨风吹得微鼓，墨迹在潮气里显得格外深沉。",
+          "往前走到临水美人靠边，檐口成串的水滴外就是摇过石拱桥的乌篷船。",
+          "暗绿河水把两岸廊灯揉成细碎的金影，雨声在檐内与水面之间分出了远近。"
         ],
-        albedo: "./assets/xitang_bridge.webp?v=4",
-        control: "./assets/xitang_bridge_ctrl.webp?v=4",
-        horizon_v: 0.28,
-        acoustic: "open_water",
-        camera: { zoom: 1.0, center: [0.50, 0.50], dollyAmp: 0.015, parallaxAmp: 0.006 },
+        albedo: "./assets/stage_canal_bg.webp?v=2",
+        horizon_v: 0.555,
+        acoustic: "eave_shelter",
+        walkLabels: ["白幔榭", "临水檐"],
+        stage3d: {
+          kind: "canal_eave",
+          backdrop: "./assets/stage_canal_bg.webp?v=2",
+          clothTex: "./assets/stage_cloth_banner.webp?v=3",
+          boatTex: "./assets/stage_wupeng_boat.webp?v=2",
+          woodTex: "./assets/stage_wet_wood.webp?v=2",
+          horizonV: 0.555,
+          walkZ0: 1.65,
+          walkZ1: -1.32,
+          eyeY0: 1.46,
+          eyeY1: 1.38,
+          initialWalk: 0.05
+        },
         lamps: [
-          { id: "left_corridor_lantern", label: "左岸廊下纸灯笼", u: 0.111, v: 0.322, r: 0.095, defaultLit: true, reflectionU: 0.195, reflectionV: 0.74 },
-          { id: "right_pavilion_lantern", label: "右岸水阁廊灯", u: 0.798, v: 0.342, r: 0.068, defaultLit: true, reflectionU: 0.725, reflectionV: 0.54 },
-          { id: "far_arch_lamp", label: "远桥河埠孤灯", u: 0.560, v: 0.268, r: 0.036, defaultLit: true, reflectionU: 0.555, reflectionV: 0.42 }
+          { id: "pavilion_paper_lantern", label: "檐下桑皮纸暖灯", worldPos: [-0.94, 1.53, -1.96], defaultLit: true, strength: 1.15, hitRadiusPx: 54 },
+          { id: "wupeng_bow_lantern", label: "乌篷船头油灯", attach: "boat", defaultLit: true, strength: 0.95, hitRadiusPx: 56 },
+          { id: "left_bank_lanterns", label: "左岸烟雨廊灯", worldPos: [-9.2, 2.35, -24.0], panoUV: [0.245, 0.440], defaultLit: true, strength: 0.85, hitRadiusPx: 48 }
         ],
-        eaveDrips: null,
         portals: [
-          { to: "xitang_eave", label: "退回廊檐躲雨", u: 0.165, v: 0.545, footstep: "stone" },
-          { to: "xitang_window", label: "绕去临河暖窗", u: 0.765, v: 0.465, footstep: "wood" }
+          { to: "forest_pier", label: "转入林间湿木栈桥", worldPos: [-2.15, 0.82, -2.55], u: 0.20, v: 0.58, footstep: "wood" },
+          { to: "xitang_window", label: "退进木格花窗歇雨", worldPos: [2.05, 0.86, -2.45], u: 0.80, v: 0.58, footstep: "wood" }
         ]
       },
       {
@@ -898,8 +1010,8 @@
         ],
         eaveDrips: { u0: 0.74, u1: 0.99, vTop: [0.23, 0.08], count: 9 },
         portals: [
-          { to: "xitang_eave", label: "走出檐廊看水", u: 0.635, v: 0.585, footstep: "wood" },
-          { to: "xitang_bridge", label: "沿河走上石桥", u: 0.835, v: 0.535, footstep: "stone" }
+          { to: "forest_pier", label: "走向林间湿木栈桥", u: 0.635, v: 0.585, footstep: "wood" },
+          { to: "canal_eave", label: "走出水榭古檐看船", u: 0.835, v: 0.535, footstep: "stone" }
         ]
       }
     ]
@@ -920,6 +1032,7 @@
     var delayNode = null;
     var enabled = false;
     var acousticMode = "eave_shelter";
+    var shelterOpenBlend = 0.0;
     var weatherMode = "rain";
     var dripTimer = 0;
 
@@ -1054,10 +1167,10 @@
       var indoorGain = 0.0001;
 
       if (acousticMode === "eave_shelter") {
-        lpFreq = 1480;
-        bpGain = 4.2;
-        rGain = 0.32;
-        wGain = 0.06;
+        lpFreq = 1480 + (4900 - 1480) * shelterOpenBlend;
+        bpGain = 4.2 + (0.8 - 4.2) * shelterOpenBlend;
+        rGain = 0.32 + (0.36 - 0.32) * shelterOpenBlend;
+        wGain = 0.06 + (0.17 - 0.06) * shelterOpenBlend;
         indoorGain = 0.0001;
       } else if (acousticMode === "open_water") {
         lpFreq = 4900;
@@ -1200,7 +1313,15 @@
       },
       setAcoustic: function (mode) {
         acousticMode = mode || "eave_shelter";
+        shelterOpenBlend = 0.0;
         applySpatialFilter();
+      },
+      setShelterOpenBlend: function (blend) {
+        var nb = clamp(blend || 0, 0, 1);
+        if (Math.abs(nb - shelterOpenBlend) > 0.025) {
+          shelterOpenBlend = nb;
+          applySpatialFilter();
+        }
       },
       setWeather: function (mode) {
         weatherMode = mode || "rain";
@@ -1336,7 +1457,9 @@
     if (studioActive || !portalButtons.length) return;
     for (var i = 0; i < portalButtons.length; i++) {
       var item = portalButtons[i];
-      var pos = engine.imageUVToScreen(item.portal.u, item.portal.v);
+      var pos = engine.projectAnchorToScreen
+        ? engine.projectAnchorToScreen(item.portal)
+        : engine.imageUVToScreen(item.portal.u, item.portal.v);
       if (force || Math.abs(pos.x - item.lx) > 0.12 || Math.abs(pos.y - item.ly) > 0.12) {
         item.lx = pos.x;
         item.ly = pos.y;
@@ -1349,7 +1472,38 @@
     }
   }
 
-  engine.on("frame", syncPortalPositions);
+  var walkHudEl = $("walkHud");
+  var walkSliderEl = $("walkSlider");
+  var walkStartEl = $("walkLabelStart");
+  var walkEndEl = $("walkLabelEnd");
+  var btnAutoWalkEl = $("btnAutoWalk");
+  var mistVeilEl = $("mistVeil");
+  var isScrubbingWalk = false;
+
+  function syncWalkHudUI(walkPayload) {
+    var is3D = engine.isStage3D && engine.isStage3D();
+    if (!walkHudEl) return;
+    walkHudEl.hidden = !is3D;
+    if (!is3D) return;
+    var ws = walkPayload || engine.getWalkState();
+    var p = typeof ws.walkProgress === "number" ? ws.walkProgress : (ws.progress || 0);
+    var autoOn = !!ws.autoDolly;
+    if (!isScrubbingWalk && walkSliderEl) {
+      walkSliderEl.value = String(Math.round(clamp(p, 0, 1) * 1000));
+    }
+    if (btnAutoWalkEl) {
+      btnAutoWalkEl.textContent = autoOn ? "慢推" : "自由";
+      btnAutoWalkEl.classList.toggle("is-auto", autoOn);
+    }
+    if (walkPayload && typeof walkPayload.acousticBlend === "number") {
+      audio.setShelterOpenBlend(walkPayload.acousticBlend);
+    }
+  }
+
+  engine.on("frame", function (ev) {
+    syncPortalPositions(false);
+    if (ev && ev.walk) syncWalkHudUI(ev.walk);
+  });
 
   function setWhisper(node, next) {
     var list = (node && Array.isArray(node.whispers) && node.whispers.length)
@@ -1390,26 +1544,50 @@
     if (hr && typeof node.horizon_v === "number") {
       hr.value = Math.round(node.horizon_v * 100);
     }
+
+    var labels = Array.isArray(node.walkLabels) ? node.walkLabels : ["檐下", "水畔"];
+    if (walkStartEl) walkStartEl.textContent = labels[0] || "檐下";
+    if (walkEndEl) walkEndEl.textContent = labels[1] || "水畔";
+    syncWalkHudUI();
   });
 
   engine.on("lampchange", syncLampButton);
 
   var switchPortalTimer = 0;
   function walkToNode(nodeId, portalUV, footstep) {
-    audio.playFootsteps(footstep || "stone");
+    audio.playFootsteps(footstep || "wood");
     clearTimeout(switchPortalTimer);
     portalLayer.classList.add("is-switching");
-    engine.goToNode(nodeId, { animate: true, duration: 0.72, portalUV: portalUV || [0.5, 0.5] }).then(function (node) {
-      switchPortalTimer = setTimeout(function () {
+    var needMistVeil = !!(mistVeilEl && (engine.isStage3D() || (loadedManifest && loadedManifest.nodes && loadedManifest.nodes.some(function (n) { return n.id === nodeId && n.stage3d; }))));
+    if (needMistVeil) mistVeilEl.classList.add("is-on");
+
+    var commitSwitch = function () {
+      engine.goToNode(nodeId, { animate: !needMistVeil, duration: 0.72, portalUV: portalUV || [0.5, 0.5] }).then(function (node) {
+        if (needMistVeil) {
+          requestAnimationFrame(function () {
+            setTimeout(function () { mistVeilEl.classList.remove("is-on"); }, 70);
+          });
+        }
+        switchPortalTimer = setTimeout(function () {
+          portalLayer.classList.remove("is-switching");
+        }, 280);
+        var hint = node.id === "forest_pier"
+          ? "踏上林间湿木栈桥，滚轮可走入湖心，拖拽可环顾雨塘"
+          : (node.id === "canal_eave"
+            ? "步入水榭白幔古檐，往前可走到临水栏边看乌篷穿桥"
+            : "退近木格暖窗，风雨声隔到了窗外");
+        showCaption(hint, 3000);
+      }).catch(function () {
+        if (needMistVeil) mistVeilEl.classList.remove("is-on");
         portalLayer.classList.remove("is-switching");
-      }, 280);
-      var acousticHint = node.acoustic === "open_water"
-        ? "走出檐口，雨声在河面上敞开了"
-        : (node.acoustic === "warm_threshold" ? "退近木格暖窗，风雨声隔到了窗外" : "回到廊檐底下听雨");
-      showCaption(acousticHint, 2600);
-    }).catch(function () {
-      portalLayer.classList.remove("is-switching");
-    });
+      });
+    };
+
+    if (needMistVeil) {
+      setTimeout(commitSwitch, 190);
+    } else {
+      commitSwitch();
+    }
   }
 
   /* -------------------------------------------------------------------------
@@ -1478,19 +1656,61 @@
   });
 
   /* -------------------------------------------------------------------------
-     Pointer Interaction: Parallax, Water Ripples, Lamp Click, Studio Paint
+     Pointer, 3D Free-Look Drag, Wheel Walk, Keyboard & Studio Paint
      ------------------------------------------------------------------------- */
   var isPainting = false;
+  var isLookPointerDown = false;
+  var isDraggingLook = false;
+  var downClientX = 0;
+  var downClientY = 0;
+  var prevClientX = 0;
+  var prevClientY = 0;
   var lastCursorCheck = 0;
   var lastRippleMove = 0;
-  var lastRippleU = -1;
-  var lastRippleV = -1;
+  var lastRippleX = -999;
+  var lastRippleY = -999;
+  var lastWheelFootstepAt = 0;
 
   function applyStudioStroke(clientX, clientY) {
     var uv = engine.screenToImageUV(clientX, clientY);
     var radiusUV = Number($("brushSize").value || 48) / 1000;
     engine.paintControl(currentBrush, uv.u, uv.v, radiusUV, 0.90);
   }
+
+  if (walkSliderEl) {
+    walkSliderEl.addEventListener("pointerdown", function () { isScrubbingWalk = true; });
+    walkSliderEl.addEventListener("input", function () {
+      engine.setWalkProgress(Number(walkSliderEl.value) / 1000, true);
+      syncWalkHudUI();
+    });
+    window.addEventListener("pointerup", function () { isScrubbingWalk = false; });
+  }
+
+  if (btnAutoWalkEl) {
+    btnAutoWalkEl.addEventListener("click", function () {
+      if (!engine.isStage3D()) return;
+      var ws = engine.getWalkState();
+      var nextAuto = !ws.autoDolly;
+      engine.setAutoDolly(nextAuto);
+      if (nextAuto) engine.resetLook();
+      syncWalkHudUI();
+      showCaption(nextAuto ? "已开启电影自动慢推，顺着栈桥缓缓走入雨中" : "已切换为自由驻足：滚轮或 W/S 前后走，拖拽画面环顾四周");
+    });
+  }
+
+  canvas.addEventListener("wheel", function (ev) {
+    if (studioActive || !drawerEl.hidden || !engine.isStage3D()) return;
+    ev.preventDefault();
+    var stepDelta = clamp(-ev.deltaY * 0.00072, -0.14, 0.14);
+    if (Math.abs(stepDelta) < 0.001) return;
+    engine.nudgeWalk(stepDelta);
+    syncWalkHudUI();
+    var now = performance.now();
+    if (now - lastWheelFootstepAt > 420) {
+      lastWheelFootstepAt = now;
+      audio.playFootsteps("wood");
+    }
+  }, { passive: false });
 
   canvas.addEventListener("pointerdown", function (ev) {
     if (studioActive) {
@@ -1499,22 +1719,12 @@
       applyStudioStroke(ev.clientX, ev.clientY);
       return;
     }
-    var hit = engine.hitTest(ev.clientX, ev.clientY);
-    if (hit.hitLamp) {
-      var updated = engine.toggleLamp(hit.hitLamp.id);
-      if (updated) {
-        audio.playLampToggle(updated.lit);
-        showCaption((updated.lit ? "点亮了" : "吹熄了") + updated.label);
-      }
-      return;
-    }
-    if (engine.addRipple(hit.u, hit.v, 0.88)) {
-      lastRippleU = hit.u;
-      lastRippleV = hit.v;
-      lastRippleMove = performance.now();
-      var pan = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
-      audio.playWaterPlop(pan, 0.95);
-    }
+    if (ev.button !== 0) return;
+    isLookPointerDown = true;
+    isDraggingLook = false;
+    downClientX = prevClientX = ev.clientX;
+    downClientY = prevClientY = ev.clientY;
+    canvas.setPointerCapture(ev.pointerId);
   });
 
   canvas.addEventListener("pointermove", function (ev) {
@@ -1527,37 +1737,118 @@
       return;
     }
 
+    if (isLookPointerDown && engine.isStage3D()) {
+      var totDist = Math.hypot(ev.clientX - downClientX, ev.clientY - downClientY);
+      if (totDist > 5) isDraggingLook = true;
+      if (isDraggingLook) {
+        var dx = ev.clientX - prevClientX;
+        var dy = ev.clientY - prevClientY;
+        prevClientX = ev.clientX;
+        prevClientY = ev.clientY;
+        engine.nudgeLook(dx * 0.0026, -dy * 0.0018);
+        canvas.style.cursor = "grabbing";
+        return;
+      }
+    }
+
     var now = performance.now();
     if (now - lastCursorCheck > 65) {
       lastCursorCheck = now;
       var hit = engine.hitTest(ev.clientX, ev.clientY);
-      canvas.style.cursor = hit.hitLamp ? "pointer" : "default";
-      var moveDist = Math.hypot(hit.u - lastRippleU, hit.v - lastRippleV);
-      if (hit.water > 0.35 && now - lastRippleMove > 190 && moveDist > 0.036) {
-        engine.addRipple(hit.u, hit.v, 0.42);
-        lastRippleU = hit.u;
-        lastRippleV = hit.v;
+      canvas.style.cursor = hit.hitLamp ? "pointer" : (engine.isStage3D() ? "grab" : "default");
+      var screenMove = Math.hypot(ev.clientX - lastRippleX, ev.clientY - lastRippleY);
+      if (hit.water > 0.35 && now - lastRippleMove > 185 && screenMove > 34) {
+        engine.addRippleAtScreen(ev.clientX, ev.clientY, 0.40);
+        lastRippleX = ev.clientX;
+        lastRippleY = ev.clientY;
         lastRippleMove = now;
       }
     }
   });
 
-  window.addEventListener("pointerup", function () { isPainting = false; });
-  window.addEventListener("pointercancel", function () { isPainting = false; });
+  function finishCanvasPointer(ev) {
+    isPainting = false;
+    if (!isLookPointerDown) return;
+    isLookPointerDown = false;
+    if (engine.isStage3D()) canvas.style.cursor = "grab";
+
+    if (!studioActive && !isDraggingLook && ev && ev.type === "pointerup") {
+      var hit = engine.hitTest(ev.clientX, ev.clientY);
+      if (hit.hitLamp) {
+        var updated = engine.toggleLamp(hit.hitLamp.id);
+        if (updated) {
+          audio.playLampToggle(updated.lit);
+          showCaption((updated.lit ? "点亮了" : "吹熄了") + updated.label);
+        }
+        return;
+      }
+      if (engine.addRippleAtScreen(ev.clientX, ev.clientY, 0.90)) {
+        lastRippleX = ev.clientX;
+        lastRippleY = ev.clientY;
+        lastRippleMove = performance.now();
+        var pan = (ev.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+        audio.playWaterPlop(pan, 0.95);
+      }
+    }
+    isDraggingLook = false;
+  }
+
+  canvas.addEventListener("pointerup", finishCanvasPointer);
+  canvas.addEventListener("pointercancel", finishCanvasPointer);
+
+  // Keyboard Free Walk (W/S or ArrowUp/ArrowDown) & Head Turn (A/D or ArrowLeft/ArrowRight)
+  var heldKeys = {};
+  function syncKeyboardWalk() {
+    var fwd = (heldKeys.KeyW || heldKeys.ArrowUp ? 1 : 0) - (heldKeys.KeyS || heldKeys.ArrowDown ? 1 : 0);
+    engine.setHoldWalk(fwd * 0.24);
+    if (fwd !== 0) syncWalkHudUI();
+  }
+  window.addEventListener("keydown", function (ev) {
+    if (!drawerEl.hidden || studioActive || ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
+    if (!engine.isStage3D()) return;
+    if (ev.code === "KeyW" || ev.code === "KeyS" || ev.code === "ArrowUp" || ev.code === "ArrowDown") {
+      heldKeys[ev.code] = true;
+      syncKeyboardWalk();
+    } else if (ev.code === "KeyA" || ev.code === "ArrowLeft") {
+      engine.nudgeLook(-0.065, 0);
+    } else if (ev.code === "KeyD" || ev.code === "ArrowRight") {
+      engine.nudgeLook(0.065, 0);
+    } else if (ev.code === "Space") {
+      ev.preventDefault();
+      if (btnAutoWalkEl) btnAutoWalkEl.click();
+    }
+  });
+  window.addEventListener("keyup", function (ev) {
+    if (heldKeys[ev.code]) {
+      delete heldKeys[ev.code];
+      syncKeyboardWalk();
+    }
+  });
 
   /* -------------------------------------------------------------------------
      30-Second Drag & Paint Living-Scroll Studio
      ------------------------------------------------------------------------- */
   function enterStudio(tipText) {
     closeDrawer();
-    studioActive = true;
-    document.body.classList.add("is-studio");
-    document.body.classList.remove("is-idle");
-    var cur = engine.getState().node;
-    if (cur && typeof cur.horizon_v === "number") {
-      $("horizonRange").value = Math.round(cur.horizon_v * 100);
+    var proceed = function () {
+      studioActive = true;
+      document.body.classList.add("is-studio");
+      document.body.classList.remove("is-idle");
+      var cur = engine.getState().node;
+      if (cur && typeof cur.horizon_v === "number") {
+        $("horizonRange").value = Math.round(cur.horizon_v * 100);
+      }
+      showCaption(tipText || "涂一笔水面、点一盏暖灯，或拖入本地风景图 0 毫秒变活", 3600);
+    };
+    // If currently on a 3D multi-plane stage without a custom dropped photo, switch to 2.5D window canvas for live brush painting
+    if (engine.isStage3D() && !tipText) {
+      engine.goToNode("xitang_window", { animate: false }).then(function () {
+        proceed();
+        showCaption("已切至 2.5D 涂抹画布（也可随时点「换图」或拖入任意风景照）", 3600);
+      });
+    } else {
+      proceed();
     }
-    showCaption(tipText || "涂一笔水面、点一盏暖灯，主画布 0 毫秒当场变活", 3600);
   }
 
   function exitStudio() {
@@ -1635,8 +1926,9 @@
   });
 
   $("btnResetScene").addEventListener("click", function () {
+    exitStudio();
     engine.loadScene(loadedManifest, loadedManifest.defaultNode).then(function () {
-      showCaption("已回到西塘烟雨三步原画");
+      showCaption("已回到林间雨塘三维湿木栈桥");
     });
   });
 
@@ -1928,7 +2220,7 @@
   /* -------------------------------------------------------------------------
      Boot: Load scenes.json (with offline fallback)
      ------------------------------------------------------------------------- */
-  fetch("./assets/scenes.json?v=4", { cache: "no-cache" })
+  fetch("./assets/scenes.json?v=5", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .catch(function () { return FALLBACK_MANIFEST; })
     .then(function (manifest) {
@@ -1936,7 +2228,7 @@
       return engine.loadScene(manifest, manifest.defaultNode);
     })
     .then(function () {
-      showCaption("划过河面可漾开涟漪，轻点灯笼可掌灯，点石桥可穿雾听水", 3800);
+      showCaption("正沿湿木栈桥缓缓走入雨塘 · 滚轮或 W/S 可自由进退，拖拽可左右转头看雨", 4200);
     })
     .catch(function (err) {
       console.error("[eaves] init error:", err);

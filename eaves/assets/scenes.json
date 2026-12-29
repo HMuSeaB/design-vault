@@ -1,56 +1,132 @@
 {
-  "version": 2,
-  "title": "一檐雨 · 西塘烟雨三步",
-  "defaultNode": "xitang_eave",
+  "version": 3,
+  "title": "一檐雨 · 三维多层实景雨境",
+  "defaultNode": "forest_pier",
   "nodes": [
     {
-      "id": "xitang_eave",
-      "title": "廊檐躲雨",
-      "subtitle": "西塘 · 烟雨长廊",
+      "id": "forest_pier",
+      "title": "林间雨塘",
+      "subtitle": "林间骤雨 · 湿木栈桥",
       "whispers": [
-        "站在廊檐底下听一会儿雨，外面的水巷不用急着赶过去。",
-        "青石台阶被雨水打湿了，桑皮纸灯笼在风里只轻轻晃了一下。",
-        "等一阵风，等一场雨停，或者只是在檐下歇一口气。"
+        "湿透的杉木栈桥像一面暗镜，把银青色的雨云与墨绿树影都接在脚下。",
+        "滑动滚轮或顺着木板慢慢走出去，头顶低垂的湿树枝会轻轻擦过肩头。",
+        "阵风刮过深水塘面时，整片雨点像鱼鳞一样在冷黑水底上泛起白浪。"
       ],
-      "albedo": "./assets/xitang_eave.webp?v=4",
-      "control": "./assets/xitang_eave_ctrl.webp?v=4",
-      "horizon_v": 0.56,
+      "albedo": "./assets/stage_forest_bg.webp?v=2",
+      "horizon_v": 0.485,
       "acoustic": "eave_shelter",
-      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.016, "parallaxAmp": 0.0065 },
+      "walkLabels": ["树荫口", "湖心台"],
+      "stage3d": {
+        "kind": "forest_pier",
+        "backdrop": "./assets/stage_forest_bg.webp?v=2",
+        "canopyTex": "./assets/stage_forest_canopy.webp?v=2",
+        "woodTex": "./assets/stage_wet_wood.webp?v=2",
+        "horizonV": 0.485,
+        "walkZ0": 1.15,
+        "walkZ1": -5.15,
+        "eyeY0": 1.48,
+        "eyeY1": 1.25,
+        "initialWalk": 0.04
+      },
       "lamps": [
-        { "id": "eave_lantern", "label": "廊下桑皮纸灯笼", "u": 0.383, "v": 0.325, "r": 0.068, "defaultLit": true, "reflectionU": 0.383, "reflectionV": 0.84 },
-        { "id": "tavern_window", "label": "酒馆木格暖窗", "u": 0.105, "v": 0.415, "r": 0.155, "defaultLit": true, "reflectionU": 0.165, "reflectionV": 0.86 },
-        { "id": "far_river_lamp", "label": "对岸河埠孤灯", "u": 0.442, "v": 0.501, "r": 0.032, "defaultLit": true, "reflectionU": 0.442, "reflectionV": 0.64 }
+        {
+          "id": "pier_post_lamp",
+          "label": "栈桥木桩风灯",
+          "worldPos": [0.70, 0.63, -4.15],
+          "defaultLit": false,
+          "strength": 1.15,
+          "hitRadiusPx": 52
+        }
       ],
-      "eaveDrips": { "u0": 0.25, "u1": 0.98, "vTop": [0.35, 0.06], "count": 14 },
       "portals": [
-        { "to": "xitang_bridge", "label": "走近石桥看水", "u": 0.695, "v": 0.535, "footstep": "stone" },
-        { "to": "xitang_window", "label": "退回木格暖窗", "u": 0.135, "v": 0.655, "footstep": "wood" }
+        {
+          "to": "canal_eave",
+          "label": "穿林去古檐看船",
+          "worldPos": [2.45, 0.65, -7.85],
+          "u": 0.78,
+          "v": 0.54,
+          "footstep": "wood"
+        },
+        {
+          "to": "xitang_window",
+          "label": "退回临河暖窗",
+          "worldPos": [-2.25, 0.55, -5.65],
+          "u": 0.18,
+          "v": 0.64,
+          "footstep": "wood"
+        }
       ]
     },
     {
-      "id": "xitang_bridge",
-      "title": "望桥听水",
-      "subtitle": "西塘 · 单孔石拱桥畔",
+      "id": "canal_eave",
+      "title": "古檐白幔",
+      "subtitle": "江南骤雨 · 乌篷穿桥",
       "whispers": [
-        "走出檐口，细密的雨丝一下子落满了整条青碧河面。",
-        "水上的雨圈一圈叠着一圈，乌篷船静静泊在湿青石埠头。",
-        "桥洞底下风很轻，连远处的声响都融进了水雾里。"
+        "水榭檐下的白麻布幔被雨风吹得微鼓，墨迹在潮气里显得格外深沉。",
+        "往前走到临水美人靠边，檐口成串的水滴外就是摇过石拱桥的乌篷船。",
+        "暗绿河水把两岸廊灯揉成细碎的金影，雨声在檐内与水面之间分出了远近。"
       ],
-      "albedo": "./assets/xitang_bridge.webp?v=4",
-      "control": "./assets/xitang_bridge_ctrl.webp?v=4",
-      "horizon_v": 0.28,
-      "acoustic": "open_water",
-      "camera": { "zoom": 1.0, "center": [0.50, 0.50], "dollyAmp": 0.015, "parallaxAmp": 0.006 },
+      "albedo": "./assets/stage_canal_bg.webp?v=2",
+      "horizon_v": 0.555,
+      "acoustic": "eave_shelter",
+      "walkLabels": ["白幔榭", "临水檐"],
+      "stage3d": {
+        "kind": "canal_eave",
+        "backdrop": "./assets/stage_canal_bg.webp?v=2",
+        "clothTex": "./assets/stage_cloth_banner.webp?v=3",
+        "boatTex": "./assets/stage_wupeng_boat.webp?v=2",
+        "woodTex": "./assets/stage_wet_wood.webp?v=2",
+        "horizonV": 0.555,
+        "walkZ0": 1.65,
+        "walkZ1": -1.32,
+        "eyeY0": 1.46,
+        "eyeY1": 1.38,
+        "initialWalk": 0.05
+      },
       "lamps": [
-        { "id": "left_corridor_lantern", "label": "左岸廊下纸灯笼", "u": 0.111, "v": 0.322, "r": 0.095, "defaultLit": true, "reflectionU": 0.195, "reflectionV": 0.74 },
-        { "id": "right_pavilion_lantern", "label": "右岸水阁廊灯", "u": 0.798, "v": 0.342, "r": 0.068, "defaultLit": true, "reflectionU": 0.725, "reflectionV": 0.54 },
-        { "id": "far_arch_lamp", "label": "远桥河埠孤灯", "u": 0.560, "v": 0.268, "r": 0.036, "defaultLit": true, "reflectionU": 0.555, "reflectionV": 0.42 }
+        {
+          "id": "pavilion_paper_lantern",
+          "label": "檐下桑皮纸暖灯",
+          "worldPos": [-0.94, 1.53, -1.96],
+          "defaultLit": true,
+          "strength": 1.15,
+          "hitRadiusPx": 54
+        },
+        {
+          "id": "wupeng_bow_lantern",
+          "label": "乌篷船头油灯",
+          "attach": "boat",
+          "defaultLit": true,
+          "strength": 0.95,
+          "hitRadiusPx": 56
+        },
+        {
+          "id": "left_bank_lanterns",
+          "label": "左岸烟雨廊灯",
+          "worldPos": [-9.2, 2.35, -24.0],
+          "panoUV": [0.245, 0.440],
+          "defaultLit": true,
+          "strength": 0.85,
+          "hitRadiusPx": 48
+        }
       ],
-      "eaveDrips": null,
       "portals": [
-        { "to": "xitang_eave", "label": "退回廊檐躲雨", "u": 0.165, "v": 0.545, "footstep": "stone" },
-        { "to": "xitang_window", "label": "绕去临河暖窗", "u": 0.765, "v": 0.465, "footstep": "wood" }
+        {
+          "to": "forest_pier",
+          "label": "转入林间湿木栈桥",
+          "worldPos": [-2.15, 0.82, -2.55],
+          "u": 0.20,
+          "v": 0.58,
+          "footstep": "wood"
+        },
+        {
+          "to": "xitang_window",
+          "label": "退进木格花窗歇雨",
+          "worldPos": [2.05, 0.86, -2.45],
+          "u": 0.80,
+          "v": 0.58,
+          "footstep": "wood"
+        }
       ]
     },
     {
@@ -73,8 +149,8 @@
       ],
       "eaveDrips": { "u0": 0.74, "u1": 0.99, "vTop": [0.23, 0.08], "count": 9 },
       "portals": [
-        { "to": "xitang_eave", "label": "走出檐廊看水", "u": 0.635, "v": 0.585, "footstep": "wood" },
-        { "to": "xitang_bridge", "label": "沿河走上石桥", "u": 0.835, "v": 0.535, "footstep": "stone" }
+        { "to": "forest_pier", "label": "走向林间湿木栈桥", "u": 0.635, "v": 0.585, "footstep": "wood" },
+        { "to": "canal_eave", "label": "走出水榭古檐看船", "u": 0.835, "v": 0.535, "footstep": "stone" }
       ]
     }
   ]

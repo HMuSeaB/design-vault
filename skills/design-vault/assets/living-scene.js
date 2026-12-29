@@ -943,11 +943,14 @@
     var texAlbedoPrev = null;
     var texControlPrev = null;
 
+    // Optional 3D Multi-Plane Living Stage sub-engine sharing the same WebGL2 context
+    var stage3d = null;
+
     try {
       gl = canvas.getContext("webgl2", {
         alpha: false,
-        antialias: false,
-        depth: false,
+        antialias: true,
+        depth: true,
         stencil: false,
         preserveDrawingBuffer: false,
         powerPreference: "high-performance"
@@ -973,6 +976,15 @@
         ];
         for (var ui = 0; ui < uniformNames.length; ui++) {
           uLoc[uniformNames[ui]] = gl.getUniformLocation(prog, uniformNames[ui]);
+        }
+        var gRoot = typeof globalThis !== "undefined" ? globalThis : (typeof window !== "undefined" ? window : null);
+        if (gRoot && gRoot.LivingStage3D && typeof gRoot.LivingStage3D.create === "function") {
+          try {
+            stage3d = gRoot.LivingStage3D.create(gl);
+          } catch (s3Err) {
+            console.warn("[LivingScene] Stage3D init failed:", s3Err);
+            stage3d = null;
+          }
         }
         useWebGL = true;
       }
@@ -1074,15 +1086,17 @@
     }
 
     function ensureNodeEntry(node) {
-      var cacheKey = node.id + "::" + (node.albedo || "") + "::" + (node.control || "");
+      var albSrc = node.albedo || (node.stage3d && node.stage3d.backdrop) || "";
+      var cacheKey = node.id + "::" + albSrc + "::" + (node.control || "") + "::" + (node.stage3d ? "3d" : "2d");
+      var s3Promise = (node.stage3d && stage3d) ? stage3d.prepareNode(node) : Promise.resolve(null);
       if (!node._isCustomAuto && nodeEntryCache[cacheKey]) {
-        return Promise.resolve(nodeEntryCache[cacheKey]);
+        return s3Promise.then(function () { return nodeEntryCache[cacheKey]; });
       }
-      var albedoPromise = getCachedImage(node.albedo);
+      var albedoPromise = getCachedImage(albSrc);
       var ctrlPromise = node.control
         ? getCachedImage(node.control).catch(function () { return null; })
         : Promise.resolve(null);
-      return Promise.all([albedoPromise, ctrlPromise]).then(function (res) {
+      return Promise.all([albedoPromise, ctrlPromise, s3Promise]).then(function (res) {
         if (!node._isCustomAuto && nodeEntryCache[cacheKey]) {
           return nodeEntryCache[cacheKey];
         }
@@ -1132,11 +1146,16 @@
         return {
           id: lp.id || ("lamp_" + Math.random().toString(36).slice(2, 6)),
           label: lp.label || "暖灯",
-          u: lp.u,
-          v: lp.v,
+          u: typeof lp.u === "number" ? lp.u : 0.5,
+          v: typeof lp.v === "number" ? lp.v : 0.4,
           r: lp.r || 0.055,
-          reflectionU: typeof lp.reflectionU === "number" ? lp.reflectionU : lp.u,
-          reflectionV: typeof lp.reflectionV === "number" ? lp.reflectionV : Math.min(0.92, lp.v + 0.42),
+          reflectionU: typeof lp.reflectionU === "number" ? lp.reflectionU : (lp.u || 0.5),
+          reflectionV: typeof lp.reflectionV === "number" ? lp.reflectionV : Math.min(0.92, (lp.v || 0.4) + 0.42),
+          worldPos: Array.isArray(lp.worldPos) ? lp.worldPos.slice() : null,
+          panoUV: Array.isArray(lp.panoUV) ? lp.panoUV.slice() : null,
+          attach: lp.attach || null,
+          strength: typeof lp.strength === "number" ? lp.strength : 1.0,
+          hitRadiusPx: typeof lp.hitRadiusPx === "number" ? lp.hitRadiusPx : 48,
           lit: lit,
           current: lit ? 1.0 : 0.0
         };
@@ -1185,6 +1204,9 @@
                         Math.max(1, (currentAlbedoImg.naturalHeight || currentAlbedoImg.height || 900));
 
       initNodeLamps(node);
+      if (node.stage3d && stage3d) {
+        stage3d.resetForNode(node);
+      }
 
       if (useWebGL && gl) {
         texAlbedo = entry.texAlbedo;
@@ -1252,7 +1274,14 @@
       };
     }
 
-    function imageUVToScreen(u, v) {
+    function isActiveStage3D() {
+      return !!(useWebGL && stage3d && state.currentNode && state.currentNode.stage3d && state.overlayMode === 0);
+    }
+
+    function imageUVToScreen(u, v, worldPos) {
+      if (isActiveStage3D() && Array.isArray(worldPos)) {
+        return stage3d.projectNodeAnchor({ worldPos: worldPos }, state.currentNode.stage3d, cssWidth, cssHeight);
+      }
       var viewAspect = cssWidth / cssHeight;
       var cam = getNodeCam(state.currentNode);
       var z = Math.max(0.5, cam.zoom) * (1 + getCurrentDolly());
@@ -1268,6 +1297,14 @@
         y: (dy + 0.5) * cssHeight,
         inView: dx > -0.48 && dx < 0.48 && dy > -0.48 && dy < 0.48
       };
+    }
+
+    function projectAnchorToScreen(anchor) {
+      if (!anchor) return { x: -9999, y: -9999, inView: false };
+      if (isActiveStage3D() && (Array.isArray(anchor.worldPos) || anchor.attach)) {
+        return stage3d.projectNodeAnchor(anchor, state.currentNode.stage3d, cssWidth, cssHeight);
+      }
+      return imageUVToScreen(anchor.u || 0.5, anchor.v || 0.5);
     }
 
     function sampleControlAt(u, v) {
@@ -1290,6 +1327,39 @@
     }
 
     function hitTest(clientX, clientY) {
+      if (isActiveStage3D()) {
+        var lx = clientX - cssLeft;
+        var ly = clientY - cssTop;
+        var hit3DLamp = null;
+        var bestDist = 1e9;
+        for (var li = 0; li < state.lamps.length; li++) {
+          var slp = state.lamps[li];
+          if (!slp.worldPos && !slp.attach) continue;
+          var proj = stage3d.projectNodeAnchor(slp, state.currentNode.stage3d, cssWidth, cssHeight);
+          if (!proj.inView) continue;
+          var d = Math.hypot(lx - proj.x, ly - proj.y);
+          var rad = slp.hitRadiusPx || 48;
+          if (d <= rad && d < bestDist) {
+            bestDist = d;
+            hit3DLamp = slp;
+          }
+        }
+        var wHit = stage3d.screenToWaterXZ(clientX, clientY, {
+          left: cssLeft, top: cssTop, width: cssWidth, height: cssHeight
+        });
+        return {
+          u: clamp(lx / Math.max(1, cssWidth), 0, 1),
+          v: clamp(ly / Math.max(1, cssHeight), 0, 1),
+          depth: wHit ? clamp(1.0 - wHit.dist / 40.0, 0.05, 0.95) : 0.2,
+          water: wHit ? 0.92 : 0.0,
+          wet: 0.0,
+          warm: hit3DLamp ? 1.0 : 0.0,
+          breeze: 0.0,
+          worldWater: wHit,
+          hitLamp: hit3DLamp,
+          hitPortal: null
+        };
+      }
       var uv = screenToImageUV(clientX, clientY);
       var ctl = sampleControlAt(uv.u, uv.v);
       var hitLamp = null;
@@ -1329,7 +1399,23 @@
     /* -----------------------------------------------------------------------
        Interactive Water Ripples & Lamps
        ----------------------------------------------------------------------- */
+    function addRippleAtScreen(clientX, clientY, strength) {
+      if (isActiveStage3D()) {
+        var wHit = stage3d.screenToWaterXZ(clientX, clientY, {
+          left: cssLeft, top: cssTop, width: cssWidth, height: cssHeight
+        });
+        if (!wHit) return false;
+        stage3d.addWorldRipple(wHit.x, wHit.z, strength || 0.88);
+        return true;
+      }
+      var uv = screenToImageUV(clientX, clientY);
+      return addRipple(uv.u, uv.v, strength);
+    }
+
     function addRipple(u, v, strength) {
+      if (isActiveStage3D()) {
+        return addRippleAtScreen(cssLeft + u * cssWidth, cssTop + v * cssHeight, strength);
+      }
       var ctl = sampleControlAt(u, v);
       if (ctl.water < 0.35 && ctl.wet < 0.18) return false;
       var slot = state.ripples[state.rippleCursor % MAX_RIPPLES];
@@ -1681,6 +1767,21 @@
     }
 
     function renderWebGL() {
+      if (isActiveStage3D()) {
+        var rendered3D = stage3d.render({
+          node: state.currentNode,
+          width: width,
+          height: height,
+          simTime: simTime,
+          wallTime: wallTime,
+          pointerX: state.pointerCurr.x,
+          pointerY: state.pointerCurr.y,
+          reducedMotion: state.reducedMotion,
+          atm: state.atm,
+          lamps: state.lamps
+        });
+        if (rendered3D) return;
+      }
       if (!currentAlbedoImg || !currentControlCanvas) return;
 
       var cam = getNodeCam(state.currentNode);
@@ -1827,12 +1928,16 @@
       if (!state.reducedMotion) simTime += dt;
 
       stepAtmosphere(dt);
+      var walkInfo = null;
+      if (isActiveStage3D()) {
+        walkInfo = stage3d.step(dt, state.currentNode, state.reducedMotion);
+      }
       if (useWebGL) {
         renderWebGL();
       } else {
         renderFallback2D();
       }
-      emit("frame", { time: simTime, dt: dt });
+      emit("frame", { time: simTime, dt: dt, walk: walkInfo });
       rafId = requestAnimationFrame(frame);
     }
 
@@ -1873,6 +1978,7 @@
         state.reducedMotion = !!flag;
       },
       addRipple: addRipple,
+      addRippleAtScreen: addRippleAtScreen,
       setLamp: setLamp,
       toggleLamp: toggleLamp,
       getLamps: getLamps,
@@ -1885,6 +1991,32 @@
       exportPostcard: exportPostcard,
       screenToImageUV: screenToImageUV,
       imageUVToScreen: imageUVToScreen,
+      projectAnchorToScreen: projectAnchorToScreen,
+      isStage3D: isActiveStage3D,
+      getWalkState: function () {
+        if (!isActiveStage3D()) return { isStage3D: false, progress: 0, autoDolly: false, yaw: 0, pitch: 0 };
+        var ws = stage3d.getWalkState();
+        ws.isStage3D = true;
+        return ws;
+      },
+      setAutoDolly: function (flag) {
+        return stage3d ? stage3d.setAutoDolly(flag) : false;
+      },
+      nudgeWalk: function (delta) {
+        if (isActiveStage3D()) stage3d.nudgeWalk(delta);
+      },
+      setWalkProgress: function (s, manual) {
+        if (isActiveStage3D()) stage3d.setWalkProgress(s, manual);
+      },
+      setHoldWalk: function (speed) {
+        if (stage3d) stage3d.setHoldWalk(speed);
+      },
+      nudgeLook: function (dYaw, dPitch) {
+        if (isActiveStage3D()) stage3d.nudgeLook(dYaw, dPitch);
+      },
+      resetLook: function () {
+        if (stage3d) stage3d.resetLook();
+      },
       hitTest: hitTest,
       resize: resize,
       getState: function () {
