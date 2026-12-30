@@ -1,7 +1,7 @@
 ---
 name: yui-blog-motion
 description: "Upgrade personal blogs, portfolios, and web UIs with yui540-grade monochrome shell geometry, hairline card grids, and source-measured CSS/DOM motion choreography. Use when building or redesigning a personal site, blog index, article layout, portfolio grid, opening curtain, animated title, or interactive CSS toy loop. Triggers: yui blog motion, yui540 style, upgrade my blog, portfolio shell, split curtain reveal, motion toys, 个人博客升级, 博客动效, 作品集页面重构, 开幕帘幕, 动效组件."
-version: 0.1.0
+version: 0.2.0
 user-invocable: true
 ---
 
@@ -16,6 +16,7 @@ All values are distilled from browser measurements (`getComputedStyle`, `documen
 | User intent | Load | What it provides |
 |---|---|---|
 | Designing or upgrading blog/portfolio layout, header, hero, article column, card grid, dark mode, or i18n bar | [references/blog-shell-tokens.md](references/blog-shell-tokens.md) | Exact measured palette + `[data-theme="dark"]` night inversion (`#14141F/#1E1E2E/#262638`), 62px masked header, 1080/800/720px frames, alternating 100px sections, weight 300 `0.4em` titles vs 700–900 metadata, hairline cards, 46px social circles, and `zh/ja/en` switcher. |
+| Building a restrained Chinese long-form article, normalized heading hierarchy, sticky TOC, or readable code block | [references/quiet-reading.md](references/quiet-reading.md) & [assets/quiet-reading.css](assets/quiet-reading.css) | Production-tested monochrome typography, depth 1–3 headings, quiet label prefixes and anchor links, pure-text TOC, 5px code scrollbars, responsive/dark/`dv-motion` rules. Preview: `gallery/blueprints/quiet-reader.html`. |
 | Implementing curtains, animated titles, `useToggle` toy loops, 60%/40% overshoot toys, frosted 3D hinges, or 101-point icon morphs | [references/motion-recipes.md](references/motion-recipes.md) | Copy-pasteable HTML+CSS+JS recipes with exact DOM nesting, `transform-origin` pivots, curves, and keyframe stops. |
 | Dropping a zero-dependency starter kit straight into a static blog or app | [assets/yui-motion.css](assets/yui-motion.css) & [assets/yui-motion.js](assets/yui-motion.js) | Reusable light/dark CSS tokens, `.yui-veil` (with `replayVeil`), `.yui-theme-toggle`, `.yui-lang-switch`, `.yui-title-wipe`, `.yui-title-roll`, `.yui-card`, `.yui-pill`, `.yui-social`, `.yui-stage-640`, `initThemeToggle`, `initLangSwitch`, and `createToggleLoop(el, periodMs)`. |
 

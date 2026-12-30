@@ -27,6 +27,7 @@ Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/strin
 
 - **Interactive Showcase**: Open `showcase/index.html` directly (no build step) to experience the Split Horn Curtain, alternating `#FFFFFF`/`#F9F9F9` 100px-breath sections, scroll-triggered title wipes/rolls, filterable blog card grid, and live replay/copy-code motion primitives.
 - **Drop-in Blog Skill**: Copy `skills/yui-blog-motion/` into your blog or web project's skills folder and link `skills/yui-blog-motion/assets/yui-motion.css` and `yui-motion.js` for the measured shell tokens, `IntersectionObserver` scroll reveals, and `createToggleLoop(el, periodMs)` independent-clock engine.
+- **Quiet Reading**: Open `gallery/blueprints/quiet-reader.html` for the production-tested monochrome Chinese long-form blueprint. Its reusable `quiet-reading.css`, normalized heading/TOC contract, responsive dark mode, and `dv-motion` rules live in `skills/yui-blog-motion/`.
 
 ## Quickstart
 

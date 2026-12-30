@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiet Reading · 安静阅读页 | Design Vault</title>
+  <script>
+    (function () {
+      var motion = localStorage.getItem("dv-motion");
+      var override = new URLSearchParams(location.search).get("motion");
+      if (override === "full" || override === "off") motion = override;
+      if (motion === "full" || motion === "off") document.documentElement.dataset.motion = motion;
+      var theme = localStorage.getItem("dv-theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="../../skills/yui-blog-motion/assets/quiet-reading.css">
+</head>
+<body class="qr-page" data-theme="dark">
+  <header class="qr-topbar">
+    <div class="qr-topbar-inner">
+      <a class="qr-brand" href="../index.html">Design Vault · Quiet Reading</a>
+      <div class="qr-controls">
+        <button class="qr-button" id="themeToggle" type="button">切换明暗</button>
+        <button class="qr-button" id="motionToggle" type="button">动效：跟随系统</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="qr-layout">
+    <aside class="qr-toc" aria-label="文章目录">
+      <p class="qr-toc-title">文章目录</p>
+      <ol class="qr-toc-list">
+        <li><a class="qr-toc-link is-active" data-depth="1" href="#preface">前言</a></li>
+        <li><a class="qr-toc-link" data-depth="1" href="#rhythm">一、先建立排版节奏</a></li>
+        <li><a class="qr-toc-link" data-depth="2" href="#measure">基础认知｜中文正文需要多宽</a></li>
+        <li><a class="qr-toc-link" data-depth="2" href="#hierarchy">关键机制｜只用字重建立层级</a></li>
+        <li><a class="qr-toc-link" data-depth="1" href="#details">二、减少不必要的装饰</a></li>
+        <li><a class="qr-toc-link" data-depth="2" href="#toc">目录｜保留定位，撤掉仪表盘</a></li>
+        <li><a class="qr-toc-link" data-depth="2" href="#code">代码｜滚动不等于粗糙</a></li>
+      </ol>
+    </aside>
+
+    <article class="qr-article">
+      <p class="qr-kicker">DESIGN VAULT · READING SYSTEM</p>
+      <h1 class="qr-title">让视觉退后一步：中文长文如何靠排版而不是装饰变得耐看</h1>
+      <div class="qr-meta"><span>2026-12-30</span><span>约 4 分钟阅读</span><span>Quiet Reading 1.0</span></div>
+
+      <div class="qr-content">
+        <h2 class="qr-depth-1" id="preface">前言<a class="qr-anchor" href="#preface" aria-hidden="true" tabindex="-1"></a></h2>
+        <p>一个页面有设计感，不等于每个元素都需要被设计出来。真正耐久的博客往往只保留少数几条规则：正文容易回行，标题层级一眼可辨，目录随时可用，代码不会撑破版心。</p>
+        <p>当金色竖条、胶囊标签、图标和闪烁同时出现，读者的注意力就会从文字转移到装饰。这个蓝图把这些装饰全部撤掉，只保留排版本身。</p>
+
+        <h2 class="qr-depth-1" id="rhythm">一、先建立排版节奏<a class="qr-anchor" href="#rhythm" aria-hidden="true" tabindex="-1"></a></h2>
+        <h3 class="qr-depth-2" id="measure"><span class="qr-label">基础认知</span>中文正文需要多宽<a class="qr-anchor" href="#measure" aria-hidden="true" tabindex="-1"></a></h3>
+        <p>中文长文的关键不是把横向空间全部占满，而是让视线从行尾回到下一行行首时不费力。宽屏可以容纳目录，但正文仍然应该有自己的边界。</p>
+        <h3 class="qr-depth-2" id="hierarchy"><span class="qr-label">关键机制</span>只用字重建立层级<a class="qr-anchor" href="#hierarchy" aria-hidden="true" tabindex="-1"></a></h3>
+        <p>章节使用 26px 与 650 字重，下面只有一条细线；小节使用 19.5px，不加图标。前缀例如「关键机制」仍然存在，但只是次级灰文字，不再成为一个按钮。</p>
+
+        <h2 class="qr-depth-1" id="details">二、减少不必要的装饰<a class="qr-anchor" href="#details" aria-hidden="true" tabindex="-1"></a></h2>
+        <h3 class="qr-depth-2" id="toc"><span class="qr-label">目录</span>保留定位，撤掉仪表盘<a class="qr-anchor" href="#toc" aria-hidden="true" tabindex="-1"></a></h3>
+        <p>目录需要回答的是“文章有哪些部分、我现在在哪里”，不需要再展示一张当前章节卡片和第二条阅读进度。点击左侧条目，可以看到当前项仅以边线和文字颜色变化。</p>
+        <h3 class="qr-depth-2" id="code"><span class="qr-label">代码</span>滚动不等于粗糙<a class="qr-anchor" href="#code" aria-hidden="true" tabindex="-1"></a></h3>
+        <p>代码保持原始格式，超出正文时在代码块内部横向滚动。下面故意放置一条长行，用来预览 5px 细滚动条，而不是让长内容撑破整个页面。</p>
+        <pre><code>{
+  "permissions": { "deny": ["Read(**/node_modules/**)", "Read(**/dist/**)", "Read(**/build/**)", "Read(**/generated/**)"] },
+  "note": "A deliberately long line demonstrates the quiet horizontal scrollbar without wrapping source code."
+}</code></pre>
+        <blockquote>好的阅读界面不是让人注意到每一种样式，而是让人忘记样式的存在。</blockquote>
+      </div>
+    </article>
+  </main>
+
+  <footer class="qr-footer">Quiet Reading · monochrome typography, restrained motion, readable source.</footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var body = document.body;
+      var themeButton = document.getElementById("themeToggle");
+      var motionButton = document.getElementById("motionToggle");
+      var links = Array.prototype.slice.call(document.querySelectorAll(".qr-toc-link"));
+
+      function currentTheme() {
+        return root.dataset.theme === "light" ? "light" : "dark";
+      }
+
+      function paintMotionButton() {
+        var value = root.dataset.motion;
+        motionButton.textContent = value === "full" ? "动效：开" : value === "off" ? "动效：关" : "动效：跟随系统";
+      }
+
+      themeButton.addEventListener("click", function () {
+        var next = currentTheme() === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        body.dataset.theme = next;
+        localStorage.setItem("dv-theme", next);
+      });
+
+      motionButton.addEventListener("click", function () {
+        var next = root.dataset.motion === "full" ? "off" : "full";
+        root.dataset.motion = next;
+        localStorage.setItem("dv-motion", next);
+        paintMotionButton();
+      });
+
+      links.forEach(function (link) {
+        link.addEventListener("click", function () {
+          links.forEach(function (item) {
+            item.classList.remove("is-active");
+            item.removeAttribute("aria-current");
+          });
+          link.classList.add("is-active");
+          link.setAttribute("aria-current", "location");
+        });
+      });
+
+      body.dataset.theme = currentTheme();
+      paintMotionButton();
+    })();
+  </script>
+</body>
+</html>
