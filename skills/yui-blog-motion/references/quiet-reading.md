@@ -4,7 +4,7 @@
 
 - 可复用样式：[../assets/quiet-reading.css](../assets/quiet-reading.css)
 - 可交互预览：[../../../gallery/blueprints/quiet-reader.html](../../../gallery/blueprints/quiet-reader.html)
-- WordPress 落地参考：`wp-domain-tool/blog-theme/assets/css/theme.css` 的 `Quiet reading pass` 与代码块滚动条规则。
+- WordPress 落地参考：`wp-domain-tool/blog-theme/assets/css/theme.css`（Quiet Reading 数值已并入基础段，由文末统一的 `Responsive` 与 `Motion` 段收口，不再保留独立覆盖块）。
 
 ## 1. 核心判断
 
