@@ -17,9 +17,17 @@
         var p = new URLSearchParams(location.search).get('lang');
         var l = (p === 'zh' || p === 'ja' || p === 'en') ? p : localStorage.getItem('dv-lang');
         if (l === 'zh' || l === 'ja' || l === 'en') document.documentElement.lang = (l === 'zh' ? 'zh-CN' : l);
+        var qsSkin = new URLSearchParams(location.search).get('skin');
+        var savedSkin = qsSkin || localStorage.getItem('dv-showcase-skin');
+        if (savedSkin === 'abyssal') {
+          document.documentElement.dataset.skin = 'abyssal';
+          document.documentElement.dataset.theme = 'dark';
+        }
       } catch (e) {}
     })();
   </script>
+  <link rel="stylesheet" href="../skills/design-vault/assets/themes/skins.css">
+  <link rel="stylesheet" href="../skills/design-vault/assets/themes/abyssal-atmosphere.css">
   <link rel="stylesheet" href="./showcase.css">
 </head>
 <body>
@@ -58,6 +66,14 @@
         </div>
         <button type="button" class="theme-toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="切换昼夜模式">
           <span class="theme-knob" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="abyss-skin-btn" id="abyss-skin-toggle" aria-pressed="false" title="一键切换 Abyssal 深海博客皮肤">
+          <span class="abyss-dot" aria-hidden="true"></span>
+          <span>深海皮肤</span>
+        </button>
+        <button type="button" class="dv-atmo-btn" data-dv-atmo-toggle aria-pressed="true" title="开关深海体积光与微粒">
+          <span class="dv-atmo-dot" aria-hidden="true"></span>
+          <span class="dv-atmo-label">氛围：开</span>
         </button>
         <button type="button" class="curtain-replay-btn" id="header-curtain-btn" title="重播分裂号角幕帘">
           <span class="btn-icon" aria-hidden="true">◐</span>
@@ -526,5 +542,35 @@
   </div>
 
   <script src="./showcase.js"></script>
+  <script src="../skills/design-vault/assets/themes/abyssal-atmosphere.js"></script>
+  <script src="../skills/design-vault/assets/vault-compass.js"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('abyss-skin-toggle');
+      if (!btn) return;
+      var root = document.documentElement;
+      function sync() {
+        var on = root.dataset.skin === 'abyssal';
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.classList.toggle('is-active', on);
+      }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.skin === 'abyssal' ? '' : 'abyssal';
+        if (next) {
+          root.dataset.skin = 'abyssal';
+          root.dataset.theme = 'dark';
+        } else {
+          delete root.dataset.skin;
+          root.dataset.theme = 'light';
+          try { localStorage.setItem('dv-theme', 'light'); } catch (_) {}
+          var themeBtn = document.getElementById('theme-toggle');
+          if (themeBtn) themeBtn.setAttribute('aria-checked', 'false');
+        }
+        try { localStorage.setItem('dv-showcase-skin', next); } catch (_) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>

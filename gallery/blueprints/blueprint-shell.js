@@ -17,7 +17,8 @@
     { id: "swiss",    name: "Swiss 网格",    shortName: "网格", sub: "国际主义 · 锐利红黑", color: "#E12D39", secondary: "#1F2937", prefer: "light" },
     { id: "butter",   name: "Butter 手账",   shortName: "手账", sub: "奶油黄纸 · 柔和日常", color: "#D99B26", secondary: "#E88D72", prefer: "light" },
     { id: "iris",     name: "Panache 紫藤",  shortName: "紫藤", sub: "优雅莫兰迪 · 鸢尾紫", color: "#8B6DB5", secondary: "#C4A6D6", prefer: "light" },
-    { id: "coral",    name: "Panache 玫瑰",  shortName: "玫瑰", sub: "干枯玫瑰 · 低饱和暖", color: "#924E56", secondary: "#D89A9E", prefer: "light" }
+    { id: "coral",    name: "Panache 玫瑰",  shortName: "玫瑰", sub: "干枯玫瑰 · 低饱和暖", color: "#924E56", secondary: "#D89A9E", prefer: "light" },
+    { id: "abyssal",  name: "Abyssal 深海",  shortName: "深海", sub: "深海潜航 · 生物冷青", color: "#8FC8CC", secondary: "#FFB38A", prefer: "dark"  }
   ];
 
   var BLUEPRINTS = [

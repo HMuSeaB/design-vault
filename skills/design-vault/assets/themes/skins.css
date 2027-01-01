@@ -1,11 +1,12 @@
 /* ==========================================================================
-   Design Vault UI Kit — 11 Production Design Systems (6 Aesthetic Families)
+   Design Vault UI Kit — 12 Production Design Systems (7 Aesthetic Families)
    1. Paper & Ink       : flexoki, butter, iris, coral
    2. Brutalist Print   : stompbox, swiss
    3. Precision Dark    : mint, titanium
    4. Tactile Ceramic   : ceramic
    5. Spatial Glass     : glass
    6. Painterly Gouache : gouache (Original Signature)
+   7. Abyssal Ocean     : abyssal (Deep-Sea Sonar & Longform Reading)
    ========================================================================== */
 
 /* 1. Flexoki Paper — Warm Editorial Console */
@@ -269,4 +270,45 @@
   --dv-card-shadow: none;
   --dv-cta-bg: #FEA182; --dv-cta-fg: #1B1B19; --dv-cta-border: transparent;
   --dv-cta-hover-bg: #F5D491; --dv-cta-hover-fg: #1B1B19;
+}
+
+/* 12. Abyssal Deep — Deep-Sea Sonar & Bioluminescent Longform Reading
+   Inspired by portfolio.shironagasu-ai.workers.dev, tuned for 30-min reading legibility */
+[data-skin="abyssal"] {
+  /* Light counterpart: Sea-Chart Fog Paper */
+  --bg: #EFF5F7; --card: #F7FBFC; --bg-hover: #E2EEF2;
+  --text: #0C2233; --text-muted: #4C6B7C; --border: rgba(12, 34, 51, 0.14);
+  --accent: #1A6B78; --accent-ink: #12515C;
+  --accent-subtle: rgba(26, 107, 120, 0.11); --accent-border: rgba(26, 107, 120, 0.34);
+  --green: #1A7A6E; --yellow: #C96842; --danger: #B8423B;
+  --dv-border-w: 1px; --dv-radius-sm: 8px; --dv-radius-md: 8px; --dv-radius-card: 6px;
+  --dv-shadow: none; --dv-card-shadow: 0 4px 18px rgba(12, 34, 51, 0.06);
+  --dv-backdrop: blur(14px);
+  --dv-cta-bg: rgba(26, 107, 120, 0.12); --dv-cta-fg: #12515C; --dv-cta-border: rgba(26, 107, 120, 0.36);
+  --dv-cta-hover-bg: #1A6B78; --dv-cta-hover-fg: #F7FBFC;
+  --dv-abyss-surface: #D7E8EE;
+  --dv-abyss-twilight: #E5F0F4;
+  --dv-abyss-midnight: #EFF5F7;
+  --dv-abyss-deep: #E4EEF2;
+  --dv-abyss-glow: #1A6B78;
+  --dv-abyss-coral: #C96842;
+}
+[data-theme="dark"][data-skin="abyssal"], [data-theme="dark"] [data-skin="abyssal"] {
+  /* Primary signature mode: Midnight Ocean Cabin */
+  --bg: #04111F; --card: #071D30; --bg-hover: #0B2A44;
+  --text: #E7F3F9; --text-muted: #9DB7C6; --border: rgba(173, 223, 245, 0.16);
+  --accent: #8FC8CC; --accent-ink: #B3E0E3;
+  --accent-subtle: rgba(143, 200, 204, 0.14); --accent-border: rgba(143, 200, 204, 0.36);
+  --green: #72C7B8; --yellow: #FFB38A; --danger: #F07B7B;
+  --dv-border-w: 1px; --dv-radius-sm: 8px; --dv-radius-md: 8px; --dv-radius-card: 6px;
+  --dv-shadow: none; --dv-card-shadow: 0 12px 32px rgba(1, 5, 11, 0.45);
+  --dv-backdrop: blur(14px);
+  --dv-cta-bg: rgba(143, 200, 204, 0.14); --dv-cta-fg: #E7F3F9; --dv-cta-border: rgba(143, 200, 204, 0.38);
+  --dv-cta-hover-bg: #8FC8CC; --dv-cta-hover-fg: #04111F;
+  --dv-abyss-surface: #0D4A6B;
+  --dv-abyss-twilight: #08263F;
+  --dv-abyss-midnight: #04111F;
+  --dv-abyss-deep: #01050B;
+  --dv-abyss-glow: #8FC8CC;
+  --dv-abyss-coral: #FFB38A;
 }

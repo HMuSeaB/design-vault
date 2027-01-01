@@ -4,7 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>个人博客阅读页蓝图 | Design Vault</title>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var s = params.get("skin");
+        if (s) {
+          document.documentElement.dataset.skin = s;
+          if (s === "abyssal" && !params.get("theme")) {
+            document.documentElement.dataset.theme = "dark";
+          }
+        }
+        var t = params.get("theme");
+        if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+      } catch (_) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css">
+  <link rel="stylesheet" href="../../skills/design-vault/assets/themes/abyssal-atmosphere.css">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
@@ -26,6 +43,30 @@
         radial-gradient(ellipse 46% 32% at 18% 8%, var(--dv-accent-subtle) 0%, transparent 72%),
         radial-gradient(ellipse 42% 28% at 84% 12%, var(--dv-accent-subtle) 0%, transparent 74%);
       opacity: 0.72;
+    }
+
+    html[data-skin="abyssal"] .blog-ambient {
+      display: none;
+    }
+
+    .article-code {
+      margin: 24px 0;
+      padding: 16px 18px;
+      border-radius: var(--dv-radius-card, 10px);
+      background: var(--dv-surface);
+      border: 1px solid var(--dv-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.68;
+      overflow-x: auto;
+      color: var(--dv-fg);
+    }
+
+    .blog-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     /* Scroll-morphing topbar inner */
@@ -230,7 +271,13 @@
         <span>画室手记 · Blog</span>
       </a>
       <span class="blog-bar-meta">用 90% 呼吸留白衬托 10% 精巧物理机关</span>
-      <div id="bpSwitcherMount"></div>
+      <div class="blog-bar-right">
+        <button type="button" class="dv-atmo-btn" data-dv-atmo-toggle aria-pressed="true" title="开关深海体积光与微粒">
+          <span class="dv-atmo-dot" aria-hidden="true"></span>
+          <span class="dv-atmo-label">氛围：开</span>
+        </button>
+        <div id="bpSwitcherMount"></div>
+      </div>
     </div>
   </header>
 
@@ -288,6 +335,14 @@
         <p>
           当你一路读到这里，留意页面最上方：原本全宽展开的顶栏已经弹簧收缩为一枚居中的悬浮胶囊，底部那条细细的水粉进度线只靠合成层 <span class="inline-code">transform: scaleX()</span> 驱动，整个滚动过程零回流、零布局抖动。
         </p>
+
+        <pre class="article-code"><code>/* Abyssal 皮肤：正文保持 >14:1 高对比，体积光滚过首屏 40% 自动隐退 */
+html[data-skin="abyssal"][data-theme="dark"] {
+  --bg: #04111F;        /* 午夜海深，避免纯黑拖影 */
+  --accent: #8FC8CC;    /* 生物冷青：进度针、链接与章节标 */
+  --yellow: #FFB38A;    /* 暖珊瑚：仅用于外链圆点与关键注脚 */
+}</code></pre>
+
         <p>
           如果你喜欢这篇手记，不妨在文末盖一枚落款章——轻触盖下「已赞」并让等宽数字滚筒顺滑加一；长按 600ms，则能蓄力盖出一枚带飞溅微粒的「★ 精选」大印章。
         </p>
@@ -312,11 +367,17 @@
         </div>
       </section>
 
-      <p class="reader-tip">提示：点顶栏调色球可切换 11 套皮肤、混搭新颜色，或随时切换日/夜画室模式。</p>
+      <p class="reader-tip">提示：点顶栏调色球可切换 12 套皮肤（含 <strong>Abyssal 深海</strong>）、混搭新颜色，或随时切换日/夜画室模式。</p>
+
+      <div class="dv-seabed-signoff" aria-label="深海皮肤海底落款">
+        <strong>10994m</strong> · 这里是海底。感谢一路潜读至此 — <code>data-skin="abyssal"</code>
+      </div>
     </article>
   </main>
 
   <script src="../../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="../../skills/design-vault/assets/themes/abyssal-atmosphere.js"></script>
+  <script src="../../skills/design-vault/assets/vault-compass.js"></script>
   <script src="./blueprint-shell.js"></script>
   <script>
     (function () {

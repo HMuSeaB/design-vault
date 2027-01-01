@@ -55,9 +55,13 @@
     zh: {
       "nav.edition": "2026 · 作品档案",
       "nav.overview": "概览",
+      "nav.worlds": "实景画廊",
       "nav.work": "代表作",
       "nav.craft": "工程准则",
       "nav.colophon": "年终跋",
+      "hero.cta.dialkit": "校准台 · Dialkit",
+      "worlds.title": "八座可游览的实时视觉场景",
+      "worlds.hint": "滑过卡片染入环境主色 · 点击先轻窥实景再直达全屏",
       "hero.kicker": "DESIGN ENGINEERING · 界面手艺与原生工具",
       "hero.subtitle": "打磨有连续物理手感的界面系统，与零冗余的本地开发者工具。不抽紫蓝渐变盲盒，所有色彩、阻尼与边界皆可量化验证。",
       "hero.stat1.label": "量化设计规范",
@@ -187,9 +191,13 @@
     en: {
       "nav.edition": "2026 · ARCHIVE",
       "nav.overview": "Overview",
+      "nav.worlds": "Live Worlds",
       "nav.work": "Selected Work",
       "nav.craft": "Principles",
       "nav.colophon": "Colophon",
+      "hero.cta.dialkit": "Dialkit Bench",
+      "worlds.title": "Eight Live Interactive Visual Worlds",
+      "worlds.hint": "Hover to wash ambient tint · Click to light-peek before entering full view",
       "hero.kicker": "DESIGN ENGINEERING · CRAFT & TOOLS",
       "hero.subtitle": "Building interfaces with continuous physical feel and zero-bloat native developer tools. No purple-gradient prompt lottery—every token, damping curve, and boundary is quantified and verified.",
       "hero.stat1.label": "Quantified Specs",
@@ -2205,6 +2213,13 @@
     chip.addEventListener("click", function () {
       state.skin = chip.dataset.skinPick || "flexoki";
       root.dataset.skin = state.skin;
+      if (state.skin === "abyssal" && state.theme !== "dark") {
+        state.theme = "dark";
+        root.dataset.theme = "dark";
+        try { localStorage.setItem("pf-theme", "dark"); } catch (_) {}
+        var toggleEl = document.getElementById("pf-theme-toggle");
+        if (toggleEl) toggleEl.setAttribute("aria-checked", "true");
+      }
       try { localStorage.setItem("pf-skin", state.skin); } catch (_) {}
       document.querySelectorAll("[data-skin-pick]").forEach(function (c) {
         c.classList.toggle("is-active", c === chip);
@@ -2468,4 +2483,152 @@
   applyLanguage();
   layoutVernierChapters();
   vernierSpring.snap([getScrollRatio()]);
+
+  /* ------------------------------------------------------------------------
+     11. V2 · Dialkit Collapsible Drawer, Ambient Tint & Live Worlds Lightbox
+     ------------------------------------------------------------------------ */
+  (function initDialDrawer() {
+    var toggleBtn = document.getElementById("pf-dial-drawer-toggle");
+    var drawer = document.getElementById("pf-dialkit-drawer");
+    var backdrop = document.getElementById("pf-dial-backdrop");
+    var closeBtn = document.getElementById("pf-dial-close");
+    var miniVal = document.getElementById("pf-dial-mini-val");
+    if (!toggleBtn || !drawer) return;
+
+    function syncMini() {
+      if (miniVal) miniVal.textContent = "k" + state.k + " · c" + state.c;
+    }
+    function setOpen(open) {
+      drawer.hidden = !open;
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        requestAnimationFrame(function () {
+          refreshLayoutMetrics();
+          drawStepResponse();
+          refreshPuckTravel();
+        });
+      }
+      syncMini();
+    }
+
+    toggleBtn.addEventListener("click", function () {
+      audio.tap();
+      setOpen(drawer.hidden);
+    });
+    if (backdrop) backdrop.addEventListener("click", function () { setOpen(false); });
+    if (closeBtn) closeBtn.addEventListener("click", function () { audio.tap(); setOpen(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !drawer.hidden) setOpen(false);
+    });
+    ["pf-range-k", "pf-range-c"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("input", syncMini);
+    });
+    document.querySelectorAll("[data-preset], #pf-dial-reset").forEach(function (b) {
+      b.addEventListener("click", function () { setTimeout(syncMini, 0); });
+    });
+    syncMini();
+  })();
+
+  (function initLiveWorlds() {
+    var WORLDS = [
+      { title: "一扇窗 · Window", tag: "CINEMAGRAPH", color: "#2A6E82", href: "../window/index.html", desc: "代码驱动 10 秒无缝循环 Cinemagraph：白昼鲸鱼电车、深夜慢车与雨夜书房三幕实景，支持擦雾气与实时 Web Audio 声景。" },
+      { title: "一张纸 · Paper", tag: "WATERCOLOR", color: "#C97B5A", href: "../paper/index.html", desc: "零依赖真实水彩混色与清水晕染情绪画纸，作品自动通过同源 localStorage 同步进「一扇窗」的窗边相框。" },
+      { title: "旧城以北 · North", tag: "3D SKY", color: "#4D7BA3", href: "../north/index.html", desc: "一镜到底三层文学天色空间（人间檐下 → 晨昏测绘 → 天空之城），实时解算 NOAA 晨昏交界线与双风格切换。" },
+      { title: "一檐雨 · Eaves", tag: "OPTICAL RAIN", color: "#3F6258", href: "../eaves/index.html", desc: "檐下光学雨水实时渲染与 Auto-LookDev 自动光学调律实验室，验证真实物理光散射与静谧节奏。" },
+      { title: "潮汐灯塔 · Tide", tag: "WEBGL2 SEA", color: "#234B6E", href: "../tide/index.html", desc: "WebGL2 实时海面潮汐、二十四小时天色演进与海灯声景，随现实时间呼吸的海滨灯塔。" },
+      { title: "深海博客 · Abyssal", tag: "BLOG SKIN", color: "#8FC8CC", href: "../gallery/blueprints/blog-reader.html?skin=abyssal", desc: "将深海潜航画风内化为第 12 套可复用博客皮肤：高对比暗舱阅读、左侧深度标尺、体积光氛围开关与水粉荧光笔。" },
+      { title: "动效博客 · Showcase", tag: "YUI MOTION", color: "#5E7B94", href: "../showcase/index.html?skin=abyssal", desc: "零构建个人博客展示站：分裂号角幕帘、7 组精密机械动效原语，并支持一键在极简白纸与 Abyssal 深海皮肤间切换。" },
+      { title: "设计画廊 · Gallery", tag: "112 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "112 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" }
+    ];
+
+    var grid = document.getElementById("pf-worlds-grid");
+    var lb = document.getElementById("pf-world-lb");
+    if (!grid || !lb) return;
+
+    var frame = document.getElementById("pf-lb-frame");
+    var loading = document.getElementById("pf-lb-loading");
+    var counter = document.getElementById("pf-lb-counter");
+    var tagEl = document.getElementById("pf-lb-tag");
+    var titleEl = document.getElementById("pf-lb-title");
+    var descEl = document.getElementById("pf-lb-desc");
+    var swatchEl = document.getElementById("pf-lb-swatch");
+    var hexEl = document.getElementById("pf-lb-hex");
+    var openLink = document.getElementById("pf-lb-open");
+    var prevBtn = document.getElementById("pf-lb-prev");
+    var nextBtn = document.getElementById("pf-lb-next");
+    var peekPrev = document.getElementById("pf-lb-peek-prev");
+    var peekNext = document.getElementById("pf-lb-peek-next");
+    var closeBtn = document.getElementById("pf-lb-close");
+    var backdrop = document.getElementById("pf-lb-backdrop");
+
+    var activeIdx = 0;
+
+    function setAmbientTint(color) {
+      root.style.setProperty("--pf-tint", color || "transparent");
+      if (window.DVAbyssal && window.DVAbyssal.setTint) {
+        window.DVAbyssal.setTint(color || "transparent");
+      }
+    }
+
+    function openWorld(idx) {
+      activeIdx = (idx + WORLDS.length) % WORLDS.length;
+      var w = WORLDS[activeIdx];
+      var prevW = WORLDS[(activeIdx - 1 + WORLDS.length) % WORLDS.length];
+      var nextW = WORLDS[(activeIdx + 1) % WORLDS.length];
+
+      lb.style.setProperty("--lb-wc", w.color);
+      setAmbientTint(w.color);
+      counter.textContent = String(activeIdx + 1).padStart(2, "0") + " / " + String(WORLDS.length).padStart(2, "0");
+      tagEl.textContent = w.tag;
+      titleEl.textContent = w.title;
+      descEl.textContent = w.desc;
+      swatchEl.style.background = w.color;
+      hexEl.textContent = w.color;
+      openLink.href = w.href;
+      peekPrev.textContent = "← " + prevW.title;
+      peekNext.textContent = nextW.title + " →";
+
+      loading.style.display = "grid";
+      frame.src = w.href;
+      lb.hidden = false;
+    }
+
+    function closeWorld() {
+      lb.hidden = true;
+      frame.src = "about:blank";
+      setAmbientTint("transparent");
+    }
+
+    frame.addEventListener("load", function () {
+      if (frame.src && frame.src !== "about:blank") {
+        loading.style.display = "none";
+      }
+    });
+
+    grid.querySelectorAll(".pf-world-tile").forEach(function (tile) {
+      var idx = parseInt(tile.dataset.worldIdx || "0", 10);
+      var w = WORLDS[idx];
+      if (!w) return;
+      tile.addEventListener("mouseenter", function () { setAmbientTint(w.color); });
+      tile.addEventListener("focus", function () { setAmbientTint(w.color); });
+      tile.addEventListener("mouseleave", function () { if (lb.hidden) setAmbientTint("transparent"); });
+      tile.addEventListener("blur", function () { if (lb.hidden) setAmbientTint("transparent"); });
+      tile.addEventListener("click", function () {
+        audio.tap();
+        openWorld(idx);
+      });
+    });
+
+    prevBtn.addEventListener("click", function () { audio.tap(); openWorld(activeIdx - 1); });
+    nextBtn.addEventListener("click", function () { audio.tap(); openWorld(activeIdx + 1); });
+    closeBtn.addEventListener("click", function () { audio.tap(); closeWorld(); });
+    backdrop.addEventListener("click", closeWorld);
+    document.addEventListener("keydown", function (e) {
+      if (lb.hidden) return;
+      if (e.key === "Escape") closeWorld();
+      else if (e.key === "ArrowLeft") openWorld(activeIdx - 1);
+      else if (e.key === "ArrowRight") openWorld(activeIdx + 1);
+    });
+  })();
 })();

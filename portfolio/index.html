@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-skin="flexoki" data-theme="light" data-feel="bouncy">
+<html lang="zh-CN" data-skin="flexoki" data-theme="light" data-feel="bouncy" data-abyss-gauge="off">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,11 @@
           root.dataset.theme = savedTheme;
         }
         var savedSkin = params.get("skin") || localStorage.getItem("pf-skin");
-        if (savedSkin === "flexoki" || savedSkin === "titanium" || savedSkin === "gouache") {
+        if (savedSkin === "flexoki" || savedSkin === "titanium" || savedSkin === "gouache" || savedSkin === "abyssal") {
           root.dataset.skin = savedSkin;
+          if (savedSkin === "abyssal" && !savedTheme) {
+            root.dataset.theme = "dark";
+          }
         }
         var savedLang = params.get("lang") || localStorage.getItem("pf-lang");
         if (savedLang === "en" || savedLang === "zh") {
@@ -29,6 +32,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
+  <link rel="stylesheet" href="../skills/design-vault/assets/themes/abyssal-atmosphere.css">
   <link rel="stylesheet" href="./portfolio.css">
 </head>
 <body>
@@ -50,6 +54,7 @@
         <span class="pf-pill-shadow" aria-hidden="true"></span>
         <span class="pf-pill-glider" aria-hidden="true"></span>
         <a href="#hero" class="pf-nav-item is-active" data-nav-target="hero" data-i18n="nav.overview">概览</a>
+        <a href="#worlds" class="pf-nav-item" data-nav-target="worlds" data-i18n="nav.worlds">实景画廊</a>
         <a href="#work" class="pf-nav-item" data-nav-target="work" data-i18n="nav.work">代表作</a>
         <a href="#craft" class="pf-nav-item" data-nav-target="craft" data-i18n="nav.craft">工程准则</a>
         <a href="#colophon" class="pf-nav-item" data-nav-target="colophon" data-i18n="nav.colophon">年终跋</a>
@@ -60,6 +65,7 @@
           <button type="button" class="pf-mini-chip is-active" data-skin-pick="flexoki" data-tooltip="Flexoki 暖纸基底" data-tooltip-en="Flexoki Warm Paper">Paper</button>
           <button type="button" class="pf-mini-chip" data-skin-pick="titanium" data-tooltip="Titanium 工业金属基底" data-tooltip-en="Titanium Brushed Metal">Titanium</button>
           <button type="button" class="pf-mini-chip" data-skin-pick="gouache" data-tooltip="Gouache 水粉画室基底" data-tooltip-en="Gouache Atelier Sheet">Gouache</button>
+          <button type="button" class="pf-mini-chip" data-skin-pick="abyssal" data-tooltip="Abyssal 深海潜航基底" data-tooltip-en="Abyssal Deep Ocean">Abyssal</button>
         </div>
 
         <button type="button" class="pf-lang-btn" id="pf-lang-toggle" data-tooltip="切换中英文" data-tooltip-en="Switch Language (ZH / EN)" aria-label="Switch language">
@@ -174,93 +180,69 @@
             <a href="../gallery/index.html" class="pf-btn pf-btn-ghost" data-elastic>
               <span data-i18n="hero.cta.vault">打开 Design Vault 画廊</span>
             </a>
+            <button type="button" class="pf-btn pf-btn-ghost pf-dial-trigger" id="pf-dial-drawer-toggle" aria-expanded="false" aria-controls="pf-dialkit-drawer" data-elastic>
+              <span class="pf-dial-dot" aria-hidden="true"></span>
+              <span data-i18n="hero.cta.dialkit">校准台 · Dialkit</span>
+              <span class="pf-dial-mini-val" id="pf-dial-mini-val">k280 · c19</span>
+            </button>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- Right Embedded Dialkit Live Physics & Foley Bench -->
-        <div class="pf-dialkit" id="pf-dialkit" aria-label="Live Spring and Foley Calibration Bench">
-          <div class="pf-dial-head">
-            <div class="pf-dial-title-wrap">
-              <span class="pf-mono-tag">DIALKIT // KERNEL</span>
-              <h2 class="pf-dial-title" data-i18n="dial.title">全站弹簧与棘轮拟音调参台</h2>
-            </div>
-
-            <button type="button" class="pf-sound-pill" id="pf-sound-pill" role="switch" aria-checked="false">
-              <span class="pf-sound-bars" aria-hidden="true">
-                <i></i><i></i><i></i><i></i>
-              </span>
-              <span class="pf-sound-label" id="pf-sound-label" data-i18n="dial.soundOff">棘轮音效：关</span>
-            </button>
-          </div>
-
-          <!-- Oscilloscope Step-Response Stage -->
-          <div class="pf-scope-box">
-            <div class="pf-scope-meta">
-              <span id="pf-scope-regime" class="pf-scope-badge">ζ = 0.57 · Underdamped</span>
-              <span id="pf-scope-settle" class="pf-scope-time">Settle ~340 ms</span>
-            </div>
-            <canvas id="pf-scope-canvas" width="460" height="108" aria-label="Spring step response waveform"></canvas>
-
-            <!-- Interactive Test Puck Rail -->
-            <div class="pf-pluck-rail" id="pf-pluck-rail" title="Click or drag to pluck the live spring">
-              <span class="pf-pluck-hint" data-i18n="dial.pluckHint">点击轨道或拨动滑块实测当前阻尼回弹 →</span>
-              <button type="button" class="pf-pluck-puck" id="pf-pluck-puck" aria-label="Pluck spring test puck">
-                <span>TEST</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Preset Feel Segmented Bar -->
-          <div class="pf-dial-presets" role="group" aria-label="Physics presets">
-            <button type="button" class="pf-preset-btn" data-preset="crisp">
-              <span>Crisp</span>
-              <small>420 / 32</small>
-            </button>
-            <button type="button" class="pf-preset-btn is-active" data-preset="bouncy">
-              <span>Bouncy</span>
-              <small>280 / 19</small>
-            </button>
-            <button type="button" class="pf-preset-btn" data-preset="heavy">
-              <span>Heavy</span>
-              <small>185 / 24</small>
-            </button>
-            <button type="button" class="pf-preset-reset" id="pf-dial-reset" data-tooltip="恢复默认物理参数" data-tooltip-en="Reset Spring Parameters" aria-label="Reset spring parameters">
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path d="M2.8 8a5.2 5.2 0 1 1 1.3 3.45M2.8 4.2V8h3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
-          </div>
-
-          <!-- Continuous Parameter Sliders -->
-          <div class="pf-sliders">
-            <label class="pf-slider-row" for="pf-range-k">
-              <span class="pf-slider-name" data-i18n="dial.stiffness">刚度 Stiffness (k)</span>
-              <div class="pf-slider-track-wrap">
-                <div class="pf-slider-fill" id="pf-fill-k"></div>
-                <input type="range" id="pf-range-k" min="120" max="520" step="5" value="280">
-              </div>
-              <output id="pf-out-k" for="pf-range-k">280</output>
-            </label>
-
-            <label class="pf-slider-row" for="pf-range-c">
-              <span class="pf-slider-name" data-i18n="dial.damping">阻尼 Damping (c)</span>
-              <div class="pf-slider-track-wrap">
-                <div class="pf-slider-fill" id="pf-fill-c"></div>
-                <input type="range" id="pf-range-c" min="10" max="40" step="1" value="19">
-              </div>
-              <output id="pf-out-c" for="pf-range-c">19</output>
-            </label>
-
-            <label class="pf-slider-row" for="pf-range-pitch">
-              <span class="pf-slider-name" data-i18n="dial.pitch">刻度音高 Foley Pitch</span>
-              <div class="pf-slider-track-wrap">
-                <div class="pf-slider-fill" id="pf-fill-pitch"></div>
-                <input type="range" id="pf-range-pitch" min="70" max="140" step="2" value="100">
-              </div>
-              <output id="pf-out-pitch" for="pf-range-pitch">1.00×</output>
-            </label>
-          </div>
+    <!-- ===================================================================
+         SECTION 01.5 · LIVE WORLDS (Silent Visual Gallery + Ambient Tint + Lightbox)
+         =================================================================== -->
+    <section class="pf-section pf-worlds" id="worlds" data-chapter="worlds">
+      <div class="pf-sec-head">
+        <div>
+          <span class="pf-sec-index">01.5 // LIVE WORLDS · 8 SCENES</span>
+          <h2 class="pf-sec-title" data-i18n="worlds.title">八座可游览的实时视觉场景</h2>
         </div>
+        <p class="pf-worlds-hint" data-i18n="worlds.hint">滑过卡片染入环境主色 · 点击先轻窥实景再直达全屏</p>
+      </div>
+
+      <div class="pf-worlds-grid" id="pf-worlds-grid">
+        <button type="button" class="pf-world-tile" data-world-idx="0" style="--wc:#2A6E82">
+          <span class="pf-world-art pf-art-window" aria-hidden="true"></span>
+          <span class="pf-world-badge">CINEMAGRAPH</span>
+          <span class="pf-world-cap"><strong>一扇窗 · Window</strong><small>三幕代码合成实景</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="1" style="--wc:#C97B5A">
+          <span class="pf-world-art pf-art-paper" aria-hidden="true"></span>
+          <span class="pf-world-badge">WATERCOLOR</span>
+          <span class="pf-world-cap"><strong>一张纸 · Paper</strong><small>真实水彩混色晕染</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="2" style="--wc:#4D7BA3">
+          <span class="pf-world-art pf-art-north" aria-hidden="true"></span>
+          <span class="pf-world-badge">3D SKY</span>
+          <span class="pf-world-cap"><strong>旧城以北 · North</strong><small>三层空间与晨昏测绘</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="3" style="--wc:#3F6258">
+          <span class="pf-world-art pf-art-eaves" aria-hidden="true"></span>
+          <span class="pf-world-badge">OPTICAL RAIN</span>
+          <span class="pf-world-cap"><strong>一檐雨 · Eaves</strong><small>檐下光学雨水调律</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="4" style="--wc:#234B6E">
+          <span class="pf-world-art pf-art-tide" aria-hidden="true"></span>
+          <span class="pf-world-badge">WEBGL2 SEA</span>
+          <span class="pf-world-cap"><strong>潮汐灯塔 · Tide</strong><small>24h 海面潮汐声景</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="5" style="--wc:#5A9DA3">
+          <span class="pf-world-art pf-art-blog" aria-hidden="true"></span>
+          <span class="pf-world-badge">BLOG SKIN</span>
+          <span class="pf-world-cap"><strong>深海博客 · Abyssal</strong><small>可复用深海阅读皮肤</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="6" style="--wc:#5E7B94">
+          <span class="pf-world-art pf-art-showcase" aria-hidden="true"></span>
+          <span class="pf-world-badge">YUI MOTION</span>
+          <span class="pf-world-cap"><strong>动效博客 · Showcase</strong><small>分裂幕帘 × 双态皮肤</small></span>
+        </button>
+        <button type="button" class="pf-world-tile" data-world-idx="7" style="--wc:#B8832A">
+          <span class="pf-world-art pf-art-gallery" aria-hidden="true"></span>
+          <span class="pf-world-badge">112 STYLES</span>
+          <span class="pf-world-cap"><strong>设计画廊 · Gallery</strong><small>112 规范与 64 微控件</small></span>
+        </button>
       </div>
     </section>
 
@@ -844,12 +826,138 @@
     </footer>
   </main>
 
+  <!-- Collapsible Dialkit Calibration Drawer (Root stacking context, above vernier) -->
+  <div class="pf-dial-drawer" id="pf-dialkit-drawer" hidden>
+    <div class="pf-dial-backdrop" id="pf-dial-backdrop" aria-hidden="true"></div>
+    <div class="pf-dialkit" id="pf-dialkit" role="dialog" aria-modal="true" aria-label="Live Spring and Foley Calibration Bench">
+      <div class="pf-dial-head">
+        <div class="pf-dial-title-wrap">
+          <span class="pf-mono-tag">DIALKIT // KERNEL</span>
+          <h2 class="pf-dial-title" data-i18n="dial.title">全站弹簧与棘轮拟音调参台</h2>
+        </div>
+
+        <div class="pf-dial-head-actions">
+          <button type="button" class="pf-sound-pill" id="pf-sound-pill" role="switch" aria-checked="false">
+            <span class="pf-sound-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i>
+            </span>
+            <span class="pf-sound-label" id="pf-sound-label" data-i18n="dial.soundOff">棘轮音效：关</span>
+          </button>
+          <button type="button" class="pf-dial-close" id="pf-dial-close" aria-label="关闭校准台">×</button>
+        </div>
+      </div>
+
+      <div class="pf-scope-box">
+        <div class="pf-scope-meta">
+          <span id="pf-scope-regime" class="pf-scope-badge">ζ = 0.57 · Underdamped</span>
+          <span id="pf-scope-settle" class="pf-scope-time">Settle ~340 ms</span>
+        </div>
+        <canvas id="pf-scope-canvas" width="460" height="108" aria-label="Spring step response waveform"></canvas>
+
+        <div class="pf-pluck-rail" id="pf-pluck-rail" title="Click or drag to pluck the live spring">
+          <span class="pf-pluck-hint" data-i18n="dial.pluckHint">点击轨道或拨动滑块实测当前阻尼回弹 →</span>
+          <button type="button" class="pf-pluck-puck" id="pf-pluck-puck" aria-label="Pluck spring test puck">
+            <span>TEST</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pf-dial-presets" role="group" aria-label="Physics presets">
+        <button type="button" class="pf-preset-btn" data-preset="crisp">
+          <span>Crisp</span>
+          <small>420 / 32</small>
+        </button>
+        <button type="button" class="pf-preset-btn is-active" data-preset="bouncy">
+          <span>Bouncy</span>
+          <small>280 / 19</small>
+        </button>
+        <button type="button" class="pf-preset-btn" data-preset="heavy">
+          <span>Heavy</span>
+          <small>185 / 24</small>
+        </button>
+        <button type="button" class="pf-preset-reset" id="pf-dial-reset" data-tooltip="恢复默认物理参数" data-tooltip-en="Reset Spring Parameters" aria-label="Reset spring parameters">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.8 8a5.2 5.2 0 1 1 1.3 3.45M2.8 4.2V8h3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pf-sliders">
+        <label class="pf-slider-row" for="pf-range-k">
+          <span class="pf-slider-name" data-i18n="dial.stiffness">刚度 Stiffness (k)</span>
+          <div class="pf-slider-track-wrap">
+            <div class="pf-slider-fill" id="pf-fill-k"></div>
+            <input type="range" id="pf-range-k" min="120" max="520" step="5" value="280">
+          </div>
+          <output id="pf-out-k" for="pf-range-k">280</output>
+        </label>
+
+        <label class="pf-slider-row" for="pf-range-c">
+          <span class="pf-slider-name" data-i18n="dial.damping">阻尼 Damping (c)</span>
+          <div class="pf-slider-track-wrap">
+            <div class="pf-slider-fill" id="pf-fill-c"></div>
+            <input type="range" id="pf-range-c" min="10" max="40" step="1" value="19">
+          </div>
+          <output id="pf-out-c" for="pf-range-c">19</output>
+        </label>
+
+        <label class="pf-slider-row" for="pf-range-pitch">
+          <span class="pf-slider-name" data-i18n="dial.pitch">刻度音高 Foley Pitch</span>
+          <div class="pf-slider-track-wrap">
+            <div class="pf-slider-fill" id="pf-fill-pitch"></div>
+            <input type="range" id="pf-range-pitch" min="70" max="140" step="2" value="100">
+          </div>
+          <output id="pf-out-pitch" for="pf-range-pitch">1.00×</output>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Light-Peek Lightbox (.pf-lb + .pf-lb-peek prev/next hover cards) -->
+  <div class="pf-lb" id="pf-world-lb" role="dialog" aria-modal="true" aria-labelledby="pf-lb-title" hidden>
+    <div class="pf-lb-backdrop" id="pf-lb-backdrop" aria-hidden="true"></div>
+    <div class="pf-lb-shell">
+      <div class="pf-lb-stage">
+        <div class="pf-lb-loading" id="pf-lb-loading">载入实时预览…</div>
+        <iframe class="pf-lb-frame" id="pf-lb-frame" title="Scene live preview" loading="lazy"></iframe>
+      </div>
+      <div class="pf-lb-info">
+        <div class="pf-lb-top">
+          <span class="pf-lb-counter" id="pf-lb-counter">01 / 08</span>
+          <button type="button" class="pf-lb-close" id="pf-lb-close" aria-label="关闭轻窥窗口">×</button>
+        </div>
+        <span class="pf-lb-tag" id="pf-lb-tag">CINEMAGRAPH</span>
+        <h3 class="pf-lb-title" id="pf-lb-title">一扇窗 · Window</h3>
+        <p class="pf-lb-desc" id="pf-lb-desc"></p>
+        <div class="pf-lb-swatch-row">
+          <span class="pf-lb-swatch" id="pf-lb-swatch"></span>
+          <code id="pf-lb-hex">#2A6E82</code>
+        </div>
+        <div class="pf-lb-actions">
+          <a href="../window/index.html" class="pf-btn pf-btn-primary" id="pf-lb-open">进入完整实景 ↗</a>
+        </div>
+        <div class="pf-lb-nav">
+          <button type="button" class="pf-lb-nav-btn" id="pf-lb-prev">
+            <span>← 上一景</span>
+            <span class="pf-lb-peek" id="pf-lb-peek-prev"></span>
+          </button>
+          <button type="button" class="pf-lb-nav-btn" id="pf-lb-next">
+            <span>下一景 →</span>
+            <span class="pf-lb-peek" id="pf-lb-peek-next"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Shared True Tooltip (500ms cold / 300ms warm / 100ms leave, spring glider) -->
   <div class="pf-true-tooltip" id="pf-true-tooltip" role="tooltip" aria-hidden="true">
     <span class="pf-tt-inner" id="pf-tt-inner"></span>
   </div>
 
   <script src="../skills/design-vault/assets/ui-micro-controls.js"></script>
+  <script src="../skills/design-vault/assets/themes/abyssal-atmosphere.js"></script>
+  <script src="../skills/design-vault/assets/vault-compass.js"></script>
   <script src="./portfolio.js"></script>
 </body>
 </html>

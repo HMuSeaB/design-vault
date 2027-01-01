@@ -1,0 +1,289 @@
+/* ==========================================================================
+   Abyssal Atmosphere Layer — Optional Ocean Depth Field & Reading Gauge
+   Activates ONLY when html[data-skin="abyssal"].
+   Zero-bloat reading discipline: rays fade by 40% scroll, zero particles over
+   prose, crisp dark-cabin code blocks, and instant toggle via data-atmosphere="off".
+   ========================================================================== */
+
+@property --dv-ocean-tint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+html[data-skin="abyssal"] {
+  --dv-depth: 0;
+  --dv-ocean-tint: transparent;
+  transition: --dv-ocean-tint 0.65s ease;
+}
+
+/* 1. Multi-layer Ocean Backdrop (fixed behind page content) */
+.dv-abyss-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+  overflow: hidden;
+}
+
+html[data-skin="abyssal"] .dv-abyss-backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+html[data-skin="abyssal"][data-theme="dark"] .dv-abyss-backdrop {
+  background:
+    radial-gradient(ellipse 70% 42% at 50% -6%,
+      color-mix(in srgb, var(--dv-abyss-surface, #0D4A6B) calc(56% - var(--dv-depth, 0) * 44%), transparent) 0%,
+      transparent 72%),
+    radial-gradient(circle 54vmax at 78% 22%,
+      color-mix(in srgb, var(--dv-ocean-tint) 16%, transparent) 0%,
+      transparent 70%),
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--dv-abyss-twilight, #08263F) calc(72% - var(--dv-depth, 0) * 62%), var(--dv-abyss-deep, #01050B)) 0%,
+      var(--dv-abyss-midnight, #04111F) 44%,
+      var(--dv-abyss-deep, #01050B) 100%);
+}
+
+html[data-skin="abyssal"]:not([data-theme="dark"]) .dv-abyss-backdrop {
+  background:
+    radial-gradient(ellipse 68% 36% at 50% -4%, rgba(26, 107, 120, 0.10) 0%, transparent 72%),
+    radial-gradient(circle 48vmax at 80% 20%, color-mix(in srgb, var(--dv-ocean-tint) 10%, transparent) 0%, transparent 70%);
+}
+
+/* Soft volumetric sun rays near surface — fades completely past 40% scroll */
+.dv-abyss-rays {
+  position: absolute;
+  inset: -12% -10% 35%;
+  background: repeating-conic-gradient(
+    from 168deg at 46% -12%,
+    rgba(143, 200, 204, 0.08) 0deg 5deg,
+    transparent 5deg 15deg
+  );
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, transparent 78%);
+  opacity: clamp(0, calc(1 - var(--dv-depth, 0) * 2.5), 1);
+  transition: opacity 0.25s linear;
+}
+
+html[data-skin="abyssal"]:not([data-theme="dark"]) .dv-abyss-rays {
+  opacity: clamp(0, calc(0.55 - var(--dv-depth, 0) * 1.6), 0.55);
+}
+
+.dv-abyss-snow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: clamp(0, calc(0.75 - var(--dv-depth, 0) * 0.45), 0.75);
+}
+
+/* Atmosphere off or reduced motion: keep pure deep-cabin color, mute rays & particles */
+html[data-skin="abyssal"][data-atmosphere="off"] .dv-abyss-rays,
+html[data-skin="abyssal"][data-atmosphere="off"] .dv-abyss-snow,
+html[data-motion="off"] .dv-abyss-rays,
+html[data-motion="off"] .dv-abyss-snow {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv-abyss-snow { display: none !important; }
+}
+
+/* 2. Left-Edge Reading Depth Gauge (0m -> 10994m Challenger Deep) */
+.dv-depth-gauge {
+  position: fixed;
+  left: clamp(14px, 2vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  height: min(52vh, 380px);
+  width: 48px;
+  z-index: 45;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: auto;
+  user-select: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html[data-skin="abyssal"] .dv-depth-gauge {
+  display: flex;
+}
+
+@media (max-width: 980px) {
+  .dv-depth-gauge { display: none !important; }
+}
+
+.dv-depth-ticks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background-image:
+    repeating-linear-gradient(180deg,
+      var(--dv-border, rgba(173, 223, 245, 0.22)) 0 1px,
+      transparent 1px 10px);
+  opacity: 0.75;
+}
+
+.dv-depth-ticks::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background-image:
+    repeating-linear-gradient(180deg,
+      color-mix(in srgb, var(--dv-abyss-glow, #8FC8CC) 55%, transparent) 0 1px,
+      transparent 1px 50px);
+}
+
+.dv-depth-stops {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: 18px;
+}
+
+.dv-depth-stop {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  margin: 0;
+  font: 500 10px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+  color: var(--dv-fg-muted, #6A8798);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.dv-depth-stop:hover,
+.dv-depth-stop.is-active {
+  color: var(--dv-abyss-glow, #8FC8CC);
+  transform: translateX(2px);
+}
+
+.dv-depth-needle {
+  position: absolute;
+  left: 0;
+  top: calc(var(--dv-depth, 0) * 100%);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  will-change: top;
+}
+
+.dv-depth-bar {
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--dv-abyss-glow, #8FC8CC);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--dv-abyss-glow, #8FC8CC) 65%, transparent);
+}
+
+.dv-depth-readout {
+  position: absolute;
+  left: 62px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--dv-abyss-coral, #FFB38A);
+  background: color-mix(in srgb, var(--dv-bg, #04111F) 88%, transparent);
+  border: 1px solid var(--dv-border, rgba(173, 223, 245, 0.16));
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* 3. Longform Reading Ergonomics under Abyssal Skin */
+html[data-skin="abyssal"][data-theme="dark"] pre,
+html[data-skin="abyssal"][data-theme="dark"] .article-code {
+  background: #020B14 !important;
+  color: #D7ECF5 !important;
+  border: 1px solid rgba(173, 223, 245, 0.16) !important;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(173, 223, 245, 0.06);
+}
+
+html[data-skin="abyssal"][data-theme="dark"] .article-quote {
+  background: rgba(7, 29, 48, 0.72);
+  border-color: rgba(173, 223, 245, 0.18);
+  border-left: 2px solid var(--dv-abyss-glow, #8FC8CC);
+}
+
+html[data-skin="abyssal"] .dv-abyss-coral-badge {
+  color: var(--dv-abyss-coral, #FFB38A);
+  border-color: color-mix(in srgb, var(--dv-abyss-coral, #FFB38A) 40%, transparent);
+  background: color-mix(in srgb, var(--dv-abyss-coral, #FFB38A) 12%, transparent);
+}
+
+/* Seabed colophon footer note (shown only under abyssal skin) */
+.dv-seabed-signoff {
+  display: none;
+  margin-top: 44px;
+  padding-top: 22px;
+  border-top: 1px solid var(--dv-border, rgba(173, 223, 245, 0.16));
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--dv-fg-muted, #6A8798);
+}
+
+html[data-skin="abyssal"] .dv-seabed-signoff {
+  display: block;
+}
+
+.dv-seabed-signoff strong {
+  color: var(--dv-abyss-coral, #FFB38A);
+  font-weight: 600;
+}
+
+/* Compact Atmosphere Toggle Button (auto-shown under abyssal) */
+.dv-atmo-btn {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border, rgba(173, 223, 245, 0.22));
+  background: color-mix(in srgb, var(--dv-surface, #071D30) 80%, transparent);
+  color: var(--dv-fg-muted, #9DB7C6);
+  font: 500 11.5px/1 inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+html[data-skin="abyssal"] .dv-atmo-btn {
+  display: inline-flex;
+}
+
+.dv-atmo-btn:hover {
+  color: var(--dv-fg, #E7F3F9);
+  border-color: var(--dv-accent-border, rgba(143, 200, 204, 0.4));
+}
+
+.dv-atmo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dv-abyss-glow, #8FC8CC);
+  box-shadow: 0 0 6px var(--dv-abyss-glow, #8FC8CC);
+}
+
+html[data-atmosphere="off"] .dv-atmo-dot {
+  background: var(--dv-fg-muted, #6A8798);
+  box-shadow: none;
+}
