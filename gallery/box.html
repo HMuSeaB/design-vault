@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-skin="abyssal" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9 格玻璃标本箱 · Specimen Box | Design Vault</title>
+  <script>
+    (function () {
+      try {
+        var qs = new URLSearchParams(location.search);
+        var s = qs.get("skin") || localStorage.getItem("dv-box-skin") || "abyssal";
+        document.documentElement.dataset.skin = s;
+        var t = qs.get("theme") || (s === "abyssal" ? "dark" : "light");
+        document.documentElement.dataset.theme = t;
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../skills/design-vault/assets/ui-micro-controls.css">
+  <link rel="stylesheet" href="../skills/design-vault/assets/themes/abyssal-atmosphere.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--dv-bg);
+      color: var(--dv-fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .box-page {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 24px 96px;
+    }
+
+    .box-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--dv-border);
+    }
+
+    .box-eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--dv-accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .box-title {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .box-count-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--dv-accent-subtle);
+      border: 1px solid var(--dv-accent-border);
+      color: var(--dv-accent-ink, var(--dv-accent));
+    }
+
+    .box-sub {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      color: var(--dv-fg-muted);
+    }
+
+    .box-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box-btn {
+      appearance: none;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-surface);
+      color: var(--dv-fg);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: 600 12.5px/1 inherit;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+    .box-btn:hover {
+      border-color: var(--dv-accent-border);
+      background: var(--dv-surface-hover);
+      transform: translateY(-1px);
+    }
+    .box-btn--primary {
+      background: var(--dv-accent);
+      border-color: var(--dv-accent);
+      color: var(--dv-bg);
+    }
+    .box-btn--primary:hover {
+      filter: brightness(1.06);
+      background: var(--dv-accent);
+      color: var(--dv-bg);
+    }
+
+    .box-skin-row {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-surface);
+    }
+    .box-skin-chip {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--dv-fg-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font: 600 11px/1 inherit;
+      cursor: pointer;
+    }
+    .box-skin-chip.is-active {
+      background: var(--dv-accent-subtle);
+      color: var(--dv-accent-ink, var(--dv-fg));
+    }
+
+    /* 3x3 Glass Museum Specimen Case */
+    .case-frame {
+      position: relative;
+      padding: clamp(14px, 2.4vw, 24px);
+      border-radius: 14px;
+      border: 1px solid var(--dv-border);
+      background: color-mix(in srgb, var(--dv-surface) 88%, transparent);
+      box-shadow:
+        inset 0 0 0 8px color-mix(in srgb, var(--dv-bg) 52%, transparent),
+        0 24px 64px rgba(0, 0, 0, 0.34);
+      overflow: hidden;
+    }
+
+    /* Subtle diagonal museum glass sheen */
+    .case-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        132deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.02) 24%,
+        transparent 46%,
+        transparent 78%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+    }
+
+    .case-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 1.8vw, 18px);
+    }
+    @media (max-width: 780px) {
+      .case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 500px) {
+      .case-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .slot {
+      position: relative;
+      aspect-ratio: 4 / 3.4;
+      border-radius: 10px;
+      border: 1px dashed var(--dv-border);
+      background: color-mix(in srgb, var(--dv-bg) 62%, transparent);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 200ms ease;
+    }
+
+    .slot.is-drag-over {
+      border-style: solid;
+      border-color: var(--dv-accent);
+      box-shadow: 0 0 0 3px var(--dv-accent-subtle);
+      transform: scale(1.02);
+    }
+
+    .slot.is-filled {
+      border-style: solid;
+      cursor: grab;
+      background: var(--dv-surface);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+    }
+    .slot.is-filled:active { cursor: grabbing; }
+    .slot.is-dragging {
+      opacity: 0.45;
+      transform: rotate(-2.5deg) scale(0.97);
+    }
+
+    .slot-no {
+      position: absolute;
+      top: 9px;
+      left: 10px;
+      z-index: 2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(4, 11, 18, 0.62);
+      color: rgba(244, 247, 250, 0.9);
+      pointer-events: none;
+    }
+
+    .slot-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      color: var(--dv-fg-muted);
+    }
+    .slot-empty-btn {
+      appearance: none;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-surface);
+      color: var(--dv-fg);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font: 600 11.5px/1 inherit;
+      cursor: pointer;
+    }
+    .slot-empty-btn:hover { border-color: var(--dv-accent-border); color: var(--dv-accent-ink, var(--dv-fg)); }
+
+    .spec-swatch {
+      flex: 1;
+      position: relative;
+      background: linear-gradient(135deg, var(--s0) 0%, var(--s1) 52%, var(--s2) 100%);
+      min-height: 112px;
+    }
+    .spec-chips {
+      position: absolute;
+      bottom: 8px;
+      left: 10px;
+      display: flex;
+      gap: 5px;
+    }
+    .spec-chip {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    .spec-remove {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(4, 11, 18, 0.68);
+      color: #F4F7FA;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font: 600 10.5px/1 inherit;
+      cursor: pointer;
+    }
+    .spec-remove:hover { background: #AF3029; border-color: #AF3029; }
+
+    .spec-foot {
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--dv-surface);
+      border-top: 1px solid var(--dv-border);
+    }
+    .spec-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .spec-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--dv-fg-muted);
+    }
+    .spec-open {
+      font-size: 11px;
+      color: var(--dv-accent-ink, var(--dv-accent));
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .spec-open:hover { text-decoration: underline; }
+
+    /* Quick Catalog Picker Modal */
+    .picker-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    .picker-modal[hidden] { display: none; }
+    .picker-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 10, 18, 0.76);
+      backdrop-filter: blur(8px);
+    }
+    .picker-sheet {
+      position: relative;
+      z-index: 1;
+      width: min(760px, 100%);
+      max-height: min(620px, calc(100vh - 40px));
+      border-radius: 12px;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-surface);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    }
+    .picker-top {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--dv-border);
+    }
+    .picker-search {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-bg);
+      color: var(--dv-fg);
+      font: 13px inherit;
+    }
+    .picker-list {
+      padding: 12px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+    .picker-item {
+      appearance: none;
+      border: 1px solid var(--dv-border);
+      background: var(--dv-bg);
+      color: var(--dv-fg);
+      border-radius: 8px;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+    .picker-item:hover { transform: translateY(-2px); border-color: var(--dv-accent-border); }
+    .picker-item.is-picked { opacity: 0.45; }
+    .picker-bar { height: 42px; }
+    .picker-txt { padding: 8px 9px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .box-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 300;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--dv-accent-border);
+      background: var(--dv-surface);
+      color: var(--dv-fg);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .box-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="box-page">
+    <header class="box-head">
+      <div>
+        <div class="box-eyebrow">DESIGN VAULT // SPECIMEN BOX</div>
+        <h1 class="box-title">
+          <span>9 格玻璃标本箱</span>
+          <span class="box-count-pill" id="boxCountPill">0 / 9</span>
+        </h1>
+        <p class="box-sub">拖拽卡片调换盒位，支持复制分享链接或直接导出高清 3×3 色卡拼图 PNG。</p>
+      </div>
+
+      <div class="box-actions">
+        <div class="box-skin-row" role="group" aria-label="标本箱皮肤">
+          <button type="button" class="box-skin-chip" data-box-skin="abyssal">Abyssal</button>
+          <button type="button" class="box-skin-chip" data-box-skin="flexoki">Paper</button>
+          <button type="button" class="box-skin-chip" data-box-skin="gouache">Gouache</button>
+        </div>
+        <button type="button" class="box-btn" id="btnSample">填满精选 9 格</button>
+        <button type="button" class="box-btn" id="btnClear">清空</button>
+        <button type="button" class="box-btn" id="btnShare">复制分享链接</button>
+        <button type="button" class="box-btn box-btn--primary" id="btnExport">导出拼图 PNG ↓</button>
+        <a class="box-btn" href="./index.html">返回画廊 ↗</a>
+      </div>
+    </header>
+
+    <section class="case-frame" aria-label="3乘3玻璃标本展示格">
+      <div class="case-grid" id="caseGrid"></div>
+    </section>
+  </main>
+
+  <div class="picker-modal" id="pickerModal" role="dialog" aria-modal="true" aria-label="挑选设计标本" hidden>
+    <div class="picker-backdrop" id="pickerBackdrop"></div>
+    <div class="picker-sheet">
+      <div class="picker-top">
+        <input type="search" class="picker-search" id="pickerSearch" placeholder="搜索风格名、分类或色系…">
+        <button type="button" class="box-btn" id="pickerClose">关闭</button>
+      </div>
+      <div class="picker-list" id="pickerList"></div>
+    </div>
+  </div>
+
+  <div class="box-toast" id="boxToast" role="status" aria-live="polite"></div>
+
+  <script src="../skills/design-vault/assets/themes/abyssal-atmosphere.js"></script>
+  <script src="../skills/design-vault/assets/vault-compass.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "dv-specimen-box";
+      var INDEX_KEY = "dv-styles-index";
+      var MAX_SLOTS = 9;
+
+      var FALLBACK_SAMPLES = [
+        { slug: "gouache-dab", name: "Gouache Dab", group: "Gouache", tier: "S", kind: "painterly", stops: ["#FDFCF9", "#4996CA", "#FEA182"] },
+        { slug: "flexoki-paper", name: "Flexoki Paper", group: "Paper", tier: "S", kind: "warm paper", stops: ["#FFFCF0", "#24837B", "#DA702C"] },
+        { slug: "tamaken-01-blue-pink-navy", name: "Tamaken 01", group: "Gradient", tier: "A", kind: "gradient poster", stops: ["#FFCEE3", "#678EC9", "#262277"] },
+        { slug: "tamaken-02-sunset-navy", name: "Tamaken 02", group: "Gradient", tier: "A", kind: "gradient poster", stops: ["#FFE28D", "#FAC1A8", "#13193D"] },
+        { slug: "stompbox-gig", name: "Stompbox Gig", group: "Brutalist", tier: "S", kind: "brutalist poster", stops: ["#F4F0E4", "#FFD21F", "#2743E8"] },
+        { slug: "panache-iris", name: "Panache Iris", group: "Paper", tier: "A", kind: "art nouveau", stops: ["#F8F5EB", "#8B6DB5", "#42573C"] },
+        { slug: "panache-coral-rose", name: "Panache Coral", group: "Paper", tier: "A", kind: "editorial", stops: ["#F8F5EB", "#924E56", "#597C70"] },
+        { slug: "butter-hatch", name: "Butter Hatch", group: "Paper", tier: "A", kind: "journal", stops: ["#F0EAD8", "#F8E098", "#218871"] },
+        { slug: "returnsgd-titanium-card", name: "Titanium Card", group: "Dark", tier: "S", kind: "precision metal", stops: ["#181C1A", "#C4DB9D", "#94A3B8"] }
+      ];
+
+      var catalog = [];
+      var slots = [];
+      var dragFrom = -1;
+      var targetSlotIdx = -1;
+      var toastTimer = 0;
+
+      var gridEl = document.getElementById("caseGrid");
+      var countEl = document.getElementById("boxCountPill");
+      var toastEl = document.getElementById("boxToast");
+      var pickerModal = document.getElementById("pickerModal");
+      var pickerSearch = document.getElementById("pickerSearch");
+      var pickerList = document.getElementById("pickerList");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 2200);
+      }
+
+      function saveSlots() {
+        var compact = slots.filter(Boolean).slice(0, MAX_SLOTS);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(compact)); } catch (_) {}
+        var slugs = compact.map(function (s) { return s.slug; });
+        try {
+          history.replaceState(null, "", slugs.length ? "#s=" + encodeURIComponent(slugs.join(",")) : location.pathname + location.search);
+        } catch (_) {}
+      }
+
+      function parseStylesFromGalleryHtml(html) {
+        var m = html.match(/const\s+STYLES\s*=\s*(\[[\s\S]*?\n\]);/);
+        if (!m) return null;
+        try {
+          /* Safe static literal parse via Function on same-origin gallery file */
+          var arr = (new Function("return " + m[1]))();
+          if (Array.isArray(arr)) {
+            return arr.filter(function (s) { return s && !s.archive && Array.isArray(s.stops); }).map(function (s) {
+              return { slug: s.slug, name: s.name, group: s.group, tier: s.tier, kind: s.kind, stops: s.stops };
+            });
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function loadCatalog() {
+        try {
+          var cached = JSON.parse(localStorage.getItem(INDEX_KEY) || "[]");
+          if (Array.isArray(cached) && cached.length) catalog = cached;
+        } catch (_) {}
+
+        if (catalog.length) return Promise.resolve(catalog);
+
+        return fetch("./index.html").then(function (r) { return r.ok ? r.text() : ""; }).then(function (txt) {
+          var parsed = txt ? parseStylesFromGalleryHtml(txt) : null;
+          if (parsed && parsed.length) {
+            catalog = parsed;
+            try { localStorage.setItem(INDEX_KEY, JSON.stringify(catalog)); } catch (_) {}
+          } else {
+            catalog = FALLBACK_SAMPLES.slice();
+          }
+          return catalog;
+        }).catch(function () {
+          catalog = FALLBACK_SAMPLES.slice();
+          return catalog;
+        });
+      }
+
+      function findBySlug(slug) {
+        for (var i = 0; i < catalog.length; i++) {
+          if (catalog[i].slug === slug) return catalog[i];
+        }
+        for (var j = 0; j < FALLBACK_SAMPLES.length; j++) {
+          if (FALLBACK_SAMPLES[j].slug === slug) return FALLBACK_SAMPLES[j];
+        }
+        return null;
+      }
+
+      function hydrateSlots() {
+        var hashMatch = location.hash.match(/s=([^&]+)/);
+        if (hashMatch) {
+          var slugs = decodeURIComponent(hashMatch[1]).split(",").filter(Boolean).slice(0, MAX_SLOTS);
+          var fromHash = slugs.map(findBySlug).filter(Boolean);
+          if (fromHash.length) {
+            slots = fromHash;
+            saveSlots();
+            return;
+          }
+        }
+        try {
+          var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          if (Array.isArray(saved)) {
+            slots = saved.slice(0, MAX_SLOTS);
+            return;
+          }
+        } catch (_) {}
+        slots = [];
+      }
+
+      function renderGrid() {
+        gridEl.innerHTML = "";
+        countEl.textContent = slots.length + " / " + MAX_SLOTS;
+
+        for (var i = 0; i < MAX_SLOTS; i++) {
+          (function (idx) {
+            var item = slots[idx] || null;
+            var cell = document.createElement("div");
+            cell.className = "slot" + (item ? " is-filled" : "");
+            cell.dataset.slot = String(idx);
+
+            var num = "No." + String(idx + 1).padStart(2, "0");
+            if (!item) {
+              cell.innerHTML =
+                '<span class="slot-no">' + num + '</span>' +
+                '<div class="slot-empty">' +
+                  '<span>空标本位</span>' +
+                  '<button type="button" class="slot-empty-btn">+ 从画廊挑选</button>' +
+                '</div>';
+              cell.querySelector(".slot-empty-btn").onclick = function () { openPicker(idx); };
+            } else {
+              var s0 = (item.stops && item.stops[0]) || "#4996CA";
+              var s1 = (item.stops && item.stops[1]) || s0;
+              var s2 = (item.stops && item.stops[2]) || s1;
+              cell.draggable = true;
+              cell.innerHTML =
+                '<span class="slot-no">' + num + '</span>' +
+                '<button type="button" class="spec-remove" title="移出标本箱">取出</button>' +
+                '<div class="spec-swatch" style="--s0:' + s0 + ';--s1:' + s1 + ';--s2:' + s2 + '">' +
+                  '<div class="spec-chips">' +
+                    '<span class="spec-chip" style="background:' + s0 + '" title="' + s0 + '"></span>' +
+                    '<span class="spec-chip" style="background:' + s1 + '" title="' + s1 + '"></span>' +
+                    '<span class="spec-chip" style="background:' + s2 + '" title="' + s2 + '"></span>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="spec-foot">' +
+                  '<div style="min-width:0">' +
+                    '<div class="spec-name">' + item.name + '</div>' +
+                    '<div class="spec-meta">' + (item.group || "Style") + ' · ' + s0 + '</div>' +
+                  '</div>' +
+                  '<a class="spec-open" href="./demo/' + item.slug + '.html">Demo ↗</a>' +
+                '</div>';
+
+              cell.querySelector(".spec-remove").onclick = function (e) {
+                e.stopPropagation();
+                slots.splice(idx, 1);
+                saveSlots();
+                renderGrid();
+              };
+
+              cell.addEventListener("dragstart", function (e) {
+                dragFrom = idx;
+                cell.classList.add("is-dragging");
+                try { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(idx)); } catch (_) {}
+              });
+              cell.addEventListener("dragend", function () {
+                dragFrom = -1;
+                cell.classList.remove("is-dragging");
+                gridEl.querySelectorAll(".slot.is-drag-over").forEach(function (el) { el.classList.remove("is-drag-over"); });
+              });
+            }
+
+            cell.addEventListener("dragover", function (e) {
+              if (dragFrom === -1 || dragFrom === idx) return;
+              e.preventDefault();
+              cell.classList.add("is-drag-over");
+            });
+            cell.addEventListener("dragleave", function () {
+              cell.classList.remove("is-drag-over");
+            });
+            cell.addEventListener("drop", function (e) {
+              e.preventDefault();
+              cell.classList.remove("is-drag-over");
+              if (dragFrom === -1 || dragFrom === idx) return;
+              var moved = slots.splice(dragFrom, 1)[0];
+              var dest = Math.min(idx, slots.length);
+              slots.splice(dest, 0, moved);
+              dragFrom = -1;
+              saveSlots();
+              renderGrid();
+            });
+
+            gridEl.appendChild(cell);
+          })(i);
+        }
+      }
+
+      function renderPickerList() {
+        var q = (pickerSearch.value || "").trim().toLowerCase();
+        var picked = new Set(slots.map(function (x) { return x.slug; }));
+        var src = catalog.length ? catalog : FALLBACK_SAMPLES;
+        var matches = src.filter(function (s) {
+          if (!q) return true;
+          return (s.name + " " + s.slug + " " + (s.group || "") + " " + (s.kind || "")).toLowerCase().indexOf(q) !== -1;
+        }).slice(0, 60);
+
+        pickerList.innerHTML = "";
+        matches.forEach(function (s) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "picker-item" + (picked.has(s.slug) ? " is-picked" : "");
+          var st = s.stops || ["#4996CA", "#FEA182", "#1B1B19"];
+          b.innerHTML =
+            '<div class="picker-bar" style="background:linear-gradient(125deg,' + st[0] + ',' + st[1] + ',' + st[2] + ')"></div>' +
+            '<div class="picker-txt">' + s.name + '</div>';
+          b.onclick = function () {
+            if (picked.has(s.slug)) {
+              showToast("该风格已在标本箱内");
+              return;
+            }
+            if (slots.length >= MAX_SLOTS) {
+              showToast("标本箱已满 9 格");
+              return;
+            }
+            slots.push(s);
+            saveSlots();
+            renderGrid();
+            pickerModal.hidden = true;
+            showToast("已装入：" + s.name);
+          };
+          pickerList.appendChild(b);
+        });
+      }
+
+      function openPicker(idx) {
+        targetSlotIdx = idx;
+        pickerSearch.value = "";
+        renderPickerList();
+        pickerModal.hidden = false;
+        setTimeout(function () { pickerSearch.focus(); }, 30);
+      }
+
+      /* High-Res 1800x2100 Museum Specimen Poster PNG Exporter */
+      function exportSpecimenPng() {
+        var W = 1800, H = 2100;
+        var cv = document.createElement("canvas");
+        cv.width = W;
+        cv.height = H;
+        var ctx = cv.getContext("2d");
+        var isDark = document.documentElement.dataset.theme === "dark";
+        var bg = isDark ? "#04111F" : "#FFFCF0";
+        var cardBg = isDark ? "#071D30" : "#F7F3E3";
+        var ink = isDark ? "#E7F3F9" : "#100F0F";
+        var muted = isDark ? "#9DB7C6" : "#6F6E69";
+        var border = isDark ? "rgba(173,223,245,0.22)" : "rgba(16,15,15,0.14)";
+        var accent = isDark ? "#8FC8CC" : "#24837B";
+
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        if (isDark) {
+          var gTop = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, 0, W * 0.72);
+          gTop.addColorStop(0, "rgba(13, 74, 107, 0.55)");
+          gTop.addColorStop(1, "rgba(4, 17, 31, 0)");
+          ctx.fillStyle = gTop;
+          ctx.fillRect(0, 0, W, H * 0.45);
+        }
+
+        /* Header */
+        ctx.fillStyle = accent;
+        ctx.font = "600 22px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillText("DESIGN VAULT  //  SPECIMEN BOX", 100, 128);
+
+        ctx.fillStyle = ink;
+        ctx.font = "800 58px -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif";
+        ctx.fillText("9 格设计标本箱", 100, 200);
+
+        ctx.fillStyle = muted;
+        ctx.font = "500 24px ui-monospace, Menlo, Consolas, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(slots.length + " / 9 SPECIMENS", W - 100, 198);
+        ctx.textAlign = "left";
+
+        /* Outer glass frame */
+        var fx = 86, fy = 250, fw = W - 172, fh = 1650;
+        ctx.fillStyle = cardBg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(fx, fy, fw, fh, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        var pad = 42, gap = 34;
+        var cw = (fw - pad * 2 - gap * 2) / 3;
+        var ch = (fh - pad * 2 - gap * 2) / 3;
+
+        for (var i = 0; i < MAX_SLOTS; i++) {
+          var col = i % 3;
+          var row = Math.floor(i / 3);
+          var x = fx + pad + col * (cw + gap);
+          var y = fy + pad + row * (ch + gap);
+          var item = slots[i];
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw, ch, 18);
+          ctx.clip();
+
+          if (!item) {
+            ctx.fillStyle = isDark ? "rgba(4,17,31,0.55)" : "rgba(255,252,240,0.65)";
+            ctx.fillRect(x, y, cw, ch);
+            ctx.fillStyle = muted;
+            ctx.font = "600 24px ui-monospace, Menlo, monospace";
+            ctx.fillText("No." + String(i + 1).padStart(2, "0") + " · EMPTY", x + 26, y + ch * 0.52);
+          } else {
+            var st = item.stops || ["#4996CA", "#FEA182", "#1B1B19"];
+            var swH = ch * 0.72;
+            var grad = ctx.createLinearGradient(x, y, x + cw, y + swH);
+            grad.addColorStop(0, st[0]);
+            grad.addColorStop(0.52, st[1] || st[0]);
+            grad.addColorStop(1, st[2] || st[1] || st[0]);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, y, cw, swH);
+
+            /* Specimen number badge */
+            ctx.fillStyle = "rgba(4,11,18,0.65)";
+            ctx.beginPath();
+            ctx.roundRect(x + 18, y + 18, 96, 34, 17);
+            ctx.fill();
+            ctx.fillStyle = "#F4F7FA";
+            ctx.font = "700 18px ui-monospace, Menlo, monospace";
+            ctx.fillText("No." + String(i + 1).padStart(2, "0"), x + 32, y + 41);
+
+            /* Color dots */
+            for (var k = 0; k < Math.min(3, st.length); k++) {
+              ctx.fillStyle = st[k];
+              ctx.strokeStyle = "rgba(255,255,255,0.55)";
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.roundRect(x + 20 + k * 34, y + swH - 42, 24, 24, 6);
+              ctx.fill();
+              ctx.stroke();
+            }
+
+            /* Label footer */
+            ctx.fillStyle = isDark ? "#0A253C" : "#FFFFFF";
+            ctx.fillRect(x, y + swH, cw, ch - swH);
+            ctx.fillStyle = ink;
+            ctx.font = "700 26px -apple-system, 'PingFang SC', sans-serif";
+            ctx.fillText(item.name, x + 22, y + swH + 46, cw - 44);
+            ctx.fillStyle = muted;
+            ctx.font = "500 19px ui-monospace, Menlo, monospace";
+            ctx.fillText((item.group || "Style") + "  " + st[0], x + 22, y + swH + 82, cw - 44);
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cw, ch, 18);
+          ctx.stroke();
+        }
+
+        /* Footer */
+        ctx.fillStyle = muted;
+        ctx.font = "500 21px ui-monospace, Menlo, Consolas, monospace";
+        ctx.fillText("design-vault / gallery/box.html", 100, H - 94);
+        ctx.textAlign = "right";
+        ctx.fillText(new Date().toISOString().slice(0, 10), W - 100, H - 94);
+
+        var a = document.createElement("a");
+        a.download = "design-vault-specimen-box.png";
+        a.href = cv.toDataURL("image/png");
+        a.click();
+        showToast("已导出 1800×2100 高清标本拼图 PNG");
+      }
+
+      /* Wire top buttons */
+      document.getElementById("btnSample").onclick = function () {
+        var src = catalog.length >= 9 ? catalog : FALLBACK_SAMPLES;
+        var picks = [];
+        FALLBACK_SAMPLES.forEach(function (f) {
+          var found = findBySlug(f.slug) || f;
+          if (picks.length < MAX_SLOTS) picks.push(found);
+        });
+        for (var i = 0; i < src.length && picks.length < MAX_SLOTS; i++) {
+          if (!picks.some(function (p) { return p.slug === src[i].slug; })) picks.push(src[i]);
+        }
+        slots = picks;
+        saveSlots();
+        renderGrid();
+        showToast("已装满 9 枚精选设计标本");
+      };
+
+      document.getElementById("btnClear").onclick = function () {
+        slots = [];
+        saveSlots();
+        renderGrid();
+        showToast("已清空标本箱");
+      };
+
+      document.getElementById("btnShare").onclick = function () {
+        saveSlots();
+        var url = location.href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            showToast("分享链接已复制（含当前 " + slots.length + " 格排布）");
+          }, function () { showToast("已更新地址栏分享链接"); });
+        } else {
+          showToast("已更新地址栏分享链接");
+        }
+      };
+
+      document.getElementById("btnExport").onclick = exportSpecimenPng;
+
+      document.getElementById("pickerClose").onclick = function () { pickerModal.hidden = true; };
+      document.getElementById("pickerBackdrop").onclick = function () { pickerModal.hidden = true; };
+      pickerSearch.addEventListener("input", renderPickerList);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !pickerModal.hidden) pickerModal.hidden = true;
+      });
+
+      /* Skin chips */
+      function syncSkinChips() {
+        var cur = document.documentElement.dataset.skin || "abyssal";
+        document.querySelectorAll("[data-box-skin]").forEach(function (c) {
+          c.classList.toggle("is-active", c.dataset.boxSkin === cur);
+        });
+      }
+      document.querySelectorAll("[data-box-skin]").forEach(function (chip) {
+        chip.onclick = function () {
+          var s = chip.dataset.boxSkin;
+          document.documentElement.dataset.skin = s;
+          document.documentElement.dataset.theme = s === "abyssal" ? "dark" : "light";
+          try { localStorage.setItem("dv-box-skin", s); } catch (_) {}
+          syncSkinChips();
+        };
+      });
+      syncSkinChips();
+
+      loadCatalog().then(function () {
+        hydrateSlots();
+        renderGrid();
+      });
+    })();
+  </script>
+</body>
+</html>

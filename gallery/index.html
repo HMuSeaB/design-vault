@@ -1062,6 +1062,171 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
 .gallery-group-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 [data-gallery-style="gouache"] .gallery-group-chips button[aria-pressed="true"] { background: var(--dv-accent); border-color: var(--dv-accent); color: #fff; }
 .gallery-group-chips button[aria-pressed="true"] b { opacity: 0.85; }
+
+/* V4 · Card Specimen Box Quick Toggle */
+.card-box-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 4;
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(12, 16, 22, 0.68);
+  color: #F4F7FA;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease, border-color 160ms ease;
+}
+.card:hover .card-box-btn,
+.card:focus-within .card-box-btn,
+.card-box-btn.is-in-box {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (hover: none) {
+  .card-box-btn { opacity: 0.92; transform: none; }
+}
+.card-box-btn:hover {
+  background: rgba(12, 16, 22, 0.88);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.card-box-btn.is-in-box {
+  background: var(--dv-accent, #24837B);
+  border-color: var(--dv-accent, #24837B);
+  color: #fff;
+}
+
+/* V5 · Bottom Floating 14-Hue Chromatic Filter & Specimen Box Dock */
+.dv-hue-dock {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border, rgba(51, 51, 51, 0.14));
+  background: color-mix(in srgb, var(--dv-surface, #ffffff) 86%, transparent);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  max-width: calc(100vw - 148px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dv-hue-dock::-webkit-scrollbar { display: none; }
+[data-theme="dark"] .dv-hue-dock {
+  background: rgba(14, 18, 28, 0.86);
+  border-color: rgba(173, 223, 245, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dv-hue-sort-btn {
+  appearance: none;
+  border: 1px solid var(--dv-border);
+  background: transparent;
+  color: var(--dv-fg-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.dv-hue-sort-btn:hover { color: var(--dv-fg); }
+.dv-hue-sort-btn[aria-pressed="true"] {
+  background: var(--dv-accent);
+  border-color: var(--dv-accent);
+  color: #fff;
+}
+
+.dv-hue-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--dv-border);
+  flex-shrink: 0;
+}
+
+.dv-hue-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.dv-hue-dot {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(128, 128, 128, 0.28);
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+.dv-hue-dot:hover { transform: scale(1.22); }
+.dv-hue-dot[aria-pressed="true"] {
+  transform: scale(1.24);
+  box-shadow: 0 0 0 2px var(--dv-surface, #fff), 0 0 0 4px var(--dv-fg, #111);
+}
+.dv-hue-dot--all {
+  background: conic-gradient(#E85D5D, #E8A64B, #D6D651, #5EC271, #49B6B6, #5384E8, #A86CE8, #E85D9C, #E85D5D);
+}
+.dv-hue-dot--mono {
+  background: linear-gradient(135deg, #F5F5F2 50%, #1F2229 50%);
+}
+
+.dv-box-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-accent-border);
+  background: var(--dv-accent-subtle);
+  color: var(--dv-accent-ink, var(--dv-fg));
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, color 150ms ease;
+}
+.dv-box-pill:hover {
+  background: var(--dv-accent);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.dv-box-pill.is-bump {
+  transform: scale(1.1);
+}
+.dv-box-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .dv-hue-dock {
+    bottom: 12px;
+    max-width: calc(100vw - 24px);
+    padding: 6px 9px;
+  }
+}
 </style>
 </head>
 <body>
@@ -1288,6 +1453,19 @@ body.minis-paused .mini .heart::after { animation-play-state: paused !important;
   </footer>
 
   <button class="to-top" id="toTop" type="button" aria-label="Back to top">↑</button>
+
+  <!-- V5 + V4 · Floating 14-Hue Chromatic Filter & Specimen Box Dock -->
+  <div class="dv-hue-dock" id="dvHueDock" role="region" aria-label="按色相筛选与标本箱入口">
+    <button type="button" class="dv-hue-sort-btn" id="dvColorSortBtn" aria-pressed="false" title="按色轮连续排序全部样式">色顺</button>
+    <span class="dv-hue-sep" aria-hidden="true"></span>
+    <div class="dv-hue-dots" id="dvHueDots" role="group" aria-label="14色相点阵筛选"></div>
+    <span class="dv-hue-sep" aria-hidden="true"></span>
+    <a class="dv-box-pill" id="dvBoxPill" href="./box.html" title="打开 9 格玻璃标本箱（支持拖拽重排、分享链接与 PNG 拼图导出）">
+      <span>标本箱</span>
+      <span class="dv-box-count" id="dvBoxCount">0/9</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
 </div>
 
 <script src="../skills/design-vault/assets/ui-micro-controls.js"></script>
@@ -1778,8 +1956,18 @@ function makeCard(s) {
     '</div>' +
     '<a class="hit" href="' + (live ? "demo/" + s.slug + ".html" : "#top") + '" aria-label="' + s.name + (live ? " demo" : "") + '"></a>' +
     (live
-      ? '<button class="copy" type="button">复制 PROMPT</button><span class="dot" aria-hidden="true">↗</span>'
+      ? '<button class="card-box-btn' + (isInSpecimenBox(s.slug) ? ' is-in-box' : '') + '" type="button" data-box-slug="' + s.slug + '">' + (isInSpecimenBox(s.slug) ? '✓ 已装' : '+ 标本') + '</button>' +
+        '<button class="copy" type="button">复制 PROMPT</button><span class="dot" aria-hidden="true">↗</span>'
       : '<span class="dot" aria-hidden="true">·</span>');
+
+  const boxBtn = card.querySelector(".card-box-btn");
+  if (boxBtn) {
+    boxBtn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleSpecimenBox(s, boxBtn);
+    };
+  }
 
   const copy = card.querySelector(".copy");
   if (copy) {
@@ -2018,6 +2206,190 @@ function updateNavFade(nav) {
 }
 
 const GROUP_BY_KEY = Object.fromEntries(GROUPS.map(g => [g.key, g]));
+
+/* ---------- V4 Specimen Box & V5 14-Hue Chromatic Index ---------- */
+const SPECIMEN_KEY = "dv-specimen-box";
+const SPECIMEN_MAX = 9;
+const HUE_STOPS = [
+  { id: "all",  label: "全色",   color: "" },
+  { id: "0",    label: "绯红 0°",   color: "#E05252", deg: 0 },
+  { id: "30",   label: "琥珀 30°",  color: "#E58A3C", deg: 30 },
+  { id: "60",   label: "暖黄 60°",  color: "#D9C441", deg: 60 },
+  { id: "90",   label: "橄榄 90°",  color: "#8EB846", deg: 90 },
+  { id: "120",  label: "苔绿 120°", color: "#4CAF6E", deg: 120 },
+  { id: "150",  label: "翡翠 150°", color: "#3CB391", deg: 150 },
+  { id: "180",  label: "青澜 180°", color: "#43B2C2", deg: 180 },
+  { id: "210",  label: "晴蓝 210°", color: "#4A8FE0", deg: 210 },
+  { id: "240",  label: "靛蓝 240°", color: "#5C6BE0", deg: 240 },
+  { id: "270",  label: "紫藤 270°", color: "#9368E0", deg: 270 },
+  { id: "300",  label: "梅红 300°", color: "#C85EC8", deg: 300 },
+  { id: "330",  label: "玫红 330°", color: "#DF588E", deg: 330 },
+  { id: "mono", label: "黑白无彩",   color: "" }
+];
+
+const _qsInit = new URLSearchParams(location.search);
+let hueFilter = _qsInit.get("hue") || "all";
+if (!HUE_STOPS.some(h => h.id === hueFilter)) hueFilter = "all";
+let sortByColor = _qsInit.get("sort") === "color";
+
+function hexToHsl(hex) {
+  if (typeof hex !== "string" || hex[0] !== "#") return { h: 0, s: 0, l: 0.5 };
+  const raw = hex.length === 4 ? hex[1]+hex[1]+hex[2]+hex[2]+hex[3]+hex[3] : hex.slice(1, 7);
+  const n = parseInt(raw, 16);
+  if (isNaN(n)) return { h: 0, s: 0, l: 0.5 };
+  const r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+  else if (max === g) h = ((b - r) / d + 2) * 60;
+  else h = ((r - g) / d + 4) * 60;
+  return { h, s, l };
+}
+
+function hueDist(a, b) {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+const STYLE_COLOR_MAP = new Map();
+STYLES.forEach(s => {
+  const domHex = pickCardPigment(s.stops);
+  const domHsl = hexToHsl(domHex);
+  const stopHsls = (s.stops || []).map(hexToHsl);
+  const maxSat = stopHsls.reduce((m, x) => Math.max(m, x.s), 0);
+  STYLE_COLOR_MAP.set(s.slug, { domHex, h: domHsl.h, s: domHsl.s, l: domHsl.l, maxSat, stopHsls });
+});
+
+function matchesHue(s) {
+  if (hueFilter === "all") return true;
+  const c = STYLE_COLOR_MAP.get(s.slug);
+  if (!c) return false;
+  if (hueFilter === "mono") return c.maxSat < 0.16;
+  const target = parseFloat(hueFilter);
+  if (isNaN(target)) return true;
+  if (c.s >= 0.14 && hueDist(c.h, target) <= 24) return true;
+  return c.stopHsls.some(x => x.s >= 0.18 && hueDist(x.h, target) <= 20);
+}
+
+function colorSortScore(s) {
+  const c = STYLE_COLOR_MAP.get(s.slug);
+  if (!c) return 9999;
+  if (hueFilter !== "all" && hueFilter !== "mono") {
+    const target = parseFloat(hueFilter);
+    const best = Math.min(
+      c.s >= 0.14 ? hueDist(c.h, target) : 180,
+      ...c.stopHsls.map(x => (x.s >= 0.18 ? hueDist(x.h, target) + 6 : 180))
+    );
+    return best - c.s * 8;
+  }
+  return c.maxSat < 0.14 ? 400 + c.l * 100 : c.h;
+}
+
+function loadSpecimenBox() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SPECIMEN_KEY) || "[]");
+    if (Array.isArray(raw)) return raw.slice(0, SPECIMEN_MAX);
+  } catch (_) {}
+  return [];
+}
+
+function saveSpecimenBox(list) {
+  try { localStorage.setItem(SPECIMEN_KEY, JSON.stringify(list.slice(0, SPECIMEN_MAX))); } catch (_) {}
+  syncSpecimenUi();
+}
+
+function isInSpecimenBox(slug) {
+  return loadSpecimenBox().some(item => item.slug === slug);
+}
+
+function syncSpecimenUi() {
+  const list = loadSpecimenBox();
+  const slugs = new Set(list.map(x => x.slug));
+  const cnt = document.getElementById("dvBoxCount");
+  if (cnt) cnt.textContent = list.length + "/" + SPECIMEN_MAX;
+  document.querySelectorAll(".card-box-btn[data-box-slug]").forEach(btn => {
+    const inside = slugs.has(btn.dataset.boxSlug);
+    btn.classList.toggle("is-in-box", inside);
+    btn.textContent = inside ? "✓ 已装" : "+ 标本";
+  });
+}
+
+function toggleSpecimenBox(s, btn) {
+  const list = loadSpecimenBox();
+  const idx = list.findIndex(x => x.slug === s.slug);
+  const pill = document.getElementById("dvBoxPill");
+  if (idx !== -1) {
+    list.splice(idx, 1);
+    saveSpecimenBox(list);
+  } else {
+    if (list.length >= SPECIMEN_MAX) {
+      if (window.DVMicroControls && window.DVMicroControls.pushToast) {
+        window.DVMicroControls.pushToast({ title: "标本箱已满 (9/9)", desc: "点右下「标本箱」整理、导出拼图或腾出空位", type: "info" });
+      }
+      if (pill) { pill.classList.add("is-bump"); setTimeout(() => pill.classList.remove("is-bump"), 220); }
+      return;
+    }
+    list.push({ slug: s.slug, name: s.name, group: s.group, tier: s.tier, kind: s.kind, stops: s.stops });
+    saveSpecimenBox(list);
+    if (pill) { pill.classList.add("is-bump"); setTimeout(() => pill.classList.remove("is-bump"), 220); }
+  }
+}
+
+try {
+  localStorage.setItem("dv-styles-index", JSON.stringify(
+    STYLES.filter(s => !s.archive).map(s => ({ slug: s.slug, name: s.name, group: s.group, tier: s.tier, kind: s.kind, stops: s.stops }))
+  ));
+} catch (_) {}
+
+function syncHueUrl() {
+  const p = new URLSearchParams(location.search);
+  if (hueFilter && hueFilter !== "all") p.set("hue", hueFilter);
+  else p.delete("hue");
+  if (sortByColor) p.set("sort", "color");
+  else p.delete("sort");
+  const qs = p.toString();
+  try { history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname); } catch (_) {}
+}
+
+function initHueDock() {
+  const dotsHost = document.getElementById("dvHueDots");
+  const sortBtn = document.getElementById("dvColorSortBtn");
+  if (!dotsHost || !sortBtn) return;
+
+  dotsHost.innerHTML = "";
+  HUE_STOPS.forEach(h => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dv-hue-dot" + (h.id === "all" ? " dv-hue-dot--all" : h.id === "mono" ? " dv-hue-dot--mono" : "");
+    if (h.color) b.style.background = h.color;
+    b.title = h.label;
+    b.setAttribute("aria-label", h.label);
+    b.setAttribute("aria-pressed", hueFilter === h.id ? "true" : "false");
+    b.onclick = () => {
+      hueFilter = (hueFilter === h.id && h.id !== "all") ? "all" : h.id;
+      dotsHost.querySelectorAll(".dv-hue-dot").forEach((el, i) => {
+        el.setAttribute("aria-pressed", HUE_STOPS[i].id === hueFilter ? "true" : "false");
+      });
+      syncHueUrl();
+      render(true);
+    };
+    dotsHost.appendChild(b);
+  });
+
+  sortBtn.setAttribute("aria-pressed", sortByColor ? "true" : "false");
+  sortBtn.onclick = () => {
+    sortByColor = !sortByColor;
+    sortBtn.setAttribute("aria-pressed", sortByColor ? "true" : "false");
+    syncHueUrl();
+    render(true);
+  };
+  syncSpecimenUi();
+}
+
 function matchesSearch(s) {
   if (!searchQuery) return true;
   const tokens = searchQuery.toLowerCase().split(/\s+/).filter(Boolean);
@@ -2038,7 +2410,11 @@ function render(resetPage) {
   groupsHost.innerHTML = "";
   let ground = 0;
 
-  const activeAll = STYLES.filter(s => !s.archive && (filter === "all" || s.group === filter) && matchesSearch(s));
+  let activeAll = STYLES.filter(s => !s.archive && (filter === "all" || s.group === filter) && matchesSearch(s) && matchesHue(s));
+  const useChromaticGrid = sortByColor || hueFilter !== "all";
+  if (useChromaticGrid) {
+    activeAll = activeAll.slice().sort((a, b) => colorSortScore(a) - colorSortScore(b));
+  }
   const countNumEl = document.getElementById("galleryCountNum");
   const countExtraEl = document.getElementById("galleryCountExtra");
   if (galleryDigitApi) {
@@ -2047,10 +2423,17 @@ function render(resetPage) {
     countNumEl.textContent = String(activeAll.length);
   }
   if (countExtraEl) {
-    countExtraEl.textContent = searchQuery ? `（关键词: "${searchQuery}"）` : "";
+    const parts = [];
+    if (searchQuery) parts.push(`关键词: "${searchQuery}"`);
+    if (hueFilter !== "all") {
+      const hObj = HUE_STOPS.find(x => x.id === hueFilter);
+      if (hObj) parts.push("色相: " + hObj.label);
+    }
+    if (sortByColor) parts.push("色轮排序");
+    countExtraEl.textContent = parts.length ? "（" + parts.join(" · ") + "）" : "";
   }
   if (galleryRinseApi) {
-    galleryRinseApi.setDirty(filter !== "all" || !!searchQuery);
+    galleryRinseApi.setDirty(filter !== "all" || !!searchQuery || hueFilter !== "all" || sortByColor);
   }
 
   const pagerWrap = document.getElementById("galleryPagerWrap");
@@ -2070,6 +2453,19 @@ function render(resetPage) {
       const grid = document.createElement("div");
       grid.className = "grid";
       slice.forEach(s => grid.appendChild(makeCard(s)));
+      sec.appendChild(grid);
+      groupsHost.appendChild(sec);
+    }
+  } else if (useChromaticGrid) {
+    if (pagerWrap) pagerWrap.classList.remove("is-visible");
+    if (!activeAll.length) {
+      groupsHost.innerHTML = '<div class="gallery-ctrl-empty">当前色相下暂无匹配样式，点「全色」或洗笔重置</div>';
+    } else {
+      const sec = document.createElement("section");
+      sec.className = "sec is-in";
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      activeAll.forEach(s => grid.appendChild(makeCard(s)));
       sec.appendChild(grid);
       groupsHost.appendChild(sec);
     }
@@ -2167,13 +2563,18 @@ if (window.DVMicroControls) {
       onReset: () => {
         filter = "all";
         searchQuery = "";
+        hueFilter = "all";
+        sortByColor = false;
         const searchInput = document.querySelector("#gallerySearch .dv-search-input");
         if (searchInput) searchInput.value = "";
         if (searchApi && typeof searchApi.close === "function") searchApi.close();
         const nextParams = new URLSearchParams(location.search);
         nextParams.delete("f");
+        nextParams.delete("hue");
+        nextParams.delete("sort");
         const qs = nextParams.toString();
         try { history.replaceState(null, "", qs ? location.pathname + "?" + qs : location.pathname); } catch (_) {}
+        initHueDock();
         renderNav();
         render(true);
       }
@@ -2249,6 +2650,7 @@ document.querySelectorAll("#langSwitch [data-lang]").forEach(btn => {
   };
 });
 applyLang(currentLang, false);
+initHueDock();
 renderNav();
 render();
 
