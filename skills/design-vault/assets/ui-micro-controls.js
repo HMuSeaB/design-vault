@@ -6225,7 +6225,7 @@
   var _wiredPeel = new WeakMap();
   var _wiredStamp = new WeakMap();
 
-  /* 1. Masking Tape Peel Reveal (Drag >= 55% or Tap/Enter to uncover) */
+  /* 1. Masking Tape Peel Reveal — Physical 2D Fold-Back & Torn Fiber Flecks */
   function initPeelReveal(el, opts) {
     if (!el) return null;
     if (_wiredPeel.has(el)) return _wiredPeel.get(el);
@@ -6235,42 +6235,137 @@
 
     el.classList.add("dv-peel-wrap");
     el.innerHTML =
-      '<div class="dv-peel-secret">' + secretHtml + '</div>' +
-      '<div class="dv-peel-tape" role="button" tabindex="0" aria-label="' + label + '">' +
-        '<span>' + label + '</span>' +
-        '<span aria-hidden="true">⇢</span>' +
-      '</div>' +
-      '<div class="dv-peel-curl" aria-hidden="true"></div>' +
-      '<button type="button" class="dv-peel-reapply">贴回</button>';
+      '<div class="dv-peel-stage">' +
+        '<div class="dv-peel-secret">' + secretHtml + '</div>' +
+        '<div class="dv-peel-residue" aria-hidden="true"></div>' +
+        '<div class="dv-peel-stub" aria-hidden="true"></div>' +
+        '<div class="dv-peel-tape" role="button" tabindex="0" aria-label="' + label + '">' +
+          '<span class="dv-peel-tab" aria-hidden="true"></span>' +
+          '<span class="dv-peel-label">' + label + '</span>' +
+          '<span class="dv-peel-right" aria-hidden="true">' +
+            '<span class="dv-peel-hint-chip">52%</span>' +
+            '<span class="dv-peel-arrow">⇢</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="dv-peel-shadow" aria-hidden="true"></div>' +
+        '<div class="dv-peel-flap" aria-hidden="true"><span class="dv-peel-flap-crease"></span></div>' +
+        '<button type="button" class="dv-peel-reapply">重新贴上</button>' +
+      '</div>';
 
+    var secret = el.querySelector(".dv-peel-secret");
     var tape = el.querySelector(".dv-peel-tape");
-    var curl = el.querySelector(".dv-peel-curl");
+    var hintChip = el.querySelector(".dv-peel-hint-chip");
+    var shadow = el.querySelector(".dv-peel-shadow");
+    var flap = el.querySelector(".dv-peel-flap");
     var reapplyBtn = el.querySelector(".dv-peel-reapply");
 
     var peeled = false;
     var dragging = false;
     var startX = 0;
-    var width = 200;
+    var startY = 0;
+    var width = 260;
     var curFrac = 0;
+    var curSkew = 0;
+    var lastTickBucket = 0;
 
-    var peelSpring = createSpring([0], function (v) {
-      var p = Math.max(0, Math.min(1, v[0]));
-      var pct = (p * 100).toFixed(2);
-      tape.style.clipPath = "inset(0 0 0 " + pct + "%)";
-      tape.style.opacity = p > 0.92 ? ((1 - p) / 0.08).toFixed(3) : "1";
-      curl.style.opacity = p > 0.02 && p < 0.96 ? "1" : "0";
-      curl.style.transform = "translate3d(" + (p * width - 10).toFixed(1) + "px,0,0)";
-    }, { k: 300, c: 24 });
+    function spawnFiberFlecks() {
+      if (isMotionMuted()) return;
+      var r = el.getBoundingClientRect();
+      for (var i = 0; i < 4; i++) {
+        (function (idx) {
+          var fleck = document.createElement("span");
+          fleck.className = "dv-peel-fleck";
+          var w = 3 + Math.random() * 4;
+          var h = 2 + Math.random() * 2.5;
+          var x0 = r.left + r.width * (0.58 + idx * 0.1);
+          var y0 = r.top + r.height * (0.2 + Math.random() * 0.6);
+          fleck.style.width = w.toFixed(1) + "px";
+          fleck.style.height = h.toFixed(1) + "px";
+          fleck.style.left = x0.toFixed(1) + "px";
+          fleck.style.top = y0.toFixed(1) + "px";
+          document.body.appendChild(fleck);
+          var dx = 22 + Math.random() * 34;
+          var dy = 12 + Math.random() * 26;
+          var rot = (Math.random() - 0.5) * 160;
+          var anim = fleck.animate([
+            { transform: "translate3d(0,0,0) rotate(0deg)", opacity: 0.92 },
+            { transform: "translate3d(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px,0) rotate(" + rot.toFixed(1) + "deg)", opacity: 0 }
+          ], { duration: 420 + idx * 55, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+          anim.onfinish = function () { if (fleck.parentNode) fleck.parentNode.removeChild(fleck); };
+        })(i);
+      }
+    }
+
+    function renderPeel(p, skew) {
+      var clamped = Math.max(0, Math.min(1.18, p));
+      var pVis = Math.min(1, clamped);
+      var skewAmt = Math.max(-1, Math.min(1, skew));
+
+      /* Progressive secret unblur so peeking halfway reveals a soft glimpse */
+      var blurPx = Math.max(0, (1 - pVis * 1.15) * 3.5);
+      secret.style.filter = blurPx > 0.08 ? "blur(" + blurPx.toFixed(2) + "px)" : "none";
+      secret.style.opacity = (0.45 + 0.55 * pVis).toFixed(3);
+
+      /* Angled tear crease polygon: pulling up/down leads top/bottom corner ahead */
+      var tiltPct = skewAmt * 7.5 * Math.sin(Math.min(1, pVis) * Math.PI);
+      var topPct = Math.max(0, Math.min(100, pVis * 100 + tiltPct));
+      var botPct = Math.max(0, Math.min(100, pVis * 100 - tiltPct));
+      if (pVis <= 0.004) {
+        tape.style.clipPath = "";
+      } else {
+        tape.style.clipPath =
+          "polygon(" + topPct.toFixed(2) + "% 0%, 100% 0%, 98.8% 14%, 100% 30%, 98.6% 50%, 100% 72%, 98.9% 100%, " +
+          botPct.toFixed(2) + "% 100%)";
+      }
+      tape.style.opacity = pVis > 0.88 ? Math.max(0, (1 - pVis) / 0.12).toFixed(3) : "1";
+
+      /* 3D folded-back adhesive flap + dynamic cast shadow ahead of the fold */
+      var flapActive = clamped > 0.015 && clamped < 1.15;
+      var creaseX = clamped * width;
+      var flapW = Math.min(clamped * width * 0.88, width * 0.54);
+      var flyAlpha = clamped > 0.92 ? Math.max(0, 1 - (clamped - 0.92) / 0.24) : 1;
+      var rotDeg = skewAmt * 6.5 + (clamped > 0.85 ? (clamped - 0.85) * 42 : 0);
+      var liftY = skewAmt * 5 - Math.sin(pVis * Math.PI) * 3;
+
+      flap.style.opacity = flapActive ? flyAlpha.toFixed(3) : "0";
+      flap.style.width = flapW.toFixed(1) + "px";
+      flap.style.transform =
+        "translate3d(" + creaseX.toFixed(1) + "px," + liftY.toFixed(1) + "px,0) rotate(" + rotDeg.toFixed(2) + "deg)";
+
+      shadow.style.opacity = (pVis > 0.02 && pVis < 0.94) ? (Math.sin(pVis * Math.PI) * 0.95).toFixed(3) : "0";
+      shadow.style.transform =
+        "translate3d(" + (creaseX + Math.min(flapW * 0.35, 22)).toFixed(1) + "px,0,0) scaleX(" + (0.7 + pVis * 0.8).toFixed(2) + ")";
+
+      el.classList.toggle("is-armed", dragging && pVis >= 0.52);
+      if (hintChip) {
+        if (dragging && pVis > 0.04) {
+          hintChip.textContent = pVis >= 0.52 ? "松手撕下" : Math.round(pVis * 100) + "%";
+        } else {
+          hintChip.textContent = "拉起撕开";
+        }
+      }
+    }
+
+    var peelSpring = createSpring([0, 0], function (v) {
+      renderPeel(v[0], v[1]);
+    }, { k: 310, c: 21 });
+
+    renderPeel(0, 0);
 
     function setPeeled(next, silent) {
       peeled = !!next;
       el.classList.toggle("is-peeled", peeled);
+      el.classList.remove("is-armed");
       if (isMotionMuted() || silent) {
-        peelSpring.set([peeled ? 1 : 0], true);
+        peelSpring.set([peeled ? 1.16 : 0, 0], true);
       } else {
-        peelSpring.set([peeled ? 1 : 0]);
-        if (peeled) foley.paper();
-        else foley.tap();
+        peelSpring.set([peeled ? 1.16 : 0, peeled ? (curSkew || 0.28) : 0]);
+        if (peeled) {
+          foley.paper();
+          spawnFiberFlecks();
+        } else {
+          foley.tap();
+        }
       }
       if (!silent) {
         if (typeof opts.onChange === "function") opts.onChange(peeled);
@@ -6282,9 +6377,13 @@
       if (peeled || (e.button !== undefined && e.button !== 0)) return;
       dragging = true;
       var rect = el.getBoundingClientRect();
-      width = Math.max(80, rect.width);
+      width = Math.max(100, rect.width);
       startX = e.clientX;
-      curFrac = 0;
+      startY = e.clientY;
+      curFrac = 0.05;
+      curSkew = 0;
+      lastTickBucket = 0;
+      peelSpring.set([curFrac, 0], true);
       if (tape.setPointerCapture) {
         try { tape.setPointerCapture(e.pointerId); } catch (_) {}
       }
@@ -6293,17 +6392,26 @@
     function onMove(e) {
       if (!dragging) return;
       var dx = Math.max(0, e.clientX - startX);
-      curFrac = Math.min(1, dx / (width * 0.85));
-      peelSpring.set([curFrac], true);
+      var dy = e.clientY - startY;
+      curFrac = Math.min(1.02, 0.05 + dx / (width * 0.82));
+      curSkew = Math.max(-1, Math.min(1, dy / 46));
+      peelSpring.set([curFrac, curSkew], true);
+
+      var bucket = Math.floor(curFrac * 9);
+      if (bucket > lastTickBucket && bucket <= 8) {
+        lastTickBucket = bucket;
+        foley.detent();
+      }
     }
 
     function onUp(e) {
       if (!dragging) return;
       dragging = false;
       var dx = Math.abs(e.clientX - startX);
-      if (dx < 6 || curFrac >= 0.55) {
+      if (dx < 6 || curFrac >= 0.52) {
         setPeeled(true, false);
       } else {
+        curSkew = 0;
         setPeeled(false, false);
       }
     }
@@ -6311,7 +6419,7 @@
     tape.addEventListener("pointerdown", onDown);
     tape.addEventListener("pointermove", onMove);
     tape.addEventListener("pointerup", onUp);
-    tape.addEventListener("pointercancel", function () { if (dragging) { dragging = false; setPeeled(false, false); } });
+    tape.addEventListener("pointercancel", function () { if (dragging) { dragging = false; curSkew = 0; setPeeled(false, false); } });
     tape.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
@@ -6320,6 +6428,7 @@
     });
     reapplyBtn.addEventListener("click", function (e) {
       e.stopPropagation();
+      curSkew = 0;
       setPeeled(false, false);
     });
 
