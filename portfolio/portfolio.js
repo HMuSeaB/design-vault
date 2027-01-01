@@ -25,7 +25,7 @@
     theme: root.dataset.theme === "dark" ? "dark" : "light",
     skin: root.dataset.skin || "flexoki",
     soundOn: savedSoundPref !== "0",
-    p1Count: 112,
+    p1Count: 119,
     p1Hex: "#378DA3",
     p1Rgb: [55, 141, 163],
     p1Tinted: false,
@@ -86,7 +86,7 @@
       "work.filter.craft": "设计系统与手感",
       "work.filter.systems": "原生工具链",
       "work.filter.private": "私仓架构切片",
-      "p1.desc": "把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 112 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。",
+      "p1.desc": "把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 119 套风格、原创 Gouache 水粉画室体系、12 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。",
       "p1.s1.k": "规范校验",
       "p1.s1.v": "audit_demos.py 自动比对生成页与 DESIGN.md 令牌零漂移",
       "p1.s2.k": "双动效分治",
@@ -223,7 +223,7 @@
       "work.filter.craft": "Design & Feel",
       "work.filter.systems": "Native Tooling",
       "work.filter.private": "Private Architecture",
-      "p1.desc": "Curated web designs distilled into exact numerical DESIGN.md specs so AI stops inventing purple-blue gradients. Ships 112 styles, the original Gouache Atelier system, 11 light/dark skins, and 64 zero-dependency spring micro-controls with procedural Web Audio foley.",
+      "p1.desc": "Curated web designs distilled into exact numerical DESIGN.md specs so AI stops inventing purple-blue gradients. Ships 119 styles, the original Gouache Atelier system, 12 light/dark skins, and 64 zero-dependency spring micro-controls with procedural Web Audio foley.",
       "p1.s1.k": "Spec Audit",
       "p1.s1.v": "audit_demos.py verifies zero token drift against DESIGN.md",
       "p1.s2.k": "Dual Motion",
@@ -688,7 +688,7 @@
     vernierTrackHeight: 0,
     puckMaxTravel: 220,
     sealMaxTravel: 240,
-    chapterTops: [0, 0, 0, 0],
+    chapterTops: [0, 0, 0, 0, 0],
     scopeW: 0,
     scopeH: 0
   };
@@ -1226,7 +1226,7 @@
     });
   });
 
-  var chapters = ["hero", "work", "craft", "colophon"];
+  var chapters = ["hero", "worlds", "work", "craft", "colophon"];
   var chapterEls = chapters.map(function (id) { return document.getElementById(id); });
   var chapterBtns = Array.prototype.slice.call(document.querySelectorAll(".pf-vernier-chapter"));
   var lastChapterIdx = -1;
@@ -2541,7 +2541,7 @@
       { title: "潮汐灯塔 · Tide", tag: "WEBGL2 SEA", color: "#234B6E", href: "../tide/index.html", desc: "WebGL2 实时海面潮汐、二十四小时天色演进与海灯声景，随现实时间呼吸的海滨灯塔。" },
       { title: "深海博客 · Abyssal", tag: "BLOG SKIN", color: "#8FC8CC", href: "../gallery/blueprints/blog-reader.html?skin=abyssal", desc: "将深海潜航画风内化为第 12 套可复用博客皮肤：高对比暗舱阅读、左侧深度标尺、体积光氛围开关与水粉荧光笔。" },
       { title: "动效博客 · Showcase", tag: "YUI MOTION", color: "#5E7B94", href: "../showcase/index.html?skin=abyssal", desc: "零构建个人博客展示站：分裂号角幕帘、7 组精密机械动效原语，并支持一键在极简白纸与 Abyssal 深海皮肤间切换。" },
-      { title: "设计画廊 · Gallery", tag: "112 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "112 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" },
+      { title: "设计画廊 · Gallery", tag: "119 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "119 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" },
       { title: "一盂月色 · Moon in Celadon", tag: "CELADON CANVAS", color: "#6F8E84", href: "./experiments/moon-in-celadon.html", desc: "单文件 Canvas 互动实验：轻触青瓷茶盂水面激起月影涟漪与温润釉光，随指针起伏体验宋瓷静气。" },
       { title: "纸孔与风 · Perforated Silence", tag: "PAPER & WIND", color: "#B5A082", href: "./experiments/perforated-silence.html", desc: "触纸成孔、随风过齿的极简单文件画布实验：在暗色或宣纸表面穿孔，感受风粒穿孔折射出的呼吸节奏。" },
       { title: "机械翻页板 · Solari 1966", tag: "SPLIT-FLAP", color: "#C88A38", href: "./experiments/solari-1966.html", desc: "致敬 1966 年 Solari di Udine 机场机械翻牌时刻表：单文件还原分体翻片节奏、清脆翻页声与自定义文字输入。" },

@@ -114,14 +114,17 @@
       <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参" data-tooltip-en="01 · Overview &amp; Dialkit">
         <span>01</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 28%;" data-tooltip="02 · 六件自研代表作" data-tooltip-en="02 · Selected Work (6)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#worlds" style="top: 16%;" data-tooltip="02 · 实景画廊与手作实验 (14)" data-tooltip-en="02 · Live Worlds &amp; Sketches (14)">
         <span>02</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="03 · 工程与设计纪律" data-tooltip-en="03 · Craft Principles">
+      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 34%;" data-tooltip="03 · 七件自研代表作" data-tooltip-en="03 · Selected Work (7)">
         <span>03</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="04 · 2026 年终收官跋" data-tooltip-en="04 · 2026 Colophon">
+      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="04 · 工程与设计纪律" data-tooltip-en="04 · Craft Principles">
         <span>04</span>
+      </button>
+      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="05 · 2026 年终收官跋" data-tooltip-en="05 · 2026 Colophon">
+        <span>05</span>
       </button>
 
       <div class="pf-vernier-cursor" id="pf-vernier-cursor" aria-hidden="true">
@@ -152,7 +155,7 @@
           <dl class="pf-ledger" aria-label="2026 Quantified Output">
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat1.label">量化设计规范</dt>
-              <dd><span class="pf-num">112</span><span class="pf-unit" data-i18n="hero.stat1.unit">套 (含 5 套原创)</span></dd>
+              <dd><span class="pf-num">119</span><span class="pf-unit" data-i18n="hero.stat1.unit">套 (含 5 套原创)</span></dd>
             </div>
             <div class="pf-ledger-cell">
               <dt data-i18n="hero.stat2.label">连续弹簧微控件</dt>
@@ -205,43 +208,51 @@
       <div class="pf-worlds-grid" id="pf-worlds-grid">
         <button type="button" class="pf-world-tile" data-world-idx="0" style="--wc:#2A6E82">
           <span class="pf-world-art pf-art-window" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/window.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">CINEMAGRAPH</span>
           <span class="pf-world-cap"><strong>一扇窗 · Window</strong><small>三幕代码合成实景</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="1" style="--wc:#C97B5A">
           <span class="pf-world-art pf-art-paper" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/paper.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">WATERCOLOR</span>
           <span class="pf-world-cap"><strong>一张纸 · Paper</strong><small>真实水彩混色晕染</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="2" style="--wc:#4D7BA3">
           <span class="pf-world-art pf-art-north" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/north.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">3D SKY</span>
           <span class="pf-world-cap"><strong>旧城以北 · North</strong><small>三层空间与晨昏测绘</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="3" style="--wc:#3F6258">
           <span class="pf-world-art pf-art-eaves" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/eaves.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">OPTICAL RAIN</span>
           <span class="pf-world-cap"><strong>一檐雨 · Eaves</strong><small>檐下光学雨水调律</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="4" style="--wc:#234B6E">
           <span class="pf-world-art pf-art-tide" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/tide.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">WEBGL2 SEA</span>
           <span class="pf-world-cap"><strong>潮汐灯塔 · Tide</strong><small>24h 海面潮汐声景</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="5" style="--wc:#5A9DA3">
           <span class="pf-world-art pf-art-blog" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/blog.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">BLOG SKIN</span>
           <span class="pf-world-cap"><strong>深海博客 · Abyssal</strong><small>可复用深海阅读皮肤</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="6" style="--wc:#5E7B94">
           <span class="pf-world-art pf-art-showcase" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/showcase.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">YUI MOTION</span>
           <span class="pf-world-cap"><strong>动效博客 · Showcase</strong><small>分裂幕帘 × 双态皮肤</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="7" style="--wc:#B8832A">
           <span class="pf-world-art pf-art-gallery" aria-hidden="true"></span>
-          <span class="pf-world-badge">112 STYLES</span>
-          <span class="pf-world-cap"><strong>设计画廊 · Gallery</strong><small>112 规范与 64 微控件</small></span>
+          <img class="pf-world-thumb" src="./thumbs/gallery.webp" alt="" loading="lazy" decoding="async">
+          <span class="pf-world-badge">119 STYLES</span>
+          <span class="pf-world-cap"><strong>设计画廊 · Gallery</strong><small>119 规范与 64 微控件</small></span>
         </button>
       </div>
 
@@ -253,31 +264,37 @@
       <div class="pf-worlds-grid pf-worlds-grid-exp" id="pf-exp-grid">
         <button type="button" class="pf-world-tile" data-world-idx="8" style="--wc:#6F8E84">
           <span class="pf-world-art pf-art-celadon" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/celadon.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">CELADON CANVAS</span>
           <span class="pf-world-cap"><strong>一盂月色 · Moon in Celadon</strong><small>青瓷茶盂与月影水面涟漪</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="9" style="--wc:#B5A082">
           <span class="pf-world-art pf-art-perforated" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/perforated.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">PAPER &amp; WIND</span>
           <span class="pf-world-cap"><strong>纸孔与风 · Perforated Silence</strong><small>触纸成孔，随风过齿</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="10" style="--wc:#C88A38">
           <span class="pf-world-art pf-art-solari" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/solari.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">SPLIT-FLAP</span>
           <span class="pf-world-cap"><strong>机械翻页板 · Solari 1966</strong><small>1966 机械翻牌时刻表</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="11" style="--wc:#4A7C6F">
           <span class="pf-world-art pf-art-eaves3d" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/eaves3d.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">WEBGL2 3D</span>
           <span class="pf-world-cap"><strong>听雨轩 3D · Eaves 3D</strong><small>可漫游江南水榭与躲雨声学</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="12" style="--wc:#B85A3A">
           <span class="pf-world-art pf-art-prose" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/prose.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">EDITORIAL TOOL</span>
           <span class="pf-world-cap"><strong>文字节拍台 · Prose X-Ray</strong><small>文章句长与节拍 X 光解剖</small></span>
         </button>
         <button type="button" class="pf-world-tile" data-world-idx="13" style="--wc:#C84B31">
           <span class="pf-world-art pf-art-proof" aria-hidden="true"></span>
+          <img class="pf-world-thumb" src="./thumbs/proof.webp" alt="" loading="lazy" decoding="async">
           <span class="pf-world-badge">LETTERPRESS</span>
           <span class="pf-world-cap"><strong>活字压印试纸 · Proof</strong><small>全幅棉纸凸版压印与朱印</small></span>
         </button>
@@ -316,7 +333,7 @@
             </div>
             <h3 class="pf-card-title">Design Vault</h3>
             <p class="pf-card-desc" data-i18n="p1.desc">
-              把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 112 套风格、原创 Gouache 水粉画室体系、11 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。
+              把在 X 上收集的好设计拆解为精确的数值规范（DESIGN.md），拒绝大模型随机糊出紫蓝渐变。内置 119 套风格、原创 Gouache 水粉画室体系、12 套双明暗皮肤，以及 64 件零依赖连续弹簧微控件与无音频文件 Web Audio 拟音内核。
             </p>
 
             <ul class="pf-spec-list">
@@ -342,7 +359,7 @@
             <div class="pf-specimen" id="p1-specimen">
               <div class="pf-specimen-left">
                 <div class="pf-specimen-head">
-                  <span class="pf-specimen-no" id="p1-specimen-no">SPECIMEN #112 · 2026</span>
+                  <span class="pf-specimen-no" id="p1-specimen-no">SPECIMEN #119 · 2026</span>
                 </div>
                 <div class="pf-specimen-ribbon" id="p1-specimen-ribbon"></div>
                 <div class="pf-specimen-foot">
@@ -387,7 +404,7 @@
                 <div class="pf-counter-ctrl">
                   <button type="button" class="pf-step-btn" id="p1-cnt-dec" aria-label="Decrease count">−</button>
                   <span class="pf-digit-viewport" aria-live="polite">
-                    <span class="pf-digit-strip" id="p1-cnt-val">112</span>
+                    <span class="pf-digit-strip" id="p1-cnt-val">119</span>
                   </span>
                   <button type="button" class="pf-step-btn" id="p1-cnt-inc" aria-label="Increase count">+</button>
                 </div>
@@ -961,7 +978,7 @@
       </div>
       <div class="pf-lb-info">
         <div class="pf-lb-top">
-          <span class="pf-lb-counter" id="pf-lb-counter">01 / 08</span>
+          <span class="pf-lb-counter" id="pf-lb-counter">01 / 14</span>
           <button type="button" class="pf-lb-close" id="pf-lb-close" aria-label="关闭轻窥窗口">×</button>
         </div>
         <span class="pf-lb-tag" id="pf-lb-tag">CINEMAGRAPH</span>

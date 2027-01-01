@@ -682,7 +682,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }});
   }});
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v={i18n_ver}"></script>
 </body>
 </html>
 """
@@ -10676,6 +10676,13 @@ html { scrollbar-width: thin; scrollbar-color: #DAD8CE #FFFCF0; }
     )
 
 
+def _i18n_version() -> str:
+    p = DEMO_DIR / "demo-i18n.js"
+    if not p.exists():
+        return "1"
+    return __import__("hashlib").sha256(p.read_bytes()).hexdigest()[:8]
+
+
 def build_page(slug, name, kind, tier, mode, group, mood, fm):
     tok = resolve_tokens(fm)
     source = fm.get("source", "")
@@ -10812,6 +10819,7 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         elastic=elastic,
         token_rows=token_rows,
         source_html=source_html,
+        i18n_ver=_i18n_version(),
         prompt_json=__import__("json").dumps(
             prompt_text(name, slug, token_values)),
     )
