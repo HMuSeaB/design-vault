@@ -36,12 +36,13 @@
   ];
 
   var OUTER_NODES = [
-    { id: "window", label: "WINDOW", zh: "一扇窗",     sub: "三幕 Cinemagraph 实景", href: "window/index.html",  angle: -156 },
-    { id: "paper",  label: "PAPER",  zh: "一张纸",     sub: "水彩混色情绪画纸",       href: "paper/index.html",   angle: -96 },
-    { id: "north",  label: "NORTH",  zh: "旧城以北",   sub: "三层 3D 文学天色空间",   href: "north/index.html",   angle: -34 },
-    { id: "eaves",  label: "EAVES",  zh: "一檐雨",     sub: "檐下光学雨水调律",       href: "eaves/index.html",   angle: 26 },
-    { id: "box",    label: "BOX",    zh: "9格标本箱",  sub: "拖拽策展 · 拼图导出",    href: "gallery/box.html",   angle: 90 },
-    { id: "tide",   label: "TIDE",   zh: "潮汐灯塔",   sub: "WebGL2 24h 海面潮汐",   href: "tide/index.html",    angle: 150 }
+    { id: "window", label: "WINDOW", zh: "一扇窗",     sub: "三幕 Cinemagraph 实景",         href: "window/index.html",  angle: -154 },
+    { id: "paper",  label: "PAPER",  zh: "一张纸",     sub: "水彩混色情绪画纸",               href: "paper/index.html",   angle: -103 },
+    { id: "north",  label: "NORTH",  zh: "旧城以北",   sub: "三层 3D 文学天色空间",           href: "north/index.html",   angle: -51 },
+    { id: "qishi",  label: "QISHI",  zh: "栖时 · 四季", sub: "四季晨昏手帐 · 拾字博客 · 动画图标", href: "qishi/index.html",   angle: 0 },
+    { id: "eaves",  label: "EAVES",  zh: "一檐雨",     sub: "檐下光学雨水调律",               href: "eaves/index.html",   angle: 51 },
+    { id: "box",    label: "BOX",    zh: "9格标本箱",  sub: "拖拽策展 · 拼图导出",            href: "gallery/box.html",   angle: 103 },
+    { id: "tide",   label: "TIDE",   zh: "潮汐灯塔",   sub: "WebGL2 24h 海面潮汐",           href: "tide/index.html",    angle: 154 }
   ];
 
   function injectStyle() {

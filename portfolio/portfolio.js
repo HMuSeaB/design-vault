@@ -2542,6 +2542,7 @@
       { title: "深海博客 · Abyssal", tag: "BLOG SKIN", color: "#8FC8CC", href: "../gallery/blueprints/blog-reader.html?skin=abyssal", desc: "将深海潜航画风内化为第 12 套可复用博客皮肤：高对比暗舱阅读、左侧深度标尺、体积光氛围开关与水粉荧光笔。" },
       { title: "动效博客 · Showcase", tag: "YUI MOTION", color: "#5E7B94", href: "../showcase/index.html?skin=abyssal", desc: "零构建个人博客展示站：分裂号角幕帘、7 组精密机械动效原语，并支持一键在极简白纸与 Abyssal 深海皮肤间切换。" },
       { title: "设计画廊 · Gallery", tag: "119 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "119 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" },
+      { title: "栖时 · Qishi", tag: "FOUR SEASONS", color: "#C8663B", href: "../qishi/index.html", desc: "四季晨昏登山手帐、700px 单栏衬线拾字博客与 28 枚原创双色动画 SVG 图标库三合一，支持人物换装与本地 JSON 备份。" },
       { title: "一盂月色 · Moon in Celadon", tag: "CELADON CANVAS", color: "#6F8E84", href: "./experiments/moon-in-celadon.html", desc: "单文件 Canvas 互动实验：轻触青瓷茶盂水面激起月影涟漪与温润釉光，随指针起伏体验宋瓷静气。" },
       { title: "纸孔与风 · Perforated Silence", tag: "PAPER & WIND", color: "#B5A082", href: "./experiments/perforated-silence.html", desc: "触纸成孔、随风过齿的极简单文件画布实验：在暗色或宣纸表面穿孔，感受风粒穿孔折射出的呼吸节奏。" },
       { title: "机械翻页板 · Solari 1966", tag: "SPLIT-FLAP", color: "#C88A38", href: "./experiments/solari-1966.html", desc: "致敬 1966 年 Solari di Udine 机场机械翻牌时刻表：单文件还原分体翻片节奏、清脆翻页声与自定义文字输入。" },
