@@ -10240,6 +10240,12 @@ def _sig_tamaken_poster(slug, name, mood, tok):
     stage = Template("""<style>
 .sig-hero { min-height: auto !important; padding: 8px 0 28px; }
 .sig-stage { max-width: 912px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; display: block !important; text-align: left; }
+html { scrollbar-width: thin; scrollbar-color: #DAD8CE #FFFCF0; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #FFFCF0; }
+::-webkit-scrollbar-thumb { background: #DAD8CE; border-radius: 999px; border: 2px solid #FFFCF0; }
+::-webkit-scrollbar-thumb:hover { background: #B7B5AC; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
 .tm-stage {
   display: grid;

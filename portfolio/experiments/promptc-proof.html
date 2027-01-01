@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>promptc · 活字压印试纸</title>
+  <style>
+    :root {
+      --paper: #FAF7F0;
+      --paper-edge: #F1ECE1;
+      --ink: #1C1917;
+      --ink-muted: #78716C;
+      --crop: #8C8273;
+      --hairline: rgba(28, 25, 23, 0.11);
+      --seal: #C84B31;
+      --seal-soft: rgba(200, 75, 49, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #161513;
+        --paper-edge: #11100E;
+        --ink: #EAE4D7;
+        --ink-muted: #9A9184;
+        --crop: #7A7164;
+        --hairline: rgba(234, 228, 215, 0.12);
+        --seal: #D4583D;
+        --seal-soft: rgba(212, 88, 61, 0.16);
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--paper-edge);
+      color: var(--ink);
+      font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(20px, 5vw, 56px);
+      position: relative;
+    }
+
+    /* Subtle cotton rag paper grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Optical reticle loupe cursor */
+    .reticle {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      pointer-events: none;
+      z-index: 40;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .sheet {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      background: var(--paper);
+      padding: clamp(32px, 6vw, 64px) clamp(26px, 5.5vw, 60px);
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04),
+        0 24px 60px -24px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Four printmaker crop marks */
+    .crop {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      color: var(--crop);
+      pointer-events: none;
+    }
+    .crop-tl { top: 18px; left: 18px; }
+    .crop-tr { top: 18px; right: 18px; }
+    .crop-bl { bottom: 18px; left: 18px; }
+    .crop-br { bottom: 18px; right: 18px; }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .colophon {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .colophon-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .colophon-path {
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .stage-mark {
+      color: var(--seal);
+      flex-shrink: 0;
+    }
+
+    .bed {
+      display: grid;
+      grid-template-columns: 1fr 112px;
+      gap: 40px;
+      align-items: center;
+      padding: clamp(32px, 5vw, 52px) 0;
+      min-height: 270px;
+    }
+
+    @media (max-width: 640px) {
+      .bed {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        min-height: 220px;
+      }
+      .die-column {
+        flex-direction: row;
+        border-left: none !important;
+        border-top: 1px solid var(--hairline);
+        padding-left: 0 !important;
+        padding-top: 20px;
+        justify-content: space-between !important;
+      }
+    }
+
+    .proof-text {
+      font-size: clamp(17px, 2.2vw, 20px);
+      line-height: 1.95;
+      letter-spacing: 0.015em;
+      cursor: pointer;
+    }
+
+    .clause {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  text-decoration-color 0.35s ease;
+    }
+
+    .clause-cut {
+      text-decoration: line-through;
+      text-decoration-color: transparent;
+      text-decoration-thickness: 1.5px;
+    }
+
+    [data-stage="1"] .clause-cut {
+      opacity: 0.3;
+      text-decoration-color: var(--seal);
+    }
+
+    [data-stage="2"] .clause-cut {
+      display: none;
+    }
+
+    .clause-keep {
+      border-bottom: 1px dashed transparent;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+      padding-bottom: 1px;
+    }
+
+    [data-stage="2"] .clause-keep:hover {
+      border-bottom-color: var(--seal);
+      background-color: var(--seal-soft);
+    }
+
+    .die-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding-left: 32px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .seal-die {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .seal-die:hover { transform: scale(1.04); }
+    .seal-die:active { transform: scale(0.91); }
+
+    .aperture {
+      transition: r 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .die-hint {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .foot {
+      border-top: 1px solid var(--hairline);
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 44px;
+    }
+
+    .marginalia {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .chop {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--seal);
+      border: 1.25px solid var(--seal);
+      padding: 3px 8px;
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(1.3) rotate(-8deg);
+      pointer-events: none;
+    }
+
+    .chop.stamped {
+      animation: stamp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes stamp {
+      0% { opacity: 0; transform: scale(1.32) rotate(-8deg); }
+      65% { opacity: 0.94; transform: scale(0.96) rotate(-3.5deg); }
+      100% { opacity: 0.9; transform: scale(1) rotate(-3.5deg); }
+    }
+
+    .ledger {
+      margin-top: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 1.5px solid transparent;
+      padding: 0 0 4px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tab:hover { color: var(--ink); }
+    .tab.active {
+      color: var(--ink);
+      border-bottom-color: var(--seal);
+    }
+
+    .axiom {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <svg id="reticle" class="reticle" viewBox="0 0 28 28" fill="none">
+    <circle cx="14" cy="14" r="6" stroke="#C84B31" stroke-width="1.2" opacity="0.7"/>
+    <path d="M14 2V6M14 22V26M2 14H6M22 14H26" stroke="#C84B31" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
+  </svg>
+
+  <main id="sheet" class="sheet" data-stage="0">
+    <!-- Printmaker crop marks -->
+    <svg class="crop crop-tl" viewBox="0 0 18 18" fill="none"><path d="M1 14V1H14" stroke="currentColor" stroke-width="1.3"/></svg>
+    <svg class="crop crop-tr" viewBox="0 0 18 18" fill="none"><path d="M4 1H17V14" stroke="currentColor" stroke-width="1.3"/></svg>
+    <svg class="crop crop-bl" viewBox="0 0 18 18" fill="none"><path d="M1 4V17H14" stroke="currentColor" stroke-width="1.3"/></svg>
+    <svg class="crop crop-br" viewBox="0 0 18 18" fill="none"><path d="M17 4V17H4" stroke="currentColor" stroke-width="1.3"/></svg>
+
+    <header class="colophon mono">
+      <div class="colophon-left">
+        <span>PROMPTC</span>
+        <span style="opacity:.35">/</span>
+        <span id="specimenPath" class="colophon-path">examples/cinemagraph/brief.md</span>
+      </div>
+      <span id="stageLabel" class="stage-mark">01 · 毛坯</span>
+    </header>
+
+    <section class="bed">
+      <div id="proofText" class="proof-text" title="点按试纸或右侧印章压印"></div>
+
+      <div class="die-column">
+        <button id="sealBtn" class="seal-die" type="button" aria-label="压印">
+          <svg viewBox="0 0 128 128" width="72" height="72" fill="none">
+            <path d="M16 32V16H32M96 16H112V32M112 96V112H96M32 112H16V96" stroke="var(--crop)" stroke-width="3" stroke-linecap="square"/>
+            <rect x="36" y="36" width="56" height="56" rx="3" fill="var(--seal)"/>
+            <circle id="aperture" class="aperture" cx="64" cy="64" r="15" stroke="#FAF7F0" stroke-width="3.5"/>
+            <path d="M64 42V47M64 81V86M42 64H47M81 64H86" stroke="#FAF7F0" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div id="dieHint" class="die-hint mono">按印 · 剥离</div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <div id="marginalia" class="marginalia mono"></div>
+      <div id="chop" class="chop mono">定稿 · 印</div>
+    </footer>
+
+    <nav class="ledger" aria-label="试纸标本">
+      <div class="tabs">
+        <button class="tab active" data-spec="0">壹 · 微动静帧</button>
+        <button class="tab" data-spec="1">贰 · 空白画布</button>
+        <button class="tab" data-spec="2">叁 · 思维透镜</button>
+      </div>
+      <div class="axiom mono">Code is truth · Shift left · First principles</div>
+    </nav>
+  </main>
+
+  <script>
+    const SPECIMENS = [
+      {
+        path: 'examples/cinemagraph/brief.md',
+        evalFoot: 'v0 3/9 → v1 9/9 · 先出静帧过 rubric，动区留给代码合成',
+        segments: [
+          { type: 'cut', text: '请你帮我画一张特别治愈、氛围感拉满、高颜值的日系动漫插画，质量要非常高，不要出现畸形手指，最好有点宫崎骏或者新海诚的感觉，' },
+          { type: 'keep', text: '水彩质感纸面，颜料自然晕染，只保留天蓝与暖橙两处高饱和点缀。', note: 'First principles · 用物理材质替代空泛的「治愈/好看」' },
+          { type: 'cut', text: '画面里有一个很可爱的女孩子在电车或者房间里发呆，' },
+          { type: 'keep', text: '人物占左三分之一，大窗占右三分之二；窗外只放一件不可能发生的事：[一只温顺巨鲸游过天空]。', note: 'Code is truth · 比例与单一反常事件直接锁死构图' },
+          { type: 'cut', text: '记得做成一个丝滑循环的动图，不要有文字水印。' },
+          { type: 'keep', text: '宽幅 16:9，无文字；先出静帧。', note: 'Shift left · 拆开生图与动效，一次只修一个 failure mode' }
+        ]
+      },
+      {
+        path: 'examples/carte-blanche/brief.md',
+        evalFoot: '零约束盲创 · 不给体裁与汇报流程，交出审美底色',
+        segments: [
+          { type: 'cut', text: '你是一个顶级前端设计师和创意总监。请先给我出三个不同风格的方案并列出优缺点，等我选定之后，再用现代高级感、玻璃拟态和流畅微交互做出一个惊艳的作品。不要太普通。' },
+          { type: 'keep', text: '用你觉得最美的方式，', note: '放权 · 撤掉审美指导，逼出模型真实品味' },
+          { type: 'keep', text: '做任何你想做的东西。', note: '零约束 · 连选题与介质一并交出，防止退回接单打工' },
+          { type: 'cut', text: '完成后请附带一份 500 字设计理念说明和参数调节面板。' }
+        ]
+      },
+      {
+        path: 'examples/thinking-models/brief.md',
+        evalFoot: '18 透镜 · 禁背百科定义，必须绑定具体文件并落到可执行动作',
+        segments: [
+          { type: 'cut', text: '请作为资深架构师帮我全面复盘一下这个项目，先分别介绍一下第一性原理、奥卡姆剃刀和切斯特顿栅栏的定义和历史背景，然后从十个维度给出全面、客观、平衡的建议。' },
+          { type: 'keep', text: '不背模型定义，直接按当前卡点挑 1–2 把刀切入：', note: '奥卡姆剃刀 · 概念名本身就是高密度语义压缩' },
+          { type: 'keep', text: '绑定具体文件、函数与未验证假设，', note: 'Code is truth · 脱离具体对象的正确废话一律算失败' },
+          { type: 'keep', text: '以一个可执行的删改、反例实验或逆转决策收尾。', note: 'Shift left · 思考必须落到真实动作' }
+        ]
+      }
+    ];
+
+    const STAGES = [
+      { label: '01 · 毛坯', hint: '按印 · 剥离', r: 15 },
+      { label: '02 · 剥离', hint: '按印 · 落版', r: 11 },
+      { label: '03 · 落版', hint: '复纸 · 重印', r: 7.5 }
+    ];
+
+    let specIdx = 0;
+    let stage = 0;
+    let audioCtx = null;
+
+    const sheet = document.getElementById('sheet');
+    const proofText = document.getElementById('proofText');
+    const specimenPath = document.getElementById('specimenPath');
+    const stageLabel = document.getElementById('stageLabel');
+    const dieHint = document.getElementById('dieHint');
+    const aperture = document.getElementById('aperture');
+    const marginalia = document.getElementById('marginalia');
+    const chop = document.getElementById('chop');
+    const reticle = document.getElementById('reticle');
+    const tabs = document.querySelectorAll('.tab');
+
+    function playThud(nextStage) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(nextStage === 2 ? 124 : nextStage === 1 ? 186 : 236, now);
+        osc.frequency.exponentialRampToValueAtTime(46, now + 0.068);
+        gain.gain.setValueAtTime(0.085, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.078);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.082);
+      } catch (_) {}
+    }
+
+    function render() {
+      const spec = SPECIMENS[specIdx];
+      const st = STAGES[stage];
+      sheet.setAttribute('data-stage', String(stage));
+      specimenPath.textContent = spec.path;
+      stageLabel.textContent = st.label;
+      dieHint.textContent = st.hint;
+      aperture.setAttribute('r', String(st.r));
+
+      proofText.innerHTML = spec.segments.map(seg =>
+        seg.type === 'cut'
+          ? `<span class="clause clause-cut">${seg.text}</span>`
+          : `<span class="clause clause-keep" data-note="${seg.note.replace(/"/g, '&quot;')}">${seg.text}</span>`
+      ).join('');
+
+      if (stage === 2) {
+        marginalia.textContent = spec.evalFoot;
+        chop.classList.remove('stamped');
+        void chop.offsetWidth;
+        chop.classList.add('stamped');
+      } else if (stage === 1) {
+        marginalia.textContent = '朱笔删去空泛修饰与废话约束 · 悬停留存句读批注';
+        chop.classList.remove('stamped');
+      } else {
+        marginalia.textContent = '点按试纸或右侧朱砂光圈印章，亲手压印这份 brief';
+        chop.classList.remove('stamped');
+      }
+
+      proofText.querySelectorAll('.clause-keep').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          if (stage >= 1) marginalia.textContent = el.getAttribute('data-note');
+        });
+        el.addEventListener('mouseleave', () => {
+          marginalia.textContent = stage === 2
+            ? spec.evalFoot
+            : stage === 1
+              ? '朱笔删去空泛修饰与废话约束 · 悬停留存句读批注'
+              : '点按试纸或右侧朱砂光圈印章，亲手压印这份 brief';
+        });
+      });
+
+      tabs.forEach((btn, i) => btn.classList.toggle('active', i === specIdx));
+    }
+
+    function advance() {
+      stage = (stage + 1) % 3;
+      playThud(stage);
+      render();
+    }
+
+    document.getElementById('sealBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      advance();
+    });
+    proofText.addEventListener('click', advance);
+
+    tabs.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        if (specIdx === i) return;
+        specIdx = i;
+        stage = 0;
+        playThud(0);
+        render();
+      });
+    });
+
+    sheet.addEventListener('mousemove', (e) => {
+      reticle.style.opacity = '1';
+      reticle.style.left = e.clientX + 'px';
+      reticle.style.top = e.clientY + 'px';
+    });
+    sheet.addEventListener('mouseleave', () => {
+      reticle.style.opacity = '0';
+    });
+
+    render();
+  </script>
+</body>
+</html>

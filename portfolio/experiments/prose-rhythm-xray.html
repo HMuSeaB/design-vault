@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文字节拍解剖台 · Prose Rhythm X-Ray</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #f6f3ec;
+      color: #161513;
+      font-family: "Helvetica Neue", "PingFang SC", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+    }
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #161513;
+    }
+    .title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: #6b675f;
+      text-transform: uppercase;
+    }
+    .verdict {
+      font-size: 13px;
+      font-weight: 500;
+      color: #161513;
+      padding: 4px 10px;
+      border-left: 3px solid #c83e2b;
+      background: rgba(200, 62, 43, 0.06);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 28px;
+      margin-top: 22px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6b675f;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d7d1c4;
+      margin-bottom: 12px;
+    }
+    .sample-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .text-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: #6b675f;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .text-btn:hover { color: #c83e2b; }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      border: 1px solid #d7d1c4;
+      background: #fbf9f4;
+      color: #161513;
+      padding: 16px 18px;
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 16px;
+      line-height: 1.85;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    textarea:focus {
+      border-color: #161513;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #d7d1c4;
+    }
+    .metric-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .metric-lbl {
+      font-size: 11px;
+      color: #6b675f;
+      margin-top: 4px;
+    }
+
+    /* Cadence Skyline */
+    .skyline {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 108px;
+      padding: 10px 0 8px;
+      border-bottom: 1px solid #161513;
+      overflow-x: auto;
+    }
+    .bar-wrap {
+      flex: 1 0 10px;
+      max-width: 28px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      cursor: pointer;
+    }
+    .bar {
+      width: 100%;
+      min-height: 4px;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+    .bar-wrap:hover .bar, .bar-wrap.active .bar {
+      transform: scaleY(1.06);
+      outline: 1.5px solid #161513;
+    }
+    .bar.short { background: #c83e2b; }
+    .bar.mid { background: #262522; }
+    .bar.long { background: #8c7046; }
+    .bar.mono { background: repeating-linear-gradient(45deg, #8c7046, #8c7046 3px, #b69a6f 3px, #b69a6f 6px); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #6b675f;
+    }
+    .legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 5px;
+      vertical-align: -1px;
+    }
+
+    /* Annotated Prose View */
+    .xray-prose {
+      margin-top: 18px;
+      padding: 16px 18px;
+      background: #fbf9f4;
+      border: 1px solid #d7d1c4;
+      font-family: "Songti SC", "Noto Serif SC", Georgia, serif;
+      font-size: 15.5px;
+      line-height: 1.95;
+      min-height: 180px;
+    }
+    .sent {
+      padding: 1px 2px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .sent.short { border-bottom-color: rgba(200, 62, 43, 0.45); }
+    .sent.mid { border-bottom-color: rgba(22, 21, 19, 0.16); }
+    .sent.long { border-bottom-color: rgba(140, 112, 70, 0.55); background: rgba(140, 112, 70, 0.06); }
+    .sent.active { background: rgba(200, 62, 43, 0.14); }
+    .sent-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #8a857b;
+      margin-right: 2px;
+      user-select: none;
+    }
+    mark.echo-hit {
+      background: #161513;
+      color: #f6f3ec;
+      padding: 0 2px;
+    }
+
+    /* Echoes */
+    .echo-section {
+      margin-top: 16px;
+    }
+    .echo-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .echo-chip {
+      border: 1px solid #cfc8ba;
+      background: #fbf9f4;
+      color: #161513;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .echo-chip:hover, .echo-chip.active {
+      background: #161513;
+      color: #f6f3ec;
+      border-color: #161513;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="title-group">
+        <h1>文字节拍解剖台</h1>
+        <span class="sub">Prose Rhythm X-Ray · Zero-Ornament Editorial Tool</span>
+      </div>
+      <div class="verdict" id="verdict">等待输入文本…</div>
+    </header>
+
+    <main class="grid">
+      <section>
+        <div class="col-head">
+          <span>01 / SOURCE DRAFT (实时编辑)</span>
+          <div class="sample-btns">
+            <button class="text-btn" id="copyBtn">复制改稿</button>
+            <button class="text-btn" id="sampleZh">中文示例</button>
+            <button class="text-btn" id="sampleEn">EN Sample</button>
+            <button class="text-btn" id="clearBtn">清空</button>
+          </div>
+        </div>
+        <textarea id="input" spellcheck="false"></textarea>
+        <div class="metrics-strip">
+          <div><div class="metric-val" id="mSent">0</div><div class="metric-lbl">总句数</div></div>
+          <div><div class="metric-val" id="mAvg">0</div><div class="metric-lbl">平均句长</div></div>
+          <div><div class="metric-val" id="mVar">0</div><div class="metric-lbl">起伏方差</div></div>
+          <div><div class="metric-val" id="mMono">0</div><div class="metric-lbl">最长单调连击</div></div>
+        </div>
+      </section>
+
+      <section>
+        <div class="col-head">
+          <span>02 / CADENCE SKYLINE &amp; ECHOES</span>
+          <span id="hoverInfo">悬停柱状或句子查看细节</span>
+        </div>
+        <div class="skyline" id="skyline"></div>
+        <div class="legend">
+          <span><i style="background:#c83e2b"></i>短句（顿挫）</span>
+          <span><i style="background:#262522"></i>中句（叙述）</span>
+          <span><i style="background:#8c7046"></i>长句（铺陈）</span>
+          <span><i style="background:repeating-linear-gradient(45deg,#8c7046,#8c7046 3px,#b69a6f 3px,#b69a6f 6px)"></i>连续同长单调段</span>
+        </div>
+
+        <div class="xray-prose" id="xray"></div>
+
+        <div class="echo-section">
+          <div class="col-head" style="margin-bottom:8px;">
+            <span>03 / LEXICAL ECHOES (点击高频复词高亮回声)</span>
+            <button class="text-btn" id="clearEcho">清除高亮</button>
+          </div>
+          <div class="echo-list" id="echoes"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+  (() => {
+    const SAMPLE_ZH = `大多数糟糕的文字并不是因为用词不够华丽，而是因为每一句话都长得像复制粘贴出来的同一块砖头。短句可以斩断惯性。当你连续写出三句长度几乎相同的解释性长句，读者的大脑会迅速进入自动驾驶模式，视线滑过纸面却留不下任何锚点，哪怕你字字珠玑。停一下。把最重的那枚钉子敲进最短的句子里。好的段落就像一段有呼吸的乐谱，长句负责铺开纵深与因果，中句稳住叙述的重心，而突然落下的短句则让空气瞬间安静。`;
+    const SAMPLE_EN = `This sentence has five words. Here are five more words. Five-word sentences are fine. But several together become monotonous. Listen to what is happening. The writing is getting boring. The sound of it drones. Now listen. I vary the sentence length, and I create music. Music. The writing sings. It has a pleasant rhythm, a lilt, a harmony. I use short sentences. And I use sentences of medium length. And sometimes, when I am certain the reader is rested, I will engage him with a sentence of considerable length, a sentence that burns with energy and builds with all the impetus of a crescendo.`;
+
+    const inputEl = document.getElementById('input');
+    const skylineEl = document.getElementById('skyline');
+    const xrayEl = document.getElementById('xray');
+    const echoesEl = document.getElementById('echoes');
+    const verdictEl = document.getElementById('verdict');
+    const hoverInfoEl = document.getElementById('hoverInfo');
+
+    const mSent = document.getElementById('mSent');
+    const mAvg = document.getElementById('mAvg');
+    const mVar = document.getElementById('mVar');
+    const mMono = document.getElementById('mMono');
+
+    let activeEcho = null;
+    let activeSentIdx = -1;
+    let lastItems = [];
+    const STORAGE_KEY = 'prose-rhythm-xray:draft';
+
+    function isMostlyCJK(text) {
+      const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+      const latin = (text.match(/[A-Za-z]/g) || []).length;
+      return cjk >= latin * 0.35;
+    }
+
+    function splitSentences(text) {
+      if (!text || !text.trim()) return [];
+      const re = /[^。！？!?\n]+[。！？!?]*/g;
+      const out = [];
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        const raw = m[0];
+        const lead = raw.match(/^\s*/)[0].length;
+        const trimmed = raw.trim();
+        if (trimmed.length > 0 && /[\u4e00-\u9fffA-Za-z0-9]/.test(trimmed)) {
+          const start = m.index + lead;
+          out.push({ text: trimmed, start, end: start + trimmed.length });
+        }
+      }
+      return out;
+    }
+
+    function measureUnits(sentence, cjkMode) {
+      if (cjkMode) {
+        const cjk = (sentence.match(/[\u4e00-\u9fff]/g) || []).length;
+        const words = (sentence.match(/[A-Za-z0-9]+/g) || []).length;
+        return cjk + words;
+      }
+      return (sentence.match(/[A-Za-z0-9']+|\p{Script=Han}/gu) || []).length;
+    }
+
+    function classify(len, cjkMode) {
+      const shortMax = cjkMode ? 10 : 7;
+      const longMin = cjkMode ? 28 : 20;
+      if (len <= shortMax) return 'short';
+      if (len >= longMin) return 'long';
+      return 'mid';
+    }
+
+    function extractEchoes(text, cjkMode) {
+      const stopEn = new Set(['the','and','that','this','with','from','have','your','into','when','will','what','there','their','about','which','they','them','been','were','more','very','just','than','then','also','only']);
+      const stopZh = new Set(['我们','你们','他们','这个','那个','一个','因为','所以','但是','如果','就是','可以','已经','没有','不是','什么','时候','这样','那样','自己','还是','或者','以及','而且']);
+      const counts = new Map();
+
+      if (cjkMode) {
+        // Filter out pseudo-bigrams containing high-frequency function characters
+        const funcChar = /[的了在是和与就都而及着把被让给向从对为以于之地得也又还很更最不没无有这那]/;
+        const runs = text.match(/[\u4e00-\u9fff]{2,}/g) || [];
+        for (const run of runs) {
+          for (let i = 0; i < run.length - 1; i++) {
+            const bi = run.slice(i, i + 2);
+            if (stopZh.has(bi) || funcChar.test(bi)) continue;
+            counts.set(bi, (counts.get(bi) || 0) + 1);
+          }
+        }
+      } else {
+        const words = (text.toLowerCase().match(/[a-z]{4,}/g) || []);
+        for (const w of words) {
+          if (stopEn.has(w)) continue;
+          counts.set(w, (counts.get(w) || 0) + 1);
+        }
+      }
+
+      return [...counts.entries()]
+        .filter(([, c]) => c >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 14);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function highlightEcho(str, term) {
+      const escaped = escapeHtml(str);
+      if (!term) return escaped;
+      const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      return escaped.replace(re, m => `<mark class="echo-hit">${m}</mark>`);
+    }
+
+    function setActiveSentence(idx) {
+      activeSentIdx = idx;
+      skylineEl.querySelectorAll('.bar-wrap').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+      xrayEl.querySelectorAll('.sent').forEach((el, i) => {
+        el.classList.toggle('active', i === idx);
+      });
+    }
+
+    function jumpToSentence(idx) {
+      const it = lastItems[idx];
+      if (!it) return;
+      inputEl.focus();
+      inputEl.setSelectionRange(it.start, it.end);
+      const ratio = it.start / Math.max(1, inputEl.value.length);
+      inputEl.scrollTop = Math.max(0, ratio * inputEl.scrollHeight - inputEl.clientHeight * 0.35);
+      setActiveSentence(idx);
+      hoverInfoEl.textContent = `已选中第 ${idx + 1} 句，可直接改写`;
+    }
+
+    function analyze() {
+      const text = inputEl.value;
+      try { localStorage.setItem(STORAGE_KEY, text); } catch (_) {}
+      const cjkMode = isMostlyCJK(text);
+      const sents = splitSentences(text);
+
+      if (sents.length === 0) {
+        lastItems = [];
+        skylineEl.innerHTML = '';
+        xrayEl.innerHTML = '<span style="color:#8a857b">在左侧键入或粘贴任意中英文段落，实时解剖句长节拍与复词回声。</span>';
+        echoesEl.innerHTML = '';
+        mSent.textContent = '0'; mAvg.textContent = '0'; mVar.textContent = '0'; mMono.textContent = '0';
+        verdictEl.textContent = '等待输入文本…';
+        return;
+      }
+
+      const items = sents.map(s => {
+        const len = measureUnits(s.text, cjkMode);
+        return { text: s.text, start: s.start, end: s.end, len, bucket: classify(len, cjkMode) };
+      });
+      lastItems = items;
+
+      // Detect monotonous runs (>= 3 consecutive sentences in same bucket)
+      const inMono = new Array(items.length).fill(false);
+      let maxRun = 1, curRun = 1;
+      for (let i = 1; i < items.length; i++) {
+        if (items[i].bucket === items[i - 1].bucket) {
+          curRun++;
+          if (curRun > maxRun) maxRun = curRun;
+        } else {
+          if (curRun >= 3) for (let k = i - curRun; k < i; k++) inMono[k] = true;
+          curRun = 1;
+        }
+      }
+      if (curRun >= 3) for (let k = items.length - curRun; k < items.length; k++) inMono[k] = true;
+
+      const sum = items.reduce((a, b) => a + b.len, 0);
+      const avg = sum / items.length;
+      const variance = items.reduce((a, b) => a + (b.len - avg) ** 2, 0) / items.length;
+      const std = Math.sqrt(variance);
+      const maxLen = Math.max(...items.map(i => i.len), 1);
+
+      mSent.textContent = String(items.length);
+      mAvg.textContent = avg.toFixed(1) + (cjkMode ? '字' : 'w');
+      mVar.textContent = std.toFixed(1);
+      mMono.textContent = String(maxRun);
+
+      // Blunt editorial verdict
+      const shortRatio = items.filter(i => i.bucket === 'short').length / items.length;
+      if (items.length < 3) {
+        verdictEl.textContent = '样本不足 3 句，继续写以观察节拍起伏。';
+      } else if (maxRun >= 4) {
+        verdictEl.textContent = `警告：出现连续 ${maxRun} 句同量级单调连击，建议劈开其中一句制造呼吸感。`;
+      } else if (std < (cjkMode ? 5.5 : 3.5)) {
+        verdictEl.textContent = `句长过于均匀（标准差 ${std.toFixed(1)}），读者易陷入滑读，试着插入一句极短断言。`;
+      } else if (shortRatio === 0) {
+        verdictEl.textContent = '全篇缺少短句顿挫，建议在核心观点处收紧到 8 字以内。';
+      } else {
+        verdictEl.textContent = `节拍健康：长短交错自然（标准差 ${std.toFixed(1)}，短句占比 ${Math.round(shortRatio * 100)}%）。`;
+      }
+
+      // Render skyline bars
+      skylineEl.innerHTML = '';
+      items.forEach((it, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bar-wrap';
+        const bar = document.createElement('div');
+        bar.className = `bar ${it.bucket}` + (inMono[idx] ? ' mono' : '');
+        bar.style.height = Math.max(6, Math.round((it.len / maxLen) * 86)) + 'px';
+        wrap.appendChild(bar);
+        wrap.addEventListener('mouseenter', () => {
+          setActiveSentence(idx);
+          hoverInfoEl.textContent = `第 ${idx + 1} 句 · ${it.len}${cjkMode ? ' 字' : ' words'}（点击定位改写）`;
+        });
+        wrap.addEventListener('mouseleave', () => setActiveSentence(-1));
+        wrap.addEventListener('click', () => jumpToSentence(idx));
+        skylineEl.appendChild(wrap);
+      });
+
+      // Render annotated prose
+      xrayEl.innerHTML = items.map((it, idx) =>
+        `<span class="sent ${it.bucket}" data-idx="${idx}"><span class="sent-tag">[${it.len}]</span>${highlightEcho(it.text, activeEcho)}</span> `
+      ).join('');
+      xrayEl.querySelectorAll('.sent').forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        el.addEventListener('mouseenter', () => {
+          setActiveSentence(idx);
+          hoverInfoEl.textContent = `第 ${idx + 1} 句 · ${items[idx].len}${cjkMode ? ' 字' : ' words'}（点击定位改写）`;
+        });
+        el.addEventListener('mouseleave', () => setActiveSentence(-1));
+        el.addEventListener('click', () => jumpToSentence(idx));
+      });
+
+      // Render echoes
+      const echoes = extractEchoes(text, cjkMode);
+      if (activeEcho && !echoes.some(([w]) => w === activeEcho)) activeEcho = null;
+      echoesEl.innerHTML = echoes.length === 0
+        ? '<span style="font-size:12px;color:#8a857b">暂无高频复词回声</span>'
+        : echoes.map(([w, c]) =>
+            `<button class="echo-chip${activeEcho === w ? ' active' : ''}" data-term="${escapeHtml(w)}">${escapeHtml(w)} ×${c}</button>`
+          ).join('');
+      echoesEl.querySelectorAll('.echo-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const term = btn.dataset.term;
+          activeEcho = activeEcho === term ? null : term;
+          analyze();
+        });
+      });
+    }
+
+    const copyBtn = document.getElementById('copyBtn');
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(inputEl.value);
+        copyBtn.textContent = '已复制';
+        setTimeout(() => { copyBtn.textContent = '复制改稿'; }, 1200);
+      } catch (_) {
+        inputEl.select();
+      }
+    });
+
+    inputEl.addEventListener('input', analyze);
+    document.getElementById('sampleZh').addEventListener('click', () => { inputEl.value = SAMPLE_ZH; activeEcho = null; analyze(); });
+    document.getElementById('sampleEn').addEventListener('click', () => { inputEl.value = SAMPLE_EN; activeEcho = null; analyze(); });
+    document.getElementById('clearBtn').addEventListener('click', () => { inputEl.value = ''; activeEcho = null; analyze(); inputEl.focus(); });
+    document.getElementById('clearEcho').addEventListener('click', () => { activeEcho = null; analyze(); });
+
+    let saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch (_) {}
+    inputEl.value = saved && saved.trim() ? saved : SAMPLE_ZH;
+    analyze();
+  })();
+  </script>
+</body>
+</html>

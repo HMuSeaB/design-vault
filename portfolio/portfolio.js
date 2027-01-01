@@ -60,8 +60,9 @@
       "nav.craft": "工程准则",
       "nav.colophon": "年终跋",
       "hero.cta.dialkit": "校准台 · Dialkit",
-      "worlds.title": "八座可游览的实时视觉场景",
+      "worlds.title": "实景画廊与手作实验",
       "worlds.hint": "滑过卡片染入环境主色 · 点击先轻窥实景再直达全屏",
+      "worlds.expHint": "单文件零依赖随机手作：青瓷、纸孔、翻牌、水榭 3D 与版式实验",
       "hero.kicker": "DESIGN ENGINEERING · 界面手艺与原生工具",
       "hero.subtitle": "打磨有连续物理手感的界面系统，与零冗余的本地开发者工具。不抽紫蓝渐变盲盒，所有色彩、阻尼与边界皆可量化验证。",
       "hero.stat1.label": "量化设计规范",
@@ -196,8 +197,9 @@
       "nav.craft": "Principles",
       "nav.colophon": "Colophon",
       "hero.cta.dialkit": "Dialkit Bench",
-      "worlds.title": "Eight Live Interactive Visual Worlds",
+      "worlds.title": "Live Visual Worlds & Studio Sketches",
       "worlds.hint": "Hover to wash ambient tint · Click to light-peek before entering full view",
+      "worlds.expHint": "Six zero-dependency single-file experiments: celadon, paper wind, split-flap, 3D pavilion & editorial tools",
       "hero.kicker": "DESIGN ENGINEERING · CRAFT & TOOLS",
       "hero.subtitle": "Building interfaces with continuous physical feel and zero-bloat native developer tools. No purple-gradient prompt lottery—every token, damping curve, and boundary is quantified and verified.",
       "hero.stat1.label": "Quantified Specs",
@@ -2539,12 +2541,18 @@
       { title: "潮汐灯塔 · Tide", tag: "WEBGL2 SEA", color: "#234B6E", href: "../tide/index.html", desc: "WebGL2 实时海面潮汐、二十四小时天色演进与海灯声景，随现实时间呼吸的海滨灯塔。" },
       { title: "深海博客 · Abyssal", tag: "BLOG SKIN", color: "#8FC8CC", href: "../gallery/blueprints/blog-reader.html?skin=abyssal", desc: "将深海潜航画风内化为第 12 套可复用博客皮肤：高对比暗舱阅读、左侧深度标尺、体积光氛围开关与水粉荧光笔。" },
       { title: "动效博客 · Showcase", tag: "YUI MOTION", color: "#5E7B94", href: "../showcase/index.html?skin=abyssal", desc: "零构建个人博客展示站：分裂号角幕帘、7 组精密机械动效原语，并支持一键在极简白纸与 Abyssal 深海皮肤间切换。" },
-      { title: "设计画廊 · Gallery", tag: "112 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "112 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" }
+      { title: "设计画廊 · Gallery", tag: "112 STYLES", color: "#B8832A", href: "../gallery/index.html", desc: "112 套量化 DESIGN.md 设计规范、64 件零依赖连续弹簧微控件工作台与 5 套多皮肤生产蓝图总索引。" },
+      { title: "一盂月色 · Moon in Celadon", tag: "CELADON CANVAS", color: "#6F8E84", href: "./experiments/moon-in-celadon.html", desc: "单文件 Canvas 互动实验：轻触青瓷茶盂水面激起月影涟漪与温润釉光，随指针起伏体验宋瓷静气。" },
+      { title: "纸孔与风 · Perforated Silence", tag: "PAPER & WIND", color: "#B5A082", href: "./experiments/perforated-silence.html", desc: "触纸成孔、随风过齿的极简单文件画布实验：在暗色或宣纸表面穿孔，感受风粒穿孔折射出的呼吸节奏。" },
+      { title: "机械翻页板 · Solari 1966", tag: "SPLIT-FLAP", color: "#C88A38", href: "./experiments/solari-1966.html", desc: "致敬 1966 年 Solari di Udine 机场机械翻牌时刻表：单文件还原分体翻片节奏、清脆翻页声与自定义文字输入。" },
+      { title: "听雨轩 3D · Eaves 3D", tag: "WEBGL2 3D", color: "#4A7C6F", href: "./experiments/eaves-3d.html", desc: "纯代码零素材构建的 WebGL2 第一人称江南水榭：支持亭内漫游、V 键自由飞游、晴昼/夜雨切换与空间躲雨雨声。" },
+      { title: "文字节拍台 · Prose X-Ray", tag: "EDITORIAL TOOL", color: "#B85A3A", href: "./experiments/prose-rhythm-xray.html", desc: "离线行文节拍解剖台：按句长、段落密度与标点停顿实时绘制 X 光色带，辅助打磨长短句呼吸感。" },
+      { title: "活字压印试纸 · Proof", tag: "LETTERPRESS", color: "#C84B31", href: "./experiments/promptc-proof.html", desc: "promptc 提示词编译器的全幅棉纸压印试纸页：模拟铅字凸版压痕、裁切角线与朱印落款。" }
     ];
 
-    var grid = document.getElementById("pf-worlds-grid");
+    var worldsSection = document.getElementById("worlds");
     var lb = document.getElementById("pf-world-lb");
-    if (!grid || !lb) return;
+    if (!worldsSection || !lb) return;
 
     var frame = document.getElementById("pf-lb-frame");
     var loading = document.getElementById("pf-lb-loading");
@@ -2606,7 +2614,7 @@
       }
     });
 
-    grid.querySelectorAll(".pf-world-tile").forEach(function (tile) {
+    worldsSection.querySelectorAll(".pf-world-tile").forEach(function (tile) {
       var idx = parseInt(tile.dataset.worldIdx || "0", 10);
       var w = WORLDS[idx];
       if (!w) return;

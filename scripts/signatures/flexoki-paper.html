@@ -3,8 +3,15 @@
 <style>
 .sig-hero { min-height: auto !important; padding: 8px 0 28px; }
 .sig-stage { max-width: 912px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; display: block !important; text-align: left; }
+html { scrollbar-width: thin; scrollbar-color: #DAD8CE #FFFCF0; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #FFFCF0; }
+::-webkit-scrollbar-thumb { background: #DAD8CE; border-radius: 999px; border: 2px solid #FFFCF0; }
+::-webkit-scrollbar-thumb:hover { background: #B7B5AC; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 
 .fx-bench {
+  color-scheme: light;
   --fx-bg: #FFFCF0;
   --fx-surface: #F2F0E5;
   --fx-surface-2: #E6E4D9;
@@ -34,6 +41,7 @@
   transition: background .28s ease, color .28s ease, border-color .28s ease;
 }
 .fx-bench[data-theme="dark"] {
+  color-scheme: dark;
   --fx-bg: #100F0F;
   --fx-surface: #1C1B1A;
   --fx-surface-2: #282726;
@@ -203,8 +211,15 @@
   line-height: 1.65;
   max-width: 100%;
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fx-border) transparent;
   color: var(--fx-ink);
 }
+.fx-code-card::-webkit-scrollbar { height: 6px; width: 6px; }
+.fx-code-card::-webkit-scrollbar-track { background: transparent; }
+.fx-code-card::-webkit-scrollbar-thumb { background: var(--fx-border); border-radius: 999px; border: 0; }
+.fx-code-card::-webkit-scrollbar-thumb:hover { background: var(--fx-muted); }
+.fx-code-card::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 .fx-code-card .k-kw { color: var(--fx-orange); font-weight: 600; }
 .fx-code-card .k-const { color: var(--fx-purple); }
 .fx-code-card .k-val { color: var(--fx-cyan); }
@@ -410,9 +425,12 @@
         <span data-i18n-zh="Flexoki 用暖纸白 " data-i18n-ja="Flexoki は暖紙 " data-i18n-en="Flexoki replaces stark white with warm ">Flexoki replaces stark white with warm </span><code class="fx-inline-code fx-role-target" data-role="cyan">#FFFCF0</code><span data-i18n-zh=" 取代刺眼纯白，用暖墨 " data-i18n-ja=" と柔らかな墨 " data-i18n-en=" paper and soft "> paper and soft </span><code class="fx-inline-code fx-role-target" data-role="cyan">#100F0F</code><span data-i18n-zh=" 取代死黑。链接保持克制的" data-i18n-ja=" を使い、リンクは落ち着いた" data-i18n-en=" ink. Links stay calm in "> ink. Links stay calm in </span><a href="#fxBench" class="fx-link fx-role-target" data-role="blue" data-i18n-zh="蓝墨色" data-i18n-ja="ブルーインク" data-i18n-en="reading blue">reading blue</a><span data-i18n-zh="，主操作才交给暖橙，避免默认紫蓝渐变抢走正文注意力。" data-i18n-ja="、主操作だけをオレンジに絞り、過度な装飾を排します。" data-i18n-en=", reserving orange for the primary action so content stays calm.">, reserving orange for the primary action so content stays calm.</span>
       </p>
 
-      <pre class="fx-code-card"><code><span class="k-cm">// Semantic tokens — 600 on paper, 400 on black</span>
-<span class="k-kw fx-role-target" data-role="orange">const</span> <span class="k-const fx-role-target" data-role="purple">SURFACE</span> = { paper: <span class="k-str fx-role-target" data-role="green">"#FFFCF0"</span>, card: <span class="k-val fx-role-target" data-role="cyan">"#F2F0E5"</span> };
-<span class="k-kw fx-role-target" data-role="orange">export</span> <span class="k-const fx-role-target" data-role="purple">INK_RULE</span> = <span class="k-str fx-role-target" data-role="green">"one-hue-per-meaning"</span>;</code></pre>
+      <pre class="fx-code-card"><code><span class="k-cm">// Semantic tokens · 600 paper / 400 ink</span>
+<span class="k-kw fx-role-target" data-role="orange">const</span> <span class="k-const fx-role-target" data-role="purple">SURFACE</span> = {
+  paper: <span class="k-str fx-role-target" data-role="green">"#FFFCF0"</span>,
+  card:  <span class="k-val fx-role-target" data-role="cyan">"#F2F0E5"</span>
+};
+<span class="k-kw fx-role-target" data-role="orange">export const</span> <span class="k-const fx-role-target" data-role="purple">INK_RULE</span> = <span class="k-str fx-role-target" data-role="green">"one-hue-per-role"</span>;</code></pre>
 
       <div class="fx-actions">
         <button type="button" class="fx-cta fx-role-target" data-role="orange" id="fxCopyPalette" data-i18n-zh="复制当前模式变量" data-i18n-ja="現在モードの CSS 変数をコピー" data-i18n-en="Copy mode CSS vars">Copy mode CSS vars</button>

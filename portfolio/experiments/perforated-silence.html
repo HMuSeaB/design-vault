@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>纸孔与风 · Perforated Silence</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #141210;
+      transition: background-color 0.6s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html.light, html.light body {
+      background: #EAE3D5;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: crosshair;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="触纸成孔，随风过齿"></canvas>
+  <script>
+    (() => {
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+
+      // 14-note D Lydian tuning (top shortest tine D6 down to bottom longest tine D3)
+      const FREQS = [
+        1174.66, // D6
+        880.00,  // A5
+        830.61,  // G#5 (Lydian #4)
+        739.99,  // F#5
+        659.25,  // E5
+        587.33,  // D5
+        554.37,  // C#5
+        493.88,  // B4
+        440.00,  // A4
+        369.99,  // F#4
+        329.63,  // E4
+        293.66,  // D4
+        220.00,  // A3
+        146.83   // D3
+      ];
+      const ROWS = FREQS.length;
+      const SCROLL_SPEED = 56;
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let dpr = 1;
+      let isLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      if (isLight) document.documentElement.classList.add('light');
+
+      let paperOffset = 0;
+      let lastTime = performance.now();
+      let hasTouched = false;
+      let whisperAlpha = 1;
+      let lastUserActionAt = performance.now();
+      let nextWindNoteAt = performance.now() + 7500;
+      let hoverRow = -1;
+
+      const holes = [];
+      const ripples = [];
+      const fibers = [];
+      const tines = Array.from({ length: ROWS }, () => ({ disp: 0, vel: 0, glow: 0 }));
+
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 200;
+      grainCanvas.height = 200;
+      const grainCtx = grainCanvas.getContext('2d');
+
+      function rebuildGrain() {
+        grainCtx.clearRect(0, 0, 200, 200);
+        for (let i = 0; i < 480; i++) {
+          const x = Math.random() * 200;
+          const y = Math.random() * 200;
+          const len = 3 + Math.random() * 12;
+          const ang = (Math.random() - 0.5) * 0.6;
+          grainCtx.strokeStyle = isLight
+            ? `rgba(110, 92, 68, ${0.025 + Math.random() * 0.035})`
+            : `rgba(235, 214, 178, ${0.018 + Math.random() * 0.028})`;
+          grainCtx.lineWidth = 0.65;
+          grainCtx.beginPath();
+          grainCtx.moveTo(x, y);
+          grainCtx.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+          grainCtx.stroke();
+        }
+      }
+
+      // Quiet keyboard toggle ('d' flips paper daylight / midnight washi — zero visible buttons)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'd' || e.key === 'D') {
+          isLight = !isLight;
+          document.documentElement.classList.toggle('light', isLight);
+          rebuildGrain();
+        }
+      });
+
+      function paperBounds() {
+        const stripH = Math.min(460, Math.max(300, height * 0.54));
+        const top = (height - stripH) * 0.5;
+        return { top, bottom: top + stripH, h: stripH };
+      }
+
+      function rowY(row) {
+        const b = paperBounds();
+        const pad = Math.max(26, b.h * 0.09);
+        const usable = b.h - pad * 2;
+        return b.top + pad + (row / (ROWS - 1)) * usable;
+      }
+
+      function clampX() {
+        return Math.max(48, Math.min(140, width * 0.11));
+      }
+
+      function tineTipX(row) {
+        const base = clampX();
+        const minLen = Math.max(54, Math.min(92, width * 0.08));
+        const maxLen = Math.max(96, Math.min(168, width * 0.15));
+        const t = row / (ROWS - 1);
+        return base + minLen + Math.pow(t, 1.08) * (maxLen - minLen);
+      }
+
+      function nearestRow(y) {
+        const b = paperBounds();
+        const pad = Math.max(26, b.h * 0.09);
+        const usable = b.h - pad * 2;
+        const norm = (y - (b.top + pad)) / usable;
+        return Math.max(0, Math.min(ROWS - 1, Math.round(norm * (ROWS - 1))));
+      }
+
+      let audioCtx = null;
+      let dryBus = null;
+      let wetBus = null;
+      let noiseBuf = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+
+          const bodyEQ = audioCtx.createBiquadFilter();
+          bodyEQ.type = 'peaking';
+          bodyEQ.frequency.value = 390;
+          bodyEQ.Q.value = 1.1;
+          bodyEQ.gain.value = 2.8;
+
+          const warmthLP = audioCtx.createBiquadFilter();
+          warmthLP.type = 'lowpass';
+          warmthLP.frequency.value = 7200;
+
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -15;
+          comp.knee.value = 14;
+          comp.ratio.value = 3.5;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.22;
+
+          const master = audioCtx.createGain();
+          master.gain.value = 0.75;
+
+          dryBus = audioCtx.createGain();
+          dryBus.gain.value = 0.82;
+
+          const irLen = Math.floor(audioCtx.sampleRate * 2.5);
+          const ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = ir.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < irLen; i++) {
+              const env = Math.pow(1 - i / irLen, 2.9);
+              const white = Math.random() * 2 - 1;
+              lp = lp * 0.76 + white * 0.24;
+              data[i] = lp * env * 0.45;
+            }
+          }
+          const convolver = audioCtx.createConvolver();
+          convolver.buffer = ir;
+
+          wetBus = audioCtx.createGain();
+          wetBus.gain.value = 0.32;
+
+          dryBus.connect(bodyEQ);
+          wetBus.connect(convolver);
+          convolver.connect(bodyEQ);
+          bodyEQ.connect(warmthLP);
+          warmthLP.connect(comp);
+          comp.connect(master);
+          master.connect(audioCtx.destination);
+
+          const nLen = Math.floor(audioCtx.sampleRate * 0.06);
+          noiseBuf = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+          const nd = noiseBuf.getChannelData(0);
+          for (let i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playPunchSound() {
+        const ac = ensureAudio();
+        if (!ac || ac.state !== 'running') return;
+        const now = ac.currentTime;
+
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ac.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1450 + Math.random() * 280;
+        bp.Q.value = 1.9;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.038, now + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+        src.connect(bp);
+        bp.connect(g);
+        g.connect(dryBus);
+        src.start(now);
+        src.stop(now + 0.028);
+
+        const thud = ac.createOscillator();
+        thud.type = 'sine';
+        thud.frequency.setValueAtTime(175, now);
+        thud.frequency.exponentialRampToValueAtTime(64, now + 0.032);
+        const tg = ac.createGain();
+        tg.gain.setValueAtTime(0.042, now);
+        tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+        thud.connect(tg);
+        tg.connect(dryBus);
+        thud.start(now);
+        thud.stop(now + 0.038);
+      }
+
+      function playTineSound(row, velocity = 1) {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const f = FREQS[row];
+        const norm = row / (ROWS - 1);
+        const decay = (1.75 + norm * 1.65) * (0.92 + Math.random() * 0.14);
+        const amp = (0.14 + norm * 0.05) * velocity;
+
+        const pan = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+        const out = pan || audioCtx.createGain();
+        if (pan) pan.pan.setValueAtTime((0.5 - norm) * 0.42, now);
+        out.connect(dryBus);
+        out.connect(wetBus);
+
+        const osc1 = audioCtx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(f, now);
+        const g1 = audioCtx.createGain();
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(amp, now + 0.0035);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+        osc1.connect(g1);
+        g1.connect(out);
+        osc1.start(now);
+        osc1.stop(now + decay + 0.03);
+
+        const osc2 = audioCtx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(f * 2, now);
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(amp * 0.16, now + 0.0025);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + decay * 0.42);
+        osc2.connect(g2);
+        g2.connect(out);
+        osc2.start(now);
+        osc2.stop(now + decay * 0.45);
+
+        if (f * 2.756 < 11000) {
+          const osc3 = audioCtx.createOscillator();
+          osc3.type = 'sine';
+          osc3.frequency.setValueAtTime(f * 2.756, now);
+          const g3 = audioCtx.createGain();
+          g3.gain.setValueAtTime(0.0001, now);
+          g3.gain.linearRampToValueAtTime(amp * 0.13, now + 0.0015);
+          g3.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+          osc3.connect(g3);
+          g3.connect(out);
+          osc3.start(now);
+          osc3.stop(now + 0.11);
+        }
+
+        osc1.onended = () => out.disconnect();
+      }
+
+      function triggerTine(row, strength = 1) {
+        const t = tines[row];
+        t.disp = -2.6 * strength;
+        t.vel = 38 * strength;
+        t.glow = 1;
+        ripples.push({ x: tineTipX(row), y: rowY(row), r: 3, alpha: 0.75 * strength });
+        playTineSound(row, strength);
+      }
+
+      function punchHoleAt(screenX, row, silentPunch = false) {
+        const tipX = tineTipX(row);
+        if (screenX <= tipX + 4) {
+          ensureAudio();
+          triggerTine(row, 0.95);
+          return;
+        }
+        const worldX = paperOffset + screenX;
+        for (let i = holes.length - 1; i >= 0; i--) {
+          const h = holes[i];
+          if (h.row === row && Math.abs(h.worldX - worldX) < 18) return;
+        }
+        holes.push({
+          worldX,
+          row,
+          r: 4.5 + (Math.random() - 0.5) * 0.45,
+          triggered: false,
+          glow: 0,
+          born: performance.now()
+        });
+        const y = rowY(row);
+        for (let k = 0; k < 3; k++) {
+          fibers.push({
+            x: screenX + (Math.random() - 0.5) * 4,
+            y: y + (Math.random() - 0.5) * 4,
+            vx: -12 + (Math.random() - 0.5) * 18,
+            vy: 8 + Math.random() * 18,
+            alpha: 0.65
+          });
+        }
+        if (!silentPunch) playPunchSound();
+      }
+
+      function seedOpeningPhrase() {
+        const notes = [
+          { dx: 130, row: 11 },
+          { dx: 196, row: 8 },
+          { dx: 262, row: 5 },
+          { dx: 338, row: 3 },
+          { dx: 420, row: 2 },
+          { dx: 510, row: 4 }
+        ];
+        for (const n of notes) {
+          holes.push({
+            worldX: paperOffset + tineTipX(n.row) + n.dx,
+            row: n.row,
+            r: 4.5,
+            triggered: false,
+            glow: 0,
+            born: performance.now() - 1000
+          });
+        }
+      }
+
+      let pointerDown = false;
+      let lastDragWorldX = -9999;
+      let lastDragRow = -1;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const b = paperBounds();
+        if (e.clientY < b.top - 12 || e.clientY > b.bottom + 12) return;
+        canvas.setPointerCapture(e.pointerId);
+        pointerDown = true;
+        hasTouched = true;
+        lastUserActionAt = performance.now();
+        ensureAudio();
+
+        const row = nearestRow(e.clientY);
+        punchHoleAt(e.clientX, row, false);
+        lastDragWorldX = paperOffset + e.clientX;
+        lastDragRow = row;
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const b = paperBounds();
+        hoverRow = (e.clientY >= b.top && e.clientY <= b.bottom) ? nearestRow(e.clientY) : -1;
+        if (!pointerDown) return;
+        if (e.clientY < b.top || e.clientY > b.bottom) return;
+
+        lastUserActionAt = performance.now();
+        const row = nearestRow(e.clientY);
+        const worldX = paperOffset + e.clientX;
+        if (row !== lastDragRow || Math.abs(worldX - lastDragWorldX) >= 26) {
+          punchHoleAt(e.clientX, row, false);
+          lastDragWorldX = worldX;
+          lastDragRow = row;
+        }
+      });
+
+      function endPointer() {
+        pointerDown = false;
+        lastDragRow = -1;
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function step(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const prevOffset = paperOffset;
+        paperOffset += SCROLL_SPEED * dt;
+
+        if (hasTouched && whisperAlpha > 0) {
+          whisperAlpha = Math.max(0, whisperAlpha - dt * 0.9);
+        }
+
+        if (now - lastUserActionAt > 9500 && now >= nextWindNoteAt) {
+          const calmPool = [12, 11, 8, 7, 5, 4, 3, 2];
+          const r1 = calmPool[Math.floor(Math.random() * calmPool.length)];
+          punchHoleAt(width - 12, r1, true);
+          if (Math.random() < 0.32) {
+            const r2 = Math.max(0, r1 - (Math.random() < 0.5 ? 3 : 4));
+            punchHoleAt(width + 20, r2, true);
+          }
+          nextWindNoteAt = now + 2600 + Math.random() * 3800;
+        }
+
+        for (let i = holes.length - 1; i >= 0; i--) {
+          const h = holes[i];
+          const tipX = tineTipX(h.row);
+          const prevX = h.worldX - prevOffset;
+          const currX = h.worldX - paperOffset;
+          if (!h.triggered && prevX > tipX && currX <= tipX) {
+            h.triggered = true;
+            h.glow = 1;
+            triggerTine(h.row, 1);
+          }
+          if (h.glow > 0) h.glow = Math.max(0, h.glow - dt * 1.4);
+          if (currX < -40) holes.splice(i, 1);
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          const t = tines[r];
+          const stiffness = 620 + (ROWS - r) * 35;
+          const acc = -stiffness * t.disp - 11.5 * t.vel;
+          t.vel += acc * dt;
+          t.disp += t.vel * dt;
+          if (Math.abs(t.disp) < 0.002 && Math.abs(t.vel) < 0.002) {
+            t.disp = 0;
+            t.vel = 0;
+          }
+          if (t.glow > 0) t.glow = Math.max(0, t.glow - dt * 1.9);
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 38 * dt;
+          rp.alpha -= 0.7 * dt;
+          if (rp.alpha <= 0) ripples.splice(i, 1);
+        }
+
+        for (let i = fibers.length - 1; i >= 0; i--) {
+          const fb = fibers[i];
+          fb.x += (fb.vx - SCROLL_SPEED * 0.4) * dt;
+          fb.y += fb.vy * dt;
+          fb.alpha -= 1.2 * dt;
+          if (fb.alpha <= 0) fibers.splice(i, 1);
+        }
+
+        draw();
+        requestAnimationFrame(step);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        const b = paperBounds();
+        const base = clampX();
+
+        const pal = isLight
+          ? {
+              bedShadow: 'rgba(60, 45, 28, 0.12)',
+              paperTop: '#F6F1E7',
+              paperBot: '#EFE8DA',
+              paperEdge: 'rgba(120, 98, 70, 0.24)',
+              trackLine: 'rgba(128, 104, 74, 0.11)',
+              trackHover: 'rgba(155, 112, 48, 0.28)',
+              holeVoid: '#3B2F23',
+              holeGlow: 'rgba(206, 146, 56, 0.55)',
+              holeRim: 'rgba(255, 252, 244, 0.92)',
+              woodDark: '#3A2A1E',
+              woodMid: '#543D2B',
+              woodEdge: '#271B12',
+              brassBase: '#A9823E',
+              brassHi: '#E6CA8A',
+              brassGlow: '#F2C56B',
+              screw: '#C8A560',
+              ripple: '182, 128, 46',
+              whisper: 'rgba(112, 92, 68, 0.52)'
+            }
+          : {
+              bedShadow: 'rgba(0, 0, 0, 0.48)',
+              paperTop: '#23201B',
+              paperBot: '#1C1915',
+              paperEdge: 'rgba(218, 188, 136, 0.16)',
+              trackLine: 'rgba(216, 188, 140, 0.075)',
+              trackHover: 'rgba(232, 186, 104, 0.22)',
+              holeVoid: '#4A371C',
+              holeGlow: 'rgba(246, 198, 110, 0.82)',
+              holeRim: 'rgba(238, 212, 166, 0.36)',
+              woodDark: '#15110E',
+              woodMid: '#261E18',
+              woodEdge: '#0B0907',
+              brassBase: '#8F6D34',
+              brassHi: '#DFC07C',
+              brassGlow: '#FFE09E',
+              screw: '#B99652',
+              ripple: '238, 192, 108',
+              whisper: 'rgba(214, 192, 154, 0.38)'
+            };
+
+        ctx.fillStyle = pal.bedShadow;
+        ctx.fillRect(0, b.top + 8, width, b.h);
+
+        const pGrad = ctx.createLinearGradient(0, b.top, 0, b.bottom);
+        pGrad.addColorStop(0, pal.paperTop);
+        pGrad.addColorStop(1, pal.paperBot);
+        ctx.fillStyle = pGrad;
+        ctx.fillRect(0, b.top, width, b.h);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, b.top, width, b.h);
+        ctx.clip();
+
+        const tileOffset = -(paperOffset % 200);
+        for (let gx = tileOffset - 200; gx < width + 200; gx += 200) {
+          for (let gy = b.top; gy < b.bottom; gy += 200) {
+            ctx.drawImage(grainCanvas, gx, gy);
+          }
+        }
+
+        const sprocketStep = 30;
+        const spStart = -(paperOffset % sprocketStep);
+        for (let sx = spStart; sx < width + sprocketStep; sx += sprocketStep) {
+          for (const sy of [b.top + 11, b.bottom - 11]) {
+            ctx.fillStyle = isLight ? 'rgba(85, 68, 48, 0.16)' : 'rgba(0, 0, 0, 0.45)';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1.7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          const y = rowY(r);
+          ctx.strokeStyle = r === hoverRow ? pal.trackHover : pal.trackLine;
+          ctx.lineWidth = r === hoverRow ? 0.95 : 0.65;
+          ctx.beginPath();
+          ctx.moveTo(tineTipX(r), y);
+          ctx.lineTo(width, y);
+          ctx.stroke();
+        }
+
+        if (whisperAlpha > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = whisperAlpha;
+          ctx.fillStyle = pal.whisper;
+          ctx.font = '13px Georgia, "Songti SC", "Noto Serif SC", serif';
+          ctx.letterSpacing = '0.24em';
+          ctx.textAlign = 'right';
+          ctx.fillText('触纸成孔 · 随风过齿', width - 40, b.bottom - 24);
+          ctx.restore();
+        }
+
+        for (const h of holes) {
+          const x = h.worldX - paperOffset;
+          const y = rowY(h.row);
+          const age = Math.min(1, (performance.now() - h.born) / 110);
+          const rad = h.r * (0.65 + 0.35 * age);
+
+          if (!isLight || h.glow > 0.02) {
+            const halo = ctx.createRadialGradient(x, y, 0.5, x, y, rad * (2.2 + h.glow * 1.6));
+            halo.addColorStop(0, pal.holeGlow);
+            halo.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(x, y, rad * (2.2 + h.glow * 1.6), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.fillStyle = h.glow > 0.15 ? pal.brassGlow : pal.holeVoid;
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = pal.holeRim;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.arc(x + 0.35, y + 0.35, rad + 0.35, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (const fb of fibers) {
+          ctx.fillStyle = isLight
+            ? `rgba(120, 96, 66, ${fb.alpha * 0.5})`
+            : `rgba(232, 206, 162, ${fb.alpha * 0.45})`;
+          ctx.fillRect(fb.x, fb.y, 1.5, 1.5);
+        }
+
+        const leftFade = ctx.createLinearGradient(0, 0, base + 18, 0);
+        leftFade.addColorStop(0, isLight ? 'rgba(60, 45, 30, 0.18)' : 'rgba(0, 0, 0, 0.6)');
+        leftFade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = leftFade;
+        ctx.fillRect(0, b.top, base + 18, b.h);
+
+        ctx.restore();
+
+        ctx.strokeStyle = pal.paperEdge;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, b.top + 0.5);
+        ctx.lineTo(width, b.top + 0.5);
+        ctx.moveTo(0, b.bottom - 0.5);
+        ctx.lineTo(width, b.bottom - 0.5);
+        ctx.stroke();
+
+        for (const rp of ripples) {
+          ctx.strokeStyle = `rgba(${pal.ripple}, ${rp.alpha * 0.55})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          const t = tines[r];
+          const y0 = rowY(r);
+          const tipX = tineTipX(r);
+          const tipY = y0 + t.disp;
+          const halfRoot = 3.4;
+          const halfTip = 1.55;
+
+          ctx.fillStyle = isLight ? 'rgba(45, 32, 18, 0.14)' : 'rgba(0, 0, 0, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(base, y0 - halfRoot + 2.4);
+          ctx.lineTo(tipX, tipY - halfTip + 2.6);
+          ctx.lineTo(tipX, tipY + halfTip + 2.6);
+          ctx.lineTo(base, y0 + halfRoot + 2.4);
+          ctx.closePath();
+          ctx.fill();
+
+          const tg = ctx.createLinearGradient(base, y0 - 3, tipX, tipY + 3);
+          tg.addColorStop(0, pal.brassBase);
+          tg.addColorStop(0.55, pal.brassHi);
+          tg.addColorStop(1, t.glow > 0.05 || r === hoverRow ? pal.brassGlow : pal.brassBase);
+
+          ctx.fillStyle = tg;
+          ctx.beginPath();
+          ctx.moveTo(base, y0 - halfRoot);
+          ctx.lineTo(tipX, tipY - halfTip);
+          ctx.lineTo(tipX, tipY + halfTip);
+          ctx.lineTo(base, y0 + halfRoot);
+          ctx.closePath();
+          ctx.fill();
+
+          if (t.glow > 0.04 || r === hoverRow) {
+            ctx.fillStyle = pal.brassGlow;
+            ctx.globalAlpha = Math.max(t.glow, r === hoverRow ? 0.35 : 0);
+            ctx.beginPath();
+            ctx.arc(tipX - 1, tipY, 2.2 + t.glow * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        const bridgeW = 24;
+        const bx = base - bridgeW + 3;
+        const by = b.top + 10;
+        const bh = b.h - 20;
+
+        const wGrad = ctx.createLinearGradient(bx, 0, bx + bridgeW, 0);
+        wGrad.addColorStop(0, pal.woodEdge);
+        wGrad.addColorStop(0.38, pal.woodMid);
+        wGrad.addColorStop(1, pal.woodDark);
+
+        ctx.fillStyle = wGrad;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bridgeW, bh, 3);
+        ctx.fill();
+
+        ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.14)' : 'rgba(235, 204, 150, 0.14)';
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+
+        for (const sy of [by + 22, by + bh - 22]) {
+          const sx = bx + bridgeW * 0.52;
+          ctx.fillStyle = pal.screw;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = pal.woodEdge;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(sx - 2, sy - 1.2);
+          ctx.lineTo(sx + 2, sy + 1.2);
+          ctx.stroke();
+        }
+      }
+
+      rebuildGrain();
+      resize();
+      seedOpeningPhrase();
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(step);
+    })();
+  </script>
+</body>
+</html>
