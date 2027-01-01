@@ -396,27 +396,36 @@ def resolve_tokens(fm: dict) -> dict:
     spacing = fm.get("spacing") or {}
 
     # Background: an explicit background, else Flexoki paper-light, else
-    # the lightest gradient stop for gradient posters.
+    # Flexoki paper #FFFCF0 for gradient posters (per Tamaken DESIGN.md:
+    # pair the poster with warm paper #FFFCF0 rather than flooding the body
+    # with the lightest stop or pure white).
     bg = hex_or_none(colors.get("background"))
     if bg is None and "paper-light" in colors:
         bg = hex_or_none(colors.get("paper-light"))
     stops = [hex_or_none(colors.get(f"stop-{p}")) for p in ("0", "50", "100")]
     stops = [s for s in stops if s]
-    if bg is None and stops:
-        bg = max(stops, key=luminance)  # lightest stop as the page field
+    if kind == "gradient-poster" and bg is None:
+        bg = "#FFFCF0"
+    elif bg is None and stops:
+        bg = max(stops, key=luminance)
 
-    card = hex_or_none(colors.get("card")) or NEUTRAL_CARD
+    is_warm_paper = (kind == "gradient-poster") or ("paper-light" in colors)
+    card = hex_or_none(colors.get("card")) or ("#F2F0E5" if is_warm_paper else NEUTRAL_CARD)
     element = (hex_or_none(colors.get("element"))
-               or hex_or_none(colors.get("text-light")) or NEUTRAL_TEXT)
-    dim = hex_or_none(colors.get("element-dim")) or NEUTRAL_DIM
-    faint = hex_or_none(colors.get("element-faint")) or NEUTRAL_FAINT
+               or hex_or_none(colors.get("text-light"))
+               or ("#100F0F" if is_warm_paper else NEUTRAL_TEXT))
+    dim = hex_or_none(colors.get("element-dim")) or ("#6F6E69" if is_warm_paper else NEUTRAL_DIM)
+    faint = hex_or_none(colors.get("element-faint")) or ("#DAD8CE" if is_warm_paper else NEUTRAL_FAINT)
 
     # Accent: the first coloured token that is not background/card/element.
     # Flexoki's working accent is its orange; its red is the error colour,
     # so for a color-system prefer orange-light when present.
+    # Gradient posters use their darkest stop for solid buttons & footers.
     accent = None
     if kind == "color-system" and colors.get("orange-light"):
         accent = hex_or_none(colors.get("orange-light"))
+    elif kind == "gradient-poster" and stops:
+        accent = min(stops, key=rel_luminance)
     for key, value in colors.items():
         if accent is not None:
             break
@@ -440,10 +449,12 @@ def resolve_tokens(fm: dict) -> dict:
     # buttons, white accent pills, and a white toggle knob on a white track.
     # A plain luminance cut-off is not enough: mid pinks such as #F5467D
     # read better with dark text than with white (5.4 vs 3.5).
-    if contrast_ratio(accent, "#FFFFFF") >= contrast_ratio(accent, NEUTRAL_TEXT):
-        text_on_accent = "#FFFFFF"
+    light_on_accent = "#FFFCF0" if is_warm_paper else "#FFFFFF"
+    dark_on_accent = "#100F0F" if is_warm_paper else NEUTRAL_TEXT
+    if contrast_ratio(accent, light_on_accent) >= contrast_ratio(accent, dark_on_accent):
+        text_on_accent = light_on_accent
     else:
-        text_on_accent = NEUTRAL_TEXT
+        text_on_accent = dark_on_accent
 
     # Text on the page background: element when it contrasts, else neutral.
     bg_lum = luminance(bg) if bg else 1.0
@@ -451,11 +462,11 @@ def resolve_tokens(fm: dict) -> dict:
         text = "#FFFFFF" if luminance(element) > 0.5 else element
         text_on_card = "#FFFFFF" if luminance(card) < 0.35 else NEUTRAL_TEXT
     else:
-        text = NEUTRAL_TEXT if luminance(element) < 0.2 and bg_lum > 0.8 else element
-        text_on_card = NEUTRAL_TEXT
-    # For gradient posters the body sits on the lightest stop, so dark text.
+        text = element if is_warm_paper else (NEUTRAL_TEXT if luminance(element) < 0.2 and bg_lum > 0.8 else element)
+        text_on_card = element if is_warm_paper else NEUTRAL_TEXT
+    # For gradient posters the body sits on Flexoki warm paper, so warm ink.
     if kind == "gradient-poster":
-        text = NEUTRAL_TEXT
+        text = "#100F0F"
 
     title = typography.get("title") or typography.get("hero-title") or {}
     label = typography.get("label") or typography.get("body") or {}
@@ -10201,6 +10212,464 @@ PARAMS = {
     "yu1dot-repo-2026-06-09": REPO_SPEED,
 }
 
+def _sig_tamaken_poster(slug, name, mood, tok):
+    """Editorial gradient poster + Flexoki warm-paper pairing specimen for
+    all Tamaken gradient-poster styles (tamaken-01..06), built strictly from
+    each style's three DESIGN.md stops (stop-0, stop-50, stop-100)."""
+    s0, s50, s100 = tok["stops"][:3]
+    darkest = min((s0, s50, s100), key=rel_luminance)
+    darkest_ink = "#FFFFFF" if contrast_ratio(darkest, "#FFFFFF") >= contrast_ratio(darkest, "#100F0F") else "#100F0F"
+    m_num = re.search(r"(\d{2})", slug)
+    num = m_num.group(1) if m_num else "01"
+    display_title = re.sub(r"^Tamaken\s+\d+\s+", "", name).strip() or name
+
+    top_num_ink = darkest if contrast_ratio(darkest, s0) >= 3.2 else "#100F0F"
+    top_meta_ink = darkest if contrast_ratio(darkest, s0) >= 4.5 else "#100F0F"
+    # Posters 01-03 end in a deep base (stop-100 lum < 0.25): place the
+    # display title in the deep lower half. Posters 04-06 peak in depth at
+    # stop-50 and return to a pale stop-100: centre the title over stop-50.
+    mid_centered = rel_luminance(s100) > 0.40
+    title_band_lum = rel_luminance(s50) if mid_centered else rel_luminance(s100)
+    title_shadow = "0 2px 22px rgba(16,15,15,.22)" if title_band_lum > 0.16 else "none"
+    mid_cls = " tm-poster--mid" if mid_centered else ""
+
+    def chip_ink(hex_c):
+        return "#FFFFFF" if contrast_ratio(hex_c, "#FFFFFF") >= contrast_ratio(hex_c, "#100F0F") else "#100F0F"
+
+    grad_135 = f"linear-gradient(135deg, {s0} 0%, {s50} 50%, {s100} 100%)"
+    stage = Template("""<style>
+.sig-hero { min-height: auto !important; padding: 8px 0 28px; }
+.sig-stage { max-width: 912px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; display: block !important; text-align: left; }
+
+.tm-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.tm-poster-shell {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #DAD8CE;
+  background: $darkest;
+}
+.tm-poster {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  padding: 28px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-image: linear-gradient(var(--tm-angle, 135deg), $s0 0%, $s50 50%, $s100 100%);
+  background-size: 155% 155%;
+  background-position: 18% 18%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tm-poster.is-drifting {
+  animation: tm-poster-drift 18s ease-in-out infinite alternate;
+}
+@keyframes tm-poster-drift {
+  0% { background-position: 8% 8%; }
+  100% { background-position: 92% 92%; }
+}
+.tm-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+  transition: opacity .25s ease;
+}
+.tm-poster.no-grain .tm-grain { opacity: 0; }
+.tm-poster-top, .tm-poster-body {
+  position: relative;
+  z-index: 2;
+}
+.tm-poster-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tm-num {
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: $top_num_ink;
+}
+.tm-edition {
+  text-align: right;
+  font: 600 11px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $top_meta_ink;
+}
+.tm-poster-body {
+  margin-top: auto;
+  padding-top: 48px;
+}
+.tm-poster--mid .tm-poster-body {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+.tm-title {
+  margin: 0 0 12px;
+  font-size: clamp(40px, 5.6vw, 60px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  text-shadow: $title_shadow;
+}
+.tm-mood {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 30ch;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: $title_shadow;
+}
+.tm-poster-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  background: $darkest;
+  color: $darkest_ink;
+  font: 600 11px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+.tm-foot-stops { opacity: 0.86; }
+
+.tm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tm-panel {
+  background: #F2F0E5;
+  border: 1px solid #DAD8CE;
+  border-radius: 12px;
+  padding: 18px 20px;
+  color: #100F0F;
+}
+.tm-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tm-label {
+  margin: 0;
+  font: 700 11px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #6F6E69;
+}
+.tm-copy-note {
+  font: 500 11px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: #6F6E69;
+}
+.tm-stops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tm-stop-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 15, 15, 0.08);
+  cursor: pointer;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  transition: transform .15s ease;
+}
+.tm-stop-btn:hover { transform: translateY(-2px); }
+.tm-stop-btn:focus-visible,
+.tm-ctrl-btn:focus-visible,
+.tm-css-btn:focus-visible {
+  outline: 2px solid $darkest;
+  outline-offset: 2px;
+}
+.tm-stop-pos { font-size: 10px; opacity: 0.78; letter-spacing: 0.06em; }
+.tm-stop-hex { font-size: 13px; font-weight: 700; }
+
+.tm-pair-card {
+  background: #FFFCF0;
+  border: 1px solid #DAD8CE;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.tm-pair-banner {
+  position: relative;
+  height: 112px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  background-image: linear-gradient(var(--tm-angle, 135deg), $s0 0%, $s50 50%, $s100 100%);
+  overflow: hidden;
+}
+.tm-pair-banner .tm-grain { opacity: 0.2; }
+.tm-pair-kicker {
+  position: relative;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: $darkest;
+  color: $darkest_ink;
+  font: 600 11px/1.2 system-ui, sans-serif;
+}
+.tm-pair-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.tm-pair-body h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #100F0F;
+}
+.tm-pair-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #575653;
+}
+.tm-pair-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.tm-css-btn {
+  border: 0;
+  border-radius: 9999px;
+  padding: 9px 16px;
+  background: $darkest;
+  color: $darkest_ink;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.tm-css-btn:hover { opacity: 0.92; }
+.tm-css-btn:active { transform: scale(0.98); }
+.tm-pair-note {
+  font: 500 12px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: #6F6E69;
+}
+
+.tm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tm-ctrl-group {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tm-ctrl-btn {
+  border: 1px solid #DAD8CE;
+  background: #FFFCF0;
+  color: #575653;
+  border-radius: 9999px;
+  padding: 6px 11px;
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.tm-ctrl-btn[aria-pressed="true"] {
+  background: $darkest;
+  border-color: $darkest;
+  color: $darkest_ink;
+}
+
+@media (max-width: 780px) {
+  .tm-stage { grid-template-columns: 1fr; }
+  .tm-poster { min-height: 360px; padding: 24px 22px; }
+  .tm-num { font-size: 42px; }
+}
+</style>
+
+<div class="tm-stage" id="tmStage" data-grad="$grad_135">
+  <div class="tm-poster-shell">
+    <div class="tm-poster$mid_cls is-drifting" id="tmPoster" style="--tm-angle: 135deg;">
+      <div class="tm-grain" aria-hidden="true"></div>
+      <div class="tm-poster-top">
+        <span class="tm-num">$num</span>
+        <span class="tm-edition">TAMAKEN<br>GRADIENT $num</span>
+      </div>
+      <div class="tm-poster-body">
+        <h3 class="tm-title">$display_title</h3>
+        <p class="tm-mood">$mood_esc</p>
+      </div>
+    </div>
+    <div class="tm-poster-foot">
+      <span>NO. $num · 3-STOP SPECIMEN</span>
+      <span class="tm-foot-stops">$s0 → $s50 → $s100</span>
+    </div>
+  </div>
+
+  <div class="tm-side">
+    <div class="tm-panel">
+      <div class="tm-panel-head">
+        <p class="tm-label" data-i18n-zh="三段色标（点击复制）" data-i18n-ja="3 ストップ配色（クリックでコピー）" data-i18n-en="3-stop formula (click to copy)">3-stop formula (click to copy)</p>
+        <span class="tm-copy-note" id="tmToast" aria-live="polite"></span>
+      </div>
+      <div class="tm-stops">
+        <button type="button" class="tm-stop-btn" data-hex="$s0" style="background:$s0;color:$c0;">
+          <span class="tm-stop-pos">STOP 0%</span>
+          <span class="tm-stop-hex">$s0</span>
+        </button>
+        <button type="button" class="tm-stop-btn" data-hex="$s50" style="background:$s50;color:$c50;">
+          <span class="tm-stop-pos">STOP 50%</span>
+          <span class="tm-stop-hex">$s50</span>
+        </button>
+        <button type="button" class="tm-stop-btn" data-hex="$s100" style="background:$s100;color:$c100;">
+          <span class="tm-stop-pos">STOP 100%</span>
+          <span class="tm-stop-hex">$s100</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tm-pair-card">
+      <div class="tm-pair-banner" id="tmPairBanner" style="--tm-angle: 135deg;">
+        <div class="tm-grain" aria-hidden="true"></div>
+        <span class="tm-pair-kicker" data-i18n-zh="渐变 × 暖纸配对" data-i18n-ja="グラデ × 暖紙ペアリング" data-i18n-en="Gradient × Flexoki Paper">Gradient × Flexoki Paper</span>
+      </div>
+      <div class="tm-pair-body">
+        <h3 data-i18n-zh="克制落地：海报级渐变只放封面带，正文落在 #FFFCF0 暖纸" data-i18n-ja="実用構成：帯にグラデーション、本文は #FFFCF0 の暖紙へ" data-i18n-en="In practice: keep the gradient in the hero band, set copy on #FFFCF0 paper">In practice: keep the gradient in the hero band, set copy on #FFFCF0 paper</h3>
+        <p data-i18n-zh="主按钮与页脚取三色中最深色标 $darkest 兜底，不混色、不插中间色，也不拿浅色标裸铺白卡片。" data-i18n-ja="ボタンとフッターは最深色 $darkest で引き締め、中間色の追加や白カード直置きを避けます。" data-i18n-en="Primary buttons and footers anchor on the darkest stop ($darkest) — no invented mid-stops, no stark white cards on pastel backdrops.">Primary buttons and footers anchor on the darkest stop ($darkest) — no invented mid-stops, no stark white cards on pastel backdrops.</p>
+        <div class="tm-pair-actions">
+          <button type="button" class="tm-css-btn" id="tmCopyCss" data-i18n-zh="复制渐变 CSS" data-i18n-ja="CSS をコピー" data-i18n-en="Copy gradient CSS">Copy gradient CSS</button>
+          <span class="tm-pair-note">btn: $darkest</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tm-panel tm-controls">
+      <div class="tm-ctrl-group" role="group" aria-label="Gradient angle">
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="135deg" aria-pressed="true">135°</button>
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="155deg" aria-pressed="false">155°</button>
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="180deg" aria-pressed="false">180°</button>
+      </div>
+      <div class="tm-ctrl-group">
+        <button type="button" class="tm-ctrl-btn" id="tmGrainBtn" aria-pressed="true" data-i18n-zh="印刷颗粒" data-i18n-ja="紙グレイン" data-i18n-en="Film grain">Film grain</button>
+        <button type="button" class="tm-ctrl-btn" id="tmDriftBtn" aria-pressed="true" data-i18n-zh="缓慢漂移" data-i18n-ja="緩やかな漂い" data-i18n-en="Slow drift">Slow drift</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var poster = document.getElementById("tmPoster");
+  var banner = document.getElementById("tmPairBanner");
+  var toast = document.getElementById("tmToast");
+  if (!poster) return;
+  var curAngle = "135deg";
+  var timer = null;
+
+  function notify(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.textContent = ""; }, 1600);
+  }
+
+  document.querySelectorAll("[data-tm-angle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      curAngle = btn.getAttribute("data-tm-angle");
+      poster.style.setProperty("--tm-angle", curAngle);
+      if (banner) banner.style.setProperty("--tm-angle", curAngle);
+      document.querySelectorAll("[data-tm-angle]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  var grainBtn = document.getElementById("tmGrainBtn");
+  if (grainBtn) {
+    grainBtn.addEventListener("click", function () {
+      var off = poster.classList.toggle("no-grain");
+      if (banner) banner.classList.toggle("no-grain", off);
+      grainBtn.setAttribute("aria-pressed", off ? "false" : "true");
+    });
+  }
+
+  var driftBtn = document.getElementById("tmDriftBtn");
+  if (driftBtn) {
+    driftBtn.addEventListener("click", function () {
+      var on = poster.classList.toggle("is-drifting");
+      driftBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".tm-stop-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var hex = btn.getAttribute("data-hex");
+      if (hex && navigator.clipboard) {
+        navigator.clipboard.writeText(hex).then(function () { notify("Copied " + hex); }).catch(function () {});
+      }
+    });
+  });
+
+  var copyCss = document.getElementById("tmCopyCss");
+  if (copyCss) {
+    copyCss.addEventListener("click", function () {
+      var css = "background: linear-gradient(" + curAngle + ", $s0 0%, $s50 50%, $s100 100%);";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(css).then(function () { notify("Copied CSS (" + curAngle + ")"); }).catch(function () {});
+      }
+    });
+  }
+})();
+</script>""").substitute(
+        s0=s0, s50=s50, s100=s100,
+        c0=chip_ink(s0), c50=chip_ink(s50), c100=chip_ink(s100),
+        darkest=darkest, darkest_ink=darkest_ink,
+        top_num_ink=top_num_ink, top_meta_ink=top_meta_ink,
+        title_shadow=title_shadow, mid_cls=mid_cls,
+        num=num, display_title=html.escape(display_title),
+        mood_esc=html.escape(mood), grad_135=grad_135,
+    )
+    return _sig_wrap(
+        f"{name} — Gradient Poster Specimen",
+        f"Three-stop diagonal poster ({s0} → {s50} → {s100}) with matte paper grain, paired with Flexoki #FFFCF0 reading surface and darkest-stop {darkest} controls.",
+        stage, tok,
+    )
+
+
 def build_page(slug, name, kind, tier, mode, group, mood, fm):
     tok = resolve_tokens(fm)
     source = fm.get("source", "")
@@ -10246,16 +10715,18 @@ def build_page(slug, name, kind, tier, mode, group, mood, fm):
         for k, v in tok["colors"].items()
     )
     token_values = list(tok["colors"].values())
-    # When a style's card is the same colour as the page background, the
-    # shared-chassis cards lose their boundary entirely (white on white).
-    # Give them a faint border from the style's own faint token instead.
-    if tok["card"].lower() == tok["bg"].lower():
-        chassis_boundary = (f'\n  .card {{ border: 1px solid {tok["faint"]}; }}')
+    # When a style's card is the same colour as the page background, or uses
+    # Flexoki warm paper #F2F0E5 on #FFFCF0, give cards/controls/tokens a
+    # subtle hairline border from the style's own faint token.
+    if tok["card"].lower() == tok["bg"].lower() or tok["card"].upper() == "#F2F0E5":
+        chassis_boundary = (f'\n  .card, .controls, .tokens {{ border: 1px solid {tok["faint"]}; }}')
     else:
         chassis_boundary = ""
     signature = _load_signature_file(slug, tok)
     if not signature:
         signature = SIGNATURES.get(slug, lambda t: "")(tok)
+    if not signature and kind == "gradient-poster" and len(tok["stops"]) >= 3:
+        signature = _sig_tamaken_poster(slug, name, mood, tok)
     if not signature and slug in YUI_PAGES:
         signature = YUI_PAGES[slug](tok)
     if not signature and slug in REPO_SIGNATURES:

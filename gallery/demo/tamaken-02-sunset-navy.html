@@ -6,20 +6,20 @@
 <title>Tamaken 02 Sunset Navy - Design Vault demo</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #FFE28D; color: #111111; font-size: 16px; line-height: 1.5; }
-  a { color: #FAC1A8; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #FFFCF0; color: #100F0F; font-size: 16px; line-height: 1.5; }
+  a { color: #13193D; }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
   nav { display: flex; align-items: center; gap: 16px; padding: 20px 0; flex-wrap: wrap; }
-  nav .logo { font-weight: 700; font-size: 18px; color: #111111; text-decoration: none; }
+  nav .logo { font-weight: 700; font-size: 18px; color: #100F0F; text-decoration: none; }
   nav .spacer { flex: 1; }
-  nav a { color: #9A9A9A; text-decoration: none; font-size: 14px; }
-  nav a:hover { color: #111111; }
+  nav a { color: #6F6E69; text-decoration: none; font-size: 14px; }
+  nav a:hover { color: #100F0F; }
   .hero { border-radius: 12px; padding: 48px 32px; margin: 8px 0 32px; background: linear-gradient(135deg, #FFE28D, #FAC1A8, #13193D); color: #FFFFFF; text-shadow: 0 1px 12px rgba(0,0,0,.35); }
   .hero h1 { margin: 0 0 12px; font-size: 96px; font-weight: 700; line-height: 1.1; }
   .hero p { margin: 0 0 24px; font-size: 18px; max-width: 560px; color: #FFFFFF; }
   .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn { display: inline-block; padding: 12px 24px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: transform .15s ease; }
-  .btn-primary { background: #FAC1A8; color: #111111; }
+  .btn-primary { background: #13193D; color: #FFFCF0; }
   .btn-secondary { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
   .btn:active { transform: scale(0.97); }
   .btn:hover { transform: translateY(-1px); }
@@ -48,33 +48,34 @@
   .sig-hero .sig-well { width: 140px; height: 140px; }
   .sig-hero .sig-ball { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   h2 { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
-  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
-  .controls label { font-size: 16px; color: #9A9A9A; }
-  input[type="text"] { padding: 10px 14px; border-radius: 8px; border: 1px solid #D9D9D9; background: #FFE28D; color: #111111; font-size: 15px; width: 220px; }
+  .controls { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; background: #F2F0E5; color: #100F0F; border-radius: 12px; padding: 24px; }
+  .controls label { font-size: 16px; color: #6F6E69; }
+  input[type="text"] { padding: 10px 14px; border-radius: 8px; border: 1px solid #DAD8CE; background: #FFFCF0; color: #100F0F; font-size: 15px; width: 220px; }
   .switch { position: relative; display: inline-block; width: 52px; height: 28px; vertical-align: middle; }
   .switch input { opacity: 0; width: 0; height: 0; }
-  .track { position: absolute; inset: 0; background: #D9D9D9; border-radius: 9999px; transition: background .2s; cursor: pointer; }
+  .track { position: absolute; inset: 0; background: #DAD8CE; border-radius: 9999px; transition: background .2s; cursor: pointer; }
   .track:before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #FFFFFF; border-radius: 50%; transition: transform .6s ease; }
-  .switch input:checked + .track { background: #FAC1A8; }
-  .switch input:checked + .track:before { transform: translateX(24px); background: #111111; }
+  .switch input:checked + .track { background: #13193D; }
+  .switch input:checked + .track:before { transform: translateX(24px); background: #FFFCF0; }
   .pills { display: flex; gap: 8px; flex-wrap: wrap; }
-  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #FFFFFF; color: #111111; border: 1px solid #D9D9D9; }
-  .pill.accent { background: #FAC1A8; color: #111111; border-color: #FAC1A8; }
+  .pill { padding: 6px 14px; border-radius: 9999px; font-size: 13px; font-weight: 600; background: #F2F0E5; color: #100F0F; border: 1px solid #DAD8CE; }
+  .pill.accent { background: #13193D; color: #FFFCF0; border-color: #13193D; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
-  .card { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; }
+  .card { background: #F2F0E5; color: #100F0F; border-radius: 12px; padding: 24px; }
+  .card, .controls, .tokens { border: 1px solid #DAD8CE; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
-  .card p { margin: 0 0 16px; font-size: 16px; color: #9A9A9A; }
+  .card p { margin: 0 0 16px; font-size: 16px; color: #6F6E69; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
-  .tokens { background: #FFFFFF; color: #111111; border-radius: 12px; padding: 24px; font-size: 14px; }
+  .tokens { background: #F2F0E5; color: #100F0F; border-radius: 12px; padding: 24px; font-size: 14px; }
   .tokens code { font-family: ui-monospace, monospace; font-size: 13px; }
   .tokens li { margin-bottom: 4px; }
-  footer { border-top: 1px solid #D9D9D9; padding-top: 20px; font-size: 13px; color: #9A9A9A; }
-  footer a { color: #9A9A9A; }
+  footer { border-top: 1px solid #DAD8CE; padding-top: 20px; font-size: 13px; color: #6F6E69; }
+  footer a { color: #6F6E69; }
   :root:lang(zh) body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
-  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #D9D9D9; background: #FFFFFF; flex-shrink: 0; }
-  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #111111; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
-  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #9A9A9A; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
-  .dv-lang button[aria-pressed="true"] { background: transparent; color: #FFFFFF; }
+  .dv-lang { position: relative; display: inline-grid; grid-template-columns: repeat(3, 30px); align-items: center; height: 30px; padding: 2px; border-radius: 9999px; border: 1px solid #DAD8CE; background: #F2F0E5; flex-shrink: 0; }
+  .dv-lang-pill { position: absolute; top: 2px; left: 2px; width: 30px; height: 24px; border-radius: 9999px; background: #100F0F; transform: translateX(calc(var(--lang-idx, 0) * 100%)); transition: transform .55s cubic-bezier(0.87, 0.05, 0.02, 0.97); pointer-events: none; z-index: 0; }
+  .dv-lang button { position: relative; z-index: 1; border: 0; background: transparent; color: #6F6E69; font: 700 11px/1 system-ui, sans-serif; width: 30px; height: 24px; padding: 0; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: color .25s ease; }
+  .dv-lang button[aria-pressed="true"] { background: transparent; color: #F2F0E5; }
   @media (max-width: 600px) { .hero { padding: 32px 20px; } .hero h1 { font-size: clamp(28px, 11vw, 96px); overflow-wrap: anywhere; } .sig-stage, .sig-stage-grid { width: 100%; max-width: 100%; padding: 20px 16px !important; } }
 
 @keyframes prim-fadein { from { opacity: 0; } to { opacity: 1; } }
@@ -106,7 +107,7 @@
 
 </style>
 </head>
-<body data-slug="tamaken-02-sunset-navy" data-name="Tamaken 02 Sunset Navy" data-kind="gradient-poster" data-tier="A" data-mode="light+dark" data-card-radius="12px" data-card="#FFFFFF" data-text-on-card="#111111" data-accent="#FAC1A8" data-text-on-accent="#111111" data-gap="32px" data-card-padding="24px" data-label-size="16px">
+<body data-slug="tamaken-02-sunset-navy" data-name="Tamaken 02 Sunset Navy" data-kind="gradient-poster" data-tier="A" data-mode="light+dark" data-card-radius="12px" data-card="#F2F0E5" data-text-on-card="#100F0F" data-accent="#13193D" data-text-on-accent="#FFFCF0" data-gap="32px" data-card-padding="24px" data-label-size="16px">
 <div class="wrap">
   <nav>
     <a class="logo" href="../index.html">&larr; Design Vault</a>
@@ -121,8 +122,432 @@
     <a class="dv-gallery-link" href="../index.html">Gallery</a>
   </nav>
 
+  <section class="sig-hero">
+    <h2>Signature: Tamaken 02 Sunset Navy — Gradient Poster Specimen</h2>
+    <p style="color: #6F6E69; font-size: 14px; margin: 0 0 16px;">Three-stop diagonal poster (#FFE28D → #FAC1A8 → #13193D) with matte paper grain, paired with Flexoki #FFFCF0 reading surface and darkest-stop #13193D controls.</p>
+    <div class="sig-stage" style="background: #F2F0E5; color: #100F0F; border-radius: 12px; padding: 24px;"><style>
+.sig-hero { min-height: auto !important; padding: 8px 0 28px; }
+.sig-stage { max-width: 912px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; display: block !important; text-align: left; }
 
+.tm-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: stretch;
+}
+.tm-poster-shell {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #DAD8CE;
+  background: #13193D;
+}
+.tm-poster {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  padding: 28px 30px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-image: linear-gradient(var(--tm-angle, 135deg), #FFE28D 0%, #FAC1A8 50%, #13193D 100%);
+  background-size: 155% 155%;
+  background-position: 18% 18%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tm-poster.is-drifting {
+  animation: tm-poster-drift 18s ease-in-out infinite alternate;
+}
+@keyframes tm-poster-drift {
+  0% { background-position: 8% 8%; }
+  100% { background-position: 92% 92%; }
+}
+.tm-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+  transition: opacity .25s ease;
+}
+.tm-poster.no-grain .tm-grain { opacity: 0; }
+.tm-poster-top, .tm-poster-body {
+  position: relative;
+  z-index: 2;
+}
+.tm-poster-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tm-num {
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #13193D;
+}
+.tm-edition {
+  text-align: right;
+  font: 600 11px/1.45 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #13193D;
+}
+.tm-poster-body {
+  margin-top: auto;
+  padding-top: 48px;
+}
+.tm-poster--mid .tm-poster-body {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: 24px;
+  padding-bottom: 16px;
+}
+.tm-title {
+  margin: 0 0 12px;
+  font-size: clamp(40px, 5.6vw, 60px);
+  font-weight: 700;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  text-shadow: none;
+}
+.tm-mood {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 30ch;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: none;
+}
+.tm-poster-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  background: #13193D;
+  color: #FFFFFF;
+  font: 600 11px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+}
+.tm-foot-stops { opacity: 0.86; }
 
+.tm-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.tm-panel {
+  background: #F2F0E5;
+  border: 1px solid #DAD8CE;
+  border-radius: 12px;
+  padding: 18px 20px;
+  color: #100F0F;
+}
+.tm-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tm-label {
+  margin: 0;
+  font: 700 11px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #6F6E69;
+}
+.tm-copy-note {
+  font: 500 11px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: #6F6E69;
+}
+.tm-stops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tm-stop-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 76px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid rgba(16, 15, 15, 0.08);
+  cursor: pointer;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  transition: transform .15s ease;
+}
+.tm-stop-btn:hover { transform: translateY(-2px); }
+.tm-stop-btn:focus-visible,
+.tm-ctrl-btn:focus-visible,
+.tm-css-btn:focus-visible {
+  outline: 2px solid #13193D;
+  outline-offset: 2px;
+}
+.tm-stop-pos { font-size: 10px; opacity: 0.78; letter-spacing: 0.06em; }
+.tm-stop-hex { font-size: 13px; font-weight: 700; }
+
+.tm-pair-card {
+  background: #FFFCF0;
+  border: 1px solid #DAD8CE;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.tm-pair-banner {
+  position: relative;
+  height: 112px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  background-image: linear-gradient(var(--tm-angle, 135deg), #FFE28D 0%, #FAC1A8 50%, #13193D 100%);
+  overflow: hidden;
+}
+.tm-pair-banner .tm-grain { opacity: 0.2; }
+.tm-pair-kicker {
+  position: relative;
+  z-index: 2;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: #13193D;
+  color: #FFFFFF;
+  font: 600 11px/1.2 system-ui, sans-serif;
+}
+.tm-pair-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.tm-pair-body h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #100F0F;
+}
+.tm-pair-body p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #575653;
+}
+.tm-pair-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.tm-css-btn {
+  border: 0;
+  border-radius: 9999px;
+  padding: 9px 16px;
+  background: #13193D;
+  color: #FFFFFF;
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.tm-css-btn:hover { opacity: 0.92; }
+.tm-css-btn:active { transform: scale(0.98); }
+.tm-pair-note {
+  font: 500 12px/1.3 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: #6F6E69;
+}
+
+.tm-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tm-ctrl-group {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.tm-ctrl-btn {
+  border: 1px solid #DAD8CE;
+  background: #FFFCF0;
+  color: #575653;
+  border-radius: 9999px;
+  padding: 6px 11px;
+  font: 600 12px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+.tm-ctrl-btn[aria-pressed="true"] {
+  background: #13193D;
+  border-color: #13193D;
+  color: #FFFFFF;
+}
+
+@media (max-width: 780px) {
+  .tm-stage { grid-template-columns: 1fr; }
+  .tm-poster { min-height: 360px; padding: 24px 22px; }
+  .tm-num { font-size: 42px; }
+}
+</style>
+
+<div class="tm-stage" id="tmStage" data-grad="linear-gradient(135deg, #FFE28D 0%, #FAC1A8 50%, #13193D 100%)">
+  <div class="tm-poster-shell">
+    <div class="tm-poster is-drifting" id="tmPoster" style="--tm-angle: 135deg;">
+      <div class="tm-grain" aria-hidden="true"></div>
+      <div class="tm-poster-top">
+        <span class="tm-num">02</span>
+        <span class="tm-edition">TAMAKEN<br>GRADIENT 02</span>
+      </div>
+      <div class="tm-poster-body">
+        <h3 class="tm-title">Sunset Navy</h3>
+        <p class="tm-mood">warm sunset over near-black navy base</p>
+      </div>
+    </div>
+    <div class="tm-poster-foot">
+      <span>NO. 02 · 3-STOP SPECIMEN</span>
+      <span class="tm-foot-stops">#FFE28D → #FAC1A8 → #13193D</span>
+    </div>
+  </div>
+
+  <div class="tm-side">
+    <div class="tm-panel">
+      <div class="tm-panel-head">
+        <p class="tm-label" data-i18n-zh="三段色标（点击复制）" data-i18n-ja="3 ストップ配色（クリックでコピー）" data-i18n-en="3-stop formula (click to copy)">3-stop formula (click to copy)</p>
+        <span class="tm-copy-note" id="tmToast" aria-live="polite"></span>
+      </div>
+      <div class="tm-stops">
+        <button type="button" class="tm-stop-btn" data-hex="#FFE28D" style="background:#FFE28D;color:#100F0F;">
+          <span class="tm-stop-pos">STOP 0%</span>
+          <span class="tm-stop-hex">#FFE28D</span>
+        </button>
+        <button type="button" class="tm-stop-btn" data-hex="#FAC1A8" style="background:#FAC1A8;color:#100F0F;">
+          <span class="tm-stop-pos">STOP 50%</span>
+          <span class="tm-stop-hex">#FAC1A8</span>
+        </button>
+        <button type="button" class="tm-stop-btn" data-hex="#13193D" style="background:#13193D;color:#FFFFFF;">
+          <span class="tm-stop-pos">STOP 100%</span>
+          <span class="tm-stop-hex">#13193D</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tm-pair-card">
+      <div class="tm-pair-banner" id="tmPairBanner" style="--tm-angle: 135deg;">
+        <div class="tm-grain" aria-hidden="true"></div>
+        <span class="tm-pair-kicker" data-i18n-zh="渐变 × 暖纸配对" data-i18n-ja="グラデ × 暖紙ペアリング" data-i18n-en="Gradient × Flexoki Paper">Gradient × Flexoki Paper</span>
+      </div>
+      <div class="tm-pair-body">
+        <h3 data-i18n-zh="克制落地：海报级渐变只放封面带，正文落在 #FFFCF0 暖纸" data-i18n-ja="実用構成：帯にグラデーション、本文は #FFFCF0 の暖紙へ" data-i18n-en="In practice: keep the gradient in the hero band, set copy on #FFFCF0 paper">In practice: keep the gradient in the hero band, set copy on #FFFCF0 paper</h3>
+        <p data-i18n-zh="主按钮与页脚取三色中最深色标 #13193D 兜底，不混色、不插中间色，也不拿浅色标裸铺白卡片。" data-i18n-ja="ボタンとフッターは最深色 #13193D で引き締め、中間色の追加や白カード直置きを避けます。" data-i18n-en="Primary buttons and footers anchor on the darkest stop (#13193D) — no invented mid-stops, no stark white cards on pastel backdrops.">Primary buttons and footers anchor on the darkest stop (#13193D) — no invented mid-stops, no stark white cards on pastel backdrops.</p>
+        <div class="tm-pair-actions">
+          <button type="button" class="tm-css-btn" id="tmCopyCss" data-i18n-zh="复制渐变 CSS" data-i18n-ja="CSS をコピー" data-i18n-en="Copy gradient CSS">Copy gradient CSS</button>
+          <span class="tm-pair-note">btn: #13193D</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tm-panel tm-controls">
+      <div class="tm-ctrl-group" role="group" aria-label="Gradient angle">
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="135deg" aria-pressed="true">135°</button>
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="155deg" aria-pressed="false">155°</button>
+        <button type="button" class="tm-ctrl-btn" data-tm-angle="180deg" aria-pressed="false">180°</button>
+      </div>
+      <div class="tm-ctrl-group">
+        <button type="button" class="tm-ctrl-btn" id="tmGrainBtn" aria-pressed="true" data-i18n-zh="印刷颗粒" data-i18n-ja="紙グレイン" data-i18n-en="Film grain">Film grain</button>
+        <button type="button" class="tm-ctrl-btn" id="tmDriftBtn" aria-pressed="true" data-i18n-zh="缓慢漂移" data-i18n-ja="緩やかな漂い" data-i18n-en="Slow drift">Slow drift</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var poster = document.getElementById("tmPoster");
+  var banner = document.getElementById("tmPairBanner");
+  var toast = document.getElementById("tmToast");
+  if (!poster) return;
+  var curAngle = "135deg";
+  var timer = null;
+
+  function notify(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.textContent = ""; }, 1600);
+  }
+
+  document.querySelectorAll("[data-tm-angle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      curAngle = btn.getAttribute("data-tm-angle");
+      poster.style.setProperty("--tm-angle", curAngle);
+      if (banner) banner.style.setProperty("--tm-angle", curAngle);
+      document.querySelectorAll("[data-tm-angle]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+    });
+  });
+
+  var grainBtn = document.getElementById("tmGrainBtn");
+  if (grainBtn) {
+    grainBtn.addEventListener("click", function () {
+      var off = poster.classList.toggle("no-grain");
+      if (banner) banner.classList.toggle("no-grain", off);
+      grainBtn.setAttribute("aria-pressed", off ? "false" : "true");
+    });
+  }
+
+  var driftBtn = document.getElementById("tmDriftBtn");
+  if (driftBtn) {
+    driftBtn.addEventListener("click", function () {
+      var on = poster.classList.toggle("is-drifting");
+      driftBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".tm-stop-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var hex = btn.getAttribute("data-hex");
+      if (hex && navigator.clipboard) {
+        navigator.clipboard.writeText(hex).then(function () { notify("Copied " + hex); }).catch(function () {});
+      }
+    });
+  });
+
+  var copyCss = document.getElementById("tmCopyCss");
+  if (copyCss) {
+    copyCss.addEventListener("click", function () {
+      var css = "background: linear-gradient(" + curAngle + ", #FFE28D 0%, #FAC1A8 50%, #13193D 100%);";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(css).then(function () { notify("Copied CSS (" + curAngle + ")"); }).catch(function () {});
+      }
+    });
+  }
+})();
+</script></div>
+  </section>
+
+  <h2 style="margin: 8px 0 16px;">Components in this style</h2>
+
+  <details data-io><summary>Shared chassis — hero, controls, cards and tokens, painted with this style's own values</summary>
 <!--GEN-START-->
   <header class="hero">
     <h1>96px / 700 &mdash; Tamaken 02 Sunset Navy</h1>
@@ -151,8 +576,8 @@
   <section>
     <h2>Cards</h2>
     <div class="cards">
-      <div class="card"><h3>Card radius 12px</h3><p>Card fill #FFFFFF, text #111111. Taken straight from this style's DESIGN.md.</p></div>
-      <div class="card"><h3>Accent #FAC1A8</h3><p>Primary buttons and accent pills use it; text on it is #111111.</p></div>
+      <div class="card"><h3>Card radius 12px</h3><p>Card fill #F2F0E5, text #100F0F. Taken straight from this style's DESIGN.md.</p></div>
+      <div class="card"><h3>Accent #13193D</h3><p>Primary buttons and accent pills use it; text on it is #FFFCF0.</p></div>
       <div class="card"><h3>Gap 32px</h3><p>Grid gap, 24px card padding, 16px label type. Same block on every demo, painted with this style's tokens.</p></div>
     </div>
   </section>
@@ -170,6 +595,7 @@
       <p>Tokens come from <code>styles/tamaken-02-sunset-navy/DESIGN.md</code>. Where that file defines no token, a shared neutral fallback is used and is not listed here.</p>
     </div>
   </section>
+  </details>
 
   <footer>
     <p><button class="btn btn-primary" id="copyBtn" type="button">Copy prompt for AI</button></p>

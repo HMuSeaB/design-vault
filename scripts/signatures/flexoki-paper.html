@@ -1,0 +1,589 @@
+<!-- title: Flexoki Paper — warm paper, functional ink -->
+<!-- note: Light paper (#FFFCF0 / #F2F0E5) and dark ink (#100F0F / #1C1B1A) reading workbench with 8 single-role semantic accents. Switch mode or click any ink role to inspect its usage and copy hex. -->
+<style>
+.sig-hero { min-height: auto !important; padding: 8px 0 28px; }
+.sig-stage { max-width: 912px !important; width: 100%; aspect-ratio: auto !important; background: transparent !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; display: block !important; text-align: left; }
+
+.fx-bench {
+  --fx-bg: #FFFCF0;
+  --fx-surface: #F2F0E5;
+  --fx-surface-2: #E6E4D9;
+  --fx-border: #DAD8CE;
+  --fx-ink: #100F0F;
+  --fx-ink-2: #575653;
+  --fx-muted: #6F6E69;
+  --fx-red: #AF3029;
+  --fx-orange: #BC5215;
+  --fx-yellow: #AD8301;
+  --fx-green: #66800B;
+  --fx-cyan: #24837B;
+  --fx-blue: #205EA6;
+  --fx-purple: #5E409D;
+  --fx-magenta: #A02F6F;
+  --fx-btn-ink: #FFFCF0;
+  --fx-tint-red: rgba(175, 48, 41, 0.08);
+  --fx-tint-yellow: rgba(173, 131, 1, 0.10);
+  --fx-tint-green: rgba(102, 128, 11, 0.09);
+  --fx-tint-cyan: rgba(36, 131, 123, 0.09);
+  --fx-tint-magenta: rgba(160, 47, 111, 0.09);
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  border: 1px solid var(--fx-border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: background .28s ease, color .28s ease, border-color .28s ease;
+}
+.fx-bench[data-theme="dark"] {
+  --fx-bg: #100F0F;
+  --fx-surface: #1C1B1A;
+  --fx-surface-2: #282726;
+  --fx-border: #343331;
+  --fx-ink: #CECDC3;
+  --fx-ink-2: #B7B5AC;
+  --fx-muted: #878580;
+  --fx-red: #D14D41;
+  --fx-orange: #DA702C;
+  --fx-yellow: #D0A215;
+  --fx-green: #879A39;
+  --fx-cyan: #3AA99F;
+  --fx-blue: #4385BE;
+  --fx-purple: #8B7EC8;
+  --fx-magenta: #CE5D97;
+  --fx-btn-ink: #100F0F;
+  --fx-tint-red: rgba(209, 77, 65, 0.14);
+  --fx-tint-yellow: rgba(208, 162, 21, 0.14);
+  --fx-tint-green: rgba(135, 154, 57, 0.14);
+  --fx-tint-cyan: rgba(58, 169, 159, 0.14);
+  --fx-tint-magenta: rgba(206, 93, 151, 0.14);
+}
+
+.fx-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  background: var(--fx-surface);
+  border-bottom: 1px solid var(--fx-border);
+}
+.fx-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--fx-muted);
+}
+.fx-meta strong {
+  color: var(--fx-ink);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.fx-chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fx-bg);
+  border: 1px solid var(--fx-border);
+  display: inline-block;
+}
+.fx-mode-group {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fx-bg);
+  border: 1px solid var(--fx-border);
+  gap: 2px;
+}
+.fx-mode-btn {
+  border: 0;
+  background: transparent;
+  color: var(--fx-muted);
+  font: 600 12px/1 system-ui, sans-serif;
+  padding: 7px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.fx-mode-btn[aria-pressed="true"] {
+  background: var(--fx-surface-2);
+  color: var(--fx-ink);
+}
+.fx-mode-btn:focus-visible,
+.fx-ink-btn:focus-visible,
+.fx-cta:focus-visible,
+.fx-ghost-btn:focus-visible {
+  outline: 2px solid var(--fx-blue);
+  outline-offset: 2px;
+}
+
+.fx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 0;
+}
+.fx-pane-read {
+  padding: 26px 28px 24px;
+  border-right: 1px solid var(--fx-border);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.fx-pane-roles {
+  padding: 22px 22px 24px;
+  background: var(--fx-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fx-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fx-muted);
+  letter-spacing: 0.03em;
+}
+.fx-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font: 600 11px/1.5 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--fx-purple);
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+}
+.fx-article-title {
+  margin: 0;
+  font-family: Georgia, "Noto Serif SC", "Songti SC", serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--fx-ink);
+}
+.fx-article-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.68;
+  color: var(--fx-ink-2);
+}
+.fx-link {
+  color: var(--fx-blue);
+  text-decoration: none;
+  font-weight: 500;
+}
+.fx-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fx-inline-code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  color: var(--fx-cyan);
+}
+
+.fx-code-card {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--fx-surface);
+  border: 1px solid var(--fx-border);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  max-width: 100%;
+  overflow-x: auto;
+  color: var(--fx-ink);
+}
+.fx-code-card .k-kw { color: var(--fx-orange); font-weight: 600; }
+.fx-code-card .k-const { color: var(--fx-purple); }
+.fx-code-card .k-val { color: var(--fx-cyan); }
+.fx-code-card .k-str { color: var(--fx-green); }
+.fx-code-card .k-cm { color: var(--fx-muted); }
+
+.fx-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.fx-cta {
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 16px;
+  background: var(--fx-orange);
+  color: var(--fx-btn-ink);
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  transition: opacity .15s ease, transform .15s ease;
+}
+.fx-cta:hover { opacity: 0.92; }
+.fx-cta:active { transform: scale(0.98); }
+.fx-ghost-btn {
+  border: 1px solid var(--fx-border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  background: var(--fx-surface);
+  color: var(--fx-ink);
+  font: 600 13px/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.fx-ghost-btn:hover { background: var(--fx-surface-2); }
+.fx-toast {
+  font: 500 12px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--fx-muted);
+  margin-left: auto;
+}
+
+.fx-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fx-muted);
+  margin: 0 0 8px;
+}
+.fx-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fx-status-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--fx-bg);
+  border: 1px solid var(--fx-border);
+  font-size: 13px;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.fx-status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.fx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.fx-status-item[data-role="green"] .fx-dot { background: var(--fx-green); }
+.fx-status-item[data-role="yellow"] .fx-dot { background: var(--fx-yellow); }
+.fx-status-item[data-role="red"] .fx-dot { background: var(--fx-red); }
+.fx-status-item[data-role="magenta"] .fx-dot { background: var(--fx-magenta); }
+.fx-status-item[data-role="green"] .fx-badge { color: var(--fx-green); background: var(--fx-tint-green); }
+.fx-status-item[data-role="yellow"] .fx-badge { color: var(--fx-yellow); background: var(--fx-tint-yellow); }
+.fx-status-item[data-role="red"] .fx-badge { color: var(--fx-red); background: var(--fx-tint-red); }
+.fx-status-item[data-role="magenta"] .fx-badge { color: var(--fx-magenta); background: var(--fx-tint-magenta); }
+.fx-badge {
+  font: 600 11px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  padding: 1px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.fx-mini-chart {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--fx-bg);
+  border: 1px solid var(--fx-border);
+}
+.fx-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 44px;
+  margin-top: 6px;
+}
+.fx-bar {
+  border-radius: 3px 3px 1px 1px;
+  background: var(--fx-cyan);
+  opacity: 0.78;
+  transition: opacity .2s ease;
+}
+.fx-bar.is-mark { background: var(--fx-magenta); opacity: 0.92; }
+.fx-bar.is-peak { background: var(--fx-orange); opacity: 0.95; }
+
+.fx-inks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.fx-ink-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--fx-border);
+  background: var(--fx-bg);
+  color: var(--fx-ink);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color .16s ease, transform .14s ease;
+}
+.fx-ink-btn:hover { transform: translateY(-1px); }
+.fx-ink-btn[aria-pressed="true"] {
+  border-color: var(--fx-ink);
+  box-shadow: inset 0 0 0 1px var(--fx-ink);
+}
+.fx-ink-swatch {
+  width: 100%;
+  height: 14px;
+  border-radius: 4px;
+  display: block;
+}
+.fx-ink-name {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.fx-ink-hex {
+  font: 500 10px/1.2 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color: var(--fx-muted);
+}
+
+.fx-role-target { transition: outline-color .18s ease, background .18s ease; }
+.fx-bench[data-focus="red"] [data-role="red"] { outline: 2px solid var(--fx-red); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="orange"] [data-role="orange"] { outline: 2px solid var(--fx-orange); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="yellow"] [data-role="yellow"] { outline: 2px solid var(--fx-yellow); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="green"] [data-role="green"] { outline: 2px solid var(--fx-green); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="cyan"] [data-role="cyan"] { outline: 2px solid var(--fx-cyan); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="blue"] [data-role="blue"] { outline: 2px solid var(--fx-blue); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="purple"] [data-role="purple"] { outline: 2px solid var(--fx-purple); outline-offset: 2px; border-radius: 6px; }
+.fx-bench[data-focus="magenta"] [data-role="magenta"] { outline: 2px solid var(--fx-magenta); outline-offset: 2px; border-radius: 6px; }
+
+@media (max-width: 760px) {
+  .fx-grid { grid-template-columns: minmax(0, 1fr); }
+  .fx-pane-read { border-right: 0; border-bottom: 1px solid var(--fx-border); padding: 20px 16px; }
+  .fx-pane-roles { padding: 18px 16px; }
+  .fx-topbar { padding: 12px 16px; }
+  .fx-meta { flex-wrap: wrap; row-gap: 4px; }
+  .fx-article-title { font-size: 22px; }
+  .fx-inks { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+
+<div class="fx-bench" id="fxBench" data-theme="light">
+  <div class="fx-topbar">
+    <div class="fx-meta">
+      <span class="fx-chip-dot" aria-hidden="true"></span>
+      <strong>FLEXOKI</strong>
+      <span id="fxSurfaceReadout">Paper #FFFCF0 · Card #F2F0E5 · Ink #100F0F</span>
+    </div>
+    <div class="fx-mode-group" role="group" aria-label="Paper or Dark mode">
+      <button type="button" class="fx-mode-btn" data-fx-mode="light" aria-pressed="true" data-i18n-zh="暖纸 600" data-i18n-ja="暖紙 600" data-i18n-en="Paper 600">Paper 600</button>
+      <button type="button" class="fx-mode-btn" data-fx-mode="dark" aria-pressed="false" data-i18n-zh="深墨 400" data-i18n-ja="深墨 400" data-i18n-en="Ink 400">Ink 400</button>
+    </div>
+  </div>
+
+  <div class="fx-grid">
+    <article class="fx-pane-read">
+      <div class="fx-eyebrow">
+        <span class="fx-tag fx-role-target" data-role="purple">CONSTANT · PAPER-50</span>
+        <span data-i18n-zh="零纯白 · 一色一职责" data-i18n-ja="純白なし・一色一役" data-i18n-en="No pure white · one ink per role">No pure white · one ink per role</span>
+      </div>
+
+      <h3 class="fx-article-title" data-i18n-zh="让页面像印在暖纸上的书，而不是发光的塑料板" data-i18n-ja="光る画面ではなく、温かな紙とインクの読書面へ" data-i18n-en="Warm paper and ink built for long reading">Warm paper and ink built for long reading</h3>
+
+      <p class="fx-article-body">
+        <span data-i18n-zh="Flexoki 用暖纸白 " data-i18n-ja="Flexoki は暖紙 " data-i18n-en="Flexoki replaces stark white with warm ">Flexoki replaces stark white with warm </span><code class="fx-inline-code fx-role-target" data-role="cyan">#FFFCF0</code><span data-i18n-zh=" 取代刺眼纯白，用暖墨 " data-i18n-ja=" と柔らかな墨 " data-i18n-en=" paper and soft "> paper and soft </span><code class="fx-inline-code fx-role-target" data-role="cyan">#100F0F</code><span data-i18n-zh=" 取代死黑。链接保持克制的" data-i18n-ja=" を使い、リンクは落ち着いた" data-i18n-en=" ink. Links stay calm in "> ink. Links stay calm in </span><a href="#fxBench" class="fx-link fx-role-target" data-role="blue" data-i18n-zh="蓝墨色" data-i18n-ja="ブルーインク" data-i18n-en="reading blue">reading blue</a><span data-i18n-zh="，主操作才交给暖橙，避免默认紫蓝渐变抢走正文注意力。" data-i18n-ja="、主操作だけをオレンジに絞り、過度な装飾を排します。" data-i18n-en=", reserving orange for the primary action so content stays calm.">, reserving orange for the primary action so content stays calm.</span>
+      </p>
+
+      <pre class="fx-code-card"><code><span class="k-cm">// Semantic tokens — 600 on paper, 400 on black</span>
+<span class="k-kw fx-role-target" data-role="orange">const</span> <span class="k-const fx-role-target" data-role="purple">SURFACE</span> = { paper: <span class="k-str fx-role-target" data-role="green">"#FFFCF0"</span>, card: <span class="k-val fx-role-target" data-role="cyan">"#F2F0E5"</span> };
+<span class="k-kw fx-role-target" data-role="orange">export</span> <span class="k-const fx-role-target" data-role="purple">INK_RULE</span> = <span class="k-str fx-role-target" data-role="green">"one-hue-per-meaning"</span>;</code></pre>
+
+      <div class="fx-actions">
+        <button type="button" class="fx-cta fx-role-target" data-role="orange" id="fxCopyPalette" data-i18n-zh="复制当前模式变量" data-i18n-ja="現在モードの CSS 変数をコピー" data-i18n-en="Copy mode CSS vars">Copy mode CSS vars</button>
+        <button type="button" class="fx-ghost-btn" id="fxToggleCompare" data-i18n-zh="切换明暗对照" data-i18n-ja="明暗を切替" data-i18n-en="Flip light / dark">Flip light / dark</button>
+        <span class="fx-toast" id="fxToast" aria-live="polite"></span>
+      </div>
+    </article>
+
+    <aside class="fx-pane-roles">
+      <div>
+        <p class="fx-section-label" data-i18n-zh="语义分工实例" data-i18n-ja="セマンティック役割" data-i18n-en="Semantic roles in use">Semantic roles in use</p>
+        <div class="fx-status-list">
+          <div class="fx-status-item fx-role-target" data-role="green">
+            <span class="fx-status-left"><span class="fx-dot"></span><span data-i18n-zh="无纯白背景校验通过" data-i18n-ja="純白ゼロ検証クリア" data-i18n-en="Zero pure-white check passed">Zero pure-white check passed</span></span>
+            <span class="fx-badge">GREEN</span>
+          </div>
+          <div class="fx-status-item fx-role-target" data-role="yellow">
+            <span class="fx-status-left"><span class="fx-dot"></span><span data-i18n-zh="次级文字维持 600/500 阶" data-i18n-ja="補助文は 600/500 段階を維持" data-i18n-en="Muted copy held at step 600/500">Muted copy held at step 600/500</span></span>
+            <span class="fx-badge">YELLOW</span>
+          </div>
+          <div class="fx-status-item fx-role-target" data-role="red">
+            <span class="fx-status-left"><span class="fx-dot"></span><span data-i18n-zh="拦截高饱和荧光红/蓝紫渐变" data-i18n-ja="高彩度ネオン・AI 紫グラデを拒否" data-i18n-en="Blocked neon &amp; AI purple gradient">Blocked neon &amp; AI purple gradient</span></span>
+            <span class="fx-badge">RED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fx-mini-chart fx-role-target" data-role="magenta">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--fx-muted);">
+          <span data-i18n-zh="数据序列（青）+ 辅色标记（品红）+ 峰值（橙）" data-i18n-ja="データ（シアン）＋補助（マゼンタ）＋ピーク（橙）" data-i18n-en="Data (cyan) · secondary mark (magenta) · peak (orange)">Data (cyan) · secondary mark (magenta) · peak (orange)</span>
+          <span class="fx-badge" style="color:var(--fx-magenta);background:var(--fx-tint-magenta);">CHART</span>
+        </div>
+        <div class="fx-bars" aria-hidden="true">
+          <span class="fx-bar" style="height:42%"></span>
+          <span class="fx-bar" style="height:64%"></span>
+          <span class="fx-bar is-mark" style="height:56%"></span>
+          <span class="fx-bar" style="height:74%"></span>
+          <span class="fx-bar is-peak" style="height:96%"></span>
+          <span class="fx-bar is-mark" style="height:68%"></span>
+          <span class="fx-bar" style="height:50%"></span>
+        </div>
+      </div>
+
+      <div>
+        <p class="fx-section-label" data-i18n-zh="点击 8 组油墨高亮对应位置并复制色值" data-i18n-ja="8 色のインクをクリックして該当箇所を強調＆コピー" data-i18n-en="Click any ink to highlight role &amp; copy hex">Click any ink to highlight role &amp; copy hex</p>
+        <div class="fx-inks" id="fxInks">
+          <button type="button" class="fx-ink-btn" data-ink="red" data-light="#AF3029" data-dark="#D14D41" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-red)"></span>
+            <span class="fx-ink-name" data-i18n-zh="红 · 危险" data-i18n-ja="赤・警告" data-i18n-en="Red · err">Red · err</span>
+            <span class="fx-ink-hex">#AF3029</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="orange" data-light="#BC5215" data-dark="#DA702C" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-orange)"></span>
+            <span class="fx-ink-name" data-i18n-zh="橙 · 主操作" data-i18n-ja="橙・主軸" data-i18n-en="Orange · cta">Orange · cta</span>
+            <span class="fx-ink-hex">#BC5215</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="yellow" data-light="#AD8301" data-dark="#D0A215" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-yellow)"></span>
+            <span class="fx-ink-name" data-i18n-zh="黄 · 待定" data-i18n-ja="黄・注意" data-i18n-en="Yellow · warn">Yellow · warn</span>
+            <span class="fx-ink-hex">#AD8301</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="green" data-light="#66800B" data-dark="#879A39" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-green)"></span>
+            <span class="fx-ink-name" data-i18n-zh="绿 · 成功" data-i18n-ja="緑・成功" data-i18n-en="Green · ok">Green · ok</span>
+            <span class="fx-ink-hex">#66800B</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="cyan" data-light="#24837B" data-dark="#3AA99F" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-cyan)"></span>
+            <span class="fx-ink-name" data-i18n-zh="青 · 代码" data-i18n-ja="青緑・コード" data-i18n-en="Cyan · code">Cyan · code</span>
+            <span class="fx-ink-hex">#24837B</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="blue" data-light="#205EA6" data-dark="#4385BE" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-blue)"></span>
+            <span class="fx-ink-name" data-i18n-zh="蓝 · 链接" data-i18n-ja="青・リンク" data-i18n-en="Blue · link">Blue · link</span>
+            <span class="fx-ink-hex">#205EA6</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="purple" data-light="#5E409D" data-dark="#8B7EC8" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-purple)"></span>
+            <span class="fx-ink-name" data-i18n-zh="紫 · 常量" data-i18n-ja="紫・定数" data-i18n-en="Purple · tag">Purple · tag</span>
+            <span class="fx-ink-hex">#5E409D</span>
+          </button>
+          <button type="button" class="fx-ink-btn" data-ink="magenta" data-light="#A02F6F" data-dark="#CE5D97" aria-pressed="false">
+            <span class="fx-ink-swatch" style="background:var(--fx-magenta)"></span>
+            <span class="fx-ink-name" data-i18n-zh="品红 · 图表" data-i18n-ja="桃・図表" data-i18n-en="Magenta · mark">Magenta · mark</span>
+            <span class="fx-ink-hex">#A02F6F</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var bench = document.getElementById("fxBench");
+  if (!bench) return;
+  var readout = document.getElementById("fxSurfaceReadout");
+  var toast = document.getElementById("fxToast");
+  var modeBtns = bench.querySelectorAll("[data-fx-mode]");
+  var inkBtns = bench.querySelectorAll(".fx-ink-btn");
+  var toastTimer = null;
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.textContent = ""; }, 1800);
+  }
+
+  function setTheme(theme) {
+    bench.setAttribute("data-theme", theme);
+    modeBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-fx-mode") === theme ? "true" : "false");
+    });
+    if (readout) {
+      readout.textContent = theme === "dark"
+        ? "Black #100F0F · Card #1C1B1A · Ink #CECDC3"
+        : "Paper #FFFCF0 · Card #F2F0E5 · Ink #100F0F";
+    }
+    inkBtns.forEach(function (btn) {
+      var hex = btn.getAttribute(theme === "dark" ? "data-dark" : "data-light");
+      var hexEl = btn.querySelector(".fx-ink-hex");
+      if (hexEl && hex) hexEl.textContent = hex;
+    });
+  }
+
+  modeBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setTheme(btn.getAttribute("data-fx-mode"));
+    });
+  });
+
+  var flipBtn = document.getElementById("fxToggleCompare");
+  if (flipBtn) {
+    flipBtn.addEventListener("click", function () {
+      var next = bench.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      setTheme(next);
+    });
+  }
+
+  inkBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var role = btn.getAttribute("data-ink");
+      var active = bench.getAttribute("data-focus") === role;
+      bench.setAttribute("data-focus", active ? "" : role);
+      inkBtns.forEach(function (b) {
+        b.setAttribute("aria-pressed", !active && b === btn ? "true" : "false");
+      });
+      var theme = bench.getAttribute("data-theme") || "light";
+      var hex = btn.getAttribute(theme === "dark" ? "data-dark" : "data-light");
+      if (hex && navigator.clipboard) {
+        navigator.clipboard.writeText(hex).then(function () {
+          showToast("Copied " + hex);
+        }).catch(function () {});
+      }
+    });
+  });
+
+  var copyVars = document.getElementById("fxCopyPalette");
+  if (copyVars) {
+    copyVars.addEventListener("click", function () {
+      var theme = bench.getAttribute("data-theme") || "light";
+      var css = theme === "dark"
+        ? ":root {\n  --paper: #100F0F;\n  --card: #1C1B1A;\n  --ink: #CECDC3;\n  --accent: #DA702C;\n  --link: #4385BE;\n  --code: #3AA99F;\n  --ok: #879A39;\n  --warn: #D0A215;\n  --err: #D14D41;\n}"
+        : ":root {\n  --paper: #FFFCF0;\n  --card: #F2F0E5;\n  --ink: #100F0F;\n  --accent: #BC5215;\n  --link: #205EA6;\n  --code: #24837B;\n  --ok: #66800B;\n  --warn: #AD8301;\n  --err: #AF3029;\n}";
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(css).then(function () {
+          showToast(theme === "dark" ? "Copied Dark 400 CSS" : "Copied Paper 600 CSS");
+        }).catch(function () {});
+      }
+    });
+  }
+})();
+</script>

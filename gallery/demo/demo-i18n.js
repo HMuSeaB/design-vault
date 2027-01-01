@@ -287,32 +287,88 @@
 
   const DEMO_META = {
     "tamaken-01-blue-pink-navy": {
-      zh: { mood: "静谧蓝底点缀樱粉高光" },
-      ja: { mood: "静かな青にピンクのハイライトを添えた配色" }
+      zh: {
+        mood: "静谧蓝底点缀樱粉高光",
+        sigTitle: "招牌展示：Tamaken 01 渐变海报标本",
+        sigNote: "严格使用三段色标（#FFCEE3 → #678EC9 → #262277）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "静かな青にピンクのハイライトを添えた配色",
+        sigTitle: "代表作：Tamaken 01 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#FFCEE3 → #678EC9 → #262277）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "tamaken-02-sunset-navy": {
-      zh: { mood: "近黑深海军蓝之上的暖日落渐变" },
-      ja: { mood: "濃紺ベースに広がる暖かな夕焼けグラデーション" }
+      zh: {
+        mood: "近黑深海军蓝之上的暖日落渐变",
+        sigTitle: "招牌展示：Tamaken 02 渐变海报标本",
+        sigNote: "严格使用三段色标（#FFE28D → #FAC1A8 → #13193D）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "濃紺ベースに広がる暖かな夕焼けグラデーション",
+        sigTitle: "代表作：Tamaken 02 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#FFE28D → #FAC1A8 → #13193D）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "tamaken-03-teal-pink": {
-      zh: { mood: "清透青绿搭配柔粉高光" },
-      ja: { mood: "爽やかなティールにピンクの差し色" }
+      zh: {
+        mood: "清透青绿搭配柔粉高光",
+        sigTitle: "招牌展示：Tamaken 03 渐变海报标本",
+        sigNote: "严格使用三段色标（#F9D2E4 → #67C9B5 → #007E79）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "爽やかなティールにピンクの差し色",
+        sigTitle: "代表作：Tamaken 03 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#F9D2E4 → #67C9B5 → #007E79）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "tamaken-04-cyan-yellow": {
-      zh: { mood: "明快青色搭配晴朗明黄高光" },
-      ja: { mood: "鮮やかなシアンに陽気なイエロー" }
+      zh: {
+        mood: "明快青色搭配晴朗明黄高光",
+        sigTitle: "招牌展示：Tamaken 04 渐变海报标本",
+        sigNote: "严格使用三段色标（#FFE28D → #21A7CF → #D4FEFA）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "鮮やかなシアンに陽気なイエロー",
+        sigTitle: "代表作：Tamaken 04 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#FFE28D → #21A7CF → #D4FEFA）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "tamaken-05-deep-green-pink": {
-      zh: { mood: "深邃森林绿配奶油与粉红点缀" },
-      ja: { mood: "深緑にクリームとピンクのアクセント" }
+      zh: {
+        mood: "深邃森林绿配奶油与粉红点缀",
+        sigTitle: "招牌展示：Tamaken 05 渐变海报标本",
+        sigNote: "严格使用三段色标（#FEDFCB → #106816 → #FCC2EB）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "深緑にクリームとピンクのアクセント",
+        sigTitle: "代表作：Tamaken 05 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#FEDFCB → #106816 → #FCC2EB）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "tamaken-06-deep-purple-pink": {
-      zh: { mood: "深紫色基底配奶油与粉红高光" },
-      ja: { mood: "ディープパープルにクリームとピンク" }
+      zh: {
+        mood: "深紫色基底配奶油与粉红高光",
+        sigTitle: "招牌展示：Tamaken 06 渐变海报标本",
+        sigNote: "严格使用三段色标（#FEDFCB → #391A77 → #FCC2EB）与印刷微颗粒质感；右侧演示与 Flexoki #FFFCF0 暖纸及最深色标按钮的实战配对。"
+      },
+      ja: {
+        mood: "ディープパープルにクリームとピンク",
+        sigTitle: "代表作：Tamaken 06 グラデーションポスター標本",
+        sigNote: "3 ストップ配色（#FEDFCB → #391A77 → #FCC2EB）と紙グレイン、Flexoki #FFFCF0 紙面・最深色ボタンの実用ペアリング。"
+      }
     },
     "flexoki-paper": {
-      zh: { mood: "暖纸质感、克制沉静、拒绝 AI 蓝紫渐变" },
-      ja: { mood: "温かみのある紙面、静謐で AI 紫グラデ不使用" }
+      zh: {
+        mood: "暖纸质感、克制沉静、拒绝 AI 蓝紫渐变",
+        sigTitle: "招牌展示：Flexoki 暖纸与语义油墨工作台",
+        sigNote: "全程零纯白 #FFFFFF：支持暖纸（#FFFCF0 / #F2F0E5）与深墨（#100F0F / #1C1B1A）双态切换；点击任意 8 组油墨色块，高亮其在正文、代码与状态栏中的唯一职责并复制色值。"
+      },
+      ja: {
+        mood: "温かみのある紙面、静謐で AI 紫グラデ不使用",
+        sigTitle: "代表作：Flexoki 暖紙と機能インクのワークベンチ",
+        sigNote: "純白 #FFFFFF 不使用。暖紙（#FFFCF0）と深墨（#100F0F）の切替、8 色のセマンティックインクの役割ハイライトと色コードコピーに対応。"
+      }
     },
     "gouache": {
       zh: { mood: "水粉厚涂画室：调色器、软体颜料管与胶带撕揭" },
