@@ -100,7 +100,7 @@ Like, favourite, and reaction buttons on web or mobile, wherever a tap should fe
 
 ## Motion Anatomy & Engineering Recipe
 
-以下参数均直接提取自 [yu1dot-like-button.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-like-button.html) 实测源码。
+以下参数均直接提取自 [yu1dot-like-button.html](../../gallery/demo/yu1dot-like-button.html) 实测源码。
 
 ### 实测动作拆解表
 

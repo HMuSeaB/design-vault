@@ -126,7 +126,7 @@ Avatars, progress bars, loading states, stamps, and switches on web or mobile, w
 
 ## Motion Anatomy & Engineering Recipe
 
-以下参数均直接提取自 [yu1dot-character-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-character-ui.html) 实测源码。
+以下参数均直接提取自 [yu1dot-character-ui.html](../../gallery/demo/yu1dot-character-ui.html) 实测源码。
 
 ### 实测动作拆解表
 

@@ -144,7 +144,7 @@ Loading states, empty states, stickers, and reaction animations on web or mobile
 
 ## Motion Anatomy & Engineering Recipe
 
-以下全部参数直接提取自 [yu1dot-character-animations.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-character-animations.html) 源码，未做任何估算补造。
+以下全部参数直接提取自 [yu1dot-character-animations.html](../../gallery/demo/yu1dot-character-animations.html) 源码，未做任何估算补造。
 
 ### 实测动作拆解表
 

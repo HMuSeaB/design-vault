@@ -2,7 +2,8 @@
 import { chromium } from "playwright-core";
 const b = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
 const p = await b.newPage({ viewport: { width: 1080, height: 611 } });
-await p.goto("file:///C:/Users/36230/WorkBuddy/2026-12-06-13-57-05/motion-40.html", { waitUntil: "load" });
+const targetUrl = process.argv[2] || new URL("../motion-40.html", import.meta.url).href;
+await p.goto(targetUrl, { waitUntil: "load" });
 await p.waitForTimeout(2600);
 const r = await p.evaluate(() => {
   const q = (s) => document.querySelector(s);

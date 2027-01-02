@@ -5,7 +5,7 @@
 import { chromium } from "playwright-core";
 import { mkdirSync, rmSync } from "node:fs";
 
-const url = process.argv[2] || "file:///C:/Users/36230/WorkBuddy/2026-12-06-13-57-05/index.html";
+const url = process.argv[2] || new URL("../index.html", import.meta.url).href;
 const out = process.argv[3] || "tools/.replay";
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

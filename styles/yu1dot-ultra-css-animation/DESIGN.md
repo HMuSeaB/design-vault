@@ -106,7 +106,7 @@ Anyone building CSS animation by hand: copy the layout, not the tool. Layer tree
 
 ## Motion Anatomy & Engineering Recipe
 
-以下参数均直接提取自 [yu1dot-ultra-css-animation.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-ultra-css-animation.html) 实测源码。
+以下参数均直接提取自 [yu1dot-ultra-css-animation.html](../../gallery/demo/yu1dot-ultra-css-animation.html) 实测源码。
 
 ### 实测动作拆解表
 

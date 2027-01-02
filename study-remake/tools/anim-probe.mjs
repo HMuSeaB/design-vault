@@ -31,9 +31,9 @@ if (!url) {
 /* ---------------------------------------------------------------- 浏览器 */
 async function launch() {
   const tries = [
+    ...(process.env.PLAYWRIGHT_CHROME ? [{ executablePath: process.env.PLAYWRIGHT_CHROME }] : []),
     { channel: "chrome" },
-    { channel: "msedge" },
-    { executablePath: "C:/Users/36230/AppData/Local/ms-playwright/chromium-1228/chrome-win64/chrome.exe" }
+    { channel: "msedge" }
   ];
   for (const opt of tries) {
     try {

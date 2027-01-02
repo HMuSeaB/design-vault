@@ -1,6 +1,6 @@
 # designnokoto 主题 v2 截图对照评审（`gallery/nokoto.html`）
 
-- **评审基线**：`gallery/nokoto.html` v2（本地浏览器实测 `1440×900`、`768×900`、`390×844`）对照 `designnokoto.com` 原站截图与 `gallery/nokoto-spec.md` 实测值。
+- **评审基线**：`gallery/nokoto.html` v2（本地浏览器实测 `1440×900`、`768×900`、`390×844`）对照 `designnokoto.com` 原站截图与 `gallery/nokoto-source/nokoto-spec.md` 实测值。
 - **评审日期**：2026-12-27
 - **当前状态**：**5 项 P0 + 7 项 P1 已全部修复并通过浏览器三档复测**（`1440×900`、`768×900`、`390×844` 零重叠、零横向溢出）；下方 P2 及未做项为下一阶段待补清单。
 

@@ -10,12 +10,13 @@ Usage:
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_ROOT = ROOT.parent / "design"
+SRC_ROOT = Path(os.environ.get("DV_DESIGN_SRC") or (ROOT.parent / "design"))
 DST_ROOT = ROOT / "portfolio" / "experiments"
 
 MANIFEST: list[tuple[str, str]] = [

@@ -112,7 +112,7 @@ The frame document marks these as unresolvable; the rebuild picks a visually mat
 
 ## Motion Anatomy & Engineering Recipe
 
-以下全部参数直接提取自 [yu1dot-press-mechanisms.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-press-mechanisms.html) 源码，未做任何估算补造。
+以下全部参数直接提取自 [yu1dot-press-mechanisms.html](../../gallery/demo/yu1dot-press-mechanisms.html) 源码，未做任何估算补造。
 
 ### 实测动作拆解表
 

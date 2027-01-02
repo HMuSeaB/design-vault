@@ -21,8 +21,7 @@ const CHUNKS_DIR = join(UNPACK_DIR, "chunks");
 const EXTRACTED_DIR = join(UNPACK_DIR, "extracted");
 
 const ORIGIN = "https://yui540.com";
-const FALLBACK_MANIFEST =
-  "C:/Users/36230/WorkBuddy/2026-12-06-13-57-05/tools/unpacked/site/_next/static/0N8XFJZWIz1-y4kzn6dAm/_buildManifest.pretty.js";
+const FALLBACK_MANIFEST = process.env.DV_FALLBACK_MANIFEST || "";
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
 

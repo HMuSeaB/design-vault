@@ -80,7 +80,7 @@ Tuning any CSS animation in this vault: when a motion feels wrong, check the key
 
 ## Motion Anatomy & Engineering Recipe
 
-以下全部参数直接提取自 [yu1dot-keyframes.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-keyframes.html) 源码，未做任何估算补造。
+以下全部参数直接提取自 [yu1dot-keyframes.html](../../gallery/demo/yu1dot-keyframes.html) 源码，未做任何估算补造。
 
 ### 实测动作拆解表
 

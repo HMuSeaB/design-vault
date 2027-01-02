@@ -87,7 +87,7 @@ Like buttons, delete actions, loading states, picture-in-picture, and expand con
 
 ## Motion Anatomy & Engineering Recipe
 
-以下全部参数直接提取自 [yu1dot-expressive-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-expressive-ui.html) 源码（Like 动效移植自原作者 `yui540/css-animations` `2026-06-07/tips-2.html`），未做任何估算补造。
+以下全部参数直接提取自 [yu1dot-expressive-ui.html](../../gallery/demo/yu1dot-expressive-ui.html) 源码（Like 动效移植自原作者 `yui540/css-animations` `2026-06-07/tips-2.html`），未做任何估算补造。
 
 ### 实测动作拆解表
 

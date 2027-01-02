@@ -160,6 +160,30 @@ for (const [label, file, minKeys] of [
   }
   api.autoWire(sandbox.document);
 }
+const cpFile = process.argv[3];
+if (cpFile && fs.existsSync(cpFile)) {
+  const cpCode = fs.readFileSync(cpFile, 'utf8');
+  const cpSandbox = {
+    console, setTimeout, clearTimeout, setInterval, clearInterval,
+    requestAnimationFrame: () => 1, cancelAnimationFrame: () => {},
+    performance: { now: () => 0 },
+    document: { querySelectorAll: () => [] },
+  };
+  cpSandbox.window = cpSandbox;
+  vm.runInNewContext(cpCode, cpSandbox, { filename: cpFile });
+  const cpApi = cpSandbox.DVClassicPhysics;
+  if (!cpApi || typeof cpApi.autoWire !== 'function' || typeof cpApi.createSpring1D !== 'function') {
+    throw new Error('classic-physics: DVClassicPhysics failed to export');
+  }
+  const cpKeys = Object.keys(cpApi);
+  for (const k of cpKeys) {
+    if (cpApi[k] === undefined) throw new Error('classic-physics: undefined export ' + k);
+  }
+  if (cpKeys.length < 15) {
+    throw new Error('classic-physics: expected >=15 exports, got ' + cpKeys.length);
+  }
+  cpApi.autoWire(cpSandbox.document);
+}
 """
     rc, msg = _run_node(
         [
@@ -167,6 +191,7 @@ for (const [label, file, minKeys] of [
             vm_harness,
             str(ASSETS_DIR / "ui-micro-controls.core.js"),
             str(ASSETS_DIR / "ui-micro-controls.js"),
+            str(ASSETS_DIR / "ui-micro-controls.classic-physics.js"),
         ]
     )
     if rc != 0:

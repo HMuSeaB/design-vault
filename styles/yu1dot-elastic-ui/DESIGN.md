@@ -110,7 +110,7 @@ Buttons, toggles, sliders, tabs, date pickers, and radio controls on web or mobi
 
 ## Motion Anatomy & Engineering Recipe
 
-以下参数均直接提取自 [yu1dot-elastic-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-elastic-ui.html) 实测源码。
+以下参数均直接提取自 [yu1dot-elastic-ui.html](../../gallery/demo/yu1dot-elastic-ui.html) 实测源码。
 
 ### 实测动作拆解表
 

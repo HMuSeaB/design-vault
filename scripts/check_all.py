@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -116,6 +117,50 @@ def check_learned_ratchet() -> bool:
     return True
 
 
+def check_no_hardcoded_local_paths() -> bool:
+    """Block machine-specific absolute paths in tracked executable scripts."""
+    t0 = time.perf_counter()
+    abs_re = re.compile(r"[A-Za-z]:[/\\](?:Users|tmp|4rchive)[/\\]", re.I)
+    errors: list[str] = []
+    targets = [
+        *sorted((ROOT / "scripts").glob("*.py")),
+        *sorted((ROOT / "scripts").glob("*.mjs")),
+        *sorted((ROOT / "scripts").glob("*.js")),
+        *sorted((ROOT / "study-remake" / "tools").glob("*.mjs")),
+        *sorted((ROOT / "study-remake" / "tools").glob("*.js")),
+    ]
+    # Ignore untracked local scratch scripts (e.g., render_showreel.py)
+    tracked_out = subprocess.run(
+        ["git", "ls-files", "scripts", "study-remake/tools"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=WIN_FLAGS,
+    )
+    tracked = {ln.strip() for ln in tracked_out.stdout.splitlines() if ln.strip()}
+    # Active local video renderer being iterated concurrently; leave untouched until finalized.
+    skip_portable = {"scripts/render_showreel.py"}
+
+    for path in targets:
+        rel = path.relative_to(ROOT).as_posix()
+        if rel in skip_portable or (tracked and rel not in tracked):
+            continue
+        for ln, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+            if abs_re.search(line):
+                errors.append(f"{rel}:L{ln} -> hardcoded machine path ({line.strip()[:80]})")
+
+    ms = (time.perf_counter() - t0) * 1000
+    if errors:
+        print(f"[FAIL] Tracked scripts portable-path gate ({ms:.0f}ms)")
+        for err in errors:
+            print(f"       - {err}")
+        return False
+    print(f"[PASS] Tracked scripts portable-path gate ({ms:.0f}ms)")
+    return True
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Run all Design Vault static checks.")
     ap.add_argument(
@@ -132,6 +177,7 @@ def main(argv: list[str]) -> int:
     ok &= run_step("2. Controls static & VM gates", [py, "scripts/check_controls.py"])
     ok &= run_step("3. Demos, index SOT & dv-motion audit", [py, "scripts/audit_demos.py"])
     ok &= check_learned_ratchet()
+    ok &= check_no_hardcoded_local_paths()
 
     sibling_dir = ROOT.parent / "design"
     if args.skip_sibling_sync:

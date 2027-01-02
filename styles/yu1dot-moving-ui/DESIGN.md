@@ -123,7 +123,7 @@ Deck readers, settings panels, onboarding screens, and preference pages on web o
 
 ## Motion Anatomy & Engineering Recipe
 
-以下参数均直接提取自 [yu1dot-moving-ui.html](file:///d:/4rchive/Code/design-vault/gallery/demo/yu1dot-moving-ui.html) 实测源码。
+以下参数均直接提取自 [yu1dot-moving-ui.html](../../gallery/demo/yu1dot-moving-ui.html) 实测源码。
 
 ### 实测动作拆解表
 

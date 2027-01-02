@@ -36,10 +36,10 @@ if (!existsSync(specPath)) {
 function loadPlaywright() {
   const require = createRequire(import.meta.url);
   const candidates = [
+    process.env.PLAYWRIGHT_CORE,
     resolve("node_modules/playwright-core/index.js"),
     resolve("study-remake/tools/node_modules/playwright-core/index.js"),
-    "C:/Users/36230/WorkBuddy/2026-12-06-13-57-05/tools/node_modules/playwright-core/index.js",
-  ];
+  ].filter(Boolean);
   for (const c of candidates) {
     if (existsSync(c)) return require(c);
   }
@@ -65,9 +65,9 @@ function normalizeHex(hex) {
 
 async function launchBrowser(chromium) {
   const tries = [
+    ...(process.env.PLAYWRIGHT_CHROME ? [{ executablePath: process.env.PLAYWRIGHT_CHROME }] : []),
     { channel: "chrome" },
     { channel: "msedge" },
-    { executablePath: "C:/Users/36230/AppData/Local/ms-playwright/chromium-1228/chrome-win64/chrome.exe" },
   ];
   for (const opt of tries) {
     try {

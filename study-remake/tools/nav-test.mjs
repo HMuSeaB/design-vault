@@ -2,7 +2,7 @@
 import { chromium } from "playwright-core";
 const b = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
 const p = await b.newPage({ viewport: { width: 1080, height: 611 } });
-const root = "file:///C:/Users/36230/WorkBuddy/2026-12-06-13-57-05/";
+const root = process.argv[2] || new URL("../", import.meta.url).href;
 await p.goto(root + "index.html", { waitUntil: "load" });
 await p.waitForTimeout(2200); // 開幕が終わって幕が外れるのを待つ
 

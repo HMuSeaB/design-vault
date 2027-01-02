@@ -71,7 +71,7 @@
 
 ## 5. 人工手测清单（用户浏览器直接点，省 token 不做自动截图）
 
-日常手测照 `gallery/nokoto-test.md` 走；需要逐项对照原站时看下面：
+日常手测照 `gallery/nokoto-source/nokoto-test.md` 走；需要逐项对照原站时看下面：
 
 看 `gallery/nokoto.html`（浏览器打开 `file:///D:/4rchive/Code/design-vault/gallery/nokoto.html`），把不对的按「哪一项 + 现在看到什么 + 应该是什么」发回来：
 
