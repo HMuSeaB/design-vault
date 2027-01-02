@@ -340,7 +340,7 @@ html[data-theme="dark"][data-skin="gouache"] {
 .pf-nav-item {
   position: relative;
   z-index: 2;
-  padding: 5px 13px;
+  padding: 5px 11px;
   font-size: 12.5px;
   font-weight: 500;
   color: var(--dv-fg-muted);
@@ -4178,6 +4178,407 @@ html[data-motion="off"] .pf-reel-card,
 html[data-motion="off"] .pf-reel-poster,
 html[data-motion="off"] .pf-reel-play,
 html[data-motion="off"] .pf-reel-dialog {
+  transition: none;
+  animation: none;
+}
+
+/* --------------------------------------------------------------------------
+   Section 02 · Playable Mini Games (Cabinet Grid & Full-Stage Theater Modal)
+   -------------------------------------------------------------------------- */
+.pf-games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 820px) {
+  .pf-games-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pf-game-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--dv-radius-card);
+  border: var(--dv-border-w) solid var(--dv-border);
+  background-color: var(--dv-surface);
+  background-image: var(--pf-panel-sheen);
+  box-shadow: var(--pf-panel-shadow);
+  overflow: hidden;
+  transition:
+    transform 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    box-shadow 260ms ease;
+}
+
+.pf-game-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gc, var(--dv-accent)) 54%, var(--dv-border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--gc, var(--dv-accent)) 22%, transparent),
+    0 20px 40px -22px rgba(0, 0, 0, 0.34);
+}
+
+.pf-game-stage {
+  position: relative;
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9.2;
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+  border-bottom: 1px solid var(--dv-border);
+  text-align: left;
+  transition: filter 220ms ease;
+}
+
+.pf-game-stage:focus-visible {
+  outline: 2px solid var(--gc, var(--dv-accent));
+  outline-offset: -2px;
+}
+
+.pf-game-stage-strung {
+  background: #F4EFE4;
+  color: #231F1B;
+}
+
+html[data-theme="dark"] .pf-game-stage-strung,
+html[data-skin="abyssal"] .pf-game-stage-strung {
+  background: #141210;
+  color: #EAE1D0;
+}
+
+.pf-game-stage-tumbler {
+  background: #E8EAE4;
+  color: #1E2228;
+}
+
+html[data-theme="dark"] .pf-game-stage-tumbler,
+html[data-skin="abyssal"] .pf-game-stage-tumbler {
+  background: #14171C;
+  color: #DCE2EA;
+}
+
+.pf-game-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pf-game-card:hover .pf-game-art {
+  transform: scale(1.024);
+}
+
+.pf-game-art .pf-g-marble,
+.pf-game-art .pf-g-ring-inner,
+.pf-game-art .pf-g-pin-bind,
+.pf-game-art .pf-g-pick {
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pf-game-card:hover .pf-g-marble {
+  transform: translate(16px, 28px);
+}
+
+.pf-game-card:hover .pf-g-ring-inner {
+  transform: scale(0.86);
+}
+
+.pf-game-card:hover .pf-g-pin-bind {
+  transform: translateY(-10px);
+}
+
+.pf-game-card:hover .pf-g-pick {
+  transform: translateY(-6px);
+}
+
+.pf-game-plate {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  background: rgba(16, 15, 15, 0.72);
+  color: #F4EFE4;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.pf-game-record {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  background: color-mix(in srgb, var(--gc, var(--dv-accent)) 92%, #000);
+  color: #FFFCF0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-game-play-cue {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(16, 15, 15, 0.78);
+  color: #FFFCF0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+
+.pf-game-card:hover .pf-game-play-cue,
+.pf-game-stage:focus-visible .pf-game-play-cue {
+  transform: scale(1.09);
+  background: var(--gc, var(--dv-accent));
+  border-color: transparent;
+}
+
+.pf-game-body {
+  padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.pf-game-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.pf-game-num {
+  color: var(--gc, var(--dv-accent));
+  font-weight: 600;
+}
+
+.pf-game-kind {
+  color: var(--dv-fg-muted);
+}
+
+.pf-game-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  color: var(--dv-fg);
+}
+
+.pf-game-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  color: var(--dv-fg-muted);
+}
+
+.pf-game-specs {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pf-game-specs li {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--dv-radius-sm);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg-muted);
+}
+
+.pf-game-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Full-Stage Game Theater Modal */
+.pf-game-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(1160px, 100%);
+  height: min(760px, calc(100vh - 36px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.56);
+  animation: pf-card-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pf-game-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  border-bottom: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  color: var(--dv-fg);
+}
+
+.pf-game-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pf-game-bar-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--lb-wc, var(--dv-accent));
+  flex-shrink: 0;
+}
+
+.pf-game-bar-title {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-game-bar-medium {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--dv-border);
+  color: var(--dv-fg-muted);
+  white-space: nowrap;
+}
+
+.pf-game-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pf-game-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--dv-radius-sm);
+  border: 1px solid var(--dv-border);
+  background: var(--dv-bg);
+  color: var(--dv-fg);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.pf-game-bar-btn:hover {
+  border-color: var(--dv-accent-border);
+  background: var(--dv-surface-hover);
+}
+
+.pf-game-modal-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #12110F;
+}
+
+.pf-game-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 18px;
+  border-top: 1px solid var(--dv-border);
+  background: var(--dv-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  color: var(--dv-fg-muted);
+}
+
+.pf-game-foot-rec {
+  font-weight: 600;
+  color: var(--dv-fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .pf-game-bar-medium {
+    display: none;
+  }
+  .pf-game-dialog {
+    height: min(92vh, 760px);
+  }
+  .pf-game-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .pf-game-card,
+  html:not([data-motion="full"]) .pf-game-art,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-marble,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-ring-inner,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-pin-bind,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-pick,
+  html:not([data-motion="full"]) .pf-game-play-cue,
+  html:not([data-motion="full"]) .pf-game-dialog {
+    transition: none;
+    animation: none;
+  }
+}
+
+html[data-motion="off"] .pf-game-card,
+html[data-motion="off"] .pf-game-art,
+html[data-motion="off"] .pf-game-art .pf-g-marble,
+html[data-motion="off"] .pf-game-art .pf-g-ring-inner,
+html[data-motion="off"] .pf-game-art .pf-g-pin-bind,
+html[data-motion="off"] .pf-game-art .pf-g-pick,
+html[data-motion="off"] .pf-game-play-cue,
+html[data-motion="off"] .pf-game-dialog {
   transition: none;
   animation: none;
 }

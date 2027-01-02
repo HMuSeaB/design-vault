@@ -55,6 +55,7 @@
         <span class="pf-pill-glider" aria-hidden="true"></span>
         <a href="#hero" class="pf-nav-item is-active" data-nav-target="hero" data-i18n="nav.overview">概览</a>
         <a href="#worlds" class="pf-nav-item" data-nav-target="worlds" data-i18n="nav.worlds">实景画廊</a>
+        <a href="#games" class="pf-nav-item" data-nav-target="games" data-i18n="nav.games">游艺台</a>
         <a href="#work" class="pf-nav-item" data-nav-target="work" data-i18n="nav.work">代表作</a>
         <a href="#craft" class="pf-nav-item" data-nav-target="craft" data-i18n="nav.craft">工程准则</a>
         <a href="#colophon" class="pf-nav-item" data-nav-target="colophon" data-i18n="nav.colophon">年终跋</a>
@@ -114,17 +115,20 @@
       <button type="button" class="pf-vernier-chapter is-active" data-jump="#hero" style="top: 0%;" data-tooltip="01 · 概览与物理调参" data-tooltip-en="01 · Overview &amp; Dialkit">
         <span>01</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#worlds" style="top: 16%;" data-tooltip="02 · 实景画廊与手作实验 (14)" data-tooltip-en="02 · Live Worlds &amp; Sketches (14)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#worlds" style="top: 14%;" data-tooltip="02 · 实景画廊与手作实验 (15)" data-tooltip-en="02 · Live Worlds &amp; Sketches (15)">
         <span>02</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 34%;" data-tooltip="03 · 七件自研代表作" data-tooltip-en="03 · Selected Work (7)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#games" style="top: 28%;" data-tooltip="03 · 微型游艺台 (2)" data-tooltip-en="03 · Playable Mini Games (2)">
         <span>03</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 76%;" data-tooltip="04 · 工程与设计纪律" data-tooltip-en="04 · Craft Principles">
+      <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 42%;" data-tooltip="04 · 七件自研代表作" data-tooltip-en="04 · Selected Work (7)">
         <span>04</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="05 · 2026 年终收官跋" data-tooltip-en="05 · 2026 Colophon">
+      <button type="button" class="pf-vernier-chapter" data-jump="#craft" style="top: 78%;" data-tooltip="05 · 工程与设计纪律" data-tooltip-en="05 · Craft Principles">
         <span>05</span>
+      </button>
+      <button type="button" class="pf-vernier-chapter" data-jump="#colophon" style="top: 94%;" data-tooltip="06 · 2026 年终收官跋" data-tooltip-en="06 · 2026 Colophon">
+        <span>06</span>
       </button>
 
       <div class="pf-vernier-cursor" id="pf-vernier-cursor" aria-hidden="true">
@@ -348,12 +352,184 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 02 · SELECTED WORK (5 Self-Built Systems & Live Slices)
+         SECTION 02 · PLAYABLE MINI GAMES (Zero-Dependency Single-File Cabinets)
+         =================================================================== -->
+    <section class="pf-section pf-games" id="games" data-chapter="games">
+      <div class="pf-sec-head">
+        <div>
+          <span class="pf-sec-index">02 // PLAYABLE GAMES · 02 CABINETS</span>
+          <h2 class="pf-sec-title" data-i18n="games.title">微型游艺台</h2>
+        </div>
+        <p class="pf-worlds-hint" data-i18n="games.hint">零依赖单文件原创小游戏 · 站内即点即玩，亦支持独立全屏</p>
+      </div>
+
+      <div class="pf-games-grid" id="pf-games-grid">
+        <!-- Game 01 · 引弦 · STRUNG -->
+        <article class="pf-game-card" data-game-id="strung" style="--gc:#C6412D">
+          <button type="button" class="pf-game-stage pf-game-stage-strung" data-game-play="strung" aria-label="Play STRUNG">
+            <svg class="pf-game-art" viewBox="0 0 480 280" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="pf-strung-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.09"/>
+                </pattern>
+              </defs>
+              <rect width="480" height="280" fill="url(#pf-strung-grid)"/>
+              <rect x="14" y="14" width="452" height="252" rx="4" stroke="currentColor" stroke-opacity="0.16" stroke-width="1"/>
+              <!-- Shrinking vermilion target rings -->
+              <circle class="pf-g-ring-outer" cx="352" cy="112" r="44" stroke="#C6412D" stroke-opacity="0.28" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <circle class="pf-g-ring-inner" cx="352" cy="112" r="24" stroke="#C6412D" stroke-width="2.2"/>
+              <circle cx="352" cy="112" r="4" fill="#C6412D"/>
+              <!-- Drawn silk strings -->
+              <path class="pf-g-string-1" d="M 78 212 Q 162 184 248 196" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="78" cy="212" r="3" fill="currentColor"/>
+              <circle cx="248" cy="196" r="3" fill="currentColor"/>
+              <path class="pf-g-string-2" d="M 190 76 Q 238 112 268 158" stroke="#A67C37" stroke-width="1.6" stroke-opacity="0.82" stroke-linecap="round"/>
+              <circle cx="190" cy="76" r="2.5" fill="#A67C37"/>
+              <circle cx="268" cy="158" r="2.5" fill="#A67C37"/>
+              <!-- Reflection trajectory & brass marble -->
+              <path class="pf-g-traj" d="M 114 96 L 166 194 L 336 119" stroke="#C6412D" stroke-opacity="0.58" stroke-width="1.4" stroke-dasharray="4 5"/>
+              <circle cx="166" cy="194" r="3.2" fill="#C6412D"/>
+              <g class="pf-g-marble">
+                <circle cx="122" cy="110" r="8.5" fill="currentColor"/>
+                <circle cx="119.6" cy="107.6" r="2.4" fill="#F6F1E6"/>
+              </g>
+              <!-- Copper obstacle peg -->
+              <circle cx="294" cy="206" r="8" stroke="#A67C37" stroke-opacity="0.45" stroke-width="1.2"/>
+              <circle cx="294" cy="206" r="4" fill="#A67C37"/>
+            </svg>
+            <span class="pf-game-plate">CANVAS 2D · WEB AUDIO</span>
+            <span class="pf-game-record" data-game-record="strung" hidden></span>
+            <span class="pf-game-play-cue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4.8 3.2L12.6 8L4.8 12.8V3.2Z" fill="currentColor"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="pf-game-body">
+            <div class="pf-game-meta">
+              <span class="pf-game-num">GAME 01</span>
+              <span class="pf-game-kind" data-i18n="games.strung.badge">五声拨弦 · 物理折射</span>
+            </div>
+            <h3 class="pf-game-title" data-i18n="games.strung.title">引弦 · STRUNG</h3>
+            <p class="pf-game-desc" data-i18n="games.strung.desc">
+              按住拖出紧绷琴弦，借弦折射弹珠并按弦长奏响 D 大调五声泛音；拉弦时自动放慢时间，提前布下多根弦可触发连续折弦连击。
+            </p>
+            <ul class="pf-game-specs" aria-label="Game mechanics">
+              <li data-i18n="games.strung.t1">一划布弦</li>
+              <li data-i18n="games.strung.t2">拉弦慢镜</li>
+              <li data-i18n="games.strung.t3">素笺 × 黑漆</li>
+            </ul>
+            <div class="pf-game-actions">
+              <button type="button" class="pf-btn pf-btn-primary" data-game-play="strung" data-elastic>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 2.8L13 8L4.5 13.2V2.8Z" fill="currentColor"/>
+                </svg>
+                <span data-i18n="games.play">即刻开玩</span>
+              </button>
+              <a href="./games/strung.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
+                <span data-i18n="games.standalone">独立全屏 ↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Game 02 · 听锁 · TUMBLER -->
+        <article class="pf-game-card" data-game-id="tumbler" style="--gc:#DF4B1E">
+          <button type="button" class="pf-game-stage pf-game-stage-tumbler" data-game-play="tumbler" aria-label="Play TUMBLER">
+            <svg class="pf-game-art" viewBox="0 0 480 280" fill="none" aria-hidden="true">
+              <defs>
+                <pattern id="pf-tumbler-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                  <path d="M 28 0 L 0 0 0 28" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.08"/>
+                </pattern>
+                <pattern id="pf-tumbler-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1" stroke-opacity="0.16"/>
+                </pattern>
+              </defs>
+              <rect width="480" height="280" fill="url(#pf-tumbler-grid)"/>
+              <!-- Housing & plug cutaway -->
+              <rect x="76" y="42" width="302" height="114" rx="4" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.3"/>
+              <rect x="76" y="156" width="302" height="64" rx="4" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.3"/>
+              <rect x="86" y="188" width="282" height="18" rx="2" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-opacity="0.22"/>
+              <!-- Bolt -->
+              <rect x="378" y="128" width="42" height="54" rx="3" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.3"/>
+              <line x1="392" y1="138" x2="392" y2="172" stroke="currentColor" stroke-opacity="0.24"/>
+              <line x1="406" y1="138" x2="406" y2="172" stroke="currentColor" stroke-opacity="0.24"/>
+              <!-- 4 pin chambers -->
+              <g class="pf-g-pin-col">
+                <path d="M126 52 L119 60 L133 68 L119 76 L133 84 L126 92" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.3"/>
+                <rect x="116" y="92" width="20" height="36" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.52"/>
+                <rect x="116" y="130" width="20" height="56" rx="2" fill="#C79C46" fill-opacity="0.86" stroke="currentColor" stroke-opacity="0.48"/>
+              </g>
+              <g class="pf-g-pin-col">
+                <path d="M192 52 L185 58 L199 64 L185 70 L199 76 L192 82" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.3"/>
+                <rect x="182" y="82" width="20" height="36" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.52"/>
+                <rect x="182" y="120" width="20" height="66" rx="2" fill="#C79C46" fill-opacity="0.86" stroke="currentColor" stroke-opacity="0.48"/>
+              </g>
+              <!-- Active binding pin (lifts on hover) -->
+              <g class="pf-g-pin-bind">
+                <path d="M258 52 L251 57 L265 62 L251 67 L265 72 L258 78" stroke="#DF4B1E" stroke-width="1.5"/>
+                <rect x="248" y="78" width="20" height="34" rx="2" fill="currentColor" fill-opacity="0.26" stroke="#DF4B1E" stroke-width="1.2"/>
+                <rect x="248" y="114" width="20" height="58" rx="2" fill="#DFB864" stroke="#DF4B1E" stroke-width="1.3"/>
+              </g>
+              <g class="pf-g-pin-col">
+                <path d="M324 52 L317 60 L331 68 L317 76 L331 84 L324 92" stroke="currentColor" stroke-opacity="0.52" stroke-width="1.3"/>
+                <rect x="314" y="92" width="20" height="36" rx="2" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-opacity="0.52"/>
+                <rect x="314" y="130" width="20" height="56" rx="2" fill="#C79C46" fill-opacity="0.86" stroke="currentColor" stroke-opacity="0.48"/>
+              </g>
+              <!-- Technical cutaway shroud + shear line -->
+              <rect x="80" y="136" width="294" height="34" fill="url(#pf-tumbler-hatch)" fill-opacity="0.9"/>
+              <line x1="66" y1="156" x2="386" y2="156" stroke="#DF4B1E" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <!-- Pick tool -->
+              <path class="pf-g-pick" d="M 88 198 L 244 198 Q 254 198 256 188 L 258 176" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+              <circle class="pf-g-pick" cx="258" cy="176" r="2.6" fill="#DF4B1E"/>
+            </svg>
+            <span class="pf-game-plate">PURE SVG · FOLEY</span>
+            <span class="pf-game-record" data-game-record="tumbler" hidden></span>
+            <span class="pf-game-play-cue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4.8 3.2L12.6 8L4.8 12.8V3.2Z" fill="currentColor"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="pf-game-body">
+            <div class="pf-game-meta">
+              <span class="pf-game-num">GAME 02</span>
+              <span class="pf-game-kind" data-i18n="games.tumbler.badge">机械剖面 · 声学盲解</span>
+            </div>
+            <h3 class="pf-game-title" data-i18n="games.tumbler.title">听锁 · TUMBLER</h3>
+            <p class="pf-game-desc" data-i18n="games.tumbler.desc">
+              零 Canvas、零计时、纯 SVG 精密机械弹子锁剖面。凭推阻与微弱应力线摸出绑定顺序，听清剪切线咔嗒顿点顺势松手，高阶锁含工字防盗弹子。
+            </p>
+            <ul class="pf-game-specs" aria-label="Game mechanics">
+              <li data-i18n="games.tumbler.t1">零 Canvas</li>
+              <li data-i18n="games.tumbler.t2">螺旋弹簧形变</li>
+              <li data-i18n="games.tumbler.t3">工字防盗弹子</li>
+            </ul>
+            <div class="pf-game-actions">
+              <button type="button" class="pf-btn pf-btn-primary" data-game-play="tumbler" data-elastic>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 2.8L13 8L4.5 13.2V2.8Z" fill="currentColor"/>
+                </svg>
+                <span data-i18n="games.play">即刻开玩</span>
+              </button>
+              <a href="./games/tumbler.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
+                <span data-i18n="games.standalone">独立全屏 ↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 03 · SELECTED WORK (7 Self-Built Systems & Live Slices)
          =================================================================== -->
     <section class="pf-section" id="work" data-chapter="work">
       <div class="pf-sec-head">
         <div>
-          <span class="pf-sec-index">02 // SELECTED WORK · 2026</span>
+          <span class="pf-sec-index">03 // SELECTED WORK · 2026</span>
           <h2 class="pf-sec-title" data-i18n="work.title">七件自研作品与可玩机制切片</h2>
         </div>
 
@@ -849,12 +1025,12 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 03 · CRAFT PRINCIPLES (3 Concrete Engineering Tenets)
+         SECTION 04 · CRAFT PRINCIPLES (3 Concrete Engineering Tenets)
          =================================================================== -->
     <section class="pf-section" id="craft" data-chapter="craft">
       <div class="pf-sec-head">
         <div>
-          <span class="pf-sec-index">03 // ENGINEERING DISCIPLINE</span>
+          <span class="pf-sec-index">04 // ENGINEERING DISCIPLINE</span>
           <h2 class="pf-sec-title" data-i18n="craft.title">三条不妥协的手艺边界</h2>
         </div>
       </div>
@@ -887,12 +1063,12 @@
     </section>
 
     <!-- ===================================================================
-         SECTION 04 · 2026 COLOPHON & YEAR-END NOTE
+         SECTION 05 · 2026 COLOPHON & YEAR-END NOTE
          =================================================================== -->
     <footer class="pf-section pf-colophon" id="colophon" data-chapter="colophon">
       <div class="pf-colophon-box">
         <div class="pf-colophon-note">
-          <span class="pf-sec-index">04 // COLOPHON · DEC 2026</span>
+          <span class="pf-sec-index">05 // COLOPHON · DEC 2026</span>
           <h2 class="pf-sec-title" data-i18n="colo.title">写在 2026 的最后一周</h2>
           <p class="pf-colo-prose" data-i18n="colo.prose">
             每到年底总容易陷入“今年好像什么都没做出来”的错觉——因为平时写下的工具、调顺的弹簧参数和拆解的百来套设计规范，都安静地散落在终端与本地目录里。把它们擦干净摆进同一间展柜，给这一年画个利落的句号，然后轻装去往 2027。
@@ -1024,7 +1200,7 @@
       </div>
       <div class="pf-lb-info">
         <div class="pf-lb-top">
-          <span class="pf-lb-counter" id="pf-lb-counter">01 / 14</span>
+          <span class="pf-lb-counter" id="pf-lb-counter">01 / 15</span>
           <button type="button" class="pf-lb-close" id="pf-lb-close" aria-label="关闭轻窥窗口">×</button>
         </div>
         <span class="pf-lb-tag" id="pf-lb-tag">CINEMAGRAPH</span>
@@ -1047,6 +1223,37 @@
             <span class="pf-lb-peek" id="pf-lb-peek-next"></span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playable Mini Game Full-Stage Theater Modal -->
+  <div class="pf-lb pf-game-modal" id="pf-game-modal" role="dialog" aria-modal="true" aria-labelledby="pf-game-modal-title" hidden>
+    <div class="pf-lb-backdrop" id="pf-game-backdrop" aria-hidden="true"></div>
+    <div class="pf-game-dialog">
+      <div class="pf-game-bar">
+        <div class="pf-game-bar-left">
+          <span class="pf-game-bar-num" id="pf-game-modal-num">GAME 01</span>
+          <strong class="pf-game-bar-title" id="pf-game-modal-title">引弦 · STRUNG</strong>
+          <span class="pf-game-bar-medium" id="pf-game-modal-medium">CANVAS 2D · WEB AUDIO</span>
+        </div>
+        <div class="pf-game-bar-actions">
+          <button type="button" class="pf-game-bar-btn" id="pf-game-prev" title="上一款游戏" aria-label="Previous game">←</button>
+          <button type="button" class="pf-game-bar-btn" id="pf-game-next" title="下一款游戏" aria-label="Next game">→</button>
+          <button type="button" class="pf-game-bar-btn" id="pf-game-reload" data-i18n="games.modal.reload">重开</button>
+          <a href="./games/strung.html" target="_blank" rel="noopener noreferrer" class="pf-game-bar-btn" id="pf-game-standalone" data-i18n="games.standalone">独立全屏 ↗</a>
+          <button type="button" class="pf-lb-close" id="pf-game-close" aria-label="关闭游艺台窗口">×</button>
+        </div>
+      </div>
+
+      <div class="pf-game-modal-stage">
+        <div class="pf-lb-loading" id="pf-game-loading" data-i18n="games.modal.loading">载入游艺机台…</div>
+        <iframe class="pf-lb-frame" id="pf-game-frame" title="Playable mini game" loading="lazy"></iframe>
+      </div>
+
+      <div class="pf-game-foot">
+        <span class="pf-game-controls-hint" id="pf-game-controls"></span>
+        <span class="pf-game-foot-rec" id="pf-game-modal-record"></span>
       </div>
     </div>
   </div>

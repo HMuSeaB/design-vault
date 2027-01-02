@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>引弦 · STRUNG</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Songti SC", "Noto Serif SC", Georgia, "Times New Roman", serif;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 360ms ease, color 360ms ease;
+    }
+    body.paper {
+      background: #F4EFE4;
+      color: #231F1B;
+    }
+    body.lacquer {
+      background: #12110F;
+      color: #EAE1D0;
+    }
+    .shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 2.4vw, 28px);
+      gap: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      z-index: 2;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .seal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 3px;
+      font-size: 12px;
+      letter-spacing: 0;
+      border: 1px solid currentColor;
+      color: #C6412D;
+    }
+    body.lacquer .seal { color: #DF5A42; }
+    .sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      opacity: 0.48;
+      letter-spacing: 0.22em;
+    }
+    .lives {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: 6px;
+    }
+    .life {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #C6412D;
+      transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+    }
+    body.lacquer .life { background: #DF5A42; }
+    .life.spent {
+      transform: scale(0.42);
+      opacity: 0.18;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.04em;
+    }
+    .combo {
+      font-size: 12px;
+      color: #C6412D;
+      opacity: 0;
+      transition: opacity 220ms ease;
+      font-family: inherit;
+    }
+    body.lacquer .combo { color: #DF5A42; }
+    .score-box {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .score-val { font-size: 18px; font-weight: 600; }
+    .best-val { font-size: 12px; opacity: 0.45; }
+    button {
+      appearance: none;
+      background: transparent;
+      color: inherit;
+      border: 1px solid transparent;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      opacity: 0.62;
+      cursor: pointer;
+      transition: opacity 180ms ease, border-color 180ms ease, transform 120ms ease;
+    }
+    button:hover {
+      opacity: 1;
+      border-color: currentColor;
+    }
+    button:active { transform: scale(0.96); }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(35, 31, 27, 0.14);
+    }
+    body.lacquer .stage-wrap {
+      border-color: rgba(234, 225, 208, 0.13);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 320ms ease;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    body.paper .overlay { background: rgba(244, 239, 228, 0.84); }
+    body.lacquer .overlay { background: rgba(18, 17, 15, 0.84); }
+    .over-title {
+      font-size: 13px;
+      letter-spacing: 0.42em;
+      opacity: 0.55;
+      padding-left: 0.42em;
+    }
+    .stats {
+      display: flex;
+      align-items: baseline;
+      gap: 28px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .stat-num { font-size: 36px; font-weight: 600; line-height: 1; }
+    .stat-num.sm { font-size: 22px; }
+    .stat-lbl {
+      font-family: "Songti SC", "Noto Serif SC", serif;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      opacity: 0.5;
+      margin-top: 6px;
+    }
+    .divider {
+      width: 1px;
+      height: 32px;
+      background: currentColor;
+      opacity: 0.16;
+    }
+    .again-btn {
+      padding: 8px 26px;
+      font-size: 13px;
+      letter-spacing: 0.24em;
+      padding-left: calc(26px + 0.24em);
+      opacity: 0.92;
+      border-color: currentColor;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: inherit;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.52;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: opacity 160ms ease, border-color 160ms ease;
+    }
+    .back-link:hover {
+      opacity: 1;
+      border-color: currentColor;
+    }
+    html.in-frame .back-link { display: none; }
+    @media (max-width: 560px) {
+      .sub { display: none; }
+      header { font-size: 12px; }
+    }
+  </style>
+</head>
+<body class="paper">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <a class="back-link" href="../index.html#games" title="返回 HMuSeaB 游艺台">← 游艺台</a>
+        <span class="seal">弦</span>
+        <span>引弦</span>
+        <span class="sub">STRUNG</span>
+        <div id="lives" class="lives" aria-label="余印">
+          <span class="life"></span>
+          <span class="life"></span>
+          <span class="life"></span>
+        </div>
+      </div>
+      <div class="controls">
+        <span id="comboBadge" class="combo"></span>
+        <div class="score-box">
+          <span id="scoreVal" class="score-val">0</span>
+          <span id="bestVal" class="best-val"></span>
+        </div>
+        <button id="themeBtn" type="button" title="切换素笺 / 黑漆">漆</button>
+        <button id="muteBtn" type="button" title="开关声音 (M)">声</button>
+        <button id="resetBtn" type="button" title="重开 (Space)">重开</button>
+      </div>
+    </header>
+
+    <div id="stageWrap" class="stage-wrap">
+      <canvas id="stage"></canvas>
+      <div id="overMask" class="overlay">
+        <div class="over-title">余 韵 尽</div>
+        <div class="stats">
+          <div>
+            <div id="overScore" class="stat-num">0</div>
+            <div class="stat-lbl">得分</div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div id="overBest" class="stat-num sm">0</div>
+            <div class="stat-lbl">最高</div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div id="overCombo" class="stat-num sm">—</div>
+            <div class="stat-lbl">最长折弦</div>
+          </div>
+        </div>
+        <button id="againBtn" class="again-btn" type="button">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+      const stageWrap = document.getElementById("stageWrap");
+      const livesEl = document.getElementById("lives");
+      const scoreEl = document.getElementById("scoreVal");
+      const bestEl = document.getElementById("bestVal");
+      const comboBadge = document.getElementById("comboBadge");
+      const themeBtn = document.getElementById("themeBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const overMask = document.getElementById("overMask");
+      const overScore = document.getElementById("overScore");
+      const overBest = document.getElementById("overBest");
+      const overCombo = document.getElementById("overCombo");
+      const againBtn = document.getElementById("againBtn");
+
+      const BEST_KEY = "dv_strung_best_v1";
+      let bestScore = 0;
+      try { bestScore = Number(localStorage.getItem(BEST_KEY) || 0) || 0; } catch (_) {}
+
+      if (window.self !== window.top) document.documentElement.classList.add("in-frame");
+      const urlTheme = new URLSearchParams(window.location.search).get("theme");
+      let darkMode = urlTheme === "dark" ? true : urlTheme === "light" ? false : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      let pal = {};
+      let grainCanvas = null;
+
+      function buildGrain(light) {
+        const c = document.createElement("canvas");
+        c.width = 160;
+        c.height = 160;
+        const g = c.getContext("2d");
+        const img = g.createImageData(160, 160);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = Math.random() > 0.5 ? (light ? 30 : 235) : (light ? 120 : 120);
+          d[i] = v; d[i + 1] = v; d[i + 2] = v;
+          d[i + 3] = Math.floor(Math.random() * (light ? 9 : 7));
+        }
+        g.putImageData(img, 0, 0);
+        return c;
+      }
+
+      function applyTheme() {
+        document.body.className = darkMode ? "lacquer" : "paper";
+        themeBtn.textContent = darkMode ? "笺" : "漆";
+        if (!darkMode) {
+          pal = {
+            bg: "#F6F1E6",
+            bgSlow: "#EEE6D6",
+            grid: "rgba(38, 32, 26, 0.045)",
+            frame: "rgba(38, 32, 26, 0.14)",
+            ink: "#231F1B",
+            inkSoft: "rgba(35, 31, 27, 0.44)",
+            accent: "#C6412D",
+            accentSoft: "rgba(198, 65, 45, 0.22)",
+            gold: "#A67C37",
+            ball: "#1C1916",
+            ballCore: "#FAF5EB",
+            trail: "rgba(35, 31, 27,",
+            peg: "#8C6F47",
+            pegRing: "rgba(140, 111, 71, 0.34)"
+          };
+        } else {
+          pal = {
+            bg: "#161412",
+            bgSlow: "#100E0C",
+            grid: "rgba(235, 224, 200, 0.038)",
+            frame: "rgba(235, 224, 200, 0.12)",
+            ink: "#EAE1D0",
+            inkSoft: "rgba(234, 225, 208, 0.46)",
+            accent: "#DF5A42",
+            accentSoft: "rgba(223, 90, 66, 0.26)",
+            gold: "#DAB165",
+            ball: "#F5EDE0",
+            ballCore: "#181512",
+            trail: "rgba(245, 237, 224,",
+            peg: "#AA8952",
+            pegRing: "rgba(218, 177, 101, 0.30)"
+          };
+        }
+        grainCanvas = buildGrain(!darkMode);
+      }
+
+      // ---- Pentatonic Web Audio ----
+      const SCALE = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77];
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playPluck(lengthPx, combo) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const norm = Math.max(0, Math.min(1, 1 - (lengthPx - 50) / 260));
+        const baseIdx = Math.floor(norm * (SCALE.length - 2));
+        const idx = Math.min(SCALE.length - 1, baseIdx + Math.min(combo, 3));
+        const freq = SCALE[idx];
+
+        const osc = ac.createOscillator();
+        const over = ac.createOscillator();
+        const filter = ac.createBiquadFilter();
+        const gain = ac.createGain();
+        const gOver = ac.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        over.type = "sine";
+        over.frequency.setValueAtTime(freq * 2, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(freq * 5.4, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.1), now + 0.6);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0007, now + 0.8);
+
+        gOver.gain.setValueAtTime(0.26, now);
+        gOver.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+
+        osc.connect(filter);
+        over.connect(gOver);
+        gOver.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+
+        osc.start(now); over.start(now);
+        osc.stop(now + 0.84); over.stop(now + 0.84);
+      }
+
+      function playChime(bounces) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const chord = bounces >= 3 ? [440, 587.33, 880, 1174.66] : bounces >= 2 ? [587.33, 880, 1174.66] : [587.33, 880];
+        chord.forEach((f, i) => {
+          const osc = ac.createOscillator();
+          const g = ac.createGain();
+          const t0 = now + i * 0.032;
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.11 / (i * 0.65 + 1), t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0006, t0 + 1.15);
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.start(t0);
+          osc.stop(t0 + 1.2);
+        });
+      }
+
+      function playWood(pitch) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(pitch || 175, now);
+        osc.frequency.exponentialRampToValueAtTime((pitch || 175) * 0.56, now + 0.09);
+        g.gain.setValueAtTime(0.085, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      function playMiss() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(146.83, now);
+        osc.frequency.exponentialRampToValueAtTime(98.0, now + 0.3);
+        g.gain.setValueAtTime(0.11, now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      }
+
+      // ---- Geometry ----
+      function distToSeg(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq < 1e-6) return { dist: Math.hypot(px - x1, py - y1), t: 0, cx: x1, cy: y1 };
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+        const cx = x1 + t * dx, cy = y1 + t * dy;
+        return { dist: Math.hypot(px - cx, py - cy), t, cx, cy };
+      }
+
+      function raySegIntersect(ox, oy, dx, dy, x1, y1, x2, y2) {
+        const sx = x2 - x1, sy = y2 - y1;
+        const denom = dx * sy - dy * sx;
+        if (Math.abs(denom) < 1e-6) return null;
+        const qpx = x1 - ox, qpy = y1 - oy;
+        const r = (qpx * sy - qpy * sx) / denom;
+        const u = (qpx * dy - qpy * dx) / denom;
+        if (r > 0.01 && u >= 0 && u <= 1) return { r, u, x: ox + r * dx, y: oy + r * dy };
+        return null;
+      }
+
+      function rayHitsCircle(ox, oy, dx, dy, cx, cy, rad) {
+        const fx = cx - ox, fy = cy - oy;
+        const proj = fx * dx + fy * dy;
+        if (proj < 0) return false;
+        return (fx * fx + fy * fy - proj * proj) <= rad * rad;
+      }
+
+      // ---- State ----
+      let W = 900, H = 560, dpr = 1;
+      const BALL_R = 7.5;
+      const MAX_STRINGS = 4;
+      const MAX_STRING_HITS = 3;
+
+      const state = {
+        started: false,
+        over: false,
+        score: 0,
+        cleared: 0,
+        lives: 3,
+        bounces: 0,
+        maxBounces: 0,
+        hitStop: 0,
+        timeScale: 1,
+        shake: 0,
+        t: 0,
+        ball: { x: 220, y: 320, vx: 190, vy: -60, speed: 200, trail: [] },
+        strings: [],
+        pegs: [],
+        target: null,
+        ripples: [],
+        sparks: [],
+        floats: [],
+        drag: null
+      };
+
+      function resize() {
+        const rect = stageWrap.getBoundingClientRect();
+        const prevW = W, prevH = H;
+        W = Math.max(280, Math.round(rect.width));
+        H = Math.max(240, Math.round(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (prevW > 0 && prevH > 0 && (prevW !== W || prevH !== H)) {
+          const sx = W / prevW, sy = H / prevH;
+          state.ball.x = Math.max(28, Math.min(W - 28, state.ball.x * sx));
+          state.ball.y = Math.max(28, Math.min(H - 28, state.ball.y * sy));
+          state.strings.forEach((s) => {
+            s.x1 *= sx; s.y1 *= sy; s.x2 *= sx; s.y2 *= sy;
+            s.len = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+          });
+          state.pegs.forEach((p) => { p.x *= sx; p.y *= sy; });
+          if (state.target) {
+            state.target.x = Math.max(52, Math.min(W - 52, state.target.x * sx));
+            state.target.y = Math.max(52, Math.min(H - 52, state.target.y * sy));
+          }
+        }
+      }
+
+      function syncHUD() {
+        scoreEl.textContent = String(state.score);
+        bestEl.textContent = bestScore > 0 ? "/ " + bestScore : "";
+        livesEl.querySelectorAll(".life").forEach((el, idx) => {
+          el.classList.toggle("spent", idx >= state.lives);
+        });
+        if (state.bounces >= 1 && !state.over) {
+          comboBadge.textContent = "折弦 ×" + state.bounces;
+          comboBadge.style.opacity = "1";
+        } else {
+          comboBadge.style.opacity = "0";
+        }
+      }
+
+      function pickSafeSpot(minBallDist, margin, avoidPegs) {
+        let best = { x: W * 0.72, y: H * 0.45 };
+        let bestMin = -1;
+        for (let i = 0; i < 48; i++) {
+          const x = margin + Math.random() * (W - margin * 2);
+          const y = margin + Math.random() * (H - margin * 2);
+          const db = Math.hypot(x - state.ball.x, y - state.ball.y);
+          if (db < minBallDist) continue;
+          let minO = db;
+          if (avoidPegs) {
+            for (const p of state.pegs) minO = Math.min(minO, Math.hypot(x - p.x, y - p.y));
+          }
+          if (state.target) minO = Math.min(minO, Math.hypot(x - state.target.x, y - state.target.y));
+          if (minO > bestMin) { bestMin = minO; best = { x, y }; }
+          if (minO > 120) return best;
+        }
+        return best;
+      }
+
+      function spawnTarget(first) {
+        const margin = 56;
+        const pos = first
+          ? { x: Math.min(W - 80, W * 0.74), y: H * 0.36 }
+          : pickSafeSpot(Math.min(W, H) * 0.38, margin, true);
+        const duration = Math.max(7.2, 13.0 - state.cleared * 0.32);
+        const drift = state.cleared >= 7 ? {
+          vx: (Math.random() < 0.5 ? -1 : 1) * (12 + Math.random() * 14),
+          vy: (Math.random() < 0.5 ? -1 : 1) * (9 + Math.random() * 12)
+        } : { vx: 0, vy: 0 };
+
+        state.target = {
+          x: pos.x, y: pos.y,
+          r: Math.max(16, 22 - Math.min(4.5, state.cleared * 0.25)),
+          maxTime: duration,
+          timeLeft: duration,
+          vx: drift.vx, vy: drift.vy,
+          spawnAnim: 0
+        };
+      }
+
+      function maybeSpawnPeg() {
+        const desired = state.cleared >= 13 ? 4 : state.cleared >= 9 ? 3 : state.cleared >= 5 ? 2 : state.cleared >= 3 ? 1 : 0;
+        while (state.pegs.length < desired) {
+          const spot = pickSafeSpot(110, 74, true);
+          if (state.target && Math.hypot(spot.x - state.target.x, spot.y - state.target.y) < 76) break;
+          state.pegs.push({ x: spot.x, y: spot.y, r: 10.5, pulse: 0, born: 0 });
+        }
+      }
+
+      function resetGame() {
+        state.started = false;
+        state.over = false;
+        state.score = 0;
+        state.cleared = 0;
+        state.lives = 3;
+        state.bounces = 0;
+        state.maxBounces = 0;
+        state.hitStop = 0;
+        state.timeScale = 1;
+        state.shake = 0;
+        state.strings = [];
+        state.pegs = [];
+        state.ripples = [];
+        state.sparks = [];
+        state.floats = [];
+        state.drag = null;
+
+        const baseSpeed = Math.max(185, Math.min(235, Math.hypot(W, H) * 0.21));
+        const angle = -0.32;
+        state.ball = {
+          x: Math.max(72, W * 0.24),
+          y: H * 0.62,
+          vx: Math.cos(angle) * baseSpeed,
+          vy: Math.sin(angle) * baseSpeed,
+          speed: baseSpeed,
+          trail: []
+        };
+        spawnTarget(true);
+        overMask.classList.remove("show");
+        syncHUD();
+      }
+
+      function addRipple(x, y, color, maxR) {
+        state.ripples.push({ x, y, r: 7, maxR: maxR || 72, life: 1, color });
+      }
+
+      function addSparks(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const spd = 56 + Math.random() * 135;
+          state.sparks.push({
+            x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+            life: 1, color, size: 1.6 + Math.random() * 2.1
+          });
+        }
+      }
+
+      function addFloat(x, y, text, color) {
+        state.floats.push({ x, y, text, color, life: 1 });
+      }
+
+      function endGame() {
+        state.over = true;
+        state.drag = null;
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (_) {}
+        }
+        overScore.textContent = String(state.score);
+        overBest.textContent = String(bestScore);
+        overCombo.textContent = state.maxBounces > 0 ? "×" + state.maxBounces : "—";
+        overMask.classList.add("show");
+        syncHUD();
+      }
+
+      function targetHit() {
+        const b = state.bounces;
+        const pts = 1 + b;
+        state.score += pts;
+        state.cleared += 1;
+        state.maxBounces = Math.max(state.maxBounces, b);
+        if (state.score > bestScore) {
+          bestScore = state.score;
+          try { localStorage.setItem(BEST_KEY, String(bestScore)); } catch (_) {}
+        }
+        playChime(b);
+        addRipple(state.target.x, state.target.y, pal.accent, 84 + b * 14);
+        if (b >= 2) addRipple(state.target.x, state.target.y, pal.gold, 118 + b * 12);
+        addSparks(state.target.x, state.target.y, b >= 2 ? pal.gold : pal.accent, 12 + Math.min(10, b * 3));
+        addFloat(state.target.x, state.target.y - 12, b >= 2 ? ("+" + pts + "  折弦×" + b) : ("+" + pts), b >= 2 ? pal.gold : pal.accent);
+
+        state.bounces = 0;
+        state.hitStop = 0.04;
+        state.shake = Math.min(5.5, 2 + b);
+        const base = Math.max(185, Math.min(235, Math.hypot(W, H) * 0.21));
+        state.ball.speed = Math.min(base + 115, base + state.cleared * 7.5);
+
+        maybeSpawnPeg();
+        spawnTarget(false);
+        syncHUD();
+      }
+
+      function targetMissed() {
+        state.lives -= 1;
+        state.bounces = 0;
+        playMiss();
+        addRipple(state.target.x, state.target.y, pal.inkSoft, 52);
+        state.shake = 3.8;
+        if (state.lives <= 0) endGame();
+        else { spawnTarget(false); syncHUD(); }
+      }
+
+      // ---- Pointer & Keys ----
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: Math.max(12, Math.min(W - 12, e.clientX - rect.left)),
+          y: Math.max(12, Math.min(H - 12, e.clientY - rect.top))
+        };
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (state.over) return;
+        ensureAudio();
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        state.drag = { id: e.pointerId, x1: p.x, y1: p.y, x2: p.x, y2: p.y, valid: false };
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!state.drag || state.drag.id !== e.pointerId) return;
+        const p = getPos(e);
+        state.drag.x2 = p.x;
+        state.drag.y2 = p.y;
+        const len = Math.hypot(p.x - state.drag.x1, p.y - state.drag.y1);
+        const dBall = distToSeg(state.ball.x, state.ball.y, state.drag.x1, state.drag.y1, p.x, p.y).dist;
+        state.drag.valid = len >= 22 && dBall > BALL_R + 7;
+      });
+
+      function finishDrag(e) {
+        if (!state.drag || state.drag.id !== e.pointerId) return;
+        const d = state.drag;
+        state.drag = null;
+        const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+        const dBall = distToSeg(state.ball.x, state.ball.y, d.x1, d.y1, d.x2, d.y2).dist;
+        if (len >= 22 && dBall > BALL_R + 6) {
+          state.started = true;
+          if (state.strings.length >= MAX_STRINGS) state.strings.shift();
+          state.strings.push({
+            x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2,
+            len,
+            hitsLeft: MAX_STRING_HITS,
+            amp: 5,
+            phase: 0,
+            hitT: 0.5,
+            freq: 28 + Math.max(0, 220 - len) * 0.13,
+            cooldown: 0,
+            born: 0
+          });
+          playWood(255 + Math.max(0, 180 - len) * 0.75);
+        }
+      }
+
+      canvas.addEventListener("pointerup", finishDrag);
+      canvas.addEventListener("pointercancel", () => { state.drag = null; });
+
+      themeBtn.addEventListener("click", () => { darkMode = !darkMode; applyTheme(); });
+      muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.textContent = muted ? "静" : "声"; });
+      resetBtn.addEventListener("click", resetGame);
+      againBtn.addEventListener("click", resetGame);
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && state.over) { e.preventDefault(); resetGame(); }
+        else if (e.key === "r" || e.key === "R") resetGame();
+        else if (e.key === "m" || e.key === "M") { muted = !muted; muteBtn.textContent = muted ? "静" : "声"; }
+      });
+
+      // ---- Physics ----
+      function stepPhysics(dt) {
+        const b = state.ball;
+        const curSpd = Math.hypot(b.vx, b.vy) || 1;
+        const nextSpd = curSpd + (b.speed - curSpd) * Math.min(1, dt * 3.4);
+        b.vx = (b.vx / curSpd) * nextSpd;
+        b.vy = (b.vy / curSpd) * nextSpd;
+
+        const steps = Math.max(1, Math.ceil((nextSpd * dt) / (BALL_R * 0.42)));
+        const sdt = dt / steps;
+        const pad = 14 + BALL_R;
+
+        for (let step = 0; step < steps; step++) {
+          b.x += b.vx * sdt;
+          b.y += b.vy * sdt;
+
+          let hitWall = false;
+          if (b.x < pad) { b.x = pad; b.vx = Math.abs(b.vx); hitWall = true; }
+          else if (b.x > W - pad) { b.x = W - pad; b.vx = -Math.abs(b.vx); hitWall = true; }
+          if (b.y < pad) { b.y = pad; b.vy = Math.abs(b.vy); hitWall = true; }
+          else if (b.y > H - pad) { b.y = H - pad; b.vy = -Math.abs(b.vy); hitWall = true; }
+
+          if (hitWall) {
+            if (state.bounces > 0) { state.bounces = 0; syncHUD(); }
+            playWood(136);
+            addSparks(b.x, b.y, pal.inkSoft, 4);
+          }
+
+          for (const p of state.pegs) {
+            const dx = b.x - p.x, dy = b.y - p.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = BALL_R + p.r;
+            if (dist < minD && dist > 1e-4) {
+              const nx = dx / dist, ny = dy / dist;
+              b.x = p.x + nx * (minD + 0.5);
+              b.y = p.y + ny * (minD + 0.5);
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot < 0) { b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny; }
+              p.pulse = 1;
+              if (state.bounces > 0) { state.bounces = 0; syncHUD(); }
+              playWood(192);
+            }
+          }
+
+          for (let i = state.strings.length - 1; i >= 0; i--) {
+            const s = state.strings[i];
+            if (s.cooldown > 0) continue;
+            const res = distToSeg(b.x, b.y, s.x1, s.y1, s.x2, s.y2);
+            if (res.dist <= BALL_R + 1.6) {
+              let nx = b.x - res.cx, ny = b.y - res.cy;
+              const nLen = Math.hypot(nx, ny);
+              if (nLen < 1e-4) { nx = -(s.y2 - s.y1) / (s.len || 1); ny = (s.x2 - s.x1) / (s.len || 1); }
+              else { nx /= nLen; ny /= nLen; }
+              const dot = b.vx * nx + b.vy * ny;
+              if (dot < 0) {
+                const boost = s.len < 110 ? 1.2 : 1.08;
+                b.vx = (b.vx - 2 * dot * nx) * boost;
+                b.vy = (b.vy - 2 * dot * ny) * boost;
+                b.x = res.cx + nx * (BALL_R + 2.2);
+                b.y = res.cy + ny * (BALL_R + 2.2);
+
+                s.cooldown = 0.055;
+                s.hitsLeft -= 1;
+                s.hitT = res.t;
+                s.amp = Math.min(22, 10 + (260 / Math.max(45, s.len)) * 3.8);
+                s.phase = 0;
+
+                state.bounces += 1;
+                state.maxBounces = Math.max(state.maxBounces, state.bounces);
+                playPluck(s.len, state.bounces);
+                addSparks(res.cx, res.cy, state.bounces >= 2 ? pal.gold : pal.accent, 7);
+                syncHUD();
+
+                if (s.hitsLeft <= 0) {
+                  addSparks((s.x1 + s.x2) * 0.5, (s.y1 + s.y2) * 0.5, pal.inkSoft, 6);
+                  state.strings.splice(i, 1);
+                }
+              }
+            }
+          }
+
+          if (state.target && Math.hypot(b.x - state.target.x, b.y - state.target.y) <= BALL_R + state.target.r) {
+            targetHit();
+            break;
+          }
+        }
+      }
+
+      function update(rawDt) {
+        const dt = Math.min(0.05, rawDt);
+        state.t += dt;
+        const targetScale = state.drag && !state.over ? 0.32 : 1;
+        state.timeScale += (targetScale - state.timeScale) * Math.min(1, dt * 14);
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 18);
+
+        if (state.hitStop > 0) {
+          state.hitStop = Math.max(0, state.hitStop - dt);
+        } else if (!state.over) {
+          const simDt = dt * state.timeScale;
+          stepPhysics(simDt);
+          if (state.target) {
+            state.target.spawnAnim = Math.min(1, state.target.spawnAnim + dt * 4.5);
+            if (state.started) {
+              state.target.timeLeft -= simDt;
+              if (state.target.vx || state.target.vy) {
+                state.target.x += state.target.vx * simDt;
+                state.target.y += state.target.vy * simDt;
+                if (state.target.x < 52 || state.target.x > W - 52) state.target.vx *= -1;
+                if (state.target.y < 52 || state.target.y > H - 52) state.target.vy *= -1;
+              }
+              if (state.target.timeLeft <= 0) targetMissed();
+            }
+          }
+        }
+
+        if (!state.over) {
+          state.ball.trail.push({ x: state.ball.x, y: state.ball.y });
+          if (state.ball.trail.length > 32) state.ball.trail.shift();
+        }
+
+        for (const s of state.strings) {
+          s.born = Math.min(1, s.born + dt * 7);
+          if (s.cooldown > 0) s.cooldown = Math.max(0, s.cooldown - dt);
+          if (s.amp > 0.05) {
+            s.phase += dt * s.freq;
+            s.amp *= Math.pow(0.055, dt);
+          } else s.amp = 0;
+        }
+        for (const p of state.pegs) {
+          p.born = Math.min(1, p.born + dt * 4);
+          if (p.pulse > 0) p.pulse = Math.max(0, p.pulse - dt * 3.2);
+        }
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          const r = state.ripples[i];
+          r.r += (r.maxR - r.r) * Math.min(1, dt * 6.5);
+          r.life -= dt * 1.4;
+          if (r.life <= 0) state.ripples.splice(i, 1);
+        }
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          sp.x += sp.vx * dt; sp.y += sp.vy * dt;
+          sp.vx *= Math.pow(0.18, dt); sp.vy *= Math.pow(0.18, dt);
+          sp.life -= dt * 1.8;
+          if (sp.life <= 0) state.sparks.splice(i, 1);
+        }
+        for (let i = state.floats.length - 1; i >= 0; i--) {
+          const fl = state.floats[i];
+          fl.y -= dt * 26;
+          fl.life -= dt * 1.1;
+          if (fl.life <= 0) state.floats.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        ctx.save();
+        if (state.shake > 0.1) {
+          ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
+        }
+
+        ctx.fillStyle = state.timeScale < 0.7 ? pal.bgSlow : pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Paper / lacquer grain
+        if (grainCanvas) {
+          const pat = ctx.createPattern(grainCanvas, "repeat");
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        // Hairline ruling
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        const step = 52;
+        ctx.beginPath();
+        for (let x = step; x < W; x += step) { ctx.moveTo(x + 0.5, 14); ctx.lineTo(x + 0.5, H - 14); }
+        for (let y = step; y < H; y += step) { ctx.moveTo(14, y + 0.5); ctx.lineTo(W - 14, y + 0.5); }
+        ctx.stroke();
+
+        // Plate frame & subtle corner ticks
+        ctx.strokeStyle = pal.frame;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(14.5, 14.5, W - 29, H - 29);
+
+        // Silent opening cue
+        if (!state.started && !state.drag && !state.over) {
+          const pulse = 0.45 + 0.35 * Math.sin(state.t * 2.6);
+          const hx1 = W * 0.45, hy1 = H * 0.26;
+          const hx2 = W * 0.56, hy2 = H * 0.54;
+          ctx.save();
+          ctx.strokeStyle = pal.inkSoft;
+          ctx.globalAlpha = pulse * 0.58;
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(hx1, hy1);
+          ctx.lineTo(hx2, hy2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = pal.inkSoft;
+          ctx.beginPath();
+          ctx.arc(hx1, hy1, 3, 0, Math.PI * 2);
+          ctx.arc(hx2, hy2, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '13px "Songti SC", "Noto Serif SC", serif';
+          ctx.textAlign = "center";
+          ctx.fillText("拖 拽 划 弦 · 引 珠 入 环", (hx1 + hx2) * 0.5, hy2 + 26);
+          ctx.restore();
+        }
+
+        // Ripples
+        for (const r of state.ripples) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, r.life * 0.65);
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Pegs
+        for (const p of state.pegs) {
+          const sc = p.born * (1 + p.pulse * 0.22);
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.scale(sc, sc);
+          ctx.strokeStyle = pal.pegRing;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = pal.peg;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = pal.bg;
+          ctx.beginPath();
+          ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Target Ring
+        if (state.target && !state.over) {
+          const tg = state.target;
+          const ratio = Math.max(0, tg.timeLeft / tg.maxTime);
+          const breathe = 1 + Math.sin(state.t * 3.1) * 0.04;
+          const outerR = tg.r + ratio * 28;
+          ctx.save();
+          ctx.translate(tg.x, tg.y);
+          ctx.scale(tg.spawnAnim, tg.spawnAnim);
+
+          ctx.strokeStyle = ratio < 0.28 ? pal.accent : pal.accentSoft;
+          ctx.lineWidth = ratio < 0.28 ? 2 : 1.3;
+          ctx.beginPath();
+          ctx.arc(0, 0, outerR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.accentSoft;
+          ctx.beginPath();
+          ctx.arc(0, 0, tg.r * breathe, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = pal.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, tg.r * breathe, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = pal.accent;
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Strings
+        for (const s of state.strings) {
+          const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+          const nx = -dy / (s.len || 1), ny = dx / (s.len || 1);
+          const disp = s.amp * Math.sin(s.phase);
+          const cx = s.x1 + dx * s.hitT + nx * disp * 1.85;
+          const cy = s.y1 + dy * s.hitT + ny * disp * 1.85;
+          const alpha = 0.35 + (s.hitsLeft / MAX_STRING_HITS) * 0.65;
+
+          ctx.save();
+          if (Math.abs(disp) > 0.6) {
+            ctx.strokeStyle = pal.gold;
+            ctx.globalAlpha = Math.min(0.45, Math.abs(disp) * 0.04);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1);
+            ctx.quadraticCurveTo(s.x1 + dx * s.hitT - nx * disp * 1.25, s.y1 + dy * s.hitT - ny * disp * 1.25, s.x2, s.y2);
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = s.amp > 1.8 ? pal.gold : pal.ink;
+          ctx.lineWidth = s.hitsLeft === 1 ? 1.3 : 2;
+          ctx.beginPath();
+          ctx.moveTo(s.x1, s.y1);
+          ctx.quadraticCurveTo(cx, cy, s.x2, s.y2);
+          ctx.stroke();
+
+          const pinR = 3 * Math.min(1, s.born * 1.3);
+          ctx.fillStyle = pal.ink;
+          ctx.beginPath();
+          ctx.arc(s.x1, s.y1, pinR, 0, Math.PI * 2);
+          ctx.arc(s.x2, s.y2, pinR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.hitsLeft > 1 && s.amp < 1) {
+            ctx.fillStyle = pal.gold;
+            for (let k = 0; k < s.hitsLeft; k++) {
+              const frac = 0.5 + (k - (s.hitsLeft - 1) / 2) * (11 / Math.max(44, s.len));
+              ctx.beginPath();
+              ctx.arc(s.x1 + dx * frac, s.y1 + dy * frac, 1.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Drag preview + reflection glimpse
+        if (state.drag && !state.over) {
+          const d = state.drag;
+          const len = Math.hypot(d.x2 - d.x1, d.y2 - d.y1);
+          ctx.save();
+          ctx.strokeStyle = d.valid ? pal.ink : pal.accent;
+          ctx.globalAlpha = d.valid ? 0.8 : 0.45;
+          ctx.lineWidth = d.valid ? 1.8 : 1.2;
+          ctx.setLineDash(d.valid ? [6, 5] : [2, 5]);
+          ctx.beginPath();
+          ctx.moveTo(d.x1, d.y1);
+          ctx.lineTo(d.x2, d.y2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = d.valid ? pal.ink : pal.accent;
+          ctx.beginPath();
+          ctx.arc(d.x1, d.y1, 3.2, 0, Math.PI * 2);
+          ctx.arc(d.x2, d.y2, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (d.valid && len >= 22) {
+            const b = state.ball;
+            const spd = Math.hypot(b.vx, b.vy) || 1;
+            const dx = b.vx / spd, dy = b.vy / spd;
+            const hit = raySegIntersect(b.x, b.y, dx, dy, d.x1, d.y1, d.x2, d.y2);
+            if (hit && hit.r < 380) {
+              let nx = -(d.y2 - d.y1) / len, ny = (d.x2 - d.x1) / len;
+              if (dx * nx + dy * ny > 0) { nx = -nx; ny = -ny; }
+              const dot = dx * nx + dy * ny;
+              const rx = dx - 2 * dot * nx, ry = dy - 2 * dot * ny;
+              const aims = state.target && rayHitsCircle(hit.x, hit.y, rx, ry, state.target.x, state.target.y, state.target.r + BALL_R);
+
+              ctx.strokeStyle = aims ? pal.accent : pal.gold;
+              ctx.globalAlpha = aims ? 0.88 : 0.48;
+              ctx.lineWidth = 1.4;
+              ctx.setLineDash([4, 5]);
+              ctx.beginPath();
+              ctx.moveTo(hit.x, hit.y);
+              ctx.lineTo(hit.x + rx * 96, hit.y + ry * 96);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = aims ? pal.accent : pal.gold;
+              ctx.beginPath();
+              ctx.arc(hit.x, hit.y, aims ? 3.8 : 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        }
+
+        // Ball trail
+        const tr = state.ball.trail;
+        for (let i = 1; i < tr.length; i++) {
+          const frac = i / tr.length;
+          ctx.strokeStyle = pal.trail + (frac * 0.28).toFixed(3) + ")";
+          ctx.lineWidth = frac * BALL_R * 1.15;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(tr[i - 1].x, tr[i - 1].y);
+          ctx.lineTo(tr[i].x, tr[i].y);
+          ctx.stroke();
+        }
+
+        // Ball
+        ctx.save();
+        ctx.fillStyle = state.bounces >= 2 ? pal.accent : pal.ball;
+        ctx.beginPath();
+        ctx.arc(state.ball.x, state.ball.y, BALL_R, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = pal.ballCore;
+        ctx.beginPath();
+        ctx.arc(state.ball.x - 1.8, state.ball.y - 1.8, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Sparks
+        for (const sp of state.sparks) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sp.life);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating scores
+        for (const fl of state.floats) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fl.life);
+          ctx.fillStyle = fl.color;
+          ctx.font = "600 13px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(fl.text, fl.x, fl.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = (ts - lastTs) / 1000;
+        lastTs = ts;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener("resize", () => { resize(); draw(); });
+
+      applyTheme();
+      resize();
+      resetGame();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

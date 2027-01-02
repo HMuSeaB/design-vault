@@ -56,6 +56,7 @@
       "nav.edition": "2026 · 作品档案",
       "nav.overview": "概览",
       "nav.worlds": "实景画廊",
+      "nav.games": "游艺台",
       "nav.work": "代表作",
       "nav.craft": "工程准则",
       "nav.colophon": "年终跋",
@@ -63,6 +64,24 @@
       "worlds.title": "实景画廊与手作实验",
       "worlds.hint": "滑过卡片染入环境主色 · 点击先轻窥实景再直达全屏",
       "worlds.expHint": "单文件零依赖随机手作：青瓷、纸孔、翻牌、水榭 3D 与版式实验",
+      "games.title": "微型游艺台",
+      "games.hint": "零依赖单文件原创小游戏 · 站内即点即玩，亦支持独立全屏",
+      "games.play": "即刻开玩",
+      "games.standalone": "独立全屏 ↗",
+      "games.modal.reload": "重开",
+      "games.modal.loading": "载入游艺机台…",
+      "games.strung.badge": "五声拨弦 · 物理折射",
+      "games.strung.title": "引弦 · STRUNG",
+      "games.strung.desc": "按住拖出紧绷琴弦，借弦折射弹珠并按弦长奏响 D 大调五声泛音；拉弦时自动放慢时间，提前布下多根弦可触发连续折弦连击。",
+      "games.strung.t1": "一划布弦",
+      "games.strung.t2": "拉弦慢镜",
+      "games.strung.t3": "素笺 × 黑漆",
+      "games.tumbler.badge": "机械剖面 · 声学盲解",
+      "games.tumbler.title": "听锁 · TUMBLER",
+      "games.tumbler.desc": "零 Canvas、零计时、纯 SVG 精密机械弹子锁剖面。凭推阻与微弱应力线摸出绑定顺序，听清剪切线咔嗒顿点顺势松手，高阶锁含工字防盗弹子。",
+      "games.tumbler.t1": "零 Canvas",
+      "games.tumbler.t2": "螺旋弹簧形变",
+      "games.tumbler.t3": "工字防盗弹子",
       "hero.kicker": "DESIGN ENGINEERING · 界面手艺与原生工具",
       "hero.subtitle": "打磨有连续物理手感的界面系统，与零冗余的本地开发者工具。不抽紫蓝渐变盲盒，所有色彩、阻尼与边界皆可量化验证。",
       "hero.stat1.label": "量化设计规范",
@@ -201,6 +220,7 @@
       "nav.edition": "2026 · ARCHIVE",
       "nav.overview": "Overview",
       "nav.worlds": "Live Worlds",
+      "nav.games": "Games",
       "nav.work": "Selected Work",
       "nav.craft": "Principles",
       "nav.colophon": "Colophon",
@@ -208,6 +228,24 @@
       "worlds.title": "Live Visual Worlds & Studio Sketches",
       "worlds.hint": "Hover to wash ambient tint · Click to light-peek before entering full view",
       "worlds.expHint": "Six zero-dependency single-file experiments: celadon, paper wind, split-flap, 3D pavilion & editorial tools",
+      "games.title": "Playable Mini Games",
+      "games.hint": "Zero-dependency single-file original games · Play inline or open full screen",
+      "games.play": "Play Now",
+      "games.standalone": "Full Screen ↗",
+      "games.modal.reload": "Reload",
+      "games.modal.loading": "Loading cabinet…",
+      "games.strung.badge": "PENTATONIC · DEFLECTION",
+      "games.strung.title": "STRUNG · Acoustic Deflection",
+      "games.strung.desc": "Drag taut silk strings to deflect a brass marble into shrinking vermilion rings. Each string rings in D-major pentatonic pitch by length, with slow-motion aiming and multi-bounce combos.",
+      "games.strung.t1": "One-Stroke Strings",
+      "games.strung.t2": "Slow-Mo Aim",
+      "games.strung.t3": "Paper × Lacquer",
+      "games.tumbler.badge": "SVG CUTAWAY · ACOUSTIC",
+      "games.tumbler.title": "TUMBLER · Pin Lockpicking",
+      "games.tumbler.desc": "Zero-canvas, zero-timer pure SVG cutaway pin-tumbler lock. Feel binding-pin resistance and stress lines, release on the crisp shear-line click, and beat spool-pin false sets.",
+      "games.tumbler.t1": "Zero Canvas",
+      "games.tumbler.t2": "Helical Springs",
+      "games.tumbler.t3": "Spool False Sets",
       "hero.kicker": "DESIGN ENGINEERING · CRAFT & TOOLS",
       "hero.subtitle": "Building interfaces with continuous physical feel and zero-bloat native developer tools. No purple-gradient prompt lottery—every token, damping curve, and boundary is quantified and verified.",
       "hero.stat1.label": "Quantified Specs",
@@ -1242,7 +1280,7 @@
     });
   });
 
-  var chapters = ["hero", "worlds", "work", "craft", "colophon"];
+  var chapters = ["hero", "worlds", "games", "work", "craft", "colophon"];
   var chapterEls = chapters.map(function (id) { return document.getElementById(id); });
   var chapterBtns = Array.prototype.slice.call(document.querySelectorAll(".pf-vernier-chapter"));
   var lastChapterIdx = -1;
@@ -2641,6 +2679,165 @@
       else if (e.key === "ArrowLeft") openWorld(activeIdx - 1);
       else if (e.key === "ArrowRight") openWorld(activeIdx + 1);
     });
+  })();
+
+  /* ------------------------------------------------------------------------
+     12. Playable Mini Games Cabinet & Full-Stage Theater Modal
+     ------------------------------------------------------------------------ */
+  (function initPlayableGames() {
+    var GAMES = (window.DV_WORLDS && window.DV_WORLDS.getPortfolioGames)
+      ? window.DV_WORLDS.getPortfolioGames("..")
+      : [];
+
+    var gamesSection = document.getElementById("games");
+    var modal = document.getElementById("pf-game-modal");
+    if (!gamesSection || !modal || !GAMES.length) return;
+
+    var frame = document.getElementById("pf-game-frame");
+    var loading = document.getElementById("pf-game-loading");
+    var numEl = document.getElementById("pf-game-modal-num");
+    var titleEl = document.getElementById("pf-game-modal-title");
+    var mediumEl = document.getElementById("pf-game-modal-medium");
+    var controlsEl = document.getElementById("pf-game-controls");
+    var modalRecEl = document.getElementById("pf-game-modal-record");
+    var standaloneLink = document.getElementById("pf-game-standalone");
+    var prevBtn = document.getElementById("pf-game-prev");
+    var nextBtn = document.getElementById("pf-game-next");
+    var reloadBtn = document.getElementById("pf-game-reload");
+    var closeBtn = document.getElementById("pf-game-close");
+    var backdrop = document.getElementById("pf-game-backdrop");
+
+    var activeIdx = 0;
+
+    function setAmbientTint(color) {
+      root.style.setProperty("--pf-tint", color || "transparent");
+      if (window.DVAbyssal && window.DVAbyssal.setTint) {
+        window.DVAbyssal.setTint(color || "transparent");
+      }
+    }
+
+    function readRecord(game) {
+      if (!game || !game.storageKey) return 0;
+      try {
+        return Number(localStorage.getItem(game.storageKey) || 0) || 0;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    function syncGameRecords() {
+      GAMES.forEach(function (g) {
+        var val = readRecord(g);
+        var badge = gamesSection.querySelector('[data-game-record="' + g.id + '"]');
+        if (badge) {
+          if (val > 0) {
+            badge.textContent = g.recordLabel + " · " + val;
+            badge.hidden = false;
+          } else {
+            badge.hidden = true;
+          }
+        }
+      });
+      if (!modal.hidden) {
+        var cur = GAMES[activeIdx];
+        var v = readRecord(cur);
+        if (modalRecEl) {
+          modalRecEl.textContent = v > 0 ? (cur.recordLabel + " · " + v) : "";
+        }
+      }
+    }
+
+    function buildFrameUrl(game) {
+      var sep = game.href.indexOf("?") === -1 ? "?" : "&";
+      var themeParam = state.theme === "dark" ? "dark" : "light";
+      return game.href + sep + "theme=" + themeParam;
+    }
+
+    function syncModalCopy(g) {
+      var isEn = state.lang === "en";
+      numEl.textContent = g.num;
+      titleEl.textContent = isEn && g.titleEn ? g.titleEn : g.title;
+      mediumEl.textContent = g.medium;
+      controlsEl.textContent = isEn && g.controlsEn ? g.controlsEn : g.controls;
+      var v = readRecord(g);
+      modalRecEl.textContent = v > 0 ? (g.recordLabel + " · " + v) : "";
+    }
+
+    function openGame(idx, forceReload) {
+      activeIdx = (idx + GAMES.length) % GAMES.length;
+      var g = GAMES[activeIdx];
+      modal.style.setProperty("--lb-wc", g.color);
+      setAmbientTint(g.color);
+      syncModalCopy(g);
+      standaloneLink.href = g.href;
+
+      loading.style.display = "grid";
+      var nextUrl = buildFrameUrl(g);
+      if (forceReload) {
+        frame.src = "about:blank";
+        setTimeout(function () { frame.src = nextUrl; }, 20);
+      } else {
+        frame.src = nextUrl;
+      }
+      modal.hidden = false;
+    }
+
+    function closeGame() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      frame.src = "about:blank";
+      setAmbientTint("transparent");
+      syncGameRecords();
+    }
+
+    frame.addEventListener("load", function () {
+      if (frame.src && frame.src !== "about:blank") {
+        loading.style.display = "none";
+        try { frame.contentWindow && frame.contentWindow.focus(); } catch (_) {}
+      }
+    });
+
+    gamesSection.querySelectorAll(".pf-game-card").forEach(function (card) {
+      var id = card.getAttribute("data-game-id");
+      var idx = GAMES.findIndex(function (g) { return g.id === id; });
+      if (idx === -1) return;
+      var g = GAMES[idx];
+      card.addEventListener("mouseenter", function () { setAmbientTint(g.color); });
+      card.addEventListener("focusin", function () { setAmbientTint(g.color); });
+      card.addEventListener("mouseleave", function () { if (modal.hidden) setAmbientTint("transparent"); });
+      card.addEventListener("focusout", function () { if (modal.hidden) setAmbientTint("transparent"); });
+    });
+
+    gamesSection.querySelectorAll("[data-game-play]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-game-play");
+        var idx = GAMES.findIndex(function (g) { return g.id === id; });
+        if (idx === -1) return;
+        audio.tap();
+        openGame(idx, false);
+      });
+    });
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { audio.tap(); openGame(activeIdx - 1, false); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { audio.tap(); openGame(activeIdx + 1, false); });
+    if (reloadBtn) reloadBtn.addEventListener("click", function () { audio.tap(); openGame(activeIdx, true); });
+    if (closeBtn) closeBtn.addEventListener("click", function () { audio.tap(); closeGame(); });
+    if (backdrop) backdrop.addEventListener("click", closeGame);
+
+    document.addEventListener("keydown", function (e) {
+      if (modal.hidden) return;
+      if (e.key === "Escape") closeGame();
+    });
+
+    window.addEventListener("storage", syncGameRecords);
+    var langBtn = document.getElementById("pf-lang-toggle");
+    if (langBtn) {
+      langBtn.addEventListener("click", function () {
+        if (!modal.hidden) setTimeout(function () { syncModalCopy(GAMES[activeIdx]); }, 0);
+      });
+    }
+
+    syncGameRecords();
   })();
 
   /* ------------------------------------------------------------------------

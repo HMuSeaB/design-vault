@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>听锁 · TUMBLER</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 300ms ease, color 300ms ease;
+    }
+    body.draft {
+      background: #E8EAE4;
+      color: #1E2228;
+    }
+    body.anodized {
+      background: #121417;
+      color: #DCE2EA;
+    }
+    .shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 2.4vw, 28px);
+      gap: 12px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-weight: 600;
+      border: 1px solid #DF4B1E;
+      color: #DF4B1E;
+    }
+    body.anodized .badge {
+      border-color: #F05D2E;
+      color: #F05D2E;
+    }
+    .meta { opacity: 0.55; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button {
+      appearance: none;
+      background: transparent;
+      color: inherit;
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      opacity: 0.68;
+      cursor: pointer;
+      transition: opacity 160ms ease, border-color 160ms ease, transform 110ms ease;
+    }
+    button:hover {
+      opacity: 1;
+      border-color: currentColor;
+    }
+    button:active { transform: scale(0.96); }
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(30, 34, 40, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.anodized .stage-wrap {
+      border-color: rgba(220, 226, 234, 0.14);
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+    .pin-zone { cursor: ns-resize; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: inherit;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.56;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: opacity 160ms ease, border-color 160ms ease;
+    }
+    .back-link:hover {
+      opacity: 1;
+      border-color: currentColor;
+    }
+    html.in-frame .back-link { display: none; }
+    .unlock-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 22px;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 240ms ease, transform 240ms ease;
+    }
+    .unlock-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .next-btn {
+      padding: 8px 22px;
+      opacity: 1;
+      border-color: #DF4B1E;
+      background: #E8EAE4;
+    }
+    body.anodized .next-btn {
+      border-color: #F05D2E;
+      background: #1B1E23;
+    }
+  </style>
+</head>
+<body class="draft">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <a class="back-link" href="../index.html#games" title="返回 HMuSeaB 游艺台">← 游艺台</a>
+        <span class="badge">TUMBLER</span>
+        <span id="lockModel">MK-I · 3-PIN</span>
+        <span id="spoolTag" class="meta" style="display:none;">· SPOOL</span>
+      </div>
+      <div class="controls">
+        <span id="progressText" class="meta">0 / 3</span>
+        <span id="solvedText" class="meta">OPENED 0</span>
+        <button id="themeBtn" type="button" title="切换冷灰图纸 / 阳极黑铝">铝</button>
+        <button id="muteBtn" type="button" title="声学开关 (M)">声</button>
+        <button id="releaseBtn" type="button" title="泄力重置 (R)">泄力</button>
+      </div>
+    </header>
+
+    <div class="stage-wrap">
+      <svg id="lockSvg" viewBox="0 0 760 440" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="hatchPat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line id="hatchLine" x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="1" stroke-opacity="0.18" />
+          </pattern>
+          <pattern id="gridPat" width="38" height="38" patternUnits="userSpaceOnUse">
+            <path id="gridPath" d="M 38 0 L 0 0 0 38" fill="none" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.065" />
+          </pattern>
+        </defs>
+
+        <rect id="bgRect" x="0" y="0" width="760" height="440" fill="#ECEEE9" />
+        <rect x="0" y="0" width="760" height="440" fill="url(#gridPat)" />
+
+        <!-- Precision registration corners & ruler ticks -->
+        <g id="draftMarks" stroke-width="1" fill="none" opacity="0.42">
+          <path d="M 22 36 L 22 22 L 36 22" />
+          <path d="M 724 22 L 738 22 L 738 36" />
+          <path d="M 22 404 L 22 418 L 36 418" />
+          <path d="M 724 418 L 738 418 L 738 404" />
+        </g>
+
+        <g id="assembly">
+          <!-- Housing -->
+          <rect id="housingBody" x="132" y="64" width="462" height="164" rx="4" stroke-width="1.5" />
+          <!-- Rotating Plug -->
+          <g id="plugGroup">
+            <rect id="plugBody" x="132" y="228" width="462" height="92" rx="4" stroke-width="1.5" />
+            <rect id="keywaySlot" x="144" y="274" width="438" height="24" rx="2" stroke-width="1" />
+          </g>
+
+          <!-- Bolt -->
+          <g id="boltGroup">
+            <rect id="boltPlate" x="594" y="190" width="64" height="76" rx="3" stroke-width="1.5" />
+            <line id="boltG1" x1="612" y1="204" x2="612" y2="252" stroke-width="1" opacity="0.35" />
+            <line id="boltG2" x1="628" y1="204" x2="628" y2="252" stroke-width="1" opacity="0.35" />
+            <line id="boltG3" x1="644" y1="204" x2="644" y2="252" stroke-width="1" opacity="0.35" />
+          </g>
+
+          <g id="chambersLayer"></g>
+
+          <!-- Technical cutaway shroud over shear zone -->
+          <g id="shroudGroup">
+            <rect id="shroudBg" x="136" y="198" width="454" height="50" rx="1" />
+            <rect x="136" y="198" width="454" height="50" fill="url(#hatchPat)" />
+            <line id="shearLineRef" x1="120" y1="228" x2="604" y2="228" stroke-width="1" stroke-dasharray="5 5" />
+          </g>
+
+          <g id="statusLayer"></g>
+
+          <!-- Tension wrench -->
+          <g id="wrenchGroup" transform="translate(94, 274)">
+            <circle id="wrenchHub" cx="0" cy="0" r="16" stroke-width="1.5" />
+            <path id="wrenchArm" d="M 0 0 L 0 76 L 16 76" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="wrenchDot" cx="0" cy="0" r="3.4" />
+          </g>
+
+          <!-- Pick -->
+          <g id="pickGroup">
+            <path id="pickShaft" d="M 138 288 L 210 288 Q 222 288 226 280 L 230 272" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+            <circle id="pickTip" cx="230" cy="272" r="2.8" />
+          </g>
+
+          <g id="hitZonesLayer"></g>
+        </g>
+
+        <text id="cueText" x="380" y="388" text-anchor="middle" font-size="12" letter-spacing="2.4"></text>
+        <text id="statusEcho" x="380" y="388" text-anchor="middle" font-size="12" letter-spacing="2" opacity="0"></text>
+      </svg>
+
+      <div id="unlockBar" class="unlock-bar">
+        <button id="nextBtn" class="next-btn" type="button">OPEN · 下一把锁 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const svg = document.getElementById("lockSvg");
+      const assembly = document.getElementById("assembly");
+      const chambersLayer = document.getElementById("chambersLayer");
+      const statusLayer = document.getElementById("statusLayer");
+      const hitZonesLayer = document.getElementById("hitZonesLayer");
+      const shroudGroup = document.getElementById("shroudGroup");
+      const shroudBg = document.getElementById("shroudBg");
+      const shearLineRef = document.getElementById("shearLineRef");
+      const boltGroup = document.getElementById("boltGroup");
+      const wrenchGroup = document.getElementById("wrenchGroup");
+      const pickShaft = document.getElementById("pickShaft");
+      const pickTip = document.getElementById("pickTip");
+      const cueText = document.getElementById("cueText");
+      const statusEcho = document.getElementById("statusEcho");
+      const lockModelEl = document.getElementById("lockModel");
+      const spoolTagEl = document.getElementById("spoolTag");
+      const progressTextEl = document.getElementById("progressText");
+      const solvedTextEl = document.getElementById("solvedText");
+      const themeBtn = document.getElementById("themeBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const releaseBtn = document.getElementById("releaseBtn");
+      const unlockBar = document.getElementById("unlockBar");
+      const nextBtn = document.getElementById("nextBtn");
+
+      const SHEAR_Y = 228;
+      const CHAMBER_TOP = 78;
+      const PIN_W = 26;
+      const REST_BOT = 282;
+
+      const LEVELS = [
+        { name: "MK-I · 3-PIN",   pins: 3, spools: 0 },
+        { name: "MK-II · 4-PIN",  pins: 4, spools: 0 },
+        { name: "MK-III · 5-PIN", pins: 5, spools: 1 },
+        { name: "MK-IV · 6-PIN",  pins: 6, spools: 2 },
+        { name: "MK-V · 7-PIN",   pins: 7, spools: 3 }
+      ];
+
+      if (window.self !== window.top) document.documentElement.classList.add("in-frame");
+      const urlTheme = new URLSearchParams(window.location.search).get("theme");
+      let darkMode = urlTheme === "dark" ? true : urlTheme === "light" ? false : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      let pal = {};
+
+      function applyTheme() {
+        document.body.className = darkMode ? "anodized" : "draft";
+        themeBtn.textContent = darkMode ? "纸" : "铝";
+        if (!darkMode) {
+          pal = {
+            bg: "#ECEEE9",
+            housing: "#E1E4DD",
+            plug: "#D6DBD2",
+            keyway: "#C8CDC4",
+            chamber: "#CFD4CB",
+            shroud: "rgba(225, 228, 221, 0.91)",
+            stroke: "#22262C",
+            strokeSoft: "rgba(34, 38, 44, 0.34)",
+            spring: "#4B525C",
+            driver: "#7D8591",
+            driverStroke: "#22262C",
+            brass: "#C79C46",
+            brassHi: "#DFB864",
+            orange: "#DF4B1E",
+            amber: "#C98924",
+            pick: "#22262C",
+            text: "#4B525B"
+          };
+        } else {
+          pal = {
+            bg: "#15171A",
+            housing: "#1C1F24",
+            plug: "#23272E",
+            keyway: "#111316",
+            chamber: "#14161A",
+            shroud: "rgba(28, 31, 36, 0.91)",
+            stroke: "#D4DAE2",
+            strokeSoft: "rgba(212, 218, 226, 0.32)",
+            spring: "#8B94A2",
+            driver: "#646E7D",
+            driverStroke: "#D4DAE2",
+            brass: "#CFA34D",
+            brassHi: "#E6BF6F",
+            orange: "#F05D2E",
+            amber: "#E3A63B",
+            pick: "#E4E9F0",
+            text: "#98A1AE"
+          };
+        }
+
+        document.getElementById("bgRect").setAttribute("fill", pal.bg);
+        document.getElementById("hatchLine").setAttribute("stroke", pal.stroke);
+        document.getElementById("gridPath").setAttribute("stroke", pal.stroke);
+        document.getElementById("draftMarks").setAttribute("stroke", pal.stroke);
+
+        const hBody = document.getElementById("housingBody");
+        hBody.setAttribute("fill", pal.housing); hBody.setAttribute("stroke", pal.stroke);
+        const pBody = document.getElementById("plugBody");
+        pBody.setAttribute("fill", pal.plug); pBody.setAttribute("stroke", pal.stroke);
+        const kw = document.getElementById("keywaySlot");
+        kw.setAttribute("fill", pal.keyway); kw.setAttribute("stroke", pal.strokeSoft);
+        const bp = document.getElementById("boltPlate");
+        bp.setAttribute("fill", pal.housing); bp.setAttribute("stroke", pal.stroke);
+        document.getElementById("boltG1").setAttribute("stroke", pal.stroke);
+        document.getElementById("boltG2").setAttribute("stroke", pal.stroke);
+        document.getElementById("boltG3").setAttribute("stroke", pal.stroke);
+
+        shroudBg.setAttribute("fill", pal.shroud);
+        shearLineRef.setAttribute("stroke", pal.strokeSoft);
+
+        const wh = document.getElementById("wrenchHub");
+        wh.setAttribute("fill", pal.plug); wh.setAttribute("stroke", pal.stroke);
+        document.getElementById("wrenchArm").setAttribute("stroke", pal.stroke);
+        document.getElementById("wrenchDot").setAttribute("fill", pal.orange);
+        pickShaft.setAttribute("stroke", pal.pick);
+        pickTip.setAttribute("fill", pal.orange);
+        cueText.setAttribute("fill", pal.text);
+        statusEcho.setAttribute("fill", pal.orange);
+      }
+
+      // ---- Mechanical Acoustics ----
+      let audioCtx = null;
+      let noiseBuf = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+          const len = audioCtx.sampleRate * 0.5;
+          noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playNoiseTick(freq, q, dur, vol) {
+        const ac = ensureAudio();
+        if (!ac || !noiseBuf) return;
+        const now = ac.currentTime;
+        const src = ac.createBufferSource();
+        src.buffer = noiseBuf;
+        const flt = ac.createBiquadFilter();
+        flt.type = "bandpass";
+        flt.frequency.setValueAtTime(freq, now);
+        flt.Q.setValueAtTime(q, now);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+        src.connect(flt); flt.connect(g); g.connect(ac.destination);
+        src.start(now, Math.random() * 0.25, dur + 0.02);
+      }
+
+      function playMetalClick(bright) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playNoiseTick(bright ? 4200 : 2100, 4.5, 0.032, bright ? 0.22 : 0.12);
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(bright ? 2680 : 1120, now);
+        osc.frequency.exponentialRampToValueAtTime(bright ? 1320 : 540, now + 0.045);
+        g.gain.setValueAtTime(bright ? 0.14 : 0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + 0.055);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.06);
+      }
+
+      function playOversetThud() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const osc = ac.createOscillator();
+        const g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(170, now);
+        osc.frequency.exponentialRampToValueAtTime(72, now + 0.12);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + 0.14);
+        osc.connect(g); g.connect(ac.destination);
+        osc.start(now); osc.stop(now + 0.15);
+        playNoiseTick(680, 2.2, 0.06, 0.12);
+      }
+
+      function playUnlockClunk() {
+        playMetalClick(true);
+        setTimeout(() => {
+          const a = ensureAudio();
+          if (!a) return;
+          const now = a.currentTime;
+          const osc = a.createOscillator();
+          const g = a.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(115, now + 0.14);
+          g.gain.setValueAtTime(0.18, now);
+          g.gain.exponentialRampToValueAtTime(0.0006, now + 0.18);
+          osc.connect(g); g.connect(a.destination);
+          osc.start(now); osc.stop(now + 0.2);
+          playNoiseTick(1600, 2.5, 0.09, 0.18);
+        }, 70);
+      }
+
+      function el(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) for (const k in attrs) node.setAttribute(k, attrs[k]);
+        return node;
+      }
+
+      function springPath(cx, topY, botY, coils) {
+        const h = Math.max(14, botY - topY);
+        const w = 9.5;
+        let d = `M ${cx} ${topY.toFixed(1)} L ${cx} ${(topY + 3).toFixed(1)}`;
+        for (let i = 0; i < coils * 2; i++) {
+          const y = topY + 3 + (i + 0.5) * ((h - 6) / (coils * 2));
+          const x = cx + (i % 2 === 0 ? -w : w);
+          d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+        }
+        d += ` L ${cx} ${(botY - 3).toFixed(1)} L ${cx} ${botY.toFixed(1)}`;
+        return d;
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      const SOLVED_KEY = "dv_tumbler_solved_v1";
+      let levelIdx = 0;
+      let solvedCount = 0;
+      try { solvedCount = Number(localStorage.getItem(SOLVED_KEY) || 0) || 0; } catch (_) {}
+      let hasInteracted = false;
+      let pins = [];
+      let bindOrder = [];
+      let activeIdx = 0;
+      let pressing = false;
+      let unlocked = false;
+      let unlockAnim = 0;
+      let shakeAmp = 0;
+      let echoTimer = 0;
+      let scrapeAccum = 0;
+      let pickX = 240;
+      let pickY = REST_BOT;
+
+      function currentBindingPin() {
+        for (const idx of bindOrder) if (!pins[idx].set) return idx;
+        return -1;
+      }
+
+      function showEcho(msg, isAlert) {
+        statusEcho.textContent = msg;
+        statusEcho.setAttribute("fill", isAlert ? pal.orange : pal.amber);
+        statusEcho.setAttribute("opacity", "1");
+        echoTimer = 1.2;
+      }
+
+      function updateProgress() {
+        const done = pins.filter((p) => p.set).length;
+        progressTextEl.textContent = `${done} / ${pins.length}`;
+        solvedTextEl.textContent = `OPENED ${solvedCount}`;
+      }
+
+      function buildLock(idx) {
+        levelIdx = idx;
+        const spec = idx < LEVELS.length
+          ? LEVELS[idx]
+          : { name: `MK-${idx + 1} · ${Math.min(7, 5 + (idx % 3))}-PIN`, pins: Math.min(7, 5 + (idx % 3)), spools: 2 + (idx % 2) };
+
+        lockModelEl.textContent = spec.name;
+        spoolTagEl.style.display = spec.spools > 0 ? "inline" : "none";
+
+        unlocked = false;
+        unlockAnim = 0;
+        pressing = false;
+        shakeAmp = 0;
+        unlockBar.classList.remove("show");
+
+        const count = spec.pins;
+        const span = Math.min(372, (count - 1) * 68);
+        const startX = 363 - span / 2;
+        const stepX = count > 1 ? span / (count - 1) : 0;
+
+        const spoolSet = new Set(shuffle([...Array(count).keys()]).slice(0, spec.spools));
+        bindOrder = shuffle([...Array(count).keys()]);
+
+        pins = [];
+        chambersLayer.innerHTML = "";
+        statusLayer.innerHTML = "";
+        hitZonesLayer.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+          const cx = startX + i * stepX;
+          const isSpool = spoolSet.has(i);
+          const targetLift = 20 + Math.round(Math.random() * 26);
+          const keyH = (REST_BOT - SHEAR_Y) - targetLift;
+          const driverH = 42;
+
+          const chamber = el("rect", {
+            x: cx - PIN_W / 2 - 2.5, y: CHAMBER_TOP,
+            width: PIN_W + 5, height: 214, rx: 2,
+            fill: pal.chamber, stroke: pal.strokeSoft, "stroke-width": 1
+          });
+          chambersLayer.appendChild(chamber);
+
+          const spring = el("path", { fill: "none", stroke: pal.spring, "stroke-width": 1.4, "stroke-linejoin": "round" });
+          const driver = el("path", { fill: pal.driver, stroke: pal.driverStroke, "stroke-width": 1.2 });
+          const keyPin = el("path", { fill: pal.brass, stroke: pal.stroke, "stroke-width": 1.2 });
+          chambersLayer.appendChild(spring);
+          chambersLayer.appendChild(driver);
+          chambersLayer.appendChild(keyPin);
+
+          const stressL = el("line", { stroke: pal.orange, "stroke-width": 1.5, opacity: 0 });
+          const stressR = el("line", { stroke: pal.orange, "stroke-width": 1.5, opacity: 0 });
+          const topMark = el("rect", { x: cx - 8, y: 50, width: 16, height: 4.5, rx: 1.5, fill: pal.strokeSoft });
+          const seamSlit = el("line", {
+            x1: cx - PIN_W / 2 - 2.5, y1: SHEAR_Y,
+            x2: cx + PIN_W / 2 + 2.5, y2: SHEAR_Y,
+            stroke: pal.orange, "stroke-width": 2.4, opacity: 0
+          });
+          const pinNum = el("text", {
+            x: cx, y: 344, "text-anchor": "middle",
+            "font-size": "12", fill: pal.text, opacity: 0.72
+          });
+          pinNum.textContent = String(i + 1);
+          statusLayer.appendChild(stressL);
+          statusLayer.appendChild(stressR);
+          statusLayer.appendChild(topMark);
+          statusLayer.appendChild(seamSlit);
+          statusLayer.appendChild(pinNum);
+
+          const zoneW = Math.max(44, stepX ? stepX - 4 : 62);
+          const zone = el("rect", {
+            x: cx - zoneW / 2, y: 60, width: zoneW, height: 274,
+            fill: "transparent", class: "pin-zone"
+          });
+          zone.dataset.idx = String(i);
+          hitZonesLayer.appendChild(zone);
+
+          pins.push({
+            idx: i, cx, isSpool, keyH, driverH, targetLift,
+            falseLift: isSpool ? Math.max(9, targetLift - 12) : -1,
+            lift: 0, set: false, inSweet: false,
+            sweetFlash: 0, falseFlash: 0, oversetFlash: 0,
+            clickedSweet: false, clickedFalse: false, overset: false,
+            dom: { chamber, spring, driver, keyPin, stressL, stressR, topMark, seamSlit, pinNum }
+          });
+        }
+
+        activeIdx = 0;
+        pickX = pins[0].cx;
+        pickY = REST_BOT + 4;
+        cueText.textContent = hasInteracted ? "" : "按住弹子向上顶 · 感受阻力与咔嗒顿点即松手";
+        updateProgress();
+        renderPins();
+      }
+
+      function renderPins() {
+        const bindIdx = currentBindingPin();
+
+        for (const p of pins) {
+          const d = p.dom;
+          d.chamber.setAttribute("fill", pal.chamber);
+          d.chamber.setAttribute("stroke", p.idx === activeIdx && !unlocked ? pal.stroke : pal.strokeSoft);
+          d.spring.setAttribute("stroke", pal.spring);
+          d.driver.setAttribute("fill", p.overset ? pal.orange : pal.driver);
+          d.driver.setAttribute("stroke", pal.driverStroke);
+          d.keyPin.setAttribute("fill", p.set ? pal.brassHi : pal.brass);
+          d.keyPin.setAttribute("stroke", pal.stroke);
+          d.pinNum.setAttribute("fill", p.idx === activeIdx ? pal.orange : pal.text);
+
+          const jitter = (p.inSweet && pressing && p.idx === activeIdx) ? (Math.random() - 0.5) * 1.5 : 0;
+          const x = p.cx + jitter;
+          const half = PIN_W / 2;
+
+          const keyBot = REST_BOT - p.lift;
+          const keyTop = keyBot - p.keyH;
+          const tipH = 6.5;
+          d.keyPin.setAttribute("d",
+            `M ${x - half} ${keyTop.toFixed(1)} L ${x + half} ${keyTop.toFixed(1)} L ${x + half} ${(keyBot - tipH).toFixed(1)} L ${x + 4.5} ${keyBot.toFixed(1)} L ${x - 4.5} ${keyBot.toFixed(1)} L ${x - half} ${(keyBot - tipH).toFixed(1)} Z`
+          );
+
+          const drvBot = keyTop - 1.2;
+          const drvTop = drvBot - p.driverH;
+          if (p.isSpool) {
+            const wIn = half - 5.2;
+            d.driver.setAttribute("d",
+              `M ${x - half} ${drvTop.toFixed(1)} L ${x + half} ${drvTop.toFixed(1)} L ${x + half} ${(drvTop + 9).toFixed(1)} L ${x + wIn} ${(drvTop + 11).toFixed(1)} L ${x + wIn} ${(drvBot - 11).toFixed(1)} L ${x + half} ${(drvBot - 9).toFixed(1)} L ${x + half} ${drvBot.toFixed(1)} L ${x - half} ${drvBot.toFixed(1)} L ${x - half} ${(drvBot - 9).toFixed(1)} L ${x - wIn} ${(drvBot - 11).toFixed(1)} L ${x - wIn} ${(drvTop + 11).toFixed(1)} L ${x - half} ${(drvTop + 9).toFixed(1)} Z`
+            );
+          } else {
+            d.driver.setAttribute("d",
+              `M ${x - half} ${drvTop.toFixed(1)} L ${x + half} ${drvTop.toFixed(1)} L ${x + half} ${drvBot.toFixed(1)} L ${x - half} ${drvBot.toFixed(1)} Z`
+            );
+          }
+
+          d.spring.setAttribute("d", springPath(p.cx, CHAMBER_TOP + 2, drvTop, 7));
+
+          const isPushBind = pressing && p.idx === activeIdx && p.idx === bindIdx && !p.set && !p.overset;
+          const stressOp = p.sweetFlash > 0 ? 1 : p.falseFlash > 0 ? 0.78 : isPushBind ? 0.56 : 0;
+          const sCol = p.falseFlash > 0 && p.sweetFlash <= 0 ? pal.amber : pal.orange;
+          d.stressL.setAttribute("x1", p.cx - half - 8); d.stressL.setAttribute("x2", p.cx - half - 8);
+          d.stressL.setAttribute("y1", SHEAR_Y - 12); d.stressL.setAttribute("y2", SHEAR_Y + 12);
+          d.stressL.setAttribute("stroke", sCol); d.stressL.setAttribute("opacity", stressOp.toFixed(2));
+
+          d.stressR.setAttribute("x1", p.cx + half + 8); d.stressR.setAttribute("x2", p.cx + half + 8);
+          d.stressR.setAttribute("y1", SHEAR_Y - 12); d.stressR.setAttribute("y2", SHEAR_Y + 12);
+          d.stressR.setAttribute("stroke", sCol); d.stressR.setAttribute("opacity", stressOp.toFixed(2));
+
+          d.topMark.setAttribute("fill", p.set ? pal.orange : p.oversetFlash > 0 ? pal.amber : pal.strokeSoft);
+          d.seamSlit.setAttribute("stroke", p.set ? pal.orange : pal.amber);
+          d.seamSlit.setAttribute("opacity", p.set ? "1" : p.sweetFlash > 0 ? "0.95" : p.falseFlash > 0 ? "0.65" : "0");
+        }
+
+        const ap = pins[activeIdx];
+        if (ap) {
+          pickX += (ap.cx - pickX) * 0.34;
+          pickY += (REST_BOT - ap.lift + 2 - pickY) * 0.42;
+          const bendX = Math.max(150, pickX - 20);
+          pickShaft.setAttribute("d", `M 138 288 L ${bendX.toFixed(1)} 288 Q ${(pickX - 6).toFixed(1)} 288 ${(pickX - 2).toFixed(1)} ${(pickY + 7).toFixed(1)} L ${pickX.toFixed(1)} ${pickY.toFixed(1)}`);
+          pickTip.setAttribute("cx", pickX.toFixed(1));
+          pickTip.setAttribute("cy", pickY.toFixed(1));
+        }
+
+        const setCount = pins.filter((p) => p.set).length;
+        const baseRot = -(setCount / Math.max(1, pins.length)) * 8;
+        const strain = pressing && activeIdx === bindIdx && !unlocked ? -2.4 : 0;
+        const openRot = -unlockAnim * 38;
+        wrenchGroup.setAttribute("transform", `translate(94, 274) rotate(${(baseRot + strain + openRot).toFixed(2)})`);
+
+        shroudGroup.setAttribute("opacity", Math.max(0.08, 1 - unlockAnim * 0.92).toFixed(2));
+        boltGroup.setAttribute("transform", `translate(${(unlockAnim * 44).toFixed(1)}, 0)`);
+
+        if (shakeAmp > 0.08) {
+          assembly.setAttribute("transform", `translate(${((Math.random() - 0.5) * shakeAmp).toFixed(2)}, ${((Math.random() - 0.5) * shakeAmp).toFixed(2)})`);
+        } else {
+          assembly.setAttribute("transform", "");
+        }
+      }
+
+      function beginPress(idx) {
+        if (unlocked || idx < 0 || idx >= pins.length) return;
+        ensureAudio();
+        if (!hasInteracted) { hasInteracted = true; cueText.textContent = ""; }
+        if (activeIdx !== idx) {
+          activeIdx = idx;
+          playNoiseTick(2600, 5, 0.018, 0.045);
+        }
+        const p = pins[activeIdx];
+        if (p.set) { playNoiseTick(1800, 6, 0.02, 0.05); return; }
+        pressing = true;
+        p.clickedSweet = false;
+        p.clickedFalse = false;
+      }
+
+      function endPress() {
+        if (!pressing) return;
+        pressing = false;
+        const p = pins[activeIdx];
+        if (!p || unlocked || p.set) return;
+
+        const bindIdx = currentBindingPin();
+        if (p.idx === bindIdx && p.inSweet && !p.overset) {
+          p.set = true;
+          p.lift = p.targetLift;
+          p.inSweet = false;
+          p.sweetFlash = 0.65;
+          playMetalClick(true);
+          shakeAmp = 2.6;
+          if (pins.every((x) => x.set)) {
+            unlocked = true;
+            solvedCount += 1;
+            try { localStorage.setItem(SOLVED_KEY, String(solvedCount)); } catch (_) {}
+            playUnlockClunk();
+            showEcho("SHEAR ALIGNED · OPEN", false);
+            unlockBar.classList.add("show");
+          } else {
+            showEcho(`PIN ${p.idx + 1} · SET`, false);
+          }
+          updateProgress();
+        } else if (p.overset) {
+          p.overset = false;
+          p.oversetFlash = 0.55;
+          if (pins.length >= 5) {
+            const setOnes = pins.filter((x) => x.set);
+            if (setOnes.length > 0) {
+              const drop = setOnes[setOnes.length - 1];
+              drop.set = false;
+              updateProgress();
+              showEcho(`OVERSET · PIN ${drop.idx + 1} DROPPED`, true);
+            }
+          }
+        }
+      }
+
+      hitZonesLayer.addEventListener("pointerdown", (e) => {
+        const idx = Number(e.target.dataset.idx);
+        if (!Number.isNaN(idx)) {
+          svg.setPointerCapture(e.pointerId);
+          beginPress(idx);
+        }
+      });
+
+      svg.addEventListener("pointermove", (e) => {
+        if (pressing || unlocked) return;
+        const target = document.elementFromPoint(e.clientX, e.clientY);
+        if (target && target.dataset && target.dataset.idx !== undefined) {
+          const idx = Number(target.dataset.idx);
+          if (!Number.isNaN(idx) && idx !== activeIdx) {
+            activeIdx = idx;
+            playNoiseTick(2900, 6, 0.015, 0.03);
+          }
+        }
+      });
+
+      svg.addEventListener("pointerup", endPress);
+      svg.addEventListener("pointercancel", endPress);
+
+      themeBtn.addEventListener("click", () => { darkMode = !darkMode; applyTheme(); renderPins(); });
+      muteBtn.addEventListener("click", () => { muted = !muted; muteBtn.textContent = muted ? "静" : "声"; });
+      releaseBtn.addEventListener("click", () => {
+        if (unlocked) return;
+        ensureAudio();
+        playOversetThud();
+        for (const p of pins) { p.set = false; p.overset = false; p.inSweet = false; }
+        updateProgress();
+        showEcho("TENSION RELEASED", true);
+      });
+      nextBtn.addEventListener("click", () => {
+        ensureAudio();
+        playNoiseTick(2400, 4, 0.025, 0.07);
+        buildLock(levelIdx + 1);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "m" || e.key === "M") { muted = !muted; muteBtn.textContent = muted ? "静" : "声"; return; }
+        if (e.key === "r" || e.key === "R") { releaseBtn.click(); return; }
+        if (unlocked) {
+          if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); buildLock(levelIdx + 1); }
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1);
+          playNoiseTick(2600, 5, 0.016, 0.04);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault(); activeIdx = Math.min(pins.length - 1, activeIdx + 1);
+          playNoiseTick(2600, 5, 0.016, 0.04);
+        } else if ((e.key === "ArrowUp" || e.code === "Space") && !e.repeat) {
+          e.preventDefault(); beginPress(activeIdx);
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowUp" || e.code === "Space") endPress();
+      });
+
+      let lastTs = performance.now();
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        const bindIdx = currentBindingPin();
+        if (shakeAmp > 0) shakeAmp = Math.max(0, shakeAmp - dt * 16);
+        if (echoTimer > 0) {
+          echoTimer -= dt;
+          if (echoTimer <= 0) statusEcho.setAttribute("opacity", "0");
+        }
+        if (unlocked) unlockAnim = Math.min(1, unlockAnim + dt * 3.4);
+
+        for (const p of pins) {
+          if (p.sweetFlash > 0) p.sweetFlash = Math.max(0, p.sweetFlash - dt * 2.4);
+          if (p.falseFlash > 0) p.falseFlash = Math.max(0, p.falseFlash - dt * 2.8);
+          if (p.oversetFlash > 0) p.oversetFlash = Math.max(0, p.oversetFlash - dt * 2.2);
+
+          if (p.set) {
+            p.lift += (p.targetLift - p.lift) * Math.min(1, dt * 18);
+            continue;
+          }
+
+          if (pressing && p.idx === activeIdx && !unlocked) {
+            const isBind = p.idx === bindIdx;
+            const maxLift = 58;
+            if (!isBind) {
+              p.lift = Math.min(maxLift, p.lift + 96 * dt);
+              p.inSweet = false;
+            } else if (!p.overset) {
+              const distSweet = Math.abs(p.lift - p.targetLift);
+              const distFalse = p.isSpool ? Math.abs(p.lift - p.falseLift) : 99;
+              let speed = 35;
+              if (distSweet <= 3.1) {
+                speed = 8.0;
+                p.inSweet = true;
+                if (!p.clickedSweet) {
+                  p.clickedSweet = true;
+                  p.sweetFlash = 1;
+                  shakeAmp = 2.0;
+                  playMetalClick(true);
+                }
+              } else {
+                p.inSweet = false;
+                if (distFalse <= 2.2) {
+                  speed = 15.5;
+                  if (!p.clickedFalse) {
+                    p.clickedFalse = true;
+                    p.falseFlash = 0.9;
+                    playMetalClick(false);
+                    showEcho("FALSE SET · 继续顶穿", false);
+                  }
+                }
+              }
+              p.lift = Math.min(maxLift, p.lift + speed * dt);
+              scrapeAccum += speed * dt;
+              if (scrapeAccum > 5.5) {
+                scrapeAccum = 0;
+                playNoiseTick(1450 + p.lift * 18, 7, 0.016, 0.028);
+              }
+              if (p.lift > p.targetLift + 3.6) {
+                p.overset = true;
+                p.inSweet = false;
+                p.oversetFlash = 1;
+                shakeAmp = 4.0;
+                playOversetThud();
+                showEcho("OVERSET · 顶过头了", true);
+              }
+            }
+          } else {
+            p.inSweet = false;
+            p.lift = Math.max(0, p.lift - 150 * dt);
+          }
+        }
+
+        renderPins();
+        requestAnimationFrame(tick);
+      }
+
+      applyTheme();
+      buildLock(0);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

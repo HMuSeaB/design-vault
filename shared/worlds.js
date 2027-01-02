@@ -42,6 +42,42 @@
     { id: "proof",    title: "活字压印试纸 · Proof", tag: "LETTERPRESS", color: "#C84B31", href: "portfolio/experiments/promptc-proof.html", desc: "promptc 提示词编译器的全幅棉纸压印试纸页：模拟铅字凸版压痕、裁切角线与朱印落款。" }
   ];
 
+  /* Portfolio Playable Mini Games (root-relative paths, zero-dependency single files) */
+  var PORTFOLIO_GAMES = [
+    {
+      id: "strung",
+      num: "GAME 01",
+      title: "引弦 · STRUNG",
+      titleEn: "STRUNG · Acoustic Deflection",
+      medium: "CANVAS 2D · WEB AUDIO",
+      color: "#C6412D",
+      href: "portfolio/games/strung.html",
+      desc: "按住拖出紧绷琴弦，借弦折射弹珠并按弦长奏响 D 大调五声泛音；拉弦时进入凝神慢镜，提前布下多根弦可触发连续折弦连击。",
+      descEn: "Drag to stretch taut silk strings and deflect a brass marble into shrinking vermilion rings. Each string rings in D-major pentatonic pitch by length, with slow-motion aiming and multi-bounce combos.",
+      controls: "按住拖弦 · 松手折射入环 · M 静音 · Space 重开",
+      controlsEn: "Drag to string · Deflect into ring · M mute · Space restart",
+      storageKey: "dv_strung_best_v1",
+      recordLabel: "BEST",
+      recordUnit: "pts"
+    },
+    {
+      id: "tumbler",
+      num: "GAME 02",
+      title: "听锁 · TUMBLER",
+      titleEn: "TUMBLER · Acoustic Lockpicking",
+      medium: "PURE SVG · PROCEDURAL FOLEY",
+      color: "#DF4B1E",
+      href: "portfolio/games/tumbler.html",
+      desc: "零 Canvas、零计时、纯 SVG 精密机械弹子锁剖面。凭阻力与应力线摸出绑定顺序，听清剪切线咔嗒顿点顺势松手；高阶锁含工字防盗弹子（SPOOL）与无限程序化锁芯。",
+      descEn: "Zero-canvas, zero-timer pure SVG cutaway pin-tumbler lock. Feel binding-pin resistance and stress lines, release on the crisp shear-line click, and clear spool-pin false sets across procedural locks.",
+      controls: "按住顶起弹子 · 或键盘 ←/→ 选柱 ↑/Space 顶起 · R 泄力",
+      controlsEn: "Hold pin to lift · or ←/→ select & ↑/Space lift · R release",
+      storageKey: "dv_tumbler_solved_v1",
+      recordLabel: "OPENED",
+      recordUnit: "locks"
+    }
+  ];
+
   function getPortfolioWorlds(rootPrefix) {
     var base = rootPrefix ? rootPrefix.replace(/\/+$/, "") + "/" : "../";
     return PORTFOLIO_WORLDS.map(function (w) {
@@ -59,12 +95,39 @@
     });
   }
 
+  function getPortfolioGames(rootPrefix) {
+    var base = rootPrefix ? rootPrefix.replace(/\/+$/, "") + "/" : "../";
+    return PORTFOLIO_GAMES.map(function (g) {
+      var href = g.href.indexOf("portfolio/") === 0
+        ? "./" + g.href.slice("portfolio/".length)
+        : base + g.href;
+      return {
+        id: g.id,
+        num: g.num,
+        title: g.title,
+        titleEn: g.titleEn,
+        medium: g.medium,
+        color: g.color,
+        href: href,
+        desc: g.desc,
+        descEn: g.descEn,
+        controls: g.controls,
+        controlsEn: g.controlsEn,
+        storageKey: g.storageKey,
+        recordLabel: g.recordLabel,
+        recordUnit: g.recordUnit
+      };
+    });
+  }
+
   global.DV_WORLDS = {
     compass: {
       inner: COMPASS_INNER,
       outer: COMPASS_OUTER
     },
     portfolio: PORTFOLIO_WORLDS,
-    getPortfolioWorlds: getPortfolioWorlds
+    games: PORTFOLIO_GAMES,
+    getPortfolioWorlds: getPortfolioWorlds,
+    getPortfolioGames: getPortfolioGames
   };
 })(typeof window !== "undefined" ? window : this);
