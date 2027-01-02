@@ -14,6 +14,7 @@
 3. **微型游艺台（Playable Mini Games · `portfolio/games/`）**：
    - **GAME 01 · 引弦（STRUNG）**：Canvas 2D 物理折射与 D 大调五声拨弦共振，拉弦慢镜瞄准，支持素笺 / 黑漆双色纸面。
    - **GAME 02 · 听锁（TUMBLER）**：纯 SVG 精密弹子锁剖面与金属声学盲解，支持冷灰图纸 / 阳极黑铝切换及工字防盗弹子。
+   - **GAME 03 · 套印（OVERPRINT）**：纯 DOM + CSS `mix-blend-mode: multiply` 孔版专色减色套印拼版，含四角错色收敛套准十字、8 幅手绘版式与无限手印。
    - 数据真源收口于 `shared/worlds.js`（`PORTFOLIO_GAMES`），支持站内全幅剧场弹窗即点即玩、独立全屏访问与 `localStorage` 战绩同步。
 4. **七件自研作品 · 内嵌核心机制可玩微切片**：
    - **01 · Design Vault**：水粉四色混色试片（一键复制混合 Hex）、弹簧数字滚轮计数器、向右拖拽加盖 2026 封箱印记滑轨。

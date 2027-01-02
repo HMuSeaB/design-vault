@@ -118,7 +118,7 @@
       <button type="button" class="pf-vernier-chapter" data-jump="#worlds" style="top: 14%;" data-tooltip="02 · 实景画廊与手作实验 (15)" data-tooltip-en="02 · Live Worlds &amp; Sketches (15)">
         <span>02</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#games" style="top: 28%;" data-tooltip="03 · 微型游艺台 (2)" data-tooltip-en="03 · Playable Mini Games (2)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#games" style="top: 28%;" data-tooltip="03 · 微型游艺台 (3)" data-tooltip-en="03 · Playable Mini Games (3)">
         <span>03</span>
       </button>
       <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 42%;" data-tooltip="04 · 七件自研代表作" data-tooltip-en="04 · Selected Work (7)">
@@ -357,7 +357,7 @@
     <section class="pf-section pf-games" id="games" data-chapter="games">
       <div class="pf-sec-head">
         <div>
-          <span class="pf-sec-index">02 // PLAYABLE GAMES · 02 CABINETS</span>
+          <span class="pf-sec-index">02 // PLAYABLE GAMES · 03 CABINETS</span>
           <h2 class="pf-sec-title" data-i18n="games.title">微型游艺台</h2>
         </div>
         <p class="pf-worlds-hint" data-i18n="games.hint">零依赖单文件原创小游戏 · 站内即点即玩，亦支持独立全屏</p>
@@ -515,6 +515,57 @@
                 <span data-i18n="games.play">即刻开玩</span>
               </button>
               <a href="./games/tumbler.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
+                <span data-i18n="games.standalone">独立全屏 ↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Game 03 · 套印 · OVERPRINT -->
+        <article class="pf-game-card" data-game-id="overprint" style="--gc:#1E6BE0">
+          <button type="button" class="pf-game-stage pf-game-stage-overprint" data-game-play="overprint" aria-label="Play OVERPRINT">
+            <div class="pf-riso-preview" aria-hidden="true">
+              <div class="pf-riso-sheet">
+                <span class="pf-riso-reg pf-riso-reg-tl"></span>
+                <span class="pf-riso-reg pf-riso-reg-tr"></span>
+                <span class="pf-riso-reg pf-riso-reg-bl"></span>
+                <span class="pf-riso-reg pf-riso-reg-br"></span>
+                <div class="pf-riso-plate pf-riso-plate-c"></div>
+                <div class="pf-riso-plate pf-riso-plate-m"></div>
+                <div class="pf-riso-plate pf-riso-plate-y"></div>
+              </div>
+            </div>
+            <span class="pf-game-plate">CSS MULTIPLY · RISO</span>
+            <span class="pf-game-record" data-game-record="overprint" hidden></span>
+            <span class="pf-game-play-cue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4.8 3.2L12.6 8L4.8 12.8V3.2Z" fill="currentColor"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="pf-game-body">
+            <div class="pf-game-meta">
+              <span class="pf-game-num">GAME 03</span>
+              <span class="pf-game-kind" data-i18n="games.overprint.badge">孔版叠色 · 光学套准</span>
+            </div>
+            <h3 class="pf-game-title" data-i18n="games.overprint.title">套印 · OVERPRINT</h3>
+            <p class="pf-game-desc" data-i18n="games.overprint.desc">
+              零 Canvas、零 SVG，纯 DOM 与 CSS multiply 减色叠印。拖动并旋转群青、朱红、姜黄三块色版套准目标样张，看四角十字从错色收敛至吻合。
+            </p>
+            <ul class="pf-game-specs" aria-label="Game mechanics">
+              <li data-i18n="games.overprint.t1">纯 CSS 减色叠印</li>
+              <li data-i18n="games.overprint.t2">四角套准十字</li>
+              <li data-i18n="games.overprint.t3">日光棉纸 × 暗室透台</li>
+            </ul>
+            <div class="pf-game-actions">
+              <button type="button" class="pf-btn pf-btn-primary" data-game-play="overprint" data-elastic>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 2.8L13 8L4.5 13.2V2.8Z" fill="currentColor"/>
+                </svg>
+                <span data-i18n="games.play">即刻开玩</span>
+              </button>
+              <a href="./games/overprint.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
                 <span data-i18n="games.standalone">独立全屏 ↗</span>
               </a>
             </div>

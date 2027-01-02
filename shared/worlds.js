@@ -75,6 +75,22 @@
       storageKey: "dv_tumbler_solved_v1",
       recordLabel: "OPENED",
       recordUnit: "locks"
+    },
+    {
+      id: "overprint",
+      num: "GAME 03",
+      title: "套印 · OVERPRINT",
+      titleEn: "OVERPRINT · Risograph Registration",
+      medium: "CSS MULTIPLY · RISO",
+      color: "#1E6BE0",
+      href: "portfolio/games/overprint.html",
+      desc: "零 Canvas、零 SVG，纯 DOM 与 CSS mix-blend-mode: multiply 减色孔版套印。拖动并旋转群青、朱红、姜黄三块半透明色版套准目标样张，观察四角十字套准线从错色收敛至吻合。",
+      descEn: "Zero-canvas, zero-SVG pure CSS multiply Risograph registration puzzle. Drag and rotate translucent Cobalt, Vermilion, and Ochre plates to match the specimen proof as the corner crosshairs converge.",
+      controls: "拖动色版 · 右键或 R 旋转 90° · 1/2/3 换色版 · 方向键微调",
+      controlsEn: "Drag plate · Right-click or R rotate 90° · 1/2/3 ink · Arrows nudge",
+      storageKey: "dv_overprint_solved_v1",
+      recordLabel: "PRINTED",
+      recordUnit: "editions"
     }
   ];
 
