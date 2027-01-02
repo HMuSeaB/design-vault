@@ -4187,17 +4187,11 @@ html[data-motion="off"] .pf-reel-dialog {
    -------------------------------------------------------------------------- */
 .pf-games-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
 }
 
-@media (max-width: 1020px) {
-  .pf-games-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .pf-games-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -4368,6 +4362,26 @@ html[data-skin="abyssal"] .pf-riso-sheet {
 .pf-game-card:hover .pf-riso-plate-m,
 .pf-game-card:hover .pf-riso-plate-y {
   transform: translate(0, 0);
+}
+
+.pf-game-stage-nodal {
+  background: radial-gradient(circle at 50% 50%, #171A20 0%, #0D0E11 100%);
+  color: #E8E2D4;
+}
+
+.pf-game-art .pf-g-chladni,
+.pf-game-art .pf-g-needle-m {
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.pf-game-card:hover .pf-g-chladni {
+  transform: scale(1.04) rotate(4deg);
+}
+
+.pf-game-card:hover .pf-g-needle-m {
+  transform: translateX(26px);
 }
 
 .pf-game-art {
@@ -4671,6 +4685,8 @@ html[data-skin="abyssal"] .pf-riso-sheet {
   html:not([data-motion="full"]) .pf-game-art .pf-g-ring-inner,
   html:not([data-motion="full"]) .pf-game-art .pf-g-pin-bind,
   html:not([data-motion="full"]) .pf-game-art .pf-g-pick,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-chladni,
+  html:not([data-motion="full"]) .pf-game-art .pf-g-needle-m,
   html:not([data-motion="full"]) .pf-riso-sheet,
   html:not([data-motion="full"]) .pf-riso-plate,
   html:not([data-motion="full"]) .pf-game-play-cue,
@@ -4686,6 +4702,8 @@ html[data-motion="off"] .pf-game-art .pf-g-marble,
 html[data-motion="off"] .pf-game-art .pf-g-ring-inner,
 html[data-motion="off"] .pf-game-art .pf-g-pin-bind,
 html[data-motion="off"] .pf-game-art .pf-g-pick,
+html[data-motion="off"] .pf-game-art .pf-g-chladni,
+html[data-motion="off"] .pf-game-art .pf-g-needle-m,
 html[data-motion="off"] .pf-riso-sheet,
 html[data-motion="off"] .pf-riso-plate,
 html[data-motion="off"] .pf-game-play-cue,

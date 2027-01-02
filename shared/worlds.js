@@ -91,6 +91,22 @@
       storageKey: "dv_overprint_solved_v1",
       recordLabel: "PRINTED",
       recordUnit: "editions"
+    },
+    {
+      id: "nodal",
+      num: "GAME 04",
+      title: "驻波 · NODAL",
+      titleEn: "NODAL · Chladni Resonance",
+      medium: "WEBGL2 GLSL · CYMATICS",
+      color: "#D4A44C",
+      href: "portfolio/games/nodal.html",
+      desc: "实时 WebGL2 GLSL 克拉尼声学振板与连续谐波共振。拖动振板或边缘双轴刻度线调谐 (m, n) 驻波频率，让石英沙脊同时穿过全部星标，听杂音收敛为纯净和弦。",
+      descEn: "Real-time WebGL2 GLSL Chladni acoustic plate and harmonic drone. Drag across the plate or optical edge rails to tune (m, n) standing waves until every beacon settles into silence.",
+      controls: "拖动振板调谐 (m, n) · 边缘刻度单轴微调 · 方向键精调 · M 静音",
+      controlsEn: "Drag plate to tune (m, n) · Edge rails single-axis · Arrows fine-tune · M mute",
+      storageKey: "dv_nodal_tuned_v1",
+      recordLabel: "TUNED",
+      recordUnit: "plates"
     }
   ];
 

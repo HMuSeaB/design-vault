@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>驻波 · NODAL</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Noto Sans SC", monospace;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 300ms ease, color 300ms ease;
+    }
+
+    body.obsidian {
+      --bg: #0D0E11;
+      --fg: #E8E2D4;
+      --muted: rgba(232, 226, 212, 0.5);
+      --line: rgba(232, 226, 212, 0.14);
+      --brass: #D4A44C;
+      --brass-soft: rgba(212, 164, 76, 0.28);
+      --frame-bg: #14161B;
+      --frame-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(212, 164, 76, 0.18);
+    }
+
+    body.alabaster {
+      --bg: #ECE7DC;
+      --fg: #1F1D1A;
+      --muted: rgba(31, 29, 26, 0.52);
+      --line: rgba(31, 29, 26, 0.15);
+      --brass: #A85728;
+      --brass-soft: rgba(168, 87, 40, 0.25);
+      --frame-bg: #F6F2E8;
+      --frame-shadow: 0 24px 52px -24px rgba(26, 22, 16, 0.28), 0 0 0 1px rgba(31, 29, 26, 0.14);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+    }
+
+    .shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(14px, 2.4vw, 28px);
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: inherit;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      opacity: 0.54;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: opacity 160ms ease, border-color 160ms ease;
+    }
+    .back-link:hover {
+      opacity: 1;
+      border-color: currentColor;
+    }
+    html.in-frame .back-link { display: none; }
+
+    .plate-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--brass);
+      color: var(--brass);
+      font-weight: 600;
+    }
+
+    .muted { color: var(--muted); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    button {
+      appearance: none;
+      background: transparent;
+      color: inherit;
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      opacity: 0.72;
+      cursor: pointer;
+      transition: opacity 150ms ease, border-color 150ms ease, transform 110ms ease, background-color 150ms ease;
+    }
+    button:hover {
+      opacity: 1;
+      border-color: var(--line);
+    }
+    button:active { transform: scale(0.96); }
+
+    .stage-center {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .instrument {
+      position: relative;
+      display: grid;
+      grid-template-columns: 26px min(520px, calc(100vw - 84px), calc(100vh - 168px));
+      grid-template-rows: min(520px, calc(100vw - 84px), calc(100vh - 168px)) 26px;
+      gap: 10px;
+      align-items: stretch;
+      justify-items: stretch;
+    }
+
+    /* Hairline Optical Vernier Rails (N on left, M on bottom) */
+    .axis-rail {
+      position: relative;
+      border-radius: 999px;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .axis-rail::before {
+      content: "";
+      position: absolute;
+      background: var(--line);
+    }
+
+    .axis-v::before {
+      top: 6px;
+      bottom: 6px;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-0.5px);
+    }
+
+    .axis-h::before {
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 1px;
+      transform: translateY(-0.5px);
+    }
+
+    .axis-ticks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .axis-tick {
+      position: absolute;
+      background: var(--muted);
+      opacity: 0.45;
+    }
+
+    .axis-v .axis-tick {
+      left: 50%;
+      width: 7px;
+      height: 1px;
+      transform: translate(-50%, -0.5px);
+    }
+
+    .axis-h .axis-tick {
+      top: 50%;
+      height: 7px;
+      width: 1px;
+      transform: translate(-0.5px, -50%);
+    }
+
+    .axis-needle {
+      position: absolute;
+      pointer-events: none;
+      background: var(--brass);
+      border-radius: 999px;
+      box-shadow: 0 0 10px var(--brass-soft);
+      transition: transform 60ms linear;
+    }
+
+    .axis-v .axis-needle {
+      left: 50%;
+      top: 0;
+      width: 14px;
+      height: 3px;
+      transform: translate(-50%, -50%);
+    }
+
+    .axis-h .axis-needle {
+      top: 50%;
+      left: 0;
+      width: 3px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+    }
+
+    .axis-label {
+      position: absolute;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .axis-v .axis-label { top: -18px; left: 50%; transform: translateX(-50%); }
+    .axis-h .axis-label { right: -18px; top: 50%; transform: translateY(-50%); }
+
+    .plate-frame {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--frame-bg);
+      box-shadow: var(--frame-shadow);
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .plate-frame.is-dragging { cursor: grabbing; }
+
+    canvas#glStage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .corner-etch {
+      position: absolute;
+      left: 14px;
+      bottom: 12px;
+      z-index: 3;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--brass);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 280ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .corner-etch.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lock-ring {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border: 1.5px solid transparent;
+      border-radius: inherit;
+      transition: border-color 320ms ease, box-shadow 320ms ease;
+    }
+
+    .lock-ring.is-locked {
+      border-color: var(--brass);
+      box-shadow: inset 0 0 28px var(--brass-soft);
+    }
+
+    .next-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 16px;
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .next-bar.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .next-btn {
+      padding: 7px 20px;
+      border: 1px solid var(--brass);
+      color: var(--brass);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 1;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+    }
+
+    .next-btn:hover {
+      background: var(--brass);
+      color: var(--bg);
+      border-color: var(--brass);
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      flex-shrink: 0;
+      min-height: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .instrument {
+        grid-template-columns: 20px min(340px, calc(100vw - 56px), calc(100vh - 180px));
+        grid-template-rows: min(340px, calc(100vw - 56px), calc(100vh - 180px)) 20px;
+        gap: 8px;
+      }
+      header { font-size: 11px; }
+    }
+  </style>
+</head>
+<body class="obsidian">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <a class="back-link" href="../index.html#games" title="返回 HMuSeaB 游艺台">← 游艺台</a>
+        <span class="plate-mark">NODAL</span>
+        <span id="plateTitle">PLATE I · 四叶节线</span>
+      </div>
+      <div class="controls">
+        <span id="beaconCount" class="muted">0 / 4</span>
+        <span id="solvedText" class="muted">TUNED 0</span>
+        <button id="themeBtn" type="button" title="切换玄铜 / 素石">石</button>
+        <button id="muteBtn" type="button" title="谐振声开关 (M)">声</button>
+        <button id="resetBtn" type="button" title="重置当前振板 (R)">复位</button>
+      </div>
+    </header>
+
+    <main class="stage-center">
+      <div class="instrument">
+        <div id="railN" class="axis-rail axis-v" title="拖动调节纵模频率 n">
+          <span class="axis-label">n</span>
+          <div class="axis-ticks" id="ticksN"></div>
+          <div class="axis-needle" id="needleN"></div>
+        </div>
+
+        <div id="plateFrame" class="plate-frame">
+          <canvas id="glStage"></canvas>
+          <div id="lockRing" class="lock-ring"></div>
+          <div id="cornerEtch" class="corner-etch">RESONANT</div>
+          <div id="nextBar" class="next-bar">
+            <button id="nextBtn" class="next-btn" type="button">谐振锁定 · 下一块振板 →</button>
+          </div>
+        </div>
+
+        <div></div>
+        <div id="railM" class="axis-rail axis-h" title="拖动调节横模频率 m">
+          <span class="axis-label">m</span>
+          <div class="axis-ticks" id="ticksM"></div>
+          <div class="axis-needle" id="needleM"></div>
+        </div>
+      </div>
+    </main>
+
+    <footer id="cueFoot">在振板上任意拖动调谐驻波 · 让所有星标同时落入静止沙脊 · 方向键微调</footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (window.self !== window.top) document.documentElement.classList.add("in-frame");
+      const urlTheme = new URLSearchParams(window.location.search).get("theme");
+      let lightMode = urlTheme === "light" ? true : urlTheme === "dark" ? false : false;
+
+      const SOLVED_KEY = "dv_nodal_tuned_v1";
+      let tunedCount = 0;
+      try { tunedCount = Number(localStorage.getItem(SOLVED_KEY) || 0) || 0; } catch (_) {}
+
+      const MIN_FREQ = 1.0;
+      const MAX_FREQ = 4.6;
+
+      /* Standing wave field: W(x, y; m, n) = 0.5 * (cos(m*pi*x)*cos(n*pi*y) + cos(n*pi*x)*cos(m*pi*y))
+         Never vanishes identically anywhere on [1, 4.6]^2 (W(0, 0) === 1.0 always). */
+      function waveVal(x, y, m, n) {
+        const pi = Math.PI;
+        return 0.5 * (Math.cos(m * pi * x) * Math.cos(n * pi * y) + Math.cos(n * pi * x) * Math.cos(m * pi * y));
+      }
+
+      /* Sample exact well-separated nodal beacons along W(x, y; tm, tn) == 0 */
+      function sampleBeacons(tm, tn, count, seed) {
+        let s = seed >>> 0;
+        function rand() {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        }
+        const candidates = [];
+        const N = 64;
+        for (let iy = 4; iy < N - 4; iy++) {
+          for (let ix = 4; ix < N - 4; ix++) {
+            const x0 = -0.84 + (ix / N) * 1.68;
+            const y0 = -0.84 + (iy / N) * 1.68;
+            const x1 = -0.84 + ((ix + 1) / N) * 1.68;
+            const v0 = waveVal(x0, y0, tm, tn);
+            const v1 = waveVal(x1, y0, tm, tn);
+            if ((v0 <= 0 && v1 >= 0) || (v0 >= 0 && v1 <= 0)) {
+              const t = Math.abs(v1 - v0) > 1e-6 ? -v0 / (v1 - v0) : 0.5;
+              const rx = x0 + t * (x1 - x0);
+              const ry = y0;
+              // Prefer points off the origin and off exact diagonals so wrong modes don't trivially match
+              if (Math.hypot(rx, ry) > 0.22 && Math.abs(Math.abs(rx) - Math.abs(ry)) > 0.08) {
+                candidates.push([rx, ry]);
+              }
+            }
+          }
+        }
+
+        // Deterministic shuffle
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = candidates[i]; candidates[i] = candidates[j]; candidates[j] = tmp;
+        }
+
+        const picked = [];
+        for (const pt of candidates) {
+          if (picked.length >= count) break;
+          let ok = true;
+          for (const prev of picked) {
+            if (Math.hypot(pt[0] - prev[0], pt[1] - prev[1]) < 0.36) { ok = false; break; }
+          }
+          if (ok) picked.push(pt);
+        }
+        return picked;
+      }
+
+      const PLATES = [
+        { title: "PLATE I · 菱环",     tm: 1.0, tn: 2.0, sm: 2.6, sn: 1.3, count: 4, seed: 107 },
+        { title: "PLATE II · 四叶节线", tm: 1.0, tn: 3.0, sm: 2.3, sn: 2.1, count: 4, seed: 211 },
+        { title: "PLATE III · 八瓣花窗", tm: 2.0, tn: 3.0, sm: 1.4, sn: 3.8, count: 5, seed: 319 },
+        { title: "PLATE IV · 双曲弓弦", tm: 1.5, tn: 2.5, sm: 3.3, sn: 1.2, count: 5, seed: 421 },
+        { title: "PLATE V · 晶格花砖",  tm: 2.0, tn: 4.0, sm: 3.4, sn: 1.6, count: 6, seed: 547 },
+        { title: "PLATE VI · 涡星共鸣", tm: 2.5, tn: 3.5, sm: 1.3, sn: 2.9, count: 6, seed: 673 },
+        { title: "PLATE VII · 繁花曼荼", tm: 3.0, tn: 4.0, sm: 1.7, sn: 2.2, count: 7, seed: 787 }
+      ];
+
+      const canvas = document.getElementById("glStage");
+      const plateFrame = document.getElementById("plateFrame");
+      const lockRing = document.getElementById("lockRing");
+      const cornerEtch = document.getElementById("cornerEtch");
+      const nextBar = document.getElementById("nextBar");
+      const nextBtn = document.getElementById("nextBtn");
+      const plateTitleEl = document.getElementById("plateTitle");
+      const beaconCountEl = document.getElementById("beaconCount");
+      const solvedTextEl = document.getElementById("solvedText");
+      const themeBtn = document.getElementById("themeBtn");
+      const muteBtn = document.getElementById("muteBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const railM = document.getElementById("railM");
+      const railN = document.getElementById("railN");
+      const needleM = document.getElementById("needleM");
+      const needleN = document.getElementById("needleN");
+      const ticksM = document.getElementById("ticksM");
+      const ticksN = document.getElementById("ticksN");
+
+      // Build hairline tick marks along M and N axes
+      for (let i = 0; i <= 18; i++) {
+        const pct = (i / 18) * 100;
+        const tm = document.createElement("span");
+        tm.className = "axis-tick";
+        tm.style.left = pct + "%";
+        if (i % 5 === 0) tm.style.height = "11px";
+        ticksM.appendChild(tm);
+
+        const tn = document.createElement("span");
+        tn.className = "axis-tick";
+        tn.style.top = (100 - pct) + "%";
+        if (i % 5 === 0) tn.style.width = "11px";
+        ticksN.appendChild(tn);
+      }
+
+      /* WebGL2 / WebGL1 Fragment Shader for Real-Time Chladni Cymatics */
+      const gl = canvas.getContext("webgl2", { antialias: true, alpha: false })
+        || canvas.getContext("webgl", { antialias: true, alpha: false });
+
+      const VERT_SRC = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const FRAG_SRC = `
+        precision highp float;
+        varying vec2 vUv;
+
+        uniform float uTime;
+        uniform vec2 uFreq;
+        uniform float uLight;
+        uniform float uLock;
+        uniform int uBeaconCount;
+        uniform vec2 uBeacons[8];
+        uniform float uBeaconHit[8];
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(234.34, 435.345));
+          p += dot(p, p + 34.23);
+          return fract(p.x * p.y);
+        }
+
+        float chladni(vec2 p, vec2 f) {
+          float pi = 3.14159265359;
+          return 0.5 * (cos(f.x * pi * p.x) * cos(f.y * pi * p.y) + cos(f.y * pi * p.x) * cos(f.x * pi * p.y));
+        }
+
+        void main() {
+          vec2 p = vUv * 2.0 - 1.0;
+
+          // Subtle physical plate bevel & radial brushed metal vignette
+          float edge = max(abs(p.x), abs(p.y));
+          float radial = length(p);
+
+          float w = chladni(p, uFreq);
+          float aw = abs(w);
+
+          // Gradient-normalized distance to nodal curve so line thickness stays crisp at high frequencies
+          float eps = 0.008;
+          float wx = (chladni(p + vec2(eps, 0.0), uFreq) - chladni(p - vec2(eps, 0.0), uFreq)) / (2.0 * eps);
+          float wy = (chladni(p + vec2(0.0, eps), uFreq) - chladni(p - vec2(0.0, eps), uFreq)) / (2.0 * eps);
+          float grad = max(length(vec2(wx, wy)), 1.4);
+          float dist = aw / grad;
+
+          // Fine quartz sand grain distribution: grains settle tightly along dist -> 0, jitter in anti-nodes
+          vec2 grainCell = floor(vUv * 290.0);
+          float g1 = hash21(grainCell);
+          float jitter = floor(uTime * 18.0) * (1.0 - uLock * 0.96);
+          float gJitter = hash21(grainCell + vec2(jitter * 0.13, jitter * 0.29));
+
+          float ridgeCore = exp(-pow(dist * 32.0, 1.55));
+          float ridgeHalo = exp(-pow(dist * 11.5, 1.35));
+
+          // Grains spark in anti-nodes, crystallize into solid filaments along nodal lines
+          float settledSand = ridgeCore * (0.72 + 0.28 * g1) + ridgeHalo * smoothstep(0.45, 0.96, g1) * 0.55;
+          float dancingDust = (1.0 - ridgeHalo) * smoothstep(0.92, 0.995, gJitter) * (0.28 * aw) * (1.0 - uLock * 0.85);
+          float sand = clamp(settledSand + dancingDust, 0.0, 1.0);
+
+          // Plate base palette (Obsidian Brass vs Alabaster Ink)
+          vec3 darkBase = mix(vec3(0.085, 0.092, 0.11), vec3(0.048, 0.052, 0.064), radial * 0.85);
+          vec3 darkSand = mix(vec3(0.84, 0.72, 0.46), vec3(0.97, 0.93, 0.82), ridgeCore);
+          vec3 darkCol = mix(darkBase, darkSand, sand * 0.94);
+          darkCol += vec3(0.16, 0.11, 0.03) * ridgeCore * uLock * 0.55;
+
+          vec3 lightBase = mix(vec3(0.96, 0.945, 0.905), vec3(0.915, 0.892, 0.845), radial * 0.8);
+          vec3 lightSand = mix(vec3(0.32, 0.24, 0.18), vec3(0.11, 0.10, 0.09), ridgeCore);
+          vec3 lightCol = mix(lightBase, lightSand, sand * 0.88);
+          lightCol += vec3(0.10, 0.04, 0.01) * ridgeCore * uLock * 0.35;
+
+          vec3 col = mix(darkCol, lightCol, uLight);
+
+          // Subtle center excitation pin & hairline reference cross
+          float crossHair = (smoothstep(0.004, 0.001, abs(p.x)) + smoothstep(0.004, 0.001, abs(p.y))) * 0.045;
+          col = mix(col, mix(vec3(0.85, 0.76, 0.55), vec3(0.2, 0.18, 0.16), uLight), crossHair);
+          float pin = smoothstep(0.022, 0.014, radial);
+          col = mix(col, mix(vec3(0.45, 0.37, 0.22), vec3(0.55, 0.45, 0.36), uLight), pin * 0.55);
+
+          // Render resonant beacons directly inside the optical shader
+          for (int i = 0; i < 8; i++) {
+            if (i >= uBeaconCount) break;
+            vec2 bp = uBeacons[i];
+            float hit = uBeaconHit[i];
+            float d = length(p - bp);
+
+            // Beacon vibrates subtly when unaligned, turns dead-still when locked on node
+            float amp = abs(chladni(bp, uFreq));
+            float vib = (1.0 - hit) * min(amp, 0.7) * 0.006 * sin(uTime * 36.0 + float(i) * 2.1);
+            float dVib = length(p - (bp + vec2(vib, -vib * 0.7)));
+
+            float ringR = mix(0.052, 0.036, hit);
+            float ring = smoothstep(0.0075, 0.0015, abs(dVib - ringR));
+            float core = smoothstep(0.018, 0.009, dVib);
+            float glow = exp(-d * 18.0) * (0.28 + 0.55 * hit);
+
+            vec3 idleClr = mix(vec3(0.76, 0.52, 0.28), vec3(0.68, 0.32, 0.18), uLight);
+            vec3 hitClr  = mix(vec3(1.0, 0.89, 0.62), vec3(0.82, 0.29, 0.15), uLight);
+            vec3 bClr = mix(idleClr, hitClr, hit);
+
+            col = mix(col, bClr, clamp(ring * 0.92 + core * 0.95, 0.0, 1.0));
+            col += bClr * glow * (uLight > 0.5 ? 0.22 : 0.45);
+          }
+
+          // Clean inner recessed frame edge
+          float frameLine = smoothstep(0.978, 0.992, edge);
+          col = mix(col, mix(vec3(0.02, 0.02, 0.03), vec3(0.75, 0.72, 0.66), uLight), frameLine * 0.5);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh) || "Shader compile error");
+        }
+        return sh;
+      }
+
+      let prog = null, locs = {};
+      if (gl) {
+        const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+        const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+        prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, "aPos");
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        locs = {
+          uTime: gl.getUniformLocation(prog, "uTime"),
+          uFreq: gl.getUniformLocation(prog, "uFreq"),
+          uLight: gl.getUniformLocation(prog, "uLight"),
+          uLock: gl.getUniformLocation(prog, "uLock"),
+          uBeaconCount: gl.getUniformLocation(prog, "uBeaconCount"),
+          uBeacons: gl.getUniformLocation(prog, "uBeacons[0]"),
+          uBeaconHit: gl.getUniformLocation(prog, "uBeaconHit[0]")
+        };
+      }
+
+      /* Continuous Web Audio Acoustic Plate Resonator */
+      let audioCtx = null, osc1 = null, osc2 = null, droneGain = null, muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = "lowpass";
+          flt.frequency.value = 1100;
+          droneGain = audioCtx.createGain();
+          droneGain.gain.value = 0.0001;
+
+          osc1 = audioCtx.createOscillator();
+          osc2 = audioCtx.createOscillator();
+          osc1.type = "sine";
+          osc2.type = "triangle";
+          const g2 = audioCtx.createGain();
+          g2.gain.value = 0.32;
+
+          osc1.connect(flt);
+          osc2.connect(g2); g2.connect(flt);
+          flt.connect(droneGain);
+          droneGain.connect(audioCtx.destination);
+          osc1.start(); osc2.start();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function updateDrone(active, m, n, ratio) {
+        if (!audioCtx || !droneGain || muted) return;
+        const now = audioCtx.currentTime;
+        const base = 110;
+        osc1.frequency.setTargetAtTime(base * m, now, 0.04);
+        osc2.frequency.setTargetAtTime(base * n * 0.75, now, 0.04);
+        const vol = active ? (0.042 + ratio * 0.025) : 0.0001;
+        droneGain.gain.setTargetAtTime(vol, now, 0.08);
+      }
+
+      function playBeaconChime(idx) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const scale = [392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+        const f = scale[idx % scale.length];
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.0005, now);
+        g.gain.linearRampToValueAtTime(0.055, now + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + 0.42);
+        o.connect(g); g.connect(ac.destination);
+        o.start(now); o.stop(now + 0.45);
+      }
+
+      function playResonantBloom() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+        [220, 329.63, 440, 659.25].forEach((f, idx) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(f, now + idx * 0.055);
+          g.gain.setValueAtTime(0.0005, now + idx * 0.055);
+          g.gain.linearRampToValueAtTime(0.065, now + idx * 0.055 + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0005, now + idx * 0.055 + 1.1);
+          o.connect(g); g.connect(ac.destination);
+          o.start(now + idx * 0.055);
+          o.stop(now + idx * 0.055 + 1.15);
+        });
+      }
+
+      let plateIdx = 0;
+      let curPlate = null;
+      let beacons = [];
+      let beaconHits = new Float32Array(8);
+      let prevHitFlags = [];
+
+      let mVal = 2.0, nVal = 1.5;
+      let targetM = 2.0, targetN = 1.5;
+      let locked = false;
+      let lockHold = 0;
+      let lockAnim = 0;
+      let draggingPlate = false;
+      let draggingAxis = null;
+      let lastPtr = null;
+      const keysDown = new Set();
+
+      function applyTheme() {
+        document.body.className = lightMode ? "alabaster" : "obsidian";
+        themeBtn.textContent = lightMode ? "铜" : "石";
+      }
+
+      function clampFreq(v) {
+        return Math.max(MIN_FREQ, Math.min(MAX_FREQ, v));
+      }
+
+      function makeProceduralPlate(idx) {
+        const steps = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5];
+        const a = steps[(idx * 3 + 1) % steps.length];
+        let b = steps[(idx * 5 + 3) % steps.length];
+        if (Math.abs(a - b) < 0.5) b = steps[(idx * 5 + 5) % steps.length];
+        const tm = Math.min(a, b);
+        const tn = Math.max(a, b);
+        return {
+          title: `PLATE ${idx + 1} · 谐振手调`,
+          tm, tn,
+          sm: clampFreq(tm + (tm > 2.5 ? -1.1 : 1.2)),
+          sn: clampFreq(tn + (tn > 2.8 ? -1.3 : 1.0)),
+          count: Math.min(7, 5 + (idx % 3)),
+          seed: 900 + idx * 137
+        };
+      }
+
+      function loadPlate(idx) {
+        plateIdx = idx;
+        curPlate = idx < PLATES.length ? PLATES[idx] : makeProceduralPlate(idx);
+        beacons = sampleBeacons(curPlate.tm, curPlate.tn, curPlate.count, curPlate.seed);
+        prevHitFlags = beacons.map(() => false);
+        beaconHits.fill(0);
+
+        mVal = targetM = curPlate.sm;
+        nVal = targetN = curPlate.sn;
+        locked = false;
+        lockHold = 0;
+        lockAnim = 0;
+
+        plateTitleEl.textContent = curPlate.title;
+        solvedTextEl.textContent = `TUNED ${tunedCount}`;
+        beaconCountEl.textContent = `0 / ${beacons.length}`;
+        lockRing.classList.remove("is-locked");
+        cornerEtch.classList.remove("show");
+        nextBar.classList.remove("show");
+      }
+
+      function resize() {
+        const rect = plateFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(2, Math.round(rect.width * dpr));
+        canvas.height = Math.max(2, Math.round(rect.height * dpr));
+        if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      // Direct plate drag tuning
+      plateFrame.addEventListener("pointerdown", (e) => {
+        if (locked) return;
+        ensureAudio();
+        draggingPlate = true;
+        lastPtr = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        plateFrame.setPointerCapture(e.pointerId);
+        plateFrame.classList.add("is-dragging");
+      });
+
+      plateFrame.addEventListener("pointermove", (e) => {
+        if (!draggingPlate || !lastPtr || e.pointerId !== lastPtr.id || locked) return;
+        const rect = plateFrame.getBoundingClientRect();
+        const scale = (e.shiftKey ? 0.55 : 2.1) / Math.max(180, rect.width);
+        const dx = (e.clientX - lastPtr.x) * scale;
+        const dy = -(e.clientY - lastPtr.y) * scale;
+        lastPtr.x = e.clientX;
+        lastPtr.y = e.clientY;
+        targetM = clampFreq(targetM + dx);
+        targetN = clampFreq(targetN + dy);
+      });
+
+      function endPlateDrag() {
+        draggingPlate = false;
+        lastPtr = null;
+        plateFrame.classList.remove("is-dragging");
+      }
+      plateFrame.addEventListener("pointerup", endPlateDrag);
+      plateFrame.addEventListener("pointercancel", endPlateDrag);
+
+      // Direct single-axis optical vernier rail scrub
+      function bindRail(rail, isM) {
+        function scrub(e) {
+          if (locked) return;
+          const r = rail.getBoundingClientRect();
+          const t = isM
+            ? Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))
+            : Math.max(0, Math.min(1, 1 - (e.clientY - r.top) / r.height));
+          const val = MIN_FREQ + t * (MAX_FREQ - MIN_FREQ);
+          if (isM) targetM = val; else targetN = val;
+        }
+        rail.addEventListener("pointerdown", (e) => {
+          ensureAudio();
+          draggingAxis = isM ? "m" : "n";
+          rail.setPointerCapture(e.pointerId);
+          scrub(e);
+        });
+        rail.addEventListener("pointermove", (e) => {
+          if (draggingAxis === (isM ? "m" : "n")) scrub(e);
+        });
+        rail.addEventListener("pointerup", () => { draggingAxis = null; });
+        rail.addEventListener("pointercancel", () => { draggingAxis = null; });
+      }
+      bindRail(railM, true);
+      bindRail(railN, false);
+
+      themeBtn.addEventListener("click", () => {
+        lightMode = !lightMode;
+        applyTheme();
+      });
+      muteBtn.addEventListener("click", () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? "静" : "声";
+        if (muted && droneGain && audioCtx) {
+          droneGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.05);
+        }
+      });
+      resetBtn.addEventListener("click", () => loadPlate(plateIdx));
+      nextBtn.addEventListener("click", () => loadPlate(plateIdx + 1));
+
+      window.addEventListener("keydown", (e) => {
+        if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d","W","A","S","D"].includes(e.key)) {
+          e.preventDefault();
+          ensureAudio();
+          keysDown.add(e.key.toLowerCase());
+        } else if (e.key === "r" || e.key === "R") {
+          loadPlate(plateIdx);
+        } else if (e.key === "m" || e.key === "M") {
+          muted = !muted; muteBtn.textContent = muted ? "静" : "声";
+        } else if ((e.key === "Enter" || e.key === " ") && locked) {
+          e.preventDefault();
+          loadPlate(plateIdx + 1);
+        }
+      });
+      window.addEventListener("keyup", (e) => keysDown.delete(e.key.toLowerCase()));
+
+      let lastTs = performance.now();
+
+      function tick(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        // Keyboard fine tuning
+        if (!locked && keysDown.size > 0) {
+          const spd = 0.72 * dt;
+          if (keysDown.has("arrowleft") || keysDown.has("a")) targetM = clampFreq(targetM - spd);
+          if (keysDown.has("arrowright") || keysDown.has("d")) targetM = clampFreq(targetM + spd);
+          if (keysDown.has("arrowup") || keysDown.has("w")) targetN = clampFreq(targetN + spd);
+          if (keysDown.has("arrowdown") || keysDown.has("s")) targetN = clampFreq(targetN - spd);
+        }
+
+        // Smooth physical inertia
+        const kSmooth = Math.min(1, dt * 14);
+        mVal += (targetM - mVal) * kSmooth;
+        nVal += (targetN - nVal) * kSmooth;
+
+        // Evaluate beacons against current standing-wave field
+        let hitCount = 0;
+        let maxErr = 0;
+        const hitTol = 0.082;
+
+        for (let i = 0; i < beacons.length; i++) {
+          const [bx, by] = beacons[i];
+          const err = Math.abs(waveVal(bx, by, mVal, nVal));
+          if (err > maxErr) maxErr = err;
+          const isHit = err < hitTol;
+          if (isHit) hitCount++;
+
+          if (isHit && !prevHitFlags[i] && !locked) {
+            playBeaconChime(i);
+          }
+          prevHitFlags[i] = isHit;
+
+          const targetH = isHit ? 1.0 : Math.max(0, 1.0 - err / 0.24) * 0.45;
+          beaconHits[i] += (targetH - beaconHits[i]) * Math.min(1, dt * 12);
+        }
+
+        // Gentle magnetic snap when very close to full resonance (either (tm,tn) or mirror (tn,tm))
+        if (!locked && !draggingPlate && !draggingAxis && hitCount === beacons.length) {
+          const dDirect = Math.hypot(mVal - curPlate.tm, nVal - curPlate.tn);
+          const dMirror = Math.hypot(mVal - curPlate.tn, nVal - curPlate.tm);
+          const snapM = dDirect <= dMirror ? curPlate.tm : curPlate.tn;
+          const snapN = dDirect <= dMirror ? curPlate.tn : curPlate.tm;
+          if (Math.min(dDirect, dMirror) < 0.28) {
+            targetM += (snapM - targetM) * Math.min(1, dt * 7);
+            targetN += (snapN - targetN) * Math.min(1, dt * 7);
+          }
+        }
+
+        if (!locked && hitCount === beacons.length) {
+          lockHold += dt;
+          if (lockHold >= 0.34) {
+            locked = true;
+            tunedCount += 1;
+            try { localStorage.setItem(SOLVED_KEY, String(tunedCount)); } catch (_) {}
+            solvedTextEl.textContent = `TUNED ${tunedCount}`;
+            lockRing.classList.add("is-locked");
+            cornerEtch.textContent = `MODE (${mVal.toFixed(1)}, ${nVal.toFixed(1)}) · RESONANT`;
+            cornerEtch.classList.add("show");
+            nextBar.classList.add("show");
+            playResonantBloom();
+          }
+        } else if (!locked) {
+          lockHold = Math.max(0, lockHold - dt * 2);
+        }
+
+        if (locked) {
+          lockAnim = Math.min(1, lockAnim + dt * 2.6);
+        } else {
+          lockAnim = Math.max(0, (lockHold / 0.34) * 0.65);
+        }
+
+        beaconCountEl.textContent = `${hitCount} / ${beacons.length}`;
+        updateDrone(draggingPlate || draggingAxis !== null || keysDown.size > 0, mVal, nVal, hitCount / Math.max(1, beacons.length));
+
+        // Update optical vernier needles
+        const pm = ((mVal - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)) * 100;
+        const pn = (1 - (nVal - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)) * 100;
+        needleM.style.left = pm.toFixed(2) + "%";
+        needleN.style.top = pn.toFixed(2) + "%";
+
+        // Render WebGL2 Chladni shader
+        if (gl && prog) {
+          const flatBeacons = new Float32Array(16);
+          for (let i = 0; i < beacons.length; i++) {
+            flatBeacons[i * 2] = beacons[i][0];
+            flatBeacons[i * 2 + 1] = beacons[i][1];
+          }
+          gl.uniform1f(locs.uTime, ts * 0.001);
+          gl.uniform2f(locs.uFreq, mVal, nVal);
+          gl.uniform1f(locs.uLight, lightMode ? 1.0 : 0.0);
+          gl.uniform1f(locs.uLock, lockAnim);
+          gl.uniform1i(locs.uBeaconCount, beacons.length);
+          gl.uniform2fv(locs.uBeacons, flatBeacons);
+          gl.uniform1fv(locs.uBeaconHit, beaconHits);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      applyTheme();
+      loadPlate(0);
+      resize();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

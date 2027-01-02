@@ -118,7 +118,7 @@
       <button type="button" class="pf-vernier-chapter" data-jump="#worlds" style="top: 14%;" data-tooltip="02 · 实景画廊与手作实验 (15)" data-tooltip-en="02 · Live Worlds &amp; Sketches (15)">
         <span>02</span>
       </button>
-      <button type="button" class="pf-vernier-chapter" data-jump="#games" style="top: 28%;" data-tooltip="03 · 微型游艺台 (3)" data-tooltip-en="03 · Playable Mini Games (3)">
+      <button type="button" class="pf-vernier-chapter" data-jump="#games" style="top: 28%;" data-tooltip="03 · 微型游艺台 (4)" data-tooltip-en="03 · Playable Mini Games (4)">
         <span>03</span>
       </button>
       <button type="button" class="pf-vernier-chapter" data-jump="#work" style="top: 42%;" data-tooltip="04 · 七件自研代表作" data-tooltip-en="04 · Selected Work (7)">
@@ -357,7 +357,7 @@
     <section class="pf-section pf-games" id="games" data-chapter="games">
       <div class="pf-sec-head">
         <div>
-          <span class="pf-sec-index">02 // PLAYABLE GAMES · 03 CABINETS</span>
+          <span class="pf-sec-index">02 // PLAYABLE GAMES · 04 CABINETS</span>
           <h2 class="pf-sec-title" data-i18n="games.title">微型游艺台</h2>
         </div>
         <p class="pf-worlds-hint" data-i18n="games.hint">零依赖单文件原创小游戏 · 站内即点即玩，亦支持独立全屏</p>
@@ -566,6 +566,78 @@
                 <span data-i18n="games.play">即刻开玩</span>
               </button>
               <a href="./games/overprint.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
+                <span data-i18n="games.standalone">独立全屏 ↗</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Game 04 · 驻波 · NODAL -->
+        <article class="pf-game-card" data-game-id="nodal" style="--gc:#D4A44C">
+          <button type="button" class="pf-game-stage pf-game-stage-nodal" data-game-play="nodal" aria-label="Play NODAL">
+            <svg class="pf-game-art pf-nodal-art" viewBox="0 0 480 280" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="pf-nodal-glow" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#D4A44C" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0D0E11" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <rect width="480" height="280" fill="url(#pf-nodal-glow)"/>
+              <!-- Chladni nodal curves (mode 2,3 rosette aesthetic) -->
+              <g class="pf-g-chladni" stroke="#F0E4C8" stroke-opacity="0.82" stroke-width="1.8" stroke-linecap="round">
+                <path d="M 240 42 C 296 42, 342 86, 342 140 C 342 194, 296 238, 240 238 C 184 238, 138 194, 138 140 C 138 86, 184 42, 240 42 Z" stroke-opacity="0.48" stroke-dasharray="3 4"/>
+                <path d="M 142 74 Q 240 132 338 74 Q 280 140 338 206 Q 240 148 142 206 Q 200 140 142 74 Z"/>
+                <path d="M 178 44 Q 240 108 302 44 M 178 236 Q 240 172 302 236" stroke-opacity="0.65"/>
+                <path d="M 104 102 Q 168 140 104 178 M 376 102 Q 312 140 376 178" stroke-opacity="0.65"/>
+              </g>
+              <!-- Center excitation pin -->
+              <circle cx="240" cy="140" r="3.5" fill="#D4A44C" fill-opacity="0.7"/>
+              <!-- Resonant beacons -->
+              <g class="pf-g-beacons">
+                <circle cx="174" cy="96" r="10" stroke="#D4A44C" stroke-width="1.4"/>
+                <circle cx="174" cy="96" r="3.2" fill="#FFF0C4"/>
+                <circle cx="306" cy="96" r="10" stroke="#D4A44C" stroke-width="1.4"/>
+                <circle cx="306" cy="96" r="3.2" fill="#FFF0C4"/>
+                <circle cx="174" cy="184" r="10" stroke="#D4A44C" stroke-width="1.4"/>
+                <circle cx="174" cy="184" r="3.2" fill="#FFF0C4"/>
+                <circle cx="306" cy="184" r="10" stroke="#D4A44C" stroke-width="1.4"/>
+                <circle cx="306" cy="184" r="3.2" fill="#FFF0C4"/>
+              </g>
+              <!-- Bottom & left optical scale hairlines -->
+              <line x1="88" y1="256" x2="392" y2="256" stroke="#E8E2D4" stroke-opacity="0.22" stroke-width="1"/>
+              <rect class="pf-g-needle-m" x="238" y="250" width="4" height="12" rx="2" fill="#D4A44C"/>
+            </svg>
+            <span class="pf-game-plate">WEBGL2 GLSL · CYMATICS</span>
+            <span class="pf-game-record" data-game-record="nodal" hidden></span>
+            <span class="pf-game-play-cue" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M4.8 3.2L12.6 8L4.8 12.8V3.2Z" fill="currentColor"/>
+              </svg>
+            </span>
+          </button>
+
+          <div class="pf-game-body">
+            <div class="pf-game-meta">
+              <span class="pf-game-num">GAME 04</span>
+              <span class="pf-game-kind" data-i18n="games.nodal.badge">实时着色器 · 声学谐振</span>
+            </div>
+            <h3 class="pf-game-title" data-i18n="games.nodal.title">驻波 · NODAL</h3>
+            <p class="pf-game-desc" data-i18n="games.nodal.desc">
+              实时 WebGL2 GLSL 克拉尼声学振板与连续谐波共振。拖动振板调谐 (m, n) 驻波频率，让石英沙脊同时穿过全部星标，听杂音收敛为纯净和弦。
+            </p>
+            <ul class="pf-game-specs" aria-label="Game mechanics">
+              <li data-i18n="games.nodal.t1">WebGL2 片元驻波</li>
+              <li data-i18n="games.nodal.t2">连续谐波声场</li>
+              <li data-i18n="games.nodal.t3">玄铜 × 素石振板</li>
+            </ul>
+            <div class="pf-game-actions">
+              <button type="button" class="pf-btn pf-btn-primary" data-game-play="nodal" data-elastic>
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.5 2.8L13 8L4.5 13.2V2.8Z" fill="currentColor"/>
+                </svg>
+                <span data-i18n="games.play">即刻开玩</span>
+              </button>
+              <a href="./games/nodal.html" target="_blank" rel="noopener noreferrer" class="pf-btn pf-btn-ghost" data-elastic>
                 <span data-i18n="games.standalone">独立全屏 ↗</span>
               </a>
             </div>
