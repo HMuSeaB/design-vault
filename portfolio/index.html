@@ -190,6 +190,46 @@
             </button>
           </div>
         </div>
+
+        <!-- Right 2026 Showreel Theater Card (Poster Only in Repo; Full MP4 via GitHub Release) -->
+        <aside class="pf-hero-reel" aria-label="2026 Showreel Preview">
+          <button
+            type="button"
+            class="pf-reel-card"
+            id="pf-reel-trigger"
+            data-release-src="https://github.com/HMuSeaB/design-vault/releases/download/showreel-2026/design-vault-2026-showreel.mp4"
+            data-local-src="../.antigravity_docs/scratch/showreel/design-vault-2026-showreel.mp4"
+            data-release-page="https://github.com/HMuSeaB/design-vault/releases/tag/showreel-2026"
+            aria-haspopup="dialog"
+            aria-controls="pf-reel-modal"
+          >
+            <div class="pf-reel-stage">
+              <img
+                class="pf-reel-poster"
+                src="./thumbs/showreel-2026.webp"
+                alt="Design Vault 2026 Showreel Poster"
+                width="1280"
+                height="720"
+                decoding="async"
+                fetchpriority="high"
+              >
+              <span class="pf-reel-scrim" aria-hidden="true"></span>
+              <span class="pf-reel-spec" aria-hidden="true">1080P · 60FPS · 01:16</span>
+              <span class="pf-reel-play" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <path d="M6.8 4.4L15.6 10L6.8 15.6V4.4Z" fill="currentColor"/>
+                </svg>
+              </span>
+            </div>
+            <div class="pf-reel-foot">
+              <div class="pf-reel-meta">
+                <span class="pf-reel-kicker">2026 SHOWREEL</span>
+                <strong class="pf-reel-title" data-i18n="hero.reel.title">个人视觉宇宙 · 76 秒五幕动态实录</strong>
+              </div>
+              <span class="pf-reel-action" data-i18n="hero.reel.watch">播放正片 ↗</span>
+            </div>
+          </button>
+        </aside>
       </div>
     </section>
 
@@ -1006,6 +1046,56 @@
             <span>下一景 →</span>
             <span class="pf-lb-peek" id="pf-lb-peek-next"></span>
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2026 Showreel Theater Modal (On-Demand Stream from GitHub Release / Local Fallback) -->
+  <div class="pf-lb pf-reel-modal" id="pf-reel-modal" role="dialog" aria-modal="true" aria-labelledby="pf-reel-modal-title" hidden>
+    <div class="pf-lb-backdrop" id="pf-reel-backdrop" aria-hidden="true"></div>
+    <div class="pf-reel-dialog">
+      <div class="pf-reel-bar">
+        <div class="pf-reel-bar-title">
+          <span class="pf-reel-bar-dot" aria-hidden="true"></span>
+          <span id="pf-reel-modal-title" data-i18n="hero.reel.modalTitle">DESIGN VAULT · 2026 SHOWREEL</span>
+          <span class="pf-reel-bar-meta">1080p · 60fps · Stereo</span>
+        </div>
+        <div class="pf-reel-bar-actions">
+          <a
+            class="pf-reel-dl"
+            id="pf-reel-release-link"
+            href="https://github.com/HMuSeaB/design-vault/releases/tag/showreel-2026"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="hero.reel.release"
+          >GitHub Release ↗</a>
+          <button type="button" class="pf-lb-close" id="pf-reel-close" aria-label="关闭视频剧场">×</button>
+        </div>
+      </div>
+      <div class="pf-reel-player-wrap">
+        <video
+          class="pf-reel-video"
+          id="pf-reel-video"
+          controls
+          playsinline
+          preload="none"
+          poster="./thumbs/showreel-2026.webp"
+        ></video>
+        <div class="pf-reel-fallback" id="pf-reel-fallback" hidden>
+          <p class="pf-reel-fb-title" data-i18n="hero.reel.fbTitle">视频资源尚未到达或正在加载</p>
+          <p class="pf-reel-fb-desc" data-i18n="hero.reel.fbDesc">正片托管于 GitHub Release（showreel-2026），以保持代码仓库零体积膨胀。若刚完成部署，请先上传 MP4 资产或点击下方直接访问 Release 页面。</p>
+          <div class="pf-reel-fb-btns">
+            <button type="button" class="pf-btn pf-btn-primary" id="pf-reel-retry" data-i18n="hero.reel.retry">重新加载视频</button>
+            <a
+              class="pf-btn pf-btn-ghost"
+              id="pf-reel-fb-link"
+              href="https://github.com/HMuSeaB/design-vault/releases/tag/showreel-2026"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="hero.reel.openRelease"
+            >前往 GitHub Release ↗</a>
+          </div>
         </div>
       </div>
     </div>

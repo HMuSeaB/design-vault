@@ -73,6 +73,14 @@
       "hero.stat3.unit": "件 · Go / C# / Web",
       "hero.cta.work": "检阅 2026 代表作",
       "hero.cta.vault": "打开 Design Vault 画廊",
+      "hero.reel.title": "个人视觉宇宙 · 76 秒五幕动态实录",
+      "hero.reel.watch": "播放正片 ↗",
+      "hero.reel.modalTitle": "DESIGN VAULT · 2026 SHOWREEL",
+      "hero.reel.release": "GitHub Release ↗",
+      "hero.reel.fbTitle": "视频资源尚未到达或正在加载",
+      "hero.reel.fbDesc": "正片托管于 GitHub Release（showreel-2026），以保持代码仓库零体积膨胀。若尚未上传 MP4 资产，请先发布 Release 或点击下方访问发布页。",
+      "hero.reel.retry": "重新加载视频",
+      "hero.reel.openRelease": "前往 GitHub Release ↗",
       "dial.title": "全站弹簧与棘轮拟音调参台",
       "dial.soundArm": "点按激活棘轮音效",
       "dial.soundOff": "棘轮音效：关",
@@ -210,6 +218,14 @@
       "hero.stat3.unit": "items · Go / C# / Web",
       "hero.cta.work": "Explore 2026 Work",
       "hero.cta.vault": "Open Design Vault Gallery",
+      "hero.reel.title": "Visual Universe · 76s 5-Act Showreel",
+      "hero.reel.watch": "Watch Reel ↗",
+      "hero.reel.modalTitle": "DESIGN VAULT · 2026 SHOWREEL",
+      "hero.reel.release": "GitHub Release ↗",
+      "hero.reel.fbTitle": "Showreel Stream Unavailable",
+      "hero.reel.fbDesc": "Hosted on GitHub Releases (showreel-2026) to keep the repository lightweight. Upload the MP4 asset to the release or open the release page below.",
+      "hero.reel.retry": "Retry Stream",
+      "hero.reel.openRelease": "Open GitHub Release ↗",
       "dial.title": "Live Spring & Ratchet Foley Tuner",
       "dial.soundArm": "Click to Arm Foley",
       "dial.soundOff": "Foley: Off",
@@ -2638,6 +2654,96 @@
       if (e.key === "Escape") closeWorld();
       else if (e.key === "ArrowLeft") openWorld(activeIdx - 1);
       else if (e.key === "ArrowRight") openWorld(activeIdx + 1);
+    });
+  })();
+
+  /* ------------------------------------------------------------------------
+     17. Hero 2026 Showreel Theater Modal (GitHub Release + Local Dev Fallback)
+     ------------------------------------------------------------------------ */
+  (function initShowreelTheater() {
+    var trigger = document.getElementById("pf-reel-trigger");
+    var modal = document.getElementById("pf-reel-modal");
+    var video = document.getElementById("pf-reel-video");
+    var backdrop = document.getElementById("pf-reel-backdrop");
+    var closeBtn = document.getElementById("pf-reel-close");
+    var fallback = document.getElementById("pf-reel-fallback");
+    var retryBtn = document.getElementById("pf-reel-retry");
+    if (!trigger || !modal || !video) return;
+
+    var releaseSrc = trigger.getAttribute("data-release-src") || "";
+    var localSrc = trigger.getAttribute("data-local-src") || "";
+    var isLocalHost = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname);
+    var sources = isLocalHost && localSrc ? [localSrc, releaseSrc] : [releaseSrc];
+    sources = sources.filter(Boolean);
+
+    var sourceIdx = 0;
+
+    function loadCurrentSource() {
+      if (fallback) fallback.hidden = true;
+      var src = sources[sourceIdx];
+      if (!src) {
+        if (fallback) fallback.hidden = false;
+        return;
+      }
+      if (video.getAttribute("src") !== src) {
+        video.setAttribute("src", src);
+        video.load();
+      }
+      var playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () { /* autoplay blocked: user clicks native controls */ });
+      }
+    }
+
+    function openReel() {
+      audio.tap();
+      sourceIdx = 0;
+      modal.hidden = false;
+      loadCurrentSource();
+    }
+
+    function closeReel() {
+      if (modal.hidden) return;
+      audio.tap();
+      try { video.pause(); } catch (_) {}
+      modal.hidden = true;
+    }
+
+    video.addEventListener("error", function () {
+      if (modal.hidden) return;
+      if (sourceIdx + 1 < sources.length) {
+        sourceIdx += 1;
+        loadCurrentSource();
+      } else if (fallback) {
+        fallback.hidden = false;
+      }
+    });
+
+    video.addEventListener("canplay", function () {
+      if (fallback) fallback.hidden = true;
+    });
+
+    trigger.addEventListener("click", openReel);
+    if (closeBtn) closeBtn.addEventListener("click", closeReel);
+    if (backdrop) backdrop.addEventListener("click", closeReel);
+    if (retryBtn) {
+      retryBtn.addEventListener("click", function () {
+        audio.tap();
+        sourceIdx = 0;
+        video.removeAttribute("src");
+        loadCurrentSource();
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (modal.hidden) return;
+      if (e.key === "Escape") {
+        closeReel();
+      } else if (e.key === " " && document.activeElement !== video) {
+        e.preventDefault();
+        if (video.paused) video.play().catch(function () {});
+        else video.pause();
+      }
     });
   })();
 })();
