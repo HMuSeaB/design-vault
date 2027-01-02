@@ -2,7 +2,7 @@
 
 A personal design vault: designs I liked on X, saved as exact numerical specs so an AI can reuse them instead of inventing a purple-blue gradient.
 
-Live gallery: https://hmuseab.github.io/design-vault/ (GitHub Pages, served from `main`). Standalone live pages: [Portfolio](https://hmuseab.github.io/design-vault/portfolio/) · [North (旧城以北)](https://hmuseab.github.io/design-vault/north/) · [A Sheet of Paper (一张纸)](https://hmuseab.github.io/design-vault/paper/) · [A Window (一扇窗)](https://hmuseab.github.io/design-vault/window/) · [64-Control Workbench](https://hmuseab.github.io/design-vault/gallery/controls.html).
+Live gallery: https://hmuseab.github.io/design-vault/ (GitHub Pages, served from `main`). Standalone live pages: [Portfolio](https://hmuseab.github.io/design-vault/portfolio/) · [North (旧城以北)](https://hmuseab.github.io/design-vault/north/) · [A Sheet of Paper (一张纸)](https://hmuseab.github.io/design-vault/paper/) · [A Window (一扇窗)](https://hmuseab.github.io/design-vault/window/) · [Eaves (一檐雨)](https://hmuseab.github.io/design-vault/eaves/) · [Tide (潮汐灯塔)](https://hmuseab.github.io/design-vault/tide/) · [Qishi (栖时)](https://hmuseab.github.io/design-vault/qishi/) · [64-Control Workbench](https://hmuseab.github.io/design-vault/gallery/controls.html).
 
 Modelled on [komako-workshop/stringers](https://github.com/komako-workshop/stringers): one `DESIGN.md` per style, one skill that picks and locks a style, and a visual gallery to choose from. This vault is for web pages, posters, and screens; stringers is for iOS apps.
 

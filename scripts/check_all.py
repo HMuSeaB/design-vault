@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from html.parser import HTMLParser
 import pathlib
 import re
 import subprocess
@@ -140,12 +141,10 @@ def check_no_hardcoded_local_paths() -> bool:
         creationflags=WIN_FLAGS,
     )
     tracked = {ln.strip() for ln in tracked_out.stdout.splitlines() if ln.strip()}
-    # Active local video renderer being iterated concurrently; leave untouched until finalized.
-    skip_portable = {"scripts/render_showreel.py"}
 
     for path in targets:
         rel = path.relative_to(ROOT).as_posix()
-        if rel in skip_portable or (tracked and rel not in tracked):
+        if tracked and rel not in tracked:
             continue
         for ln, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if abs_re.search(line):
@@ -158,6 +157,62 @@ def check_no_hardcoded_local_paths() -> bool:
             print(f"       - {err}")
         return False
     print(f"[PASS] Tracked scripts portable-path gate ({ms:.0f}ms)")
+    return True
+
+
+def check_local_asset_links() -> bool:
+    """Verify local relative <script src> and <link href> targets exist across top-level worlds & gallery."""
+    t0 = time.perf_counter()
+    pages = [
+        ROOT / "eaves" / "index.html",
+        ROOT / "eaves" / "lookdev-lab.html",
+        ROOT / "gallery" / "index.html",
+        ROOT / "gallery" / "controls.html",
+        ROOT / "gallery" / "box.html",
+        ROOT / "gallery" / "blueprints" / "blog-reader.html",
+        ROOT / "north" / "index.html",
+        ROOT / "north" / "walk.html",
+        ROOT / "paper" / "index.html",
+        ROOT / "portfolio" / "index.html",
+        ROOT / "qishi" / "index.html",
+        ROOT / "showcase" / "index.html",
+        ROOT / "tide" / "index.html",
+        ROOT / "window" / "index.html",
+    ]
+
+    class _AssetRefParser(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.refs: list[str] = []
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            t = tag.lower()
+            d = dict(attrs)
+            if t == "script" and d.get("src"):
+                self.refs.append(d["src"] or "")
+            elif t == "link" and d.get("href"):
+                self.refs.append(d["href"] or "")
+
+    errors: list[str] = []
+    for page in pages:
+        if not page.exists():
+            continue
+        parser = _AssetRefParser()
+        parser.feed(page.read_text(encoding="utf-8", errors="ignore"))
+        for raw in parser.refs:
+            target = raw.split("#", 1)[0].split("?", 1)[0].strip()
+            if not target or target.startswith(("http://", "https://", "data:", "//", "mailto:")):
+                continue
+            resolved = (page.parent / target).resolve()
+            if not resolved.exists():
+                errors.append(f"{page.relative_to(ROOT).as_posix()} -> missing asset '{target}'")
+    ms = (time.perf_counter() - t0) * 1000
+    if errors:
+        print(f"[FAIL] Local asset link integrity ({ms:.0f}ms)")
+        for err in errors[:30]:
+            print(f"       - {err}")
+        return False
+    print(f"[PASS] Local asset link integrity ({ms:.0f}ms, {len(pages)} pages)")
     return True
 
 
@@ -178,6 +233,7 @@ def main(argv: list[str]) -> int:
     ok &= run_step("3. Demos, index SOT & dv-motion audit", [py, "scripts/audit_demos.py"])
     ok &= check_learned_ratchet()
     ok &= check_no_hardcoded_local_paths()
+    ok &= check_local_asset_links()
 
     sibling_dir = ROOT.parent / "design"
     if args.skip_sibling_sync:

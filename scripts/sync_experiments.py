@@ -31,7 +31,7 @@ MANIFEST: list[tuple[str, str]] = [
 # Top-level interactive worlds synced from sibling `design` with vault-compass mounted
 WORLD_COMPASS_SNIPPET = (
     '<style>@media (max-width:880px){.dvc-orb{bottom:92px!important;left:14px!important;}}</style>\n'
-    '<script src="../skills/design-vault/assets/vault-compass.js"></script>\n'
+    '<script src="../shared/vault-compass.js"></script>\n'
     '</body>'
 )
 

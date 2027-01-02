@@ -53,7 +53,6 @@ HEIGHT = 1080
 FPS = 60
 
 CHROMIUM_CANDIDATES = [
-    r"C:\Users\36230\AppData\Local\ms-playwright\chromium-1228\chrome-win64\chrome.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
 ]
@@ -62,9 +61,15 @@ NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
 def find_chromium() -> str:
-    env_path = os.environ.get("SHOWREEL_CHROME")
-    if env_path and Path(env_path).is_file():
-        return env_path
+    for env_key in ("SHOWREEL_CHROME", "PLAYWRIGHT_CHROME"):
+        env_path = os.environ.get(env_key)
+        if env_path and Path(env_path).is_file():
+            return env_path
+    pw_root = Path.home() / "AppData" / "Local" / "ms-playwright"
+    if pw_root.is_dir():
+        for exe in sorted(pw_root.glob("chromium-*/chrome-win64/chrome.exe"), reverse=True):
+            if exe.is_file():
+                return str(exe)
     for p in CHROMIUM_CANDIDATES:
         if Path(p).is_file():
             return p

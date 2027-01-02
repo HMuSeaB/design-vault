@@ -24,26 +24,17 @@
   if (currentScript && currentScript.src) {
     try {
       var u = new URL(currentScript.src, location.href);
-      rootBase = u.href.replace(/skills\/design-vault\/assets\/vault-compass\.js(?:\?.*)?$/, "");
+      rootBase = u.href.replace(/shared\/vault-compass\.js(?:\?.*)?$/, "");
     } catch (_) {}
   }
 
-  var INNER_NODES = [
-    { id: "gallery",  label: "GALLERY",  zh: "设计系统画廊", sub: "117 套规范 · 5 套蓝图", href: "gallery/index.html", angle: -135 },
-    { id: "controls", label: "CONTROLS", zh: "微控件工作台", sub: "64 件连续弹簧控件",     href: "gallery/controls.html", angle: -45 },
-    { id: "blog",     label: "BLOG",     zh: "深海博客皮肤", sub: "Abyssal 阅读蓝图",       href: "gallery/blueprints/blog-reader.html?skin=abyssal", angle: 45 },
-    { id: "showcase", label: "SHOWCASE", zh: "动效博客展站", sub: "分裂幕帘 · 双态博客",    href: "showcase/index.html?skin=abyssal", angle: 135 }
-  ];
-
-  var OUTER_NODES = [
-    { id: "window", label: "WINDOW", zh: "一扇窗",     sub: "三幕 Cinemagraph 实景",         href: "window/index.html",  angle: -154 },
-    { id: "paper",  label: "PAPER",  zh: "一张纸",     sub: "水彩混色情绪画纸",               href: "paper/index.html",   angle: -103 },
-    { id: "north",  label: "NORTH",  zh: "旧城以北",   sub: "三层 3D 文学天色空间",           href: "north/index.html",   angle: -51 },
-    { id: "qishi",  label: "QISHI",  zh: "栖时 · 四季", sub: "四季晨昏手帐 · 拾字博客 · 动画图标", href: "qishi/index.html",   angle: 0 },
-    { id: "eaves",  label: "EAVES",  zh: "一檐雨",     sub: "檐下光学雨水调律",               href: "eaves/index.html",   angle: 51 },
-    { id: "box",    label: "BOX",    zh: "9格标本箱",  sub: "拖拽策展 · 拼图导出",            href: "gallery/box.html",   angle: 103 },
-    { id: "tide",   label: "TIDE",   zh: "潮汐灯塔",   sub: "WebGL2 24h 海面潮汐",           href: "tide/index.html",    angle: 154 }
-  ];
+  function getNodes() {
+    var src = global.DV_WORLDS && global.DV_WORLDS.compass;
+    return {
+      inner: (src && src.inner) || [],
+      outer: (src && src.outer) || []
+    };
+  }
 
   function injectStyle() {
     if (document.getElementById("dvc-portal-css")) return;
@@ -165,12 +156,13 @@
     stage.appendChild(center);
 
     var allLinks = [center];
-    INNER_NODES.forEach(function (n) {
+    var nodes = getNodes();
+    nodes.inner.forEach(function (n) {
       var el = makeBlip(n, 33, false);
       stage.appendChild(el);
       allLinks.push(el);
     });
-    OUTER_NODES.forEach(function (n) {
+    nodes.outer.forEach(function (n) {
       var el = makeBlip(n, 48, true);
       stage.appendChild(el);
       allLinks.push(el);
@@ -205,9 +197,21 @@
     document.body.appendChild(panel);
   }
 
+  function boot() {
+    if (global.DV_WORLDS && global.DV_WORLDS.compass) {
+      mount();
+      return;
+    }
+    var s = document.createElement("script");
+    s.src = rootBase + "shared/worlds.js";
+    s.onload = mount;
+    s.onerror = mount;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
+    document.addEventListener("DOMContentLoaded", boot);
   } else {
-    mount();
+    boot();
   }
 })(window);
