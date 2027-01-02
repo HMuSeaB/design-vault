@@ -18,6 +18,7 @@ import argparse
 from html.parser import HTMLParser
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -216,6 +217,42 @@ def check_local_asset_links() -> bool:
     return True
 
 
+def check_signature_fragments() -> bool:
+    """Syntax-check all inline <script> blocks inside scripts/signatures/*.html via node --check."""
+    t0 = time.perf_counter()
+    node = shutil.which("node")
+    if not node:
+        print("[FAIL] Signature fragments JS syntax (node not found on PATH)")
+        return False
+    script_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", re.S | re.I)
+    errors: list[str] = []
+    checked = 0
+    for frag in sorted((ROOT / "scripts" / "signatures").glob("*.html")):
+        txt = frag.read_text(encoding="utf-8", errors="ignore")
+        for idx, body in enumerate(script_re.findall(txt), 1):
+            if not body.strip():
+                continue
+            checked += 1
+            proc = subprocess.run(
+                [node, "--check"],
+                input=body.encode("utf-8"),
+                capture_output=True,
+                timeout=10,
+                creationflags=WIN_FLAGS,
+            )
+            if proc.returncode != 0:
+                msg = (proc.stdout + proc.stderr).decode("utf-8", "replace").strip()
+                errors.append(f"{frag.relative_to(ROOT).as_posix()} <script>#{idx}: {msg[:160]}")
+    ms = (time.perf_counter() - t0) * 1000
+    if errors:
+        print(f"[FAIL] Signature fragments JS syntax ({ms:.0f}ms)")
+        for err in errors:
+            print(f"       - {err}")
+        return False
+    print(f"[PASS] Signature fragments JS syntax ({ms:.0f}ms, {checked} inline scripts)")
+    return True
+
+
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Run all Design Vault static checks.")
     ap.add_argument(
@@ -234,6 +271,7 @@ def main(argv: list[str]) -> int:
     ok &= check_learned_ratchet()
     ok &= check_no_hardcoded_local_paths()
     ok &= check_local_asset_links()
+    ok &= check_signature_fragments()
 
     sibling_dir = ROOT.parent / "design"
     if args.skip_sibling_sync:

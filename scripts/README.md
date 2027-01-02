@@ -22,7 +22,8 @@ All automation scripts live in `scripts/` and fall into three clear lifecycles.
 | `port_chocolatecake.py` -> `chocolatecake_demos.py` | Ports `yui540/ChocolateCake` (MIT) demos into Python data module |
 | `port_sakuga.py` -> `sakuga_controls.py` | Ports `finktheartist/sakuga-vfx` (MIT) controls into Python data module |
 | `yui_pages.py` | Hand-written layout preview generators imported by `generate_demos.py` |
-| `signatures/*.html` | Externalized HTML/CSS/JS signature fragments loaded by `generate_demos.py` |
+| `sig_builders/*.py` | Modular signature stage builders split by style family (`guanmo`, `yu1dot_sets`, `yu1dot_motions`, `stringers`, `physics_panache`) |
+| `signatures/*.html` | Externalized HTML/CSS/JS signature fragments loaded by `generate_demos.py` (inline `<script>` syntax-checked by `check_all.py`) |
 | `generate_styles.py` | Historical style scaffold helper |
 | `unpack_motions.mjs` / `verify_motion.mjs` | Source-unpack and Playwright motion timing verifier (uses `PLAYWRIGHT_CORE` / `PLAYWRIGHT_CHROME` env overrides) |
 
