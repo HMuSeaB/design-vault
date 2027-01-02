@@ -22,11 +22,17 @@ import re
 import sys
 from pathlib import Path
 
-from generate_demos import parse_front_matter, resolve_tokens
+from generate_demos import (
+    EXTRA_GALLERY_DEMOS,
+    HAND_BUILT_DEMOS,
+    parse_front_matter,
+    resolve_tokens,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 STYLES = ROOT / "styles"
-DEMOS = ROOT / "gallery" / "demo"
+GALLERY = ROOT / "gallery"
+DEMOS = GALLERY / "demo"
 
 
 def rule_body(css: str, selector: str) -> str:
@@ -119,14 +125,95 @@ def audit_i18n(slugs):
     return problems
 
 
+def audit_source_of_truth(rows):
+    """Verify 4-way alignment across DESIGN.md dirs, index.tsv, gallery/index.html,
+    disk gallery/demo/*.html, and gallery/demo/demo-manifest.js."""
+    problems = []
+
+    design_dirs = {p.parent.name for p in STYLES.glob("*/DESIGN.md")}
+    tsv_slugs = {r["slug"] for r in rows}
+    for slug in sorted(design_dirs - tsv_slugs):
+        problems.append(f"DESIGN.md exists without styles/index.tsv row: {slug}")
+    for slug in sorted(tsv_slugs - design_dirs):
+        problems.append(f"styles/index.tsv row missing styles/{slug}/DESIGN.md")
+
+    expected_demo_stems = {
+        HAND_BUILT_DEMOS.get(r["slug"], r["slug"])
+        for r in rows
+        if r["kind"] != "archive"
+    } | set(EXTRA_GALLERY_DEMOS)
+    expected_gallery_slugs = expected_demo_stems | {
+        r["slug"] for r in rows if r["kind"] == "archive"
+    }
+
+    idx_html = (GALLERY / "index.html").read_text(encoding="utf-8")
+    styles_match = re.search(r"const STYLES = \[(.*?)\n\];", idx_html, re.S)
+    idx_slugs = set(re.findall(r'slug:\s*"([^"]+)"', styles_match.group(1))) if styles_match else set()
+    for slug in sorted(expected_gallery_slugs - idx_slugs):
+        problems.append(f"gallery/index.html STYLES missing '{slug}'")
+    for slug in sorted(idx_slugs - expected_gallery_slugs):
+        problems.append(f"gallery/index.html STYLES has unlisted entry '{slug}'")
+
+    disk_stems = {p.stem for p in DEMOS.glob("*.html") if p.name != "index.html"}
+    for stem in sorted(expected_demo_stems - disk_stems):
+        problems.append(f"gallery/demo/{stem}.html missing on disk")
+    for stem in sorted(disk_stems - expected_demo_stems):
+        problems.append(f"gallery/demo/{stem}.html unlisted in index.tsv / EXTRA_GALLERY_DEMOS")
+
+    manifest_path = DEMOS / "demo-manifest.js"
+    if not manifest_path.exists():
+        problems.append("gallery/demo/demo-manifest.js missing")
+    else:
+        mf_text = manifest_path.read_text(encoding="utf-8")
+        mf_stems = {name[:-5] for name in re.findall(r'\["([^"]+\.html)"', mf_text)}
+        for stem in sorted(disk_stems - mf_stems):
+            problems.append(f"demo-manifest.js missing '{stem}.html' (run scripts/build_demo_manifest.py)")
+        for stem in sorted(mf_stems - disk_stems):
+            problems.append(f"demo-manifest.js has stale entry '{stem}.html'")
+
+    return problems
+
+
+def audit_gallery_motion():
+    """Enforce AGENTS.md dv-motion and scoped prefers-reduced-motion contract
+    across all user-facing gallery/**/*.html pages."""
+    problems = []
+    media_re = re.compile(r"@media\s*\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)\s*\{", re.I)
+
+    for path in sorted(GALLERY.rglob("*.html")):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith("gallery/nokoto-source/"):
+            continue
+        txt = path.read_text(encoding="utf-8", errors="ignore")
+        if "dv-motion" not in txt:
+            problems.append(f"{rel}: missing localStorage('dv-motion') bootstrap")
+        for m in media_re.finditer(txt):
+            # Walk matching braces for this @media block
+            depth = 1
+            pos = m.end()
+            while pos < len(txt) and depth > 0:
+                if txt[pos] == "{":
+                    depth += 1
+                elif txt[pos] == "}":
+                    depth -= 1
+                pos += 1
+            block = txt[m.end():pos - 1]
+            if 'not([data-motion="full"])' not in block and "not([data-motion='full'])" not in block:
+                line_no = txt.count("\n", 0, m.start()) + 1
+                problems.append(f"{rel}:L{line_no}: @media (prefers-reduced-motion: reduce) missing html:not([data-motion=\"full\"]) scope")
+            if re.search(r"^\s*\*\s*,", block, re.M):
+                line_no = txt.count("\n", 0, m.start()) + 1
+                problems.append(f"{rel}:L{line_no}: forbidden bare global `*` reset inside prefers-reduced-motion")
+    return problems
+
+
 def main(argv) -> int:
     verbose = "-v" in argv
     rows = list(csv.DictReader((STYLES / "index.tsv").read_text(encoding="utf-8").splitlines(),
                                delimiter="\t"))
-    # Hand-built signature labs: the style slug differs from the demo file and
-    # the page is not painted from the generated-demo chassis, so token-drift
-    # checks do not apply. Existence and i18n coverage still do.
-    hand_built = {"gouache": "gouache-dab"}
+    # Hand-built signature labs: shared single source of truth from generate_demos.py.
+    # Token-drift checks skip hand-built layouts; existence, i18n, and motion gates still apply.
+    hand_built = HAND_BUILT_DEMOS
     checked = drifted = 0
     non_archive_slugs = []
     for row in rows:
@@ -160,12 +247,25 @@ def main(argv) -> int:
         elif verbose:
             print(f"ok  {slug}")
     i18n_problems = audit_i18n(non_archive_slugs)
+    sot_problems = audit_source_of_truth(rows)
+    motion_problems = audit_gallery_motion()
     if i18n_problems:
         print("\ni18n gaps:")
         for p in i18n_problems:
             print("  - " + p)
-    print(f"\naudited {checked} demos, {drifted} with drift, {len(i18n_problems)} i18n gaps")
-    return 1 if (drifted or i18n_problems) else 0
+    if sot_problems:
+        print("\nsource-of-truth drift:")
+        for p in sot_problems:
+            print("  - " + p)
+    if motion_problems:
+        print("\ngallery motion contract violations:")
+        for p in motion_problems:
+            print("  - " + p)
+    print(
+        f"\naudited {checked} demos, {drifted} with drift, {len(i18n_problems)} i18n gaps, "
+        f"{len(sot_problems)} index mismatches, {len(motion_problems)} motion violations"
+    )
+    return 1 if (drifted or i18n_problems or sot_problems or motion_problems) else 0
 
 
 if __name__ == "__main__":

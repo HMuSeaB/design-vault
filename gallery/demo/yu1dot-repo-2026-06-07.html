@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yu1dot Repo 2026-06-07 - Design Vault demo</title>
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  } catch (_) {
+    document.documentElement.dataset.motion = "full";
+  }
+  window.__dvMotionMuted = function () {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
@@ -62,7 +78,7 @@
   .pill.accent { background: #FE587A; color: #111111; border-color: #FE587A; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 24px; padding: 24px; }
-  .card { border: 1px solid #D9D9D9; }
+  .card, .controls, .tokens { border: 1px solid #D9D9D9; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 13px; color: #9A9A9A; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
@@ -794,11 +810,12 @@
     });
   });
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v=73815492"></script>
 
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }

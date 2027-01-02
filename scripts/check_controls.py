@@ -7,10 +7,11 @@ hands) with 4 fast, deterministic structural & anti-regression gates:
   2. JS Syntax & VM Sandbox Gate: `node --check` on all JS + inline `<script>`s,
      plus live Node `vm` execution of both Core and Full bundles to catch any
      missing symbol / ReferenceError in exports or `autoWire()`.
-  3. HTML Tag Balance & 48-Card Panel Ownership Gate: zero unclosed tags and zero
+  3. HTML Tag Balance & 64-Card Panel Ownership Gate: zero unclosed tags and zero
      orphan `.control-card` elements in `gallery/controls.html` & blueprints.
-  4. Core CSS Anti-Regression Gate: blocks `transition: all` and unexempted
-     single-curve `transition: ... width` in `00-kernel.css` / `01-core-controls.css`.
+  4. CSS Motion Discipline Gate: blocks `transition: all` and banned `cubic-bezier`
+     overshoot > 1.45 across all 4 `src/*.css` layers, plus unexempted single-curve
+     `transition: ... width` in core layers (`00-kernel.css` / `01-core-controls.css`).
 """
 from __future__ import annotations
 
@@ -244,15 +245,21 @@ def check_core_css_discipline() -> list[str]:
     errs: list[str] = []
     trans_all_re = re.compile(r"transition\s*:[^;]*\ball\b", re.I)
     trans_width_re = re.compile(r"transition\s*:[^;]*\bwidth\b", re.I)
-    for layer in ("00-kernel.css", "01-core-controls.css"):
+    cb_re = re.compile(r"cubic-bezier\(\s*[-0-9.]+\s*,\s*([-0-9.]+)\s*,\s*[-0-9.]+\s*,\s*([-0-9.]+)\s*\)")
+    all_layers = ("00-kernel.css", "01-core-controls.css", "02-atelier-lab.css", "03-data-cards.css")
+    core_layers = {"00-kernel.css", "01-core-controls.css"}
+    for layer in all_layers:
         cp = SRC_DIR / layer
         if not cp.exists():
             continue
         for idx, line in enumerate(cp.read_text(encoding="utf-8").splitlines(), 1):
             if trans_all_re.search(line):
                 errs.append(f"{cp.relative_to(ROOT)}:L{idx} -> forbidden `transition: all`")
-            if trans_width_re.search(line):
+            if layer in core_layers and trans_width_re.search(line):
                 errs.append(f"{cp.relative_to(ROOT)}:L{idx} -> forbidden CSS `width` transition (use createSpring)")
+            for m in cb_re.finditer(line):
+                if float(m.group(1)) > 1.45 or float(m.group(2)) > 1.45:
+                    errs.append(f"{cp.relative_to(ROOT)}:L{idx} -> banned cubic-bezier overshoot > 1.45 ({m.group(0)})")
     return errs
 
 
@@ -261,8 +268,8 @@ def main() -> int:
     checks = [
         ("1. Bundle Sync (src -> Core & Full)", check_bundle_sync),
         ("2. JS Syntax & VM Sandbox Smoke", check_js_and_sandbox),
-        ("3. HTML Tag Balance & 48-Card Panels", check_html_structure),
-        ("4. Core CSS Motion Discipline", check_core_css_discipline),
+        ("3. HTML Tag Balance & 64-Card Panels", check_html_structure),
+        ("4. CSS Motion Discipline (4 Layers)", check_core_css_discipline),
     ]
 
     all_errors: list[str] = []

@@ -986,6 +986,66 @@
         sigNote: "ライト/ダークと Expressive / Calm 切替に対応。5 番目のフォローボタンは円形拡大 → 95ms 溜め → 右方向塗りつぶしの 3 拍リズム。"
       }
     },
+    "nokoto-ui-kit": {
+      zh: {
+        mood: "燕尾竖丝带、20px 色点胶囊、3 色点对话气泡与 90px 速览圆钮四件套",
+        sigTitle: "招牌展示：designnokoto 4-Kit 和风微件",
+        sigNote: "提炼自 designnokoto.com 的四组代表性画廊微机关，无第三方素材拷贝，纯原位 CSS/SVG 重建。"
+      },
+      ja: {
+        mood: "燕尾縦リボン、20px カラー点カプセル、3色ドット吹き出し、90px クイックルックの4点セット",
+        sigTitle: "代表作：designnokoto 4-Kit ギャラリー部品",
+        sigNote: "designnokoto.com から抽出した4つの特徴的なギャラリー部品を、純粋な CSS/SVG で再構成。"
+      }
+    },
+    "nokoto-furukawa": {
+      zh: {
+        mood: "20px 灰点阵纸底、纵走工程时钟与单一工业明黄指针",
+        sigTitle: "招牌展示：Furukawa 点阵与工业明黄实验室",
+        sigNote: "克制白底加 20px 点阵与唯一高对比明黄 #FABE00，体现传统制造业官网的秩序感。"
+      },
+      ja: {
+        mood: "20px ドットグリッド、縦書きエンジニアリング時計と一点の工業イエロー",
+        sigTitle: "代表作：Furukawa ドットグリッド構成",
+        sigNote: "白地と 20px ドット、一点の #FABE00 イエローで製造業サイトの端正な秩序を再現。"
+      }
+    },
+    "nokoto-chilldspot": {
+      zh: {
+        mood: "深蓝夜空上散落的奶油色线描图章，悬停时其余图章退让降透",
+        sigTitle: "招牌展示：chilldspot 夜空图章场",
+        sigNote: "通过归一化坐标散排与 :has() 兄弟退让，在不设传统顶栏的前提下稳住视觉焦点。"
+      },
+      ja: {
+        mood: "紺色の夜空に散らばるクリーム線画スタンプ、ホバー時に周囲が退く構成",
+        sigTitle: "代表作：chilldspot スタンプフィールド",
+        sigNote: "正規化座標と :has() による周囲減光で、自由配置でも視線の焦点を保ちます。"
+      }
+    },
+    "nokoto-daitai-ya": {
+      zh: {
+        mood: "4.34vw 标本方格网格、竖排明朝标题与高饱和青柠植物卡片带",
+        sigTitle: "招牌展示：Daitai-ya 标本方格版式",
+        sigNote: "以单一 --grid 变量统领底纹与留白，再由一条高饱和青柠横带压住结构重心。"
+      },
+      ja: {
+        mood: "4.34vw 標本方眼グリッド、縦書き明朝タイトルとライム色の帯",
+        sigTitle: "代表作：Daitai-ya 標本グリッド",
+        sigNote: "単一の --grid 変数で方眼と余白を統一し、高彩度ライム帯で重心を引き締めます。"
+      }
+    },
+    "nokoto-umi-design": {
+      zh: {
+        mood: "归一化滚动进度 --p 驱动从晴空海平线潜入海底光束与海岸的全程景深",
+        sigTitle: "招牌展示：umi.design 滚动潜海舞台",
+        sigNote: "不依赖 WebGL，仅以单一 --p（0→1）驱动 sticky 舞台中的多层视差与光影过渡。"
+      },
+      ja: {
+        mood: "正規化スクロール進度 --p で空・水平線から海中光条まで潜る多層ステージ",
+        sigTitle: "代表作：umi.design スクロール潜海演出",
+        sigNote: "WebGL を使わず、単一の CSS 変数 --p（0→1）で sticky 舞台の奥行きを統合制御します。"
+      }
+    },
     "gouache-micro-icons": {
       zh: {
         mood: "2×2 水粉暖纸舞台：厚涂飞沫心、三色厚涂书签、蘸墨甩笔触与三拍颜料胶囊",

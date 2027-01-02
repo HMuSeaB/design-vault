@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sakuga Set - Design Vault demo</title>
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  } catch (_) {
+    document.documentElement.dataset.motion = "full";
+  }
+  window.__dvMotionMuted = function () {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #FFFFFF; color: #111111; font-size: 16px; line-height: 1.5; }
@@ -62,7 +78,7 @@
   .pill.accent { background: #FF5FA8; color: #111111; border-color: #FF5FA8; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
   .card { background: #FFFFFF; color: #111111; border-radius: 18px; padding: 24px; }
-  .card { border: 1px solid #B8B3FF; }
+  .card, .controls, .tokens { border: 1px solid #B8B3FF; }
   .card h3 { margin: 0 0 8px; font-size: 17px; }
   .card p { margin: 0 0 16px; font-size: 15px; color: #8580B0; }
   .card .btn { padding: 8px 16px; font-size: 14px; }
@@ -159,7 +175,7 @@ canvas.sakuga-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:
 document.head.append(Object.assign(document.createElement('style'), { textContent: pageCss }));
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-let calm = reduce.matches; reduce.addEventListener?.('change', (e) => { calm = e.matches; });
+let calm = window.__dvMotionMuted ? window.__dvMotionMuted() : reduce.matches; reduce.addEventListener?.('change', (e) => { calm = window.__dvMotionMuted ? window.__dvMotionMuted() : e.matches; });
 
 // ───────── layers ─────────
 // The front layer is one fixed canvas over the whole page. A component can also have a back layer: a canvas inside it, behind the control.
@@ -1208,11 +1224,12 @@ component(window.SakugaFX);
     });
   });
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v=73815492"></script>
 
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }

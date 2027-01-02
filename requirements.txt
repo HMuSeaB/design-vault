@@ -1,0 +1,8 @@
+# Core generator & static audit dependencies (required for CI / scripts/check_all.py)
+PyYAML>=6.0
+
+# Optional offline media & browser-capture scripts (uncomment when running media tools):
+# Pillow>=10.0          # scripts/build_stage3d_assets.py, drift_composite.py, living_scene.py
+# numpy>=1.26           # scripts/analyze_optical_video.py, cinemagraph.py, drift_composite.py
+# opencv-python>=4.9    # scripts/analyze_optical_video.py, build_stage3d_assets.py, cinemagraph.py, living_scene.py
+# playwright>=1.49      # local video capture scripts

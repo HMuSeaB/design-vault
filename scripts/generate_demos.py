@@ -55,6 +55,27 @@ STYLES_DIR = ROOT / "styles"
 DEMO_DIR = ROOT / "gallery" / "demo"
 SIGNATURES_DIR = Path(__file__).resolve().parent / "signatures"
 
+# Single source of truth for hand-built demo pages (slug -> demo file stem).
+# generate_demos.py skips these so hand-crafted pages are never overwritten;
+# audit_demos.py imports this map to verify existence, i18n, and motion rules.
+HAND_BUILT_DEMOS = {
+    "gouache": "gouache-dab",
+    "nokoto-ui-kit": "nokoto-ui-kit",
+    "nokoto-furukawa": "nokoto-furukawa",
+    "nokoto-chilldspot": "nokoto-chilldspot",
+    "nokoto-daitai-ya": "nokoto-daitai-ya",
+    "nokoto-umi-design": "nokoto-umi-design",
+    "yu1dot-classic-six": "yu1dot-classic-six",
+    "yu1dot-new-six": "yu1dot-new-six",
+    "yu1dot-hybrid-atelier": "yu1dot-hybrid-atelier",
+}
+
+# Standalone comparison / material lab demos not tied to a separate DESIGN.md.
+EXTRA_GALLERY_DEMOS = {
+    "material-surfaces",
+    "yu1dot-classic-six-original",
+}
+
 # Shared neutral fallbacks. These are not style tokens.
 NEUTRAL_TEXT = "#111111"
 NEUTRAL_BG = "#FFFFFF"
@@ -132,7 +153,8 @@ var GM = (function () {
     if (event && event.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(10);
   }
   function motionEnabled() {
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return window.__dvMotionMuted ? !window.__dvMotionMuted()
+      : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function bindDrag(handle, opts) {
     var view = handle.ownerDocument.defaultView;
@@ -261,7 +283,8 @@ PRIMS = """
 IO_SCRIPT = """
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }
@@ -514,6 +537,22 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{name} - Design Vault demo</title>
+<script>
+(function () {{
+  try {{
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  }} catch (_) {{
+    document.documentElement.dataset.motion = "full";
+  }}
+  window.__dvMotionMuted = function () {{
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }};
+}})();
+</script>
 <style>
   * {{ box-sizing: border-box; }}
   body {{ margin: 0; font-family: system-ui, sans-serif; background: {bg}; color: {text}; font-size: 16px; line-height: 1.5; }}
@@ -3865,9 +3904,22 @@ def _sig_day_night(tok):
   }
   .source a { color: inherit; }
   @media (prefers-reduced-motion: reduce) {
-    .mochi, .sun::before, .cloud, .scene.night .star, .scene.night .shoot, .scene.night .moon {
+    html:not([data-motion="full"]) .mochi,
+    html:not([data-motion="full"]) .sun::before,
+    html:not([data-motion="full"]) .cloud,
+    html:not([data-motion="full"]) .scene.night .star,
+    html:not([data-motion="full"]) .scene.night .shoot,
+    html:not([data-motion="full"]) .scene.night .moon {
       animation: none !important;
     }
+  }
+  html[data-motion="off"] .mochi,
+  html[data-motion="off"] .sun::before,
+  html[data-motion="off"] .cloud,
+  html[data-motion="off"] .scene.night .star,
+  html[data-motion="off"] .scene.night .shoot,
+  html[data-motion="off"] .scene.night .moon {
+    animation: none !important;
   }
 </style>
 <div class="dn-root" id="dn-root">
@@ -4581,7 +4633,8 @@ def _sig_ember_ribbon(tok):
   var W = canvas.width, H = canvas.height;
   var colors = ['#7A3BFF', '#E0348F', '#FF4D5E', '#FF7A1A', '#FFC56B'];
   var phase = 0, playing = true, selected = 4, scrub = 0.3;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.__dvMotionMuted ? window.__dvMotionMuted()
+    : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function band(i, t, blurred) {
     var y0 = H * (0.22 + i * 0.14);
     var amp = 34 + i * 6;
@@ -5113,7 +5166,8 @@ def _sig_twoclipping_ui_morph(tok):
   playbtn.addEventListener('click', function () { if (timer) pause(); else play(); });
   shape.addEventListener('click', function () { tick(); });
   render();
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+  if (!(window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches)) play();
 })();
 </script>
 """,
@@ -7178,7 +7232,8 @@ def _sig_motions_82(tok):
 # for this vault from the handbook's described scheduler principle.
 PHYS_SPRING = """
 function rsReduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.__dvMotionMuted ? window.__dvMotionMuted()
+    : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 function rsClamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 function rsSpring(n, render) {
@@ -9490,7 +9545,8 @@ def _sig_returnsgd_archive(tok):
 .rs-archive-list strong { display: block; font-size: 14px; line-height: 1.6; }
 .rs-archive-list small { display: block; font-size: 11px; color: #6b7660; line-height: 1.8; margin-top: 2px; }
 .rs-archive-card > button { margin-left: auto; background: #eff3e8; color: #637751; border: none; border-radius: 4px; min-width: 34px; min-height: 34px; font-size: 23px; cursor: ew-resize; touch-action: pan-y; }
-@media (prefers-reduced-motion: reduce) { .rs-archive-row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="full"]) .rs-archive-row { transition: none; } }
+html[data-motion="off"] .rs-archive-row { transition: none; }
 </style>
 <div class="rs-archive"><div class="rs-archive-list"><div class="rs-archive-row" id="rs-archive-row"><div class="rs-archive-inner"><div class="rs-archive-reveal" id="rs-archive-reveal"><span id="rs-archive-badge">&#9638; 继续拖动</span></div><div class="rs-archive-card" id="rs-archive-card"><span class="rs-list-symbol">&#9646;</span><div><strong>周五的设计评审</strong><small>记录观察，再讨论解决方案</small></div><button id="rs-archive-handle" type="button" aria-label="拖动归档设计评审；也可按 Enter 归档">&#10247;</button></div></div></div><div class="rs-list-static"><span class="rs-list-symbol">&#9672;</span><div><strong>整理交互参考</strong><small>标明来源与适用边界</small></div></div><div class="rs-list-static"><span class="rs-list-symbol">&#10035;</span><div><strong>复查移动端布局</strong><small>长标题、窄屏与实际操作</small></div></div></div></div>"""
     controls = _rs_controls(tok, """    <div class="rs-row"><label for="rs-archive-threshold">提交阈值</label><output id="rs-archive-threshold-value">40%</output></div>
@@ -9608,7 +9664,8 @@ def _sig_returnsgd_titanium(tok):
 .rs-card-bottom small { display: block; font-size: 9px; color: #b0bda7; margin-bottom: 4px; }
 .rs-card-bottom strong { font-size: 20px; font-weight: 450; letter-spacing: -.025em; }
 .rs-card-bottom > span { font-size: 26px; color: #a7b69e; }
-@media (prefers-reduced-motion: reduce) { .rs-titanium-card { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="full"]) .rs-titanium-card { transform: none !important; } }
+html[data-motion="off"] .rs-titanium-card { transform: none !important; }
 </style>
 <div class="rs-titanium" id="rs-titanium-area"><div class="rs-titanium-perspective" id="rs-titanium-perspective"><div class="rs-titanium-card" id="rs-titanium-card" tabindex="0" role="img" aria-label="黑钛材质设计通行证，方向键可改变倾角"><div class="rs-titanium-grain" aria-hidden="true"></div><div class="rs-titanium-glare" aria-hidden="true"></div><div class="rs-titanium-content"><div class="rs-card-top"><span>FIELDNOTES®</span><span>DESIGN PASS</span></div><span class="rs-titanium-mark" aria-hidden="true">&#10035;</span><div class="rs-card-bottom"><div><small>材质练习 / 钛黑</small><strong>Crafted to feel.</strong></div><span aria-hidden="true">&#8984;</span></div></div></div></div></div>"""
     controls = _rs_controls(tok, """    <div class="rs-row"><label for="rs-titanium-angle">最大倾角</label><output id="rs-titanium-angle-value">12°</output></div>
@@ -10847,6 +10904,8 @@ def main():
         if row["kind"] == "archive":
             continue
         slug = row["slug"]
+        if slug in HAND_BUILT_DEMOS:
+            continue
         if only and slug not in only:
             continue
         fm = parse_front_matter(STYLES_DIR / slug / "DESIGN.md")

@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Single-command deterministic quality gate for Design Vault.
+
+Runs all fast static checks in sequence:
+  1. `scripts/build_controls.py --check`  (src/ -> assets/ byte-for-byte sync)
+  2. `scripts/check_controls.py`          (JS syntax, VM smoke, HTML balance, 4-layer CSS discipline)
+  3. `scripts/audit_demos.py`             (DESIGN.md token drift, i18n, 4-way index sync, dv-motion contract)
+  4. `DESIGN.md ## Learned` ratchet check (blocks any new missing or malformed Learned section)
+  5. `scripts/sync_experiments.py --check` (runs when sibling `../design` workspace exists, unless --skip-sibling-sync)
+
+Usage:
+  python scripts/check_all.py
+  python scripts/check_all.py --skip-sibling-sync
+"""
+from __future__ import annotations
+
+import argparse
+import pathlib
+import subprocess
+import sys
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+STYLES_DIR = ROOT / "styles"
+WIN_FLAGS = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
+
+# Historical DESIGN.md files created before the `## Learned` rule was enforced.
+# New styles MUST end with `## Learned` + `这套教了我什么：...`; removing entries
+# here as old files are backfilled tightens the ratchet automatically.
+LEGACY_MISSING_LEARNED = {
+    "gouache-atelier-toys",
+    "gouache-micro-icons",
+    "gouache-ui-kit-2x2",
+    "jonychen-grass-welcome",
+    "stompbox-tactile-2x2",
+    "yu1dot-archive-list",
+    "yu1dot-banner-wall",
+    "yu1dot-card-grid",
+    "yu1dot-classic-six",
+    "yu1dot-collection",
+    "yu1dot-heart-bookmark",
+    "yu1dot-hybrid-atelier",
+    "yu1dot-link-list",
+    "yu1dot-motion-index",
+    "yu1dot-motions-32",
+    "yu1dot-motions-40",
+    "yu1dot-motions-41",
+    "yu1dot-motions-42",
+    "yu1dot-motions-82",
+    "yu1dot-new-six",
+    "yu1dot-page-shell",
+    "yu1dot-pill-title",
+    "yu1dot-tips-grid",
+    "yu1dot-title-reveals",
+}
+
+
+def run_step(label: str, cmd: list[str]) -> bool:
+    t0 = time.perf_counter()
+    proc = subprocess.run(
+        cmd,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        creationflags=WIN_FLAGS,
+    )
+    ms = (time.perf_counter() - t0) * 1000
+    status = "PASS" if proc.returncode == 0 else "FAIL"
+    print(f"[{status}] {label} ({ms:.0f}ms)")
+    if proc.returncode != 0:
+        out = (proc.stdout + "\n" + proc.stderr).strip()
+        for line in out.splitlines()[:40]:
+            print(f"       {line}")
+        return False
+    return True
+
+
+def check_learned_ratchet() -> bool:
+    t0 = time.perf_counter()
+    errors: list[str] = []
+    still_missing: set[str] = set()
+
+    for path in sorted(STYLES_DIR.glob("*/DESIGN.md")):
+        slug = path.parent.name
+        txt = path.read_text(encoding="utf-8", errors="ignore")
+        if "## Learned" not in txt:
+            still_missing.add(slug)
+            if slug not in LEGACY_MISSING_LEARNED:
+                errors.append(f"styles/{slug}/DESIGN.md: missing `## Learned` section")
+            continue
+        tail = txt.split("## Learned")[-1].strip()
+        if not tail.startswith("这套教了我什么："):
+            errors.append(
+                f"styles/{slug}/DESIGN.md: `## Learned` must start with `这套教了我什么：`"
+            )
+
+    stale_exempt = sorted(LEGACY_MISSING_LEARNED - still_missing)
+    if stale_exempt:
+        errors.append(
+            "LEGACY_MISSING_LEARNED can be tightened (remove now-compliant slugs): "
+            + ", ".join(stale_exempt)
+        )
+
+    ms = (time.perf_counter() - t0) * 1000
+    if errors:
+        print(f"[FAIL] DESIGN.md ## Learned ratchet ({ms:.0f}ms)")
+        for err in errors:
+            print(f"       - {err}")
+        return False
+    print(
+        f"[PASS] DESIGN.md ## Learned ratchet ({ms:.0f}ms, "
+        f"{len(still_missing)} legacy exempt, 0 new violations)"
+    )
+    return True
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description="Run all Design Vault static checks.")
+    ap.add_argument(
+        "--skip-sibling-sync",
+        action="store_true",
+        help="Skip scripts/sync_experiments.py --check (for standalone clones / CI).",
+    )
+    args = ap.parse_args(argv)
+
+    t0 = time.perf_counter()
+    py = sys.executable
+    ok = True
+    ok &= run_step("1. Controls bundle sync", [py, "scripts/build_controls.py", "--check"])
+    ok &= run_step("2. Controls static & VM gates", [py, "scripts/check_controls.py"])
+    ok &= run_step("3. Demos, index SOT & dv-motion audit", [py, "scripts/audit_demos.py"])
+    ok &= check_learned_ratchet()
+
+    sibling_dir = ROOT.parent / "design"
+    if args.skip_sibling_sync:
+        print("[SKIP] 5. Sibling experiment sync (--skip-sibling-sync)")
+    elif not sibling_dir.exists():
+        print(f"[SKIP] 5. Sibling experiment sync ({sibling_dir} not present)")
+    else:
+        ok &= run_step("5. Sibling experiment sync", [py, "scripts/sync_experiments.py", "--check"])
+
+    total_ms = (time.perf_counter() - t0) * 1000
+    if not ok:
+        print(f"\n[check_all] FAILED in {total_ms:.0f}ms.", file=sys.stderr)
+        return 1
+    print(f"\n[check_all] ALL GATES PASSED in {total_ms:.0f}ms.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

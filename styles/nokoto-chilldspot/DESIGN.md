@@ -52,4 +52,4 @@ Deep night navy `#122138 → #0B1526` paired exclusively with warm cream linewor
 
 ## Learned
 
-打破顶栏不等于混乱：用归一化坐标 + 悬停时 `:has()` 让其余图章退让到 `0.36` 透明度，视觉焦点立刻立住。
+这套教了我什么：打破顶栏不等于混乱：用归一化坐标 + 悬停时 `:has()` 让其余图章退让到 `0.36` 透明度，视觉焦点立刻立住。

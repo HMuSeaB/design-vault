@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ember Ribbon - Design Vault demo</title>
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  } catch (_) {
+    document.documentElement.dataset.motion = "full";
+  }
+  window.__dvMotionMuted = function () {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #0C0807; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
@@ -143,7 +159,8 @@
   var W = canvas.width, H = canvas.height;
   var colors = ['#7A3BFF', '#E0348F', '#FF4D5E', '#FF7A1A', '#FFC56B'];
   var phase = 0, playing = true, selected = 4, scrub = 0.3;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduce = window.__dvMotionMuted ? window.__dvMotionMuted()
+    : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function band(i, t, blurred) {
     var y0 = H * (0.22 + i * 0.14);
     var amp = 34 + i * 6;
@@ -314,11 +331,12 @@
     });
   });
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v=73815492"></script>
 
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }

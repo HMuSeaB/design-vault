@@ -53,4 +53,4 @@ Soft olive-warm neutral palette: warm cream `#F5F4EF`, taupe border/accent `#B4B
 
 ## Learned
 
-日系画廊的记忆点往往不在大布局，而在 4 个克制又有戏的小机关：燕尾丝带、20px 色点胶囊、3 色点对话气泡与跨界 90px 圆钮。
+这套教了我什么：日系画廊的记忆点往往不在大布局，而在 4 个克制又有戏的小机关：燕尾丝带、20px 色点胶囊、3 色点对话气泡与跨界 90px 圆钮。

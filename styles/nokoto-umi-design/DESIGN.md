@@ -57,4 +57,4 @@ High-luminance coastal summer palette: crisp sky blue `#6EC1EE` meeting deep oce
 
 ## Learned
 
-用一个归一化 CSS 变量 `--p`（0→1）接管 sticky 舞台里的全部景深位移与淡入，不用 WebGL 也能做出「空中 → 水下 → 岸边」的连贯叙事感。
+这套教了我什么：用一个归一化 CSS 变量 `--p`（0→1）接管 sticky 舞台里的全部景深位移与淡入，不用 WebGL 也能做出「空中 → 水下 → 岸边」的连贯叙事感。

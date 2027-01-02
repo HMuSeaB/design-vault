@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>yu1dot 奇妙混搭策展控制台 · Hybrid Atelier</title>
+  <script>(function(){try{document.documentElement.dataset.motion=localStorage.getItem("dv-motion")==="off"?"off":"full";}catch(_){document.documentElement.dataset.motion="full";}})();</script>
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.css" />
   <link rel="stylesheet" href="../../skills/design-vault/assets/ui-micro-controls.classic-physics.css" />
   <style>
@@ -885,8 +886,15 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .lq-track, .lq-mercury-knob, .lq-goo-fill, .lq-mode-btn { transition: none; }
+      html:not([data-motion="full"]) .lq-track,
+      html:not([data-motion="full"]) .lq-mercury-knob,
+      html:not([data-motion="full"]) .lq-goo-fill,
+      html:not([data-motion="full"]) .lq-mode-btn { transition: none; }
     }
+    html[data-motion="off"] .lq-track,
+    html[data-motion="off"] .lq-mercury-knob,
+    html[data-motion="off"] .lq-goo-fill,
+    html[data-motion="off"] .lq-mode-btn { transition: none; }
 
     /* #10 老六：左·毛毛虫拉伸开关（控制 Expressive / Calm） */
     .c6-toggle-pill {
@@ -2623,7 +2631,14 @@
 
         var mode = item.liquidMode || "mercury";
         var isOn = !!item.liquidOn;
-        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var reduceMotion = {
+          get matches() {
+            var mode = document.documentElement.dataset.motion;
+            if (mode === "off") return true;
+            if (mode === "full") return false;
+            return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+          }
+        };
 
         var lab = document.createElement("div");
         lab.className = "lq-lab";

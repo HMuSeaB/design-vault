@@ -29,7 +29,7 @@
   }
 
   var INNER_NODES = [
-    { id: "gallery",  label: "GALLERY",  zh: "设计系统画廊", sub: "112 套规范 · 5 套蓝图", href: "gallery/index.html", angle: -135 },
+    { id: "gallery",  label: "GALLERY",  zh: "设计系统画廊", sub: "117 套规范 · 5 套蓝图", href: "gallery/index.html", angle: -135 },
     { id: "controls", label: "CONTROLS", zh: "微控件工作台", sub: "64 件连续弹簧控件",     href: "gallery/controls.html", angle: -45 },
     { id: "blog",     label: "BLOG",     zh: "深海博客皮肤", sub: "Abyssal 阅读蓝图",       href: "gallery/blueprints/blog-reader.html?skin=abyssal", angle: 45 },
     { id: "showcase", label: "SHOWCASE", zh: "动效博客展站", sub: "分裂幕帘 · 双态博客",    href: "showcase/index.html?skin=abyssal", angle: 135 }
@@ -74,7 +74,8 @@
       ".dvc-axis-v{top:2%;bottom:2%;left:50%;width:1px;}" +
       ".dvc-sweep{position:absolute;left:50%;top:50%;width:96%;height:96%;border-radius:50%;background:conic-gradient(from 290deg,transparent 0deg 290deg,rgba(36,131,123,0.14) 360deg);animation:dvc-sweep 8s linear infinite;pointer-events:none;}" +
       "html[data-theme='dark'] .dvc-sweep,html[data-skin='abyssal'] .dvc-sweep,html[data-tone='night'] .dvc-sweep{background:conic-gradient(from 290deg,transparent 0deg 290deg,rgba(143,200,204,0.18) 360deg);}" +
-      "@media (prefers-reduced-motion:reduce){.dvc-sweep{animation:none;}}" +
+      "@media (prefers-reduced-motion:reduce){html:not([data-motion='full']) .dvc-sweep{animation:none;}}" +
+      "html[data-motion='off'] .dvc-sweep{animation:none;}" +
       ".dvc-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border-radius:50%;border:1px solid rgba(36,131,123,0.42);background:rgba(255,252,240,0.92);color:#100F0F;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:12px;letter-spacing:0.1em;transition:transform 220ms cubic-bezier(.16,1,.3,1),box-shadow 220ms ease;}" +
       ".dvc-center:hover{transform:translate(-50%,-50%) scale(1.06);box-shadow:0 0 0 6px rgba(36,131,123,0.14);}" +
       "html[data-theme='dark'] .dvc-center,html[data-skin='abyssal'] .dvc-center,html[data-tone='night'] .dvc-center{background:rgba(7,29,48,0.92);color:#E7F3F9;border-color:rgba(143,200,204,0.48);}" +

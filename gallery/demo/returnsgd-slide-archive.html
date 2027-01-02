@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Slide to Archive - Design Vault demo</title>
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  } catch (_) {
+    document.documentElement.dataset.motion = "full";
+  }
+  window.__dvMotionMuted = function () {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #E9EEE2; color: #111111; font-size: 16px; line-height: 1.5; }
@@ -136,7 +152,8 @@
 .rs-archive-list strong { display: block; font-size: 14px; line-height: 1.6; }
 .rs-archive-list small { display: block; font-size: 11px; color: #6b7660; line-height: 1.8; margin-top: 2px; }
 .rs-archive-card > button { margin-left: auto; background: #eff3e8; color: #637751; border: none; border-radius: 4px; min-width: 34px; min-height: 34px; font-size: 23px; cursor: ew-resize; touch-action: pan-y; }
-@media (prefers-reduced-motion: reduce) { .rs-archive-row { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="full"]) .rs-archive-row { transition: none; } }
+html[data-motion="off"] .rs-archive-row { transition: none; }
 </style>
 <div class="rs-archive"><div class="rs-archive-list"><div class="rs-archive-row" id="rs-archive-row"><div class="rs-archive-inner"><div class="rs-archive-reveal" id="rs-archive-reveal"><span id="rs-archive-badge">&#9638; 继续拖动</span></div><div class="rs-archive-card" id="rs-archive-card"><span class="rs-list-symbol">&#9646;</span><div><strong>周五的设计评审</strong><small>记录观察，再讨论解决方案</small></div><button id="rs-archive-handle" type="button" aria-label="拖动归档设计评审；也可按 Enter 归档">&#10247;</button></div></div></div><div class="rs-list-static"><span class="rs-list-symbol">&#9672;</span><div><strong>整理交互参考</strong><small>标明来源与适用边界</small></div></div><div class="rs-list-static"><span class="rs-list-symbol">&#10035;</span><div><strong>复查移动端布局</strong><small>长标题、窄屏与实际操作</small></div></div></div></div></div>
   </section>
@@ -163,7 +180,8 @@
 <script>
 
 function rsReduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return window.__dvMotionMuted ? window.__dvMotionMuted()
+    : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 function rsClamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
 function rsSpring(n, render) {
@@ -379,11 +397,12 @@ function rsSpring(n, render) {
     });
   });
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v=73815492"></script>
 
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }

@@ -53,4 +53,4 @@ Industrial Japanese manufacturing aesthetic measured from `furu1940.co.jp`: cris
 
 ## Learned
 
-传统制造感不需要深黑机甲风：白底 + `20px` 灰点阵 + 唯一工业明黄 `#FABE00` + 纵走等宽时钟，理性又干净。
+这套教了我什么：传统制造感不需要深黑机甲风：白底 + `20px` 灰点阵 + 唯一工业明黄 `#FABE00` + 纵走等宽时钟，理性又干净。

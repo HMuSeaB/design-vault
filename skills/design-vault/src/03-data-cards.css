@@ -1863,7 +1863,7 @@
 .dv-swipe.is-returning .dv-swipe-thumb,
 .dv-swipe.is-returning .dv-swipe-reveal,
 .dv-swipe.is-returning .dv-coin {
-  transition: all 180ms cubic-bezier(.22,1,.36,1);
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), left 180ms cubic-bezier(.22,1,.36,1), width 180ms cubic-bezier(.22,1,.36,1), opacity 180ms cubic-bezier(.22,1,.36,1);
 }
 .dv-swipe-label.is-rising { animation: dv-swipe-rise 260ms ease-out 1; }
 @keyframes dv-swipe-rise {

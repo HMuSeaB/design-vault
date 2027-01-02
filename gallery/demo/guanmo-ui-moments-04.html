@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guanmo UI Moments 04 - Design Vault demo</title>
+<script>
+(function () {
+  try {
+    var m = localStorage.getItem("dv-motion");
+    document.documentElement.dataset.motion = m === "off" ? "off" : "full";
+  } catch (_) {
+    document.documentElement.dataset.motion = "full";
+  }
+  window.__dvMotionMuted = function () {
+    var mode = document.documentElement.dataset.motion;
+    if (mode === "off") return true;
+    if (mode === "full") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  };
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: system-ui, sans-serif; background: #000000; color: #FFFFFF; font-size: 16px; line-height: 1.5; }
@@ -162,7 +178,8 @@ var GM = (function () {
     if (event && event.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(10);
   }
   function motionEnabled() {
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return window.__dvMotionMuted ? !window.__dvMotionMuted()
+      : !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   function bindDrag(handle, opts) {
     var view = handle.ownerDocument.defaultView;
@@ -1611,11 +1628,12 @@ var GM = (function () {
     });
   });
 </script>
-<script src="./demo-i18n.js"></script>
+<script src="./demo-i18n.js?v=73815492"></script>
 
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.__dvMotionMuted ? window.__dvMotionMuted()
+      : window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function anims(el) { return el.getAnimations({ subtree: true }); }
   function isInfinite(a) {
     try { return a.effect && a.effect.getComputedTiming().iterations === Infinity; }

@@ -108,3 +108,11 @@ gouache-micro-icons	A	light	motion	2x2 warm gouache paper stage: impasto splash 
 stompbox-tactile-2x2	A	light	motion	2x2 cream newsprint mechanical pedal stage: snap toggle, 6-detent drive knob, steel footswitch, and damped VU meter with Web Audio foley	Original (HMuSeaB, Design Vault Stompbox series)	Style
 gouache-atelier-toys	A	light	motion	2x2 warm gouache paper atelier toys: brass wax seal press, palette knife smear, glass pipette color blend, and postcard corner fold	Original (HMuSeaB, Design Vault Gouache series)	Paper
 gouache-ui-kit-2x2	A	light	motion	2x2 production Gouache UI controls: draggable impasto slider, droplet switch, wax-seal submit button, and corner-fold pin card	Original (HMuSeaB, Design Vault Gouache UI Kit)	Paper
+nokoto-ui-kit	S	light	motion	dovetail vertical ribbon, 20px color-dot pill, 3-dot bubble and 90px quick-look	designnokoto.com (extracted CSS, clean-room rebuild)	nokoto
+nokoto-furukawa	S	light	technique	20px dot grid, vertical engineering clock and single industrial yellow arm	furu1940.co.jp (measured, clean-room rebuild)	nokoto
+nokoto-chilldspot	A	dark	motion	cream line-art stamps scattered across navy night sky, focus dims siblings	chilldspot.jp (measured, clean-room SVG stamp field)	nokoto
+nokoto-daitai-ya	A	light	layout	4.34vw specimen grid, vertical-rl mincho title and lime botanical card band	daitai-ya.com & tokachi-fruits.jp (measured, clean-room rebuild)	nokoto
+nokoto-umi-design	S	light	motion	scroll progress --p dives from sky & horizon to underwater rays and shore	umi.design (measured, clean-room 2D CSS/SVG rebuild)	nokoto
+yu1dot-classic-six	S	light+dark	motion	six 2026-12-14 heavy-physics monochrome UI mechanisms with Expressive/Calm feel themes & procedural foley	yui. @yu1dot, 2026-12-14 six-control UI showcase	Motion
+yu1dot-new-six	A	light+dark	motion	six minimalist monochrome interactive UI controls with Expressive and Calm feel themes, including the 3-beat radial follow sweep	yui. @yu1dot, 2026-12-16 six-control UI playground	Motion
+yu1dot-hybrid-atelier	S	light+dark	motion	live-wired 12-mechanism curator console fusing classic heavy-physics controls, fluid Template-3 transitions, Pigment Mixer, and procedural foley	Original hybrid synthesis (Design Vault)	Motion

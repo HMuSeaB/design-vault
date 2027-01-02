@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
-"""Rebuild gallery/demo/demo-manifest.js from gallery/demo/*.html and gallery/index.html.
+"""Rebuild gallery/demo/demo-manifest.js from styles/index.tsv (primary source)
+and gallery/demo/*.html, falling back to gallery/index.html only for colour stops
+or standalone lab demos without a DESIGN.md.
 
 Run from repository root:
     python scripts/build_demo_manifest.py
 """
 
 from pathlib import Path
+import csv
 import json
 import re
 
+from generate_demos import HAND_BUILT_DEMOS
+
 ROOT = Path(__file__).resolve().parent.parent
+STYLES_TSV = ROOT / "styles" / "index.tsv"
 GALLERY_INDEX = ROOT / "gallery" / "index.html"
 DEMO_DIR = ROOT / "gallery" / "demo"
 OUT_FILE = DEMO_DIR / "demo-manifest.js"
@@ -52,7 +58,20 @@ def classify(slug: str) -> str:
     return "yu1dot"
 
 
+def parse_tsv_meta() -> dict:
+    """Read authoritative kind & mood keyed by demo file stem from styles/index.tsv."""
+    meta = {}
+    rows = csv.DictReader(STYLES_TSV.read_text(encoding="utf-8").splitlines(), delimiter="\t")
+    for row in rows:
+        if row["kind"] == "archive":
+            continue
+        stem = HAND_BUILT_DEMOS.get(row["slug"], row["slug"])
+        meta[stem] = {"kind": row["kind"], "mood": row["mood"]}
+    return meta
+
+
 def parse_gallery_meta() -> dict:
+    """Read stops (and fallback metadata for standalone demos) from gallery/index.html."""
     idx_text = GALLERY_INDEX.read_text(encoding="utf-8")
     meta = {}
     pat = re.compile(
@@ -66,7 +85,8 @@ def parse_gallery_meta() -> dict:
 
 
 def main() -> None:
-    meta = parse_gallery_meta()
+    tsv_meta = parse_tsv_meta()
+    gallery_meta = parse_gallery_meta()
     rows = []
     for path in sorted(DEMO_DIR.glob("*.html")):
         if path.name == "index.html":
@@ -78,10 +98,11 @@ def main() -> None:
         title = re.sub(r"\s+", " ", tm.group(1)).strip() if tm else slug
         title = re.sub(r"\s*[—–\-|·]\s*Design Vault.*$", "", title, flags=re.I).strip()
         title = title.replace("&amp;", "&")
-        info = meta.get(slug, {})
-        stops = info.get("stops") or FALLBACK_STOPS[cat]
-        kind = info.get("kind") or cat
-        mood = info.get("mood") or ""
+        tinfo = tsv_meta.get(slug, {})
+        ginfo = gallery_meta.get(slug, {})
+        stops = ginfo.get("stops") or FALLBACK_STOPS[cat]
+        kind = tinfo.get("kind") or ginfo.get("kind") or cat
+        mood = tinfo.get("mood") or ginfo.get("mood") or ""
         rows.append([path.name, title, cat, kind, mood, stops])
 
     rows.sort(key=lambda r: (GROUP_ORDER[r[2]], r[0]))

@@ -248,16 +248,35 @@ CSS = """<style>
 }
 @media (prefers-reduced-motion: reduce) {
   /* every reveal must land on its resting state, not on its starting state */
-  .yui-h2, .yp-title, .yp-bubble, .yt-sub { animation: none !important; clip-path: none !important; opacity: 1 !important; }
-  .yt-pill, .yt-pill span { color: var(--ink) !important; }
-  .yt-pill span { animation: none !important; }
-  .yt-pill-bar, .yt-bars { display: none; }
-  .ys-pop span { animation: none !important; opacity: 1 !important; transform: none !important; }
-  .yw-wipe h4 { animation: none !important; clip-path: none !important; opacity: 1 !important; }
-  .yw-wipe h4.back { display: none; }
-  .yw-roll i { animation: none !important; transform: none !important; }
-  .yc-img { transition: none; }
+  html:not([data-motion="full"]) .yui-h2,
+  html:not([data-motion="full"]) .yp-title,
+  html:not([data-motion="full"]) .yp-bubble,
+  html:not([data-motion="full"]) .yt-sub { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  html:not([data-motion="full"]) .yt-pill,
+  html:not([data-motion="full"]) .yt-pill span { color: var(--ink) !important; }
+  html:not([data-motion="full"]) .yt-pill span { animation: none !important; }
+  html:not([data-motion="full"]) .yt-pill-bar,
+  html:not([data-motion="full"]) .yt-bars { display: none; }
+  html:not([data-motion="full"]) .ys-pop span { animation: none !important; opacity: 1 !important; transform: none !important; }
+  html:not([data-motion="full"]) .yw-wipe h4 { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+  html:not([data-motion="full"]) .yw-wipe h4.back { display: none; }
+  html:not([data-motion="full"]) .yw-roll i { animation: none !important; transform: none !important; }
+  html:not([data-motion="full"]) .yc-img { transition: none; }
 }
+html[data-motion="off"] .yui-h2,
+html[data-motion="off"] .yp-title,
+html[data-motion="off"] .yp-bubble,
+html[data-motion="off"] .yt-sub { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+html[data-motion="off"] .yt-pill,
+html[data-motion="off"] .yt-pill span { color: var(--ink) !important; }
+html[data-motion="off"] .yt-pill span { animation: none !important; }
+html[data-motion="off"] .yt-pill-bar,
+html[data-motion="off"] .yt-bars { display: none; }
+html[data-motion="off"] .ys-pop span { animation: none !important; opacity: 1 !important; transform: none !important; }
+html[data-motion="off"] .yw-wipe h4 { animation: none !important; clip-path: none !important; opacity: 1 !important; }
+html[data-motion="off"] .yw-wipe h4.back { display: none; }
+html[data-motion="off"] .yw-roll i { animation: none !important; transform: none !important; }
+html[data-motion="off"] .yc-img { transition: none; }
 </style>"""
 
 
